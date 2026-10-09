@@ -371,14 +371,28 @@ def test_reporter_does_not_alias_elif_chain_with_else_to_endif(tmp_path: Path) -
     assert (4, 8) not in JinjaTemplateFileReporter(str(source_file)).translate_arcs([(4, 1)])
 
 
-def test_reporter_does_not_infer_no_else_endif_arc_from_true_branch(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    ("source", "recorded_arcs", "false_arc"),
+    [
+        ("{% for item in items %}\n{% if item.enabled %}\n{{ item.name }}\n{% endif %}\n{% endfor %}\n", [(2, 3)], (2, 4)),
+        (
+            "{% for group in groups %}\n{% for item in group.items %}\n{% if item.enabled %}\n{{ item.name }}\n{% endif %}\n{% endfor %}\n{% endfor %}\n",
+            [(1, 2), (2, 3), (3, 4), (2, 1)],
+            (3, 5),
+        ),
+        ("{% if wrapper %}\n{% if enabled %}\nyes\n{% endif %}\n{% endif %}\n", [(1, 2), (2, 3), (1, 5)], (2, 4)),
+    ],
+)
+def test_reporter_does_not_infer_no_else_endif_arc_from_true_branch(
+    tmp_path: Path, source: str, recorded_arcs: list[tuple[int, int]], false_arc: tuple[int, int]
+) -> None:
     source_file = tmp_path / "template.j2"
     source_file.write_text(
-        "{% for item in items %}\n{% if item.enabled %}\n{{ item.name }}\n{% endif %}\n{% endfor %}\n",
+        source,
         encoding="utf-8",
     )
 
-    assert (2, 4) not in JinjaTemplateFileReporter(str(source_file)).translate_arcs([(2, 3)])
+    assert false_arc not in JinjaTemplateFileReporter(str(source_file)).translate_arcs(recorded_arcs)
 
 
 @pytest.mark.parametrize(

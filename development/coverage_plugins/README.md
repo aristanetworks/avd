@@ -92,6 +92,8 @@ Some Jinja body statements, especially `set`, `do`, and static output, execute t
 
 Terminal guards need explicit false-path evidence: the instrumentation's generated pass executes only after the condition evaluated false. A true-only run still misses the false branch, and an exception evaluating a condition does not cover either outcome. An uninstrumented condition-to-exit arc remains ambiguous and does not receive false-branch credit. Guards inside loops, macros, blocks, or generated cleanup continuations, and guards without distinct source body and `endif` endpoints, are left unchanged.
 
+Adjacent-output recovery requires a static predecessor in the same uninterrupted source scope. An enclosing loop completing or an outer condition skipping its body does not prove that an inner condition evaluated false. Output from an earlier true arm also does not prove that a later `elif` was evaluated. Rejecting these inferences can reduce reported coverage even when the test inputs are unchanged; an increased partial count requires checking the actual branch evidence rather than restoring credit from the enclosing control flow.
+
 ## Expected Noise
 
 The plugin prefers reporting meaningful source coverage over hiding possible template behavior, so some branch misses can still be noisy. Treat Jinja branch coverage as a useful signal, not as a perfect equivalent of Python branch coverage.
