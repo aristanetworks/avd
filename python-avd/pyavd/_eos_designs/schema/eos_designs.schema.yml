@@ -5085,8 +5085,8 @@ keys:
           - "auto": Configure "no shutdown" when management addressing is configured;
           otherwise, shut down the interface.
 
-          Management addressing is determined by node `mgmt_ip` or `ipv6_mgmt_ip`,
-          including DHCP and SLAAC.
+          Management addressing is determined by explicit or subnet-derived node management
+          addresses, including DHCP and SLAAC.
 
           When shutting down an interface without node management addressing, only
           its name and shutdown state are configured.'
@@ -13662,6 +13662,58 @@ $defs:
               are ignored since the DHCP server is expected to provide the gateway
               and the default route.'
             type: str
+          mgmt_subnet:
+            documentation_options:
+              table: node-type-common-configuration
+            type: str
+            format: ipv4_cidr
+            description: 'IPv4 subnet used to calculate the OOB management address.
+
+              Selects offset `mgmt_id - 1 + mgmt_ip_offset` from the first usable
+              address; the result must fit in the usable range.
+
+              `mgmt_id` defaults to the resolved node `id`. The subnet prefix length
+              is retained.
+
+              Host bits are ignored. Network and broadcast addresses are excluded
+              except for `/31` and `/32`.
+
+              An explicit `mgmt_ip` (including `dhcp`) or applicable ACT override
+              takes precedence and requires no management ID.
+
+              Gateways are not inferred or skipped; addresses are not reserved or
+              checked for collisions.
+
+              Regenerate facts after changing addressing inputs.'
+          mgmt_id:
+            documentation_options:
+              table: node-type-common-configuration
+            type: int
+            min: 1
+            description: 'ID used to calculate IPv4 and IPv6 OOB management addresses
+              from `mgmt_subnet` and `ipv6_mgmt_subnet`.
+
+              Defaults to the resolved node `id` when unset.
+
+              Only affects management addressing; the node ID and other addressing
+              calculations are unchanged.
+
+              Changing the management ID, subnet, or offset can change the calculated
+              address.'
+          mgmt_ip_offset:
+            documentation_options:
+              table: node-type-common-configuration
+            type: int
+            min: 0
+            default: 0
+            description: 'Additional IPv4 address offset when calculating the OOB
+              management address from `mgmt_subnet`.
+
+              The offset counts addresses and is added to the one-based management
+              ID.
+
+              For example, management ID 1 and offset 10 select 10.64.0.11/24 from
+              10.64.0.0/24.'
           mgmt_gateway:
             documentation_options:
               table: node-type-common-configuration
@@ -13688,6 +13740,43 @@ $defs:
               In this case, AVD also configures the management interface to accept
               the default route and honor route preferences from Router Advertisements.'
             type: str
+          ipv6_mgmt_subnet:
+            documentation_options:
+              table: node-type-common-configuration
+            type: str
+            format: ipv6_cidr
+            description: 'IPv6 subnet used to calculate the OOB management address.
+
+              Selects offset `mgmt_id - 1 + ipv6_mgmt_ip_offset` from the first usable
+              address; the result must fit in the usable range.
+
+              `mgmt_id` defaults to the resolved node `id`. The subnet prefix length
+              is retained.
+
+              Host bits are ignored. Subnet-router anycast is excluded except for
+              `/127` and `/128`; the final address is usable.
+
+              An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence
+              and requires no management ID.
+
+              Gateways are not inferred or skipped; addresses are not reserved or
+              checked for collisions.
+
+              Regenerate facts after changing addressing inputs.'
+          ipv6_mgmt_ip_offset:
+            documentation_options:
+              table: node-type-common-configuration
+            type: int
+            min: 0
+            default: 0
+            description: 'Additional IPv6 address offset when calculating the OOB
+              management address from `ipv6_mgmt_subnet`.
+
+              The offset counts addresses and is added to the one-based management
+              ID.
+
+              For example, management ID 1 and offset 16 select 2001:db8::11/64 from
+              2001:db8::/64.'
           ipv6_mgmt_gateway:
             documentation_options:
               table: node-type-common-configuration
@@ -15724,16 +15813,17 @@ $defs:
 
                   In ACT Digital Twin mode, this address is used in the ACT topology.
 
-                  If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip` address
-                  is also used for the generated OOB management interface.'
+                  If the regular `mgmt_ip` or `mgmt_subnet` is set, this `digital_twin.mgmt_ip`
+                  address is also used for the generated OOB management interface.'
                 format: cidr
               mgmt_gateway:
                 type: str
                 description: 'Desired OOB management gateway for the Digital Twin.
 
-                  In ACT Digital Twin mode, if the regular `mgmt_ip` is set, this
-                  `digital_twin.mgmt_gateway` address takes precedence over the regular
-                  management gateway for the generated OOB management interface.'
+                  In ACT Digital Twin mode, if the regular `mgmt_ip` or `mgmt_subnet`
+                  is set, this `digital_twin.mgmt_gateway` address takes precedence
+                  over the regular management gateway for the generated OOB management
+                  interface.'
               act_internet_access:
                 type: bool
                 description: 'Specifies if the ACT Digital Twin device is deployed

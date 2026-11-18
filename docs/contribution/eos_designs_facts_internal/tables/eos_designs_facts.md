@@ -14,6 +14,7 @@
     | [<samp>serial_number</samp>](## "serial_number") | String |  |  |  |  |
     | [<samp>mgmt_interface</samp>](## "mgmt_interface") | String |  |  |  |  |
     | [<samp>mgmt_ip</samp>](## "mgmt_ip") | String |  |  |  |  |
+    | [<samp>ipv6_mgmt_ip</samp>](## "ipv6_mgmt_ip") | String |  |  |  |  |
     | [<samp>mpls_lsr</samp>](## "mpls_lsr") | Boolean | Required |  |  |  |
     | [<samp>evpn_multicast</samp>](## "evpn_multicast") | Boolean |  |  |  |  |
     | [<samp>loopback_ipv4_pool</samp>](## "loopback_ipv4_pool") | String |  |  |  |  |
@@ -185,6 +186,7 @@
     serial_number: <str>
     mgmt_interface: <str>
     mgmt_ip: <str>
+    ipv6_mgmt_ip: <str>
     mpls_lsr: <bool; required>
     evpn_multicast: <bool>
     loopback_ipv4_pool: <str>

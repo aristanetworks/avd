@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdInvalidInputsError: A positive 'mgmt_id' or resolved node 'id' is required to calculate 'mgmt_subnet: 10.64.0.0/24'. Got 'id: 0' for host 'mgmt-subnet-zero-id'.
