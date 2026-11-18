@@ -27,6 +27,8 @@ keys:
     type: str
   mgmt_ip:
     type: str
+  ipv6_mgmt_ip:
+    type: str
   mpls_lsr:
     type: bool
     required: true

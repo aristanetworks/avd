@@ -1,0 +1,15 @@
+---
+type: l2leaf
+custom_node_type_keys:
+  - key: l2leaf
+    type: l2leaf
+    underlay_router: false
+    connected_endpoints: true
+    ip_addressing:
+      python_module: custom_mgmt_ip_addressing
+      python_class_name: CustomManagementIpAddressing
+l2leaf:
+  nodes:
+    - name: mgmt-subnet-custom
+      mgmt_subnet: 10.64.2.0/24
+      ipv6_mgmt_subnet: 2001:db8:600::/64

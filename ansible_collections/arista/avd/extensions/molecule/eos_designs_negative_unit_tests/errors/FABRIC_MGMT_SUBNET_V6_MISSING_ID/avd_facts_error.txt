@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdInvalidInputsError: A positive 'mgmt_id' or resolved node 'id' is required to calculate 'ipv6_mgmt_subnet: 2001:db8::/64'. Got 'id: None' for host 'mgmt-subnet-v6-missing-id'.

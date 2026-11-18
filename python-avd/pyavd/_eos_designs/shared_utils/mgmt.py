@@ -162,7 +162,7 @@ class MgmtMixin(Protocol):
         """
         default_mgmt_method = self.inputs.default_mgmt_method
         if default_mgmt_method == "oob":
-            if self.oob_mgmt_ip is None and self.ipv6_mgmt_ip is None:
+            if self.switch_facts.mgmt_ip is None and self.switch_facts.ipv6_mgmt_ip is None:
                 msg = (
                     "'default_mgmt_method: oob' requires IPv4 or IPv6 management addressing. "
                     "Configure a static management address or enable DHCP/SLAAC through 'mgmt_interface_settings'."

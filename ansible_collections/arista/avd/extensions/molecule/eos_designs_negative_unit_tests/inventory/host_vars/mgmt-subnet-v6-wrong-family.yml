@@ -1,0 +1,8 @@
+---
+fabric_name: FABRIC_MGMT_SUBNET_V6_WRONG_FAMILY
+type: l2leaf
+l2leaf:
+  nodes:
+    - name: mgmt-subnet-v6-wrong-family
+      id: 1
+      ipv6_mgmt_subnet: 10.64.0.0/24
