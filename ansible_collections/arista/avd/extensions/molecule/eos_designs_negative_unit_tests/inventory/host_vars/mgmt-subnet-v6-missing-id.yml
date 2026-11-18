@@ -1,0 +1,7 @@
+---
+fabric_name: FABRIC_MGMT_SUBNET_V6_MISSING_ID
+type: l2leaf
+l2leaf:
+  nodes:
+    - name: mgmt-subnet-v6-missing-id
+      ipv6_mgmt_subnet: 2001:db8::/64

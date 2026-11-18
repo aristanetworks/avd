@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdInvalidInputsError: Invalid 'mgmt_subnet: 2001:db8::/64': Expected 4 octets in '2001:db8::' for host 'mgmt-subnet-wrong-family'.

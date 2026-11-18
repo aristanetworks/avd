@@ -93,11 +93,11 @@ class NtpMixin(Protocol):
         match source_address:
             case "use_mgmt_interface_ipv4":
                 required_vrf = self.shared_utils.mgmt_interface_vrf
-                ip_prefix = self.shared_utils.oob_mgmt_ip
+                ip_prefix = self.facts.mgmt_ip
                 missing_variable = "mgmt_ip"
             case "use_mgmt_interface_ipv6":
                 required_vrf = self.shared_utils.mgmt_interface_vrf
-                ip_prefix = self.shared_utils.node_config.ipv6_mgmt_ip
+                ip_prefix = self.facts.ipv6_mgmt_ip
                 missing_variable = "ipv6_mgmt_ip"
             case "use_inband_mgmt_interface_ipv4":
                 required_vrf = self.shared_utils.inband_mgmt_vrf
