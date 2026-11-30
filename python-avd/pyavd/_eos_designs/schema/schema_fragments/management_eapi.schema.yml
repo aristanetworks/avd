@@ -41,8 +41,6 @@ keys:
                   An error will be raised if inband management is not configured for the device.
                 - `use_default_mgmt_method_vrf` will configure the eAPI under VRF for one of the two options above depending on the value of `default_mgmt_method`.
                 - Any other string will be used directly as the VRF name.
-              convert_types:
-                - int
             enabled:
               type: bool
               required: true
@@ -50,11 +48,17 @@ keys:
                 Enable/disable Management eAPI for this VRF.
             ipv4_acl:
               type: str
-              description: IPv4 access-list name.
-              convert_types:
-                - int
+              description: |-
+                IPv4 extended access-list name.
+                For an enabled eAPI VRF, when `avd_design_future.configure_management_eapi_ipv4_acl_from_catalog` is enabled, the access-list must be defined under `ipv4_acls`.
+                Otherwise, no catalog entry is required.
+                An error will be raised if both `ipv4_acl` and `ipv4_standard_acl` are set for an enabled eAPI VRF.
+                Field substitution is not supported for eAPI references.
+            ipv4_standard_acl:
+              type: str
+              description: |-
+                IPv4 standard access-list name. For an enabled eAPI VRF, the access-list must be defined under `ipv4_standard_acls`.
+                An error will be raised if both `ipv4_acl` and `ipv4_standard_acl` are set for an enabled eAPI VRF.
             ipv6_acl:
               type: str
               description: IPv6 access-list name.
-              convert_types:
-                - int
