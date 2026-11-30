@@ -1,0 +1,24 @@
+---
+dot1x_settings:
+  enabled: true
+
+# Verify the warning for the deprecated AAA timeout ACL key.
+port_profiles:
+  - profile: DEPRECATED-AAA-ACL
+    dot1x:
+      aaa:
+        unresponsive:
+          action:
+            traffic_allow_access_list: DEPRECATED-AAA-ACL
+
+network_ports:
+  - switches: [host1]
+    switch_ports: [Ethernet3]
+    description: AAA timeout ACL from deprecated port profile
+    profile: DEPRECATED-AAA-ACL
+
+ipv4_standard_acls:
+  - name: DEPRECATED-AAA-ACL
+    entries:
+      - action: permit
+        source: any
