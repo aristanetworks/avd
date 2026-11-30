@@ -60,6 +60,13 @@ interface Management1
 | ------- | -------- | ---------- | ----- |
 | - | - | All | Disabled |
 
+#### SNMP VRF Status
+
+| VRF | Status |
+| --- | ------ |
+| no_enable | Disabled |
+| explicitly_disabled | Disabled |
+
 #### SNMP Hosts Configuration
 
 | Host | VRF | Community | Username | Authentication level | SNMP Version |
@@ -73,6 +80,7 @@ interface Management1
 !
 snmp-server host 10.6.75.121 vrf MGMT version 1 SNMP-COMMUNITY-1
 snmp-server host 10.6.75.121 vrf MGMT version 2c SNMP-COMMUNITY-2
+no snmp-server vrf explicitly_disabled
 ```
 
 ## Monitor Layer 1 Logging

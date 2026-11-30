@@ -17,6 +17,7 @@
     | [<samp>&nbsp;&nbsp;render_spanning_tree_portfast_edge</samp>](## "eos_config_future.render_spanning_tree_portfast_edge") | Boolean |  | `False` |  | Available from AVD 6.3.0.<br>When `true`, renders `spanning-tree portfast edge` on `ethernet_interfaces` and `port_channel_interfaces` when `spanning_tree_portfast` is set to `edge`, matching the running-config preserved by EOS 4.33.2F and later.<br>When `false` (default), renders the legacy `spanning-tree portfast` without the `edge` keyword. |
     | [<samp>&nbsp;&nbsp;only_render_separator_with_boot_secret_key</samp>](## "eos_config_future.only_render_separator_with_boot_secret_key") | Boolean |  | `False` |  | Available from AVD 6.4.0.<br>When `true`, the '!' separator before 'boot secret' is only rendered when `boot.secret.key` is provided.<br>When `false` (default), the '!' separator is always rendered when `boot.secret` is defined, even if `boot.secret.key` is missing, for backward compatibility. |
     | [<samp>&nbsp;&nbsp;new_bgp_peer_group_cli_order</samp>](## "eos_config_future.new_bgp_peer_group_cli_order") | Boolean |  | `False` |  | Available from AVD 6.5.0.<br>When `true`, renders BGP peer groups globally and under address families in case-sensitive natural order, matching EOS CLI ordering.<br>When `false` (default), preserves the legacy case-insensitive natural order for BGP peer groups globally and under address families. |
+    | [<samp>&nbsp;&nbsp;only_render_no_snmp_server_vrf_when_explicitly_disabled</samp>](## "eos_config_future.only_render_no_snmp_server_vrf_when_explicitly_disabled") | Boolean |  | `False` |  | Available from AVD 6.6.0.<br>When `true`, only renders `no snmp-server vrf <vrf.name>` when `snmp_server.vrfs[].enable` is explicitly set to `false`.<br>When `false` (default), also renders the command for a VRF with no `enable`, ACL, or local-interface setting, for backward compatibility. |
 
 === "YAML"
 
@@ -72,4 +73,9 @@
       # When `true`, renders BGP peer groups globally and under address families in case-sensitive natural order, matching EOS CLI ordering.
       # When `false` (default), preserves the legacy case-insensitive natural order for BGP peer groups globally and under address families.
       new_bgp_peer_group_cli_order: <bool; default=False>
+
+      # Available from AVD 6.6.0.
+      # When `true`, only renders `no snmp-server vrf <vrf.name>` when `snmp_server.vrfs[].enable` is explicitly set to `false`.
+      # When `false` (default), also renders the command for a VRF with no `enable`, ACL, or local-interface setting, for backward compatibility.
+      only_render_no_snmp_server_vrf_when_explicitly_disabled: <bool; default=False>
     ```

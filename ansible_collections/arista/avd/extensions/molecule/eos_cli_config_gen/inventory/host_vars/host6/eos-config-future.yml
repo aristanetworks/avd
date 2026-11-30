@@ -5,3 +5,4 @@ eos_config_future:
   only_render_mpls_rsvp_with_settings: true
   render_spanning_tree_portfast_edge: true
   render_combined_separator_for_ipv6_hardware_and_unicast_routing: true
+  only_render_no_snmp_server_vrf_when_explicitly_disabled: true

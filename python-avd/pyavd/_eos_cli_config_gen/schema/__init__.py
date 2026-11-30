@@ -6758,6 +6758,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             "render_spanning_tree_portfast_edge": {"type": bool, "default": False},
             "only_render_separator_with_boot_secret_key": {"type": bool, "default": False},
             "new_bgp_peer_group_cli_order": {"type": bool, "default": False},
+            "only_render_no_snmp_server_vrf_when_explicitly_disabled": {"type": bool, "default": False},
         }
         always_render_ip_routing_separator: bool
         """
@@ -6857,6 +6858,16 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
         Default value: `False`
         """
+        only_render_no_snmp_server_vrf_when_explicitly_disabled: bool
+        """
+        Available from AVD 6.6.0.
+        When `true`, only renders `no snmp-server vrf <vrf.name>` when
+        `snmp_server.vrfs[].enable` is explicitly set to `false`.
+        When `false` (default), also renders the
+        command for a VRF with no `enable`, ACL, or local-interface setting, for backward compatibility.
+
+        Default value: `False`
+        """
 
         if TYPE_CHECKING:
 
@@ -6872,6 +6883,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 render_spanning_tree_portfast_edge: bool | UndefinedType = Undefined,
                 only_render_separator_with_boot_secret_key: bool | UndefinedType = Undefined,
                 new_bgp_peer_group_cli_order: bool | UndefinedType = Undefined,
+                only_render_no_snmp_server_vrf_when_explicitly_disabled: bool | UndefinedType = Undefined,
             ) -> None:
                 """
                 EosConfigFuture.
@@ -6942,6 +6954,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                        in case-sensitive natural order, matching EOS CLI ordering.
                        When `false` (default), preserves the
                        legacy case-insensitive natural order for BGP peer groups globally and under address families.
+                    only_render_no_snmp_server_vrf_when_explicitly_disabled:
+                       Available from AVD 6.6.0.
+                       When `true`, only renders `no snmp-server vrf <vrf.name>` when
+                       `snmp_server.vrfs[].enable` is explicitly set to `false`.
+                       When `false` (default), also renders the
+                       command for a VRF with no `enable`, ACL, or local-interface setting, for backward compatibility.
 
                 """
 

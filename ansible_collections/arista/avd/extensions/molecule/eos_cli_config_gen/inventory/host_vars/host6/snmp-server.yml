@@ -9,3 +9,7 @@ snmp_server:
       vrf: MGMT
       version: 2c
       community: SNMP-COMMUNITY-2
+  vrfs:
+    - name: no_enable
+    - name: explicitly_disabled
+      enable: false

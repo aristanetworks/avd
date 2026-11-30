@@ -269,7 +269,7 @@ snmp-server enable traps {{ snmp_trap.name }}
 snmp-server vrf {{ vrf.name }}
 {%             elif vrf.enable is arista.avd.defined(false) %}
 no snmp-server vrf {{ vrf.name }}
-{%             elif vrf.ipv4_acl is not arista.avd.defined and vrf.ipv6_acl is not arista.avd.defined and vrf.local_interface is not arista.avd.defined %}
+{%             elif eos_config_future.only_render_no_snmp_server_vrf_when_explicitly_disabled is not arista.avd.defined(true) and vrf.ipv4_acl is not arista.avd.defined and vrf.ipv6_acl is not arista.avd.defined and vrf.local_interface is not arista.avd.defined %}
 no snmp-server vrf {{ vrf.name }}
 {%             endif %}
 {%         endfor %}

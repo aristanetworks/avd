@@ -2898,6 +2898,7 @@ mcs client
 | abc | Enabled |
 | foo | Enabled |
 | not_enabled | Disabled |
+| no_enable | Disabled |
 
 #### SNMP Hosts Configuration
 
@@ -3043,6 +3044,7 @@ snmp-server vrf aaa
 snmp-server vrf abc
 snmp-server vrf foo
 snmp-server vrf lower_case
+no snmp-server vrf no_enable
 snmp-server ifmib ifspeed shape-rate
 ```
 

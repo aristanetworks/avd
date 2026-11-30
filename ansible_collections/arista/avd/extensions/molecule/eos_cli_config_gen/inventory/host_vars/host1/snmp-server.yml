@@ -252,4 +252,5 @@ snmp_server:
       local_interface: Ethernet3
       ipv4_acl: SNMP-MGMT4
       ipv6_acl: SNMP-MGMT4
+    - name: no_enable
   ifmib_ifspeed_shape_rate: true
