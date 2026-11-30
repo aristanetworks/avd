@@ -19,6 +19,7 @@ from pyavd._errors import AristaAvdInvalidInputsError
 from pyavd._schema.store import create_store
 from pyavd.api.pool_manager import PoolManager
 from pyavd.api.pool_manager.base_classes import FILE_HEADER, Pool
+from pyavd.api.pool_manager.node_id_pools import NodeIdPoolCollection
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -560,3 +561,12 @@ def test_retry_after_failed_preparation_discards_pending_requests() -> None:
         facts = get_avd_facts(_facts_inputs({"testhost1": None, "testhost2": None}), pool_manager=pool_manager)
 
         assert {hostname: fact.id for hostname, fact in facts.items()} == {"testhost1": 1, "testhost2": 2}
+
+
+def test_prepare_assignments_preserves_dictionary_identity_when_unchanged() -> None:
+    with _mock_node_id_pool({"testhost1": 1}):
+        collection = NodeIdPoolCollection(pools_file=Path(DUMMYDIR) / "ids.yml")
+        pool = collection.get_pool("fabric_name=pool_manager_tests/type=l2leaf")
+        original_assignments = pool.assignments
+
+        assert pool.prepare_assignments({"hostname=testhost1": 1}) is original_assignments

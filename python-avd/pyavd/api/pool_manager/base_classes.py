@@ -89,6 +89,7 @@ class Pool(Generic[T_ValueType]):
         """
         changed_requests = {key: value for key, value in requested_assignments.items() if key not in self.assignments or self.assignments[key].value != value}
         if not changed_requests:
+            # Preserve identity: PoolManager uses it to detect whether assignments changed.
             return self.assignments
 
         assignments = {key: assignment for key, assignment in self.assignments.items() if key not in changed_requests}

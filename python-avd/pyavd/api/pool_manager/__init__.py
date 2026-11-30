@@ -105,7 +105,7 @@ class PoolManager:
                 raise pool.collection._assignment_error(e) from e
             prepared_assignments.append((pool, assignments, requests))
         for pool, assignments, requests in prepared_assignments:
-            if pool.assignments != assignments:
+            if pool.assignments is not assignments:
                 pool.assignments = assignments
                 pool.collection.changed = True
             for key in requests:
