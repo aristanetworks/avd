@@ -146,7 +146,6 @@ jobs:
               - 'pyproject.toml'
               - 'uv.lock'
               - 'python-avd/pyproject.toml'
-              - 'Makefile'
               - '.github/workflows/pull-request-management.yml'
             pyavd:
               - 'development/coverage_plugins/**/*'
@@ -213,7 +212,7 @@ jobs:
           version: "0.10.9"
           python-version: "3.11"
       - name: Check uv lock files are fresh
-        run: make lock-check
+        run: uv lock --project . --python 3.11 --fork-strategy requires-python --check
 
   # -------------------------------------- #
   # Build PyAVD wheel and upload artifact

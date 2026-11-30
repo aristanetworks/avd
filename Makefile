@@ -52,18 +52,6 @@ uv-pyavd-editable-install: ## Build and install PyAVD as editable
 	uv pip install -e python-avd --config-settings editable_mode=compat --force-reinstall
 
 #########################################
-# Dependency lock files                 #
-#########################################
-
-.PHONY: lock
-lock: ## Update the shared uv workspace lock file.
-	uv lock --project . --python 3.11 --fork-strategy requires-python
-
-.PHONY: lock-check
-lock-check: ## Check the shared uv workspace lock file is fresh.
-	uv lock --project . --python 3.11 --fork-strategy requires-python --check
-
-#########################################
 # Code Validation using ansible-test 	#
 #########################################
 
