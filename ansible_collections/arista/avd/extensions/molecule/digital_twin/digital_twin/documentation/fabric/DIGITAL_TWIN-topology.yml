@@ -1,4 +1,19 @@
 ---
+settings:
+  legacy_eos_versioning: false
+  extra_setting:
+    enabled: false
+    count: 0
+    values:
+    - second
+    - first
+    - second
+    mixed_values:
+    - false
+    - 0
+    - second
+    - first
+    - second
 nodes:
 - digital-twin-adjust-oob-mgmt-1:
     node_type: veos
@@ -22,9 +37,15 @@ nodes:
 - digital-twin-default-interfaces-digital-twin-platform:
     node_type: veos
     ip_addr: 10.10.10.100/24
-    version: 4.33.1.1F
+    version: 4.34.1F
     ports:
     - Ethernet3
+    - Ethernet9
+    - Ethernet2
+    internet_access: false
+    extra_setting:
+      enabled: false
+      count: 0
 - digital-twin-default-interfaces-original-platform:
     node_type: veos
     ip_addr: 10.10.10.101/24
@@ -177,15 +198,86 @@ nodes:
     - Ethernet21
     - Ethernet22
     - Ethernet23
+- digital-twin-custom-nodes-tests-tools-server-2:
+    node_type: tools-server
+    ip_addr: 192.168.2.32/32
+    extra_setting:
+      nested_key: custom-value
+- digital-twin-custom-nodes-tests-tools-server-1:
+    node_type: tools-server
+    ip_addr: 192.168.2.31/32
+- digital-twin-custom-nodes-tests-veos-1:
+    node_type: veos
+    ip_addr: 192.168.2.22/32
+    ztp: false
+    ports:
+    - Ethernet3
+    - Ethernet1
+- digital-twin-custom-nodes-tests-cvp-1:
+    node_type: cvp
+    ip_addr: 192.168.2.40/32
+    version: 2025.1.0
+    auto_configuration: false
+    onboard_device: false
+    ztp_dhcp:
+      enabled: false
+- digital-twin-custom-nodes-tests-generic-1:
+    node_type: generic
+    ip_addr: 192.168.2.50/32
+    instance_type: medium
+- digital-twin-custom-nodes-tests-third-party-1:
+    node_type: third-party
+    ip_addr: 192.168.2.60/32
+- digital-twin-custom-nodes-tests-cloudeos-1:
+    node_type: cloudeos
+    ztx_mode: false
+- digital-twin-custom-nodes-tests-dmf-1:
+    node_type: dmf
+    ip_addr: 192.168.2.70/32
+    cluster: act-cluster
+- digital-twin-custom-nodes-tests-future-1:
+    node_type: future-node-type
+    ip_addr: 192.168.2.80/32
+    extra_setting:
+      enabled: false
+      count: 0
 cloudeos:
-  username: cvpadmin
-  password: cvp123!
+  username: cloudeos-user
+  password: cloudeos-password
+  version: 4.33.2F
+  internet_access: false
+cvp:
+  username: actadmin
+  password: cvp-password
+  version: 2024.3.2
+  instance: singlenode
+generic:
+  username: linux-user
+  password: linux-password
+  version: ubuntu-2204-lts
 third-party:
-  username: cvpadmin
-  password: cvp123!
+  username: vendor-user
+  password: vendor-password
+  version: byod
+  extra_setting:
+    nested_key: custom-value
+tools-server:
+  username: tools-user
+  password: tools-password
+  version: ubuntu-2204-lts
 veos:
-  username: cvpadmin
-  password: cvp123!
+  username: custom-eos-user
+  password: custom-eos-password
+  version: 4.34.0F
+  switchport_default_mode_routed: true
+  internet_access: false
+  extra_setting:
+    enabled: false
+    count: 0
+    values:
+    - second
+    - first
+    - second
 links:
 - connection:
   - digital-twin-default-interfaces-digital-twin-platform:Ethernet3
@@ -208,3 +300,24 @@ links:
 - connection:
   - digital-twin-ethernet-ports-1:Ethernet14
   - digital.twin.ethernet.ports.2:Ethernet14
+- connection:
+  - digital-twin-default-interfaces-digital-twin-platform:Ethernet9
+  - digital-twin-custom-nodes-tests-tools-server-2:eth1
+  extra_setting:
+    enabled: false
+    count: 0
+    values:
+    - second
+    - first
+    - second
+- connection:
+  - digital-twin-custom-nodes-tests-veos-1:Ethernet3
+  - digital-twin-custom-nodes-tests-tools-server-1:eth1
+dmf:
+  password: dmf-password
+  version: 8.6.0
+future-node-type:
+  username: future-user
+  password: future-password
+  extra_setting:
+    enabled: false

@@ -524,6 +524,8 @@ class AvdV6Build:
     """Map of device -> validated inputs as dict. Created in common_build_stage, passed to workers."""
     _validated_inputs_json: dict[str, str]
     """Map of device -> validated JSON string. Created during validation."""
+    _act_custom_configuration: dict[str, typing.Any] | None
+    """Fabric-wide ACT configuration retained after per-device inputs are released."""
 
     def __init__(
         self,
@@ -546,6 +548,7 @@ class AvdV6Build:
         self._validated_inputs_dict = {}  # Store validated inputs as dicts in main process
         self._avd_facts_shm_info = None
         self._loaded_avd_designs = {}
+        self._act_custom_configuration = None
 
         self._finalizer = None
 
@@ -663,6 +666,7 @@ class AvdV6Build:
 
         Load validated inputs from main process dict (created during validation)
         """
+        from pyavd._utils.get import get
         from pyavd.api.pool_manager import PoolManager
         from pyavd.api.schemas import AVDDesign
 
@@ -672,6 +676,11 @@ class AvdV6Build:
 
         # Clear validated JSON strings - no longer needed
         self._validated_inputs_json.clear()
+
+        if self.config.digital_twin and self._validated_inputs_dict:
+            # Match Ansible's run_once host selection using inventory order among validated fabric devices.
+            hostname = next(host.name for host in self.inventory.get_hosts("all", order="inventory") if host.name in self._validated_inputs_dict)
+            self._act_custom_configuration = get(self._validated_inputs_dict[hostname], "digital_twin.act_custom_configuration")
 
         pool_manager = PoolManager(self.config.full_output_dir)
         # Get avd_facts from PyAVD
@@ -727,6 +736,7 @@ class AvdV6Build:
         Ignores missing structured configs.
         """
         from pyavd import get_fabric_documentation
+        from pyavd._utils.normalize_yaml_data import normalize_yaml_data
         from pyavd._utils.strip_empties import strip_empties_from_dict
 
         # Ensure avd_facts shared memory was created in common_build_stage
@@ -766,19 +776,15 @@ class AvdV6Build:
             fabric_doc_dir.joinpath(f"{fabric_name}-p2p-links.csv").write_text(output.p2p_links_csv)
 
         if output.digital_twin:
-            from pyavd.api.fabric_documentation import ContainerlabDigitalTwin
+            from pyavd.api.fabric_documentation import ACTDigitalTwin, ContainerlabDigitalTwin
 
-            content = strip_empties_from_dict(
-                {
-                    str(key).replace("_", "-"): list(value) if isinstance(value, tuple) else value
-                    for key, value in dataclasses.asdict(output.digital_twin).items()
-                }
-            )
+            content = strip_empties_from_dict(normalize_yaml_data(output.digital_twin))
+            if isinstance(output.digital_twin, ACTDigitalTwin):
+                from pyavd._utils.digital_twin_custom_configuration import merge_act_custom_configuration
+
+                content = merge_act_custom_configuration(content, self._act_custom_configuration)
             fabric_doc_dir.mkdir(parents=True, exist_ok=True)
             if isinstance(output.digital_twin, ContainerlabDigitalTwin):
-                from pyavd._utils.normalize_yaml_data import normalize_yaml_data
-
-                content = strip_empties_from_dict(normalize_yaml_data(output.digital_twin))
                 topology_dir = self.config.full_output_dir.parent
                 if interface_mapping := content.pop("interface_mapping", None):
                     topology_dir.joinpath("interface_mapping.json").write_text(json.dumps(interface_mapping, indent=4) + "\n", encoding="utf-8")

@@ -10,23 +10,34 @@ from typing import TYPE_CHECKING, Any
 import yaml
 from ansible.parsing.yaml.dumper import AnsibleDumper
 
-from ansible_collections.arista.avd.plugins.plugin_utils.utils import YamlLoader, get_eos_designs_facts_path, write_file
+from ansible_collections.arista.avd.plugins.plugin_utils.utils import (
+    AVDFileHandler,
+    AVDVaultHandler,
+    YamlLoader,
+    get_eos_designs_facts_path,
+    get_tmp_paths,
+    write_file,
+)
 from ansible_collections.arista.avd.plugins.plugin_utils.utils.avd_action_plugin import AVDActionPlugin
 
 # Remove once we drop ansible-core <2.20; ansible-test then pins coverage >=7.10.1.
 if TYPE_CHECKING:  # pragma: no cover
     from pyavd._eos_designs.eos_designs_facts.schema import EosDesignsFacts
+    from pyavd._utils.digital_twin_custom_configuration import merge_act_custom_configuration
     from pyavd._utils.get import get
     from pyavd._utils.normalize_yaml_data import normalize_yaml_data as _normalize_yaml_data
     from pyavd._utils.strip_empties import strip_empties_from_dict
+    from pyavd.api.fabric_documentation import ACTDigitalTwin, ContainerlabDigitalTwin
     from pyavd.get_fabric_documentation import get_fabric_documentation
     from pyavd.j2filters import natural_sort
 
 try:
     from pyavd._eos_designs.eos_designs_facts.schema import EosDesignsFacts
+    from pyavd._utils.digital_twin_custom_configuration import merge_act_custom_configuration
     from pyavd._utils.get import get
     from pyavd._utils.normalize_yaml_data import normalize_yaml_data as _normalize_yaml_data
     from pyavd._utils.strip_empties import strip_empties_from_dict
+    from pyavd.api.fabric_documentation import ACTDigitalTwin, ContainerlabDigitalTwin
     from pyavd.get_fabric_documentation import get_fabric_documentation
     from pyavd.j2filters import natural_sort
 
@@ -118,8 +129,10 @@ class ActionModule(AVDActionPlugin):
 
         if output.digital_twin:
             content = strip_empties_from_dict(_normalize_yaml_data(output.digital_twin))
+            if isinstance(output.digital_twin, ACTDigitalTwin):
+                content = merge_act_custom_configuration(content, self.load_act_custom_configuration(task_vars["inventory_hostname"]))
             # for cLab we want empty `prefix` at all times in the topology to avoid modifying hostnames
-            if get(task_vars, "digital_twin.environment") == "containerlab" and hasattr(output.digital_twin, "prefix"):
+            if isinstance(output.digital_twin, ContainerlabDigitalTwin):
                 interface_mapping = content.pop("interface_mapping", None)
                 if interface_mapping:
                     changed = write_file(
@@ -193,3 +206,17 @@ class ActionModule(AVDActionPlugin):
 
         with file_path.open(mode="r", encoding="utf-8") as f:
             return json.load(f)
+
+    def load_act_custom_configuration(self, hostname: str) -> dict[str, Any] | None:
+        """Read and return fabric-wide ACT topology overrides."""
+        _templated_path, validated_path = get_tmp_paths(self.tmp_dir)
+        file_path = validated_path / f"{hostname}.json"
+        if not file_path.exists():
+            msg = (
+                f"Missing validated inputs for host '{hostname}' ({file_path}). "
+                "Ensure the 'arista.avd.validate_inputs' task ran successfully for this host and that no validation errors occurred."
+            )
+            raise FileNotFoundError(msg)
+
+        file_handler = AVDFileHandler(AVDVaultHandler(self._loader))
+        return get(file_handler.load_json(file_path), "digital_twin.act_custom_configuration")
