@@ -143,7 +143,7 @@ The topology file format depends on the target Digital Twin platform (e.g., `<FA
 
 Global Digital Twin settings are configured under the `digital_twin` key in the fabric variables.
 
-For a complete list of all available global Digital Twin configuration options, see the [Digital Twin Configuration](../../../ansible_collections/arista/avd/roles/eos_designs/docs/data-models.md#preview---digital-twin-settings) section in the eos_designs data models documentation.
+For a complete list of all available global Digital Twin configuration options, see the [Digital Twin Settings](../../../ansible_collections/arista/avd/roles/eos_designs/docs/data-models.md#preview-digital-twin-settings) section in the eos_designs data models documentation.
 
 ### Per-Node Digital Twin Configuration
 
@@ -673,7 +673,7 @@ The same applies to additional attributes in custom node definitions, node-type 
 
 Empty custom values (`null`, `""`, `[]`, and `{}`) are ignored, so they cannot be used to clear generated values. Values of `false` and `0` are kept.
 
-For the available fields and their requirements, see [Digital Twin Configuration](../../../ansible_collections/arista/avd/roles/eos_designs/docs/data-models.md#preview---digital-twin-settings).
+For the available fields and their requirements, see [Digital Twin Settings](../../../ansible_collections/arista/avd/roles/eos_designs/docs/data-models.md#preview-digital-twin-settings).
 
 #### ACT Examples
 
