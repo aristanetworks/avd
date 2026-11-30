@@ -190,6 +190,7 @@ ipv6 unicast-routing vrf TENANT_C
 ### Router OSPFv3
 
 #### VRF: default
+
                or default_timers %}
 
 | Parameter | Value |
@@ -216,6 +217,7 @@ ipv6 unicast-routing vrf TENANT_C
 | static | True | map1 |
 
 ##### Address Family IPv6
+
                    or router_ospfv3.address_family_ipv6.timers.spf.delay is arista.avd.defined
                    or router_ospfv3.address_family_ipv6.timers.lsa.rx.min_interval is arista.avd.defined
                    or router_ospfv3.address_family_ipv6.timers.lsa.tx.delay is arista.avd.defined %}
@@ -249,6 +251,7 @@ ipv6 unicast-routing vrf TENANT_C
 | static | True | map1 |
 
 #### VRF: MGMT
+
                    or vrf_timers %}
 
 | Parameter | Value |
@@ -278,6 +281,7 @@ ipv6 unicast-routing vrf TENANT_C
 | static | True | map1 |
 
 #### VRF: TEST
+
                    or vrf_timers %}
 
 | Parameter | Value |
@@ -292,6 +296,7 @@ ipv6 unicast-routing vrf TENANT_C
 | LSA TX Delay (initial/min/max, msec) | - |
 
 #### VRF: TEST_VRF
+
                    or vrf_timers %}
 
 | Parameter | Value |
@@ -306,6 +311,7 @@ ipv6 unicast-routing vrf TENANT_C
 | LSA TX Delay (initial/min/max, msec) | 400 / 700 / 1600 |
 
 ##### Address Family IPv6
+
                        or vrf.address_family_ipv6.timers.spf.delay is arista.avd.defined
                        or vrf.address_family_ipv6.timers.lsa.rx.min_interval is arista.avd.defined
                        or vrf.address_family_ipv6.timers.lsa.tx.delay is arista.avd.defined %}
@@ -328,6 +334,7 @@ ipv6 unicast-routing vrf TENANT_C
 | bgp | - | - |
 
 #### VRF: TEST_VRF2
+
                    or vrf_timers %}
 
 | Parameter | Value |
@@ -344,6 +351,7 @@ ipv6 unicast-routing vrf TENANT_C
 #### VRF: data
 
 ##### Address Family IPv4
+
                        or vrf.address_family_ipv4.timers.spf.delay is arista.avd.defined
                        or vrf.address_family_ipv4.timers.lsa.rx.min_interval is arista.avd.defined
                        or vrf.address_family_ipv4.timers.lsa.tx.delay is arista.avd.defined %}

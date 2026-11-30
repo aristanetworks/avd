@@ -108,6 +108,7 @@ ipv6 unicast-routing vrf IPv6_ROUTING_ENABLED_VRF
 ### Router OSPFv3
 
 #### VRF: default
+
                or default_timers %}
 
 | Parameter | Value |
@@ -122,6 +123,7 @@ ipv6 unicast-routing vrf IPv6_ROUTING_ENABLED_VRF
 | LSA TX Delay (initial/min/max, msec) | 1000 / 2000 / 5000 |
 
 ##### Address Family IPv4
+
                    or router_ospfv3.address_family_ipv4.timers.spf.delay is arista.avd.defined
                    or router_ospfv3.address_family_ipv4.timers.lsa.rx.min_interval is arista.avd.defined
                    or router_ospfv3.address_family_ipv4.timers.lsa.tx.delay is arista.avd.defined %}
@@ -152,6 +154,7 @@ ipv6 unicast-routing vrf IPv6_ROUTING_ENABLED_VRF
 | ospfv3 leaked match nssa-external | True | - |
 
 ##### Address Family IPv6
+
                    or router_ospfv3.address_family_ipv6.timers.spf.delay is arista.avd.defined
                    or router_ospfv3.address_family_ipv6.timers.lsa.rx.min_interval is arista.avd.defined
                    or router_ospfv3.address_family_ipv6.timers.lsa.tx.delay is arista.avd.defined %}

@@ -150,6 +150,7 @@ router ospf 703
 ### Router OSPFv3
 
 #### VRF: default
+
                or default_timers %}
 
 | Parameter | Value |
@@ -195,6 +196,7 @@ router ospf 703
 | static | - | map1 |
 
 #### VRF: Test
+
                    or vrf_timers %}
 
 | Parameter | Value |

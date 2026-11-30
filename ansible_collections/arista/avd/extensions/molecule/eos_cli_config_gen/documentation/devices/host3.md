@@ -407,6 +407,7 @@ router ospf 702
 #### VRF: default
 
 ##### Address Family IPv4
+
                    or router_ospfv3.address_family_ipv4.timers.spf.delay is arista.avd.defined
                    or router_ospfv3.address_family_ipv4.timers.lsa.rx.min_interval is arista.avd.defined
                    or router_ospfv3.address_family_ipv4.timers.lsa.tx.delay is arista.avd.defined %}
@@ -437,6 +438,7 @@ router ospf 702
 | ospfv3 leaked match nssa-external | True | map1 |
 
 ##### Address Family IPv6
+
                    or router_ospfv3.address_family_ipv6.timers.spf.delay is arista.avd.defined
                    or router_ospfv3.address_family_ipv6.timers.lsa.rx.min_interval is arista.avd.defined
                    or router_ospfv3.address_family_ipv6.timers.lsa.tx.delay is arista.avd.defined %}
