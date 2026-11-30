@@ -169,11 +169,11 @@ class TestTemplar:
     """Test the Templar class."""
 
     def test_cached_templar_retains_combined_template_working_set(self, tmp_path: Path, precompiled_dir: Path) -> None:
-        """Keep a config/doc-sized working set loaded instead of evicting its earliest templates."""
+        """Retain loaded templates as the shared working set grows."""
         source_dir = tmp_path / "sources"
         source_dir.mkdir()
-        # Config and documentation fixtures together currently use 419 templates, beyond Jinja's default 400.
-        template_names = [f"template{index}.j2" for index in range(419)]
+        # Exceed both Jinja's default 400-entry limit and a bounded cache of 512 entries.
+        template_names = [f"template{index}.j2" for index in range(513)]
         for name in template_names:
             (source_dir / name).write_text("{{ value }}")
         Templar(precompiled_dir).compile_templates_in_paths(precompiled_dir, [source_dir])

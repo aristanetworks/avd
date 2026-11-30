@@ -238,9 +238,9 @@ class Templar:
 @cache
 def _get_templar(precompiled_templates_path: Path) -> Templar:
     """Reuse a rendering environment for each precompiled template directory within this process."""
-    # Config and documentation together use 419 templates in the current feature fixtures. Jinja's default
-    # 400-entry LRU cache evicts templates when alternating between them. Leave room for the combined working set to grow.
-    return Templar(precompiled_templates_path=precompiled_templates_path, cache_size=512)
+    # Config and documentation use a finite set of packaged templates. Remove Jinja's default
+    # 400-entry LRU limit so templates remain cached when alternating between the two renderers.
+    return Templar(precompiled_templates_path=precompiled_templates_path, cache_size=-1)
 
 
 class ExtensionFileSystemLoader(FileSystemLoader):
