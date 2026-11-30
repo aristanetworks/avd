@@ -7593,10 +7593,11 @@ keys:
                         route_map:
                           type: str
                         include_leaked:
+                          description: This key is not used.
                           type: bool
                           deprecation:
                             warning: true
-                            removed: true
+                            remove_in_version: 7.0.0
                     match_internal:
                       type: dict
                       keys:

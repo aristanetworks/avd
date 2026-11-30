@@ -21485,14 +21485,22 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     class MatchExternal(AvdModel):
                         """Subclass of AvdModel."""
 
-                        _fields: ClassVar[dict] = {"enabled": {"type": bool}, "route_map": {"type": str}}
+                        _fields: ClassVar[dict] = {"enabled": {"type": bool}, "route_map": {"type": str}, "include_leaked": {"type": bool}}
                         enabled: bool
                         """Redistribute OSPFv3 leaked routes learned from external sources."""
                         route_map: str | None
+                        include_leaked: bool | None
+                        """This key is not used."""
 
                         if TYPE_CHECKING:
 
-                            def __init__(self, *, enabled: bool | UndefinedType = Undefined, route_map: str | UndefinedType | None = Undefined) -> None:
+                            def __init__(
+                                self,
+                                *,
+                                enabled: bool | UndefinedType = Undefined,
+                                route_map: str | UndefinedType | None = Undefined,
+                                include_leaked: bool | UndefinedType | None = Undefined,
+                            ) -> None:
                                 """
                                 MatchExternal.
 
@@ -21502,6 +21510,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                                 Args:
                                     enabled: Redistribute OSPFv3 leaked routes learned from external sources.
                                     route_map: route_map
+                                    include_leaked: This key is not used.
 
                                 """
 
