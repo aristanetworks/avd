@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING
 from jinja2.runtime import Undefined
 from jinja2.utils import Namespace
 
-from pyavd._utils.natural_sort import _scan_key
+from pyavd._utils.natural_sort_helpers import _scan_key
 
 if TYPE_CHECKING:
     from typing import Any, TypeVar

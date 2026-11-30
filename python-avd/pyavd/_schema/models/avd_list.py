@@ -7,7 +7,7 @@ from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from typing import TYPE_CHECKING, Any, ClassVar, Generic, Literal, cast, overload
 
 from pyavd._schema.coerce_type import coerce_type
-from pyavd._utils.natural_sort import _scan_key
+from pyavd._utils.natural_sort_helpers import _scan_key
 from pyavd._utils.undefined import Undefined, UndefinedType
 
 from .avd_base import AvdBase
