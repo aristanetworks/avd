@@ -10,6 +10,8 @@ from typing import TYPE_CHECKING
 from jinja2.runtime import Undefined
 from jinja2.utils import Namespace
 
+from pyavd._utils.natural_sort import _scan_key
+
 if TYPE_CHECKING:
     from typing import Any, TypeVar
 
@@ -79,26 +81,3 @@ def _default_sort_value(item: Mapping | Namespace, sort_key: str, strict: bool, 
         msg = f"Missing attribute '{sort_key}' in item to sort {item}."
         raise KeyError(msg)
     return f"~{str(item).lstrip('<')}"
-
-
-def _scan_key(text: str, ignore_case: bool) -> list[int | str]:
-    """Build a natural sort key from decimal-digit and text runs."""
-    if text.isdecimal():
-        return ["", int(text)]
-    if ignore_case:
-        text = text.lower()
-    parts: list[int | str] = []
-    start = 0
-    in_digits = False
-    for index, char in enumerate(text):
-        is_digit = char.isdecimal()
-        if is_digit == in_digits:
-            continue
-        fragment = text[start:index]
-        parts.append(int(fragment) if in_digits else fragment)
-        start = index
-        in_digits = is_digit
-
-    fragment = text[start:]
-    parts.append(int(fragment) if in_digits else fragment)
-    return parts

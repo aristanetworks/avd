@@ -3,12 +3,12 @@
 # that can be found in the LICENSE file.
 from __future__ import annotations
 
-import re
 from collections.abc import Iterable, Iterator, Sequence
 from typing import TYPE_CHECKING, ClassVar, Generic, Literal, cast, overload
 
 from pyavd._errors import AristaAvdDuplicateDataError
 from pyavd._schema.coerce_type import coerce_type
+from pyavd._utils.natural_sort import _scan_key
 from pyavd._utils.undefined import Undefined, UndefinedType
 
 from .avd_base import AvdBase
@@ -19,8 +19,6 @@ if TYPE_CHECKING:
 
     from .avd_model import AvdModel
     from .type_vars import T, T_AvdIndexedList
-
-NATURAL_SORT_PATTERN = re.compile(r"(\d+)")
 
 
 class AvdIndexedList(Sequence[T_AvdModel], AvdBase, Generic[T_PrimaryKey, T_AvdModel]):  # noqa: PLW1641 - __hash__ will be set to None.
@@ -170,14 +168,9 @@ class AvdIndexedList(Sequence[T_AvdModel], AvdBase, Generic[T_PrimaryKey, T_AvdM
     def _natural_sorted(self, ignore_case: bool = True) -> Self:
         """Return new instance where the items are natural sorted by primary key."""
 
-        def convert(text: str) -> int | str:
-            if text.isdigit():
-                return int(text)
-            return text.lower() if ignore_case else text
-
         def key(value: T_AvdModel) -> list[int | str]:
             primary_key = getattr(value, self._primary_key)
-            return [convert(c) for c in re.split(NATURAL_SORT_PATTERN, str(primary_key))]
+            return _scan_key(str(primary_key), ignore_case)
 
         cls = type(self)
         return cls(sorted(self.values(), key=key))
