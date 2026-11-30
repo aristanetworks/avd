@@ -20,7 +20,7 @@ one full-scenario facts case, and one 15-device synthetic workflow:
   the per-host timed path. It also benchmarks fabric-wide facts generation for
   the full scenario.
 - `test_large_fabric_scaling.py` benchmarks a deterministic synthetic full
-  workflow. The 15-device case runs in the default suite; the 150-device case is
+  workflow. The 15-device case runs in the default suite; the 90-device case is
   marked `benchmark_scale` so it can be excluded from smaller runs.
   Adjacent L3 leaves form MLAG pairs; each L2 leaf has a port-channel to both
   members of one pair. Access ports, uplinks, MLAG peer links, and downlinks use
@@ -32,7 +32,7 @@ service density, and two uplinks per leaf constant:
 | Devices | Spines | L3 leaves | L2 leaves | VRFs | SVIs per VRF |
 |---------|--------|-----------|-----------|------|--------------|
 | 15      | 3      | 6         | 6         | 5    | 10           |
-| 150     | 30     | 60        | 60        | 5    | 10           |
+| 90      | 18     | 36        | 36        | 5    | 10           |
 
 Add sizes in multiples of 15 to the `device_count` parameters in
 `test_large_fabric_scaling.py`; role counts are derived from that size. Compare
@@ -65,10 +65,12 @@ tokenless CodSpeed upload, and no write-capable checkout token. It runs on:
 
 There is no scheduled or manually dispatched GitHub Actions run.
 
-This diagnostic branch includes the 150-device case in CI, using three parallel
-jobs: simulation of the 15 default cases, simulation of only the 150-device case,
-and memory profiling of all 16 cases. Splitting simulation gives the 150-device
-case its own execution-time budget. The memory profiler uses
+This diagnostic branch includes the same 90-device scale case in simulation and
+memory profiling, using CodSpeed 5.8.0 and three parallel jobs: simulation of the
+15 default cases, simulation of only the 90-device case, and memory profiling of
+all 16 cases. Splitting simulation gives the 90-device case its own execution-time
+budget. Larger 150- and 1,500-device experiments are reserved for runs outside CI.
+The memory profiler uses
 `CODSPEED_MEMTRACK_STACK_BUDGET=32768` to test 32 KiB stack captures.
 Each job uploads results separately. The memory job installs `libc6-dbg` for
 native symbol resolution and also reports peak physical memory on supported
@@ -109,4 +111,4 @@ make benchmark-scaling
   work.
 - Batch very small operations instead of adding noisy micro-benchmarks.
 - Keep default CI benchmark count and runtime low. This diagnostic branch
-  temporarily includes the 150-device scale case in both CI modes.
+  temporarily includes the 90-device scale case in both CI modes.

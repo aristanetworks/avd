@@ -21,7 +21,7 @@ if TYPE_CHECKING:
     "device_count",
     [
         pytest.param(15, id="15_devices"),
-        pytest.param(150, marks=pytest.mark.benchmark_scale, id="150_devices"),
+        pytest.param(90, marks=pytest.mark.benchmark_scale, id="90_devices"),
     ],
 )
 def test_large_fabric_full_workflow_benchmark(
@@ -43,7 +43,7 @@ def test_large_fabric_full_workflow_benchmark(
     L3 leaves form MLAG pairs; each L2 leaf uplinks to both members of one pair.
     Compare the results to assess scaling; linear runtime is not assumed.
 
-    The 150-device test is marked so smaller runs can exclude it with ``-m "not benchmark_scale"``.
+    The 90-device test is marked so smaller runs can exclude it with ``-m "not benchmark_scale"``.
     """
     # Generate synthetic inventory (outside benchmark).
     fabric_scale = device_count // 15
