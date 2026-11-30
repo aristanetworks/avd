@@ -134,7 +134,7 @@ repos:
           - 'deepmerge>=1.1.1'
           - 'gitpython>=3.2.1'
           - 'jinja2>=3.1.6'
-          - 'jsonschema-rs>=0.61.2'
+          - 'jsonschema-rs>=0.63.0'
           - 'pyavd-utils==0.0.14'
           - 'pyavd-utils-gen==0.0.14'
           - 'pytest>=9.2.0'
@@ -301,7 +301,7 @@ repos:
         pass_filenames: false
         additional_dependencies:
           - deepmerge>=1.1.1
-          - jsonschema-rs>=0.61.2
+          - jsonschema-rs>=0.63.0
           - PyYAML>=6.0.4
           - pyavd-utils-gen==0.0.14
           - referencing>=0.37.0
