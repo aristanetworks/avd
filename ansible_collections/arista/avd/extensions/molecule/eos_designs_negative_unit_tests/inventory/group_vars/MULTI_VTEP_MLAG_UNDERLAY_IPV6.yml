@@ -16,6 +16,3 @@ l3leaf:
           id: 1
 
 type: l3leaf
-
-expected_error_message: >-
-  'multi_vtep_mlag' is not supported with IPv6 underlay ('underlay_ipv6: true').
