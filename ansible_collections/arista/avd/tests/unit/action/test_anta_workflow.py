@@ -993,8 +993,8 @@ def test_build_anta_runner_objects_skips_device_validation(
         call(hostname=name, structured_config=structured_config[name], fabric_data=fabric_data, settings=settings.return_value) for name in expected_devices
     ]
     assert build_device.call_args_list == [call(name) for name in expected_devices]
-    assert inventory.add_device.call_args_list == [call(device) for _ in expected_devices]
-    catalog.merge_catalogs.assert_called_once_with([user_catalog, *[generated_catalog for _ in expected_devices]])
+    assert inventory.add_device.call_args_list == [call(device) for _device_name in expected_devices]
+    catalog.merge_catalogs.assert_called_once_with([user_catalog, *[generated_catalog for _device_name in expected_devices]])
     assert fabric_data.devices["leaf1"].is_deployed
     assert str(fabric_data.loopback0_mapping["leaf1"]) == "192.0.2.1"
     assert fabric_data.loopback0_mapping["leaf1"] in fabric_data.underlay_reachability_targets
@@ -1059,7 +1059,7 @@ def test_build_anta_runner_objects_retains_skipped_device_as_lldp_target(monkeyp
         patch(f"{MODULE_PATH}.AntaInventory", return_value=inventory),
         patch(f"{MODULE_PATH}.build_anta_device", return_value=device) as build_device,
     ):
-        _, returned_inventory, catalog = build_anta_runner_objects(["leaf1", "leaf2"])
+        _result_manager, returned_inventory, catalog = build_anta_runner_objects(["leaf1", "leaf2"])
 
     assert returned_inventory is inventory
     build_device.assert_called_once_with("leaf2")
