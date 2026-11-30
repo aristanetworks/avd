@@ -428,10 +428,10 @@ router ospfv3
       redistribute isis include leaked level-1 route-map map1
       redistribute ospfv3 leaked
       redistribute static include leaked route-map map1
-      lsa limit 9100 warning limit 70 percent exceed-action warn
       timers spf delay initial 2500 7000 30000
       timers lsa rx min interval 3000
       timers lsa tx delay initial 1500 3000 7000
+      lsa limit 9100 warning limit 70 percent exceed-action warn
 ```
 
 ### Router BGP

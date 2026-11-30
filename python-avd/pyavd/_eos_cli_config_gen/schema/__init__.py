@@ -67686,7 +67686,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             disabled_time: int | None
             """Minutes to shut down the instance."""
             incident_count: IncidentCount
-            """Subclass of AvdModel."""
+            """
+            Configure incident counting when the maximum number of LSAs is reached.
+
+            Subclass of AvdModel.
+            """
             exceed_action_warn: bool | None
             """
             Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
@@ -67715,7 +67719,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     Args:
                         limit: Configure maximum number of LSAs permitted (0 for unlimited).
                         disabled_time: Minutes to shut down the instance.
-                        incident_count: Subclass of AvdModel.
+                        incident_count:
+                           Configure incident counting when the maximum number of LSAs is reached.
+
+                           Subclass of AvdModel.
                         exceed_action_warn:
                            Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
                            `incident_count` is set.
@@ -67952,7 +67959,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 disabled_time: int | None
                 """Minutes to shut down the instance."""
                 incident_count: IncidentCount
-                """Subclass of AvdModel."""
+                """
+                Configure incident counting when the maximum number of LSAs is reached.
+
+                Subclass of AvdModel.
+                """
                 exceed_action_warn: bool | None
                 """
                 Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
@@ -67981,7 +67992,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         Args:
                             limit: Configure maximum number of LSAs permitted (0 for unlimited).
                             disabled_time: Minutes to shut down the instance.
-                            incident_count: Subclass of AvdModel.
+                            incident_count:
+                               Configure incident counting when the maximum number of LSAs is reached.
+
+                               Subclass of AvdModel.
                             exceed_action_warn:
                                Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
                                `incident_count` is set.
@@ -68501,7 +68515,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             auto_cost_reference_bandwidth: int | None
             """Reference bandwidth in Mbps."""
             lsa: Lsa
-            """Subclass of AvdModel."""
+            """
+            Configure OSPFv3 LSA limits for this address family.
+
+            Subclass of AvdModel.
+            """
             timers: Timers
             """Subclass of AvdModel."""
             redistribute: Redistribute
@@ -68539,7 +68557,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         bfd_adjacency_state_any: Allow BFD sessions to be established in any OSPFv3 adjacency state for this address family.
                         passive_interface_default: passive_interface_default
                         auto_cost_reference_bandwidth: Reference bandwidth in Mbps.
-                        lsa: Subclass of AvdModel.
+                        lsa:
+                           Configure OSPFv3 LSA limits for this address family.
+
+                           Subclass of AvdModel.
                         timers: Subclass of AvdModel.
                         redistribute:
                            Redistribute routes into OSPFv3.
@@ -68915,7 +68936,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 disabled_time: int | None
                 """Minutes to shut down the instance."""
                 incident_count: IncidentCount
-                """Subclass of AvdModel."""
+                """
+                Configure incident counting when the maximum number of LSAs is reached.
+
+                Subclass of AvdModel.
+                """
                 exceed_action_warn: bool | None
                 """
                 Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
@@ -68944,7 +68969,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         Args:
                             limit: Configure maximum number of LSAs permitted (0 for unlimited).
                             disabled_time: Minutes to shut down the instance.
-                            incident_count: Subclass of AvdModel.
+                            incident_count:
+                               Configure incident counting when the maximum number of LSAs is reached.
+
+                               Subclass of AvdModel.
                             exceed_action_warn:
                                Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
                                `incident_count` is set.
@@ -69172,7 +69200,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             auto_cost_reference_bandwidth: int | None
             """Reference bandwidth in Mbps."""
             lsa: Lsa
-            """Subclass of AvdModel."""
+            """
+            Configure OSPFv3 LSA limits for this address family.
+
+            Subclass of AvdModel.
+            """
             timers: Timers
             """Subclass of AvdModel."""
 
@@ -69208,7 +69240,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         bfd_adjacency_state_any: Allow BFD sessions to be established in any OSPFv3 adjacency state for this address family.
                         passive_interface_default: passive_interface_default
                         auto_cost_reference_bandwidth: Reference bandwidth in Mbps.
-                        lsa: Subclass of AvdModel.
+                        lsa:
+                           Configure OSPFv3 LSA limits for this address family.
+
+                           Subclass of AvdModel.
                         timers: Subclass of AvdModel.
 
                     """
@@ -69255,7 +69290,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 disabled_time: int | None
                 """Minutes to shut down the instance."""
                 incident_count: IncidentCount
-                """Subclass of AvdModel."""
+                """
+                Configure incident counting when the maximum number of LSAs is reached.
+
+                Subclass of AvdModel.
+                """
                 exceed_action_warn: bool | None
                 """
                 Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
@@ -69284,7 +69323,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         Args:
                             limit: Configure maximum number of LSAs permitted (0 for unlimited).
                             disabled_time: Minutes to shut down the instance.
-                            incident_count: Subclass of AvdModel.
+                            incident_count:
+                               Configure incident counting when the maximum number of LSAs is reached.
+
+                               Subclass of AvdModel.
                             exceed_action_warn:
                                Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
                                `incident_count` is set.
@@ -69525,7 +69567,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     disabled_time: int | None
                     """Minutes to shut down the instance."""
                     incident_count: IncidentCount
-                    """Subclass of AvdModel."""
+                    """
+                    Configure incident counting when the maximum number of LSAs is reached.
+
+                    Subclass of AvdModel.
+                    """
                     exceed_action_warn: bool | None
                     """
                     Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
@@ -69554,7 +69600,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             Args:
                                 limit: Configure maximum number of LSAs permitted (0 for unlimited).
                                 disabled_time: Minutes to shut down the instance.
-                                incident_count: Subclass of AvdModel.
+                                incident_count:
+                                   Configure incident counting when the maximum number of LSAs is reached.
+
+                                   Subclass of AvdModel.
                                 exceed_action_warn:
                                    Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
                                    `incident_count` is set.
@@ -70079,7 +70128,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 auto_cost_reference_bandwidth: int | None
                 """Reference bandwidth in Mbps."""
                 lsa: Lsa
-                """Subclass of AvdModel."""
+                """
+                Configure OSPFv3 LSA limits for this address family.
+
+                Subclass of AvdModel.
+                """
                 timers: Timers
                 """Subclass of AvdModel."""
                 redistribute: Redistribute
@@ -70117,7 +70170,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             bfd_adjacency_state_any: Allow BFD sessions to be established in any OSPFv3 adjacency state for this address family.
                             passive_interface_default: passive_interface_default
                             auto_cost_reference_bandwidth: Reference bandwidth in Mbps.
-                            lsa: Subclass of AvdModel.
+                            lsa:
+                               Configure OSPFv3 LSA limits for this address family.
+
+                               Subclass of AvdModel.
                             timers: Subclass of AvdModel.
                             redistribute:
                                Redistribute routes into OSPFv3.
@@ -70498,7 +70554,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     disabled_time: int | None
                     """Minutes to shut down the instance."""
                     incident_count: IncidentCount
-                    """Subclass of AvdModel."""
+                    """
+                    Configure incident counting when the maximum number of LSAs is reached.
+
+                    Subclass of AvdModel.
+                    """
                     exceed_action_warn: bool | None
                     """
                     Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
@@ -70527,7 +70587,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             Args:
                                 limit: Configure maximum number of LSAs permitted (0 for unlimited).
                                 disabled_time: Minutes to shut down the instance.
-                                incident_count: Subclass of AvdModel.
+                                incident_count:
+                                   Configure incident counting when the maximum number of LSAs is reached.
+
+                                   Subclass of AvdModel.
                                 exceed_action_warn:
                                    Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
                                    `incident_count` is set.
@@ -70755,7 +70818,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 auto_cost_reference_bandwidth: int | None
                 """Reference bandwidth in Mbps."""
                 lsa: Lsa
-                """Subclass of AvdModel."""
+                """
+                Configure OSPFv3 LSA limits for this address family.
+
+                Subclass of AvdModel.
+                """
                 timers: Timers
                 """Subclass of AvdModel."""
 
@@ -70791,7 +70858,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             bfd_adjacency_state_any: Allow BFD sessions to be established in any OSPFv3 adjacency state for this address family.
                             passive_interface_default: passive_interface_default
                             auto_cost_reference_bandwidth: Reference bandwidth in Mbps.
-                            lsa: Subclass of AvdModel.
+                            lsa:
+                               Configure OSPFv3 LSA limits for this address family.
+
+                               Subclass of AvdModel.
                             timers: Subclass of AvdModel.
 
                         """
@@ -70836,7 +70906,14 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             auto_cost_reference_bandwidth: int | None
             """Reference bandwidth in Mbps."""
             lsa: Lsa
-            """Subclass of AvdModel."""
+            """
+            Configure OSPFv3 LSA limits in this VRF. An address-family `lsa` setting suppresses the shared `lsa
+            limit` command
+            only when that address family is enabled (`enabled: true`) in this VRF.
+
+            Subclass of
+            AvdModel.
+            """
             timers: Timers
             """Subclass of AvdModel."""
             address_family_ipv4: AddressFamilyIpv4
@@ -70904,7 +70981,13 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                            adjacency command is rendered only when that family setting is true.
                         passive_interface_default: passive_interface_default
                         auto_cost_reference_bandwidth: Reference bandwidth in Mbps.
-                        lsa: Subclass of AvdModel.
+                        lsa:
+                           Configure OSPFv3 LSA limits in this VRF. An address-family `lsa` setting suppresses the shared `lsa
+                           limit` command
+                           only when that address family is enabled (`enabled: true`) in this VRF.
+
+                           Subclass of
+                           AvdModel.
                         timers: Subclass of AvdModel.
                         address_family_ipv4:
                            Address family IPv4 configuration.
@@ -70968,7 +71051,14 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         auto_cost_reference_bandwidth: int | None
         """Reference bandwidth in Mbps."""
         lsa: Lsa
-        """Subclass of AvdModel."""
+        """
+        Configure OSPFv3 LSA limits. An address-family `lsa` setting suppresses the shared `lsa limit`
+        command
+        only when that address family is enabled (`enabled: true`) under this router OSPFv3
+        instance.
+
+        Subclass of AvdModel.
+        """
         timers: Timers
         """Subclass of AvdModel."""
         address_family_ipv4: AddressFamilyIpv4
@@ -71035,7 +71125,13 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                        command is rendered only when that family setting is true.
                     passive_interface_default: passive_interface_default
                     auto_cost_reference_bandwidth: Reference bandwidth in Mbps.
-                    lsa: Subclass of AvdModel.
+                    lsa:
+                       Configure OSPFv3 LSA limits. An address-family `lsa` setting suppresses the shared `lsa limit`
+                       command
+                       only when that address family is enabled (`enabled: true`) under this router OSPFv3
+                       instance.
+
+                       Subclass of AvdModel.
                     timers: Subclass of AvdModel.
                     address_family_ipv4:
                        Address family IPv4 configuration.

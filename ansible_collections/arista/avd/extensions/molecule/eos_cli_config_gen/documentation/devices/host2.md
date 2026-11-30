@@ -1604,6 +1604,25 @@ router ospf 701
 | LSA RX Min Interval (msec) | - |
 | LSA TX Delay (initial/min/max, msec) | - |
 
+#### VRF: ZERO_LIMIT
+
+| Parameter | Value |
+| --------- | ----- |
+| Router ID | - |
+| BFD Default | - |
+| BFD Adjacency State Any | - |
+| Passive Interface Default | - |
+| Auto Cost Reference Bandwidth | - |
+| LSA Limit | 0 |
+| LSA Disabled Time | - |
+| LSA Incident Count Limit | - |
+| LSA Incident Count Clear Timeout | - |
+| LSA Warning Limit | - |
+| LSA Exceed Action Warn | - |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
+
 #### VRF: data
 
 | Parameter | Value |
@@ -1754,6 +1773,9 @@ router ospfv3 vrf WARN_FALSE
 !
 router ospfv3 vrf WARN_ONLY
    lsa limit 8000 warning limit 65 percent exceed-action warn
+!
+router ospfv3 vrf ZERO_LIMIT
+   lsa limit 0
 !
 router ospfv3 vrf data
    router-id 2.2.2.2

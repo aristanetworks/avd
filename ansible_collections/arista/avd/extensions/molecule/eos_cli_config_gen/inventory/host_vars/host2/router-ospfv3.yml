@@ -189,6 +189,7 @@ router_ospfv3:
         lsa:
           limit: 4100
           disabled_time: 9
+          exceed_action_warn: true # won't render as disabled_time is set
         redistribute:
           bgp:
             enabled: true
@@ -262,3 +263,6 @@ router_ospfv3:
         limit: 8000
         warning_limit: 65
         exceed_action_warn: false
+    - name: ZERO_LIMIT
+      lsa:
+        limit: 0

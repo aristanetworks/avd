@@ -36,6 +36,9 @@ keys:
         description: Reference bandwidth in Mbps.
       lsa:
         type: dict
+        description: |-
+          Configure OSPFv3 LSA limits. An address-family `lsa` setting suppresses the shared `lsa limit` command
+          only when that address family is enabled (`enabled: true`) under this router OSPFv3 instance.
         keys:
           limit:
             type: int
@@ -50,6 +53,7 @@ keys:
             description: Minutes to shut down the instance.
           incident_count:
             type: dict
+            description: Configure incident counting when the maximum number of LSAs is reached.
             keys:
               clear_timeout:
                 type: int
@@ -165,6 +169,7 @@ keys:
             description: Reference bandwidth in Mbps.
           lsa:
             type: dict
+            description: Configure OSPFv3 LSA limits for this address family.
             $ref: "eos_cli_config_gen#/keys/router_ospfv3/keys/lsa"
           timers:
             type: dict
@@ -309,6 +314,9 @@ keys:
               description: Reference bandwidth in Mbps.
             lsa:
               type: dict
+              description: |-
+                Configure OSPFv3 LSA limits in this VRF. An address-family `lsa` setting suppresses the shared `lsa limit` command
+                only when that address family is enabled (`enabled: true`) in this VRF.
               $ref: "eos_cli_config_gen#/keys/router_ospfv3/keys/lsa"
             timers:
               type: dict

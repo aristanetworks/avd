@@ -61,32 +61,6 @@
 {%             set default_vrf_bfd_adjacency_state_any = router_ospfv3.bfd_adjacency_state_any | arista.avd.default('-') %}
 {%             set default_vrf_passive_interface_default = router_ospfv3.passive_interface_default | arista.avd.default('-') %}
 {%             set default_vrf_auto_cost_reference_bandwidth = router_ospfv3.auto_cost_reference_bandwidth | arista.avd.default('-') %}
-{%             set default_vrf_lsa_limit = router_ospfv3.lsa.limit if default_lsa else '-' %}
-{%             set default_vrf_lsa_disabled_time = '-' %}
-{%             set default_vrf_lsa_incident_count_limit = '-' %}
-{%             set default_vrf_lsa_incident_count_clear_timeout = '-' %}
-{%             set default_vrf_lsa_warning_limit = '-' %}
-{%             set default_vrf_lsa_exceed_action_warn = '-' %}
-{%             if default_lsa %}
-{%                 set lsa_limit_has_disabled_or_incident = router_ospfv3.lsa.disabled_time is arista.avd.defined
-                       or router_ospfv3.lsa.incident_count.limit is arista.avd.defined
-                       or router_ospfv3.lsa.incident_count.clear_timeout is arista.avd.defined %}
-{%                 if router_ospfv3.lsa.disabled_time is arista.avd.defined %}
-{%                     set default_vrf_lsa_disabled_time = router_ospfv3.lsa.disabled_time ~ ' minutes' %}
-{%                 endif %}
-{%                 if router_ospfv3.lsa.incident_count.limit is arista.avd.defined %}
-{%                     set default_vrf_lsa_incident_count_limit = router_ospfv3.lsa.incident_count.limit %}
-{%                 endif %}
-{%                 if router_ospfv3.lsa.incident_count.clear_timeout is arista.avd.defined %}
-{%                     set default_vrf_lsa_incident_count_clear_timeout = router_ospfv3.lsa.incident_count.clear_timeout ~ ' minutes' %}
-{%                 endif %}
-{%                 if router_ospfv3.lsa.warning_limit is arista.avd.defined %}
-{%                     set default_vrf_lsa_warning_limit = router_ospfv3.lsa.warning_limit ~ ' percent' %}
-{%                 endif %}
-{%                 if not lsa_limit_has_disabled_or_incident and router_ospfv3.lsa.exceed_action_warn is arista.avd.defined %}
-{%                     set default_vrf_lsa_exceed_action_warn = router_ospfv3.lsa.exceed_action_warn %}
-{%                 endif %}
-{%             endif %}
 {%             set default_spf_timers = router_ospfv3.timers.spf.delay.initial ~ " / " ~ router_ospfv3.timers.spf.delay.min_hold_time ~ " / " ~ router_ospfv3.timers.spf.delay.max_wait_time if default_spf_timers_configured else '-' %}
 {%             set default_lsa_rx_min_interval = router_ospfv3.timers.lsa.rx.min_interval if default_lsa_rx_timer_configured else '-' %}
 {%             set default_lsa_tx_delay = router_ospfv3.timers.lsa.tx.delay.initial ~ " / " ~ router_ospfv3.timers.lsa.tx.delay.min ~ " / " ~ router_ospfv3.timers.lsa.tx.delay.max if default_lsa_tx_timer_configured else '-' %}
@@ -99,6 +73,15 @@
 | Passive Interface Default | {{ default_vrf_passive_interface_default if default_passive_interface_default else '-' }} |
 | Auto Cost Reference Bandwidth | {{ default_vrf_auto_cost_reference_bandwidth if default_auto_cost_reference_bandwidth else '-' }} |
 {%             if default_lsa %}
+{%                 set default_vrf_lsa_limit = router_ospfv3.lsa.limit %}
+{%                 set default_vrf_lsa_disabled_time = router_ospfv3.lsa.disabled_time ~ ' minutes' if router_ospfv3.lsa.disabled_time is arista.avd.defined else '-' %}
+{%                 set default_vrf_lsa_incident_count_limit = router_ospfv3.lsa.incident_count.limit | arista.avd.default('-') %}
+{%                 set default_vrf_lsa_incident_count_clear_timeout = router_ospfv3.lsa.incident_count.clear_timeout ~ ' minutes' if router_ospfv3.lsa.incident_count.clear_timeout is arista.avd.defined else '-' %}
+{%                 set default_vrf_lsa_warning_limit = router_ospfv3.lsa.warning_limit ~ ' percent' if router_ospfv3.lsa.warning_limit is arista.avd.defined else '-' %}
+{%                 set lsa_limit_has_disabled_or_incident = router_ospfv3.lsa.disabled_time is arista.avd.defined
+                       or router_ospfv3.lsa.incident_count.limit is arista.avd.defined
+                       or router_ospfv3.lsa.incident_count.clear_timeout is arista.avd.defined %}
+{%                 set default_vrf_lsa_exceed_action_warn = router_ospfv3.lsa.exceed_action_warn | arista.avd.default('-') if not lsa_limit_has_disabled_or_incident else '-' %}
 | LSA Limit | {{ default_vrf_lsa_limit }} |
 | LSA Disabled Time | {{ default_vrf_lsa_disabled_time }} |
 | LSA Incident Count Limit | {{ default_vrf_lsa_incident_count_limit }} |
@@ -127,32 +110,6 @@
 {%                 set af_bfd_adjacency_state_any = router_ospfv3.address_family_ipv4.bfd_adjacency_state_any | arista.avd.default('-') %}
 {%                 set af_passive_interface_default = router_ospfv3.address_family_ipv4.passive_interface_default | arista.avd.default('-') %}
 {%                 set af_auto_cost_reference_bandwidth = router_ospfv3.address_family_ipv4.auto_cost_reference_bandwidth | arista.avd.default('-') %}
-{%                 set af_lsa_limit = router_ospfv3.address_family_ipv4.lsa.limit | arista.avd.default('-') %}
-{%                 set af_lsa_disabled_time = '-' %}
-{%                 set af_lsa_incident_count_limit = '-' %}
-{%                 set af_lsa_incident_count_clear_timeout = '-' %}
-{%                 set af_lsa_warning_limit = '-' %}
-{%                 set af_lsa_exceed_action_warn = '-' %}
-{%                 if router_ospfv3.address_family_ipv4.lsa is arista.avd.defined %}
-{%                     set lsa_limit_has_disabled_or_incident = router_ospfv3.address_family_ipv4.lsa.disabled_time is arista.avd.defined
-                           or router_ospfv3.address_family_ipv4.lsa.incident_count.limit is arista.avd.defined
-                           or router_ospfv3.address_family_ipv4.lsa.incident_count.clear_timeout is arista.avd.defined %}
-{%                     if router_ospfv3.address_family_ipv4.lsa.disabled_time is arista.avd.defined %}
-{%                         set af_lsa_disabled_time = router_ospfv3.address_family_ipv4.lsa.disabled_time ~ ' minutes' %}
-{%                     endif %}
-{%                     if router_ospfv3.address_family_ipv4.lsa.incident_count.limit is arista.avd.defined %}
-{%                         set af_lsa_incident_count_limit = router_ospfv3.address_family_ipv4.lsa.incident_count.limit %}
-{%                     endif %}
-{%                     if router_ospfv3.address_family_ipv4.lsa.incident_count.clear_timeout is arista.avd.defined %}
-{%                         set af_lsa_incident_count_clear_timeout = router_ospfv3.address_family_ipv4.lsa.incident_count.clear_timeout ~ ' minutes' %}
-{%                     endif %}
-{%                     if router_ospfv3.address_family_ipv4.lsa.warning_limit is arista.avd.defined %}
-{%                         set af_lsa_warning_limit = router_ospfv3.address_family_ipv4.lsa.warning_limit ~ ' percent' %}
-{%                     endif %}
-{%                     if not lsa_limit_has_disabled_or_incident and router_ospfv3.address_family_ipv4.lsa.exceed_action_warn is arista.avd.defined %}
-{%                         set af_lsa_exceed_action_warn = router_ospfv3.address_family_ipv4.lsa.exceed_action_warn %}
-{%                     endif %}
-{%                 endif %}
 {%                 set af_spf_timers = router_ospfv3.address_family_ipv4.timers.spf.delay.initial ~ " / " ~ router_ospfv3.address_family_ipv4.timers.spf.delay.min_hold_time ~ " / " ~ router_ospfv3.address_family_ipv4.timers.spf.delay.max_wait_time if router_ospfv3.address_family_ipv4.timers.spf.delay is arista.avd.defined else '-' %}
 {%                 set af_lsa_rx_min_interval = router_ospfv3.address_family_ipv4.timers.lsa.rx.min_interval if router_ospfv3.address_family_ipv4.timers.lsa.rx.min_interval is arista.avd.defined else '-' %}
 {%                 set af_lsa_tx_delay = router_ospfv3.address_family_ipv4.timers.lsa.tx.delay.initial ~ " / " ~ router_ospfv3.address_family_ipv4.timers.lsa.tx.delay.min ~ " / " ~ router_ospfv3.address_family_ipv4.timers.lsa.tx.delay.max if router_ospfv3.address_family_ipv4.timers.lsa.tx.delay is arista.avd.defined else '-' %}
@@ -165,6 +122,15 @@
 | Passive Interface Default | {{ af_passive_interface_default }} |
 | Auto Cost Reference Bandwidth | {{ af_auto_cost_reference_bandwidth }} |
 {%                 if router_ospfv3.address_family_ipv4.lsa is arista.avd.defined %}
+{%                     set af_lsa_limit = router_ospfv3.address_family_ipv4.lsa.limit | arista.avd.default('-') %}
+{%                     set af_lsa_disabled_time = router_ospfv3.address_family_ipv4.lsa.disabled_time ~ ' minutes' if router_ospfv3.address_family_ipv4.lsa.disabled_time is arista.avd.defined else '-' %}
+{%                     set af_lsa_incident_count_limit = router_ospfv3.address_family_ipv4.lsa.incident_count.limit | arista.avd.default('-') %}
+{%                     set af_lsa_incident_count_clear_timeout = router_ospfv3.address_family_ipv4.lsa.incident_count.clear_timeout ~ ' minutes' if router_ospfv3.address_family_ipv4.lsa.incident_count.clear_timeout is arista.avd.defined else '-' %}
+{%                     set af_lsa_warning_limit = router_ospfv3.address_family_ipv4.lsa.warning_limit ~ ' percent' if router_ospfv3.address_family_ipv4.lsa.warning_limit is arista.avd.defined else '-' %}
+{%                     set lsa_limit_has_disabled_or_incident = router_ospfv3.address_family_ipv4.lsa.disabled_time is arista.avd.defined
+                           or router_ospfv3.address_family_ipv4.lsa.incident_count.limit is arista.avd.defined
+                           or router_ospfv3.address_family_ipv4.lsa.incident_count.clear_timeout is arista.avd.defined %}
+{%                     set af_lsa_exceed_action_warn = router_ospfv3.address_family_ipv4.lsa.exceed_action_warn | arista.avd.default('-') if not lsa_limit_has_disabled_or_incident else '-' %}
 | LSA Limit | {{ af_lsa_limit }} |
 | LSA Disabled Time | {{ af_lsa_disabled_time }} |
 | LSA Incident Count Limit | {{ af_lsa_incident_count_limit }} |
@@ -239,32 +205,6 @@
 {%                 set af_bfd_adjacency_state_any = router_ospfv3.address_family_ipv6.bfd_adjacency_state_any | arista.avd.default('-') %}
 {%                 set af_passive_interface_default = router_ospfv3.address_family_ipv6.passive_interface_default | arista.avd.default('-') %}
 {%                 set af_auto_cost_reference_bandwidth = router_ospfv3.address_family_ipv6.auto_cost_reference_bandwidth | arista.avd.default('-') %}
-{%                 set af_lsa_limit = router_ospfv3.address_family_ipv6.lsa.limit | arista.avd.default('-') %}
-{%                 set af_lsa_disabled_time = '-' %}
-{%                 set af_lsa_incident_count_limit = '-' %}
-{%                 set af_lsa_incident_count_clear_timeout = '-' %}
-{%                 set af_lsa_warning_limit = '-' %}
-{%                 set af_lsa_exceed_action_warn = '-' %}
-{%                 if router_ospfv3.address_family_ipv6.lsa is arista.avd.defined %}
-{%                     set lsa_limit_has_disabled_or_incident = router_ospfv3.address_family_ipv6.lsa.disabled_time is arista.avd.defined
-                           or router_ospfv3.address_family_ipv6.lsa.incident_count.limit is arista.avd.defined
-                           or router_ospfv3.address_family_ipv6.lsa.incident_count.clear_timeout is arista.avd.defined %}
-{%                     if router_ospfv3.address_family_ipv6.lsa.disabled_time is arista.avd.defined %}
-{%                         set af_lsa_disabled_time = router_ospfv3.address_family_ipv6.lsa.disabled_time ~ ' minutes' %}
-{%                     endif %}
-{%                     if router_ospfv3.address_family_ipv6.lsa.incident_count.limit is arista.avd.defined %}
-{%                         set af_lsa_incident_count_limit = router_ospfv3.address_family_ipv6.lsa.incident_count.limit %}
-{%                     endif %}
-{%                     if router_ospfv3.address_family_ipv6.lsa.incident_count.clear_timeout is arista.avd.defined %}
-{%                         set af_lsa_incident_count_clear_timeout = router_ospfv3.address_family_ipv6.lsa.incident_count.clear_timeout ~ ' minutes' %}
-{%                     endif %}
-{%                     if router_ospfv3.address_family_ipv6.lsa.warning_limit is arista.avd.defined %}
-{%                         set af_lsa_warning_limit = router_ospfv3.address_family_ipv6.lsa.warning_limit ~ ' percent' %}
-{%                     endif %}
-{%                     if not lsa_limit_has_disabled_or_incident and router_ospfv3.address_family_ipv6.lsa.exceed_action_warn is arista.avd.defined %}
-{%                         set af_lsa_exceed_action_warn = router_ospfv3.address_family_ipv6.lsa.exceed_action_warn %}
-{%                     endif %}
-{%                 endif %}
 {%                 set af_spf_timers = router_ospfv3.address_family_ipv6.timers.spf.delay.initial ~ " / " ~ router_ospfv3.address_family_ipv6.timers.spf.delay.min_hold_time ~ " / " ~ router_ospfv3.address_family_ipv6.timers.spf.delay.max_wait_time if router_ospfv3.address_family_ipv6.timers.spf.delay is arista.avd.defined else '-' %}
 {%                 set af_lsa_rx_min_interval = router_ospfv3.address_family_ipv6.timers.lsa.rx.min_interval if router_ospfv3.address_family_ipv6.timers.lsa.rx.min_interval is arista.avd.defined else '-' %}
 {%                 set af_lsa_tx_delay = router_ospfv3.address_family_ipv6.timers.lsa.tx.delay.initial ~ " / " ~ router_ospfv3.address_family_ipv6.timers.lsa.tx.delay.min ~ " / " ~ router_ospfv3.address_family_ipv6.timers.lsa.tx.delay.max if router_ospfv3.address_family_ipv6.timers.lsa.tx.delay is arista.avd.defined else '-' %}
@@ -277,6 +217,15 @@
 | Passive Interface Default | {{ af_passive_interface_default }} |
 | Auto Cost Reference Bandwidth | {{ af_auto_cost_reference_bandwidth }} |
 {%                 if router_ospfv3.address_family_ipv6.lsa is arista.avd.defined %}
+{%                     set af_lsa_limit = router_ospfv3.address_family_ipv6.lsa.limit | arista.avd.default('-') %}
+{%                     set af_lsa_disabled_time = router_ospfv3.address_family_ipv6.lsa.disabled_time ~ ' minutes' if router_ospfv3.address_family_ipv6.lsa.disabled_time is arista.avd.defined else '-' %}
+{%                     set af_lsa_incident_count_limit = router_ospfv3.address_family_ipv6.lsa.incident_count.limit | arista.avd.default('-') %}
+{%                     set af_lsa_incident_count_clear_timeout = router_ospfv3.address_family_ipv6.lsa.incident_count.clear_timeout ~ ' minutes' if router_ospfv3.address_family_ipv6.lsa.incident_count.clear_timeout is arista.avd.defined else '-' %}
+{%                     set af_lsa_warning_limit = router_ospfv3.address_family_ipv6.lsa.warning_limit ~ ' percent' if router_ospfv3.address_family_ipv6.lsa.warning_limit is arista.avd.defined else '-' %}
+{%                     set lsa_limit_has_disabled_or_incident = router_ospfv3.address_family_ipv6.lsa.disabled_time is arista.avd.defined
+                           or router_ospfv3.address_family_ipv6.lsa.incident_count.limit is arista.avd.defined
+                           or router_ospfv3.address_family_ipv6.lsa.incident_count.clear_timeout is arista.avd.defined %}
+{%                     set af_lsa_exceed_action_warn = router_ospfv3.address_family_ipv6.lsa.exceed_action_warn | arista.avd.default('-') if not lsa_limit_has_disabled_or_incident else '-' %}
 | LSA Limit | {{ af_lsa_limit }} |
 | LSA Disabled Time | {{ af_lsa_disabled_time }} |
 | LSA Incident Count Limit | {{ af_lsa_incident_count_limit }} |
@@ -394,32 +343,6 @@
 {%                 set vrf_summary_bfd_adjacency_state_any = vrf.bfd_adjacency_state_any | arista.avd.default('-') %}
 {%                 set vrf_summary_passive_interface_default = vrf.passive_interface_default | arista.avd.default('-') %}
 {%                 set vrf_summary_auto_cost_reference_bandwidth = vrf.auto_cost_reference_bandwidth | arista.avd.default('-') %}
-{%                 set vrf_summary_lsa_limit = vrf.lsa.limit if vrf_lsa else '-' %}
-{%                 set vrf_summary_lsa_disabled_time = '-' %}
-{%                 set vrf_summary_lsa_incident_count_limit = '-' %}
-{%                 set vrf_summary_lsa_incident_count_clear_timeout = '-' %}
-{%                 set vrf_summary_lsa_warning_limit = '-' %}
-{%                 set vrf_summary_lsa_exceed_action_warn = '-' %}
-{%                 if vrf_lsa %}
-{%                     set lsa_limit_has_disabled_or_incident = vrf.lsa.disabled_time is arista.avd.defined
-                           or vrf.lsa.incident_count.limit is arista.avd.defined
-                           or vrf.lsa.incident_count.clear_timeout is arista.avd.defined %}
-{%                     if vrf.lsa.disabled_time is arista.avd.defined %}
-{%                         set vrf_summary_lsa_disabled_time = vrf.lsa.disabled_time ~ ' minutes' %}
-{%                     endif %}
-{%                     if vrf.lsa.incident_count.limit is arista.avd.defined %}
-{%                         set vrf_summary_lsa_incident_count_limit = vrf.lsa.incident_count.limit %}
-{%                     endif %}
-{%                     if vrf.lsa.incident_count.clear_timeout is arista.avd.defined %}
-{%                         set vrf_summary_lsa_incident_count_clear_timeout = vrf.lsa.incident_count.clear_timeout ~ ' minutes' %}
-{%                     endif %}
-{%                     if vrf.lsa.warning_limit is arista.avd.defined %}
-{%                         set vrf_summary_lsa_warning_limit = vrf.lsa.warning_limit ~ ' percent' %}
-{%                     endif %}
-{%                     if not lsa_limit_has_disabled_or_incident and vrf.lsa.exceed_action_warn is arista.avd.defined %}
-{%                         set vrf_summary_lsa_exceed_action_warn = vrf.lsa.exceed_action_warn %}
-{%                     endif %}
-{%                 endif %}
 {%                 set vrf_spf_timers = vrf.timers.spf.delay.initial ~ " / " ~ vrf.timers.spf.delay.min_hold_time ~ " / " ~ vrf.timers.spf.delay.max_wait_time if vrf_spf_timers_configured else '-' %}
 {%                 set vrf_lsa_rx_min_interval = vrf.timers.lsa.rx.min_interval if vrf_lsa_rx_timer_configured else '-' %}
 {%                 set vrf_lsa_tx_delay = vrf.timers.lsa.tx.delay.initial ~ " / " ~ vrf.timers.lsa.tx.delay.min ~ " / " ~ vrf.timers.lsa.tx.delay.max if vrf_lsa_tx_timer_configured else '-' %}
@@ -432,6 +355,15 @@
 | Passive Interface Default | {{ vrf_summary_passive_interface_default if vrf_passive_interface_default else '-' }} |
 | Auto Cost Reference Bandwidth | {{ vrf_summary_auto_cost_reference_bandwidth if vrf_auto_cost_reference_bandwidth else '-' }} |
 {%                 if vrf_lsa %}
+{%                     set vrf_summary_lsa_limit = vrf.lsa.limit %}
+{%                     set vrf_summary_lsa_disabled_time = vrf.lsa.disabled_time ~ ' minutes' if vrf.lsa.disabled_time is arista.avd.defined else '-' %}
+{%                     set vrf_summary_lsa_incident_count_limit = vrf.lsa.incident_count.limit | arista.avd.default('-') %}
+{%                     set vrf_summary_lsa_incident_count_clear_timeout = vrf.lsa.incident_count.clear_timeout ~ ' minutes' if vrf.lsa.incident_count.clear_timeout is arista.avd.defined else '-' %}
+{%                     set vrf_summary_lsa_warning_limit = vrf.lsa.warning_limit ~ ' percent' if vrf.lsa.warning_limit is arista.avd.defined else '-' %}
+{%                     set lsa_limit_has_disabled_or_incident = vrf.lsa.disabled_time is arista.avd.defined
+                           or vrf.lsa.incident_count.limit is arista.avd.defined
+                           or vrf.lsa.incident_count.clear_timeout is arista.avd.defined %}
+{%                     set vrf_summary_lsa_exceed_action_warn = vrf.lsa.exceed_action_warn | arista.avd.default('-') if not lsa_limit_has_disabled_or_incident else '-' %}
 | LSA Limit | {{ vrf_summary_lsa_limit }} |
 | LSA Disabled Time | {{ vrf_summary_lsa_disabled_time }} |
 | LSA Incident Count Limit | {{ vrf_summary_lsa_incident_count_limit }} |
@@ -460,32 +392,6 @@
 {%                     set af_bfd_adjacency_state_any = vrf.address_family_ipv4.bfd_adjacency_state_any | arista.avd.default('-') %}
 {%                     set af_passive_interface_default = vrf.address_family_ipv4.passive_interface_default | arista.avd.default('-') %}
 {%                     set af_auto_cost_reference_bandwidth = vrf.address_family_ipv4.auto_cost_reference_bandwidth | arista.avd.default('-') %}
-{%                     set af_lsa_limit = vrf.address_family_ipv4.lsa.limit | arista.avd.default('-') %}
-{%                     set af_lsa_disabled_time = '-' %}
-{%                     set af_lsa_incident_count_limit = '-' %}
-{%                     set af_lsa_incident_count_clear_timeout = '-' %}
-{%                     set af_lsa_warning_limit = '-' %}
-{%                     set af_lsa_exceed_action_warn = '-' %}
-{%                     if vrf.address_family_ipv4.lsa is arista.avd.defined %}
-{%                         set lsa_limit_has_disabled_or_incident = vrf.address_family_ipv4.lsa.disabled_time is arista.avd.defined
-                               or vrf.address_family_ipv4.lsa.incident_count.limit is arista.avd.defined
-                               or vrf.address_family_ipv4.lsa.incident_count.clear_timeout is arista.avd.defined %}
-{%                         if vrf.address_family_ipv4.lsa.disabled_time is arista.avd.defined %}
-{%                             set af_lsa_disabled_time = vrf.address_family_ipv4.lsa.disabled_time ~ ' minutes' %}
-{%                         endif %}
-{%                         if vrf.address_family_ipv4.lsa.incident_count.limit is arista.avd.defined %}
-{%                             set af_lsa_incident_count_limit = vrf.address_family_ipv4.lsa.incident_count.limit %}
-{%                         endif %}
-{%                         if vrf.address_family_ipv4.lsa.incident_count.clear_timeout is arista.avd.defined %}
-{%                             set af_lsa_incident_count_clear_timeout = vrf.address_family_ipv4.lsa.incident_count.clear_timeout ~ ' minutes' %}
-{%                         endif %}
-{%                         if vrf.address_family_ipv4.lsa.warning_limit is arista.avd.defined %}
-{%                             set af_lsa_warning_limit = vrf.address_family_ipv4.lsa.warning_limit ~ ' percent' %}
-{%                         endif %}
-{%                         if not lsa_limit_has_disabled_or_incident and vrf.address_family_ipv4.lsa.exceed_action_warn is arista.avd.defined %}
-{%                             set af_lsa_exceed_action_warn = vrf.address_family_ipv4.lsa.exceed_action_warn %}
-{%                         endif %}
-{%                     endif %}
 {%                     set af_spf_timers = vrf.address_family_ipv4.timers.spf.delay.initial ~ " / " ~ vrf.address_family_ipv4.timers.spf.delay.min_hold_time ~ " / " ~ vrf.address_family_ipv4.timers.spf.delay.max_wait_time if vrf.address_family_ipv4.timers.spf.delay is arista.avd.defined else '-' %}
 {%                     set af_lsa_rx_min_interval = vrf.address_family_ipv4.timers.lsa.rx.min_interval if vrf.address_family_ipv4.timers.lsa.rx.min_interval is arista.avd.defined else '-' %}
 {%                     set af_lsa_tx_delay = vrf.address_family_ipv4.timers.lsa.tx.delay.initial ~ " / " ~ vrf.address_family_ipv4.timers.lsa.tx.delay.min ~ " / " ~ vrf.address_family_ipv4.timers.lsa.tx.delay.max if vrf.address_family_ipv4.timers.lsa.tx.delay is arista.avd.defined else '-' %}
@@ -498,6 +404,15 @@
 | Passive Interface Default | {{ af_passive_interface_default }} |
 | Auto Cost Reference Bandwidth | {{ af_auto_cost_reference_bandwidth }} |
 {%                     if vrf.address_family_ipv4.lsa is arista.avd.defined %}
+{%                         set af_lsa_limit = vrf.address_family_ipv4.lsa.limit | arista.avd.default('-') %}
+{%                         set af_lsa_disabled_time = vrf.address_family_ipv4.lsa.disabled_time ~ ' minutes' if vrf.address_family_ipv4.lsa.disabled_time is arista.avd.defined else '-' %}
+{%                         set af_lsa_incident_count_limit = vrf.address_family_ipv4.lsa.incident_count.limit | arista.avd.default('-') %}
+{%                         set af_lsa_incident_count_clear_timeout = vrf.address_family_ipv4.lsa.incident_count.clear_timeout ~ ' minutes' if vrf.address_family_ipv4.lsa.incident_count.clear_timeout is arista.avd.defined else '-' %}
+{%                         set af_lsa_warning_limit = vrf.address_family_ipv4.lsa.warning_limit ~ ' percent' if vrf.address_family_ipv4.lsa.warning_limit is arista.avd.defined else '-' %}
+{%                         set lsa_limit_has_disabled_or_incident = vrf.address_family_ipv4.lsa.disabled_time is arista.avd.defined
+                               or vrf.address_family_ipv4.lsa.incident_count.limit is arista.avd.defined
+                               or vrf.address_family_ipv4.lsa.incident_count.clear_timeout is arista.avd.defined %}
+{%                         set af_lsa_exceed_action_warn = vrf.address_family_ipv4.lsa.exceed_action_warn | arista.avd.default('-') if not lsa_limit_has_disabled_or_incident else '-' %}
 | LSA Limit | {{ af_lsa_limit }} |
 | LSA Disabled Time | {{ af_lsa_disabled_time }} |
 | LSA Incident Count Limit | {{ af_lsa_incident_count_limit }} |
@@ -572,32 +487,6 @@
 {%                     set af_bfd_adjacency_state_any = vrf.address_family_ipv6.bfd_adjacency_state_any | arista.avd.default('-') %}
 {%                     set af_passive_interface_default = vrf.address_family_ipv6.passive_interface_default | arista.avd.default('-') %}
 {%                     set af_auto_cost_reference_bandwidth = vrf.address_family_ipv6.auto_cost_reference_bandwidth | arista.avd.default('-') %}
-{%                     set af_lsa_limit = vrf.address_family_ipv6.lsa.limit | arista.avd.default('-') %}
-{%                     set af_lsa_disabled_time = '-' %}
-{%                     set af_lsa_incident_count_limit = '-' %}
-{%                     set af_lsa_incident_count_clear_timeout = '-' %}
-{%                     set af_lsa_warning_limit = '-' %}
-{%                     set af_lsa_exceed_action_warn = '-' %}
-{%                     if vrf.address_family_ipv6.lsa is arista.avd.defined %}
-{%                         set lsa_limit_has_disabled_or_incident = vrf.address_family_ipv6.lsa.disabled_time is arista.avd.defined
-                               or vrf.address_family_ipv6.lsa.incident_count.limit is arista.avd.defined
-                               or vrf.address_family_ipv6.lsa.incident_count.clear_timeout is arista.avd.defined %}
-{%                         if vrf.address_family_ipv6.lsa.disabled_time is arista.avd.defined %}
-{%                             set af_lsa_disabled_time = vrf.address_family_ipv6.lsa.disabled_time ~ ' minutes' %}
-{%                         endif %}
-{%                         if vrf.address_family_ipv6.lsa.incident_count.limit is arista.avd.defined %}
-{%                             set af_lsa_incident_count_limit = vrf.address_family_ipv6.lsa.incident_count.limit %}
-{%                         endif %}
-{%                         if vrf.address_family_ipv6.lsa.incident_count.clear_timeout is arista.avd.defined %}
-{%                             set af_lsa_incident_count_clear_timeout = vrf.address_family_ipv6.lsa.incident_count.clear_timeout ~ ' minutes' %}
-{%                         endif %}
-{%                         if vrf.address_family_ipv6.lsa.warning_limit is arista.avd.defined %}
-{%                             set af_lsa_warning_limit = vrf.address_family_ipv6.lsa.warning_limit ~ ' percent' %}
-{%                         endif %}
-{%                         if not lsa_limit_has_disabled_or_incident and vrf.address_family_ipv6.lsa.exceed_action_warn is arista.avd.defined %}
-{%                             set af_lsa_exceed_action_warn = vrf.address_family_ipv6.lsa.exceed_action_warn %}
-{%                         endif %}
-{%                     endif %}
 {%                     set af_spf_timers = vrf.address_family_ipv6.timers.spf.delay.initial ~ " / " ~ vrf.address_family_ipv6.timers.spf.delay.min_hold_time ~ " / " ~ vrf.address_family_ipv6.timers.spf.delay.max_wait_time if vrf.address_family_ipv6.timers.spf.delay is arista.avd.defined else '-' %}
 {%                     set af_lsa_rx_min_interval = vrf.address_family_ipv6.timers.lsa.rx.min_interval if vrf.address_family_ipv6.timers.lsa.rx.min_interval is arista.avd.defined else '-' %}
 {%                     set af_lsa_tx_delay = vrf.address_family_ipv6.timers.lsa.tx.delay.initial ~ " / " ~ vrf.address_family_ipv6.timers.lsa.tx.delay.min ~ " / " ~ vrf.address_family_ipv6.timers.lsa.tx.delay.max if vrf.address_family_ipv6.timers.lsa.tx.delay is arista.avd.defined else '-' %}
@@ -610,6 +499,15 @@
 | Passive Interface Default | {{ af_passive_interface_default }} |
 | Auto Cost Reference Bandwidth | {{ af_auto_cost_reference_bandwidth }} |
 {%                     if vrf.address_family_ipv6.lsa is arista.avd.defined %}
+{%                         set af_lsa_limit = vrf.address_family_ipv6.lsa.limit | arista.avd.default('-') %}
+{%                         set af_lsa_disabled_time = vrf.address_family_ipv6.lsa.disabled_time ~ ' minutes' if vrf.address_family_ipv6.lsa.disabled_time is arista.avd.defined else '-' %}
+{%                         set af_lsa_incident_count_limit = vrf.address_family_ipv6.lsa.incident_count.limit | arista.avd.default('-') %}
+{%                         set af_lsa_incident_count_clear_timeout = vrf.address_family_ipv6.lsa.incident_count.clear_timeout ~ ' minutes' if vrf.address_family_ipv6.lsa.incident_count.clear_timeout is arista.avd.defined else '-' %}
+{%                         set af_lsa_warning_limit = vrf.address_family_ipv6.lsa.warning_limit ~ ' percent' if vrf.address_family_ipv6.lsa.warning_limit is arista.avd.defined else '-' %}
+{%                         set lsa_limit_has_disabled_or_incident = vrf.address_family_ipv6.lsa.disabled_time is arista.avd.defined
+                               or vrf.address_family_ipv6.lsa.incident_count.limit is arista.avd.defined
+                               or vrf.address_family_ipv6.lsa.incident_count.clear_timeout is arista.avd.defined %}
+{%                         set af_lsa_exceed_action_warn = vrf.address_family_ipv6.lsa.exceed_action_warn | arista.avd.default('-') if not lsa_limit_has_disabled_or_incident else '-' %}
 | LSA Limit | {{ af_lsa_limit }} |
 | LSA Disabled Time | {{ af_lsa_disabled_time }} |
 | LSA Incident Count Limit | {{ af_lsa_incident_count_limit }} |

@@ -228,8 +228,8 @@ router ospfv3 vrf Test
 !
 router ospfv3
    auto-cost reference-bandwidth 100
-   lsa limit 1234 warning limit 66 percent exceed-action warn
    timers spf delay initial 1000 5000 30000
+   lsa limit 1234 warning limit 66 percent exceed-action warn
    bfd default
    !
    address-family ipv4
