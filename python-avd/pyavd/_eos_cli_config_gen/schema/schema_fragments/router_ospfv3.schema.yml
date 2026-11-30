@@ -16,6 +16,17 @@ keys:
       router_id:
         type: str
         description: 32-bit OSPF router ID as an IP address.
+      bfd_default:
+        type: bool
+        description: |-
+          Enable BFD for OSPFv3 on the interface for both address families. An address-family BFD setting suppresses the shared
+          command only when that same address family is enabled (`enabled: true`) under this router OSPFv3 instance. A family
+          BFD command is rendered only when the family is enabled and its BFD setting is true.
+      bfd_adjacency_state_any:
+        type: bool
+        description: |-
+          Allow BFD sessions to be established in any OSPFv3 adjacency state. If an enabled address family defines
+          this setting, the shared BFD adjacency command is not rendered. A family BFD adjacency command is rendered only when that family setting is true.
       passive_interface_default:
         type: bool
       auto_cost_reference_bandwidth:
@@ -23,6 +34,73 @@ keys:
         min: 1
         max: 4294967
         description: Reference bandwidth in Mbps.
+      timers:
+        type: dict
+        keys:
+          spf:
+            type: dict
+            keys:
+              delay:
+                type: dict
+                required: true
+                keys:
+                  initial:
+                    type: int
+                    required: true
+                    min: 0
+                    max: 65535000
+                    description: Initial SPF schedule delay in msecs.
+                  min_hold_time:
+                    type: int
+                    required: true
+                    min: 0
+                    max: 65535000
+                    description: Min Hold time between two SPFs in msecs.
+                  max_wait_time:
+                    type: int
+                    required: true
+                    min: 0
+                    max: 65535000
+                    description: Max wait time between two SPFs in msecs.
+          lsa:
+            type: dict
+            keys:
+              rx:
+                type: dict
+                description: Configure OSPFv3 LSA receiving timers.
+                keys:
+                  min_interval:
+                    type: int
+                    required: true
+                    min: 0
+                    max: 600000
+                    description: Min interval in msecs between accepting the same LSA.
+              tx:
+                type: dict
+                description: Configure OSPFv3 LSA transmission timers.
+                keys:
+                  delay:
+                    type: dict
+                    required: true
+                    keys:
+                      initial:
+                        type: int
+                        required: true
+                        min: 0
+                        max: 600000
+                        description: Delay to generate first occurrence of LSA in msecs.
+                      min:
+                        type: int
+                        required: true
+                        min: 1
+                        max: 600000
+                        description: Min delay between originating the same LSA in msecs.
+                      max:
+                        type: int
+                        required: true
+                        min: 1
+                        max: 600000
+                        description: Maximum delay between originating the same LSA in msecs.
       address_family_ipv4:
         type: dict
         description: |-
@@ -37,6 +115,12 @@ keys:
           router_id:
             type: str
             description: 32-bit OSPF router ID as an IP address.
+          bfd_default:
+            type: bool
+            description: Enable BFD for this OSPFv3 address family.
+          bfd_adjacency_state_any:
+            type: bool
+            description: Allow BFD sessions to be established in any OSPFv3 adjacency state for this address family.
           passive_interface_default:
             type: bool
           auto_cost_reference_bandwidth:
@@ -44,6 +128,9 @@ keys:
             min: 1
             max: 4294967
             description: Reference bandwidth in Mbps.
+          timers:
+            type: dict
+            $ref: "eos_cli_config_gen#/keys/router_ospfv3/keys/timers"
           redistribute:
             type: dict
             description: Redistribute routes into OSPFv3.
@@ -164,6 +251,17 @@ keys:
             router_id:
               type: str
               description: 32-bit OSPF router ID as an IP address.
+            bfd_default:
+              type: bool
+              description: |-
+                Enable BFD for OSPFv3 on the interface for both address families in this VRF. An address-family BFD setting suppresses
+                the shared command only when that same address family is enabled (`enabled: true`) in this VRF. A family BFD command
+                is rendered only when the family is enabled and its BFD setting is true.
+            bfd_adjacency_state_any:
+              type: bool
+              description: |-
+                Allow BFD sessions to be established in any OSPFv3 adjacency state in this VRF. If an enabled address family defines
+                this setting, the shared BFD adjacency command is not rendered. A family BFD adjacency command is rendered only when that family setting is true.
             passive_interface_default:
               type: bool
             auto_cost_reference_bandwidth:
@@ -171,6 +269,9 @@ keys:
               min: 1
               max: 4294967
               description: Reference bandwidth in Mbps.
+            timers:
+              type: dict
+              $ref: "eos_cli_config_gen#/keys/router_ospfv3/keys/timers"
             address_family_ipv4:
               type: dict
               $ref: "eos_cli_config_gen#/keys/router_ospfv3/keys/address_family_ipv4"
