@@ -83,6 +83,10 @@ def _default_sort_value(item: Mapping | Namespace, sort_key: str, strict: bool, 
 
 def _scan_key(text: str, ignore_case: bool) -> list[int | str]:
     """Build a natural sort key from decimal-digit and text runs."""
+    if text.isdecimal():
+        return ["", int(text)]
+    if ignore_case:
+        text = text.lower()
     parts: list[int | str] = []
     start = 0
     in_digits = False
@@ -91,16 +95,10 @@ def _scan_key(text: str, ignore_case: bool) -> list[int | str]:
         if is_digit == in_digits:
             continue
         fragment = text[start:index]
-        if in_digits:
-            parts.append(int(fragment))
-        else:
-            parts.append(fragment.lower() if ignore_case else fragment)
+        parts.append(int(fragment) if in_digits else fragment)
         start = index
         in_digits = is_digit
 
     fragment = text[start:]
-    if in_digits:
-        parts.append(int(fragment))
-    else:
-        parts.append(fragment.lower() if ignore_case else fragment)
+    parts.append(int(fragment) if in_digits else fragment)
     return parts
