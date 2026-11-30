@@ -100,7 +100,6 @@
                    or router_ospfv3.address_family_ipv4.timers.spf.delay is arista.avd.defined
                    or router_ospfv3.address_family_ipv4.timers.lsa.rx.min_interval is arista.avd.defined
                    or router_ospfv3.address_family_ipv4.timers.lsa.tx.delay is arista.avd.defined
-                   or router_ospfv3.address_family_ipv4.auto_cost_reference_bandwidth is arista.avd.defined
                    or router_ospfv3.address_family_ipv4.graceful_restart is arista.avd.defined
                    or router_ospfv3.address_family_ipv4.graceful_restart_helper is arista.avd.defined %}
 {%                 set af_router_id = router_ospfv3.address_family_ipv4.router_id | arista.avd.default('-') %}
@@ -187,7 +186,6 @@
                    or router_ospfv3.address_family_ipv6.timers.spf.delay is arista.avd.defined
                    or router_ospfv3.address_family_ipv6.timers.lsa.rx.min_interval is arista.avd.defined
                    or router_ospfv3.address_family_ipv6.timers.lsa.tx.delay is arista.avd.defined
-                   or router_ospfv3.address_family_ipv6.auto_cost_reference_bandwidth is arista.avd.defined
                    or router_ospfv3.address_family_ipv6.graceful_restart is arista.avd.defined
                    or router_ospfv3.address_family_ipv6.graceful_restart_helper is arista.avd.defined %}
 {%                 set af_router_id = router_ospfv3.address_family_ipv6.router_id | arista.avd.default('-') %}
@@ -362,7 +360,6 @@
                        or vrf.address_family_ipv4.timers.spf.delay is arista.avd.defined
                        or vrf.address_family_ipv4.timers.lsa.rx.min_interval is arista.avd.defined
                        or vrf.address_family_ipv4.timers.lsa.tx.delay is arista.avd.defined
-                       or vrf.address_family_ipv4.auto_cost_reference_bandwidth is arista.avd.defined
                        or vrf.address_family_ipv4.graceful_restart is arista.avd.defined
                        or vrf.address_family_ipv4.graceful_restart_helper is arista.avd.defined %}
 {%                     set af_router_id = vrf.address_family_ipv4.router_id | arista.avd.default('-') %}
@@ -449,7 +446,6 @@
                        or vrf.address_family_ipv6.timers.spf.delay is arista.avd.defined
                        or vrf.address_family_ipv6.timers.lsa.rx.min_interval is arista.avd.defined
                        or vrf.address_family_ipv6.timers.lsa.tx.delay is arista.avd.defined
-                       or vrf.address_family_ipv6.auto_cost_reference_bandwidth is arista.avd.defined
                        or vrf.address_family_ipv6.graceful_restart is arista.avd.defined
                        or vrf.address_family_ipv6.graceful_restart_helper is arista.avd.defined %}
 {%                     set af_router_id = vrf.address_family_ipv6.router_id | arista.avd.default('-') %}

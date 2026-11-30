@@ -193,6 +193,20 @@ router ospf 703
 
 ##### Address Family IPv6
 
+| Parameter | Value |
+| --------- | ----- |
+| Router ID | - |
+| BFD Default | - |
+| BFD Adjacency State Any | - |
+| Passive Interface Default | - |
+| Auto Cost Reference Bandwidth | - |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
+| Graceful Restart | - |
+| Grace Period | - |
+| Graceful Restart Helper | False |
+
 ###### Redistribution
 
 | Source Protocol | Include Leaked | Route Map |
@@ -271,6 +285,7 @@ router ospfv3
       redistribute isis include leaked level-1
       redistribute ospfv3 leaked route-map map1
       redistribute static route-map map1
+      no graceful-restart-helper
 ```
 
 ### Router ISIS

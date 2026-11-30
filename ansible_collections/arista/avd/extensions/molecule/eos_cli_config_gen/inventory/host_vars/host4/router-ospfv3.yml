@@ -39,6 +39,7 @@ router_ospfv3:
         route_map: map1
   address_family_ipv6:
     enabled: true
+    graceful_restart_helper: false
     redistribute:
       bgp:
         enabled: true
