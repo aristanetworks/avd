@@ -38,6 +38,7 @@
     - empty_structured_configs
     - catalogs
     - empty_catalogs
+    - malformed_catalogs
     - catalogs/yml
     - catalogs/yaml
     - catalogs/json
@@ -77,4 +78,10 @@
   ansible.builtin.copy:
     content: "This file is not an ANTA catalog.\n"
     dest: "{{ actual_output_dir }}/catalogs/yml/ignored.txt"
+    mode: '0644'
+
+- name: Create malformed user catalog fixture
+  ansible.builtin.copy:
+    content: "anta.tests.software:\n  - VerifyEOSVersion: [invalid\n"
+    dest: "{{ actual_output_dir }}/malformed_catalogs/invalid.yml"
     mode: '0644'
