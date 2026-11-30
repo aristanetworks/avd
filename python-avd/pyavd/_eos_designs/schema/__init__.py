@@ -54131,8 +54131,10 @@ class EosDesigns(EosDesignsRootModel):
             ipv4_acl: str | None
             """
             IPv4 access-list name.
-            Mutually exclusive with `ipv4_standard_acl`, setting both `ipv4_acl` and
-            `ipv4_standard_acl` raises an error.
+            Requires `enable` to be explicitly set to `true` or `false`, otherwise this
+            VRF entry is skipped entirely.
+            Mutually exclusive with `ipv4_standard_acl`, setting both `ipv4_acl`
+            and `ipv4_standard_acl` raises an error.
             When
             `avd_design_future.configure_snmp_server_vrfs_ipv4_acl_from_catalog` is enabled, the access-list
             must be defined under `ipv4_acls`
@@ -54141,8 +54143,9 @@ class EosDesigns(EosDesignsRootModel):
             ipv4_standard_acl: str | None
             """
             IPv4 standard access-list name. The access-list must be defined under `ipv4_standard_acls`.
-            Mutually
-            exclusive with `ipv4_acl`, setting both `ipv4_acl` and `ipv4_standard_acl` raises an error.
+            Requires
+            `enable` to be explicitly set to `true` or `false`, otherwise this VRF entry is skipped entirely.
+            Mutually exclusive with `ipv4_acl`, setting both `ipv4_acl` and `ipv4_standard_acl` raises an error.
             """
             ipv6_acl: str | None
             """IPv6 access-list name."""
@@ -54190,16 +54193,19 @@ class EosDesigns(EosDesignsRootModel):
                            `inband_mgmt_vrf`, this setting will take precedence.
                         ipv4_acl:
                            IPv4 access-list name.
-                           Mutually exclusive with `ipv4_standard_acl`, setting both `ipv4_acl` and
-                           `ipv4_standard_acl` raises an error.
+                           Requires `enable` to be explicitly set to `true` or `false`, otherwise this
+                           VRF entry is skipped entirely.
+                           Mutually exclusive with `ipv4_standard_acl`, setting both `ipv4_acl`
+                           and `ipv4_standard_acl` raises an error.
                            When
                            `avd_design_future.configure_snmp_server_vrfs_ipv4_acl_from_catalog` is enabled, the access-list
                            must be defined under `ipv4_acls`
                            otherwise an error will be raised.
                         ipv4_standard_acl:
                            IPv4 standard access-list name. The access-list must be defined under `ipv4_standard_acls`.
-                           Mutually
-                           exclusive with `ipv4_acl`, setting both `ipv4_acl` and `ipv4_standard_acl` raises an error.
+                           Requires
+                           `enable` to be explicitly set to `true` or `false`, otherwise this VRF entry is skipped entirely.
+                           Mutually exclusive with `ipv4_acl`, setting both `ipv4_acl` and `ipv4_standard_acl` raises an error.
                         ipv6_acl: IPv6 access-list name.
 
                     """
