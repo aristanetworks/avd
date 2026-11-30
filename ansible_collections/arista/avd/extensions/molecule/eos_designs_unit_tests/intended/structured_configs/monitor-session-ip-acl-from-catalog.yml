@@ -22,6 +22,15 @@ ethernet_interfaces:
     peer_key: servers
   switchport:
     enabled: true
+- name: Ethernet3
+  description: SERVER_server3
+  shutdown: false
+  metadata:
+    peer: server3
+    peer_type: server
+    peer_key: servers
+  switchport:
+    enabled: true
 hostname: monitor-session-ip-acl-from-catalog
 ip_access_lists:
 - name: ACL-FROM-SESSION
@@ -54,6 +63,8 @@ monitor_sessions:
 - name: SESSION-ACL
   sources:
   - name: Ethernet2
+    direction: rx
+  - name: Ethernet3
     direction: rx
   access_group:
     type: ip

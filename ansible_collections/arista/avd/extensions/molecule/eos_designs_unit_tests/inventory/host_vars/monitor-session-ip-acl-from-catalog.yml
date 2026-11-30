@@ -34,6 +34,15 @@ servers:
               access_group:
                 type: ip
                 name: ACL-FROM-SESSION
+  - name: server3
+    adapters:
+      - switches: [monitor-session-ip-acl-from-catalog]
+        switch_ports: [Ethernet3]
+        monitor_sessions:
+          - name: SESSION-ACL
+            role: source
+            source_settings:
+              direction: rx
 
 ipv4_acls:
   - name: ACL-FROM-SOURCE
