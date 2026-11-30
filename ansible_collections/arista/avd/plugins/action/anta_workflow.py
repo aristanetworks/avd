@@ -277,6 +277,10 @@ class ActionModule(AVDActionPlugin):
         if generate_avd_catalogs:
             STRUCTURED_CONFIGS = load_structured_configs(deployed_devices, structured_config_dir, get(PLUGIN_ARGS, "avd_catalogs.structured_config_suffix"))
             FABRIC_DATA = AVDFabricData.from_structured_configs(STRUCTURED_CONFIGS)
+            if deployed_devices and all(get(STRUCTURED_CONFIGS[device], "metadata.skip_anta_tests", default=False) for device in deployed_devices):
+                self.result["skipped"] = True
+                self.result["msg"] = "All devices are configured to skip ANTA tests."
+                return
 
         # TODO: Remove this suppression when ANTA multiprocessing moves from fork-inherited state
         # to forkserver with explicit, picklable worker initialization in a follow-up change.
@@ -516,6 +520,9 @@ def build_anta_runner_objects(devices: list[str]) -> tuple[ResultManager, AntaIn
         # We generate the device's AVD catalog only if structured configs are loaded
         if STRUCTURED_CONFIGS is not None and FABRIC_DATA is not None:
             structured_config = STRUCTURED_CONFIGS[device]
+            if get(structured_config, "metadata.skip_anta_tests", default=False):
+                LOGGER.info("<%s> Device validation is disabled in the structured configuration - Skipping all tests", device)
+                continue
             # Skip the device if eAPI is not enabled on the device.
             eapi_config = structured_config.get("management_api_http", {})
             if not (eapi_config.get("enable_https") or eapi_config.get("enable_http")):

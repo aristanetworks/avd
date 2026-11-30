@@ -30123,6 +30123,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             "cv_use_static_config_manifest": {"type": bool},
             "cv_pathfinder": {"type": CvPathfinder},
             "digital_twin": {"type": DigitalTwin},
+            "skip_anta_tests": {"type": bool},
             "validate_no_errors_period": {"type": int},
             "exclude_as_extra_fabric_validation_target": {"type": bool},
             "interfaces": {"type": Interfaces},
@@ -30184,6 +30185,14 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
         Subclass of AvdModel.
         """
+        skip_anta_tests: bool | None
+        """
+        Skip all tests on this device when running the `anta_runner` role.
+        The device is still available as
+        a destination target for tests from other devices.
+        This setting only applies when
+        `avd_catalogs_enabled` is enabled.
+        """
         validate_no_errors_period: int | None
         """
         Threshold (in minutes) defining how far back to check the logging buffer for error-level logs during
@@ -30225,6 +30234,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 cv_use_static_config_manifest: bool | UndefinedType | None = Undefined,
                 cv_pathfinder: CvPathfinder | UndefinedType = Undefined,
                 digital_twin: DigitalTwin | UndefinedType = Undefined,
+                skip_anta_tests: bool | UndefinedType | None = Undefined,
                 validate_no_errors_period: int | UndefinedType | None = Undefined,
                 exclude_as_extra_fabric_validation_target: bool | UndefinedType | None = Undefined,
                 interfaces: Interfaces | UndefinedType = Undefined,
@@ -30281,6 +30291,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                        Metadata used to generate Digital Twin topology.
 
                        Subclass of AvdModel.
+                    skip_anta_tests:
+                       Skip all tests on this device when running the `anta_runner` role.
+                       The device is still available as
+                       a destination target for tests from other devices.
+                       This setting only applies when
+                       `avd_catalogs_enabled` is enabled.
                     validate_no_errors_period:
                        Threshold (in minutes) defining how far back to check the logging buffer for error-level logs during
                        the validation performed by the `anta_runner` role.

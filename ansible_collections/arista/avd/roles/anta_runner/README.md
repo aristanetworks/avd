@@ -478,6 +478,25 @@ spine:
     validation_profile: spine_profile
 ```
 
+#### Skipping Device Validation
+
+The `skip` setting prevents all tests from running on a device when set to `true`. The device remains available as a destination target for tests from other devices.
+If all devices in the run are configured to skip validation, the Ansible task is skipped.
+
+```yaml
+validation_profiles:
+  - name: skip_validation
+    skip: true
+
+l3leaf:
+  nodes:
+    - name: DC1-LEAF1A
+      validation_profile: skip_validation
+```
+
+!!! note
+    This setting only applies when `avd_catalogs_enabled` is enabled. It skips both AVD-generated and user-defined tests on the device.
+
 #### Hardware Validation
 
 Hardware settings control `VerifyInventory` and `VerifyTransceiversManufacturers` tests. Set any `min_*` value to `0` to skip validation for that component.
