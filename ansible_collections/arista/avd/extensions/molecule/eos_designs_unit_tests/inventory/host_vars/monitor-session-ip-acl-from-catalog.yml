@@ -1,0 +1,52 @@
+type: l2leaf
+l2leaf:
+  nodes:
+    - name: monitor-session-ip-acl-from-catalog
+      id: 1
+      mgmt_ip: 192.168.1.2/24
+
+avd_design_future:
+  configure_monitor_session_ipv4_acl_from_catalog: true
+
+servers:
+  - name: server1
+    adapters:
+      - switches: [monitor-session-ip-acl-from-catalog]
+        switch_ports: [Ethernet1]
+        monitor_sessions:
+          - name: SOURCE-ACL
+            role: source
+            source_settings:
+              direction: rx
+              access_group:
+                type: ip
+                name: ACL-FROM-SOURCE
+  - name: server2
+    adapters:
+      - switches: [monitor-session-ip-acl-from-catalog]
+        switch_ports: [Ethernet2]
+        monitor_sessions:
+          - name: SESSION-ACL
+            role: source
+            source_settings:
+              direction: rx
+            session_settings:
+              access_group:
+                type: ip
+                name: ACL-FROM-SESSION
+
+ipv4_acls:
+  - name: ACL-FROM-SOURCE
+    entries:
+      - sequence: 10
+        action: permit
+        protocol: ip
+        source: any
+        destination: any
+  - name: ACL-FROM-SESSION
+    entries:
+      - sequence: 10
+        action: deny
+        protocol: ip
+        source: any
+        destination: any

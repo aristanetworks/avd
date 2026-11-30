@@ -55,6 +55,18 @@ class MonitorSessionsMixin(Protocol):
             for session_config in session_configs_list[1:]:
                 merged_settings._deepmerge(session_config.monitor_session)
 
+            if session_settings := merged_settings.session_settings:
+                access_group = session_settings._get("access_group")
+                if access_group is not None:
+                    missing_fields = [field for field in ("type", "name") if access_group._get(field) is None]
+                    if missing_fields:
+                        msg = (
+                            f"Missing required field(s) '{', '.join(missing_fields)}' under `session_settings.access_group` "
+                            f"for monitor session '{session_name}' after merging `session_settings` "
+                            f"for host '{self.shared_utils.hostname}'."
+                        )
+                        raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+
             if merged_settings.session_settings._get("access_group"):
                 for session in session_configs_list:
                     if session.monitor_session.source_settings.access_group:
@@ -80,13 +92,22 @@ class MonitorSessionsMixin(Protocol):
                     source.access_group = session.monitor_session.source_settings.access_group._cast_as(
                         EosCliConfigGen.MonitorSessionsItem.SourcesItem.AccessGroup
                     )
+                    self._configure_monitor_session_acl_from_catalog(
+                        source.access_group,
+                        context=f"monitor_sessions[name={session_name}].source_settings.access_group",
+                    )
                 monitor_session.sources.append(source)
 
             if session_settings := merged_settings.session_settings:
+                access_group = session_settings.access_group._cast_as(EosCliConfigGen.MonitorSessionsItem.AccessGroup)
+                self._configure_monitor_session_acl_from_catalog(
+                    access_group,
+                    context=f"monitor_sessions[name={session_name}].session_settings.access_group",
+                )
                 monitor_session._update(
                     encapsulation_gre_metadata_tx=session_settings.encapsulation_gre_metadata_tx,
                     header_remove_size=session_settings.header_remove_size,
-                    access_group=session_settings.access_group._cast_as(EosCliConfigGen.MonitorSessionsItem.AccessGroup),
+                    access_group=access_group,
                     rate_limit_per_ingress_chip=session_settings.rate_limit_per_ingress_chip,
                     rate_limit_per_egress_chip=session_settings.rate_limit_per_egress_chip,
                     sample=session_settings.sample,
@@ -94,6 +115,20 @@ class MonitorSessionsMixin(Protocol):
                 )
 
             self.structured_config.monitor_sessions.append(monitor_session)
+
+    def _configure_monitor_session_acl_from_catalog(
+        self: AvdStructuredConfigBaseProtocol,
+        access_group: EosCliConfigGen.MonitorSessionsItem.AccessGroup | EosCliConfigGen.MonitorSessionsItem.SourcesItem.AccessGroup,
+        *,
+        context: str,
+    ) -> None:
+        """Configure a referenced ACL from its catalog when enabled."""
+        if not self.inputs.avd_design_future.configure_monitor_session_ipv4_acl_from_catalog or not access_group.name:
+            return
+
+        if access_group.type == "ip":
+            acl = self.shared_utils.get_ipv4_acl(name=access_group.name, context=context)
+            self.structured_config_utils._set_ipv4_acl(acl)
 
     @staticmethod
     def _validate_monitor_session_on_subinterface(
