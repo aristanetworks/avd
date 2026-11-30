@@ -29,11 +29,6 @@ Feedback is very welcome. Please use [GitHub discussions](https://github.com/ari
 ![Arista AVD Overview](../_media/pyavd_functions_dark.svg#only-dark)
 ![Arista AVD Overview](../_media/pyavd_functions_light.svg#only-light)
 
-## Rendering performance
-
-`get_device_config()` and `get_device_doc()` share a cached template environment within each process.
-Its 512-entry Jinja cache accommodates the combined configuration and documentation templates, which exceed Jinja's default 400-entry limit.
-
 ## Known limitations
 
 !!! warning
