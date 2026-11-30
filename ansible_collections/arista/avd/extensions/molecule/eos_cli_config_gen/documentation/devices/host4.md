@@ -150,6 +150,7 @@ router ospf 703
 ### Router OSPFv3
 
 #### VRF: default
+               or default_timers %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -164,6 +165,9 @@ router ospf 703
 | LSA Incident Count Clear Timeout | - |
 | LSA Warning Limit | 66 percent |
 | LSA Exceed Action Warn | True |
+| SPF Timers (initial/min hold/max wait, msec) | 1000 / 5000 / 30000 |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
 
 ##### Address Family IPv4
 
@@ -191,6 +195,7 @@ router ospf 703
 | static | - | map1 |
 
 #### VRF: Test
+                   or vrf_timers %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -199,6 +204,9 @@ router ospf 703
 | BFD Adjacency State Any | - |
 | Passive Interface Default | True |
 | Auto Cost Reference Bandwidth | 100 |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
 
 #### Router OSPFv3 Device Configuration
 
@@ -212,6 +220,7 @@ router ospfv3 vrf Test
 router ospfv3
    auto-cost reference-bandwidth 100
    lsa limit 1234 warning limit 66 percent exceed-action warn
+   timers spf delay initial 1000 5000 30000
    bfd default
    !
    address-family ipv4
@@ -220,6 +229,7 @@ router ospfv3
       redistribute isis include leaked level-1
       redistribute ospfv3 leaked route-map map1
       redistribute static route-map map1
+      timers lsa rx min interval 0
    !
    address-family ipv6
       redistribute bgp include leaked

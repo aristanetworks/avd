@@ -190,6 +190,7 @@ ipv6 unicast-routing vrf TENANT_C
 ### Router OSPFv3
 
 #### VRF: default
+               or default_timers %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -198,6 +199,9 @@ ipv6 unicast-routing vrf TENANT_C
 | BFD Adjacency State Any | - |
 | Passive Interface Default | True |
 | Auto Cost Reference Bandwidth | 1000 |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
 
 ##### Address Family IPv4
 
@@ -212,6 +216,9 @@ ipv6 unicast-routing vrf TENANT_C
 | static | True | map1 |
 
 ##### Address Family IPv6
+                   or router_ospfv3.address_family_ipv6.timers.spf.delay is arista.avd.defined
+                   or router_ospfv3.address_family_ipv6.timers.lsa.rx.min_interval is arista.avd.defined
+                   or router_ospfv3.address_family_ipv6.timers.lsa.tx.delay is arista.avd.defined %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -226,6 +233,9 @@ ipv6 unicast-routing vrf TENANT_C
 | LSA Incident Count Clear Timeout | - |
 | LSA Warning Limit | 70 percent |
 | LSA Exceed Action Warn | True |
+| SPF Timers (initial/min hold/max wait, msec) | 2500 / 7000 / 30000 |
+| LSA RX Min Interval (msec) | 3000 |
+| LSA TX Delay (initial/min/max, msec) | 1500 / 3000 / 7000 |
 
 ###### Redistribution
 
@@ -239,14 +249,18 @@ ipv6 unicast-routing vrf TENANT_C
 | static | True | map1 |
 
 #### VRF: MGMT
+                   or vrf_timers %}
 
 | Parameter | Value |
 | --------- | ----- |
 | Router ID | - |
 | BFD Default | - |
 | BFD Adjacency State Any | - |
-| Passive Interface Default | - |
+| Passive Interface Default | True |
 | Auto Cost Reference Bandwidth | 100 |
+| SPF Timers (initial/min hold/max wait, msec) | 200 / 1000 / 5000 |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
 
 ##### Address Family IPv6
 
@@ -264,6 +278,7 @@ ipv6 unicast-routing vrf TENANT_C
 | static | True | map1 |
 
 #### VRF: TEST
+                   or vrf_timers %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -272,8 +287,12 @@ ipv6 unicast-routing vrf TENANT_C
 | BFD Adjacency State Any | - |
 | Passive Interface Default | - |
 | Auto Cost Reference Bandwidth | 100 |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
 
 #### VRF: TEST_VRF
+                   or vrf_timers %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -282,8 +301,14 @@ ipv6 unicast-routing vrf TENANT_C
 | BFD Adjacency State Any | - |
 | Passive Interface Default | - |
 | Auto Cost Reference Bandwidth | 100 |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | 350 |
+| LSA TX Delay (initial/min/max, msec) | 400 / 700 / 1600 |
 
 ##### Address Family IPv6
+                       or vrf.address_family_ipv6.timers.spf.delay is arista.avd.defined
+                       or vrf.address_family_ipv6.timers.lsa.rx.min_interval is arista.avd.defined
+                       or vrf.address_family_ipv6.timers.lsa.tx.delay is arista.avd.defined %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -292,6 +317,9 @@ ipv6 unicast-routing vrf TENANT_C
 | BFD Adjacency State Any | - |
 | Passive Interface Default | True |
 | Auto Cost Reference Bandwidth | - |
+| SPF Timers (initial/min hold/max wait, msec) | 800 / 2400 / 8000 |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
 
 ###### Redistribution
 
@@ -300,6 +328,7 @@ ipv6 unicast-routing vrf TENANT_C
 | bgp | - | - |
 
 #### VRF: TEST_VRF2
+                   or vrf_timers %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -308,10 +337,16 @@ ipv6 unicast-routing vrf TENANT_C
 | BFD Adjacency State Any | True |
 | Passive Interface Default | True |
 | Auto Cost Reference Bandwidth | 100 |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
 
 #### VRF: data
 
 ##### Address Family IPv4
+                       or vrf.address_family_ipv4.timers.spf.delay is arista.avd.defined
+                       or vrf.address_family_ipv4.timers.lsa.rx.min_interval is arista.avd.defined
+                       or vrf.address_family_ipv4.timers.lsa.tx.delay is arista.avd.defined %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -320,6 +355,9 @@ ipv6 unicast-routing vrf TENANT_C
 | BFD Adjacency State Any | - |
 | Passive Interface Default | True |
 | Auto Cost Reference Bandwidth | 1000 |
+| SPF Timers (initial/min hold/max wait, msec) | 1100 / 4000 / 16000 |
+| LSA RX Min Interval (msec) | 750 |
+| LSA TX Delay (initial/min/max, msec) | 700 / 1500 / 3500 |
 
 #### Router OSPFv3 Device Configuration
 
@@ -327,6 +365,8 @@ ipv6 unicast-routing vrf TENANT_C
 !
 router ospfv3 vrf MGMT
    auto-cost reference-bandwidth 100
+   passive-interface default
+   timers spf delay initial 200 1000 5000
    !
    address-family ipv6
       redistribute bgp include leaked route-map map1
@@ -337,6 +377,8 @@ router ospfv3 vrf MGMT
       redistribute ospfv3 leaked match external route-map map1
       redistribute ospfv3 leaked match nssa-external route-map map1
       redistribute static include leaked route-map map1
+      timers lsa rx min interval 4500
+      timers lsa tx delay initial 550 950 1800
 !
 router ospfv3 vrf TEST
    auto-cost reference-bandwidth 100
@@ -344,10 +386,13 @@ router ospfv3 vrf TEST
 router ospfv3 vrf TEST_VRF
    router-id 2.2.2.2
    auto-cost reference-bandwidth 100
+   timers lsa rx min interval 350
+   timers lsa tx delay initial 400 700 1600
    !
    address-family ipv6
       passive-interface default
       redistribute bgp
+      timers spf delay initial 800 2400 8000
 !
 router ospfv3 vrf TEST_VRF2
    router-id 2.2.2.2
@@ -363,6 +408,9 @@ router ospfv3 vrf data
       router-id 1.1.1.1
       auto-cost reference-bandwidth 1000
       passive-interface default
+      timers spf delay initial 1100 4000 16000
+      timers lsa rx min interval 750
+      timers lsa tx delay initial 700 1500 3500
 !
 router ospfv3
    router-id 1.1.1.1
@@ -384,6 +432,9 @@ router ospfv3
       redistribute ospfv3 leaked
       redistribute static include leaked route-map map1
       lsa limit 9100 warning limit 70 percent exceed-action warn
+      timers spf delay initial 2500 7000 30000
+      timers lsa rx min interval 3000
+      timers lsa tx delay initial 1500 3000 7000
 ```
 
 ### Router BGP

@@ -1332,6 +1332,7 @@ router ospf 701
 ### Router OSPFv3
 
 #### VRF: default
+               or default_timers %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -1346,6 +1347,9 @@ router ospf 701
 | LSA Incident Count Clear Timeout | 20 minutes |
 | LSA Warning Limit | 80 percent |
 | LSA Exceed Action Warn | - |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
 
 ##### Address Family IPv4
 
@@ -1375,6 +1379,9 @@ router ospf 701
 #### VRF: FULL
 
 ##### Address Family IPv4
+                       or vrf.address_family_ipv4.timers.spf.delay is arista.avd.defined
+                       or vrf.address_family_ipv4.timers.lsa.rx.min_interval is arista.avd.defined
+                       or vrf.address_family_ipv4.timers.lsa.tx.delay is arista.avd.defined %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -1389,6 +1396,9 @@ router ospf 701
 | LSA Incident Count Clear Timeout | - |
 | LSA Warning Limit | 70 percent |
 | LSA Exceed Action Warn | True |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
 
 ###### Redistribution
 
@@ -1402,6 +1412,9 @@ router ospf 701
 | ospfv3 leaked match nssa-external | True | map2 |
 
 ##### Address Family IPv6
+                       or vrf.address_family_ipv6.timers.spf.delay is arista.avd.defined
+                       or vrf.address_family_ipv6.timers.lsa.rx.min_interval is arista.avd.defined
+                       or vrf.address_family_ipv6.timers.lsa.tx.delay is arista.avd.defined %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -1416,6 +1429,9 @@ router ospf 701
 | LSA Incident Count Clear Timeout | 12 minutes |
 | LSA Warning Limit | 75 percent |
 | LSA Exceed Action Warn | - |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
 
 ###### Redistribution
 
@@ -1429,6 +1445,7 @@ router ospf 701
 | ospfv3 leaked match nssa-external | True | map2 |
 
 #### VRF: MGMT
+                   or vrf_timers %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -1437,8 +1454,14 @@ router ospf 701
 | BFD Adjacency State Any | - |
 | Passive Interface Default | - |
 | Auto Cost Reference Bandwidth | 100 |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
 
 ##### Address Family IPv4
+                       or vrf.address_family_ipv4.timers.spf.delay is arista.avd.defined
+                       or vrf.address_family_ipv4.timers.lsa.rx.min_interval is arista.avd.defined
+                       or vrf.address_family_ipv4.timers.lsa.tx.delay is arista.avd.defined %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -1453,6 +1476,9 @@ router ospf 701
 | LSA Incident Count Clear Timeout | - |
 | LSA Warning Limit | - |
 | LSA Exceed Action Warn | - |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
 
 ###### Redistribution
 
@@ -1465,6 +1491,9 @@ router ospf 701
 | static | - | - |
 
 ##### Address Family IPv6
+                       or vrf.address_family_ipv6.timers.spf.delay is arista.avd.defined
+                       or vrf.address_family_ipv6.timers.lsa.rx.min_interval is arista.avd.defined
+                       or vrf.address_family_ipv6.timers.lsa.tx.delay is arista.avd.defined %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -1473,6 +1502,9 @@ router ospf 701
 | BFD Adjacency State Any | - |
 | Passive Interface Default | True |
 | Auto Cost Reference Bandwidth | - |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
 
 ###### Redistribution
 
@@ -1488,6 +1520,9 @@ router ospf 701
 #### VRF: Test
 
 ##### Address Family IPv4
+                       or vrf.address_family_ipv4.timers.spf.delay is arista.avd.defined
+                       or vrf.address_family_ipv4.timers.lsa.rx.min_interval is arista.avd.defined
+                       or vrf.address_family_ipv4.timers.lsa.tx.delay is arista.avd.defined %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -1496,6 +1531,9 @@ router ospf 701
 | BFD Adjacency State Any | - |
 | Passive Interface Default | - |
 | Auto Cost Reference Bandwidth | - |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
 
 ###### Redistribution
 
@@ -1506,6 +1544,9 @@ router ospf 701
 | ospfv3 leaked match nssa-external | True | - |
 
 ##### Address Family IPv6
+                       or vrf.address_family_ipv6.timers.spf.delay is arista.avd.defined
+                       or vrf.address_family_ipv6.timers.lsa.rx.min_interval is arista.avd.defined
+                       or vrf.address_family_ipv6.timers.lsa.tx.delay is arista.avd.defined %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -1514,6 +1555,9 @@ router ospf 701
 | BFD Adjacency State Any | - |
 | Passive Interface Default | True |
 | Auto Cost Reference Bandwidth | - |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
 
 ###### Redistribution
 
@@ -1524,6 +1568,7 @@ router ospf 701
 | ospfv3 leaked match nssa-external | True | - |
 
 #### VRF: Test_VRF
+                   or vrf_timers %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -1538,8 +1583,12 @@ router ospf 701
 | LSA Incident Count Clear Timeout | 5 minutes |
 | LSA Warning Limit | - |
 | LSA Exceed Action Warn | - |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
 
 #### VRF: WARN_FALSE
+                   or vrf_timers %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -1554,8 +1603,12 @@ router ospf 701
 | LSA Incident Count Clear Timeout | - |
 | LSA Warning Limit | 65 percent |
 | LSA Exceed Action Warn | False |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
 
 #### VRF: WARN_ONLY
+                   or vrf_timers %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -1570,8 +1623,12 @@ router ospf 701
 | LSA Incident Count Clear Timeout | - |
 | LSA Warning Limit | 65 percent |
 | LSA Exceed Action Warn | True |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
 
 #### VRF: data
+                   or vrf_timers %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -1580,8 +1637,14 @@ router ospf 701
 | BFD Adjacency State Any | - |
 | Passive Interface Default | True |
 | Auto Cost Reference Bandwidth | - |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
 
 ##### Address Family IPv4
+                       or vrf.address_family_ipv4.timers.spf.delay is arista.avd.defined
+                       or vrf.address_family_ipv4.timers.lsa.rx.min_interval is arista.avd.defined
+                       or vrf.address_family_ipv4.timers.lsa.tx.delay is arista.avd.defined %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -1596,6 +1659,9 @@ router ospf 701
 | LSA Incident Count Clear Timeout | 6 minutes |
 | LSA Warning Limit | 90 percent |
 | LSA Exceed Action Warn | - |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
 
 ###### Redistribution
 
@@ -1608,6 +1674,9 @@ router ospf 701
 | static | True | map1 |
 
 ##### Address Family IPv6
+                       or vrf.address_family_ipv6.timers.spf.delay is arista.avd.defined
+                       or vrf.address_family_ipv6.timers.lsa.rx.min_interval is arista.avd.defined
+                       or vrf.address_family_ipv6.timers.lsa.tx.delay is arista.avd.defined %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -1622,6 +1691,9 @@ router ospf 701
 | LSA Incident Count Clear Timeout | - |
 | LSA Warning Limit | 65 percent |
 | LSA Exceed Action Warn | True |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
 
 ###### Redistribution
 

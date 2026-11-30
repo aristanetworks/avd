@@ -108,6 +108,7 @@ ipv6 unicast-routing vrf IPv6_ROUTING_ENABLED_VRF
 ### Router OSPFv3
 
 #### VRF: default
+               or default_timers %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -116,8 +117,14 @@ ipv6 unicast-routing vrf IPv6_ROUTING_ENABLED_VRF
 | BFD Adjacency State Any | - |
 | Passive Interface Default | - |
 | Auto Cost Reference Bandwidth | - |
+| SPF Timers (initial/min hold/max wait, msec) | 1000 / 5000 / 30000 |
+| LSA RX Min Interval (msec) | 2000 |
+| LSA TX Delay (initial/min/max, msec) | 1000 / 2000 / 5000 |
 
 ##### Address Family IPv4
+                   or router_ospfv3.address_family_ipv4.timers.spf.delay is arista.avd.defined
+                   or router_ospfv3.address_family_ipv4.timers.lsa.rx.min_interval is arista.avd.defined
+                   or router_ospfv3.address_family_ipv4.timers.lsa.tx.delay is arista.avd.defined %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -132,6 +139,9 @@ ipv6 unicast-routing vrf IPv6_ROUTING_ENABLED_VRF
 | LSA Incident Count Clear Timeout | - |
 | LSA Warning Limit | 85 percent |
 | LSA Exceed Action Warn | True |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
 
 ###### Redistribution
 
@@ -142,6 +152,9 @@ ipv6 unicast-routing vrf IPv6_ROUTING_ENABLED_VRF
 | ospfv3 leaked match nssa-external | True | - |
 
 ##### Address Family IPv6
+                   or router_ospfv3.address_family_ipv6.timers.spf.delay is arista.avd.defined
+                   or router_ospfv3.address_family_ipv6.timers.lsa.rx.min_interval is arista.avd.defined
+                   or router_ospfv3.address_family_ipv6.timers.lsa.tx.delay is arista.avd.defined %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -156,6 +169,9 @@ ipv6 unicast-routing vrf IPv6_ROUTING_ENABLED_VRF
 | LSA Incident Count Clear Timeout | 8 minutes |
 | LSA Warning Limit | 88 percent |
 | LSA Exceed Action Warn | - |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
 
 ###### Redistribution
 
@@ -171,6 +187,9 @@ ipv6 unicast-routing vrf IPv6_ROUTING_ENABLED_VRF
 !
 router ospfv3
    bfd default
+   timers spf delay initial 1000 5000 30000
+   timers lsa rx min interval 2000
+   timers lsa tx delay initial 1000 2000 5000
    !
    address-family ipv4
       router-id 2.2.2.2

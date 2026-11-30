@@ -407,6 +407,9 @@ router ospf 702
 #### VRF: default
 
 ##### Address Family IPv4
+                   or router_ospfv3.address_family_ipv4.timers.spf.delay is arista.avd.defined
+                   or router_ospfv3.address_family_ipv4.timers.lsa.rx.min_interval is arista.avd.defined
+                   or router_ospfv3.address_family_ipv4.timers.lsa.tx.delay is arista.avd.defined %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -421,6 +424,9 @@ router ospf 702
 | LSA Incident Count Clear Timeout | 20 minutes |
 | LSA Warning Limit | 80 percent |
 | LSA Exceed Action Warn | - |
+| SPF Timers (initial/min hold/max wait, msec) | 900 / 3000 / 9000 |
+| LSA RX Min Interval (msec) | 600 |
+| LSA TX Delay (initial/min/max, msec) | 700 / 1200 / 3000 |
 
 ###### Redistribution
 
@@ -431,6 +437,9 @@ router ospf 702
 | ospfv3 leaked match nssa-external | True | map1 |
 
 ##### Address Family IPv6
+                   or router_ospfv3.address_family_ipv6.timers.spf.delay is arista.avd.defined
+                   or router_ospfv3.address_family_ipv6.timers.lsa.rx.min_interval is arista.avd.defined
+                   or router_ospfv3.address_family_ipv6.timers.lsa.tx.delay is arista.avd.defined %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -445,6 +454,9 @@ router ospf 702
 | LSA Incident Count Clear Timeout | 20 minutes |
 | LSA Warning Limit | 80 percent |
 | LSA Exceed Action Warn | - |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
 
 ###### Redistribution
 
@@ -469,6 +481,9 @@ router ospfv3
       redistribute ospfv3 leaked match external route-map map1
       redistribute ospfv3 leaked match nssa-external route-map map1
       lsa limit 20000 warning limit 80 percent disabled-time 30 minutes incident-count limit 10 incident-count clear-timeout 20 minutes
+      timers spf delay initial 900 3000 9000
+      timers lsa rx min interval 600
+      timers lsa tx delay initial 700 1200 3000
    !
    address-family ipv6
       router-id 3.3.3.3
