@@ -464,7 +464,7 @@ def update_ansible_result(result: dict[str, Any], anta_tests_summary: dict[str, 
     has_test_issues = anta_tests_summary["tests_failed"] > 0 or anta_tests_summary["tests_error"] > 0
     no_tests_run = anta_tests_summary["total_tests"] == 0
 
-    if no_tests_run and dry_run and not has_test_issues:
+    if no_tests_run and dry_run:
         result["msg"] = "ANTA dry-run completed with no tests to preview."
     elif no_tests_run:
         result["failed"] = True
