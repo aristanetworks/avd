@@ -39,9 +39,6 @@ dist/
 .python-version
 ## direnv
 .envrc
-## uv
-uv.lock
-!/uv.lock
 ## VSCode
 .vscode/
 

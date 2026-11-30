@@ -212,8 +212,6 @@ jobs:
         with:
           version: "0.10.9"
           python-version: "3.11"
-      - name: Check uv lock files
-        run: make lock-check-exists
       - name: Check uv lock files are fresh
         run: make lock-check
 
