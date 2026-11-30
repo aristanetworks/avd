@@ -151,8 +151,6 @@ router ospf 703
 
 #### VRF: default
 
-               or default_timers %}
-
 | Parameter | Value |
 | --------- | ----- |
 | Router ID | - |
@@ -171,6 +169,17 @@ router ospf 703
 | LSA TX Delay (initial/min/max, msec) | - |
 
 ##### Address Family IPv4
+
+| Parameter | Value |
+| --------- | ----- |
+| Router ID | - |
+| BFD Default | - |
+| BFD Adjacency State Any | - |
+| Passive Interface Default | - |
+| Auto Cost Reference Bandwidth | - |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | 0 |
+| LSA TX Delay (initial/min/max, msec) | - |
 
 ###### Redistribution
 
@@ -196,8 +205,6 @@ router ospf 703
 | static | - | map1 |
 
 #### VRF: Test
-
-                   or vrf_timers %}
 
 | Parameter | Value |
 | --------- | ----- |

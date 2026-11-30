@@ -54,7 +54,7 @@
                or default_bfd_adjacency_state_any
                or default_passive_interface_default
                or default_auto_cost_reference_bandwidth
-               or default_lsa %}
+               or default_lsa
                or default_timers %}
 {%             set default_vrf_router_id = router_ospfv3.router_id | arista.avd.default('-') %}
 {%             set default_vrf_bfd_default = router_ospfv3.bfd_default | arista.avd.default('-') %}
@@ -118,7 +118,7 @@
                    or router_ospfv3.address_family_ipv4.bfd_adjacency_state_any is arista.avd.defined
                    or router_ospfv3.address_family_ipv4.passive_interface_default is arista.avd.defined
                    or router_ospfv3.address_family_ipv4.auto_cost_reference_bandwidth is arista.avd.defined
-                   or router_ospfv3.address_family_ipv4.lsa is arista.avd.defined %}
+                   or router_ospfv3.address_family_ipv4.lsa is arista.avd.defined
                    or router_ospfv3.address_family_ipv4.timers.spf.delay is arista.avd.defined
                    or router_ospfv3.address_family_ipv4.timers.lsa.rx.min_interval is arista.avd.defined
                    or router_ospfv3.address_family_ipv4.timers.lsa.tx.delay is arista.avd.defined %}
@@ -230,7 +230,7 @@
                    or router_ospfv3.address_family_ipv6.bfd_adjacency_state_any is arista.avd.defined
                    or router_ospfv3.address_family_ipv6.passive_interface_default is arista.avd.defined
                    or router_ospfv3.address_family_ipv6.auto_cost_reference_bandwidth is arista.avd.defined
-                   or router_ospfv3.address_family_ipv6.lsa is arista.avd.defined %}
+                   or router_ospfv3.address_family_ipv6.lsa is arista.avd.defined
                    or router_ospfv3.address_family_ipv6.timers.spf.delay is arista.avd.defined
                    or router_ospfv3.address_family_ipv6.timers.lsa.rx.min_interval is arista.avd.defined
                    or router_ospfv3.address_family_ipv6.timers.lsa.tx.delay is arista.avd.defined %}
@@ -387,7 +387,7 @@
                    or vrf_bfd_adjacency_state_any
                    or vrf_passive_interface_default
                    or vrf_auto_cost_reference_bandwidth
-                   or vrf_lsa %}
+                   or vrf_lsa
                    or vrf_timers %}
 {%                 set vrf_summary_router_id = vrf.router_id | arista.avd.default('-') %}
 {%                 set vrf_summary_bfd_default = vrf.bfd_default | arista.avd.default('-') %}
@@ -451,7 +451,7 @@
                        or vrf.address_family_ipv4.bfd_adjacency_state_any is arista.avd.defined
                        or vrf.address_family_ipv4.passive_interface_default is arista.avd.defined
                        or vrf.address_family_ipv4.auto_cost_reference_bandwidth is arista.avd.defined
-                       or vrf.address_family_ipv4.lsa is arista.avd.defined %}
+                       or vrf.address_family_ipv4.lsa is arista.avd.defined
                        or vrf.address_family_ipv4.timers.spf.delay is arista.avd.defined
                        or vrf.address_family_ipv4.timers.lsa.rx.min_interval is arista.avd.defined
                        or vrf.address_family_ipv4.timers.lsa.tx.delay is arista.avd.defined %}
@@ -563,7 +563,7 @@
                        or vrf.address_family_ipv6.bfd_adjacency_state_any is arista.avd.defined
                        or vrf.address_family_ipv6.passive_interface_default is arista.avd.defined
                        or vrf.address_family_ipv6.auto_cost_reference_bandwidth is arista.avd.defined
-                       or vrf.address_family_ipv6.lsa is arista.avd.defined %}
+                       or vrf.address_family_ipv6.lsa is arista.avd.defined
                        or vrf.address_family_ipv6.timers.spf.delay is arista.avd.defined
                        or vrf.address_family_ipv6.timers.lsa.rx.min_interval is arista.avd.defined
                        or vrf.address_family_ipv6.timers.lsa.tx.delay is arista.avd.defined %}

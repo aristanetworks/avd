@@ -191,8 +191,6 @@ ipv6 unicast-routing vrf TENANT_C
 
 #### VRF: default
 
-               or default_timers %}
-
 | Parameter | Value |
 | --------- | ----- |
 | Router ID | 1.1.1.1 |
@@ -217,10 +215,6 @@ ipv6 unicast-routing vrf TENANT_C
 | static | True | map1 |
 
 ##### Address Family IPv6
-
-                   or router_ospfv3.address_family_ipv6.timers.spf.delay is arista.avd.defined
-                   or router_ospfv3.address_family_ipv6.timers.lsa.rx.min_interval is arista.avd.defined
-                   or router_ospfv3.address_family_ipv6.timers.lsa.tx.delay is arista.avd.defined %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -252,8 +246,6 @@ ipv6 unicast-routing vrf TENANT_C
 
 #### VRF: MGMT
 
-                   or vrf_timers %}
-
 | Parameter | Value |
 | --------- | ----- |
 | Router ID | - |
@@ -266,6 +258,17 @@ ipv6 unicast-routing vrf TENANT_C
 | LSA TX Delay (initial/min/max, msec) | - |
 
 ##### Address Family IPv6
+
+| Parameter | Value |
+| --------- | ----- |
+| Router ID | - |
+| BFD Default | - |
+| BFD Adjacency State Any | - |
+| Passive Interface Default | - |
+| Auto Cost Reference Bandwidth | - |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | 4500 |
+| LSA TX Delay (initial/min/max, msec) | 550 / 950 / 1800 |
 
 ###### Redistribution
 
@@ -282,8 +285,6 @@ ipv6 unicast-routing vrf TENANT_C
 
 #### VRF: TEST
 
-                   or vrf_timers %}
-
 | Parameter | Value |
 | --------- | ----- |
 | Router ID | - |
@@ -297,8 +298,6 @@ ipv6 unicast-routing vrf TENANT_C
 
 #### VRF: TEST_VRF
 
-                   or vrf_timers %}
-
 | Parameter | Value |
 | --------- | ----- |
 | Router ID | 2.2.2.2 |
@@ -311,10 +310,6 @@ ipv6 unicast-routing vrf TENANT_C
 | LSA TX Delay (initial/min/max, msec) | 400 / 700 / 1600 |
 
 ##### Address Family IPv6
-
-                       or vrf.address_family_ipv6.timers.spf.delay is arista.avd.defined
-                       or vrf.address_family_ipv6.timers.lsa.rx.min_interval is arista.avd.defined
-                       or vrf.address_family_ipv6.timers.lsa.tx.delay is arista.avd.defined %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -335,8 +330,6 @@ ipv6 unicast-routing vrf TENANT_C
 
 #### VRF: TEST_VRF2
 
-                   or vrf_timers %}
-
 | Parameter | Value |
 | --------- | ----- |
 | Router ID | 2.2.2.2 |
@@ -351,10 +344,6 @@ ipv6 unicast-routing vrf TENANT_C
 #### VRF: data
 
 ##### Address Family IPv4
-
-                       or vrf.address_family_ipv4.timers.spf.delay is arista.avd.defined
-                       or vrf.address_family_ipv4.timers.lsa.rx.min_interval is arista.avd.defined
-                       or vrf.address_family_ipv4.timers.lsa.tx.delay is arista.avd.defined %}
 
 | Parameter | Value |
 | --------- | ----- |

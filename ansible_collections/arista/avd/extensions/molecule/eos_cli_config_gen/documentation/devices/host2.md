@@ -1333,8 +1333,6 @@ router ospf 701
 
 #### VRF: default
 
-               or default_timers %}
-
 | Parameter | Value |
 | --------- | ----- |
 | Router ID | - |
@@ -1381,10 +1379,6 @@ router ospf 701
 
 ##### Address Family IPv4
 
-                       or vrf.address_family_ipv4.timers.spf.delay is arista.avd.defined
-                       or vrf.address_family_ipv4.timers.lsa.rx.min_interval is arista.avd.defined
-                       or vrf.address_family_ipv4.timers.lsa.tx.delay is arista.avd.defined %}
-
 | Parameter | Value |
 | --------- | ----- |
 | Router ID | 3.3.3.3 |
@@ -1414,10 +1408,6 @@ router ospf 701
 | ospfv3 leaked match nssa-external | True | map2 |
 
 ##### Address Family IPv6
-
-                       or vrf.address_family_ipv6.timers.spf.delay is arista.avd.defined
-                       or vrf.address_family_ipv6.timers.lsa.rx.min_interval is arista.avd.defined
-                       or vrf.address_family_ipv6.timers.lsa.tx.delay is arista.avd.defined %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -1449,8 +1439,6 @@ router ospf 701
 
 #### VRF: MGMT
 
-                   or vrf_timers %}
-
 | Parameter | Value |
 | --------- | ----- |
 | Router ID | 2.2.2.2 |
@@ -1463,10 +1451,6 @@ router ospf 701
 | LSA TX Delay (initial/min/max, msec) | - |
 
 ##### Address Family IPv4
-
-                       or vrf.address_family_ipv4.timers.spf.delay is arista.avd.defined
-                       or vrf.address_family_ipv4.timers.lsa.rx.min_interval is arista.avd.defined
-                       or vrf.address_family_ipv4.timers.lsa.tx.delay is arista.avd.defined %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -1497,10 +1481,6 @@ router ospf 701
 
 ##### Address Family IPv6
 
-                       or vrf.address_family_ipv6.timers.spf.delay is arista.avd.defined
-                       or vrf.address_family_ipv6.timers.lsa.rx.min_interval is arista.avd.defined
-                       or vrf.address_family_ipv6.timers.lsa.tx.delay is arista.avd.defined %}
-
 | Parameter | Value |
 | --------- | ----- |
 | Router ID | - |
@@ -1527,10 +1507,6 @@ router ospf 701
 
 ##### Address Family IPv4
 
-                       or vrf.address_family_ipv4.timers.spf.delay is arista.avd.defined
-                       or vrf.address_family_ipv4.timers.lsa.rx.min_interval is arista.avd.defined
-                       or vrf.address_family_ipv4.timers.lsa.tx.delay is arista.avd.defined %}
-
 | Parameter | Value |
 | --------- | ----- |
 | Router ID | 1.1.1.1 |
@@ -1551,10 +1527,6 @@ router ospf 701
 | ospfv3 leaked match nssa-external | True | - |
 
 ##### Address Family IPv6
-
-                       or vrf.address_family_ipv6.timers.spf.delay is arista.avd.defined
-                       or vrf.address_family_ipv6.timers.lsa.rx.min_interval is arista.avd.defined
-                       or vrf.address_family_ipv6.timers.lsa.tx.delay is arista.avd.defined %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -1577,8 +1549,6 @@ router ospf 701
 
 #### VRF: Test_VRF
 
-                   or vrf_timers %}
-
 | Parameter | Value |
 | --------- | ----- |
 | Router ID | 1.1.1.1 |
@@ -1597,8 +1567,6 @@ router ospf 701
 | LSA TX Delay (initial/min/max, msec) | - |
 
 #### VRF: WARN_FALSE
-
-                   or vrf_timers %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -1619,8 +1587,6 @@ router ospf 701
 
 #### VRF: WARN_ONLY
 
-                   or vrf_timers %}
-
 | Parameter | Value |
 | --------- | ----- |
 | Router ID | - |
@@ -1640,8 +1606,6 @@ router ospf 701
 
 #### VRF: data
 
-                   or vrf_timers %}
-
 | Parameter | Value |
 | --------- | ----- |
 | Router ID | 2.2.2.2 |
@@ -1654,10 +1618,6 @@ router ospf 701
 | LSA TX Delay (initial/min/max, msec) | - |
 
 ##### Address Family IPv4
-
-                       or vrf.address_family_ipv4.timers.spf.delay is arista.avd.defined
-                       or vrf.address_family_ipv4.timers.lsa.rx.min_interval is arista.avd.defined
-                       or vrf.address_family_ipv4.timers.lsa.tx.delay is arista.avd.defined %}
 
 | Parameter | Value |
 | --------- | ----- |
@@ -1687,10 +1647,6 @@ router ospf 701
 | static | True | map1 |
 
 ##### Address Family IPv6
-
-                       or vrf.address_family_ipv6.timers.spf.delay is arista.avd.defined
-                       or vrf.address_family_ipv6.timers.lsa.rx.min_interval is arista.avd.defined
-                       or vrf.address_family_ipv6.timers.lsa.tx.delay is arista.avd.defined %}
 
 | Parameter | Value |
 | --------- | ----- |

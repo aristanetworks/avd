@@ -61,6 +61,7 @@ router ospfv3 vrf {{ vrf.name }}
 {%             set lsa_limit_cli = lsa_limit_cli ~ " exceed-action warn" %}
 {%         endif %}
    {{ lsa_limit_cli }}
+{%         set use_delimiter = true %}
 {%     endif %}
 {%     if vrf.timers.spf.delay is arista.avd.defined
            and (vrf.address_family_ipv4.enabled is not arista.avd.defined(true) or vrf.address_family_ipv4.timers.spf.delay is not arista.avd.defined)
@@ -417,6 +418,7 @@ router ospfv3
 {%             set lsa_limit_cli = lsa_limit_cli ~ " exceed-action warn" %}
 {%         endif %}
    {{ lsa_limit_cli }}
+{%         set use_delimiter = true %}
 {%     endif %}
 {%     if router_ospfv3.timers.spf.delay is arista.avd.defined
            and (router_ospfv3.address_family_ipv4.enabled is not arista.avd.defined(true) or router_ospfv3.address_family_ipv4.timers.spf.delay is not arista.avd.defined)
