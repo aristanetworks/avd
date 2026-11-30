@@ -614,6 +614,7 @@ jobs:
         working-directory: ansible_collections/arista/avd
         run: ansible-test units --python "${{ matrix.python_version }}" --coverage --requirements -vv
       - name: Restore Ansible collection dependencies
+        id: cache
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -623,15 +624,16 @@ jobs:
       - name: Run ansible-test integration
         id: integration
         # A unit-test failure must not prevent integration tests from running.
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.cache.outcome == 'success' }}
         working-directory: ansible_collections/arista/avd
         run: ansible-test integration --python "${{ matrix.python_version }}" --coverage --requirements -vv ${{ matrix.integration_args }}
       - name: Generate separate unit and integration coverage reports
         id: coverage
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && (steps.units.outcome != 'skipped' || steps.integration.outcome != 'skipped') }}
         working-directory: ansible_collections/arista/avd
         env:
           RUN_UNITS: ${{ matrix.run_units }}
+          RUN_INTEGRATION: ${{ steps.integration.outcome != 'skipped' }}
           REPORT_SUFFIX: ${{ matrix.ansible_version }}-${{ matrix.python_version }}
         run: |
           set -euo pipefail
@@ -641,8 +643,10 @@ jobs:
             test -s tests/output/reports/coverage=units.xml
             mv tests/output/reports/coverage=units.xml "./units-coverage-$REPORT_SUFFIX.xml"
           fi
-          test -s tests/output/reports/coverage=integration.xml
-          mv tests/output/reports/coverage=integration.xml "./integration-coverage-$REPORT_SUFFIX.xml"
+          if [[ "$RUN_INTEGRATION" == "true" ]]; then
+            test -s tests/output/reports/coverage=integration.xml
+            mv tests/output/reports/coverage=integration.xml "./integration-coverage-$REPORT_SUFFIX.xml"
+          fi
       - name: Upload coverage from ansible-test units
         if: ${{ !cancelled() && steps.coverage.outcome == 'success' && matrix.run_units == true }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -651,7 +655,7 @@ jobs:
           if-no-files-found: error
           path: ansible_collections/arista/avd/units-coverage-${{ matrix.ansible_version }}-${{ matrix.python_version }}.xml
       - name: Upload coverage from ansible-test integration
-        if: ${{ !cancelled() && steps.coverage.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.coverage.outcome == 'success' && steps.integration.outcome != 'skipped' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ansible-test-integration-coverage-${{ matrix.ansible_version }}-${{ matrix.python_version }}
