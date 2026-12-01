@@ -75,12 +75,14 @@ daemon TerminAttr
 | default | False |
 | FUTURE_IPV6_INTERFACES | True (ipv6 interfaces) |
 | IPv6_ROUTING_ENABLED_VRF | False |
+| MGMT | False |
 
 #### IP Routing Device Configuration
 
 ```eos
 !
 ip routing ipv6 interfaces vrf FUTURE_IPV6_INTERFACES
+no ip routing vrf MGMT
 ```
 
 ### IPv6 Routing
@@ -92,6 +94,7 @@ ip routing ipv6 interfaces vrf FUTURE_IPV6_INTERFACES
 | default | True |
 | FUTURE_IPV6_INTERFACES | False |
 | IPv6_ROUTING_ENABLED_VRF | True |
+| MGMT | False |
 
 #### IPv6 Routing Device Configuration
 
@@ -109,20 +112,38 @@ ipv6 unicast-routing vrf IPv6_ROUTING_ENABLED_VRF
 | Parameter | Value |
 | --------- | ----- |
 | Router ID | - |
-| BFD Default | True |
+| BFD Default | - |
 | BFD Adjacency State Any | - |
 | Passive Interface Default | - |
 | Auto Cost Reference Bandwidth | - |
+| SPF Timers (initial/min hold/max wait, msec) | 1000 / 5000 / 30000 |
+| LSA RX Min Interval (msec) | 2000 |
+| LSA TX Delay (initial/min/max, msec) | 1000 / 2000 / 5000 |
+| Graceful Restart | - |
+| Grace Period | - |
+| Graceful Restart Helper | False |
 
 ##### Address Family IPv4
 
 | Parameter | Value |
 | --------- | ----- |
 | Router ID | 2.2.2.2 |
-| BFD Default | - |
+| BFD Default | False |
 | BFD Adjacency State Any | - |
 | Passive Interface Default | True |
 | Auto Cost Reference Bandwidth | 2000 |
+| LSA Limit | 3333 |
+| LSA Disabled Time | - |
+| LSA Incident Count Limit | - |
+| LSA Incident Count Clear Timeout | - |
+| LSA Warning Limit | 85 percent |
+| LSA Exceed Action Warn | True |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
+| Graceful Restart | False |
+| Grace Period | - |
+| Graceful Restart Helper | - |
 
 ###### Redistribution
 
@@ -141,6 +162,18 @@ ipv6 unicast-routing vrf IPv6_ROUTING_ENABLED_VRF
 | BFD Adjacency State Any | True |
 | Passive Interface Default | True |
 | Auto Cost Reference Bandwidth | 2000 |
+| LSA Limit | 4444 |
+| LSA Disabled Time | - |
+| LSA Incident Count Limit | 4 |
+| LSA Incident Count Clear Timeout | 8 minutes |
+| LSA Warning Limit | 88 percent |
+| LSA Exceed Action Warn | - |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
+| Graceful Restart | False |
+| Grace Period | - |
+| Graceful Restart Helper | - |
 
 ###### Redistribution
 
@@ -155,7 +188,10 @@ ipv6 unicast-routing vrf IPv6_ROUTING_ENABLED_VRF
 ```eos
 !
 router ospfv3
-   bfd default
+   timers spf delay initial 1000 5000 30000
+   timers lsa rx min interval 2000
+   timers lsa tx delay initial 1000 2000 5000
+   no graceful-restart-helper
    !
    address-family ipv4
       router-id 2.2.2.2
@@ -164,6 +200,7 @@ router ospfv3
       redistribute ospfv3 leaked match internal
       redistribute ospfv3 leaked match external
       redistribute ospfv3 leaked match nssa-external
+      lsa limit 3333 warning limit 85 percent exceed-action warn
    !
    address-family ipv6
       router-id 3.3.3.3
@@ -173,6 +210,7 @@ router ospfv3
       redistribute ospfv3 leaked match internal
       redistribute ospfv3 leaked match external
       redistribute ospfv3 leaked match nssa-external
+      lsa limit 4444 warning limit 88 percent incident-count limit 4 incident-count clear-timeout 8 minutes
 ```
 
 ### Router BGP
@@ -273,6 +311,7 @@ router multicast
 | -------- | ---------- |
 | FUTURE_IPV6_INTERFACES | enabled (ipv6 interface) |
 | IPv6_ROUTING_ENABLED_VRF | disabled |
+| MGMT | disabled |
 
 ### VRF Instances Device Configuration
 
@@ -281,4 +320,6 @@ router multicast
 vrf instance FUTURE_IPV6_INTERFACES
 !
 vrf instance IPv6_ROUTING_ENABLED_VRF
+!
+vrf instance MGMT
 ```

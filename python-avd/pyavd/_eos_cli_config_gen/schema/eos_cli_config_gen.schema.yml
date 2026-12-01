@@ -3869,6 +3869,10 @@ keys:
                 valid_values:
                 - '7'
                 - 8a
+        ospfv3:
+          type: dict
+          description: OSPFv3 configuration.
+          $ref: eos_cli_config_gen#/keys/vlan_interfaces/items/keys/ospfv3
         pim:
           type: dict
           keys:
@@ -8415,6 +8419,10 @@ keys:
           type: bool
         ospf_area:
           type: str
+        ospfv3:
+          type: dict
+          description: OSPFv3 configuration.
+          $ref: eos_cli_config_gen#/keys/vlan_interfaces/items/keys/ospfv3
         mpls:
           type: dict
           keys:
@@ -8924,10 +8932,10 @@ keys:
               description: VRF Name.
               type: str
             access_group:
-              description: Standard IPv4 ACL name.
+              description: IPv4 standard or extended ACL name.
               type: str
             ipv6_access_group:
-              description: Standard IPv6 ACL name.
+              description: IPv6 standard or extended ACL name.
               type: str
       protocol_https_certificate:
         type: dict
@@ -9837,10 +9845,10 @@ keys:
             description: Allowed SSH authentication methods.
       ip_access_group_in:
         type: str
-        description: Standard ACL Name.
+        description: IPv4 standard or extended ACL Name.
       ipv6_access_group_in:
         type: str
-        description: Standard IPv6 ACL Name.
+        description: IPv6 standard or extended ACL Name.
       idle_timeout:
         type: int
         min: 0
@@ -9908,13 +9916,13 @@ keys:
               type: bool
             ip_access_group_in:
               type: str
-              description: 'Standard ACL Name.
+              description: 'IPv4 standard or extended ACL Name.
 
                 This should not be set for VRF ''default''. Use `management_ssh.ip_access_group_in`
                 instead.'
             ipv6_access_group_in:
               type: str
-              description: 'Standard IPv6 ACL Name.
+              description: 'IPv6 standard or extended ACL Name.
 
                 This should not be set for VRF ''default''. Use `management_ssh.ipv6_access_group_in`
                 instead.'
@@ -10948,6 +10956,72 @@ keys:
         description: Loop protection packet transmit interval. EOS default is 5 seconds.
         min: 1
         max: 10
+  monitor_security:
+    type: dict
+    keys:
+      awake:
+        type: dict
+        description: 'Configuration of the Arista NDR (Awake) sensor.
+
+          Renders `monitor security awake`.'
+        keys:
+          disabled:
+            type: bool
+            description: 'Disable the NDR sensor.
+
+              `true` renders `disabled`, `false` renders `no disabled`.'
+          topic:
+            type: str
+            description: Topic identifier.
+          monitor_point_identifier:
+            type: int
+            min: 0
+            max: 2147483647
+            description: Identifier of this monitor point.
+          flow_table_size:
+            type: int
+            min: 1
+            max: 614400
+            description: Maximum number of entries in the flow table.
+          ipfix_listener_port:
+            type: int
+            min: 1
+            max: 65535
+            description: UDP port on which the sensor listens for IPFIX records.
+          ndr_application:
+            type: dict
+            keys:
+              unknown_udp:
+                type: bool
+                description: Enable handling of unknown UDP applications.
+          nucleus:
+            type: list
+            primary_key: name
+            min_length: 1
+            max_length: 2
+            description: NDR Nucleus servers (minimum 1, maximum 2).
+            items:
+              type: dict
+              keys:
+                name:
+                  type: str
+                  description: Hostname of the Nucleus.
+                destination:
+                  type: str
+                  description: IPv4 or IPv6 address or FQDN of the Nucleus.
+                port:
+                  type: int
+                  min: 1
+                  max: 65535
+                  description: TCP port of the Nucleus.
+                local_interface:
+                  type: str
+                  description: Source interface for the connection to the Nucleus,
+                    e.g. `Loopback0`.
+                ssl_profile:
+                  type: str
+                  description: Name of the SSL profile used for the connection to
+                    the Nucleus.
   monitor_server_radius:
     type: dict
     description: Settings to monitor radius servers.
@@ -13436,6 +13510,10 @@ keys:
                 valid_values:
                 - '7'
                 - 8a
+        ospfv3:
+          type: dict
+          description: OSPFv3 configuration.
+          $ref: eos_cli_config_gen#/keys/vlan_interfaces/items/keys/ospfv3
         flow_tracker:
           type: dict
           keys:
@@ -22504,6 +22582,148 @@ keys:
         min: 1
         max: 4294967
         description: Reference bandwidth in Mbps.
+      lsa:
+        type: dict
+        description: 'Configure OSPFv3 LSA limits. An address-family `lsa` setting
+          suppresses the shared `lsa limit` command
+
+          only when that address family is enabled (`enabled: true`) under this router
+          OSPFv3 instance.'
+        keys:
+          limit:
+            type: int
+            required: true
+            min: 0
+            max: 100000
+            description: Configure maximum number of LSAs permitted (0 for unlimited).
+          disabled_time:
+            type: int
+            min: 1
+            max: 60
+            description: Minutes to shut down the instance.
+          incident_count:
+            type: dict
+            description: Configure incident counting when the maximum number of LSAs
+              is reached.
+            keys:
+              clear_timeout:
+                type: int
+                min: 1
+                max: 60
+                description: Minutes of not increasing the incident count before resetting
+                  the incident count.
+              limit:
+                type: int
+                min: 1
+                max: 20
+                description: Limit maximum number of times the maximum number of LSAs
+                  can be reached.
+          exceed_action_warn:
+            type: bool
+            description: Only give warning message when limit is exceeded. Not rendered
+              when `disabled_time` or `incident_count` is set.
+          warning_limit:
+            type: int
+            min: 25
+            max: 99
+            description: Percentage of maximum number of LSAs to reach before warning.
+      timers:
+        type: dict
+        keys:
+          spf:
+            type: dict
+            keys:
+              delay:
+                type: dict
+                required: true
+                keys:
+                  initial:
+                    type: int
+                    required: true
+                    min: 0
+                    max: 65535000
+                    description: Initial SPF schedule delay in msecs.
+                  min_hold_time:
+                    type: int
+                    required: true
+                    min: 0
+                    max: 65535000
+                    description: Min Hold time between two SPFs in msecs.
+                  max_wait_time:
+                    type: int
+                    required: true
+                    min: 0
+                    max: 65535000
+                    description: Max wait time between two SPFs in msecs.
+          lsa:
+            type: dict
+            keys:
+              rx:
+                type: dict
+                description: Configure OSPFv3 LSA receiving timers.
+                keys:
+                  min_interval:
+                    type: int
+                    required: true
+                    min: 0
+                    max: 600000
+                    description: Min interval in msecs between accepting the same
+                      LSA.
+              tx:
+                type: dict
+                description: Configure OSPFv3 LSA transmission timers.
+                keys:
+                  delay:
+                    type: dict
+                    required: true
+                    keys:
+                      initial:
+                        type: int
+                        required: true
+                        min: 0
+                        max: 600000
+                        description: Delay to generate first occurrence of LSA in
+                          msecs.
+                      min:
+                        type: int
+                        required: true
+                        min: 1
+                        max: 600000
+                        description: Min delay between originating the same LSA in
+                          msecs.
+                      max:
+                        type: int
+                        required: true
+                        min: 1
+                        max: 600000
+                        description: Maximum delay between originating the same LSA
+                          in msecs.
+      graceful_restart:
+        type: dict
+        description: 'Graceful restart configuration.
+
+          This setting is mutually exclusive with the address-family level graceful-restart
+          settings.
+
+          If both are provided, the address-family level settings take precedence.'
+        keys:
+          enabled:
+            type: bool
+            required: true
+          grace_period:
+            type: int
+            min: 1
+            max: 1800
+            description: Specify maximum time in seconds to wait for graceful-restart
+              to complete.
+      graceful_restart_helper:
+        type: bool
+        description: 'Enable or disable graceful-restart helper at the router level.
+
+          This setting is mutually exclusive with the address-family level graceful-restart
+          helper settings.
+
+          If both are provided, the enabled address-family level setting takes precedence.'
       address_family_ipv4:
         type: dict
         description: 'Address family IPv4 configuration.
@@ -22534,6 +22754,32 @@ keys:
             min: 1
             max: 4294967
             description: Reference bandwidth in Mbps.
+          lsa:
+            type: dict
+            description: Configure OSPFv3 LSA limits for this address family.
+            $ref: eos_cli_config_gen#/keys/router_ospfv3/keys/lsa
+          timers:
+            type: dict
+            $ref: eos_cli_config_gen#/keys/router_ospfv3/keys/timers
+          graceful_restart:
+            type: dict
+            keys:
+              enabled:
+                type: bool
+                required: true
+              grace_period:
+                type: int
+                min: 1
+                max: 1800
+                description: Specify maximum time in seconds to wait for graceful-restart
+                  to complete.
+          graceful_restart_helper:
+            type: bool
+            description: 'Enable or disable graceful-restart helper for this OSPFv3
+              address family.
+
+              If the router-level setting is also provided, this setting takes precedence
+              when the address family is enabled.'
           redistribute:
             type: dict
             description: Redistribute routes into OSPFv3.
@@ -22679,6 +22925,45 @@ keys:
               min: 1
               max: 4294967
               description: Reference bandwidth in Mbps.
+            lsa:
+              type: dict
+              description: 'Configure OSPFv3 LSA limits in this VRF. An address-family
+                `lsa` setting suppresses the shared `lsa limit` command
+
+                only when that address family is enabled (`enabled: true`) in this
+                VRF.'
+              $ref: eos_cli_config_gen#/keys/router_ospfv3/keys/lsa
+            timers:
+              type: dict
+              $ref: eos_cli_config_gen#/keys/router_ospfv3/keys/timers
+            graceful_restart:
+              type: dict
+              description: 'Graceful restart configuration.
+
+                This setting is mutually exclusive with the address-family level graceful-restart
+                settings.
+
+                If both are provided, the address-family level settings take precedence.'
+              keys:
+                enabled:
+                  type: bool
+                  required: true
+                grace_period:
+                  type: int
+                  min: 1
+                  max: 1800
+                  description: Specify maximum time in seconds to wait for graceful-restart
+                    to complete.
+            graceful_restart_helper:
+              type: bool
+              description: 'Enable or disable graceful-restart helper at the router
+                level for this VRF.
+
+                This setting is mutually exclusive with the address-family level graceful-restart
+                helper settings.
+
+                If both are provided, the enabled address-family level setting takes
+                precedence.'
             address_family_ipv4:
               type: dict
               $ref: eos_cli_config_gen#/keys/router_ospfv3/keys/address_family_ipv4
@@ -23778,6 +24063,11 @@ keys:
               type: str
       ipv4_acls:
         type: list
+        deprecation:
+          warning: false
+          removed: false
+          allow_with_new_key: false
+          new_key: vrfs[].ipv4_acl or ipv4_acl
         items:
           type: dict
           keys:
@@ -23786,8 +24076,18 @@ keys:
               description: IPv4 access list name.
             vrf:
               type: str
+              convert_types:
+              - int
+      ipv4_acl:
+        type: str
+        description: IPv4 access list name for VRF default.
       ipv6_acls:
         type: list
+        deprecation:
+          warning: false
+          removed: false
+          allow_with_new_key: false
+          new_key: vrfs[].ipv6_acl or ipv6_acl
         items:
           type: dict
           keys:
@@ -23796,8 +24096,18 @@ keys:
               description: IPv6 access list name.
             vrf:
               type: str
+              convert_types:
+              - int
+      ipv6_acl:
+        type: str
+        description: IPv6 access list for VRF default.
       local_interfaces:
         type: list
+        deprecation:
+          warning: false
+          removed: false
+          allow_with_new_key: false
+          new_key: vrfs[].local_interface or local_interface
         primary_key: name
         items:
           type: dict
@@ -23807,6 +24117,11 @@ keys:
               description: Interface name.
             vrf:
               type: str
+              convert_types:
+              - int
+      local_interface:
+        type: str
+        description: Local interface for VRF default.
       views:
         type: list
         items:
@@ -24065,6 +24380,15 @@ keys:
               description: VRF name.
             enable:
               type: bool
+            ipv4_acl:
+              type: str
+              description: IPv4 access list name for non-default VRF.
+            ipv6_acl:
+              type: str
+              description: IPv6 access list name for non-default VRF.
+            local_interface:
+              type: str
+              description: Local interface name for non-default VRF.
       ifmib_ifspeed_shape_rate:
         type: bool
         description: SNMP ifspeed reflecting shaping rate.
@@ -24508,6 +24832,30 @@ keys:
             valid_values:
             - error
             - warn
+          modules:
+            type: list
+            description: Unified module profile assignments.
+            items:
+              type: dict
+              keys:
+                linecards:
+                  type: str
+                  required: true
+                  description: 'Linecard selector for this profile.
+
+                    Accepts a single slot, comma-separated slots, or slot ranges.
+
+                    - `0` applies to Linecard 0.
+
+                    - `1,3` applies to Linecards 1 and 3.
+
+                    - `4-10` applies to Linecards 4 through 10 (inclusive).
+
+                    '
+                profile:
+                  type: str
+                  required: true
+                  description: Builtin module L1 profile name.
       mac_address:
         type: str
         description: Unicast (the least-significant bit of the first octet must be
@@ -26525,7 +26873,13 @@ $defs:
 
           `udp_src_port_set_name` and for `tcp_dest_port_set_name` and `udp_dest_port_set_name`
 
-          if set in order to generate valid configuration in EOS.'
+          if set in order to generate valid configuration in EOS.
+
+          When source or destination port field-sets are configured, the application
+
+          must match only TCP and/or UDP. This restriction also applies to protocols
+
+          specified through protocol_ranges.'
         items:
           type: str
           valid_values:
