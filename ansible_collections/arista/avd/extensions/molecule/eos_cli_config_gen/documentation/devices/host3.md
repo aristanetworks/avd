@@ -429,6 +429,12 @@ router ospf 702
 | BFD Adjacency State Any | True |
 | Passive Interface Default | True |
 | Auto Cost Reference Bandwidth | 2000 |
+| LSA Limit | 20000 |
+| LSA Disabled Time | 30 minutes |
+| LSA Incident Count Limit | 10 |
+| LSA Incident Count Clear Timeout | 20 minutes |
+| LSA Warning Limit | 80 percent |
+| LSA Exceed Action Warn | - |
 | SPF Timers (initial/min hold/max wait, msec) | 900 / 3000 / 9000 |
 | LSA RX Min Interval (msec) | 600 |
 | LSA TX Delay (initial/min/max, msec) | 700 / 1200 / 3000 |
@@ -453,6 +459,12 @@ router ospf 702
 | BFD Adjacency State Any | - |
 | Passive Interface Default | True |
 | Auto Cost Reference Bandwidth | 2000 |
+| LSA Limit | 20000 |
+| LSA Disabled Time | 30 minutes |
+| LSA Incident Count Limit | 10 |
+| LSA Incident Count Clear Timeout | 20 minutes |
+| LSA Warning Limit | 80 percent |
+| LSA Exceed Action Warn | - |
 | SPF Timers (initial/min hold/max wait, msec) | - |
 | LSA RX Min Interval (msec) | - |
 | LSA TX Delay (initial/min/max, msec) | - |
@@ -525,6 +537,7 @@ router ospfv3
       timers spf delay initial 900 3000 9000
       timers lsa rx min interval 600
       timers lsa tx delay initial 700 1200 3000
+      lsa limit 20000 warning limit 80 percent disabled-time 30 minutes incident-count limit 10 incident-count clear-timeout 20 minutes
       graceful-restart grace-period 4
    !
    address-family ipv6
@@ -535,6 +548,7 @@ router ospfv3
       redistribute ospfv3 leaked match internal route-map map1
       redistribute ospfv3 leaked match external route-map map1
       redistribute ospfv3 leaked match nssa-external route-map map1
+      lsa limit 20000 warning limit 80 percent disabled-time 30 minutes incident-count limit 10 incident-count clear-timeout 20 minutes
       graceful-restart
 ```
 
