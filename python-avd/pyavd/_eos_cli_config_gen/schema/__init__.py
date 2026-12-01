@@ -53218,71 +53218,6 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                             """
 
-                class MaximumAdvertisedRoutes(AvdModel):
-                    """Subclass of AvdModel."""
-
-                    class WarningLimit(AvdModel):
-                        """Subclass of AvdModel."""
-
-                        _fields: ClassVar[dict] = {"count": {"type": int}, "percent": {"type": int}}
-                        count: int | None
-                        """
-                        Maximum number of advertised routes after which a warning is issued (0 means never warn). Mutually
-                        exclusive with `percent`. `count` takes precedence.
-                        """
-                        percent: int | None
-                        """
-                        Percentage of the maximum number of advertised routes at which a warning is issued. Mutually
-                        exclusive with `count`. `count` takes precedence.
-                        """
-
-                        if TYPE_CHECKING:
-
-                            def __init__(self, *, count: int | UndefinedType | None = Undefined, percent: int | UndefinedType | None = Undefined) -> None:
-                                """
-                                WarningLimit.
-
-
-                                Subclass of AvdModel.
-
-                                Args:
-                                    count:
-                                       Maximum number of advertised routes after which a warning is issued (0 means never warn). Mutually
-                                       exclusive with `percent`. `count` takes precedence.
-                                    percent:
-                                       Percentage of the maximum number of advertised routes at which a warning is issued. Mutually
-                                       exclusive with `count`. `count` takes precedence.
-
-                                """
-
-                    _fields: ClassVar[dict] = {"limit": {"type": int}, "warning_limit": {"type": WarningLimit}}
-                    limit: int
-                    """Maximum number of advertised routes (0 means unlimited)."""
-                    warning_limit: WarningLimit
-                    """
-                    Warning threshold for the maximum number of advertised routes.
-
-                    Subclass of AvdModel.
-                    """
-
-                    if TYPE_CHECKING:
-
-                        def __init__(self, *, limit: int | UndefinedType = Undefined, warning_limit: WarningLimit | UndefinedType = Undefined) -> None:
-                            """
-                            MaximumAdvertisedRoutes.
-
-
-                            Subclass of AvdModel.
-
-                            Args:
-                                limit: Maximum number of advertised routes (0 means unlimited).
-                                warning_limit:
-                                   Warning threshold for the maximum number of advertised routes.
-
-                                   Subclass of AvdModel.
-
-                            """
-
                 class MissingPolicy(AvdModel):
                     """Subclass of AvdModel."""
 
@@ -53416,7 +53351,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     "aigp_session": {"type": bool},
                     "graceful_restart": {"type": bool},
                     "graceful_restart_helper": {"type": GracefulRestartHelper},
-                    "maximum_advertised_routes": {"type": MaximumAdvertisedRoutes},
+                    "maximum_advertised_routes": {"type": int},
+                    "maximum_advertised_routes_warning_limit": {"type": str},
                     "missing_policy": {"type": MissingPolicy},
                     "multi_path": {"type": bool},
                     "next_hop_self": {"type": bool},
@@ -53438,8 +53374,14 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 graceful_restart: bool | None
                 graceful_restart_helper: GracefulRestartHelper
                 """Subclass of AvdModel."""
-                maximum_advertised_routes: MaximumAdvertisedRoutes
-                """Subclass of AvdModel."""
+                maximum_advertised_routes: int | None
+                """Maximum number of advertised routes (0 means unlimited)."""
+                maximum_advertised_routes_warning_limit: str | None
+                """
+                Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means
+                never warn) or
+                Percentage of maximum number of routes at which to warn ("<1-100> percent").
+                """
                 missing_policy: MissingPolicy
                 """
                 Missing policy configuration for BGP Labeled-Unicast neighbor.
@@ -53481,7 +53423,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         aigp_session: bool | UndefinedType | None = Undefined,
                         graceful_restart: bool | UndefinedType | None = Undefined,
                         graceful_restart_helper: GracefulRestartHelper | UndefinedType = Undefined,
-                        maximum_advertised_routes: MaximumAdvertisedRoutes | UndefinedType = Undefined,
+                        maximum_advertised_routes: int | UndefinedType | None = Undefined,
+                        maximum_advertised_routes_warning_limit: str | UndefinedType | None = Undefined,
                         missing_policy: MissingPolicy | UndefinedType = Undefined,
                         multi_path: bool | UndefinedType | None = Undefined,
                         next_hop_self: bool | UndefinedType | None = Undefined,
@@ -53507,7 +53450,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             aigp_session: aigp_session
                             graceful_restart: graceful_restart
                             graceful_restart_helper: Subclass of AvdModel.
-                            maximum_advertised_routes: Subclass of AvdModel.
+                            maximum_advertised_routes: Maximum number of advertised routes (0 means unlimited).
+                            maximum_advertised_routes_warning_limit:
+                               Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means
+                               never warn) or
+                               Percentage of maximum number of routes at which to warn ("<1-100> percent").
                             missing_policy:
                                Missing policy configuration for BGP Labeled-Unicast neighbor.
 
@@ -53612,71 +53559,6 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                             Args:
                                 stale_route_map: stale_route_map
-
-                            """
-
-                class MaximumAdvertisedRoutes(AvdModel):
-                    """Subclass of AvdModel."""
-
-                    class WarningLimit(AvdModel):
-                        """Subclass of AvdModel."""
-
-                        _fields: ClassVar[dict] = {"count": {"type": int}, "percent": {"type": int}}
-                        count: int | None
-                        """
-                        Maximum number of advertised routes after which a warning is issued (0 means never warn). Mutually
-                        exclusive with `percent`. `count` takes precedence.
-                        """
-                        percent: int | None
-                        """
-                        Percentage of the maximum number of advertised routes at which a warning is issued. Mutually
-                        exclusive with `count`. `count` takes precedence.
-                        """
-
-                        if TYPE_CHECKING:
-
-                            def __init__(self, *, count: int | UndefinedType | None = Undefined, percent: int | UndefinedType | None = Undefined) -> None:
-                                """
-                                WarningLimit.
-
-
-                                Subclass of AvdModel.
-
-                                Args:
-                                    count:
-                                       Maximum number of advertised routes after which a warning is issued (0 means never warn). Mutually
-                                       exclusive with `percent`. `count` takes precedence.
-                                    percent:
-                                       Percentage of the maximum number of advertised routes at which a warning is issued. Mutually
-                                       exclusive with `count`. `count` takes precedence.
-
-                                """
-
-                    _fields: ClassVar[dict] = {"limit": {"type": int}, "warning_limit": {"type": WarningLimit}}
-                    limit: int
-                    """Maximum number of advertised routes (0 means unlimited)."""
-                    warning_limit: WarningLimit
-                    """
-                    Warning threshold for the maximum number of advertised routes.
-
-                    Subclass of AvdModel.
-                    """
-
-                    if TYPE_CHECKING:
-
-                        def __init__(self, *, limit: int | UndefinedType = Undefined, warning_limit: WarningLimit | UndefinedType = Undefined) -> None:
-                            """
-                            MaximumAdvertisedRoutes.
-
-
-                            Subclass of AvdModel.
-
-                            Args:
-                                limit: Maximum number of advertised routes (0 means unlimited).
-                                warning_limit:
-                                   Warning threshold for the maximum number of advertised routes.
-
-                                   Subclass of AvdModel.
 
                             """
 
@@ -53813,7 +53695,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     "aigp_session": {"type": bool},
                     "graceful_restart": {"type": bool},
                     "graceful_restart_helper": {"type": GracefulRestartHelper},
-                    "maximum_advertised_routes": {"type": MaximumAdvertisedRoutes},
+                    "maximum_advertised_routes": {"type": int},
+                    "maximum_advertised_routes_warning_limit": {"type": str},
                     "missing_policy": {"type": MissingPolicy},
                     "multi_path": {"type": bool},
                     "next_hop_self": {"type": bool},
@@ -53834,8 +53717,14 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 graceful_restart: bool | None
                 graceful_restart_helper: GracefulRestartHelper
                 """Subclass of AvdModel."""
-                maximum_advertised_routes: MaximumAdvertisedRoutes
-                """Subclass of AvdModel."""
+                maximum_advertised_routes: int | None
+                """Maximum number of advertised routes (0 means unlimited)."""
+                maximum_advertised_routes_warning_limit: str | None
+                """
+                Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means
+                never warn) or
+                Percentage of maximum number of routes at which to warn ("<1-100> percent").
+                """
                 missing_policy: MissingPolicy
                 """
                 Missing policy configuration for BGP Labeled-Unicast neighbor.
@@ -53877,7 +53766,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         aigp_session: bool | UndefinedType | None = Undefined,
                         graceful_restart: bool | UndefinedType | None = Undefined,
                         graceful_restart_helper: GracefulRestartHelper | UndefinedType = Undefined,
-                        maximum_advertised_routes: MaximumAdvertisedRoutes | UndefinedType = Undefined,
+                        maximum_advertised_routes: int | UndefinedType | None = Undefined,
+                        maximum_advertised_routes_warning_limit: str | UndefinedType | None = Undefined,
                         missing_policy: MissingPolicy | UndefinedType = Undefined,
                         multi_path: bool | UndefinedType | None = Undefined,
                         next_hop_self: bool | UndefinedType | None = Undefined,
@@ -53903,7 +53793,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             aigp_session: aigp_session
                             graceful_restart: graceful_restart
                             graceful_restart_helper: Subclass of AvdModel.
-                            maximum_advertised_routes: Subclass of AvdModel.
+                            maximum_advertised_routes: Maximum number of advertised routes (0 means unlimited).
+                            maximum_advertised_routes_warning_limit:
+                               Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means
+                               never warn) or
+                               Percentage of maximum number of routes at which to warn ("<1-100> percent").
                             missing_policy:
                                Missing policy configuration for BGP Labeled-Unicast neighbor.
 

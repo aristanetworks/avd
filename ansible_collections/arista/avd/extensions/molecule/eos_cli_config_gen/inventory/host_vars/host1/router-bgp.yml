@@ -1158,10 +1158,8 @@ router_bgp:
         next_hop_unchanged: true
         next_hop_self: true
         next_hop_self_source_interface: Loopback0
-        maximum_advertised_routes:
-          limit: 1200
-          warning_limit:
-            count: 10
+        maximum_advertised_routes: 1200
+        maximum_advertised_routes_warning_limit: 10
         missing_policy:
           direction_in:
             action: deny
@@ -1206,10 +1204,8 @@ router_bgp:
         rcf_out: RCF-V6-LU-N-OUT()
         next_hop_unchanged: true
         next_hop_self_source_interface: Loopback1
-        maximum_advertised_routes:
-          limit: 1000
-          warning_limit:
-            percent: 10
+        maximum_advertised_routes: 1000
+        maximum_advertised_routes_warning_limit: 10 percent
         missing_policy:
           direction_in:
             action: deny

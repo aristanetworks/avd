@@ -782,11 +782,8 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;graceful_restart</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.peer_groups.[].graceful_restart") | Boolean |  |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;graceful_restart_helper</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.peer_groups.[].graceful_restart_helper") | Dictionary |  |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;stale_route_map</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.peer_groups.[].graceful_restart_helper.stale_route_map") | String |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;maximum_advertised_routes</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.peer_groups.[].maximum_advertised_routes") | Dictionary |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;limit</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.peer_groups.[].maximum_advertised_routes.limit") | Integer | Required |  | Min: 0<br>Max: 4294967294 | Maximum number of advertised routes (0 means unlimited). |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;warning_limit</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.peer_groups.[].maximum_advertised_routes.warning_limit") | Dictionary |  |  |  | Warning threshold for the maximum number of advertised routes. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;count</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.peer_groups.[].maximum_advertised_routes.warning_limit.count") | Integer |  |  | Min: 0<br>Max: 4294967294 | Maximum number of advertised routes after which a warning is issued (0 means never warn). Mutually exclusive with `percent`. `count` takes precedence. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;percent</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.peer_groups.[].maximum_advertised_routes.warning_limit.percent") | Integer |  |  | Min: 1<br>Max: 100 | Percentage of the maximum number of advertised routes at which a warning is issued. Mutually exclusive with `count`. `count` takes precedence. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;maximum_advertised_routes</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.peer_groups.[].maximum_advertised_routes") | Integer |  |  | Min: 0<br>Max: 4294967294 | Maximum number of advertised routes (0 means unlimited). |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;maximum_advertised_routes_warning_limit</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.peer_groups.[].maximum_advertised_routes_warning_limit") | String |  |  |  | Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means never warn) or<br>Percentage of maximum number of routes at which to warn ("<1-100> percent").<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;missing_policy</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.peer_groups.[].missing_policy") | Dictionary |  |  |  | Missing policy configuration for BGP Labeled-Unicast neighbor. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;direction_in</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.peer_groups.[].missing_policy.direction_in") | Dictionary |  |  |  | Missing policy inbound direction. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;action</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.peer_groups.[].missing_policy.direction_in.action") | String | Required |  | Valid Values:<br>- <code>deny</code><br>- <code>permit</code><br>- <code>deny-in-out</code> | Missing policy action. |
@@ -819,11 +816,8 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;graceful_restart</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.neighbors.[].graceful_restart") | Boolean |  |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;graceful_restart_helper</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.neighbors.[].graceful_restart_helper") | Dictionary |  |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;stale_route_map</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.neighbors.[].graceful_restart_helper.stale_route_map") | String |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;maximum_advertised_routes</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.neighbors.[].maximum_advertised_routes") | Dictionary |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;limit</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.neighbors.[].maximum_advertised_routes.limit") | Integer | Required |  | Min: 0<br>Max: 4294967294 | Maximum number of advertised routes (0 means unlimited). |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;warning_limit</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.neighbors.[].maximum_advertised_routes.warning_limit") | Dictionary |  |  |  | Warning threshold for the maximum number of advertised routes. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;count</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.neighbors.[].maximum_advertised_routes.warning_limit.count") | Integer |  |  | Min: 0<br>Max: 4294967294 | Maximum number of advertised routes after which a warning is issued (0 means never warn). Mutually exclusive with `percent`. `count` takes precedence. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;percent</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.neighbors.[].maximum_advertised_routes.warning_limit.percent") | Integer |  |  | Min: 1<br>Max: 100 | Percentage of the maximum number of advertised routes at which a warning is issued. Mutually exclusive with `count`. `count` takes precedence. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;maximum_advertised_routes</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.neighbors.[].maximum_advertised_routes") | Integer |  |  | Min: 0<br>Max: 4294967294 | Maximum number of advertised routes (0 means unlimited). |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;maximum_advertised_routes_warning_limit</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.neighbors.[].maximum_advertised_routes_warning_limit") | String |  |  |  | Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means never warn) or<br>Percentage of maximum number of routes at which to warn ("<1-100> percent").<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;missing_policy</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.neighbors.[].missing_policy") | Dictionary |  |  |  | Missing policy configuration for BGP Labeled-Unicast neighbor. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;direction_in</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.neighbors.[].missing_policy.direction_in") | Dictionary |  |  |  | Missing policy inbound direction. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;action</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.neighbors.[].missing_policy.direction_in.action") | String | Required |  | Valid Values:<br>- <code>deny</code><br>- <code>permit</code><br>- <code>deny-in-out</code> | Missing policy action. |
@@ -3536,19 +3530,13 @@
             graceful_restart: <bool>
             graceful_restart_helper:
               stale_route_map: <str>
-            maximum_advertised_routes:
 
-              # Maximum number of advertised routes (0 means unlimited).
-              limit: <int; 0-4294967294; required>
+            # Maximum number of advertised routes (0 means unlimited).
+            maximum_advertised_routes: <int; 0-4294967294>
 
-              # Warning threshold for the maximum number of advertised routes.
-              warning_limit:
-
-                # Maximum number of advertised routes after which a warning is issued (0 means never warn). Mutually exclusive with `percent`. `count` takes precedence.
-                count: <int; 0-4294967294>
-
-                # Percentage of the maximum number of advertised routes at which a warning is issued. Mutually exclusive with `count`. `count` takes precedence.
-                percent: <int; 1-100>
+            # Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means never warn) or
+            # Percentage of maximum number of routes at which to warn ("<1-100> percent").
+            maximum_advertised_routes_warning_limit: <str>
 
             # Missing policy configuration for BGP Labeled-Unicast neighbor.
             missing_policy:
@@ -3630,19 +3618,13 @@
             graceful_restart: <bool>
             graceful_restart_helper:
               stale_route_map: <str>
-            maximum_advertised_routes:
 
-              # Maximum number of advertised routes (0 means unlimited).
-              limit: <int; 0-4294967294; required>
+            # Maximum number of advertised routes (0 means unlimited).
+            maximum_advertised_routes: <int; 0-4294967294>
 
-              # Warning threshold for the maximum number of advertised routes.
-              warning_limit:
-
-                # Maximum number of advertised routes after which a warning is issued (0 means never warn). Mutually exclusive with `percent`. `count` takes precedence.
-                count: <int; 0-4294967294>
-
-                # Percentage of the maximum number of advertised routes at which a warning is issued. Mutually exclusive with `count`. `count` takes precedence.
-                percent: <int; 1-100>
+            # Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means never warn) or
+            # Percentage of maximum number of routes at which to warn ("<1-100> percent").
+            maximum_advertised_routes_warning_limit: <str>
 
             # Missing policy configuration for BGP Labeled-Unicast neighbor.
             missing_policy:
