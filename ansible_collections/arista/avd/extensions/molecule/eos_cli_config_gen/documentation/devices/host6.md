@@ -64,7 +64,7 @@ interface Management1
 
 | VRF | Status |
 | --- | ------ |
-| no_enable | Disabled |
+| no_enable | - |
 | explicitly_disabled | Disabled |
 
 #### SNMP Hosts Configuration

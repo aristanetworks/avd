@@ -109,9 +109,10 @@
 | VRF | Status |
 | --- | ------ |
 {%         for vrf in snmp_server.vrfs %}
-{%             if vrf.enable | arista.avd.default(false) %}
+{%             set status = vrf.enable | arista.avd.default("-") %}
+{%             if status is arista.avd.defined(true) %}
 {%                 set status = 'Enabled' %}
-{%             else %}
+{%             elif status is arista.avd.defined(false) %}
 {%                 set status = 'Disabled' %}
 {%             endif %}
 | {{ vrf.name }} | {{ status }} |

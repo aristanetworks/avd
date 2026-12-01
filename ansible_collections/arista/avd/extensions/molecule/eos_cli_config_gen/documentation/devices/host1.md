@@ -2897,8 +2897,8 @@ mcs client
 | aaa | Enabled |
 | abc | Enabled |
 | foo | Enabled |
-| not_enabled | Disabled |
-| no_enable | Disabled |
+| not_enabled | - |
+| no_enable | - |
 
 #### SNMP Hosts Configuration
 
