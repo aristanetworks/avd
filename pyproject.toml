@@ -26,7 +26,7 @@ prek = [
     "prek==0.5.11",
 ]
 coverage = [
-    "coverage[toml]==7.17.4",
+    "coverage[toml]==7.17.5",
 ]
 release = [
     "build",
@@ -315,7 +315,7 @@ exclude_also = [
 
 [tool.bumpversion]
 
-current_version = "6.6.0-dev0"
+current_version = "6.6.0-dev1"
 
 allow_dirty = true
 commit = false

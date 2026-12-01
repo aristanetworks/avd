@@ -1349,6 +1349,9 @@ router ospf 701
 | SPF Timers (initial/min hold/max wait, msec) | - |
 | LSA RX Min Interval (msec) | - |
 | LSA TX Delay (initial/min/max, msec) | - |
+| Graceful Restart | True |
+| Grace Period | - |
+| Graceful Restart Helper | - |
 
 ##### Address Family IPv4
 
@@ -1395,6 +1398,9 @@ router ospf 701
 | SPF Timers (initial/min hold/max wait, msec) | - |
 | LSA RX Min Interval (msec) | - |
 | LSA TX Delay (initial/min/max, msec) | - |
+| Graceful Restart | - |
+| Grace Period | - |
+| Graceful Restart Helper | - |
 
 ###### Redistribution
 
@@ -1425,6 +1431,9 @@ router ospf 701
 | SPF Timers (initial/min hold/max wait, msec) | - |
 | LSA RX Min Interval (msec) | - |
 | LSA TX Delay (initial/min/max, msec) | - |
+| Graceful Restart | False |
+| Grace Period | - |
+| Graceful Restart Helper | - |
 
 ###### Redistribution
 
@@ -1449,6 +1458,9 @@ router ospf 701
 | SPF Timers (initial/min hold/max wait, msec) | - |
 | LSA RX Min Interval (msec) | - |
 | LSA TX Delay (initial/min/max, msec) | - |
+| Graceful Restart | - |
+| Grace Period | - |
+| Graceful Restart Helper | - |
 
 ##### Address Family IPv4
 
@@ -1468,6 +1480,9 @@ router ospf 701
 | SPF Timers (initial/min hold/max wait, msec) | - |
 | LSA RX Min Interval (msec) | - |
 | LSA TX Delay (initial/min/max, msec) | - |
+| Graceful Restart | True |
+| Grace Period | - |
+| Graceful Restart Helper | - |
 
 ###### Redistribution
 
@@ -1491,6 +1506,9 @@ router ospf 701
 | SPF Timers (initial/min hold/max wait, msec) | - |
 | LSA RX Min Interval (msec) | - |
 | LSA TX Delay (initial/min/max, msec) | - |
+| Graceful Restart | True |
+| Grace Period | - |
+| Graceful Restart Helper | False |
 
 ###### Redistribution
 
@@ -1517,6 +1535,9 @@ router ospf 701
 | SPF Timers (initial/min hold/max wait, msec) | - |
 | LSA RX Min Interval (msec) | - |
 | LSA TX Delay (initial/min/max, msec) | - |
+| Graceful Restart | False |
+| Grace Period | - |
+| Graceful Restart Helper | True |
 
 ###### Redistribution
 
@@ -1538,6 +1559,9 @@ router ospf 701
 | SPF Timers (initial/min hold/max wait, msec) | - |
 | LSA RX Min Interval (msec) | - |
 | LSA TX Delay (initial/min/max, msec) | - |
+| Graceful Restart | True |
+| Grace Period | 25 |
+| Graceful Restart Helper | True |
 
 ###### Redistribution
 
@@ -1565,6 +1589,9 @@ router ospf 701
 | SPF Timers (initial/min hold/max wait, msec) | - |
 | LSA RX Min Interval (msec) | - |
 | LSA TX Delay (initial/min/max, msec) | - |
+| Graceful Restart | - |
+| Grace Period | - |
+| Graceful Restart Helper | - |
 
 #### VRF: WARN_FALSE
 
@@ -1584,6 +1611,9 @@ router ospf 701
 | SPF Timers (initial/min hold/max wait, msec) | - |
 | LSA RX Min Interval (msec) | - |
 | LSA TX Delay (initial/min/max, msec) | - |
+| Graceful Restart | - |
+| Grace Period | - |
+| Graceful Restart Helper | - |
 
 #### VRF: WARN_ONLY
 
@@ -1603,6 +1633,9 @@ router ospf 701
 | SPF Timers (initial/min hold/max wait, msec) | - |
 | LSA RX Min Interval (msec) | - |
 | LSA TX Delay (initial/min/max, msec) | - |
+| Graceful Restart | - |
+| Grace Period | - |
+| Graceful Restart Helper | - |
 
 #### VRF: ZERO_LIMIT
 
@@ -1622,6 +1655,25 @@ router ospf 701
 | SPF Timers (initial/min hold/max wait, msec) | - |
 | LSA RX Min Interval (msec) | - |
 | LSA TX Delay (initial/min/max, msec) | - |
+| Graceful Restart | True |
+| Grace Period | 22 |
+| Graceful Restart Helper | - |
+
+##### Address Family IPv4
+
+| Parameter | Value |
+| --------- | ----- |
+| Router ID | - |
+| BFD Default | - |
+| BFD Adjacency State Any | - |
+| Passive Interface Default | - |
+| Auto Cost Reference Bandwidth | - |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
+| Graceful Restart | - |
+| Grace Period | - |
+| Graceful Restart Helper | False |
 
 #### VRF: data
 
@@ -1635,6 +1687,9 @@ router ospf 701
 | SPF Timers (initial/min hold/max wait, msec) | - |
 | LSA RX Min Interval (msec) | - |
 | LSA TX Delay (initial/min/max, msec) | - |
+| Graceful Restart | - |
+| Grace Period | - |
+| Graceful Restart Helper | - |
 
 ##### Address Family IPv4
 
@@ -1654,6 +1709,9 @@ router ospf 701
 | SPF Timers (initial/min hold/max wait, msec) | - |
 | LSA RX Min Interval (msec) | - |
 | LSA TX Delay (initial/min/max, msec) | - |
+| Graceful Restart | - |
+| Grace Period | - |
+| Graceful Restart Helper | - |
 
 ###### Redistribution
 
@@ -1683,6 +1741,9 @@ router ospf 701
 | SPF Timers (initial/min hold/max wait, msec) | - |
 | LSA RX Min Interval (msec) | - |
 | LSA TX Delay (initial/min/max, msec) | - |
+| Graceful Restart | - |
+| Grace Period | - |
+| Graceful Restart Helper | - |
 
 ###### Redistribution
 
@@ -1739,6 +1800,7 @@ router ospfv3 vrf MGMT
       redistribute ospfv3 leaked
       redistribute static
       lsa limit 4100 disabled-time 9 minutes
+      graceful-restart
    !
    address-family ipv6
       passive-interface default
@@ -1748,6 +1810,8 @@ router ospfv3 vrf MGMT
       redistribute isis
       redistribute ospfv3 leaked
       redistribute static
+      graceful-restart
+      no graceful-restart-helper
 !
 router ospfv3 vrf Test
    address-family ipv4
@@ -1755,12 +1819,15 @@ router ospfv3 vrf Test
       redistribute ospfv3 leaked
       redistribute ospfv3 leaked match external
       redistribute ospfv3 leaked match nssa-external
+      graceful-restart-helper
    !
    address-family ipv6
       passive-interface default
       redistribute ospfv3 leaked
       redistribute ospfv3 leaked match external
       redistribute ospfv3 leaked match nssa-external
+      graceful-restart grace-period 25
+      graceful-restart-helper
 !
 router ospfv3 vrf Test_VRF
    router-id 1.1.1.1
@@ -1776,6 +1843,10 @@ router ospfv3 vrf WARN_ONLY
 !
 router ospfv3 vrf ZERO_LIMIT
    lsa limit 0
+   graceful-restart grace-period 22
+   !
+   address-family ipv4
+      no graceful-restart-helper
 !
 router ospfv3 vrf data
    router-id 2.2.2.2
@@ -1805,6 +1876,7 @@ router ospfv3
    bfd adjacency state any
    passive-interface default
    lsa limit 20000 warning limit 80 percent disabled-time 30 minutes incident-count limit 10 incident-count clear-timeout 20 minutes
+   graceful-restart
    !
    address-family ipv4
       redistribute bgp
