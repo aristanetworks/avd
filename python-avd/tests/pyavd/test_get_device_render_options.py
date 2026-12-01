@@ -5,30 +5,43 @@ from __future__ import annotations
 
 from collections import ChainMap
 from copy import deepcopy
-from typing import Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar
 
 import pytest
 
 from pyavd import ConfigRenderConfiguration, DocRenderConfiguration, get_device_config, get_device_doc
 from pyavd.api.schemas import EOSConfig
+from pyavd.templater import _get_templar
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterator
 
 
 class MockTemplar:
+    instances_created: ClassVar[int] = 0
+    render_calls: ClassVar[list[dict[str, Any] | ChainMap[str, Any]]] = []
     rendered_template_vars: ClassVar[dict[str, Any] | ChainMap[str, Any]] = {}
 
-    def __init__(self, precompiled_templates_path: str) -> None:
-        del precompiled_templates_path
+    def __init__(self, precompiled_templates_path: str, *, cache_size: int = 400) -> None:
+        del precompiled_templates_path, cache_size
+        MockTemplar.instances_created += 1
 
     def render_template_from_file(self, template_file: str, template_vars: dict[str, Any] | ChainMap[str, Any]) -> str:
         del template_file
+        MockTemplar.render_calls.append(template_vars)
         MockTemplar.rendered_template_vars = template_vars
         return "rendered"
 
 
 @pytest.fixture(autouse=True)
-def mock_templar(monkeypatch: pytest.MonkeyPatch) -> None:
+def mock_templar(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    _get_templar.cache_clear()
+    MockTemplar.instances_created = 0
+    MockTemplar.render_calls = []
     MockTemplar.rendered_template_vars = {}
     monkeypatch.setattr("pyavd.templater.Templar", MockTemplar)
+    yield
+    _get_templar.cache_clear()
 
 
 def get_rendered_template_vars() -> dict[str, Any] | ChainMap[str, Any]:
@@ -49,6 +62,46 @@ def structured_config() -> dict[str, Any]:
             "hide_passwords": True,
         },
     }
+
+
+@pytest.mark.parametrize(
+    ("first_render", "first_configuration_type", "second_render", "second_configuration_type"),
+    [
+        (get_device_config, ConfigRenderConfiguration, get_device_config, ConfigRenderConfiguration),
+        (get_device_doc, DocRenderConfiguration, get_device_doc, DocRenderConfiguration),
+        (get_device_config, ConfigRenderConfiguration, get_device_doc, DocRenderConfiguration),
+        (get_device_doc, DocRenderConfiguration, get_device_config, ConfigRenderConfiguration),
+    ],
+    ids=["configuration", "documentation", "configuration-then-documentation", "documentation-then-configuration"],
+)
+def test_reuses_templar_with_independent_render_variables(
+    first_render: Callable[..., str],
+    first_configuration_type: type[ConfigRenderConfiguration | DocRenderConfiguration],
+    second_render: Callable[..., str],
+    second_configuration_type: type[ConfigRenderConfiguration | DocRenderConfiguration],
+) -> None:
+    """Reuse the renderer while preserving each device's inputs and render options."""
+    first_config = {"hostname": "first-device", "enable_password": {"hash_algorithm": "sha512", "key": "first-secret"}}
+    second_config = {"hostname": "second-device", "enable_password": {"hash_algorithm": "sha512", "key": "second-secret"}}
+    original_configs = deepcopy((first_config, second_config))
+
+    first_render(first_config, configuration=first_configuration_type(hide_passwords=True))
+    second_render(second_config, configuration=second_configuration_type(hide_passwords=False))
+
+    assert MockTemplar.instances_created == 1
+    assert len(MockTemplar.render_calls) == 2
+    first_vars = MockTemplar.render_calls[0]
+    second_vars = MockTemplar.render_calls[1]
+    assert isinstance(first_vars, ChainMap)
+    assert isinstance(second_vars, ChainMap)
+    assert first_vars is not second_vars
+    assert first_vars.maps[0] is first_config
+    assert second_vars.maps[0] is second_config
+    assert first_vars["hostname"] == "first-device"
+    assert second_vars["hostname"] == "second-device"
+    assert first_vars["_eos_cli_config_gen_hide_passwords"] is True
+    assert second_vars["_eos_cli_config_gen_hide_passwords"] is False
+    assert (first_config, second_config) == original_configs
 
 
 def test_get_device_config_hide_passwords_uses_structured_config_by_default(structured_config: dict[str, Any]) -> None:

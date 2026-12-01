@@ -151,6 +151,7 @@ jobs:
               - '.github/workflows/pull-request-management.yml'
               - 'Makefile'
               - 'tools/e2e-test-avd.py'
+              - 'tools/e2e_test_avd.py'
               - '**/e2e-test.toml'
       - name: Find all e2e-test.toml file
         id: e2e_test_matrix
@@ -173,10 +174,10 @@ jobs:
     uses: $/.github/workflows/build-pyavd-wheel.yml
 
   # -------------------------------------------- #
-  # Python type checking not covered in pre-commit
+  # Python type checking not covered in prek
   # -------------------------------------------- #
   python_type_checking:
-    name: Python Linting not covered in pre-commit
+    name: Python Linting not covered in prek
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -187,7 +188,7 @@ jobs:
           python-version: "3.12"
       - name: Install pyavd and Ansible requirements
         run: |
-          pip install --group dev --group coverage --upgrade
+          pip install --group dev --group coverage --group benchmark --upgrade
       - name: PyRight static type checker
         # Specific SHA as allowed by github org admins
         uses: jakebailey/pyright-action@8ec14b5cfe41f26e5f41686a31eb6012758217ef # v3.0.2
@@ -787,7 +788,7 @@ jobs:
         # The version conflicts with our requirements,
         # so we let the galaxy-importer version resolve remaining requirements.
         run: |
-          pip install "galaxy-importer==0.4.31"
+          pip install "galaxy-importer==0.4.39"
       - name: Run galaxy-importer checks
         run: python -m galaxy_importer.main *.tar.gz
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -998,7 +999,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Set up uv and Python
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: ${{ matrix.python }}
       - name: Install test requirements
