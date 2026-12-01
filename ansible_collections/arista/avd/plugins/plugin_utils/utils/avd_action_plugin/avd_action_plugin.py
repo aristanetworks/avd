@@ -33,9 +33,7 @@ def _handle_captured_warnings(captured_warnings: list[warnings.WarningMessage] |
     result.setdefault("warnings", [])
     for warning in captured_warnings:
         message = str(warning.message)
-        is_deprecation = (
-            warning.is_deprecation if isinstance(warning, WarningEvent) else issubclass(warning.category, (DeprecationWarning, AvdFutureBehaviorWarning))
-        )
+        is_deprecation = warning.is_deprecation if isinstance(warning, WarningEvent) else issubclass(warning.category, DeprecationWarning)
         if not is_deprecation:
             # Catch-all for standard Python warnings from any library
             result["warnings"].append(message)

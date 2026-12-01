@@ -111,7 +111,7 @@ class AvdFutureBehaviorWarning(FutureWarning):
         """Return the warning message including the version where the configuration becomes unsupported."""
         if self.version is None:
             return self.message
-        return f"{self.message} This configuration is deprecated and will no longer be supported in AVD {self.version}."
+        return f"{self.message} This configuration will be rejected in AVD {self.version}."
 
 
 class AristaAvdDuplicateDataError(AristaAvdError):

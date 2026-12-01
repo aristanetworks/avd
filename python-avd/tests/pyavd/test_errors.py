@@ -17,4 +17,4 @@ def test_future_behavior_warning_detailed_message() -> None:
 
     assert str(warning) == "This configuration is unsupported."
     assert warning.version == "7.0.0"
-    assert warning.detailed_message == ("This configuration is unsupported. This configuration is deprecated and will no longer be supported in AVD 7.0.0.")
+    assert warning.detailed_message == "This configuration is unsupported. This configuration will be rejected in AVD 7.0.0."

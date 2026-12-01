@@ -596,21 +596,12 @@ class TestAVDActionPlugin:
             ),
             pytest.param(
                 AvdFutureBehaviorWarning("This is a future behavior warning."),
-                {"warnings": [], "deprecations": [{"msg": "This is a future behavior warning."}]},
+                {"warnings": ["This is a future behavior warning."], "deprecations": []},
                 id="future_behavior_warning",
             ),
             pytest.param(
                 AvdFutureBehaviorWarning("This is a future behavior warning.", version="7.0.0"),
-                {
-                    "warnings": [],
-                    "deprecations": [
-                        {
-                            "msg": "This is a future behavior warning.",
-                            "version": "7.0.0",
-                            "collection_name": "arista.avd",
-                        }
-                    ],
-                },
+                {"warnings": ["This is a future behavior warning."], "deprecations": []},
                 id="future_behavior_warning_with_version",
             ),
             pytest.param(
@@ -719,8 +710,8 @@ class TestAVDActionPlugin:
             warnings.simplefilter("ignore", AvdFutureBehaviorWarning)
             result = plugin.run()
 
-        assert result["warnings"] == []
-        assert result["deprecations"] == [{"msg": "This is a future behavior warning."}]
+        assert result["warnings"] == ["This is a future behavior warning."]
+        assert result["deprecations"] == []
 
     def test_handles_dirty_logger_state(self, action_module: Callable[..., AVDActionPlugin]) -> None:
         """Test that the plugin can handle a logger with pre-existing handlers and restore them correctly upon exit."""
