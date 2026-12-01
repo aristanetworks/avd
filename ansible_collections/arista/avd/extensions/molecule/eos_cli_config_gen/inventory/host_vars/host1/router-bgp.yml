@@ -1111,6 +1111,7 @@ router_bgp:
           send: limit
           send_limit: 10
   address_family_ipv6_labeled_unicast:
+    update_wait_for_convergence: true
     aigp_session:
       ibgp: true
       confederation: true
@@ -1239,6 +1240,11 @@ router_bgp:
         activate: true
         additional_paths:
           send: limit
+      # Test the same IPv6 link-local address on separate interfaces.
+      - ip_address: fe80::a:b:c:d%Ethernet1
+        activate: true
+      - ip_address: fe80::a:b:c:d%Ethernet2
+        activate: false
     networks:
       - prefix: 2001:db8:1::/64
         route_map: RM-V6-LU

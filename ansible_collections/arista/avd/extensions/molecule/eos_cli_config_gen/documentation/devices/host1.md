@@ -10458,6 +10458,7 @@ ASN Notation: asdot
 
 | Settings | Value |
 | -------- | ----- |
+| Update wait-for-convergence | Enabled |
 | Next-hop Unchanged | True |
 | LFIB entry installation skipped | True |
 | Label local-termination | explicit-null |
@@ -10484,6 +10485,8 @@ ASN Notation: asdot
 | 2001:db8:ffff::3 | True | - | - | - | - | - | - |
 | 2001:db8:ffff::4 | True | - | - | - | - | - | - |
 | 2001:db8:ffff::5 | True | - | - | - | - | - | - |
+| fe80::a:b:c:d%Ethernet1 | True | - | - | - | - | - | - |
+| fe80::a:b:c:d%Ethernet2 | False | - | - | - | - | - | - |
 
 ##### BGP LU RIB
 
@@ -11317,6 +11320,7 @@ router bgp 65101
       aigp-session ebgp
    !
    address-family ipv6 labeled-unicast
+      update wait-for-convergence
       bgp missing-policy include community-list prefix-list sub-route-map direction in action deny
       bgp missing-policy direction out action permit
       bgp additional-paths receive
@@ -11364,8 +11368,8 @@ router bgp 65101
       neighbor 2001:db8:ffff::1 next-hop-self
       neighbor 2001:db8:ffff::1 next-hop-self source-interface Loopback1
       neighbor 2001:db8:ffff::1 maximum-advertised-routes 1000 warning-limit 10 percent
-      neighbor 2001:db8:ffff::1 missing-policy  include community-list prefix-list sub-route-map direction in action deny
-      neighbor 2001:db8:ffff::1 missing-policy  direction out action permit
+      neighbor 2001:db8:ffff::1 missing-policy include community-list prefix-list sub-route-map direction in action deny
+      neighbor 2001:db8:ffff::1 missing-policy direction out action permit
       neighbor 2001:db8:ffff::1 peer-tag in V6-LU-N-IN
       neighbor 2001:db8:ffff::1 peer-tag out discard V6-LU-N-OUT
       neighbor 2001:db8:ffff::1 aigp-session
@@ -11377,6 +11381,8 @@ router bgp 65101
       neighbor 2001:db8:ffff::4 activate
       neighbor 2001:db8:ffff::4 additional-paths send any
       neighbor 2001:db8:ffff::5 activate
+      neighbor fe80::a:b:c:d%Ethernet1 activate
+      no neighbor fe80::a:b:c:d%Ethernet2 activate
       network 2001:db8:1::/64 route-map RM-V6-LU
       network 2001:db8:2::/64 rcf RCF-V6-LU-NETWORK()
       next-hop 2001:db8::3 originate
