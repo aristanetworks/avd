@@ -35,6 +35,9 @@ def get_device_doc(structured_config: EOSConfig | dict, add_md_toc: bool = False
 
 
     Notes:
+        Configuration and documentation renders share a cached template environment within each process.
+        Device data and render options are supplied separately for every render.
+
         Currently the `get_device_config` and `get_device_doc` functions need the validated data as a dict,
         so they will dump the loaded class if given.
         For now it is more efficient to use the `validate_structured_config` function and give the returned dict
@@ -45,7 +48,7 @@ def get_device_doc(structured_config: EOSConfig | dict, add_md_toc: bool = False
     from .api.schemas import EOSConfig  # noqa: PLC0415
     from .constants import EOS_CLI_CONFIG_GEN_JINJA2_DOCUMENTAITON_TEMPLATE, EOS_CLI_CONFIG_GEN_JINJA2_PRECOMPILED_TEMPLATE_PATH  # noqa: PLC0415
     from .j2filters import add_md_toc as filter_add_md_toc  # noqa: PLC0415
-    from .templater import Templar  # noqa: PLC0415
+    from .templater import _get_templar  # noqa: PLC0415
 
     if isinstance(structured_config, EOSConfig):
         structured_config = structured_config._as_dict()
@@ -56,7 +59,7 @@ def get_device_doc(structured_config: EOSConfig | dict, add_md_toc: bool = False
         # internal _eos_cli_config_gen_hide_passwords key would take precedence over the render option.
         template_vars = ChainMap(structured_config, {"_eos_cli_config_gen_hide_passwords": configuration.hide_passwords})
 
-    templar = Templar(precompiled_templates_path=EOS_CLI_CONFIG_GEN_JINJA2_PRECOMPILED_TEMPLATE_PATH)
+    templar = _get_templar(EOS_CLI_CONFIG_GEN_JINJA2_PRECOMPILED_TEMPLATE_PATH)
     result: str = templar.render_template_from_file(template_file=EOS_CLI_CONFIG_GEN_JINJA2_DOCUMENTAITON_TEMPLATE, template_vars=template_vars)
     if add_md_toc:
         return filter_add_md_toc(result, skip_lines=3)
