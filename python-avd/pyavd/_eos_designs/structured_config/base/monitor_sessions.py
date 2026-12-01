@@ -94,7 +94,7 @@ class MonitorSessionsMixin(Protocol):
                     )
                     self._configure_monitor_session_acl_from_catalog(
                         source.access_group,
-                        context=f"monitor_sessions[name={session_name}].source_settings.access_group",
+                        context=f"{session.interface_data.context}.monitor_sessions[name={session_name}].source_settings.access_group",
                     )
                 monitor_session.sources.append(source)
 

@@ -33,6 +33,7 @@ $defs:
             access_group:
               type: dict
               description: This can only be set when `session_settings.access_group` is not set.
+              # TODO: AVD 7.0.0: Make `source_settings.access_group.type` and `source_settings.access_group.name` required.
               keys:
                 type:
                   type: str

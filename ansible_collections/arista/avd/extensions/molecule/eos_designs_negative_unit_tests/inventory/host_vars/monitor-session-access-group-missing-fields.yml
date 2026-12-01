@@ -17,4 +17,5 @@ servers:
             source_settings:
               direction: rx
             session_settings:
-              access_group: {}
+              access_group:
+                name: ACL-NAME-ONLY
