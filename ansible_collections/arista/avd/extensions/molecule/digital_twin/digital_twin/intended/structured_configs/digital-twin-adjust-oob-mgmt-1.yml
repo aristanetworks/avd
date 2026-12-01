@@ -31,6 +31,15 @@ metadata:
     version: 4.33.1.1F
     username: cvpadmin
     password: cvp123!
+ntp:
+  local_interface:
+    name: Management1
+    vrf: MGMT
+  servers:
+  - name: 192.168.200.5
+    source_address: 192.168.10.1
+    preferred: true
+  vrf: MGMT
 service_routing_protocols_model: multi-agent
 static_routes:
 - vrf: MGMT
