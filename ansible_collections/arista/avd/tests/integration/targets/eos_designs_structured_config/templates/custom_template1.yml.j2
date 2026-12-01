@@ -5,6 +5,7 @@
 #}
 {# Custom template generating extra yaml data which will be merged onto the eos_designs generated vars #}
 custom_template1_var: {{ (l2leaf.nodes | selectattr("name", "eq", "testhost") | first).id }}
+custom_template1_extra_var: {{ custom_template_variable }}
 custom_template1_list:
   - custom_template1_item
 vrfs:

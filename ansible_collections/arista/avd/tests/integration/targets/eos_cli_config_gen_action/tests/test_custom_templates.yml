@@ -2,6 +2,8 @@
 - name: Validate eos_cli_config_gen inputs
   arista.avd.validate_inputs:
     schema_name: eos_config
+    validation_configuration:
+      omit_unknown_keys_on_root_dict: true
     input_dir: "{{ structured_config_dir }}"
     input_suffix: yml
     read_from_input_dir: true

@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import json
-from collections import ChainMap, UserDict
+from collections import ChainMap
 from typing import TYPE_CHECKING, Any
 
 import yaml
@@ -15,8 +15,8 @@ from ansible_collections.arista.avd.plugins.plugin_utils.utils import (
     AVDFileHandler,
     AvdSwitchFactsDefaultDict,
     AVDVaultHandler,
-    LazyJsonFileMapping,
     cprofile,
+    get_custom_hostvars,
     get_eos_designs_facts_path,
     get_templar,
     get_tmp_paths,
@@ -31,6 +31,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from pyavd._eos_designs.structured_config import get_structured_config
     from pyavd._utils.merge import merge
     from pyavd._utils.strip_empties import strip_null_from_data
+    from pyavd._utils.template import prepare_template_vars
     from pyavd._utils.template import template as templater
     from pyavd.api.schemas import AVDDesign
 
@@ -38,6 +39,7 @@ try:
     from pyavd._eos_designs.structured_config import get_structured_config
     from pyavd._utils.merge import merge
     from pyavd._utils.strip_empties import strip_null_from_data
+    from pyavd._utils.template import prepare_template_vars
     from pyavd._utils.template import template as templater
     from pyavd.api.schemas import AVDDesign
 
@@ -96,9 +98,9 @@ class ActionModule(AVDActionPlugin):
 
         # eos_designs_custom_templates can contain a list of jinja templates to run after PyAVD
         if eos_designs_custom_templates:
-            # The Ansible Jinja engine only accepts concrete dicts as ChainMap layers.
-            # Materialize the lazy hostvars only when a Jinja rendering path is enabled.
-            template_vars = ChainMap(output, host_hostvars.data if isinstance(host_hostvars, UserDict) else dict(host_hostvars))
+            # Generated output takes precedence over validated inputs and the templated snapshot.
+            # The templater prepares concrete dictionary layers only at the Jinja boundary.
+            template_vars = ChainMap(output, host_hostvars)
 
             for template_item in eos_designs_custom_templates:
                 template_options = template_item.get("options", {})
@@ -135,8 +137,8 @@ class ActionModule(AVDActionPlugin):
         # This is to resolve any input values with inline jinja using variables/facts set by the input templates.
         if template_output:
             if template_vars is None:
-                template_vars = ChainMap(output, host_hostvars.data if isinstance(host_hostvars, UserDict) else dict(host_hostvars))
-            with self._templar.set_temporary_context(available_variables=template_vars):
+                template_vars = ChainMap(output, host_hostvars)
+            with self._templar.set_temporary_context(available_variables=prepare_template_vars(template_vars)):
                 output = self._templar.template(output, fail_on_undefined=False)
 
         # If the argument 'dest' (filename) is set, write the output data to a file.
@@ -164,7 +166,7 @@ class ActionModule(AVDActionPlugin):
 
     def load_validated_inputs(self, hostname: str) -> tuple[AVDDesign, MutableMapping[str, Any]]:
         """
-        Load validated inputs and retain lazy access to raw hostvars for the host.
+        Load validated inputs and retain lazy access to custom hostvars for the host.
 
         Args:
             hostname: Inventory hostname.
@@ -172,7 +174,7 @@ class ActionModule(AVDActionPlugin):
         Returns:
             Tuple of validated inputs and lazily loaded hostvars.
         """
-        _templated_path, validated_path = get_tmp_paths(self.tmp_dir)
+        templated_path, validated_path = get_tmp_paths(self.tmp_dir)
         file_path = validated_path / f"{hostname}.json"
         if not file_path.exists():
             msg = (
@@ -187,7 +189,7 @@ class ActionModule(AVDActionPlugin):
         # Load host hostvars into the AVDDesign data class.
         avd_design = AVDDesign._from_dict(file_handler.load_json(file_path))
 
-        return avd_design, LazyJsonFileMapping(file_handler, file_path)
+        return avd_design, get_custom_hostvars(file_handler, file_path, templated_path / f"{hostname}.json")
 
     def load_facts(self, hostname: str) -> AvdSwitchFactsDefaultDict:
         """

@@ -7,6 +7,7 @@ from collections import ChainMap, UserDict
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator, Mapping
     from typing import Any
 
     from pyavd._utils.avd_templar import AVDTemplar
@@ -43,9 +44,7 @@ def template(template_file: str, template_vars: dict[str, Any] | ChainMap[str, A
     # Ansible only supports concrete dicts as ChainMap layers. Reuse UserDict data to avoid copying
     # cached lazy mappings, and materialize other mappings only at the templating boundary.
     if isinstance(template_vars, ChainMap):
-        template_vars = ChainMap(
-            *(mapping.data if isinstance(mapping, UserDict) else mapping if isinstance(mapping, dict) else dict(mapping) for mapping in template_vars.maps)
-        )
+        template_vars = prepare_template_vars(template_vars)
 
     if templar.ansible_above_2_19:
         # New templar from ansible-core 2.19 and above
@@ -67,3 +66,20 @@ def template(template_file: str, template_vars: dict[str, Any] | ChainMap[str, A
             output = templar.templar.template(j2template, convert_data=True, escape_backslashes=False)
 
     return output
+
+
+def prepare_template_vars(template_vars: ChainMap[str, Any]) -> ChainMap[str, Any]:
+    """Flatten nested ChainMaps into concrete dictionary layers accepted by Ansible, preserving precedence and reusing cached data."""
+    return ChainMap(*_template_var_layers(template_vars))
+
+
+def _template_var_layers(mapping: Mapping[str, Any]) -> Iterator[dict[str, Any]]:
+    if isinstance(mapping, ChainMap):
+        for layer in mapping.maps:
+            yield from _template_var_layers(layer)
+    elif isinstance(mapping, UserDict):
+        yield mapping.data
+    elif isinstance(mapping, dict):
+        yield mapping
+    else:
+        yield dict(mapping)

@@ -7,6 +7,7 @@ from .avd_switch_facts_default_dict import AvdSwitchFactsDefaultDict
 from .avd_vault_handler import AVDVaultHandler
 from .compile_searchpath import compile_searchpath
 from .cprofile_decorator import cprofile
+from .get_custom_hostvars import get_custom_hostvars
 from .get_templar import get_templar
 from .get_workers import get_workers
 from .lazy_json_file_mapping import LazyJsonFileMapping
@@ -32,6 +33,7 @@ __all__ = [
     "build_result_message",
     "compile_searchpath",
     "cprofile",
+    "get_custom_hostvars",
     "get_eos_designs_facts_path",
     "get_templar",
     "get_tmp_paths",

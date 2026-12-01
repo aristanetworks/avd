@@ -85,6 +85,13 @@ options:
     type: dict
     required: false
     suboptions:
+      omit_unknown_keys_on_root_dict:
+        description: |-
+          Omit unrecognized top-level keys from the validated output. Nested dictionaries are unchanged.
+          Validation errors and warnings are still reported. Original inputs remain available to custom templates and modules.
+          Enabled by the eos_designs, eos_cli_config_gen, and cv_deploy roles.
+        type: bool
+        default: false
       warn_eos_config_keys:
         description: |-
           Enable warnings for EOS Config keys used in AVD Design input data.

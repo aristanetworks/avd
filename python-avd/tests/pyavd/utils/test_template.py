@@ -60,7 +60,8 @@ def test_template_reuses_user_dict_data(tmp_path: Path) -> None:
     avd_templar = AVDTemplar(templar, loader, [str(tmp_path)], ansible_above_2_19=True)
     mapping = UserDict({"my_var": 42})
     overrides = {}
-    template_vars = ChainMap(overrides, mapping)
+    fallback = UserDict({"my_var": "uncoerced", "custom_var": "original"})
+    template_vars = ChainMap(overrides, ChainMap(mapping, fallback))
 
     with patch.object(templar, "copy_with_new_env", wraps=templar.copy_with_new_env) as copy_with_new_env:
         assert template(str(file), template_vars, avd_templar) == 42
@@ -71,7 +72,8 @@ def test_template_reuses_user_dict_data(tmp_path: Path) -> None:
     for call in copy_with_new_env.call_args_list:
         assert call.kwargs["available_variables"].maps[0] is overrides
         assert call.kwargs["available_variables"].maps[1] is mapping.data
-    assert template_vars.maps[1] is mapping
+        assert call.kwargs["available_variables"].maps[2] is fallback.data
+    assert template_vars.maps[1].maps[0] is mapping
 
 
 def test_template_materializes_other_mapping_types(tmp_path: Path) -> None:

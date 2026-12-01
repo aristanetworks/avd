@@ -3,12 +3,16 @@
 # that can be found in the LICENSE file.
 from __future__ import annotations
 
+import json
 import logging
 from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, patch
 
 import pytest
+from ansible.parsing.dataloader import DataLoader
+from ansible.parsing.vault import VaultSecret
+from pyavd_utils.validation import Configuration
 
 from ansible_collections.arista.avd.plugins.action import validate_inputs as vi_module
 from ansible_collections.arista.avd.plugins.action.validate_inputs import (
@@ -21,6 +25,8 @@ from ansible_collections.arista.avd.plugins.action.validate_inputs import (
     _validate_host_worker,
     get_worker_hostvars,
 )
+from ansible_collections.arista.avd.plugins.plugin_utils.utils import AVDFileHandler, AVDVaultHandler
+from pyavd._schema.store import init_store
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator
@@ -445,3 +451,61 @@ def test_validate_host_worker_wraps_exceptions_as_worker_failure(tmp_path: Path)
     assert isinstance(result, WorkerFailure)
     assert result.hostname == "host1"
     assert result.error == "Unexpected error in validation worker thread: disk on fire"
+
+
+@pytest.mark.parametrize("omit_unknown_keys", [None, False, True])
+def test_get_validation_configuration_preserves_default(action_module: Callable[..., ActionModule], omit_unknown_keys: bool | None) -> None:
+    """Standalone action calls retain unknown keys unless explicitly configured otherwise."""
+    module = action_module(ActionModule)
+    options = {} if omit_unknown_keys is None else {"omit_unknown_keys_on_root_dict": omit_unknown_keys}
+    configuration = module._get_validation_configuration({"validation_configuration": options})
+    assert configuration.omit_unknown_keys_on_root_dict is bool(omit_unknown_keys)
+
+
+@pytest.mark.parametrize("input_suffix", ["json", "yml"])
+@pytest.mark.parametrize("omit_unknown_keys", [False, True])
+@pytest.mark.parametrize("use_vault", [False, True])
+def test_validate_host_worker_preserves_original_file_input(tmp_path: Path, input_suffix: str, *, omit_unknown_keys: bool, use_vault: bool) -> None:
+    """Pruned JSON/YAML output retains nested custom keys and a Vault-aware snapshot for custom contexts."""
+    init_store()
+    loader = DataLoader()
+    if use_vault:
+        loader.set_vault_secrets([("default", VaultSecret(b"test-password"))])
+    file_handler = AVDFileHandler(AVDVaultHandler(loader))
+    input_path, original_input_path, output_path = (tmp_path / name for name in ("input", "templated", "validated"))
+    for path in (input_path, original_input_path, output_path):
+        path.mkdir()
+    original = {
+        "hostname": "testhost",
+        "ip_routing": True,
+        "vrfs": [{"name": 42}],
+        "custom_value": "templated value",
+        "ethernet_interfaces": [{"name": "Ethernet1", "_custom_value": "nested value"}],
+    }
+    # JSON is also valid YAML, so exercise both decoding paths with the same data.
+    file_handler.write_file(input_path / f"testhost.{input_suffix}", json.dumps(original).encode())
+
+    result = _validate_host_worker(
+        hostname="testhost",
+        input_path=input_path,
+        input_suffix=input_suffix,
+        output_path=output_path,
+        schema_name="eos_config",
+        configuration=Configuration(omit_unknown_keys_on_root_dict=omit_unknown_keys),
+        file_handler=file_handler,
+        fail_on_missing_input_files=True,
+        original_input_path=original_input_path,
+    )
+
+    assert isinstance(result, ValidateWorkerSuccess), result
+    assert result.validation_result.violations == []
+    output = file_handler.load_json(output_path / "testhost.json")
+    assert output["ip_routing"] is True
+    assert output["vrfs"][0]["name"] == "42"
+    assert output["ethernet_interfaces"][0]["_custom_value"] == "nested value"
+    assert ("custom_value" not in output) is omit_unknown_keys
+    snapshot = original_input_path / "testhost.json"
+    assert snapshot.exists() is omit_unknown_keys
+    if omit_unknown_keys:
+        assert file_handler.load_json(snapshot) == original
+        assert snapshot.read_bytes().startswith(b"$ANSIBLE_VAULT;") is use_vault
