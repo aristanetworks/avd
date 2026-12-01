@@ -1905,7 +1905,7 @@ class EosDesigns(EosDesignsRootModel):
             "allow_recursive_profile_inheritance": {"type": bool, "default": False},
             "configure_inband_mgmt_ipv6_vrf": {"type": bool, "default": False},
             "configure_management_eapi_ipv4_acl_from_catalog": {"type": bool, "default": False},
-            "configure_snmp_server_vrfs_ipv4_acl_from_catalog": {"type": bool},
+            "configure_snmp_settings_vrfs_ipv4_acl_from_catalog": {"type": bool, "default": False},
             "consistent_uplink_vlans": {"type": bool, "default": False},
             "fix_address_locking_dhcp_server_interfaces": {"type": bool, "default": False},
             "fix_match_ipv6_prefix_list_on_mlag_route_map": {"type": bool, "default": False},
@@ -1975,7 +1975,7 @@ class EosDesigns(EosDesignsRootModel):
 
         Default value: `False`
         """
-        configure_snmp_server_vrfs_ipv4_acl_from_catalog: bool | None
+        configure_snmp_settings_vrfs_ipv4_acl_from_catalog: bool
         """
         Available from AVD 6.6.0.
         Configure ACLs referenced by `snmp_settings.vrfs[].ipv4_acl` from
@@ -1983,6 +1983,10 @@ class EosDesigns(EosDesignsRootModel):
         Applies to all VRFs where `snmp_settings.vrfs[].enable` is set.
         An error will be raised
         if the referenced ACL is not defined under `ipv4_acls`.
+        If the referenced ACL is a standard ACL, use
+        `snmp_settings.vrfs[].ipv4_standard_acl` instead.
+
+        Default value: `False`
         """
         consistent_uplink_vlans: bool
         """
@@ -2183,7 +2187,7 @@ class EosDesigns(EosDesignsRootModel):
                 allow_recursive_profile_inheritance: bool | UndefinedType = Undefined,
                 configure_inband_mgmt_ipv6_vrf: bool | UndefinedType = Undefined,
                 configure_management_eapi_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
-                configure_snmp_server_vrfs_ipv4_acl_from_catalog: bool | UndefinedType | None = Undefined,
+                configure_snmp_settings_vrfs_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
                 consistent_uplink_vlans: bool | UndefinedType = Undefined,
                 fix_address_locking_dhcp_server_interfaces: bool | UndefinedType = Undefined,
                 fix_match_ipv6_prefix_list_on_mlag_route_map: bool | UndefinedType = Undefined,
@@ -2236,13 +2240,15 @@ class EosDesigns(EosDesignsRootModel):
                        under `ipv4_acls`.
                        If the referenced ACL is a standard ACL, use
                        `management_eapi.vrfs[].ipv4_standard_acl` instead.
-                    configure_snmp_server_vrfs_ipv4_acl_from_catalog:
+                    configure_snmp_settings_vrfs_ipv4_acl_from_catalog:
                        Available from AVD 6.6.0.
                        Configure ACLs referenced by `snmp_settings.vrfs[].ipv4_acl` from
                        `ipv4_acls`.
                        Applies to all VRFs where `snmp_settings.vrfs[].enable` is set.
                        An error will be raised
                        if the referenced ACL is not defined under `ipv4_acls`.
+                       If the referenced ACL is a standard ACL, use
+                       `snmp_settings.vrfs[].ipv4_standard_acl` instead.
                     consistent_uplink_vlans:
                        Available from AVD 6.2.0.
                        Always configure Port-Channel uplinks with consistent 'switchport trunk
@@ -54130,15 +54136,17 @@ class EosDesigns(EosDesignsRootModel):
             """
             ipv4_acl: str | None
             """
-            IPv4 access-list name.
-            Requires `enable` to be explicitly set to `true` or `false`, otherwise this
-            VRF entry is skipped entirely.
-            Mutually exclusive with `ipv4_standard_acl`, setting both `ipv4_acl`
-            and `ipv4_standard_acl` raises an error.
+            IPv4 extended access-list name.
+            Requires `enable` to be explicitly set to `true` or `false`,
+            otherwise this ACL is not configured.
             When
-            `avd_design_future.configure_snmp_server_vrfs_ipv4_acl_from_catalog` is enabled, the access-list
-            must be defined under `ipv4_acls`
-            otherwise an error will be raised.
+            `avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog` is enabled, the access-list
+            must be defined under `ipv4_acls`.
+            Otherwise, no catalog entry is required.
+            An error will be raised
+            if both `ipv4_acl` and `ipv4_standard_acl` are set.
+            Field substitution is not supported for SNMP
+            references.
             """
             ipv4_standard_acl: str | None
             """
@@ -54192,15 +54200,17 @@ class EosDesigns(EosDesignsRootModel):
                            If set for the VRFs defined by `mgmt_interface_vrf` or
                            `inband_mgmt_vrf`, this setting will take precedence.
                         ipv4_acl:
-                           IPv4 access-list name.
-                           Requires `enable` to be explicitly set to `true` or `false`, otherwise this
-                           VRF entry is skipped entirely.
-                           Mutually exclusive with `ipv4_standard_acl`, setting both `ipv4_acl`
-                           and `ipv4_standard_acl` raises an error.
+                           IPv4 extended access-list name.
+                           Requires `enable` to be explicitly set to `true` or `false`,
+                           otherwise this ACL is not configured.
                            When
-                           `avd_design_future.configure_snmp_server_vrfs_ipv4_acl_from_catalog` is enabled, the access-list
-                           must be defined under `ipv4_acls`
-                           otherwise an error will be raised.
+                           `avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog` is enabled, the access-list
+                           must be defined under `ipv4_acls`.
+                           Otherwise, no catalog entry is required.
+                           An error will be raised
+                           if both `ipv4_acl` and `ipv4_standard_acl` are set.
+                           Field substitution is not supported for SNMP
+                           references.
                         ipv4_standard_acl:
                            IPv4 standard access-list name. The access-list must be defined under `ipv4_standard_acls`.
                            Requires
@@ -126992,36 +127002,41 @@ class EosDesigns(EosDesignsRootModel):
     `avd_design_future.configure_ssh_settings_vrfs_ipv4_acl_from_catalog` is enabled.
     Field substitution
     is not supported for `ssh_settings` references.
+    They can also be referenced using
+    `snmp_settings.vrfs[].ipv4_acl` when
+    `avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog` is enabled.
+    Field
+    substitution is not supported for `snmp_settings` references.
 
-    The substitution is useful when assigning the same
-    access-list on multiple interfaces where certain fields require unique values.
-    When using
-    substitution, the interface name will be appended to the ACL name.
+    The substitution is useful when
+    assigning the same access-list on multiple interfaces where certain fields require unique values.
+    When using substitution, the interface name will be appended to the ACL name.
 
-    The "interface_ip" substitution
-    field is resolved per interface type:
-    - For SVIs: resolved from `ip_address`. If not set,
-    `ip_address_virtual` is used as a fallback.
-    - For network services L3 interfaces: resolved from the
-    node's entry in `ip_addresses`.
-    - For network services L3 port-channels: resolved from `ip_address`.
-    - For node type L3 interfaces and L3 port-channels: resolved from `ip_address`. If set to "dhcp" and
-    `dhcp_ip` is set for the interface, `dhcp_ip` is used.
-    If the required field is not set, the
-    substitution will fail with an error.
+    The "interface_ip"
+    substitution field is resolved per interface type:
+    - For SVIs: resolved from `ip_address`. If not
+    set, `ip_address_virtual` is used as a fallback.
+    - For network services L3 interfaces: resolved from
+    the node's entry in `ip_addresses`.
+    - For network services L3 port-channels: resolved from
+    `ip_address`.
+    - For node type L3 interfaces and L3 port-channels: resolved from `ip_address`. If set
+    to "dhcp" and `dhcp_ip` is set for the interface, `dhcp_ip` is used.
+    If the required field is not
+    set, the substitution will fail with an error.
 
-    The "peer_ip" substitution field is resolved per interface
-    type:
+    The "peer_ip" substitution field is resolved per
+    interface type:
     - For SVIs: not supported. Substitution will fail with an error if used.
-    - For network
-    services L3 interfaces and L3 port-channels: not supported. Substitution will fail with an error if
-    used.
+    - For
+    network services L3 interfaces and L3 port-channels: not supported. Substitution will fail with an
+    error if used.
     - For node type L3 interfaces and L3 port-channels: resolved from `peer_ip`.
-    If `peer_ip` is
-    not set on the interface, the substitution will fail with an error.
+    If
+    `peer_ip` is not set on the interface, the substitution will fail with an error.
 
-    Subclass of AvdIndexedList with
-    `Ipv4AclsItem` items. Primary key is `name` (`str`).
+    Subclass of
+    AvdIndexedList with `Ipv4AclsItem` items. Primary key is `name` (`str`).
     """
     ipv4_prefix_list_catalog: Ipv4PrefixListCatalog
     """
@@ -129289,36 +129304,41 @@ class EosDesigns(EosDesignsRootModel):
                    `avd_design_future.configure_ssh_settings_vrfs_ipv4_acl_from_catalog` is enabled.
                    Field substitution
                    is not supported for `ssh_settings` references.
+                   They can also be referenced using
+                   `snmp_settings.vrfs[].ipv4_acl` when
+                   `avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog` is enabled.
+                   Field
+                   substitution is not supported for `snmp_settings` references.
 
-                   The substitution is useful when assigning the same
-                   access-list on multiple interfaces where certain fields require unique values.
-                   When using
-                   substitution, the interface name will be appended to the ACL name.
+                   The substitution is useful when
+                   assigning the same access-list on multiple interfaces where certain fields require unique values.
+                   When using substitution, the interface name will be appended to the ACL name.
 
-                   The "interface_ip" substitution
-                   field is resolved per interface type:
-                   - For SVIs: resolved from `ip_address`. If not set,
-                   `ip_address_virtual` is used as a fallback.
-                   - For network services L3 interfaces: resolved from the
-                   node's entry in `ip_addresses`.
-                   - For network services L3 port-channels: resolved from `ip_address`.
-                   - For node type L3 interfaces and L3 port-channels: resolved from `ip_address`. If set to "dhcp" and
-                   `dhcp_ip` is set for the interface, `dhcp_ip` is used.
-                   If the required field is not set, the
-                   substitution will fail with an error.
+                   The "interface_ip"
+                   substitution field is resolved per interface type:
+                   - For SVIs: resolved from `ip_address`. If not
+                   set, `ip_address_virtual` is used as a fallback.
+                   - For network services L3 interfaces: resolved from
+                   the node's entry in `ip_addresses`.
+                   - For network services L3 port-channels: resolved from
+                   `ip_address`.
+                   - For node type L3 interfaces and L3 port-channels: resolved from `ip_address`. If set
+                   to "dhcp" and `dhcp_ip` is set for the interface, `dhcp_ip` is used.
+                   If the required field is not
+                   set, the substitution will fail with an error.
 
-                   The "peer_ip" substitution field is resolved per interface
-                   type:
+                   The "peer_ip" substitution field is resolved per
+                   interface type:
                    - For SVIs: not supported. Substitution will fail with an error if used.
-                   - For network
-                   services L3 interfaces and L3 port-channels: not supported. Substitution will fail with an error if
-                   used.
+                   - For
+                   network services L3 interfaces and L3 port-channels: not supported. Substitution will fail with an
+                   error if used.
                    - For node type L3 interfaces and L3 port-channels: resolved from `peer_ip`.
-                   If `peer_ip` is
-                   not set on the interface, the substitution will fail with an error.
+                   If
+                   `peer_ip` is not set on the interface, the substitution will fail with an error.
 
-                   Subclass of AvdIndexedList with
-                   `Ipv4AclsItem` items. Primary key is `name` (`str`).
+                   Subclass of
+                   AvdIndexedList with `Ipv4AclsItem` items. Primary key is `name` (`str`).
                 ipv4_prefix_list_catalog:
                    IPv4 prefix-list catalog.
                    Note: Entries defined in `ipv4_prefix_list_catalog` are only rendered in
