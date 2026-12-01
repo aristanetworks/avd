@@ -685,12 +685,12 @@ class AvdV6Build:
                 avd_facts = get_avd_facts_for_fabric(self.config, self._loaded_avd_designs, self._validated_inputs_dict, pool_manager)
         except Exception as e:
             if captured_warnings:
-                dump_runtime_deprecations(captured_warnings, self.config, "avd_facts")
+                dump_future_behavior_warnings(captured_warnings, self.config, "avd_facts")
             dump_exception(e, self.config, "avd_facts")
             return False
 
         if captured_warnings:
-            dump_runtime_deprecations(captured_warnings, self.config, "avd_facts")
+            dump_future_behavior_warnings(captured_warnings, self.config, "avd_facts")
 
         # Save poolmanager data
         pool_manager.save_updated_pools(dumper_cls=AnsibleDumper)  # pyright: ignore[reportArgumentType]
@@ -955,7 +955,7 @@ def build_validate_and_render_for_one_device(
                 eos_config = get_structured_config_for_device(device, device_avd_validated_inputs, device_avd_validated_inputs_dict, avd_facts, config)
         except Exception as e:
             if captured_warnings:
-                dump_runtime_deprecations(captured_warnings, config, "structured_config", device)
+                dump_future_behavior_warnings(captured_warnings, config, "structured_config", device)
             dump_exception(e, config, "structured_config", device)
             return False
         finally:
@@ -963,7 +963,7 @@ def build_validate_and_render_for_one_device(
             del device_avd_validated_inputs
 
         if captured_warnings:
-            dump_runtime_deprecations(captured_warnings, config, "structured_config", device)
+            dump_future_behavior_warnings(captured_warnings, config, "structured_config", device)
 
         # Phase 2: Serialize structured config
         # TODO: Honor the config.structured_config_suffix setting
@@ -1074,10 +1074,10 @@ def dump_deprecations(deprecations: list[pyavd_utils.validation.Deprecation], co
     error_dir.joinpath(f"{stage}_deprecations.txt").write_text("\n".join(err_lines))
 
 
-def dump_runtime_deprecations(deprecations: list[warnings.WarningMessage], config: FabricConfig, stage: str, device: str | None = None) -> None:
+def dump_future_behavior_warnings(captured_warnings: list[warnings.WarningMessage], config: FabricConfig, stage: str, device: str | None = None) -> None:
     """Write future-behavior warnings to the E2E diagnostics directory."""
-    deprecations = [warning for warning in deprecations if warning.category is AvdFutureBehaviorWarning]
-    if not deprecations:
+    future_behavior_warnings = [warning for warning in captured_warnings if warning.category is AvdFutureBehaviorWarning]
+    if not future_behavior_warnings:
         return
 
     error_dir = config.full_error_dir.joinpath(config.fabric_name)
@@ -1085,9 +1085,9 @@ def dump_runtime_deprecations(deprecations: list[warnings.WarningMessage], confi
     error_dir.mkdir(parents=True, exist_ok=True)
     err_lines = [
         f"{warning.category.__module__}.{warning.category.__name__}: {typing.cast('AvdFutureBehaviorWarning', warning.message).detailed_message}"
-        for warning in deprecations
+        for warning in future_behavior_warnings
     ]
-    error_dir.joinpath(f"{stage}_deprecations.txt").write_text("\n".join(err_lines) + "\n")
+    error_dir.joinpath(f"{stage}_future_behavior_warnings.txt").write_text("\n".join(err_lines) + "\n")
 
 
 def dump_violations(violations: list[pyavd_utils.validation.Violation], config: FabricConfig, stage: str, device: str) -> None:
