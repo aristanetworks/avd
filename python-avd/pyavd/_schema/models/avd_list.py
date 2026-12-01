@@ -3,11 +3,11 @@
 # that can be found in the LICENSE file.
 from __future__ import annotations
 
-import re
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from typing import TYPE_CHECKING, Any, ClassVar, Generic, Literal, cast, overload
 
 from pyavd._schema.coerce_type import coerce_type
+from pyavd._utils.natural_sort_helpers import _scan_key
 from pyavd._utils.undefined import Undefined, UndefinedType
 
 from .avd_base import AvdBase
@@ -15,9 +15,7 @@ from .avd_model import AvdModel
 from .type_vars import T, T_AvdList, T_ItemType
 
 if TYPE_CHECKING:
-    from typing_extensions import Self
-
-NATURAL_SORT_PATTERN = re.compile(r"(\d+)")
+    from typing import Self
 
 
 class AvdList(Sequence[T_ItemType], AvdBase, Generic[T_ItemType]):  # noqa: PLW1641 - __hash__ will be set to None.
@@ -121,6 +119,10 @@ class AvdList(Sequence[T_ItemType], AvdBase, Generic[T_ItemType]):  # noqa: PLW1
     def extend(self, items: Iterable[T_ItemType]) -> None:
         self._items.extend(items)
 
+    def _has_data(self) -> bool:
+        """Return True if this list is not null and contains at least one item."""
+        return not self._created_from_null and len(self._items) > 0
+
     def _strip_empties(self) -> None:
         """In-place update the instance to remove data matching the given strip_values."""
         if self._item_type is not Any and issubclass(self._item_type, AvdBase):
@@ -145,20 +147,18 @@ class AvdList(Sequence[T_ItemType], AvdBase, Generic[T_ItemType]):  # noqa: PLW1
     def _natural_sorted(self, sort_key: str | None = None, ignore_case: bool = True) -> Self:
         """Return new instance where the items are natural sorted by the given sort key or by the item itself."""
 
-        def convert(text: str) -> int | str:
-            if text.isdigit():
-                return int(text)
-            return text.lower() if ignore_case else text
-
         def key(value: T_ItemType) -> list[int | str]:
             if sort_key is not None:
                 if isinstance(value, AvdModel):
                     sort_value = str(value._get(sort_key, default=value))
                 elif isinstance(value, Mapping):
                     sort_value = str(value.get(sort_key, value))
+                else:
+                    msg = f"Cannot natural sort an item of type '{type(value).__name__}' by key '{sort_key}'; expected an AvdModel or Mapping."
+                    raise TypeError(msg)
             else:
                 sort_value = str(value)
-            return [convert(c) for c in re.split(NATURAL_SORT_PATTERN, sort_value)]
+            return _scan_key(sort_value, ignore_case)
 
         cls = type(self)
         return cls(sorted(self._items, key=key))

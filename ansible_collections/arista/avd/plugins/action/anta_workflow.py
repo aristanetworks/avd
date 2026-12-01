@@ -10,6 +10,8 @@ import sys
 import warnings
 from asyncio import run
 from concurrent.futures import ProcessPoolExecutor
+from dataclasses import dataclass
+from datetime import UTC, datetime
 from multiprocessing import get_context
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -126,6 +128,7 @@ ARGUMENT_SPEC = {
         "type": "dict",
         "apply_defaults": True,
         "options": {
+            "generate_run_overview": {"type": "bool", "default": False},
             "expand_results": {"type": "bool", "default": False},
             "generate_custom_field": {"type": "bool", "default": False},
             "csv_output": {"type": "str"},
@@ -164,6 +167,22 @@ FABRIC_DATA: AVDFabricData | None = None
 PLUGIN_ARGS: dict[str, Any] | None = None
 ANSIBLE_VARS: dict[str, dict[str, Any]] | None = None
 USER_CATALOG: AntaCatalog | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class RunOverviewData:
+    """Timing metadata used to build the Markdown report Run Overview section."""
+
+    test_execution_start_time: datetime
+    test_execution_end_time: datetime
+
+    def to_dict(self) -> dict[str, Any]:
+        """Build ANTA markdown Run Overview data for test execution timing."""
+        return {
+            "test_execution_start_time": self.test_execution_start_time,
+            "test_execution_end_time": self.test_execution_end_time,
+            "total_duration": self.test_execution_end_time - self.test_execution_start_time,
+        }
 
 
 class ActionModule(AVDActionPlugin):
@@ -267,14 +286,20 @@ class ActionModule(AVDActionPlugin):
                 message=r"This process \(pid=\d+\) is multi-threaded, use of fork\(\) may lead to deadlocks in the child\.",
                 category=DeprecationWarning,
             )
+            test_execution_start_time = datetime.now(UTC)
             with ProcessPoolExecutor(max_workers=max((ansible_forks - 1), 1), mp_context=get_context("fork")) as executor:
                 batch_size = get(PLUGIN_ARGS, "runner.batch_size")
                 batches = [deployed_devices[i : i + batch_size] for i in range(0, len(deployed_devices), batch_size)]
                 batch_results = executor.map(run_anta, batches)
+            test_execution_end_time = datetime.now(UTC)
 
         # Build the ANTA reports and summary
-        anta_tests_summary = build_reports(batch_results, report_settings=get(PLUGIN_ARGS, "report"))
-        update_ansible_result(self.result, anta_tests_summary)
+        run_overview_data = RunOverviewData(
+            test_execution_start_time=test_execution_start_time,
+            test_execution_end_time=test_execution_end_time,
+        )
+        anta_tests_summary = build_reports(batch_results, report_settings=get(PLUGIN_ARGS, "report"), run_overview_data=run_overview_data)
+        update_ansible_result(self.result, anta_tests_summary, dry_run=get(PLUGIN_ARGS, "runner.dry_run"))
 
 
 def run_anta(devices: list[str]) -> ResultManager:
@@ -296,7 +321,11 @@ def run_anta(devices: list[str]) -> ResultManager:
         return result_manager
 
 
-def build_reports(batch_results: Iterator[ResultManager], report_settings: dict[str, Any]) -> dict[str, Any]:
+def build_reports(
+    batch_results: Iterator[ResultManager],
+    report_settings: dict[str, Any],
+    run_overview_data: RunOverviewData,
+) -> dict[str, Any]:
     """Build the ANTA reports from the batch results and return a summary dictionary containing ANTA test statistics."""
     exclude_statuses = get(report_settings, "filters.exclude_statuses")
     sort_fields = get(report_settings, "sorting.sort_fields")
@@ -304,6 +333,7 @@ def build_reports(batch_results: Iterator[ResultManager], report_settings: dict[
     csv_output_path = get(report_settings, "csv_output")
     md_output_path = get(report_settings, "md_output")
     json_output_path = get(report_settings, "json_output")
+    generate_run_overview = get(report_settings, "generate_run_overview")
     expand_results = get(report_settings, "expand_results")
     generate_custom_field = get(report_settings, "generate_custom_field")
 
@@ -337,6 +367,8 @@ def build_reports(batch_results: Iterator[ResultManager], report_settings: dict[
         path = Path(md_output_path)
         md_report = MDReportGenerator()
         extra_data = {"_report_options": {"expand_results": expand_results, "render_custom_field": generate_custom_field}}
+        if generate_run_overview:
+            extra_data.update(run_overview_data.to_dict())
         md_report.generate(filtered_result_manager, path, extra_data=extra_data)
 
     if json_output_path:
@@ -413,7 +445,7 @@ def sort_result_manager(result_manager: ResultManager, status_priority: list[str
     result_manager.results = sorted(result_manager.results, key=sort_key)
 
 
-def update_ansible_result(result: dict[str, Any], anta_tests_summary: dict[str, Any]) -> dict[str, Any]:
+def update_ansible_result(result: dict[str, Any], anta_tests_summary: dict[str, Any], *, dry_run: bool = False) -> dict[str, Any]:
     """
     Update the Ansible result dictionary from aggregated ANTA test results.
 
@@ -424,6 +456,7 @@ def update_ansible_result(result: dict[str, Any], anta_tests_summary: dict[str, 
     Args:
         result: The Ansible result dictionary to update.
         anta_tests_summary: The dictionary created from `build_reports` containing aggregated test statistics.
+        dry_run: Whether ANTA is running in dry-run mode.
 
     Returns:
         dict: The updated Ansible result dictionary.
@@ -431,8 +464,9 @@ def update_ansible_result(result: dict[str, Any], anta_tests_summary: dict[str, 
     has_test_issues = anta_tests_summary["tests_failed"] > 0 or anta_tests_summary["tests_error"] > 0
     no_tests_run = anta_tests_summary["total_tests"] == 0
 
-    # Fail the task if no tests were run
-    if no_tests_run:
+    if no_tests_run and dry_run:
+        result["msg"] = "ANTA dry-run completed with no tests to preview."
+    elif no_tests_run:
         result["failed"] = True
         result["msg"] = "No ANTA tests were run."
     # Fail the task if tests have issues

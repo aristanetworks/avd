@@ -1,5 +1,11 @@
 aaa_root:
   disabled: true
+address_locking:
+  disabled: true
+  local_interface: Management1
+  locked_address:
+    expiration_mac_disabled: true
+    ipv4_enforcement_disabled: true
 config_end: true
 enable_password:
   disabled: true
@@ -7,6 +13,9 @@ ethernet_interfaces:
 - name: Ethernet1
   description: SERVER_ADDRESS_LOCKING_11_SERVER
   shutdown: false
+  address_locking:
+    address_family:
+      ipv4: true
   metadata:
     peer: ADDRESS_LOCKING_11_SERVER
     peer_type: server
@@ -94,6 +103,9 @@ vlan_internal_order:
 vlans:
 - id: 101
   name: test-address-locking-vlan
+  address_locking:
+    address_family:
+      ipv4: true
   metadata:
     tenants:
     - TENANT1

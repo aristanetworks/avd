@@ -1174,9 +1174,11 @@ keys:
             ipv6_enforcement_disabled: false
             ipv6_ethernet_interface: false
             ipv6_vlan: false
+          dot1x_mac_based_access_list: false
           bgp_update_wait_for_convergence: false
           bgp_update_wait_install: false
           interface_storm_control: false
+          explicit_interface_speed_auto_mode: false
           queue_monitor_length_notify: false
           subinterface_mtu: false
           per_interface_l2_mtu: false
@@ -1257,10 +1259,14 @@ keys:
           - cEOSLab
         feature_support:
           address_locking:
-            supported: false
+            ipv6_enforcement_disabled: false
+            ipv6_ethernet_interface: false
+            ipv6_vlan: false
+          dot1x_mac_based_access_list: false
           bgp_update_wait_for_convergence: false
           bgp_update_wait_install: false
           interface_storm_control: false
+          explicit_interface_speed_auto_mode: false
           queue_monitor_length_notify: false
           subinterface_mtu: false
           per_interface_l2_mtu: false
@@ -1338,8 +1344,10 @@ keys:
       - platforms:
           - CloudEOS
         feature_support:
+          dot1x_mac_based_access_list: false
           bgp_update_wait_install: false
           interface_storm_control: false
+          explicit_interface_speed_auto_mode: false
           per_interface_l2_mru: false
           queue_monitor_length_notify: false
           sflow: false

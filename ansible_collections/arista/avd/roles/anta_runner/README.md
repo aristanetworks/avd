@@ -22,7 +22,7 @@ Results are reported in various formats, including JSON, CSV, and Markdown.
 
 ## Requirements
 
-Requirements are located in the AVD [installation](../../../../../docs/installation/collection-installation.md#python-requirements-installation) documentation.
+Requirements are located in the AVD [installation](../../../../../docs/installation/collection-installation.md#python-dependencies) documentation.
 
 ## Basic Example
 
@@ -47,6 +47,9 @@ The `Run ANTA on EOS devices` task will fail if any of the following conditions 
 - **No tests executed:** If no tests were run against any device (and it's not a `dry_run`).
 - **Execution errors:** If errors arise during the role execution, originating from Ansible, PyAVD, or ANTA.
 - **Test failures or errors:** If any ANTA test reports a failure or error status.
+
+!!! note
+    An exception to the no-tests failure condition is when `avd_catalogs_enabled: false`, `user_catalogs_enabled: true`, and no tests are found in `user_catalogs_dir`. In this case, the role logs the warning `No tests found in the user-defined ANTA catalogs, exiting` and exits successfully without running tests or generating reports.
 
 !!! tip
     To continue running the playbook when `anta_runner` fails, use Ansible `ignore_errors`. For more details, refer to the [Ansible documentation](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_error_handling.html).
@@ -351,6 +354,14 @@ These settings control the format and content of the generated reports.
 
 `anta_report_custom_field`: Controls whether the `custom_field` column is generated in the Markdown report.
 
+`anta_report_run_overview`: Controls whether the Markdown report Run Overview section is generated. It currently includes test execution start time, end time, and total duration.
+
+!!! tip
+    Keep this disabled when deterministic report content is required in CI change-detection workflows.
+
+!!! note
+    Additional run metrics may be added to the Run Overview section in future releases.
+
 !!! info
     ANTA test definitions can include an arbitrary string in the `custom_field` input that will be added to the test result.
 
@@ -369,6 +380,8 @@ These settings control the format and content of the generated reports.
         anta_report_expand_results: true
         # Generate the custom_field column in the Markdown report
         anta_report_custom_field: true
+        # Generate Run Overview section in Markdown report
+        anta_report_run_overview: true
 ```
 
 ### Extra Fabric Validation
