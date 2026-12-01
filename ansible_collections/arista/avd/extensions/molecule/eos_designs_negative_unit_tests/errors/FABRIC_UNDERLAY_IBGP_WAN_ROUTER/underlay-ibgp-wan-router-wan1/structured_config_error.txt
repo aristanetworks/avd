@@ -1,1 +1,1 @@
-pyavd._errors.AristaAvdInvalidInputsError: Invalid combination of inputs. 'underlay_routing_protocol: ibgp' is not supported on WAN routers; remove 'wan_role'.
+pyavd._errors.AristaAvdInvalidInputsError: Invalid combination of inputs. 'underlay_routing_protocol: ibgp' is not supported on WAN routers; use a supported 'underlay_routing_protocol' or a non-WAN node type without 'wan_role'.

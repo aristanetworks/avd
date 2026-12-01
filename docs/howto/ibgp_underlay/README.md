@@ -175,7 +175,7 @@ The topology and cluster ID checks of the route reflector groups run while gener
 | `overlay_routing_protocol` is not `none` (EVPN, HER, CVX, MPLS) | Not supported yet. `bgp cluster-id` would be shared with the overlay route reflectors. |
 | `uplink_type` is not `p2p`, or the node type has `mpls_lsr: true` | Not supported yet. `lan` would render `router bgp` without sessions. |
 | MLAG | iBGP split horizon breaks the MLAG backup path. |
-| WAN router (`wan_role` set) | WAN logic lives on the underlay peer group. |
+| WAN router (`wan_role` or `default_wan_role` set) | WAN logic lives on the underlay peer group. |
 | An uplink or downlink switch is not an `ibgp` underlay router with `p2p` uplinks (L2 switches, other protocols) | Keeps the route reflector client sets clean. |
 | Local and peer BGP AS differ on a fabric link, also with AS ranges | Strict iBGP. |
 | An `l3_edge` or `core_interfaces` link has `include_in_underlay_protocol: true` (the default) or `routing_protocol: ebgp` | These links have no up or down direction, and north-south connectivity is not supported yet. |

@@ -67,7 +67,10 @@ class UnderlayIbgpMixin(Protocol):
             raise AristaAvdInvalidInputsError(msg, host=self.hostname)
 
         if self.is_wan_router:
-            msg = f"{MSG_PREFIX} 'underlay_routing_protocol: ibgp' is not supported on WAN routers; remove 'wan_role'."
+            msg = (
+                f"{MSG_PREFIX} 'underlay_routing_protocol: ibgp' is not supported on WAN routers; "
+                "use a supported 'underlay_routing_protocol' or a non-WAN node type without 'wan_role'."
+            )
             raise AristaAvdInvalidInputsError(msg, host=self.hostname)
 
         if self.l3_bgp_neighbors:
