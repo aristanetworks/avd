@@ -1,6 +1,12 @@
 ---
 type: spine
 
+l3_interface_profiles:
+  - profile: SFLOW_ENABLED
+    sflow: true
+  - profile: SFLOW_DISABLED
+    sflow: false
+
 spine:
   defaults:
     platform: vEOS-LAB
@@ -11,6 +17,29 @@ spine:
     - name: sflow-tests-spine1
       id: 1
       mgmt_ip: 192.168.0.11/24
+      l3_interfaces:
+        - name: Ethernet15
+          description: Fabric True. Profile Unset. Interface True. sFlow Support True. Subinterface Support True. Result True
+          sflow: true
+        - name: Ethernet16
+          description: Fabric True. Profile Unset. Interface False. sFlow Support True. Subinterface Support True. Result False
+          sflow: false
+        - name: Ethernet17
+          description: Fabric True. Profile Unset. Interface Unset. sFlow Support True. Subinterface Support True. Result True
+        - name: Ethernet18
+          description: Fabric True. Profile True. Interface Unset. sFlow Support True. Subinterface Support True. Result True
+          profile: SFLOW_ENABLED
+        - name: Ethernet19
+          description: Fabric True. Profile False. Interface Unset. sFlow Support True. Subinterface Support True. Result False
+          profile: SFLOW_DISABLED
+        - name: Ethernet20
+          description: Fabric True. Profile True. Interface False. sFlow Support True. Subinterface Support True. Result False
+          profile: SFLOW_ENABLED
+          sflow: false
+        - name: Ethernet21
+          description: Fabric True. Profile False. Interface True. sFlow Support True. Subinterface Support True. Result True
+          profile: SFLOW_DISABLED
+          sflow: true
 
     - name: sflow-tests-spine2
       id: 2
