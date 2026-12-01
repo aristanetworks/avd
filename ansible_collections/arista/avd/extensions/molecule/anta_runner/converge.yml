@@ -4,6 +4,8 @@
   gather_facts: false
   vars:
     root_dir: "{{ playbook_dir }}"
+    # Test the additional device separately to preserve the existing run fixtures.
+    anta_devices: "{{ ansible_play_hosts | difference(['dc2-leaf4c']) }}"
   tasks:
     - name: Generate AVD Structured Configurations and Fabric Documentation
       ansible.builtin.import_role:
@@ -94,4 +96,24 @@
         anta_reports_dir: "{{ root_dir }}/anta/reports/default_run_sorted_report"
         # Same test name on same device will be sorted by the custom field or description
         anta_report_sort_fields: ["test", "categories", "device", "custom_field", "description"]
+      run_once: true
+
+    - name: ANTA Run with Skipped Device Validation
+      delegate_to: 127.0.0.1
+      ansible.builtin.import_role:
+        name: arista.avd.anta_runner
+      vars:
+        anta_devices: [dc2-leaf1a, dc2-leaf4c]
+        anta_runner_dry_run: true
+        avd_catalogs_dir: "{{ root_dir }}/anta/avd_catalogs/skipped_device_run"
+        anta_reports_dir: "{{ root_dir }}/anta/reports/skipped_device_run"
+      run_once: true
+
+    - name: Verify device with skipped validation is excluded
+      ansible.builtin.assert:
+        that:
+          - "'dc2-leaf4c' not in (anta_report | map(attribute='name') | list)"
+          - "'dc2-leaf1a' in (anta_report | map(attribute='name') | list)"
+      vars:
+        anta_report: "{{ lookup('ansible.builtin.file', root_dir ~ '/anta/reports/skipped_device_run/anta_report.json') | from_json }}"
       run_once: true

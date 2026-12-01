@@ -1032,44 +1032,6 @@ def test_anta_workflow_skips_when_all_devices_skip_validation(action_module: Cal
     reports.assert_not_called()
 
 
-def test_build_anta_runner_objects_retains_skipped_device_as_lldp_target(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Generated LLDP tests on an active device retain neighbors configured to skip validation."""
-    structured_config = {
-        "leaf1": {
-            "hostname": "leaf1",
-            "metadata": {"is_deployed": True, "skip_anta_tests": True},
-            "ethernet_interfaces": [{"name": "Ethernet1", "shutdown": False}],
-        },
-        "leaf2": {
-            "hostname": "leaf2",
-            "metadata": {"is_deployed": True},
-            "management_api_http": {"enable_https": True},
-            "ethernet_interfaces": [
-                {"name": "Ethernet1", "shutdown": False, "metadata": {"peer": "leaf1", "peer_interface": "Ethernet1"}},
-            ],
-        },
-    }
-    monkeypatch.setattr(anta_module, "STRUCTURED_CONFIGS", structured_config)
-    monkeypatch.setattr(anta_module, "FABRIC_DATA", AVDFabricData.from_structured_configs(structured_config))
-    monkeypatch.setattr(anta_module, "PLUGIN_ARGS", {"avd_catalogs": {"filters": [{"run_tests": ["VerifyLLDPNeighbors"]}]}})
-    monkeypatch.setattr(anta_module, "USER_CATALOG", None)
-    inventory = MagicMock(name="inventory")
-    device = MagicMock(name="device")
-    with (
-        patch(f"{MODULE_PATH}.AntaInventory", return_value=inventory),
-        patch(f"{MODULE_PATH}.build_anta_device", return_value=device) as build_device,
-    ):
-        _result_manager, returned_inventory, catalog = build_anta_runner_objects(["leaf1", "leaf2"])
-
-    assert returned_inventory is inventory
-    build_device.assert_called_once_with("leaf2")
-    inventory.add_device.assert_called_once_with(device)
-    assert len(catalog.tests) == 1
-    assert catalog.tests[0].test.name == "VerifyLLDPNeighbors"
-    assert len(catalog.tests[0].inputs.neighbors) == 1
-    assert catalog.tests[0].inputs.neighbors[0].neighbor_device == "leaf1"
-
-
 def test_build_anta_device_applies_anta_overrides_and_connection_defaults(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

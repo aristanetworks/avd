@@ -141,3 +141,5 @@ validation_profiles:
     parent_profile: profile1
     hardware:
       ignore_no_transceivers: false
+  - name: profile5
+    skip_device_tests: true

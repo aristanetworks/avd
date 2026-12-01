@@ -480,13 +480,13 @@ spine:
 
 #### Skipping Device Validation
 
-The `skip` setting prevents all tests from running on a device when set to `true`. The device remains available as a destination target for tests from other devices.
+The `skip_device_tests` setting prevents all tests from running on a device when set to `true`. The device remains available as a destination target for tests from other devices.
 If all devices in the run are configured to skip validation, the Ansible task is skipped.
 
 ```yaml
 validation_profiles:
   - name: skip_validation
-    skip: true
+    skip_device_tests: true
 
 l3leaf:
   nodes:
