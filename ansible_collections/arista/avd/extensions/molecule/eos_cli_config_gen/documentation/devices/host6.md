@@ -240,6 +240,12 @@ ipv6 unicast-routing vrf TENANT_C
 | BFD Adjacency State Any | - |
 | Passive Interface Default | - |
 | Auto Cost Reference Bandwidth | - |
+| LSA Limit | 9100 |
+| LSA Disabled Time | - |
+| LSA Incident Count Limit | - |
+| LSA Incident Count Clear Timeout | - |
+| LSA Warning Limit | 70 percent |
+| LSA Exceed Action Warn | True |
 | SPF Timers (initial/min hold/max wait, msec) | 2500 / 7000 / 30000 |
 | LSA RX Min Interval (msec) | 3000 |
 | LSA TX Delay (initial/min/max, msec) | 1500 / 3000 / 7000 |
@@ -470,6 +476,7 @@ router ospfv3
       timers spf delay initial 2500 7000 30000
       timers lsa rx min interval 3000
       timers lsa tx delay initial 1500 3000 7000
+      lsa limit 9100 warning limit 70 percent exceed-action warn
       graceful-restart grace-period 26
       graceful-restart-helper
 ```
