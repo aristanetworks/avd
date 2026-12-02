@@ -11,10 +11,3 @@ l2leaf:
       digital_twin:
         mgmt_ip: 192.168.10.1/32
         mgmt_gateway: 192.168.10.254
-
-# NTP must use the management address for the active environment.
-ntp_settings:
-  server_vrf: use_mgmt_interface_vrf
-  servers:
-    - name: 192.168.200.5
-      source_address: use_mgmt_interface_ipv4
