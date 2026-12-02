@@ -25067,9 +25067,9 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             name: str
             """VRF Name."""
             access_group: str | None
-            """Standard IPv4 ACL name."""
+            """IPv4 standard or extended ACL name."""
             ipv6_access_group: str | None
-            """Standard IPv6 ACL name."""
+            """IPv6 standard or extended ACL name."""
 
             if TYPE_CHECKING:
 
@@ -25088,8 +25088,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                     Args:
                         name: VRF Name.
-                        access_group: Standard IPv4 ACL name.
-                        ipv6_access_group: Standard IPv6 ACL name.
+                        access_group: IPv4 standard or extended ACL name.
+                        ipv6_access_group: IPv6 standard or extended ACL name.
 
                     """
 
@@ -28211,13 +28211,13 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             """Enable SSH in VRF."""
             ip_access_group_in: str | None
             """
-            Standard ACL Name.
-            This should not be set for VRF 'default'. Use `management_ssh.ip_access_group_in`
-            instead.
+            IPv4 standard or extended ACL Name.
+            This should not be set for VRF 'default'. Use
+            `management_ssh.ip_access_group_in` instead.
             """
             ipv6_access_group_in: str | None
             """
-            Standard IPv6 ACL Name.
+            IPv6 standard or extended ACL Name.
             This should not be set for VRF 'default'. Use
             `management_ssh.ipv6_access_group_in` instead.
             """
@@ -28242,11 +28242,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         name: VRF Name.
                         enable: Enable SSH in VRF.
                         ip_access_group_in:
-                           Standard ACL Name.
-                           This should not be set for VRF 'default'. Use `management_ssh.ip_access_group_in`
-                           instead.
+                           IPv4 standard or extended ACL Name.
+                           This should not be set for VRF 'default'. Use
+                           `management_ssh.ip_access_group_in` instead.
                         ipv6_access_group_in:
-                           Standard IPv6 ACL Name.
+                           IPv6 standard or extended ACL Name.
                            This should not be set for VRF 'default'. Use
                            `management_ssh.ipv6_access_group_in` instead.
 
@@ -28307,9 +28307,9 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         authentication: Authentication
         """Subclass of AvdModel."""
         ip_access_group_in: str | None
-        """Standard ACL Name."""
+        """IPv4 standard or extended ACL Name."""
         ipv6_access_group_in: str | None
-        """Standard IPv6 ACL Name."""
+        """IPv6 standard or extended ACL Name."""
         idle_timeout: int | None
         """Idle timeout in minutes."""
         cipher: Cipher
@@ -28373,8 +28373,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                 Args:
                     authentication: Subclass of AvdModel.
-                    ip_access_group_in: Standard ACL Name.
-                    ipv6_access_group_in: Standard IPv6 ACL Name.
+                    ip_access_group_in: IPv4 standard or extended ACL Name.
+                    ipv6_access_group_in: IPv6 standard or extended ACL Name.
                     idle_timeout: Idle timeout in minutes.
                     cipher:
                        Cryptographic ciphers for SSH to use.
@@ -67693,8 +67693,598 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
     class RouterOspfv3(AvdModel):
         """Subclass of AvdModel."""
 
+        class Lsa(AvdModel):
+            """Subclass of AvdModel."""
+
+            class IncidentCount(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"clear_timeout": {"type": int}, "limit": {"type": int}}
+                clear_timeout: int | None
+                """Minutes of not increasing the incident count before resetting the incident count."""
+                limit: int | None
+                """Limit maximum number of times the maximum number of LSAs can be reached."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, clear_timeout: int | UndefinedType | None = Undefined, limit: int | UndefinedType | None = Undefined) -> None:
+                        """
+                        IncidentCount.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            clear_timeout: Minutes of not increasing the incident count before resetting the incident count.
+                            limit: Limit maximum number of times the maximum number of LSAs can be reached.
+
+                        """
+
+            _fields: ClassVar[dict] = {
+                "limit": {"type": int},
+                "disabled_time": {"type": int},
+                "incident_count": {"type": IncidentCount},
+                "exceed_action_warn": {"type": bool},
+                "warning_limit": {"type": int},
+            }
+            limit: int
+            """Configure maximum number of LSAs permitted (0 for unlimited)."""
+            disabled_time: int | None
+            """Minutes to shut down the instance."""
+            incident_count: IncidentCount
+            """
+            Configure incident counting when the maximum number of LSAs is reached.
+
+            Subclass of AvdModel.
+            """
+            exceed_action_warn: bool | None
+            """
+            Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+            `incident_count` is set.
+            """
+            warning_limit: int | None
+            """Percentage of maximum number of LSAs to reach before warning."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    limit: int | UndefinedType = Undefined,
+                    disabled_time: int | UndefinedType | None = Undefined,
+                    incident_count: IncidentCount | UndefinedType = Undefined,
+                    exceed_action_warn: bool | UndefinedType | None = Undefined,
+                    warning_limit: int | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    Lsa.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        limit: Configure maximum number of LSAs permitted (0 for unlimited).
+                        disabled_time: Minutes to shut down the instance.
+                        incident_count:
+                           Configure incident counting when the maximum number of LSAs is reached.
+
+                           Subclass of AvdModel.
+                        exceed_action_warn:
+                           Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                           `incident_count` is set.
+                        warning_limit: Percentage of maximum number of LSAs to reach before warning.
+
+                    """
+
+        class Timers(AvdModel):
+            """Subclass of AvdModel."""
+
+            class Spf(AvdModel):
+                """Subclass of AvdModel."""
+
+                class Delay(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    _fields: ClassVar[dict] = {"initial": {"type": int}, "min_hold_time": {"type": int}, "max_wait_time": {"type": int}}
+                    initial: int
+                    """Initial SPF schedule delay in msecs."""
+                    min_hold_time: int
+                    """Min Hold time between two SPFs in msecs."""
+                    max_wait_time: int
+                    """Max wait time between two SPFs in msecs."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(
+                            self,
+                            *,
+                            initial: int | UndefinedType = Undefined,
+                            min_hold_time: int | UndefinedType = Undefined,
+                            max_wait_time: int | UndefinedType = Undefined,
+                        ) -> None:
+                            """
+                            Delay.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                initial: Initial SPF schedule delay in msecs.
+                                min_hold_time: Min Hold time between two SPFs in msecs.
+                                max_wait_time: Max wait time between two SPFs in msecs.
+
+                            """
+
+                _fields: ClassVar[dict] = {"delay": {"type": Delay}}
+                delay: Delay
+                """Subclass of AvdModel."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, delay: Delay | UndefinedType = Undefined) -> None:
+                        """
+                        Spf.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            delay: Subclass of AvdModel.
+
+                        """
+
+            class Lsa(AvdModel):
+                """Subclass of AvdModel."""
+
+                class Rx(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    _fields: ClassVar[dict] = {"min_interval": {"type": int}}
+                    min_interval: int
+                    """Min interval in msecs between accepting the same LSA."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, min_interval: int | UndefinedType = Undefined) -> None:
+                            """
+                            Rx.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                min_interval: Min interval in msecs between accepting the same LSA.
+
+                            """
+
+                class Tx(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class Delay(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {"initial": {"type": int}, "min": {"type": int}, "max": {"type": int}}
+                        initial: int
+                        """Delay to generate first occurrence of LSA in msecs."""
+                        min: int
+                        """Min delay between originating the same LSA in msecs."""
+                        max: int
+                        """Maximum delay between originating the same LSA in msecs."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self, *, initial: int | UndefinedType = Undefined, min: int | UndefinedType = Undefined, max: int | UndefinedType = Undefined
+                            ) -> None:
+                                """
+                                Delay.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    initial: Delay to generate first occurrence of LSA in msecs.
+                                    min: Min delay between originating the same LSA in msecs.
+                                    max: Maximum delay between originating the same LSA in msecs.
+
+                                """
+
+                    _fields: ClassVar[dict] = {"delay": {"type": Delay}}
+                    delay: Delay
+                    """Subclass of AvdModel."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, delay: Delay | UndefinedType = Undefined) -> None:
+                            """
+                            Tx.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                delay: Subclass of AvdModel.
+
+                            """
+
+                _fields: ClassVar[dict] = {"rx": {"type": Rx}, "tx": {"type": Tx}}
+                rx: Rx
+                """
+                Configure OSPFv3 LSA receiving timers.
+
+                Subclass of AvdModel.
+                """
+                tx: Tx
+                """
+                Configure OSPFv3 LSA transmission timers.
+
+                Subclass of AvdModel.
+                """
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, rx: Rx | UndefinedType = Undefined, tx: Tx | UndefinedType = Undefined) -> None:
+                        """
+                        Lsa.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            rx:
+                               Configure OSPFv3 LSA receiving timers.
+
+                               Subclass of AvdModel.
+                            tx:
+                               Configure OSPFv3 LSA transmission timers.
+
+                               Subclass of AvdModel.
+
+                        """
+
+            _fields: ClassVar[dict] = {"spf": {"type": Spf}, "lsa": {"type": Lsa}}
+            spf: Spf
+            """Subclass of AvdModel."""
+            lsa: Lsa
+            """Subclass of AvdModel."""
+
+            if TYPE_CHECKING:
+
+                def __init__(self, *, spf: Spf | UndefinedType = Undefined, lsa: Lsa | UndefinedType = Undefined) -> None:
+                    """
+                    Timers.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        spf: Subclass of AvdModel.
+                        lsa: Subclass of AvdModel.
+
+                    """
+
+        class GracefulRestart(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"enabled": {"type": bool}, "grace_period": {"type": int}}
+            enabled: bool
+            grace_period: int | None
+            """Specify maximum time in seconds to wait for graceful-restart to complete."""
+
+            if TYPE_CHECKING:
+
+                def __init__(self, *, enabled: bool | UndefinedType = Undefined, grace_period: int | UndefinedType | None = Undefined) -> None:
+                    """
+                    GracefulRestart.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        enabled: enabled
+                        grace_period: Specify maximum time in seconds to wait for graceful-restart to complete.
+
+                    """
+
         class AddressFamilyIpv4(AvdModel):
             """Subclass of AvdModel."""
+
+            class Lsa(AvdModel):
+                """Subclass of AvdModel."""
+
+                class IncidentCount(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    _fields: ClassVar[dict] = {"clear_timeout": {"type": int}, "limit": {"type": int}}
+                    clear_timeout: int | None
+                    """Minutes of not increasing the incident count before resetting the incident count."""
+                    limit: int | None
+                    """Limit maximum number of times the maximum number of LSAs can be reached."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, clear_timeout: int | UndefinedType | None = Undefined, limit: int | UndefinedType | None = Undefined) -> None:
+                            """
+                            IncidentCount.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                clear_timeout: Minutes of not increasing the incident count before resetting the incident count.
+                                limit: Limit maximum number of times the maximum number of LSAs can be reached.
+
+                            """
+
+                _fields: ClassVar[dict] = {
+                    "limit": {"type": int},
+                    "disabled_time": {"type": int},
+                    "incident_count": {"type": IncidentCount},
+                    "exceed_action_warn": {"type": bool},
+                    "warning_limit": {"type": int},
+                }
+                limit: int
+                """Configure maximum number of LSAs permitted (0 for unlimited)."""
+                disabled_time: int | None
+                """Minutes to shut down the instance."""
+                incident_count: IncidentCount
+                """
+                Configure incident counting when the maximum number of LSAs is reached.
+
+                Subclass of AvdModel.
+                """
+                exceed_action_warn: bool | None
+                """
+                Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                `incident_count` is set.
+                """
+                warning_limit: int | None
+                """Percentage of maximum number of LSAs to reach before warning."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        limit: int | UndefinedType = Undefined,
+                        disabled_time: int | UndefinedType | None = Undefined,
+                        incident_count: IncidentCount | UndefinedType = Undefined,
+                        exceed_action_warn: bool | UndefinedType | None = Undefined,
+                        warning_limit: int | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        Lsa.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            limit: Configure maximum number of LSAs permitted (0 for unlimited).
+                            disabled_time: Minutes to shut down the instance.
+                            incident_count:
+                               Configure incident counting when the maximum number of LSAs is reached.
+
+                               Subclass of AvdModel.
+                            exceed_action_warn:
+                               Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                               `incident_count` is set.
+                            warning_limit: Percentage of maximum number of LSAs to reach before warning.
+
+                        """
+
+            class Timers(AvdModel):
+                """Subclass of AvdModel."""
+
+                class Spf(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class Delay(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {"initial": {"type": int}, "min_hold_time": {"type": int}, "max_wait_time": {"type": int}}
+                        initial: int
+                        """Initial SPF schedule delay in msecs."""
+                        min_hold_time: int
+                        """Min Hold time between two SPFs in msecs."""
+                        max_wait_time: int
+                        """Max wait time between two SPFs in msecs."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                initial: int | UndefinedType = Undefined,
+                                min_hold_time: int | UndefinedType = Undefined,
+                                max_wait_time: int | UndefinedType = Undefined,
+                            ) -> None:
+                                """
+                                Delay.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    initial: Initial SPF schedule delay in msecs.
+                                    min_hold_time: Min Hold time between two SPFs in msecs.
+                                    max_wait_time: Max wait time between two SPFs in msecs.
+
+                                """
+
+                    _fields: ClassVar[dict] = {"delay": {"type": Delay}}
+                    delay: Delay
+                    """Subclass of AvdModel."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, delay: Delay | UndefinedType = Undefined) -> None:
+                            """
+                            Spf.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                delay: Subclass of AvdModel.
+
+                            """
+
+                class Lsa(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class Rx(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {"min_interval": {"type": int}}
+                        min_interval: int
+                        """Min interval in msecs between accepting the same LSA."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, min_interval: int | UndefinedType = Undefined) -> None:
+                                """
+                                Rx.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    min_interval: Min interval in msecs between accepting the same LSA.
+
+                                """
+
+                    class Tx(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        class Delay(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            _fields: ClassVar[dict] = {"initial": {"type": int}, "min": {"type": int}, "max": {"type": int}}
+                            initial: int
+                            """Delay to generate first occurrence of LSA in msecs."""
+                            min: int
+                            """Min delay between originating the same LSA in msecs."""
+                            max: int
+                            """Maximum delay between originating the same LSA in msecs."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(
+                                    self,
+                                    *,
+                                    initial: int | UndefinedType = Undefined,
+                                    min: int | UndefinedType = Undefined,
+                                    max: int | UndefinedType = Undefined,
+                                ) -> None:
+                                    """
+                                    Delay.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        initial: Delay to generate first occurrence of LSA in msecs.
+                                        min: Min delay between originating the same LSA in msecs.
+                                        max: Maximum delay between originating the same LSA in msecs.
+
+                                    """
+
+                        _fields: ClassVar[dict] = {"delay": {"type": Delay}}
+                        delay: Delay
+                        """Subclass of AvdModel."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, delay: Delay | UndefinedType = Undefined) -> None:
+                                """
+                                Tx.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    delay: Subclass of AvdModel.
+
+                                """
+
+                    _fields: ClassVar[dict] = {"rx": {"type": Rx}, "tx": {"type": Tx}}
+                    rx: Rx
+                    """
+                    Configure OSPFv3 LSA receiving timers.
+
+                    Subclass of AvdModel.
+                    """
+                    tx: Tx
+                    """
+                    Configure OSPFv3 LSA transmission timers.
+
+                    Subclass of AvdModel.
+                    """
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, rx: Rx | UndefinedType = Undefined, tx: Tx | UndefinedType = Undefined) -> None:
+                            """
+                            Lsa.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                rx:
+                                   Configure OSPFv3 LSA receiving timers.
+
+                                   Subclass of AvdModel.
+                                tx:
+                                   Configure OSPFv3 LSA transmission timers.
+
+                                   Subclass of AvdModel.
+
+                            """
+
+                _fields: ClassVar[dict] = {"spf": {"type": Spf}, "lsa": {"type": Lsa}}
+                spf: Spf
+                """Subclass of AvdModel."""
+                lsa: Lsa
+                """Subclass of AvdModel."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, spf: Spf | UndefinedType = Undefined, lsa: Lsa | UndefinedType = Undefined) -> None:
+                        """
+                        Timers.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            spf: Subclass of AvdModel.
+                            lsa: Subclass of AvdModel.
+
+                        """
+
+            class GracefulRestart(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"enabled": {"type": bool}, "grace_period": {"type": int}}
+                enabled: bool
+                grace_period: int | None
+                """Specify maximum time in seconds to wait for graceful-restart to complete."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, enabled: bool | UndefinedType = Undefined, grace_period: int | UndefinedType | None = Undefined) -> None:
+                        """
+                        GracefulRestart.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            enabled: enabled
+                            grace_period: Specify maximum time in seconds to wait for graceful-restart to complete.
+
+                        """
 
             class Redistribute(AvdModel):
                 """Subclass of AvdModel."""
@@ -68001,6 +68591,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 "bfd_adjacency_state_any": {"type": bool},
                 "passive_interface_default": {"type": bool},
                 "auto_cost_reference_bandwidth": {"type": int},
+                "lsa": {"type": Lsa},
+                "timers": {"type": Timers},
+                "graceful_restart": {"type": GracefulRestart},
+                "graceful_restart_helper": {"type": bool},
                 "redistribute": {"type": Redistribute},
             }
             enabled: bool
@@ -68014,6 +68608,22 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             passive_interface_default: bool | None
             auto_cost_reference_bandwidth: int | None
             """Reference bandwidth in Mbps."""
+            lsa: Lsa
+            """
+            Configure OSPFv3 LSA limits for this address family.
+
+            Subclass of AvdModel.
+            """
+            timers: Timers
+            """Subclass of AvdModel."""
+            graceful_restart: GracefulRestart
+            """Subclass of AvdModel."""
+            graceful_restart_helper: bool | None
+            """
+            Enable or disable graceful-restart helper for this OSPFv3 address family.
+            If the router-level
+            setting is also provided, this setting takes precedence when the address family is enabled.
+            """
             redistribute: Redistribute
             """
             Redistribute routes into OSPFv3.
@@ -68032,6 +68642,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     bfd_adjacency_state_any: bool | UndefinedType | None = Undefined,
                     passive_interface_default: bool | UndefinedType | None = Undefined,
                     auto_cost_reference_bandwidth: int | UndefinedType | None = Undefined,
+                    lsa: Lsa | UndefinedType = Undefined,
+                    timers: Timers | UndefinedType = Undefined,
+                    graceful_restart: GracefulRestart | UndefinedType = Undefined,
+                    graceful_restart_helper: bool | UndefinedType | None = Undefined,
                     redistribute: Redistribute | UndefinedType = Undefined,
                 ) -> None:
                     """
@@ -68047,6 +68661,16 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         bfd_adjacency_state_any: Allow BFD sessions to be established in any OSPFv3 adjacency state for this address family.
                         passive_interface_default: passive_interface_default
                         auto_cost_reference_bandwidth: Reference bandwidth in Mbps.
+                        lsa:
+                           Configure OSPFv3 LSA limits for this address family.
+
+                           Subclass of AvdModel.
+                        timers: Subclass of AvdModel.
+                        graceful_restart: Subclass of AvdModel.
+                        graceful_restart_helper:
+                           Enable or disable graceful-restart helper for this OSPFv3 address family.
+                           If the router-level
+                           setting is also provided, this setting takes precedence when the address family is enabled.
                         redistribute:
                            Redistribute routes into OSPFv3.
 
@@ -68382,6 +69006,303 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                         """
 
+            class Lsa(AvdModel):
+                """Subclass of AvdModel."""
+
+                class IncidentCount(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    _fields: ClassVar[dict] = {"clear_timeout": {"type": int}, "limit": {"type": int}}
+                    clear_timeout: int | None
+                    """Minutes of not increasing the incident count before resetting the incident count."""
+                    limit: int | None
+                    """Limit maximum number of times the maximum number of LSAs can be reached."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, clear_timeout: int | UndefinedType | None = Undefined, limit: int | UndefinedType | None = Undefined) -> None:
+                            """
+                            IncidentCount.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                clear_timeout: Minutes of not increasing the incident count before resetting the incident count.
+                                limit: Limit maximum number of times the maximum number of LSAs can be reached.
+
+                            """
+
+                _fields: ClassVar[dict] = {
+                    "limit": {"type": int},
+                    "disabled_time": {"type": int},
+                    "incident_count": {"type": IncidentCount},
+                    "exceed_action_warn": {"type": bool},
+                    "warning_limit": {"type": int},
+                }
+                limit: int
+                """Configure maximum number of LSAs permitted (0 for unlimited)."""
+                disabled_time: int | None
+                """Minutes to shut down the instance."""
+                incident_count: IncidentCount
+                """
+                Configure incident counting when the maximum number of LSAs is reached.
+
+                Subclass of AvdModel.
+                """
+                exceed_action_warn: bool | None
+                """
+                Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                `incident_count` is set.
+                """
+                warning_limit: int | None
+                """Percentage of maximum number of LSAs to reach before warning."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        limit: int | UndefinedType = Undefined,
+                        disabled_time: int | UndefinedType | None = Undefined,
+                        incident_count: IncidentCount | UndefinedType = Undefined,
+                        exceed_action_warn: bool | UndefinedType | None = Undefined,
+                        warning_limit: int | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        Lsa.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            limit: Configure maximum number of LSAs permitted (0 for unlimited).
+                            disabled_time: Minutes to shut down the instance.
+                            incident_count:
+                               Configure incident counting when the maximum number of LSAs is reached.
+
+                               Subclass of AvdModel.
+                            exceed_action_warn:
+                               Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                               `incident_count` is set.
+                            warning_limit: Percentage of maximum number of LSAs to reach before warning.
+
+                        """
+
+            class Timers(AvdModel):
+                """Subclass of AvdModel."""
+
+                class Spf(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class Delay(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {"initial": {"type": int}, "min_hold_time": {"type": int}, "max_wait_time": {"type": int}}
+                        initial: int
+                        """Initial SPF schedule delay in msecs."""
+                        min_hold_time: int
+                        """Min Hold time between two SPFs in msecs."""
+                        max_wait_time: int
+                        """Max wait time between two SPFs in msecs."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                initial: int | UndefinedType = Undefined,
+                                min_hold_time: int | UndefinedType = Undefined,
+                                max_wait_time: int | UndefinedType = Undefined,
+                            ) -> None:
+                                """
+                                Delay.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    initial: Initial SPF schedule delay in msecs.
+                                    min_hold_time: Min Hold time between two SPFs in msecs.
+                                    max_wait_time: Max wait time between two SPFs in msecs.
+
+                                """
+
+                    _fields: ClassVar[dict] = {"delay": {"type": Delay}}
+                    delay: Delay
+                    """Subclass of AvdModel."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, delay: Delay | UndefinedType = Undefined) -> None:
+                            """
+                            Spf.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                delay: Subclass of AvdModel.
+
+                            """
+
+                class Lsa(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class Rx(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {"min_interval": {"type": int}}
+                        min_interval: int
+                        """Min interval in msecs between accepting the same LSA."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, min_interval: int | UndefinedType = Undefined) -> None:
+                                """
+                                Rx.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    min_interval: Min interval in msecs between accepting the same LSA.
+
+                                """
+
+                    class Tx(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        class Delay(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            _fields: ClassVar[dict] = {"initial": {"type": int}, "min": {"type": int}, "max": {"type": int}}
+                            initial: int
+                            """Delay to generate first occurrence of LSA in msecs."""
+                            min: int
+                            """Min delay between originating the same LSA in msecs."""
+                            max: int
+                            """Maximum delay between originating the same LSA in msecs."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(
+                                    self,
+                                    *,
+                                    initial: int | UndefinedType = Undefined,
+                                    min: int | UndefinedType = Undefined,
+                                    max: int | UndefinedType = Undefined,
+                                ) -> None:
+                                    """
+                                    Delay.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        initial: Delay to generate first occurrence of LSA in msecs.
+                                        min: Min delay between originating the same LSA in msecs.
+                                        max: Maximum delay between originating the same LSA in msecs.
+
+                                    """
+
+                        _fields: ClassVar[dict] = {"delay": {"type": Delay}}
+                        delay: Delay
+                        """Subclass of AvdModel."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, delay: Delay | UndefinedType = Undefined) -> None:
+                                """
+                                Tx.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    delay: Subclass of AvdModel.
+
+                                """
+
+                    _fields: ClassVar[dict] = {"rx": {"type": Rx}, "tx": {"type": Tx}}
+                    rx: Rx
+                    """
+                    Configure OSPFv3 LSA receiving timers.
+
+                    Subclass of AvdModel.
+                    """
+                    tx: Tx
+                    """
+                    Configure OSPFv3 LSA transmission timers.
+
+                    Subclass of AvdModel.
+                    """
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, rx: Rx | UndefinedType = Undefined, tx: Tx | UndefinedType = Undefined) -> None:
+                            """
+                            Lsa.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                rx:
+                                   Configure OSPFv3 LSA receiving timers.
+
+                                   Subclass of AvdModel.
+                                tx:
+                                   Configure OSPFv3 LSA transmission timers.
+
+                                   Subclass of AvdModel.
+
+                            """
+
+                _fields: ClassVar[dict] = {"spf": {"type": Spf}, "lsa": {"type": Lsa}}
+                spf: Spf
+                """Subclass of AvdModel."""
+                lsa: Lsa
+                """Subclass of AvdModel."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, spf: Spf | UndefinedType = Undefined, lsa: Lsa | UndefinedType = Undefined) -> None:
+                        """
+                        Timers.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            spf: Subclass of AvdModel.
+                            lsa: Subclass of AvdModel.
+
+                        """
+
+            class GracefulRestart(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"enabled": {"type": bool}, "grace_period": {"type": int}}
+                enabled: bool
+                grace_period: int | None
+                """Specify maximum time in seconds to wait for graceful-restart to complete."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, enabled: bool | UndefinedType = Undefined, grace_period: int | UndefinedType | None = Undefined) -> None:
+                        """
+                        GracefulRestart.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            enabled: enabled
+                            grace_period: Specify maximum time in seconds to wait for graceful-restart to complete.
+
+                        """
+
             _fields: ClassVar[dict] = {
                 "redistribute": {"type": Redistribute},
                 "enabled": {"type": bool},
@@ -68390,6 +69311,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 "bfd_adjacency_state_any": {"type": bool},
                 "passive_interface_default": {"type": bool},
                 "auto_cost_reference_bandwidth": {"type": int},
+                "lsa": {"type": Lsa},
+                "timers": {"type": Timers},
+                "graceful_restart": {"type": GracefulRestart},
+                "graceful_restart_helper": {"type": bool},
             }
             redistribute: Redistribute
             """
@@ -68408,6 +69333,22 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             passive_interface_default: bool | None
             auto_cost_reference_bandwidth: int | None
             """Reference bandwidth in Mbps."""
+            lsa: Lsa
+            """
+            Configure OSPFv3 LSA limits for this address family.
+
+            Subclass of AvdModel.
+            """
+            timers: Timers
+            """Subclass of AvdModel."""
+            graceful_restart: GracefulRestart
+            """Subclass of AvdModel."""
+            graceful_restart_helper: bool | None
+            """
+            Enable or disable graceful-restart helper for this OSPFv3 address family.
+            If the router-level
+            setting is also provided, this setting takes precedence when the address family is enabled.
+            """
 
             if TYPE_CHECKING:
 
@@ -68421,6 +69362,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     bfd_adjacency_state_any: bool | UndefinedType | None = Undefined,
                     passive_interface_default: bool | UndefinedType | None = Undefined,
                     auto_cost_reference_bandwidth: int | UndefinedType | None = Undefined,
+                    lsa: Lsa | UndefinedType = Undefined,
+                    timers: Timers | UndefinedType = Undefined,
+                    graceful_restart: GracefulRestart | UndefinedType = Undefined,
+                    graceful_restart_helper: bool | UndefinedType | None = Undefined,
                 ) -> None:
                     """
                     AddressFamilyIpv6.
@@ -68439,14 +69384,618 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         bfd_adjacency_state_any: Allow BFD sessions to be established in any OSPFv3 adjacency state for this address family.
                         passive_interface_default: passive_interface_default
                         auto_cost_reference_bandwidth: Reference bandwidth in Mbps.
+                        lsa:
+                           Configure OSPFv3 LSA limits for this address family.
+
+                           Subclass of AvdModel.
+                        timers: Subclass of AvdModel.
+                        graceful_restart: Subclass of AvdModel.
+                        graceful_restart_helper:
+                           Enable or disable graceful-restart helper for this OSPFv3 address family.
+                           If the router-level
+                           setting is also provided, this setting takes precedence when the address family is enabled.
 
                     """
 
         class VrfsItem(AvdModel):
             """Subclass of AvdModel."""
 
+            class Lsa(AvdModel):
+                """Subclass of AvdModel."""
+
+                class IncidentCount(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    _fields: ClassVar[dict] = {"clear_timeout": {"type": int}, "limit": {"type": int}}
+                    clear_timeout: int | None
+                    """Minutes of not increasing the incident count before resetting the incident count."""
+                    limit: int | None
+                    """Limit maximum number of times the maximum number of LSAs can be reached."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, clear_timeout: int | UndefinedType | None = Undefined, limit: int | UndefinedType | None = Undefined) -> None:
+                            """
+                            IncidentCount.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                clear_timeout: Minutes of not increasing the incident count before resetting the incident count.
+                                limit: Limit maximum number of times the maximum number of LSAs can be reached.
+
+                            """
+
+                _fields: ClassVar[dict] = {
+                    "limit": {"type": int},
+                    "disabled_time": {"type": int},
+                    "incident_count": {"type": IncidentCount},
+                    "exceed_action_warn": {"type": bool},
+                    "warning_limit": {"type": int},
+                }
+                limit: int
+                """Configure maximum number of LSAs permitted (0 for unlimited)."""
+                disabled_time: int | None
+                """Minutes to shut down the instance."""
+                incident_count: IncidentCount
+                """
+                Configure incident counting when the maximum number of LSAs is reached.
+
+                Subclass of AvdModel.
+                """
+                exceed_action_warn: bool | None
+                """
+                Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                `incident_count` is set.
+                """
+                warning_limit: int | None
+                """Percentage of maximum number of LSAs to reach before warning."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        limit: int | UndefinedType = Undefined,
+                        disabled_time: int | UndefinedType | None = Undefined,
+                        incident_count: IncidentCount | UndefinedType = Undefined,
+                        exceed_action_warn: bool | UndefinedType | None = Undefined,
+                        warning_limit: int | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        Lsa.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            limit: Configure maximum number of LSAs permitted (0 for unlimited).
+                            disabled_time: Minutes to shut down the instance.
+                            incident_count:
+                               Configure incident counting when the maximum number of LSAs is reached.
+
+                               Subclass of AvdModel.
+                            exceed_action_warn:
+                               Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                               `incident_count` is set.
+                            warning_limit: Percentage of maximum number of LSAs to reach before warning.
+
+                        """
+
+            class Timers(AvdModel):
+                """Subclass of AvdModel."""
+
+                class Spf(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class Delay(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {"initial": {"type": int}, "min_hold_time": {"type": int}, "max_wait_time": {"type": int}}
+                        initial: int
+                        """Initial SPF schedule delay in msecs."""
+                        min_hold_time: int
+                        """Min Hold time between two SPFs in msecs."""
+                        max_wait_time: int
+                        """Max wait time between two SPFs in msecs."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                initial: int | UndefinedType = Undefined,
+                                min_hold_time: int | UndefinedType = Undefined,
+                                max_wait_time: int | UndefinedType = Undefined,
+                            ) -> None:
+                                """
+                                Delay.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    initial: Initial SPF schedule delay in msecs.
+                                    min_hold_time: Min Hold time between two SPFs in msecs.
+                                    max_wait_time: Max wait time between two SPFs in msecs.
+
+                                """
+
+                    _fields: ClassVar[dict] = {"delay": {"type": Delay}}
+                    delay: Delay
+                    """Subclass of AvdModel."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, delay: Delay | UndefinedType = Undefined) -> None:
+                            """
+                            Spf.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                delay: Subclass of AvdModel.
+
+                            """
+
+                class Lsa(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class Rx(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {"min_interval": {"type": int}}
+                        min_interval: int
+                        """Min interval in msecs between accepting the same LSA."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, min_interval: int | UndefinedType = Undefined) -> None:
+                                """
+                                Rx.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    min_interval: Min interval in msecs between accepting the same LSA.
+
+                                """
+
+                    class Tx(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        class Delay(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            _fields: ClassVar[dict] = {"initial": {"type": int}, "min": {"type": int}, "max": {"type": int}}
+                            initial: int
+                            """Delay to generate first occurrence of LSA in msecs."""
+                            min: int
+                            """Min delay between originating the same LSA in msecs."""
+                            max: int
+                            """Maximum delay between originating the same LSA in msecs."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(
+                                    self,
+                                    *,
+                                    initial: int | UndefinedType = Undefined,
+                                    min: int | UndefinedType = Undefined,
+                                    max: int | UndefinedType = Undefined,
+                                ) -> None:
+                                    """
+                                    Delay.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        initial: Delay to generate first occurrence of LSA in msecs.
+                                        min: Min delay between originating the same LSA in msecs.
+                                        max: Maximum delay between originating the same LSA in msecs.
+
+                                    """
+
+                        _fields: ClassVar[dict] = {"delay": {"type": Delay}}
+                        delay: Delay
+                        """Subclass of AvdModel."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, delay: Delay | UndefinedType = Undefined) -> None:
+                                """
+                                Tx.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    delay: Subclass of AvdModel.
+
+                                """
+
+                    _fields: ClassVar[dict] = {"rx": {"type": Rx}, "tx": {"type": Tx}}
+                    rx: Rx
+                    """
+                    Configure OSPFv3 LSA receiving timers.
+
+                    Subclass of AvdModel.
+                    """
+                    tx: Tx
+                    """
+                    Configure OSPFv3 LSA transmission timers.
+
+                    Subclass of AvdModel.
+                    """
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, rx: Rx | UndefinedType = Undefined, tx: Tx | UndefinedType = Undefined) -> None:
+                            """
+                            Lsa.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                rx:
+                                   Configure OSPFv3 LSA receiving timers.
+
+                                   Subclass of AvdModel.
+                                tx:
+                                   Configure OSPFv3 LSA transmission timers.
+
+                                   Subclass of AvdModel.
+
+                            """
+
+                _fields: ClassVar[dict] = {"spf": {"type": Spf}, "lsa": {"type": Lsa}}
+                spf: Spf
+                """Subclass of AvdModel."""
+                lsa: Lsa
+                """Subclass of AvdModel."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, spf: Spf | UndefinedType = Undefined, lsa: Lsa | UndefinedType = Undefined) -> None:
+                        """
+                        Timers.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            spf: Subclass of AvdModel.
+                            lsa: Subclass of AvdModel.
+
+                        """
+
+            class GracefulRestart(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"enabled": {"type": bool}, "grace_period": {"type": int}}
+                enabled: bool
+                grace_period: int | None
+                """Specify maximum time in seconds to wait for graceful-restart to complete."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, enabled: bool | UndefinedType = Undefined, grace_period: int | UndefinedType | None = Undefined) -> None:
+                        """
+                        GracefulRestart.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            enabled: enabled
+                            grace_period: Specify maximum time in seconds to wait for graceful-restart to complete.
+
+                        """
+
             class AddressFamilyIpv4(AvdModel):
                 """Subclass of AvdModel."""
+
+                class Lsa(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class IncidentCount(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {"clear_timeout": {"type": int}, "limit": {"type": int}}
+                        clear_timeout: int | None
+                        """Minutes of not increasing the incident count before resetting the incident count."""
+                        limit: int | None
+                        """Limit maximum number of times the maximum number of LSAs can be reached."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, clear_timeout: int | UndefinedType | None = Undefined, limit: int | UndefinedType | None = Undefined) -> None:
+                                """
+                                IncidentCount.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    clear_timeout: Minutes of not increasing the incident count before resetting the incident count.
+                                    limit: Limit maximum number of times the maximum number of LSAs can be reached.
+
+                                """
+
+                    _fields: ClassVar[dict] = {
+                        "limit": {"type": int},
+                        "disabled_time": {"type": int},
+                        "incident_count": {"type": IncidentCount},
+                        "exceed_action_warn": {"type": bool},
+                        "warning_limit": {"type": int},
+                    }
+                    limit: int
+                    """Configure maximum number of LSAs permitted (0 for unlimited)."""
+                    disabled_time: int | None
+                    """Minutes to shut down the instance."""
+                    incident_count: IncidentCount
+                    """
+                    Configure incident counting when the maximum number of LSAs is reached.
+
+                    Subclass of AvdModel.
+                    """
+                    exceed_action_warn: bool | None
+                    """
+                    Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                    `incident_count` is set.
+                    """
+                    warning_limit: int | None
+                    """Percentage of maximum number of LSAs to reach before warning."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(
+                            self,
+                            *,
+                            limit: int | UndefinedType = Undefined,
+                            disabled_time: int | UndefinedType | None = Undefined,
+                            incident_count: IncidentCount | UndefinedType = Undefined,
+                            exceed_action_warn: bool | UndefinedType | None = Undefined,
+                            warning_limit: int | UndefinedType | None = Undefined,
+                        ) -> None:
+                            """
+                            Lsa.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                limit: Configure maximum number of LSAs permitted (0 for unlimited).
+                                disabled_time: Minutes to shut down the instance.
+                                incident_count:
+                                   Configure incident counting when the maximum number of LSAs is reached.
+
+                                   Subclass of AvdModel.
+                                exceed_action_warn:
+                                   Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                                   `incident_count` is set.
+                                warning_limit: Percentage of maximum number of LSAs to reach before warning.
+
+                            """
+
+                class Timers(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class Spf(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        class Delay(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            _fields: ClassVar[dict] = {"initial": {"type": int}, "min_hold_time": {"type": int}, "max_wait_time": {"type": int}}
+                            initial: int
+                            """Initial SPF schedule delay in msecs."""
+                            min_hold_time: int
+                            """Min Hold time between two SPFs in msecs."""
+                            max_wait_time: int
+                            """Max wait time between two SPFs in msecs."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(
+                                    self,
+                                    *,
+                                    initial: int | UndefinedType = Undefined,
+                                    min_hold_time: int | UndefinedType = Undefined,
+                                    max_wait_time: int | UndefinedType = Undefined,
+                                ) -> None:
+                                    """
+                                    Delay.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        initial: Initial SPF schedule delay in msecs.
+                                        min_hold_time: Min Hold time between two SPFs in msecs.
+                                        max_wait_time: Max wait time between two SPFs in msecs.
+
+                                    """
+
+                        _fields: ClassVar[dict] = {"delay": {"type": Delay}}
+                        delay: Delay
+                        """Subclass of AvdModel."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, delay: Delay | UndefinedType = Undefined) -> None:
+                                """
+                                Spf.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    delay: Subclass of AvdModel.
+
+                                """
+
+                    class Lsa(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        class Rx(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            _fields: ClassVar[dict] = {"min_interval": {"type": int}}
+                            min_interval: int
+                            """Min interval in msecs between accepting the same LSA."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(self, *, min_interval: int | UndefinedType = Undefined) -> None:
+                                    """
+                                    Rx.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        min_interval: Min interval in msecs between accepting the same LSA.
+
+                                    """
+
+                        class Tx(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            class Delay(AvdModel):
+                                """Subclass of AvdModel."""
+
+                                _fields: ClassVar[dict] = {"initial": {"type": int}, "min": {"type": int}, "max": {"type": int}}
+                                initial: int
+                                """Delay to generate first occurrence of LSA in msecs."""
+                                min: int
+                                """Min delay between originating the same LSA in msecs."""
+                                max: int
+                                """Maximum delay between originating the same LSA in msecs."""
+
+                                if TYPE_CHECKING:
+
+                                    def __init__(
+                                        self,
+                                        *,
+                                        initial: int | UndefinedType = Undefined,
+                                        min: int | UndefinedType = Undefined,
+                                        max: int | UndefinedType = Undefined,
+                                    ) -> None:
+                                        """
+                                        Delay.
+
+
+                                        Subclass of AvdModel.
+
+                                        Args:
+                                            initial: Delay to generate first occurrence of LSA in msecs.
+                                            min: Min delay between originating the same LSA in msecs.
+                                            max: Maximum delay between originating the same LSA in msecs.
+
+                                        """
+
+                            _fields: ClassVar[dict] = {"delay": {"type": Delay}}
+                            delay: Delay
+                            """Subclass of AvdModel."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(self, *, delay: Delay | UndefinedType = Undefined) -> None:
+                                    """
+                                    Tx.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        delay: Subclass of AvdModel.
+
+                                    """
+
+                        _fields: ClassVar[dict] = {"rx": {"type": Rx}, "tx": {"type": Tx}}
+                        rx: Rx
+                        """
+                        Configure OSPFv3 LSA receiving timers.
+
+                        Subclass of AvdModel.
+                        """
+                        tx: Tx
+                        """
+                        Configure OSPFv3 LSA transmission timers.
+
+                        Subclass of AvdModel.
+                        """
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, rx: Rx | UndefinedType = Undefined, tx: Tx | UndefinedType = Undefined) -> None:
+                                """
+                                Lsa.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    rx:
+                                       Configure OSPFv3 LSA receiving timers.
+
+                                       Subclass of AvdModel.
+                                    tx:
+                                       Configure OSPFv3 LSA transmission timers.
+
+                                       Subclass of AvdModel.
+
+                                """
+
+                    _fields: ClassVar[dict] = {"spf": {"type": Spf}, "lsa": {"type": Lsa}}
+                    spf: Spf
+                    """Subclass of AvdModel."""
+                    lsa: Lsa
+                    """Subclass of AvdModel."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, spf: Spf | UndefinedType = Undefined, lsa: Lsa | UndefinedType = Undefined) -> None:
+                            """
+                            Timers.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                spf: Subclass of AvdModel.
+                                lsa: Subclass of AvdModel.
+
+                            """
+
+                class GracefulRestart(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    _fields: ClassVar[dict] = {"enabled": {"type": bool}, "grace_period": {"type": int}}
+                    enabled: bool
+                    grace_period: int | None
+                    """Specify maximum time in seconds to wait for graceful-restart to complete."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, enabled: bool | UndefinedType = Undefined, grace_period: int | UndefinedType | None = Undefined) -> None:
+                            """
+                            GracefulRestart.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                enabled: enabled
+                                grace_period: Specify maximum time in seconds to wait for graceful-restart to complete.
+
+                            """
 
                 class Redistribute(AvdModel):
                     """Subclass of AvdModel."""
@@ -68758,6 +70307,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     "bfd_adjacency_state_any": {"type": bool},
                     "passive_interface_default": {"type": bool},
                     "auto_cost_reference_bandwidth": {"type": int},
+                    "lsa": {"type": Lsa},
+                    "timers": {"type": Timers},
+                    "graceful_restart": {"type": GracefulRestart},
+                    "graceful_restart_helper": {"type": bool},
                     "redistribute": {"type": Redistribute},
                 }
                 enabled: bool
@@ -68771,6 +70324,22 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 passive_interface_default: bool | None
                 auto_cost_reference_bandwidth: int | None
                 """Reference bandwidth in Mbps."""
+                lsa: Lsa
+                """
+                Configure OSPFv3 LSA limits for this address family.
+
+                Subclass of AvdModel.
+                """
+                timers: Timers
+                """Subclass of AvdModel."""
+                graceful_restart: GracefulRestart
+                """Subclass of AvdModel."""
+                graceful_restart_helper: bool | None
+                """
+                Enable or disable graceful-restart helper for this OSPFv3 address family.
+                If the router-level
+                setting is also provided, this setting takes precedence when the address family is enabled.
+                """
                 redistribute: Redistribute
                 """
                 Redistribute routes into OSPFv3.
@@ -68789,6 +70358,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         bfd_adjacency_state_any: bool | UndefinedType | None = Undefined,
                         passive_interface_default: bool | UndefinedType | None = Undefined,
                         auto_cost_reference_bandwidth: int | UndefinedType | None = Undefined,
+                        lsa: Lsa | UndefinedType = Undefined,
+                        timers: Timers | UndefinedType = Undefined,
+                        graceful_restart: GracefulRestart | UndefinedType = Undefined,
+                        graceful_restart_helper: bool | UndefinedType | None = Undefined,
                         redistribute: Redistribute | UndefinedType = Undefined,
                     ) -> None:
                         """
@@ -68804,6 +70377,16 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             bfd_adjacency_state_any: Allow BFD sessions to be established in any OSPFv3 adjacency state for this address family.
                             passive_interface_default: passive_interface_default
                             auto_cost_reference_bandwidth: Reference bandwidth in Mbps.
+                            lsa:
+                               Configure OSPFv3 LSA limits for this address family.
+
+                               Subclass of AvdModel.
+                            timers: Subclass of AvdModel.
+                            graceful_restart: Subclass of AvdModel.
+                            graceful_restart_helper:
+                               Enable or disable graceful-restart helper for this OSPFv3 address family.
+                               If the router-level
+                               setting is also provided, this setting takes precedence when the address family is enabled.
                             redistribute:
                                Redistribute routes into OSPFv3.
 
@@ -69144,6 +70727,303 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                             """
 
+                class Lsa(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class IncidentCount(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {"clear_timeout": {"type": int}, "limit": {"type": int}}
+                        clear_timeout: int | None
+                        """Minutes of not increasing the incident count before resetting the incident count."""
+                        limit: int | None
+                        """Limit maximum number of times the maximum number of LSAs can be reached."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, clear_timeout: int | UndefinedType | None = Undefined, limit: int | UndefinedType | None = Undefined) -> None:
+                                """
+                                IncidentCount.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    clear_timeout: Minutes of not increasing the incident count before resetting the incident count.
+                                    limit: Limit maximum number of times the maximum number of LSAs can be reached.
+
+                                """
+
+                    _fields: ClassVar[dict] = {
+                        "limit": {"type": int},
+                        "disabled_time": {"type": int},
+                        "incident_count": {"type": IncidentCount},
+                        "exceed_action_warn": {"type": bool},
+                        "warning_limit": {"type": int},
+                    }
+                    limit: int
+                    """Configure maximum number of LSAs permitted (0 for unlimited)."""
+                    disabled_time: int | None
+                    """Minutes to shut down the instance."""
+                    incident_count: IncidentCount
+                    """
+                    Configure incident counting when the maximum number of LSAs is reached.
+
+                    Subclass of AvdModel.
+                    """
+                    exceed_action_warn: bool | None
+                    """
+                    Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                    `incident_count` is set.
+                    """
+                    warning_limit: int | None
+                    """Percentage of maximum number of LSAs to reach before warning."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(
+                            self,
+                            *,
+                            limit: int | UndefinedType = Undefined,
+                            disabled_time: int | UndefinedType | None = Undefined,
+                            incident_count: IncidentCount | UndefinedType = Undefined,
+                            exceed_action_warn: bool | UndefinedType | None = Undefined,
+                            warning_limit: int | UndefinedType | None = Undefined,
+                        ) -> None:
+                            """
+                            Lsa.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                limit: Configure maximum number of LSAs permitted (0 for unlimited).
+                                disabled_time: Minutes to shut down the instance.
+                                incident_count:
+                                   Configure incident counting when the maximum number of LSAs is reached.
+
+                                   Subclass of AvdModel.
+                                exceed_action_warn:
+                                   Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                                   `incident_count` is set.
+                                warning_limit: Percentage of maximum number of LSAs to reach before warning.
+
+                            """
+
+                class Timers(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class Spf(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        class Delay(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            _fields: ClassVar[dict] = {"initial": {"type": int}, "min_hold_time": {"type": int}, "max_wait_time": {"type": int}}
+                            initial: int
+                            """Initial SPF schedule delay in msecs."""
+                            min_hold_time: int
+                            """Min Hold time between two SPFs in msecs."""
+                            max_wait_time: int
+                            """Max wait time between two SPFs in msecs."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(
+                                    self,
+                                    *,
+                                    initial: int | UndefinedType = Undefined,
+                                    min_hold_time: int | UndefinedType = Undefined,
+                                    max_wait_time: int | UndefinedType = Undefined,
+                                ) -> None:
+                                    """
+                                    Delay.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        initial: Initial SPF schedule delay in msecs.
+                                        min_hold_time: Min Hold time between two SPFs in msecs.
+                                        max_wait_time: Max wait time between two SPFs in msecs.
+
+                                    """
+
+                        _fields: ClassVar[dict] = {"delay": {"type": Delay}}
+                        delay: Delay
+                        """Subclass of AvdModel."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, delay: Delay | UndefinedType = Undefined) -> None:
+                                """
+                                Spf.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    delay: Subclass of AvdModel.
+
+                                """
+
+                    class Lsa(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        class Rx(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            _fields: ClassVar[dict] = {"min_interval": {"type": int}}
+                            min_interval: int
+                            """Min interval in msecs between accepting the same LSA."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(self, *, min_interval: int | UndefinedType = Undefined) -> None:
+                                    """
+                                    Rx.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        min_interval: Min interval in msecs between accepting the same LSA.
+
+                                    """
+
+                        class Tx(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            class Delay(AvdModel):
+                                """Subclass of AvdModel."""
+
+                                _fields: ClassVar[dict] = {"initial": {"type": int}, "min": {"type": int}, "max": {"type": int}}
+                                initial: int
+                                """Delay to generate first occurrence of LSA in msecs."""
+                                min: int
+                                """Min delay between originating the same LSA in msecs."""
+                                max: int
+                                """Maximum delay between originating the same LSA in msecs."""
+
+                                if TYPE_CHECKING:
+
+                                    def __init__(
+                                        self,
+                                        *,
+                                        initial: int | UndefinedType = Undefined,
+                                        min: int | UndefinedType = Undefined,
+                                        max: int | UndefinedType = Undefined,
+                                    ) -> None:
+                                        """
+                                        Delay.
+
+
+                                        Subclass of AvdModel.
+
+                                        Args:
+                                            initial: Delay to generate first occurrence of LSA in msecs.
+                                            min: Min delay between originating the same LSA in msecs.
+                                            max: Maximum delay between originating the same LSA in msecs.
+
+                                        """
+
+                            _fields: ClassVar[dict] = {"delay": {"type": Delay}}
+                            delay: Delay
+                            """Subclass of AvdModel."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(self, *, delay: Delay | UndefinedType = Undefined) -> None:
+                                    """
+                                    Tx.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        delay: Subclass of AvdModel.
+
+                                    """
+
+                        _fields: ClassVar[dict] = {"rx": {"type": Rx}, "tx": {"type": Tx}}
+                        rx: Rx
+                        """
+                        Configure OSPFv3 LSA receiving timers.
+
+                        Subclass of AvdModel.
+                        """
+                        tx: Tx
+                        """
+                        Configure OSPFv3 LSA transmission timers.
+
+                        Subclass of AvdModel.
+                        """
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, rx: Rx | UndefinedType = Undefined, tx: Tx | UndefinedType = Undefined) -> None:
+                                """
+                                Lsa.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    rx:
+                                       Configure OSPFv3 LSA receiving timers.
+
+                                       Subclass of AvdModel.
+                                    tx:
+                                       Configure OSPFv3 LSA transmission timers.
+
+                                       Subclass of AvdModel.
+
+                                """
+
+                    _fields: ClassVar[dict] = {"spf": {"type": Spf}, "lsa": {"type": Lsa}}
+                    spf: Spf
+                    """Subclass of AvdModel."""
+                    lsa: Lsa
+                    """Subclass of AvdModel."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, spf: Spf | UndefinedType = Undefined, lsa: Lsa | UndefinedType = Undefined) -> None:
+                            """
+                            Timers.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                spf: Subclass of AvdModel.
+                                lsa: Subclass of AvdModel.
+
+                            """
+
+                class GracefulRestart(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    _fields: ClassVar[dict] = {"enabled": {"type": bool}, "grace_period": {"type": int}}
+                    enabled: bool
+                    grace_period: int | None
+                    """Specify maximum time in seconds to wait for graceful-restart to complete."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, enabled: bool | UndefinedType = Undefined, grace_period: int | UndefinedType | None = Undefined) -> None:
+                            """
+                            GracefulRestart.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                enabled: enabled
+                                grace_period: Specify maximum time in seconds to wait for graceful-restart to complete.
+
+                            """
+
                 _fields: ClassVar[dict] = {
                     "redistribute": {"type": Redistribute},
                     "enabled": {"type": bool},
@@ -69152,6 +71032,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     "bfd_adjacency_state_any": {"type": bool},
                     "passive_interface_default": {"type": bool},
                     "auto_cost_reference_bandwidth": {"type": int},
+                    "lsa": {"type": Lsa},
+                    "timers": {"type": Timers},
+                    "graceful_restart": {"type": GracefulRestart},
+                    "graceful_restart_helper": {"type": bool},
                 }
                 redistribute: Redistribute
                 """
@@ -69170,6 +71054,22 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 passive_interface_default: bool | None
                 auto_cost_reference_bandwidth: int | None
                 """Reference bandwidth in Mbps."""
+                lsa: Lsa
+                """
+                Configure OSPFv3 LSA limits for this address family.
+
+                Subclass of AvdModel.
+                """
+                timers: Timers
+                """Subclass of AvdModel."""
+                graceful_restart: GracefulRestart
+                """Subclass of AvdModel."""
+                graceful_restart_helper: bool | None
+                """
+                Enable or disable graceful-restart helper for this OSPFv3 address family.
+                If the router-level
+                setting is also provided, this setting takes precedence when the address family is enabled.
+                """
 
                 if TYPE_CHECKING:
 
@@ -69183,6 +71083,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         bfd_adjacency_state_any: bool | UndefinedType | None = Undefined,
                         passive_interface_default: bool | UndefinedType | None = Undefined,
                         auto_cost_reference_bandwidth: int | UndefinedType | None = Undefined,
+                        lsa: Lsa | UndefinedType = Undefined,
+                        timers: Timers | UndefinedType = Undefined,
+                        graceful_restart: GracefulRestart | UndefinedType = Undefined,
+                        graceful_restart_helper: bool | UndefinedType | None = Undefined,
                     ) -> None:
                         """
                         AddressFamilyIpv6.
@@ -69201,6 +71105,16 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             bfd_adjacency_state_any: Allow BFD sessions to be established in any OSPFv3 adjacency state for this address family.
                             passive_interface_default: passive_interface_default
                             auto_cost_reference_bandwidth: Reference bandwidth in Mbps.
+                            lsa:
+                               Configure OSPFv3 LSA limits for this address family.
+
+                               Subclass of AvdModel.
+                            timers: Subclass of AvdModel.
+                            graceful_restart: Subclass of AvdModel.
+                            graceful_restart_helper:
+                               Enable or disable graceful-restart helper for this OSPFv3 address family.
+                               If the router-level
+                               setting is also provided, this setting takes precedence when the address family is enabled.
 
                         """
 
@@ -69211,6 +71125,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 "bfd_adjacency_state_any": {"type": bool},
                 "passive_interface_default": {"type": bool},
                 "auto_cost_reference_bandwidth": {"type": int},
+                "lsa": {"type": Lsa},
+                "timers": {"type": Timers},
+                "graceful_restart": {"type": GracefulRestart},
+                "graceful_restart_helper": {"type": bool},
                 "address_family_ipv4": {"type": AddressFamilyIpv4},
                 "address_family_ipv6": {"type": AddressFamilyIpv6},
                 "eos_cli": {"type": str},
@@ -69241,6 +71159,33 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             passive_interface_default: bool | None
             auto_cost_reference_bandwidth: int | None
             """Reference bandwidth in Mbps."""
+            lsa: Lsa
+            """
+            Configure OSPFv3 LSA limits in this VRF. An address-family `lsa` setting suppresses the shared `lsa
+            limit` command
+            only when that address family is enabled (`enabled: true`) in this VRF.
+
+            Subclass of
+            AvdModel.
+            """
+            timers: Timers
+            """Subclass of AvdModel."""
+            graceful_restart: GracefulRestart
+            """
+            Graceful restart configuration.
+            This setting is mutually exclusive with the address-family level
+            graceful-restart settings.
+            If both are provided, the address-family level settings take precedence.
+            Subclass of AvdModel.
+            """
+            graceful_restart_helper: bool | None
+            """
+            Enable or disable graceful-restart helper at the router level for this VRF.
+            This setting is mutually
+            exclusive with the address-family level graceful-restart helper settings.
+            If both are provided, the
+            enabled address-family level setting takes precedence.
+            """
             address_family_ipv4: AddressFamilyIpv4
             """
             Address family IPv4 configuration.
@@ -69275,6 +71220,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     bfd_adjacency_state_any: bool | UndefinedType | None = Undefined,
                     passive_interface_default: bool | UndefinedType | None = Undefined,
                     auto_cost_reference_bandwidth: int | UndefinedType | None = Undefined,
+                    lsa: Lsa | UndefinedType = Undefined,
+                    timers: Timers | UndefinedType = Undefined,
+                    graceful_restart: GracefulRestart | UndefinedType = Undefined,
+                    graceful_restart_helper: bool | UndefinedType | None = Undefined,
                     address_family_ipv4: AddressFamilyIpv4 | UndefinedType = Undefined,
                     address_family_ipv6: AddressFamilyIpv6 | UndefinedType = Undefined,
                     eos_cli: str | UndefinedType | None = Undefined,
@@ -69304,6 +71253,26 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                            adjacency command is rendered only when that family setting is true.
                         passive_interface_default: passive_interface_default
                         auto_cost_reference_bandwidth: Reference bandwidth in Mbps.
+                        lsa:
+                           Configure OSPFv3 LSA limits in this VRF. An address-family `lsa` setting suppresses the shared `lsa
+                           limit` command
+                           only when that address family is enabled (`enabled: true`) in this VRF.
+
+                           Subclass of
+                           AvdModel.
+                        timers: Subclass of AvdModel.
+                        graceful_restart:
+                           Graceful restart configuration.
+                           This setting is mutually exclusive with the address-family level
+                           graceful-restart settings.
+                           If both are provided, the address-family level settings take precedence.
+                           Subclass of AvdModel.
+                        graceful_restart_helper:
+                           Enable or disable graceful-restart helper at the router level for this VRF.
+                           This setting is mutually
+                           exclusive with the address-family level graceful-restart helper settings.
+                           If both are provided, the
+                           enabled address-family level setting takes precedence.
                         address_family_ipv4:
                            Address family IPv4 configuration.
                            Common configurations defined at the router-level and address-
@@ -69337,6 +71306,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             "bfd_adjacency_state_any": {"type": bool},
             "passive_interface_default": {"type": bool},
             "auto_cost_reference_bandwidth": {"type": int},
+            "lsa": {"type": Lsa},
+            "timers": {"type": Timers},
+            "graceful_restart": {"type": GracefulRestart},
+            "graceful_restart_helper": {"type": bool},
             "address_family_ipv4": {"type": AddressFamilyIpv4},
             "address_family_ipv6": {"type": AddressFamilyIpv6},
             "vrfs": {"type": Vrfs},
@@ -69363,6 +71336,33 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         passive_interface_default: bool | None
         auto_cost_reference_bandwidth: int | None
         """Reference bandwidth in Mbps."""
+        lsa: Lsa
+        """
+        Configure OSPFv3 LSA limits. An address-family `lsa` setting suppresses the shared `lsa limit`
+        command
+        only when that address family is enabled (`enabled: true`) under this router OSPFv3
+        instance.
+
+        Subclass of AvdModel.
+        """
+        timers: Timers
+        """Subclass of AvdModel."""
+        graceful_restart: GracefulRestart
+        """
+        Graceful restart configuration.
+        This setting is mutually exclusive with the address-family level
+        graceful-restart settings.
+        If both are provided, the address-family level settings take precedence.
+        Subclass of AvdModel.
+        """
+        graceful_restart_helper: bool | None
+        """
+        Enable or disable graceful-restart helper at the router level.
+        This setting is mutually exclusive
+        with the address-family level graceful-restart helper settings.
+        If both are provided, the enabled
+        address-family level setting takes precedence.
+        """
         address_family_ipv4: AddressFamilyIpv4
         """
         Address family IPv4 configuration.
@@ -69398,6 +71398,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 bfd_adjacency_state_any: bool | UndefinedType | None = Undefined,
                 passive_interface_default: bool | UndefinedType | None = Undefined,
                 auto_cost_reference_bandwidth: int | UndefinedType | None = Undefined,
+                lsa: Lsa | UndefinedType = Undefined,
+                timers: Timers | UndefinedType = Undefined,
+                graceful_restart: GracefulRestart | UndefinedType = Undefined,
+                graceful_restart_helper: bool | UndefinedType | None = Undefined,
                 address_family_ipv4: AddressFamilyIpv4 | UndefinedType = Undefined,
                 address_family_ipv6: AddressFamilyIpv6 | UndefinedType = Undefined,
                 vrfs: Vrfs | UndefinedType = Undefined,
@@ -69425,6 +71429,26 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                        command is rendered only when that family setting is true.
                     passive_interface_default: passive_interface_default
                     auto_cost_reference_bandwidth: Reference bandwidth in Mbps.
+                    lsa:
+                       Configure OSPFv3 LSA limits. An address-family `lsa` setting suppresses the shared `lsa limit`
+                       command
+                       only when that address family is enabled (`enabled: true`) under this router OSPFv3
+                       instance.
+
+                       Subclass of AvdModel.
+                    timers: Subclass of AvdModel.
+                    graceful_restart:
+                       Graceful restart configuration.
+                       This setting is mutually exclusive with the address-family level
+                       graceful-restart settings.
+                       If both are provided, the address-family level settings take precedence.
+                       Subclass of AvdModel.
+                    graceful_restart_helper:
+                       Enable or disable graceful-restart helper at the router level.
+                       This setting is mutually exclusive
+                       with the address-family level graceful-restart helper settings.
+                       If both are provided, the enabled
+                       address-family level setting takes precedence.
                     address_family_ipv4:
                        Address family IPv4 configuration.
                        Common configurations defined at the router-level and address-
