@@ -24070,10 +24070,18 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             class ConnectionKeysItem(AvdModel):
                 """Subclass of AvdModel."""
 
-                _fields: ClassVar[dict] = {"id": {"type": str}, "encrypted_key": {"type": str}, "fallback": {"type": bool}}
+                KeyType: TypeAlias = Literal["0", "7", "8a"]
+                _fields: ClassVar[dict] = {
+                    "id": {"type": str},
+                    "encrypted_key": {"type": str},
+                    "fallback": {"type": bool},
+                    "key_type": {"type": str, "default": "7"},
+                }
                 id: str
                 encrypted_key: str
                 fallback: bool | None
+                key_type: KeyType
+                """Default value: `"7"`"""
 
                 if TYPE_CHECKING:
 
@@ -24083,6 +24091,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         id: str | UndefinedType = Undefined,
                         encrypted_key: str | UndefinedType = Undefined,
                         fallback: bool | UndefinedType | None = Undefined,
+                        key_type: KeyType | UndefinedType = Undefined,
                     ) -> None:
                         """
                         ConnectionKeysItem.
@@ -24094,6 +24103,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             id: id
                             encrypted_key: encrypted_key
                             fallback: fallback
+                            key_type: key_type
 
                         """
 

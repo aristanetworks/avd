@@ -8588,6 +8588,13 @@ keys:
                     required: true
                   fallback:
                     type: bool
+                  key_type:
+                    type: str
+                    valid_values:
+                    - '0'
+                    - '7'
+                    - 8a
+                    default: '7'
             mka:
               type: dict
               keys:
