@@ -16,9 +16,3 @@ network_ports:
     switch_ports: [Ethernet3]
     description: AAA timeout ACL from deprecated port profile
     profile: DEPRECATED-AAA-ACL
-
-ipv4_standard_acls:
-  - name: DEPRECATED-AAA-ACL
-    entries:
-      - action: permit
-        source: any
