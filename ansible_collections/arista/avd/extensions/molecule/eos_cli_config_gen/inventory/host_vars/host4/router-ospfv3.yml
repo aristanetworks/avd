@@ -1,8 +1,28 @@
 ---
 router_ospfv3:
   auto_cost_reference_bandwidth: 100
+  lsa:
+    limit: 1234
+    warning_limit: 66
+    exceed_action_warn: true
+  timers:
+    spf:
+      delay:
+        initial: 1000
+        min_hold_time: 5000
+        max_wait_time: 30000
+  graceful_restart:
+    enabled: true
+    grace_period: 10
+  graceful_restart_helper: true
   address_family_ipv4:
     enabled: true
+    # Exercise a standalone LSA RX timer and ensure a zero value renders.
+    timers:
+      lsa:
+        rx:
+          min_interval: 0
+    graceful_restart_helper: false
     redistribute:
       bgp:
         enabled: true
@@ -23,6 +43,7 @@ router_ospfv3:
         route_map: map1
   address_family_ipv6:
     enabled: true
+    graceful_restart_helper: false
     redistribute:
       bgp:
         enabled: true
@@ -49,5 +70,15 @@ router_ospfv3:
       router_id: 2.2.2.2
       passive_interface_default: true
       auto_cost_reference_bandwidth: 100
+      graceful_restart:
+        enabled: true
+        grace_period: 20
+      graceful_restart_helper: true
+      address_family_ipv4:
+        enabled: true
+        graceful_restart:
+          enabled: true
+          grace_period: 21
+        graceful_restart_helper: false
   eos_cli: |-
     bfd default
