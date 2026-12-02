@@ -15,7 +15,7 @@ from ansible_collections.arista.avd.plugins.plugin_utils.utils import (
     AVDVaultHandler,
     YamlLoader,
     get_eos_designs_facts_path,
-    get_tmp_paths,
+    get_validated_inputs_path,
     write_file,
 )
 from ansible_collections.arista.avd.plugins.plugin_utils.utils.avd_action_plugin import AVDActionPlugin
@@ -209,14 +209,7 @@ class ActionModule(AVDActionPlugin):
 
     def load_act_custom_configuration(self, hostname: str) -> dict[str, Any] | None:
         """Read and return fabric-wide ACT topology overrides."""
-        _templated_path, validated_path = get_tmp_paths(self.tmp_dir)
-        file_path = validated_path / f"{hostname}.json"
-        if not file_path.exists():
-            msg = (
-                f"Missing validated inputs for host '{hostname}' ({file_path}). "
-                "Ensure the 'arista.avd.validate_inputs' task ran successfully for this host and that no validation errors occurred."
-            )
-            raise FileNotFoundError(msg)
+        file_path = get_validated_inputs_path(self.tmp_dir, hostname)
 
         file_handler = AVDFileHandler(AVDVaultHandler(self._loader))
         return get(file_handler.load_json(file_path), "digital_twin.act_custom_configuration")
