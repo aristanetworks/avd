@@ -5,15 +5,16 @@ from __future__ import annotations
 
 from collections import ChainMap
 from collections.abc import Iterator, Mapping
-from typing import TYPE_CHECKING, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
+from pyavd._schema.future_settings import apply_future_settings
 from pyavd._schema.store import create_store
 from pyavd._schema.utils import get_instance_with_defaults
 from pyavd._utils.get_all import get_all
 
 from .avd_list import AvdList
-from .avd_version_model import AvdVersionModel
+from .avd_model import AvdModel
 
 if TYPE_CHECKING:
     from typing import Self
@@ -26,7 +27,11 @@ if TYPE_CHECKING:
 SKIP_KEYS = ["custom_structured_configuration_list_merge", "custom_structured_configuration_prefix"]
 
 
-class EosDesignsRootModel(AvdVersionModel):
+class EosDesignsRootModel(AvdModel):
+    def __init__(self, **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        apply_future_settings(self, "avd_design_future")
+
     @classmethod
     def _from_dict(cls, data: Mapping, load_custom_structured_config: bool = True) -> Self:
         """

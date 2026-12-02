@@ -335,7 +335,7 @@ interface Ethernet3
    switchport access vlan 20
    switchport mode access
    switchport
-   spanning-tree portfast edge
+   spanning-tree portfast
 !
 interface Ethernet47
    description MLAG_LEAF1_Ethernet47
@@ -428,7 +428,6 @@ service routing protocols model multi-agent
 #### IP Routing Device Configuration
 
 ```eos
-!
 no ip routing vrf MGMT
 ```
 

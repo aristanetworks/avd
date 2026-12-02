@@ -363,7 +363,7 @@ interface Port-Channel5
    switchport mode access
    switchport
    mlag 5
-   spanning-tree portfast edge
+   spanning-tree portfast
 ```
 
 ### Loopback Interfaces
@@ -690,6 +690,7 @@ router bgp 65100
       neighbor EVPN-OVERLAY-PEERS activate
    !
    address-family ipv4
+      no neighbor EVPN-OVERLAY-PEERS activate
       neighbor IPv4-UNDERLAY-PEERS activate
       neighbor MLAG-IPv4-UNDERLAY-PEER activate
    !

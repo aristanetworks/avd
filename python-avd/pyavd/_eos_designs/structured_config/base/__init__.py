@@ -87,10 +87,8 @@ class AvdStructuredConfigBaseProtocol(
         self.structured_config.hostname = self.shared_utils.hostname
 
     @structured_config_contributor
-    def avd_version(self) -> None:
-        """Carry versioned EOS Config defaults and explicit overrides into the structured config."""
-        if self.inputs.avd_version is not None:
-            self.structured_config.avd_version = self.inputs.avd_version
+    def eos_config_future(self) -> None:
+        """Carry EOS Config future settings into the structured config for rendering."""
         if isinstance(future_settings := self.inputs._get_defined_attr("eos_config_future"), EosCliConfigGen.EosConfigFuture):
             self.structured_config.eos_config_future = future_settings._cast_as(EosCliConfigGen.EosConfigFuture)
 

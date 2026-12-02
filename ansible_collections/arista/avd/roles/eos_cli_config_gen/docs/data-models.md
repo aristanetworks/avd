@@ -1250,19 +1250,9 @@ schemas/eos_config/docs/tables/metadata.md
 
 Opt-in to future EOS CLI behaviors which will become default behaviors in a future AVD major version.
 
-### AVD version
-
-Set `avd_version` to a version string such as `"6.5.0"` to enable EOS CLI behaviors introduced in that release or earlier.
-Behaviors introduced after the selected version retain their existing defaults. Omitting `avd_version` preserves the existing defaults for all behaviors.
-
---8<--
-schemas/eos_config/docs/tables/avd-version.md
---8<--
-
-### Individual EOS CLI behaviors
-
-Use `eos_config_future` to select individual behaviors or override the defaults selected by `avd_version`.
-Explicit values, including `false`, take precedence over the version defaults.
+Set `eos_config_future.opt_in_through` to a release from `"6.1"` through `"6.6"` to enable EOS CLI behaviors introduced in that release or earlier.
+This selector only affects EOS CLI rendering. Omit it to keep legacy behavior unless individual settings enable future behavior.
+Explicit individual values take precedence, including `false` and `null`.
 
 --8<--
 schemas/eos_config/docs/tables/eos-config-future.md

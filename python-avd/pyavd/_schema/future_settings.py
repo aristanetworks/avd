@@ -5,15 +5,19 @@
 
 from __future__ import annotations
 
-import re
 from collections import ChainMap
+from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
 from pyavd._errors import AristaAvdInvalidInputsError
+from pyavd._schema.coerce_type import coerce_type
+from pyavd._utils.undefined import Undefined
 
 if TYPE_CHECKING:
-    from collections.abc import MutableMapping
     from typing import Any
+
+    from pyavd._schema.models.avd_model import AvdModel
+
 
 # Keep these versions aligned with the "Available from AVD" descriptions in the schemas.
 FUTURE_SETTINGS = {
@@ -47,7 +51,7 @@ FUTURE_SETTINGS = {
             "sort_snmp_acls_and_local_interfaces_by_vrf",
             "only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used",
         ),
-        (6, 6, 0): ("configure_management_eapi_ipv4_acl_from_catalog",),
+        (6, 6, 0): ("configure_management_eapi_ipv4_acl_from_catalog", "configure_ssh_settings_vrfs_ipv4_acl_from_catalog"),
     },
     "eos_config_future": {
         (6, 1, 0): ("new_ip_radius_cli_order", "new_ip_tacacs_cli_order"),
@@ -61,18 +65,34 @@ FUTURE_SETTINGS = {
 
 def get_future_defaults(version: str, future_key: str) -> dict[str, bool]:
     """Get the flags introduced in or before the selected release."""
-    if not isinstance(version, str) or re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) is None:
-        msg = f"'avd_version' must be an AVD version string in 'major.minor.patch' format. Got {version!r}."
+    if version not in ("6.1", "6.2", "6.3", "6.4", "6.5", "6.6"):
+        msg = f"'{future_key}.opt_in_through' must be one of '6.1', '6.2', '6.3', '6.4', '6.5', '6.6'. Got {version!r}."
         raise AristaAvdInvalidInputsError(msg)
-    selected_version = tuple(int(part) for part in version.split("."))
+    selected_version = (*map(int, version.split(".")), 0)
     return {flag: True for since, flags in FUTURE_SETTINGS[future_key].items() if since <= selected_version for flag in flags}
 
 
-def with_avd_version(data: MutableMapping[str, Any], future_key: str) -> MutableMapping[str, Any]:
+def with_future_settings(data: Mapping[str, Any], future_key: str) -> Mapping[str, Any]:
     """Overlay versioned defaults without modifying inputs or overriding explicit flags."""
-    if (version := data.get("avd_version")) is None:
+    if (settings := data.get(future_key)) is None or (version := settings.get("opt_in_through")) is None:
         return data
     defaults = get_future_defaults(version, future_key)
-    if not defaults or (future_key in data and data[future_key] is None):
-        return data
-    return ChainMap({future_key: ChainMap(data.get(future_key, {}), defaults)}, data)
+    return ChainMap({future_key: ChainMap(settings, defaults)}, data)
+
+
+def apply_future_settings(model: AvdModel, future_key: str) -> None:
+    """Resolve one root model's future settings without modifying caller-owned settings."""
+    if (settings := model._get_defined_attr(future_key)) is Undefined or settings is None:
+        return
+    if isinstance(settings, Mapping):
+        if (version := settings.get("opt_in_through")) is None:
+            return
+        settings = coerce_type(settings, model._fields[future_key]["type"])
+    elif settings._created_from_null or (version := settings._get_defined_attr("opt_in_through")) is Undefined or version is None:
+        return
+    defaults = get_future_defaults(version, future_key)
+    settings = settings._deepcopy()
+    for flag, value in defaults.items():
+        if settings._get_defined_attr(flag) is Undefined:
+            setattr(settings, flag, value)
+    setattr(model, future_key, settings)

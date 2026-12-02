@@ -5,14 +5,14 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from .avd_version_model import AvdVersionModel
+from .avd_model import AvdModel
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
     from typing import Self
 
 
-class EosCliConfigGenRootModel(AvdVersionModel):
+class EosCliConfigGenRootModel(AvdModel):
     @classmethod
     def _from_dict(cls, data: Mapping) -> Self:
         """

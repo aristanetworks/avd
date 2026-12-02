@@ -2378,29 +2378,22 @@ schemas/avd_design/docs/tables/devices.md
 
 Opt-in to future AVD behaviors which will become default behaviors in a future AVD major version.
 
-### AVD version
+### AVD Design behaviors
 
-Set `avd_version` to a version string such as `"6.5.0"` to enable AVD Design and EOS CLI behaviors introduced in that release or earlier.
-Behaviors introduced after the selected version retain their existing defaults. Omitting `avd_version` preserves the existing defaults for all behaviors.
-
---8<--
-schemas/avd_design/docs/tables/avd-version.md
---8<--
-
-### Individual AVD Design behaviors
-
-Use `avd_design_future` to select individual design behaviors or override the defaults selected by `avd_version`.
-Explicit values, including `false`, take precedence over the version defaults.
+Set `avd_design_future.opt_in_through` to a release from `"6.1"` through `"6.6"` to enable design behaviors introduced in that release or earlier.
+This selector only affects AVD Design. Omit it to keep legacy behavior unless individual settings enable future behavior.
+Explicit individual values take precedence, including `false` and `null`.
 
 --8<--
 schemas/avd_design/docs/tables/avd-design-future.md
 --8<--
 
-### Individual EOS CLI behaviors
+### EOS CLI behaviors
 
-Use `eos_config_future` to select individual EOS CLI behaviors or override the defaults selected by `avd_version`.
-Explicit values, including `false`, take precedence over the version defaults.
+Set `eos_config_future.opt_in_through` independently to enable EOS CLI behaviors through the selected release.
+Explicit individual values take precedence, including `false` and `null`.
 AVD Design carries these settings into the generated structured configuration for use by `eos_cli_config_gen`.
+Setting the AVD Design selector does not enable EOS CLI behaviors, or vice versa.
 
 --8<--
 schemas/avd_design/docs/tables/eos-config-future.md
