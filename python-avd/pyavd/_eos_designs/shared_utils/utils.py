@@ -187,7 +187,7 @@ class UtilsMixin(Protocol):
 
         Raises:
             AristaAvdInvalidInputsError: If the merged settings combine `mode: routed` with unsupported keys,
-                or set `switch_ipv4_addresses` without `mode: routed`.
+                miss `switch_ipv4_addresses` with `mode: routed`, or set `switch_ipv4_addresses` without `mode: routed`.
         """
         merged_settings = self._merge_adapter_settings_with_profile(adapter_or_network_port_settings)
         self._validate_routed_adapter_settings(adapter_or_network_port_settings, merged_settings)
@@ -257,7 +257,8 @@ class UtilsMixin(Protocol):
 
         Raises:
             AristaAvdInvalidInputsError: If `switch_ipv4_addresses` is set without `mode: routed`,
-                or if `mode: routed` is combined with keys that are not supported on routed ports.
+                if `mode: routed` is combined with keys that are not supported on routed ports,
+                or if `mode: routed` is missing `switch_ipv4_addresses`.
         """
         is_routed = merged_settings._get_defined_attr("mode") == "routed"
         if not is_routed:
@@ -267,16 +268,18 @@ class UtilsMixin(Protocol):
             return
 
         unsupported_keys = [field for field in type(merged_settings)._fields if field not in ROUTED_ALLOWED_KEYS and merged_settings._has_attr_value(field)]
-        if not unsupported_keys:
-            return
+        if unsupported_keys:
+            keys = ", ".join(f"'{key}'" for key in unsupported_keys)
+            msg = f"'{self._get_adapter_context(adapter_or_network_port_settings)}.mode: routed' is not supported with {keys}."
+            if isinstance(profile_name := adapter_or_network_port_settings._get_defined_attr("profile"), str) and any(
+                not adapter_or_network_port_settings._has_attr_value(key) for key in unsupported_keys
+            ):
+                msg += f" Keys inherited from port profile '{profile_name}' can be set to null to override them."
+            raise AristaAvdInvalidInputsError(msg)
 
-        keys = ", ".join(f"'{key}'" for key in unsupported_keys)
-        msg = f"'{self._get_adapter_context(adapter_or_network_port_settings)}.mode: routed' is not supported with {keys}."
-        if isinstance(profile_name := adapter_or_network_port_settings._get_defined_attr("profile"), str) and any(
-            not adapter_or_network_port_settings._has_attr_value(key) for key in unsupported_keys
-        ):
-            msg += f" Keys inherited from port profile '{profile_name}' can be set to null to override them."
-        raise AristaAvdInvalidInputsError(msg)
+        if not merged_settings._has_attr_value("switch_ipv4_addresses"):
+            msg = f"'{self._get_adapter_context(adapter_or_network_port_settings)}.switch_ipv4_addresses' is required with 'mode: routed'."
+            raise AristaAvdInvalidInputsError(msg)
 
     def _get_adapter_context(self: SharedUtilsProtocol, adapter_or_network_port_settings: ADAPTER_SETTINGS) -> str:
         """Return the input path of the given adapter or network_port for error messages."""

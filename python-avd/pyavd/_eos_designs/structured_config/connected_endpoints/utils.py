@@ -123,19 +123,15 @@ class UtilsMixin(Protocol):
         Returns an empty list for network_ports without 'mode: routed'.
 
         Raises:
-            AristaAvdInvalidInputsError: If the addresses are missing or do not match the number of ports.
+            AristaAvdInvalidInputsError: If the number of addresses does not match the number of ports.
         """
         if network_port.mode != "routed":
             return []
 
-        context = network_port._internal_data.context
-        if not (switch_ipv4_addresses := network_port.switch_ipv4_addresses._as_list()):
-            msg = f"'{context}.switch_ipv4_addresses' is required with 'mode: routed'."
-            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
-
+        switch_ipv4_addresses = network_port.switch_ipv4_addresses._as_list()
         if len(switch_ipv4_addresses) != len(switch_ports):
             msg = (
-                f"'{context}.switch_ipv4_addresses' must have one address per port in the expanded 'switch_ports'. "
+                f"'{network_port._internal_data.context}.switch_ipv4_addresses' must have one address per port in the expanded 'switch_ports'. "
                 f"Got {len(switch_ipv4_addresses)} addresses for {len(switch_ports)} ports."
             )
             raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
