@@ -25,7 +25,7 @@ Keep the two namespaces independent:
 - `avd_design_future` controls AVD Design behavior when generating facts and structured configuration.
 - `eos_config_future` controls EOS CLI behavior when rendering configuration and device documentation.
 
-Each namespace exposes its own string selector, `opt_in_through`, initially accepting `"6.1"`, `"6.2"`, `"6.3"`, `"6.4"`, `"6.5"`, and `"6.6"`.
+Each namespace exposes its own string selector, `opt_in_through`, selecting an AVD minor release.
 The selected release enables all knobs introduced in that release or earlier, inclusively, in that namespace only.
 Choosing one selector never chooses the other. Each selector has no default, so upgrading AVD does not automatically opt users in to new behaviors.
 
