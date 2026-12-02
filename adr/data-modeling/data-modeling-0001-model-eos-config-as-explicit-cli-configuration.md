@@ -30,8 +30,11 @@ EOS Config represents explicit EOS configuration choices. EOS Designs or another
    defaults that silently select a feature. Defaults for arguments of an explicitly selected command must have documented semantics.
 3. Preserve meaningful explicit values, including `false` and zero. Whether `false` emits a negative command or omits a command is field-specific;
    absence, null, and empty containers are not universal deletion requests.
-4. Apply this contract to new modeling work. Existing exceptions require review at their exact schema path. This decision does not authorize
-   changing legacy inputs, defaults, or generated commands without the compatibility handling required by the
-   [SemVer contract](../../docs/versioning/semantic-versioning.md).
 
 This keeps rendering usable independently of a fabric design, at the cost of requiring callers to supply their intended configuration choices.
+
+## Applicability and compatibility
+
+Apply this contract to new modeling work. Existing exceptions require review at their exact schema path. This decision does not authorize
+changing legacy inputs, defaults, or generated commands without the compatibility handling required by the
+[SemVer contract](../../docs/versioning/semantic-versioning.md).
