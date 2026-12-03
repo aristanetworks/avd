@@ -31,26 +31,11 @@ loopback_interfaces:
 metadata:
   is_deployed: true
   platform: 7280R
-  fabric_name: SFLOW_NODE_L3_INTERFACES_TESTS
+  fabric_name: EOS_DESIGNS_UNIT_TESTS
 platform:
   sand:
     lag:
       hardware_only: true
-router_bfd:
-  multihop:
-    interval: 300
-    min_rx: 300
-    multiplier: 3
-router_bgp:
-  as: '65000'
-  router_id: 192.168.255.3
-  maximum_paths:
-    paths: 4
-  updates:
-    wait_install: true
-  bgp:
-    default:
-      ipv4_unicast: false
 service_routing_protocols_model: multi-agent
 sflow:
   destinations:

@@ -1,8 +1,7 @@
 ---
-fabric_name: SFLOW_NODE_L3_INTERFACES_TESTS
 type: spine
 underlay_routing_protocol: none
-bgp_as: 65000
+overlay_routing_protocol: none
 
 avd_design_future:
   fix_sflow_parent_subinterface_conflicts: true

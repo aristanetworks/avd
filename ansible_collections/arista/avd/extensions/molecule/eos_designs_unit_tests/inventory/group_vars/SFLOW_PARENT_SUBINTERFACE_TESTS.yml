@@ -1,0 +1,152 @@
+---
+type: spine
+underlay_routing_protocol: none
+overlay_routing_protocol: none
+
+node_type_keys:
+  - key: spine
+    type: spine
+    network_services:
+      l3: true
+
+avd_design_future:
+  fix_sflow_parent_subinterface_conflicts: true
+
+sflow_settings:
+  destinations:
+    - destination: 10.10.10.10
+      vrf: default
+
+# fabric_sflow.l3_interfaces is left unset to exercise EOS defaults (sFlow implicitly enabled on interfaces when enabled globally)
+
+spine:
+  defaults:
+    platform: 7280R
+    loopback_ipv4_pool: 192.168.255.0/24
+    l3_interfaces:
+      # Node-level parent for the network-services subinterface Ethernet2.100.
+      - name: Ethernet2
+        ip_address: 10.2.0.1/24
+  nodes:
+    - name: sflow-parent-subinterface-future-disabled-tests-spine
+      id: 2
+    - name: sflow-parent-subinterface-tests-spine
+      id: 1
+
+core_interfaces:
+  p2p_links:
+    # Parents for the network-services subinterfaces Ethernet3.100.
+    - nodes:
+        - sflow-parent-subinterface-future-disabled-tests-spine
+        - sflow-peer
+      interfaces: [Ethernet3, Ethernet3]
+    - nodes:
+        - sflow-parent-subinterface-tests-spine
+        - sflow-peer
+      interfaces: [Ethernet3, Ethernet3]
+
+l3_edge:
+  p2p_links:
+    # Parents for the network-services subinterfaces Ethernet4.100.
+    - nodes:
+        - sflow-parent-subinterface-future-disabled-tests-spine
+        - sflow-peer
+      interfaces: [Ethernet4, Ethernet4]
+    - nodes:
+        - sflow-parent-subinterface-tests-spine
+        - sflow-peer
+      interfaces: [Ethernet4, Ethernet4]
+
+tenants:
+  - name: SFLOW
+    vrfs:
+      - name: default
+        l3_interfaces:
+          - nodes:
+              - sflow-parent-subinterface-future-disabled-tests-spine
+              - sflow-parent-subinterface-tests-spine
+            # Ethernet1 tests an explicit parent between two enabled children
+            interfaces: [Ethernet1.100, Ethernet1.100]
+            ip_addresses: [10.1.100.1/24, 10.1.100.1/24]
+            sflow: true
+          - nodes:
+              - sflow-parent-subinterface-future-disabled-tests-spine
+              - sflow-parent-subinterface-tests-spine
+            interfaces: [Ethernet1, Ethernet1]
+            ip_addresses: [10.1.0.1/24, 10.1.0.1/24]
+          - nodes:
+              - sflow-parent-subinterface-future-disabled-tests-spine
+              - sflow-parent-subinterface-tests-spine
+            interfaces: [Ethernet1.200, Ethernet1.200]
+            ip_addresses: [10.1.200.1/24, 10.1.200.1/24]
+            sflow: true
+          - nodes:
+              - sflow-parent-subinterface-future-disabled-tests-spine
+              - sflow-parent-subinterface-tests-spine
+            interfaces: [Ethernet2.100, Ethernet2.100]
+            ip_addresses: [10.2.100.1/24, 10.2.100.1/24]
+            sflow: true
+          - nodes:
+              - sflow-parent-subinterface-future-disabled-tests-spine
+              - sflow-parent-subinterface-tests-spine
+            interfaces: [Ethernet3.100, Ethernet3.100]
+            ip_addresses: [10.3.100.1/24, 10.3.100.1/24]
+            sflow: true
+          - nodes:
+              - sflow-parent-subinterface-future-disabled-tests-spine
+              - sflow-parent-subinterface-tests-spine
+            interfaces: [Ethernet4.100, Ethernet4.100]
+            ip_addresses: [10.4.100.1/24, 10.4.100.1/24]
+            sflow: true
+          - nodes:
+              - sflow-parent-subinterface-future-disabled-tests-spine
+              - sflow-parent-subinterface-tests-spine
+            # Ethernet5 tests an auto-created parent with two children
+            interfaces: [Ethernet5.100, Ethernet5.100]
+            ip_addresses: [10.5.100.1/24, 10.5.100.1/24]
+            sflow: true
+          - nodes:
+              - sflow-parent-subinterface-future-disabled-tests-spine
+              - sflow-parent-subinterface-tests-spine
+            interfaces: [Ethernet5.200, Ethernet5.200]
+            ip_addresses: [10.5.200.1/24, 10.5.200.1/24]
+            sflow: true
+          - nodes:
+              - sflow-parent-subinterface-future-disabled-tests-spine
+              - sflow-parent-subinterface-tests-spine
+            # Ethernet6 preserves an explicit false
+            interfaces: [Ethernet6, Ethernet6]
+            ip_addresses: [10.6.0.1/24, 10.6.0.1/24]
+            sflow: false
+          - nodes:
+              - sflow-parent-subinterface-future-disabled-tests-spine
+              - sflow-parent-subinterface-tests-spine
+            interfaces: [Ethernet6.100, Ethernet6.100]
+            ip_addresses: [10.6.100.1/24, 10.6.100.1/24]
+            sflow: true
+          - nodes:
+              - sflow-parent-subinterface-future-disabled-tests-spine
+              - sflow-parent-subinterface-tests-spine
+            # Ethernet7 preserves true when its child is disabled
+            interfaces: [Ethernet7, Ethernet7]
+            ip_addresses: [10.7.0.1/24, 10.7.0.1/24]
+            sflow: true
+          - nodes:
+              - sflow-parent-subinterface-future-disabled-tests-spine
+              - sflow-parent-subinterface-tests-spine
+            interfaces: [Ethernet7.100, Ethernet7.100]
+            ip_addresses: [10.7.100.1/24, 10.7.100.1/24]
+            sflow: false
+          - nodes:
+              - sflow-parent-subinterface-future-disabled-tests-spine
+              - sflow-parent-subinterface-tests-spine
+            # Ethernet8 must not disable its parent because the child has unset sFlow
+            interfaces: [Ethernet8.100, Ethernet8.100]
+            ip_addresses: [10.8.100.1/24, 10.8.100.1/24]
+          - nodes:
+              - sflow-parent-subinterface-future-disabled-tests-spine
+              - sflow-parent-subinterface-tests-spine
+            # Ethernet9 must not disable its parent because the child has sFlow disabled
+            interfaces: [Ethernet9.100, Ethernet9.100]
+            ip_addresses: [10.9.100.1/24, 10.9.100.1/24]
+            sflow: false

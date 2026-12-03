@@ -32,7 +32,7 @@ loopback_interfaces:
 metadata:
   is_deployed: true
   platform: 7280R
-  fabric_name: SFLOW_NETWORK_SERVICES_L3_INTERFACES_TESTS
+  fabric_name: EOS_DESIGNS_UNIT_TESTS
 platform:
   sand:
     lag:

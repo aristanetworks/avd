@@ -59,9 +59,6 @@ class ParentInterfacesTracker:
         self.required_ethernet_parents: set[str] = set()
         """Set of Ethernet parent interface names required by subinterfaces."""
 
-        self.required_ethernet_parents_to_disable_sflow: set[str] = set()
-        """Set of Ethernet parent interface names required by subinterfaces that must have sFlow disabled when auto-created."""
-
         self.existing_ethernet_parents: set[str] = set()
         """Set of Ethernet parent interface names that already exist."""
 
@@ -83,10 +80,6 @@ class ParentInterfacesTracker:
     def register_ethernet_parent(self, parent_name: str) -> None:
         """Register an existing Ethernet parent interface."""
         self.existing_ethernet_parents.add(parent_name)
-
-    def mark_required_ethernet_parent_to_disable_sflow(self, parent_name: str) -> None:
-        """Mark a required Ethernet parent interface to have sFlow disabled when auto-created."""
-        self.required_ethernet_parents_to_disable_sflow.add(parent_name)
 
     def register_port_channel_subinterface(self, subinterface_name: str) -> None:
         """Register a Port-Channel subinterface and track its required parent."""
@@ -169,18 +162,60 @@ class AvdStructuredConfigParentInterfacesProtocol(
                 )
             raise AristaAvdInvalidInputsError(msg)
 
+    def _validate_parent_sflow_config(
+        self: AvdStructuredConfigParentInterfacesProtocol,
+        existing_interfaces: EosCliConfigGen.EthernetInterfaces,
+    ) -> None:
+        """
+        Validate parent/subinterface sFlow settings and disable implicit parent sFlow.
+
+        Args:
+            existing_interfaces: Existing interfaces including all required parents.
+
+        Raises:
+            AristaAvdInvalidInputsError: If sFlow is enabled on both a parent interface and one of its subinterfaces while the conflict fix is enabled.
+        """
+        if not (
+            self.inputs.avd_design_future.fix_sflow_parent_subinterface_conflicts
+            and self.shared_utils.platform_settings.feature_support.sflow
+            and self.shared_utils.platform_settings.feature_support.sflow_subinterfaces
+        ):
+            return
+
+        for subinterface in existing_interfaces:
+            if "." not in subinterface.name or subinterface.sflow.enable is not True:
+                continue
+
+            parent_interface_name = subinterface.name.split(".", maxsplit=1)[0]
+            parent_interface = existing_interfaces[parent_interface_name]
+            if parent_interface.sflow.enable is True:
+                msg = f"sFlow cannot be enabled on both physical interface '{parent_interface_name}'"
+                if parent_context := getattr(parent_interface._internal_data, "context", None):
+                    msg += f" ({parent_context})"
+                msg += f" and subinterface '{subinterface.name}'"
+                if subinterface_context := getattr(subinterface._internal_data, "context", None):
+                    msg += f" ({subinterface_context})"
+                msg += "."
+                raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+
+            # Physical interfaces default to sFlow enabled when global sFlow is running.
+            if parent_interface.sflow.enable is None:
+                parent_interface.sflow.enable = False
+
     @structured_config_contributor
     def ethernet_interfaces(self: AvdStructuredConfigParentInterfacesProtocol) -> None:
         """
-        Generate missing parent Ethernet interfaces for all subinterfaces.
+        Generate missing parent Ethernet interfaces for all subinterfaces and resolve sFlow conflicts.
 
         This method uses the global ParentInterfacesTracker to determine which
         parent interfaces need to be created based on tracking done throughout
         the structured config generation pipeline.
 
         Raises:
-            AristaAvdInvalidInputsError: If there are subinterfaces whose parent interfaces
-                have switchport enabled, which would result in dormant state.
+            AristaAvdInvalidInputsError: If either of the following conditions is met:
+                - There are subinterfaces whose parent interfaces have switchport enabled, which would result in dormant state.
+                - sFlow is enabled on both a parent interface and one of its subinterfaces while
+                  `avd_design_future.fix_sflow_parent_subinterface_conflicts` is enabled.
         """
         # Check for existing parent interfaces with switchport enabled
         self._validate_parent_switchport_config(
@@ -195,9 +230,9 @@ class AvdStructuredConfigParentInterfacesProtocol(
             )
             interface.metadata.peer_type = "l3_interface"
             interface.switchport.enabled = False
-            if interface_name in self.structured_config_utils.parent_interfaces_tracker.required_ethernet_parents_to_disable_sflow:
-                interface.sflow.enable = False
             self.structured_config.ethernet_interfaces.append(interface)
+
+        self._validate_parent_sflow_config(existing_interfaces=self.structured_config.ethernet_interfaces)
 
     @structured_config_contributor
     def port_channel_interfaces(self: AvdStructuredConfigParentInterfacesProtocol) -> None:

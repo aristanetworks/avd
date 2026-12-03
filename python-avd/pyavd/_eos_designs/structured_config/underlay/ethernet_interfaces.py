@@ -241,6 +241,7 @@ class EthernetInterfacesMixin(Protocol):
         """Set structured_configuration for one L3 interface."""
         # build common portion of the interface cfg
         interface = self._get_l3_common_interface_cfg(l3_interface)
+        interface._internal_data.context = f"node_config.l3_interfaces[name={l3_interface.name}]"
         main_interface_wan_carrier = None
         if "." in l3_interface.name:
             parent_interface_name, _ = l3_interface.name.split(".", maxsplit=1)
@@ -303,18 +304,6 @@ class EthernetInterfacesMixin(Protocol):
                     break
 
         if "." in l3_interface.name:
-            parent_interface_name = l3_interface.name.split(".", maxsplit=1)[0]
-            if self.inputs.avd_design_future.fix_sflow_parent_subinterface_conflicts and interface.sflow.enable is True:
-                if self.shared_utils.l3_interfaces.get(parent_interface_name):
-                    parent_sflow = self.structured_config_utils.get_interface_sflow(
-                        parent_interface_name,
-                        self.inputs.fabric_sflow.l3_interfaces,
-                    )
-                    if parent_sflow is True:
-                        msg = f"sFlow cannot be enabled on both physical interface '{parent_interface_name}' and subinterface '{l3_interface.name}'."
-                        raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
-                else:
-                    self.structured_config_utils.parent_interfaces_tracker.mark_required_ethernet_parent_to_disable_sflow(parent_interface_name)
             self.structured_config_utils.parent_interfaces_tracker.register_ethernet_subinterface(l3_interface.name)
         else:
             self.structured_config_utils.parent_interfaces_tracker.register_ethernet_parent(l3_interface.name)

@@ -1982,12 +1982,12 @@ class EosDesigns(EosDesignsRootModel):
         subinterfaces on platforms that support sFlow subinterfaces.
         For AVD-managed fabric links, sFlow is
         disabled on child subinterfaces when it is enabled on the physical link.
-        For node-level and Network
-        Services `l3_interfaces`, sFlow is explicitly disabled on an automatically created physical parent
-        when it is enabled on a child subinterface.
-        For these `l3_interfaces` data models, an error is
-        raised when both a physical interface and one of its child subinterfaces are explicitly configured
-        with sFlow enabled.
+        If sFlow is enabled on an
+        Ethernet subinterface, it is explicitly disabled on its physical parent when the parent's sFlow
+        setting is unset.
+        This includes automatically created parents.
+        An error is raised if sFlow is
+        enabled on both a physical Ethernet interface and one of its subinterfaces.
 
         Default value: `False`
         """
@@ -2249,12 +2249,12 @@ class EosDesigns(EosDesignsRootModel):
                        subinterfaces on platforms that support sFlow subinterfaces.
                        For AVD-managed fabric links, sFlow is
                        disabled on child subinterfaces when it is enabled on the physical link.
-                       For node-level and Network
-                       Services `l3_interfaces`, sFlow is explicitly disabled on an automatically created physical parent
-                       when it is enabled on a child subinterface.
-                       For these `l3_interfaces` data models, an error is
-                       raised when both a physical interface and one of its child subinterfaces are explicitly configured
-                       with sFlow enabled.
+                       If sFlow is enabled on an
+                       Ethernet subinterface, it is explicitly disabled on its physical parent when the parent's sFlow
+                       setting is unset.
+                       This includes automatically created parents.
+                       An error is raised if sFlow is
+                       enabled on both a physical Ethernet interface and one of its subinterfaces.
                     consistent_uplink_vlans:
                        Available from AVD 6.2.0.
                        Always configure Port-Channel uplinks with consistent 'switchport trunk

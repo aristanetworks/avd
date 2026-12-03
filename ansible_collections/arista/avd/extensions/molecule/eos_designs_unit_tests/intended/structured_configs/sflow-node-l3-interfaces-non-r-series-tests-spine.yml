@@ -27,22 +27,7 @@ loopback_interfaces:
 metadata:
   is_deployed: true
   platform: 7050X3
-  fabric_name: SFLOW_NODE_L3_INTERFACES_TESTS
-router_bfd:
-  multihop:
-    interval: 300
-    min_rx: 300
-    multiplier: 3
-router_bgp:
-  as: '65000'
-  router_id: 192.168.255.2
-  maximum_paths:
-    paths: 4
-  updates:
-    wait_install: true
-  bgp:
-    default:
-      ipv4_unicast: false
+  fabric_name: EOS_DESIGNS_UNIT_TESTS
 service_routing_protocols_model: multi-agent
 spanning_tree:
   mode: none

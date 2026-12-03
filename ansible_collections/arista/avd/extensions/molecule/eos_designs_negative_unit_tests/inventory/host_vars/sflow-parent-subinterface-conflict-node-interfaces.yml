@@ -1,5 +1,4 @@
 ---
-fabric_name: SFLOW_PARENT_SUBINTERFACE_CONFLICT
 type: spine
 underlay_routing_protocol: none
 bgp_as: 65000
@@ -20,7 +19,7 @@ spine:
     platform: 7280R
     loopback_ipv4_pool: 192.168.255.0/24
   nodes:
-    - name: sflow-parent-subinterface-conflict-tests-spine
+    - name: sflow-parent-subinterface-conflict-node-interfaces
       id: 1
       l3_interfaces:
         - name: Ethernet1.100

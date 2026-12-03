@@ -33,20 +33,15 @@ l3leaf:
     loopback_ipv4_pool: 192.168.42.0/24
     loopback_ipv6_pool: 2001:2::/64
     vtep_loopback_ipv4_pool: 172.16.0.0/24
-    virtual_router_mac_address: cafe:cafe:cafe
     uplink_switches: [sflow-p2p-vrfs-tests-spine]
     uplink_interfaces: [Ethernet1]
     uplink_type: p2p-vrfs
-    filter:
-      always_include_vrfs_in_tenants: [TenantA]
   nodes:
     - name: sflow-p2p-vrfs-future-disabled-tests-leaf
-      bgp_as: 65107
       id: 9
       uplink_switches: [sflow-p2p-vrfs-future-disabled-tests-spine]
       uplink_switch_interfaces: [Ethernet4]
     - name: sflow-p2p-vrfs-tests-leaf
-      bgp_as: 65106
       id: 8
       uplink_switch_interfaces: [Ethernet3]
 
@@ -66,13 +61,7 @@ l3spine:
 tenants:
   - name: TenantA
     vrfs:
-      - name: default
-        vrf_id: 1
       - name: PROD
         vrf_id: 42
       - name: IT
         vrf_id: 100
-        bgp_peers:
-          - ip_address: 10.10.1.2
-            peer_group: MYPEERGROUP
-            nodes: [sflow-p2p-vrfs-tests-leaf]
