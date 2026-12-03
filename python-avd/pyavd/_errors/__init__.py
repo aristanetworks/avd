@@ -54,7 +54,7 @@ class AristaAvdMissingVariableError(AristaAvdError):
         self.host = host
         host_msg = f" for host '{host}'" if host else ""
         message = f"'{variable}' is required but was not found{host_msg}."
-        super().__init__(message, host=host)
+        super().__init__(message)
         # This constructor already includes a nonempty host in its diagnostic.
         self._host_context_added = bool(host)
 
