@@ -57,7 +57,7 @@ class IpAddressingMixin(Protocol):
     @cached_property
     def vtep_loopback_ipv4_pool(self: SharedUtilsProtocol) -> str:
         if not self.node_config.vtep_loopback_ipv4_pool:
-            msg = "vtep_loopback_ipv4_pool"
+            msg = "vtep_loopback_ipv4_pool or vtep_loopback_ipv4_address"
             raise AristaAvdMissingVariableError(msg)
 
         return self.node_config.vtep_loopback_ipv4_pool

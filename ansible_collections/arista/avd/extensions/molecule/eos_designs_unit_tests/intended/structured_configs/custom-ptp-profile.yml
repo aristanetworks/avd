@@ -35,7 +35,7 @@ loopback_interfaces:
 - name: Loopback1
   description: VXLAN_TUNNEL_SOURCE
   shutdown: false
-  ip_address: 10.42.42.42/32
+  ip_address: 10.42.42.41/32
 metadata:
   is_deployed: true
   fabric_name: EOS_DESIGNS_UNIT_TESTS
@@ -45,7 +45,7 @@ prefix_lists:
   - sequence: 10
     action: permit 10.10.10.0/24 eq 32
   - sequence: 20
-    action: permit 10.10.10.0/24 eq 32
+    action: permit 10.42.42.41/32
 ptp:
   mode: boundary
   clock_identity: 00:1C:73:1e:00:0c

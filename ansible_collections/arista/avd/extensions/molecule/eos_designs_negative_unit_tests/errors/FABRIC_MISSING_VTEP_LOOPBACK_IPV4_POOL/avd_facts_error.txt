@@ -1,1 +1,1 @@
-pyavd._errors.AristaAvdMissingVariableError: 'vtep_loopback_ipv4_pool' is required but was not found for host 'missing-vtep-loopback-ipv4-pool'.
+pyavd._errors.AristaAvdMissingVariableError: 'vtep_loopback_ipv4_pool or vtep_loopback_ipv4_address' is required but was not found for host 'missing-vtep-loopback-ipv4-pool'.
