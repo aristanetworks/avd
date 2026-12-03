@@ -54152,8 +54152,9 @@ class EosDesigns(EosDesignsRootModel):
             """
             IPv4 standard access-list name. The access-list must be defined under `ipv4_standard_acls`.
             Requires
-            `enable` to be explicitly set to `true` or `false`, otherwise this VRF entry is skipped entirely.
-            Mutually exclusive with `ipv4_acl`, setting both `ipv4_acl` and `ipv4_standard_acl` raises an error.
+            `enable` to be explicitly set to `true` or `false`, otherwise this ACL is not configured.
+            An error
+            will be raised if both `ipv4_acl` and `ipv4_standard_acl` are set.
             """
             ipv6_acl: str | None
             """IPv6 access-list name."""
@@ -54214,8 +54215,9 @@ class EosDesigns(EosDesignsRootModel):
                         ipv4_standard_acl:
                            IPv4 standard access-list name. The access-list must be defined under `ipv4_standard_acls`.
                            Requires
-                           `enable` to be explicitly set to `true` or `false`, otherwise this VRF entry is skipped entirely.
-                           Mutually exclusive with `ipv4_acl`, setting both `ipv4_acl` and `ipv4_standard_acl` raises an error.
+                           `enable` to be explicitly set to `true` or `false`, otherwise this ACL is not configured.
+                           An error
+                           will be raised if both `ipv4_acl` and `ipv4_standard_acl` are set.
                         ipv6_acl: IPv6 access-list name.
 
                     """

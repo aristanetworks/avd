@@ -40,6 +40,8 @@ snmp_server:
   - name: VRF2
     enable: true
     ipv4_acl: shared-std-acl
+  - name: VRF5
+    enable: true
 standard_access_lists:
 - name: shared-std-acl
   entries:

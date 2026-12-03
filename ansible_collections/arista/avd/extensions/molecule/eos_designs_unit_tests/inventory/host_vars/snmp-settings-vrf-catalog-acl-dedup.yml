@@ -47,8 +47,9 @@ snmp_settings:
     - name: VRF2
       enable: true
       ipv4_standard_acl: shared-std-acl
-    # VRFs without enable set - catalog lookup should be skipped even if the ACL is missing.
     - name: VRF3
       ipv4_acl: missing-from-catalog
     - name: VRF4
       ipv4_standard_acl: missing-std-from-catalog
+    - name: VRF5
+      enable: true
