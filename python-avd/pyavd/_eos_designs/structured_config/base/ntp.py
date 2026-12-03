@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Literal, Protocol, cast
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._eos_designs.structured_config.structured_config_generator import structured_config_contributor
-from pyavd._errors import AristaAvdInvalidInputsError, AristaAvdMissingVariableError
+from pyavd._errors import AristaAvdHostInvalidInputsError, AristaAvdMissingVariableError
 from pyavd._utils.get_ip_from_ip_prefix import get_ip_from_ip_prefix
 from pyavd._utils.password_utils import ntp_encrypt
 
@@ -113,21 +113,21 @@ class NtpMixin(Protocol):
 
         if ip_prefix is None:
             msg = f"'{context}' is set to '{source_address}' but this node is missing '{missing_variable}'."
-            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
 
         if ip_prefix in {"dhcp", "auto-config"}:
             msg = (
                 f"'{context}' is set to '{source_address}' but {missing_variable} is set to '{ip_prefix}'. "
                 "A static IP is required to resolve this source_address keyword."
             )
-            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
 
         if required_vrf is not None and server_vrf != required_vrf:
             msg = (
                 f"'{context}' is set to '{source_address}', but 'ntp_settings.server_vrf' resolves to '{server_vrf}'. "
                 f"This source_address keyword requires VRF '{required_vrf}'."
             )
-            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
 
         resolved_source_address = get_ip_from_ip_prefix(ip_prefix)
         self._validate_ntp_server_source_address_type(server_name, resolved_source_address)
@@ -147,7 +147,7 @@ class NtpMixin(Protocol):
             source_ip = ip_address(source_address)
         except ValueError as err:
             msg = f"'ntp_settings.servers[name={server_name}].source_address' resolves to '{source_address}', which is not a valid IP address."
-            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname) from err
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname) from err
 
         if server_ip.version == source_ip.version:
             return
@@ -157,4 +157,4 @@ class NtpMixin(Protocol):
             f"but NTP server '{server_name}' is IPv{server_ip.version}. "
             f"Set a matching IPv{server_ip.version} source address or use an FQDN server name."
         )
-        raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+        raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)

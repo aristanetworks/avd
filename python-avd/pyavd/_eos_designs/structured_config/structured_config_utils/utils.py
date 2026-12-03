@@ -6,7 +6,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
-from pyavd._errors import AristaAvdInvalidInputsError, AristaAvdMissingVariableError
+from pyavd._errors import AristaAvdHostInvalidInputsError, AristaAvdMissingVariableError
 from pyavd._utils.run_once import run_once_method
 from pyavd._utils.undefined import Undefined, UndefinedType
 
@@ -96,9 +96,9 @@ class UtilsMixin(Protocol):
         direction_context = f"{acl_direction} " if acl_direction else ""
         msg = (
             f"'{ipv4_acl_key_name}' and '{ipv4_standard_acl_key_name}' are mutually exclusive on '{context}'. "
-            f"Only one {direction_context}IPv4 ACL can be configured{interface_context} for host '{self.shared_utils.hostname}'."
+            f"Only one {direction_context}IPv4 ACL can be configured{interface_context}."
         )
-        raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+        raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
 
     def _set_ipv4_standard_acl(self: StructuredConfigUtilsProtocol, acl_name: str) -> None:
         """Validate and append an IPv4 standard ACL from the catalog."""

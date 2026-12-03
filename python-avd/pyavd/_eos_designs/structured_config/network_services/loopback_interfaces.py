@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._eos_designs.structured_config.structured_config_generator import structured_config_contributor
-from pyavd._errors import AristaAvdInvalidInputsError
+from pyavd._errors import AristaAvdHostInvalidInputsError
 from pyavd._utils.default import default
 from pyavd._utils.format_string import AvdStringFormatter
 
@@ -47,9 +47,9 @@ class LoopbackInterfacesMixin(Protocol):
                         msg = (
                             f"'Loopback{loopback.loopback}' defined under "
                             f"'tenants[name={tenant.name}].vrfs[name={vrf.name}].loopbacks' "
-                            f"for node '{self.shared_utils.hostname}' must have at least one of 'ip_address' or 'ipv6_addresses' configured."
+                            "must have at least one of 'ip_address' or 'ipv6_addresses' configured."
                         )
-                        raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+                        raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
                     loopback_interface_item = EosCliConfigGen.LoopbackInterfacesItem(
                         name=f"Loopback{loopback.loopback}",
                         ip_address=loopback.ip_address,
@@ -65,9 +65,9 @@ class LoopbackInterfacesMixin(Protocol):
                             msg = (
                                 f"'Loopback{loopback.loopback}' defined under "
                                 f"'tenants[name={tenant.name}].vrfs[name={vrf.name}].loopbacks' "
-                                f"for node '{self.shared_utils.hostname}' cannot enable OSPF without an 'ip_address'. OSPFv2 requires an IPv4 address."
+                                "cannot enable OSPF without an 'ip_address'. OSPFv2 requires an IPv4 address."
                             )
-                            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+                            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
                         loopback_interface_item.ospf_area = loopback.ospf.area
                     if loopback.hardware_forwarding:
                         loopback_interface_item.hardware_forwarding_id = True

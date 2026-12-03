@@ -78,7 +78,7 @@ def get_facts(
             all_facts[hostname] = generator.render()
         except AristaAvdHostError:
             raise
-        except AristaAvdDuplicateDataError as e:
+        except (AristaAvdDuplicateDataError, AristaAvdInvalidInputsError) as e:
             # This conversion represents the same failure with host metadata.
             # Implicit context keeps Ansible 2.19+ from repeating the conflict in
             # its summary; tracebacks retain the original error and deeper causes.
@@ -92,7 +92,7 @@ def get_facts(
 
 def _add_legacy_host_context(error: AristaAvdError, hostname: str) -> None:
     """Preserve enrichment for error categories that have not migrated to host errors yet."""
-    if isinstance(error, (AristaAvdInvalidInputsError, AristaAvdMissingVariableError)):
+    if isinstance(error, AristaAvdMissingVariableError):
         if not error.host:
             error.host = hostname
         hostname = error.host

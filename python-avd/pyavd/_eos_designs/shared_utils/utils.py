@@ -8,7 +8,7 @@ from functools import cached_property
 from typing import TYPE_CHECKING, Literal, Protocol, overload
 
 from pyavd._eos_designs.schema import EosDesigns
-from pyavd._errors import AristaAvdError, AristaAvdInvalidInputsError
+from pyavd._errors import AristaAvdError, AristaAvdHostInvalidInputsError, AristaAvdInvalidInputsError
 from pyavd._utils.template_var import template_var
 from pyavd._utils.undefined import Undefined
 from pyavd.j2filters import range_expand
@@ -362,13 +362,13 @@ class UtilsMixin(Protocol):
             profile_name = getattr(profile_item, profiles._primary_key)
             if profile_item.parent_profile not in profiles:
                 msg = f"Parent profile '{profile_item.parent_profile}' applied under profile '{profile_name}' does not exist in '{profile_collection_name}'."
-                raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+                raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
             if profile_item.parent_profile in seen_profile_names:
                 msg = (
                     f"Circular profile dependency detected: Profile '{profile_item.parent_profile}' cannot be applied as"
                     f" the parent profile of '{profile_name}' in '{profile_collection_name}' because it would create a loop."
                 )
-                raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+                raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
             parent_profile_item = profiles[profile_item.parent_profile]._deepcopy()
             profile_chain.append(parent_profile_item)
             seen_profile_names.add(profile_item.parent_profile)
