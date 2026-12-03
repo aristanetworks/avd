@@ -11824,6 +11824,7 @@ class EosDesigns(EosDesignsRootModel):
                 "rx_queue": {"type": RxQueue},
                 "raw_eos_cli": {"type": str},
                 "flow_tracking": {"type": FlowTracking},
+                "sflow": {"type": bool},
                 "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
             }
             name: str
@@ -12032,6 +12033,8 @@ class EosDesigns(EosDesignsRootModel):
             Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
             Subclass of AvdModel.
             """
+            sflow: bool | None
+            """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
             structured_config: EosCliConfigGen.EthernetInterfacesItem
             """Custom structured config for the Ethernet interface."""
 
@@ -12073,6 +12076,7 @@ class EosDesigns(EosDesignsRootModel):
                     rx_queue: RxQueue | UndefinedType = Undefined,
                     raw_eos_cli: str | UndefinedType | None = Undefined,
                     flow_tracking: FlowTracking | UndefinedType = Undefined,
+                    sflow: bool | UndefinedType | None = Undefined,
                     structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                 ) -> None:
                     """
@@ -12221,6 +12225,7 @@ class EosDesigns(EosDesignsRootModel):
                         flow_tracking:
                            Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                            Subclass of AvdModel.
+                        sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                         structured_config: Custom structured config for the Ethernet interface.
 
                     """
@@ -17734,6 +17739,7 @@ class EosDesigns(EosDesignsRootModel):
                 "rx_queue": {"type": RxQueue},
                 "raw_eos_cli": {"type": str},
                 "flow_tracking": {"type": FlowTracking},
+                "sflow": {"type": bool},
                 "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
             }
             name: str
@@ -17942,6 +17948,8 @@ class EosDesigns(EosDesignsRootModel):
             Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
             Subclass of AvdModel.
             """
+            sflow: bool | None
+            """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
             structured_config: EosCliConfigGen.EthernetInterfacesItem
             """Custom structured config for the Ethernet interface."""
 
@@ -17983,6 +17991,7 @@ class EosDesigns(EosDesignsRootModel):
                     rx_queue: RxQueue | UndefinedType = Undefined,
                     raw_eos_cli: str | UndefinedType | None = Undefined,
                     flow_tracking: FlowTracking | UndefinedType = Undefined,
+                    sflow: bool | UndefinedType | None = Undefined,
                     structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                 ) -> None:
                     """
@@ -18131,6 +18140,7 @@ class EosDesigns(EosDesignsRootModel):
                         flow_tracking:
                            Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                            Subclass of AvdModel.
+                        sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                         structured_config: Custom structured config for the Ethernet interface.
 
                     """
@@ -29895,6 +29905,7 @@ class EosDesigns(EosDesignsRootModel):
             "rx_queue": {"type": RxQueue},
             "raw_eos_cli": {"type": str},
             "flow_tracking": {"type": FlowTracking},
+            "sflow": {"type": bool},
             "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
         }
         profile: str
@@ -30106,6 +30117,8 @@ class EosDesigns(EosDesignsRootModel):
         Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
         Subclass of AvdModel.
         """
+        sflow: bool | None
+        """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
         structured_config: EosCliConfigGen.EthernetInterfacesItem
         """Custom structured config for the Ethernet interface."""
 
@@ -30147,6 +30160,7 @@ class EosDesigns(EosDesignsRootModel):
                 rx_queue: RxQueue | UndefinedType = Undefined,
                 raw_eos_cli: str | UndefinedType | None = Undefined,
                 flow_tracking: FlowTracking | UndefinedType = Undefined,
+                sflow: bool | UndefinedType | None = Undefined,
                 structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
             ) -> None:
                 """
@@ -30297,6 +30311,7 @@ class EosDesigns(EosDesignsRootModel):
                     flow_tracking:
                        Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                        Subclass of AvdModel.
+                    sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                     structured_config: Custom structured config for the Ethernet interface.
 
                 """
@@ -62985,6 +63000,7 @@ class EosDesigns(EosDesignsRootModel):
                             "rx_queue": {"type": RxQueue},
                             "raw_eos_cli": {"type": str},
                             "flow_tracking": {"type": FlowTracking},
+                            "sflow": {"type": bool},
                             "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
                         }
                         name: str
@@ -63193,6 +63209,8 @@ class EosDesigns(EosDesignsRootModel):
                         Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                         Subclass of AvdModel.
                         """
+                        sflow: bool | None
+                        """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
                         structured_config: EosCliConfigGen.EthernetInterfacesItem
                         """Custom structured config for the Ethernet interface."""
 
@@ -63234,6 +63252,7 @@ class EosDesigns(EosDesignsRootModel):
                                 rx_queue: RxQueue | UndefinedType = Undefined,
                                 raw_eos_cli: str | UndefinedType | None = Undefined,
                                 flow_tracking: FlowTracking | UndefinedType = Undefined,
+                                sflow: bool | UndefinedType | None = Undefined,
                                 structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                             ) -> None:
                                 """
@@ -63382,6 +63401,7 @@ class EosDesigns(EosDesignsRootModel):
                                     flow_tracking:
                                        Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                                        Subclass of AvdModel.
+                                    sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                                     structured_config: Custom structured config for the Ethernet interface.
 
                                 """
@@ -68871,6 +68891,7 @@ class EosDesigns(EosDesignsRootModel):
                                 "rx_queue": {"type": RxQueue},
                                 "raw_eos_cli": {"type": str},
                                 "flow_tracking": {"type": FlowTracking},
+                                "sflow": {"type": bool},
                                 "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
                             }
                             name: str
@@ -69079,6 +69100,8 @@ class EosDesigns(EosDesignsRootModel):
                             Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                             Subclass of AvdModel.
                             """
+                            sflow: bool | None
+                            """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
                             structured_config: EosCliConfigGen.EthernetInterfacesItem
                             """Custom structured config for the Ethernet interface."""
 
@@ -69120,6 +69143,7 @@ class EosDesigns(EosDesignsRootModel):
                                     rx_queue: RxQueue | UndefinedType = Undefined,
                                     raw_eos_cli: str | UndefinedType | None = Undefined,
                                     flow_tracking: FlowTracking | UndefinedType = Undefined,
+                                    sflow: bool | UndefinedType | None = Undefined,
                                     structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                                 ) -> None:
                                     """
@@ -69268,6 +69292,7 @@ class EosDesigns(EosDesignsRootModel):
                                         flow_tracking:
                                            Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                                            Subclass of AvdModel.
+                                        sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                                         structured_config: Custom structured config for the Ethernet interface.
 
                                     """
@@ -74698,6 +74723,7 @@ class EosDesigns(EosDesignsRootModel):
                             "rx_queue": {"type": RxQueue},
                             "raw_eos_cli": {"type": str},
                             "flow_tracking": {"type": FlowTracking},
+                            "sflow": {"type": bool},
                             "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
                         }
                         name: str
@@ -74906,6 +74932,8 @@ class EosDesigns(EosDesignsRootModel):
                         Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                         Subclass of AvdModel.
                         """
+                        sflow: bool | None
+                        """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
                         structured_config: EosCliConfigGen.EthernetInterfacesItem
                         """Custom structured config for the Ethernet interface."""
 
@@ -74947,6 +74975,7 @@ class EosDesigns(EosDesignsRootModel):
                                 rx_queue: RxQueue | UndefinedType = Undefined,
                                 raw_eos_cli: str | UndefinedType | None = Undefined,
                                 flow_tracking: FlowTracking | UndefinedType = Undefined,
+                                sflow: bool | UndefinedType | None = Undefined,
                                 structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                             ) -> None:
                                 """
@@ -75095,6 +75124,7 @@ class EosDesigns(EosDesignsRootModel):
                                     flow_tracking:
                                        Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                                        Subclass of AvdModel.
+                                    sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                                     structured_config: Custom structured config for the Ethernet interface.
 
                                 """
@@ -80603,6 +80633,7 @@ class EosDesigns(EosDesignsRootModel):
                             "rx_queue": {"type": RxQueue},
                             "raw_eos_cli": {"type": str},
                             "flow_tracking": {"type": FlowTracking},
+                            "sflow": {"type": bool},
                             "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
                         }
                         name: str
@@ -80811,6 +80842,8 @@ class EosDesigns(EosDesignsRootModel):
                         Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                         Subclass of AvdModel.
                         """
+                        sflow: bool | None
+                        """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
                         structured_config: EosCliConfigGen.EthernetInterfacesItem
                         """Custom structured config for the Ethernet interface."""
 
@@ -80852,6 +80885,7 @@ class EosDesigns(EosDesignsRootModel):
                                 rx_queue: RxQueue | UndefinedType = Undefined,
                                 raw_eos_cli: str | UndefinedType | None = Undefined,
                                 flow_tracking: FlowTracking | UndefinedType = Undefined,
+                                sflow: bool | UndefinedType | None = Undefined,
                                 structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                             ) -> None:
                                 """
@@ -81000,6 +81034,7 @@ class EosDesigns(EosDesignsRootModel):
                                     flow_tracking:
                                        Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                                        Subclass of AvdModel.
+                                    sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                                     structured_config: Custom structured config for the Ethernet interface.
 
                                 """
@@ -103208,6 +103243,7 @@ class EosDesigns(EosDesignsRootModel):
                             "rx_queue": {"type": RxQueue},
                             "raw_eos_cli": {"type": str},
                             "flow_tracking": {"type": FlowTracking},
+                            "sflow": {"type": bool},
                             "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
                         }
                         name: str
@@ -103416,6 +103452,8 @@ class EosDesigns(EosDesignsRootModel):
                         Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                         Subclass of AvdModel.
                         """
+                        sflow: bool | None
+                        """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
                         structured_config: EosCliConfigGen.EthernetInterfacesItem
                         """Custom structured config for the Ethernet interface."""
 
@@ -103457,6 +103495,7 @@ class EosDesigns(EosDesignsRootModel):
                                 rx_queue: RxQueue | UndefinedType = Undefined,
                                 raw_eos_cli: str | UndefinedType | None = Undefined,
                                 flow_tracking: FlowTracking | UndefinedType = Undefined,
+                                sflow: bool | UndefinedType | None = Undefined,
                                 structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                             ) -> None:
                                 """
@@ -103605,6 +103644,7 @@ class EosDesigns(EosDesignsRootModel):
                                     flow_tracking:
                                        Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                                        Subclass of AvdModel.
+                                    sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                                     structured_config: Custom structured config for the Ethernet interface.
 
                                 """
@@ -109094,6 +109134,7 @@ class EosDesigns(EosDesignsRootModel):
                                 "rx_queue": {"type": RxQueue},
                                 "raw_eos_cli": {"type": str},
                                 "flow_tracking": {"type": FlowTracking},
+                                "sflow": {"type": bool},
                                 "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
                             }
                             name: str
@@ -109302,6 +109343,8 @@ class EosDesigns(EosDesignsRootModel):
                             Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                             Subclass of AvdModel.
                             """
+                            sflow: bool | None
+                            """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
                             structured_config: EosCliConfigGen.EthernetInterfacesItem
                             """Custom structured config for the Ethernet interface."""
 
@@ -109343,6 +109386,7 @@ class EosDesigns(EosDesignsRootModel):
                                     rx_queue: RxQueue | UndefinedType = Undefined,
                                     raw_eos_cli: str | UndefinedType | None = Undefined,
                                     flow_tracking: FlowTracking | UndefinedType = Undefined,
+                                    sflow: bool | UndefinedType | None = Undefined,
                                     structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                                 ) -> None:
                                     """
@@ -109491,6 +109535,7 @@ class EosDesigns(EosDesignsRootModel):
                                         flow_tracking:
                                            Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                                            Subclass of AvdModel.
+                                        sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                                         structured_config: Custom structured config for the Ethernet interface.
 
                                     """
@@ -114921,6 +114966,7 @@ class EosDesigns(EosDesignsRootModel):
                             "rx_queue": {"type": RxQueue},
                             "raw_eos_cli": {"type": str},
                             "flow_tracking": {"type": FlowTracking},
+                            "sflow": {"type": bool},
                             "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
                         }
                         name: str
@@ -115129,6 +115175,8 @@ class EosDesigns(EosDesignsRootModel):
                         Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                         Subclass of AvdModel.
                         """
+                        sflow: bool | None
+                        """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
                         structured_config: EosCliConfigGen.EthernetInterfacesItem
                         """Custom structured config for the Ethernet interface."""
 
@@ -115170,6 +115218,7 @@ class EosDesigns(EosDesignsRootModel):
                                 rx_queue: RxQueue | UndefinedType = Undefined,
                                 raw_eos_cli: str | UndefinedType | None = Undefined,
                                 flow_tracking: FlowTracking | UndefinedType = Undefined,
+                                sflow: bool | UndefinedType | None = Undefined,
                                 structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                             ) -> None:
                                 """
@@ -115318,6 +115367,7 @@ class EosDesigns(EosDesignsRootModel):
                                     flow_tracking:
                                        Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                                        Subclass of AvdModel.
+                                    sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                                     structured_config: Custom structured config for the Ethernet interface.
 
                                 """
@@ -120826,6 +120876,7 @@ class EosDesigns(EosDesignsRootModel):
                             "rx_queue": {"type": RxQueue},
                             "raw_eos_cli": {"type": str},
                             "flow_tracking": {"type": FlowTracking},
+                            "sflow": {"type": bool},
                             "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
                         }
                         name: str
@@ -121034,6 +121085,8 @@ class EosDesigns(EosDesignsRootModel):
                         Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                         Subclass of AvdModel.
                         """
+                        sflow: bool | None
+                        """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
                         structured_config: EosCliConfigGen.EthernetInterfacesItem
                         """Custom structured config for the Ethernet interface."""
 
@@ -121075,6 +121128,7 @@ class EosDesigns(EosDesignsRootModel):
                                 rx_queue: RxQueue | UndefinedType = Undefined,
                                 raw_eos_cli: str | UndefinedType | None = Undefined,
                                 flow_tracking: FlowTracking | UndefinedType = Undefined,
+                                sflow: bool | UndefinedType | None = Undefined,
                                 structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                             ) -> None:
                                 """
@@ -121223,6 +121277,7 @@ class EosDesigns(EosDesignsRootModel):
                                     flow_tracking:
                                        Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                                        Subclass of AvdModel.
+                                    sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                                     structured_config: Custom structured config for the Ethernet interface.
 
                                 """
