@@ -3,6 +3,7 @@
 # that can be found in the LICENSE file.
 from __future__ import annotations
 
+import json
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, patch
 
@@ -13,6 +14,7 @@ from ansible_collections.arista.avd.plugins.action.eos_cli_config_gen import Act
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from pathlib import Path
 
 MODULE_PATH = "ansible_collections.arista.avd.plugins.action.eos_cli_config_gen"
 LOG_HANDLERS_PATH = "ansible_collections.arista.avd.plugins.plugin_utils.utils.avd_action_plugin.log_handlers"
@@ -131,6 +133,9 @@ def test_run_emits_expected_debug_logs_and_routes_to_display(
         patch("ansible.plugins.action.ActionBase.run", return_value={}),
         patch.object(module, "validate_args", return_value=validated_args),
         patch.object(module, "load_structured_config", return_value={}),
+        patch(f"{MODULE_PATH}.get_tmp_paths", return_value=(MagicMock(), MagicMock())),
+        patch(f"{MODULE_PATH}.get_custom_hostvars", return_value=MagicMock(maps=[{}, {}])),
+        patch(f"{MODULE_PATH}.AVDVaultHandler"),
         patch.object(module, "write_file", return_value=False) as mock_write_file,
         patch.object(module, "render_template_with_ansible_templar", return_value="! custom\n"),
         patch(f"{MODULE_PATH}.get_device_config", return_value="! config\n", create=True),
@@ -245,3 +250,46 @@ def test_run_raises_when_pyavd_not_installed(action_module: Callable[..., Action
         pytest.raises(AnsibleActionFail, match=r"The 'arista.avd.eos_cli_config_gen' plugin requires the 'pyavd' Python library. Got import error"),
     ):
         module.run(task_vars={"inventory_hostname": "test-device"})
+
+
+@pytest.mark.parametrize("has_custom_templates", [False, True])
+def test_custom_templates_overlay_validated_config_on_original_input(
+    action_module: Callable[..., ActionModule], tmp_path: Path, *, has_custom_templates: bool
+) -> None:
+    """Built-in rendering only sees validated config; custom templates retain file variables ahead of current task vars."""
+    templated_path = tmp_path / "templated"
+    templated_path.mkdir()
+    (templated_path / "test-device.json").write_text(json.dumps({"custom_value": "original", "hostname": 42}))
+    structured_config = {"hostname": "42"}
+    task_args = {
+        "tmp_dir": str(tmp_path),
+        "generate_device_config": True,
+        "generate_device_doc": False,
+        "config_filename": str(tmp_path / "config.cfg"),
+    }
+    module = action_module(ActionModule, task_args=task_args)
+    # A real loader is needed by the Vault-aware snapshot reader.
+    from ansible.parsing.dataloader import DataLoader
+
+    module._loader = DataLoader()
+    task_vars = {"inventory_hostname": "test-device", "custom_value": "current task", "task_only": "available"}
+    if has_custom_templates:
+        task_vars["custom_templates"] = ["custom.j2"]
+
+    with (
+        patch.object(module, "load_structured_config", return_value=structured_config),
+        patch.object(module, "write_file", return_value=False),
+        patch.object(module, "render_template_with_ansible_templar", return_value="! custom\n") as render_template,
+        patch(f"{MODULE_PATH}.get_device_config", return_value="! config\n") as render_config,
+    ):
+        module.main(task_vars)
+
+    assert render_config.call_args.args == (structured_config,)
+    assert structured_config["inventory_hostname"] == "test-device"
+    if has_custom_templates:
+        context = render_template.call_args.args[0]
+        assert context["hostname"] == "42"
+        assert context["custom_value"] == "original"
+        assert context["task_only"] == "available"
+    else:
+        render_template.assert_not_called()

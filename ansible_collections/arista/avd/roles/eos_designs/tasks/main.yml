@@ -33,7 +33,7 @@
         batch_size: "{{ eos_designs_validate_inputs_batch_size | arista.avd.default(10) }}"
         schema_name: avd_design
         fail_on_validation_errors: true
-        validation_configuration: "{{ eos_designs_validation_configuration }}"
+        validation_configuration: "{{ eos_designs_validation_configuration | combine({'omit_unknown_keys_on_root_dict': true}) }}"
         vault_id: "{{ avd_vault_id }}"
         template_with_multiprocessing: "{{ eos_designs_validate_inputs_template_with_multiprocessing | arista.avd.default(true) }}"
       delegate_to: localhost

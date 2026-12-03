@@ -20,6 +20,8 @@
         tmp_dir: "{{ cv_deploy_tmp_dir }}"
         device_list: "{{ cv_devices }}"
         batch_size: "{{ cv_deploy_validate_inputs_batch_size | arista.avd.default(10) }}"
+        validation_configuration:
+          omit_unknown_keys_on_root_dict: true
         schema_name: cv_deploy
         input_dir: "{{ structured_dir }}"
         input_suffix: "{{ avd_structured_config_file_format }}"

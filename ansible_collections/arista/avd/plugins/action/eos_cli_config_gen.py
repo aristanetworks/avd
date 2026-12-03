@@ -12,6 +12,7 @@ from ansible_collections.arista.avd.plugins.plugin_utils.utils import (
     AVDFileHandler,
     AVDVaultHandler,
     cprofile,
+    get_custom_hostvars,
     get_templar,
     get_tmp_paths,
 )
@@ -66,12 +67,22 @@ class ActionModule(AVDActionPlugin):
 
         self.logger.debug("Loading structured config...")
         structured_config = self.load_structured_config(hostname)
+        # Built-in templates fall back to the Ansible inventory name when hostname is absent.
+        # This context variable is not part of the EOS Config schema.
+        structured_config.setdefault("inventory_hostname", hostname)
         self.logger.debug("Loading structured config [done].")
 
         self.result["changed"] = False
 
         has_custom_templates = bool(task_vars.get("custom_templates"))
-        template_vars: dict | ChainMap = ChainMap(structured_config, task_vars) if has_custom_templates else {}
+        template_vars: dict | ChainMap = {}
+        if has_custom_templates:
+            templated_path, validated_path = get_tmp_paths(self.tmp_dir)
+            vault_handler = AVDVaultHandler(self._loader)
+            file_handler = AVDFileHandler(vault_handler)
+            hostvars = get_custom_hostvars(file_handler, validated_path / f"{hostname}.json", templated_path / f"{hostname}.json")
+            # structured_config already supplies the validated layer.
+            template_vars = ChainMap(structured_config, *hostvars.maps[1:], task_vars)
 
         if validated_args["generate_device_config"]:
             self.logger.debug("Rendering configuration...")

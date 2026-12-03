@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import json
-from collections import ChainMap, UserDict
+from collections import ChainMap
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -14,8 +14,8 @@ from ansible_collections.arista.avd.plugins.plugin_utils.constants import ANSIBL
 from ansible_collections.arista.avd.plugins.plugin_utils.utils import (
     AVDFileHandler,
     AVDVaultHandler,
-    LazyJsonFileMapping,
     cprofile,
+    get_custom_hostvars,
     get_eos_designs_facts_path,
     get_templar,
     get_tmp_paths,
@@ -30,12 +30,14 @@ if TYPE_CHECKING:  # pragma: no cover
     from ansible.template import Templar
 
     from pyavd._eos_designs.eos_designs_facts.get_facts import get_facts
+    from pyavd._utils.template import prepare_template_vars
     from pyavd.api.pool_manager import PoolManager
     from pyavd.api.schemas import AVDDesign
     from pyavd.j2filters import natural_sort
 
 try:
     from pyavd._eos_designs.eos_designs_facts.get_facts import get_facts
+    from pyavd._utils.template import prepare_template_vars
     from pyavd.api.pool_manager import PoolManager
     from pyavd.api.schemas import AVDDesign
     from pyavd.j2filters import natural_sort
@@ -126,7 +128,7 @@ class ActionModule(AVDActionPlugin):
 
     def load_validated_inputs(self, fabric_hosts: list[str]) -> tuple[dict[str, AVDDesign], Mapping[str, MutableMapping[str, Any]]]:
         """
-        Load validated inputs and retain lazy access to raw hostvars for all hosts.
+        Load validated inputs and retain lazy access to custom hostvars for all hosts.
 
         Args:
             fabric_hosts: List of inventory hostnames.
@@ -136,9 +138,9 @@ class ActionModule(AVDActionPlugin):
 
         """
         all_inputs: dict[str, AVDDesign] = {}
-        all_hostvars: dict[str, LazyJsonFileMapping] = {}
+        all_hostvars: dict[str, MutableMapping[str, Any]] = {}
 
-        _templated_path, validated_path = get_tmp_paths(self.tmp_dir)
+        templated_path, validated_path = get_tmp_paths(self.tmp_dir)
 
         for host in fabric_hosts:
             file_path = validated_path / f"{host}.json"
@@ -154,7 +156,7 @@ class ActionModule(AVDActionPlugin):
             file_handler = AVDFileHandler(vault_handler)
             # Load host hostvars into the AVDDesign data class.
             all_inputs[host] = AVDDesign._from_dict(file_handler.load_json(file_path))
-            all_hostvars[host] = LazyJsonFileMapping(file_handler, file_path)
+            all_hostvars[host] = get_custom_hostvars(file_handler, file_path, templated_path / f"{host}.json")
 
         return all_inputs, all_hostvars
 
@@ -188,9 +190,7 @@ class ActionModule(AVDActionPlugin):
             # This is to resolve any input values with inline jinja using variables/facts set by eos_designs_facts.
             if self.template_output:
                 # The Ansible Jinja engine only accepts concrete dicts as ChainMap layers.
-                available_variables = ChainMap(
-                    {"switch": facts_dict}, all_hostvars[host].data if isinstance(all_hostvars[host], UserDict) else dict(all_hostvars[host])
-                )
+                available_variables = prepare_template_vars(ChainMap({"switch": facts_dict}, all_hostvars[host]))
                 with self._templar.set_temporary_context(available_variables=available_variables):
                     facts_dict = self._templar.template(facts_dict, fail_on_undefined=False)
 

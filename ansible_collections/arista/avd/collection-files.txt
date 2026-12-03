@@ -387,6 +387,7 @@ plugins/plugin_utils/utils/avd_switch_facts_default_dict.py
 plugins/plugin_utils/utils/avd_vault_handler.py
 plugins/plugin_utils/utils/compile_searchpath.py
 plugins/plugin_utils/utils/cprofile_decorator.py
+plugins/plugin_utils/utils/get_custom_hostvars.py
 plugins/plugin_utils/utils/get_templar.py
 plugins/plugin_utils/utils/get_workers.py
 plugins/plugin_utils/utils/init_logging.py

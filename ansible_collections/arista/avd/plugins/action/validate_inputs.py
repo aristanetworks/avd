@@ -123,7 +123,10 @@ ARGUMENT_SPEC = {
     "read_from_input_dir": {"type": "bool", "default": False},
     "fail_on_missing_input_files": {"type": "bool", "default": True},
     "fail_on_validation_errors": {"type": "bool", "default": False},
-    "validation_configuration": {"type": "dict", "options": {"warn_eos_config_keys": {"type": "bool"}}},
+    "validation_configuration": {
+        "type": "dict",
+        "options": {"warn_eos_config_keys": {"type": "bool"}, "omit_unknown_keys_on_root_dict": {"type": "bool"}},
+    },
     "vault_id": {"type": "str"},
     "template_with_multiprocessing": {"type": "bool", "default": True},
 }
@@ -252,6 +255,7 @@ class ActionModule(AVDActionPlugin):
                 fail_on_validation_errors=plugin_args.fail_on_validation_errors,
                 configuration=plugin_args.validation_configuration,
                 file_handler=file_handler,
+                original_input_path=templated_path if plugin_args.read_from_input_dir else None,
             )
 
         if self.crashed_hosts:
@@ -293,6 +297,8 @@ class ActionModule(AVDActionPlugin):
         configuration = Configuration()
         if (warn_eos_config_keys := validation_configuration.get("warn_eos_config_keys")) is not None:
             configuration.warn_eos_config_keys = warn_eos_config_keys
+        if (omit_unknown_keys := validation_configuration.get("omit_unknown_keys_on_root_dict")) is not None:
+            configuration.omit_unknown_keys_on_root_dict = omit_unknown_keys
 
         return configuration
 
@@ -409,6 +415,7 @@ class ActionModule(AVDActionPlugin):
         fail_on_validation_errors: bool,
         configuration: Configuration | None,
         file_handler: AVDFileHandler,
+        original_input_path: Path | None = None,
     ) -> None:
         """
         Run Phase 2: Validation.
@@ -429,6 +436,7 @@ class ActionModule(AVDActionPlugin):
             fail_on_validation_errors: Whether to fail the task on validation errors.
             configuration: Configuration for validation or None.
             file_handler: AVDFileHandler, used to read and write files, handling encryption if needed.
+            original_input_path: Directory for saving file inputs as JSON for custom variable contexts.
         """
         self.logger.info("Validating inputs...")
         start_time = perf_counter()
@@ -447,6 +455,7 @@ class ActionModule(AVDActionPlugin):
             configuration=configuration,
             file_handler=file_handler,
             fail_on_missing_input_files=fail_on_missing_input_files,
+            original_input_path=original_input_path,
         )
 
         with ThreadPoolExecutor(max_workers=workers) as pool:
@@ -534,6 +543,7 @@ def _validate_host_worker(
     configuration: Configuration | None,
     file_handler: AVDFileHandler,
     fail_on_missing_input_files: bool,
+    original_input_path: Path | None = None,
 ) -> ValidateWorkerResult:
     """
     Phase 2 multithreading worker: Validate input data for a host.
@@ -550,6 +560,7 @@ def _validate_host_worker(
         configuration: Configuration for validation or None.
         file_handler: AVDFileHandler, used to read and write files, handling encryption if needed.
         fail_on_missing_input_files: Whether to return a ValidateWorkerSkipped or WorkerFailure if the input file is missing.
+        original_input_path: Directory for saving file inputs as JSON for custom variable contexts.
 
     Returns:
         ValidateWorkerSuccess on success (with validation result), ValidateWorkerSkipped on skipped, WorkerFailure on error.
@@ -573,6 +584,11 @@ def _validate_host_worker(
         else:
             # JSON input: decode bytes to string.
             json_data = file_content.decode("utf-8")
+
+        # File inputs bypass the templating phase. Retain the original variables for custom
+        # templates and modules when unknown root keys are omitted from validated output.
+        if original_input_path is not None and configuration is not None and configuration.omit_unknown_keys_on_root_dict:
+            file_handler.write_file(original_input_path / f"{hostname}.json", json_data.encode("utf-8"))
 
         # Validation in Rust, releasing the GIL.
         validated_data_result = get_validated_data(data_as_json=json_data, schema_name=schema_name, configuration=configuration)

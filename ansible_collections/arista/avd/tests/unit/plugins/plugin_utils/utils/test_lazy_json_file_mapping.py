@@ -6,7 +6,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from ansible_collections.arista.avd.plugins.plugin_utils.utils import LazyJsonFileMapping
+from ansible_collections.arista.avd.plugins.plugin_utils.utils import LazyJsonFileMapping, get_custom_hostvars
 
 
 def test_lazy_json_file_mapping_loads_once_on_first_access() -> None:
@@ -27,6 +27,26 @@ def test_lazy_json_file_mapping_loads_once_on_first_access() -> None:
 
     assert dict(data) == {"other_key": "other_value"}
     file_handler.load_json.assert_called_once_with(file_path)
+
+
+@pytest.mark.parametrize("has_snapshot", [False, True])
+def test_custom_hostvars_loads_fallback_only_when_needed(tmp_path: Path, *, has_snapshot: bool) -> None:
+    """Known keys use coerced values; unknown keys lazily fall back to the saved validation input."""
+    validated_path = tmp_path / "validated.json"
+    original_path = tmp_path / "templated.json"
+    if has_snapshot:
+        original_path.touch()
+    validated = {"known": 42}
+    original = {"known": "42", "custom": "templated"}
+    file_handler = MagicMock()
+    file_handler.load_json.side_effect = lambda path: validated if path == validated_path else original
+
+    hostvars = get_custom_hostvars(file_handler, validated_path, original_path)
+    file_handler.load_json.assert_not_called()
+    assert hostvars["known"] == 42
+    file_handler.load_json.assert_called_once_with(validated_path)
+    assert hostvars.get("custom") == ("templated" if has_snapshot else None)
+    assert file_handler.load_json.call_count == (2 if has_snapshot else 1)
 
 
 def test_lazy_json_file_mapping_rejects_non_mapping_json() -> None:
