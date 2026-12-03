@@ -242,7 +242,13 @@ prefix_lists:
   - sequence: 40
     action: permit 192.168.255.200/32 eq 32
   - sequence: 50
-    action: permit 192.168.43.43/32
+    action: permit 192.168.254.0/25 eq 32
+  - sequence: 60
+    action: permit 192.168.254.128/26 eq 32
+  - sequence: 70
+    action: permit 192.168.254.192/29 eq 32
+  - sequence: 80
+    action: permit 192.168.254.200/32 eq 32
 route_maps:
 - name: RM-CONN-2-BGP
   sequence_numbers:
