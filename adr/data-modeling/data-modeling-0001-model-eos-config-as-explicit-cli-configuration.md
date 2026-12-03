@@ -24,12 +24,13 @@ rendered configuration.
 
 EOS Config represents explicit EOS configuration choices. EOS Designs or another caller owns design inference before producing EOS Config.
 
-1. Model EOS CLI concepts with typed fields and CLI-oriented names. Rendering owns syntax, ordering, and expansion into command lines; it does not
+1. Model EOS configuration syntax with typed fields and CLI-oriented names. Rendering owns syntax, ordering, and expansion into command lines; it does not
    infer fabric roles, address allocations, or service policy.
 2. For new features, omitted optional input or an empty mapping alone must not enable configuration. Model command selection explicitly and avoid
    defaults that silently select a feature. Defaults for arguments of an explicitly selected command must have documented semantics.
 3. Preserve meaningful explicit values, including `false` and zero. Whether `false` emits a negative command or omits a command is field-specific;
    absence, null, and empty containers are not universal deletion requests.
+4. Do not attempt to model CLI behavior itself. Only model the final at-rest configuration.
 
 This keeps rendering usable independently of a fabric design, at the cost of requiring callers to supply their intended configuration choices.
 
