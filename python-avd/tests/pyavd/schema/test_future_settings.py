@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+import pyavd
 from pyavd import (
     ConfigRenderConfiguration,
     DocRenderConfiguration,
@@ -31,6 +32,16 @@ if TYPE_CHECKING:
 
 RELEASES = ("6.1", "6.2", "6.3", "6.4", "6.5", "6.6")
 NAMESPACES = ((AVDDesign, "avd_design_future", "eos_designs"), (EOSConfig, "eos_config_future", "eos_cli_config_gen"))
+
+
+@pytest.mark.parametrize(("schema_name", "future_key"), [("eos_designs", "avd_design_future"), ("eos_cli_config_gen", "eos_config_future")])
+def test_future_selectors_include_current_minor_release(schema_name: str, future_key: str) -> None:
+    """Require both selectors to support the current minor release, including development releases."""
+    current_minor = ".".join(pyavd.__version__.split(".")[:2])
+    valid_values = create_store()[schema_name]["keys"][future_key]["keys"]["opt_in_through"]["valid_values"]
+    assert current_minor in valid_values, (
+        f"Add {current_minor!r} to '{future_key}.opt_in_through' valid_values in the '{schema_name}' schema for AVD {pyavd.__version__}."
+    )
 
 
 @pytest.mark.parametrize(("model", "future_key", "schema_name"), NAMESPACES)
