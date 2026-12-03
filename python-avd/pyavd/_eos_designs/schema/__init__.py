@@ -30961,14 +30961,21 @@ class EosDesigns(EosDesignsRootModel):
             _fields: ClassVar[dict] = {"default_dhcp": {"type": bool, "default": False}, "dhcp_accept_default_route": {"type": bool, "default": True}}
             default_dhcp: bool
             """
-            Enable DHCP (Dynamic Host Configuration Protocol) for IPv4 address assignment if `mgmt_ip` is not
-            set for the node.
+            Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when the node's
+            `mgmt_ip` is unset.
+            An explicit node `mgmt_ip`, including `dhcp`, takes precedence.
 
             Default value: `False`
             """
             dhcp_accept_default_route: bool
             """
-            Accept the default route when configured for DHCP.
+            Accept the default route learned through DHCP.
+            When node `mgmt_ip` is set to `dhcp`, this also
+            requires `avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true`.
+            That requirement does
+            not apply when DHCP is enabled through `default_dhcp`.
+            When default-route acceptance is enabled,
+            `mgmt_gateway` and `mgmt_destination_networks` are ignored.
 
             Default value: `True`
             """
@@ -30984,9 +30991,17 @@ class EosDesigns(EosDesignsRootModel):
 
                     Args:
                         default_dhcp:
-                           Enable DHCP (Dynamic Host Configuration Protocol) for IPv4 address assignment if `mgmt_ip` is not
-                           set for the node.
-                        dhcp_accept_default_route: Accept the default route when configured for DHCP.
+                           Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when the node's
+                           `mgmt_ip` is unset.
+                           An explicit node `mgmt_ip`, including `dhcp`, takes precedence.
+                        dhcp_accept_default_route:
+                           Accept the default route learned through DHCP.
+                           When node `mgmt_ip` is set to `dhcp`, this also
+                           requires `avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true`.
+                           That requirement does
+                           not apply when DHCP is enabled through `default_dhcp`.
+                           When default-route acceptance is enabled,
+                           `mgmt_gateway` and `mgmt_destination_networks` are ignored.
 
                     """
 
@@ -30999,14 +31014,21 @@ class EosDesigns(EosDesignsRootModel):
             }
             default_auto_config: bool
             """
-            Enable SLAAC (Stateless Address Auto-Configuration) for IPv6 address assignment if `ipv6_mgmt_ip` is
-            not set for the node.
+            Use SLAAC (Stateless Address Auto-Configuration) for IPv6 management addressing when the node's
+            `ipv6_mgmt_ip` is unset.
+            An explicit node `ipv6_mgmt_ip`, including `auto-config`, takes precedence.
 
             Default value: `False`
             """
             auto_config_accept_default_route: bool
             """
-            Accept the default route when configured for SLAAC.
+            Accept the default route and honor route preferences from Router Advertisements when using SLAAC.
+            When node `ipv6_mgmt_ip` is set to `auto-config`, this also requires
+            `avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true`.
+            That requirement
+            does not apply when SLAAC is enabled through `default_auto_config`.
+            When default-route acceptance is
+            enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks` are ignored.
 
             Default value: `True`
             """
@@ -31024,9 +31046,17 @@ class EosDesigns(EosDesignsRootModel):
 
                     Args:
                         default_auto_config:
-                           Enable SLAAC (Stateless Address Auto-Configuration) for IPv6 address assignment if `ipv6_mgmt_ip` is
-                           not set for the node.
-                        auto_config_accept_default_route: Accept the default route when configured for SLAAC.
+                           Use SLAAC (Stateless Address Auto-Configuration) for IPv6 management addressing when the node's
+                           `ipv6_mgmt_ip` is unset.
+                           An explicit node `ipv6_mgmt_ip`, including `auto-config`, takes precedence.
+                        auto_config_accept_default_route:
+                           Accept the default route and honor route preferences from Router Advertisements when using SLAAC.
+                           When node `ipv6_mgmt_ip` is set to `auto-config`, this also requires
+                           `avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true`.
+                           That requirement
+                           does not apply when SLAAC is enabled through `default_auto_config`.
+                           When default-route acceptance is
+                           enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks` are ignored.
 
                     """
 

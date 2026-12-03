@@ -319,7 +319,10 @@ class UtilsMixin(Protocol):
             case "use_mgmt_interface_vrf":
                 has_mgmt_ip = (self.oob_mgmt_ip is not None) or (self.ipv6_mgmt_ip is not None)
                 if not has_mgmt_ip:
-                    msg = f"'{context}' is set to 'use_mgmt_interface_vrf' but this node is missing 'mgmt_ip' or 'ipv6_mgmt_ip'."
+                    msg = (
+                        f"'{context}' is set to 'use_mgmt_interface_vrf', but no IPv4 or IPv6 management addressing is configured. "
+                        "Configure a static management address or enable DHCP/SLAAC through 'mgmt_interface_settings'."
+                    )
                     raise AristaAvdInvalidInputsError(msg)
 
                 return self.mgmt_interface_vrf

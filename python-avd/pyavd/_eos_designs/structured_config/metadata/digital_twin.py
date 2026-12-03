@@ -60,8 +60,8 @@ class DigitalTwinMixin(Protocol):
                     raise AristaAvdError(msg)
                 if ip_addr == "dhcp":
                     msg = (
-                        f"'mgmt_ip: dhcp' is not supported for Digital Twin. "
-                        f"A static management IP address is required for host '{self.shared_utils.hostname}'."
+                        f"ACT Digital Twin metadata cannot use DHCP as the management IP for host '{self.shared_utils.hostname}'. "
+                        "Set a static 'digital_twin.mgmt_ip' or 'mgmt_ip'."
                     )
                     raise AristaAvdError(msg)
                 version = default(
