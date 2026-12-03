@@ -58,6 +58,7 @@ class AristaAvdMissingVariableError(AristaAvdError):
         # This constructor already includes a nonempty host in its diagnostic.
         self._host_context_added = bool(host)
 
+
 class AristaAvdWarning(UserWarning):
     """Inherit Python Warning class for AVD."""
 
