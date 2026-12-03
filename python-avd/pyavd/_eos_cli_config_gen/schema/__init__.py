@@ -6766,9 +6766,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         Enable all future EOS CLI behaviors introduced in the selected AVD release or earlier.
         This setting
         only affects `eos_config_future` and does not opt in to behaviors in the other future namespace.
-        Explicit individual settings take precedence, including `false` and `null`.
-        When omitted, individual
-        behaviors remain disabled unless explicitly enabled.
+        Explicit individual settings take precedence, including `false`. A flag set to `null` is treated as
+        unset and follows `opt_in_through`.
+        When omitted, individual behaviors remain disabled unless
+        explicitly enabled.
         """
         always_render_ip_routing_separator: bool | None
         """
@@ -6797,24 +6798,24 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         Available from AVD 6.1.0.
         When `true`, renders the new EOS CLI order using `ip_radius`, sorted by
         VRF name.
-        When `false` (default), renders the legacy CLI order using `ip_radius_source_interfaces`,
-        sorted by source interface name.
+        When `false`, renders the legacy CLI order using `ip_radius_source_interfaces`, sorted by
+        source interface name.
         """
         new_ip_tacacs_cli_order: bool | None
         """
         Available from AVD 6.1.0.
         When `true`, renders the new EOS CLI order using `ip_tacacs`, sorted by
         VRF name.
-        When `false` (default), renders the legacy CLI order using `ip_tacacs_source_interfaces`,
-        sorted by source interface name.
+        When `false`, renders the legacy CLI order using `ip_tacacs_source_interfaces`, sorted by
+        source interface name.
         """
         only_render_mpls_rsvp_with_settings: bool | None
         """
         Available from AVD 6.2.0.
         When `true`, only renders the `mpls rsvp` CLI block when at least one
         `mpls.rsvp.*` setting is defined.
-        When `false` (default), renders `mpls rsvp` whenever `mpls.rsvp`
-        is defined, even if no sub-settings are set.
+        When `false`, renders `mpls rsvp` whenever `mpls.rsvp` is defined,
+        even if no sub-settings are set.
         """
         render_monitor_layer1_without_enabled: bool | None
         """
@@ -6822,8 +6823,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         When `true`, renders the `monitor layer1` CLI block only if
         `monitor_layer1.logging_transceiver.*` / `monitor_layer1.logging_mac_fault` sub-setting is `true` no
         matter the value of `monitor_layer1.enabled` is `true` or `false`.
-        When `false` (default), renders
-        the `monitor layer1` cli block only if `monitor_layer1.enabled` is `true`.
+        When `false`, renders the
+        `monitor layer1` cli block only if `monitor_layer1.enabled` is `true`.
         """
         render_spanning_tree_portfast_edge: bool | None
         """
@@ -6831,24 +6832,24 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         When `true`, renders `spanning-tree portfast edge` on
         `ethernet_interfaces` and `port_channel_interfaces` when `spanning_tree_portfast` is set to `edge`,
         matching the running-config preserved by EOS 4.33.2F and later.
-        When `false` (default), renders the
-        legacy `spanning-tree portfast` without the `edge` keyword.
+        When `false`, renders the legacy
+        `spanning-tree portfast` without the `edge` keyword.
         """
         only_render_separator_with_boot_secret_key: bool | None
         """
         Available from AVD 6.4.0.
         When `true`, the '!' separator before 'boot secret' is only rendered when
         `boot.secret.key` is provided.
-        When `false` (default), the '!' separator is always rendered when
-        `boot.secret` is defined, even if `boot.secret.key` is missing, for backward compatibility.
+        When `false`, the '!' separator is always rendered when `boot.secret`
+        is defined, even if `boot.secret.key` is missing, for backward compatibility.
         """
         new_bgp_peer_group_cli_order: bool | None
         """
         Available from AVD 6.5.0.
         When `true`, renders BGP peer groups globally and under address families
         in case-sensitive natural order, matching EOS CLI ordering.
-        When `false` (default), preserves the
-        legacy case-insensitive natural order for BGP peer groups globally and under address families.
+        When `false`, preserves the legacy case-
+        insensitive natural order for BGP peer groups globally and under address families.
         """
 
         if TYPE_CHECKING:
@@ -6878,9 +6879,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                        Enable all future EOS CLI behaviors introduced in the selected AVD release or earlier.
                        This setting
                        only affects `eos_config_future` and does not opt in to behaviors in the other future namespace.
-                       Explicit individual settings take precedence, including `false` and `null`.
-                       When omitted, individual
-                       behaviors remain disabled unless explicitly enabled.
+                       Explicit individual settings take precedence, including `false`. A flag set to `null` is treated as
+                       unset and follows `opt_in_through`.
+                       When omitted, individual behaviors remain disabled unless
+                       explicitly enabled.
                     always_render_ip_routing_separator:
                        Available from AVD 6.2.0.
                        Always render a '!' before the '(no) ip routing' command section.
@@ -6903,46 +6905,46 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                        Available from AVD 6.1.0.
                        When `true`, renders the new EOS CLI order using `ip_radius`, sorted by
                        VRF name.
-                       When `false` (default), renders the legacy CLI order using `ip_radius_source_interfaces`,
-                       sorted by source interface name.
+                       When `false`, renders the legacy CLI order using `ip_radius_source_interfaces`, sorted by
+                       source interface name.
                     new_ip_tacacs_cli_order:
                        Available from AVD 6.1.0.
                        When `true`, renders the new EOS CLI order using `ip_tacacs`, sorted by
                        VRF name.
-                       When `false` (default), renders the legacy CLI order using `ip_tacacs_source_interfaces`,
-                       sorted by source interface name.
+                       When `false`, renders the legacy CLI order using `ip_tacacs_source_interfaces`, sorted by
+                       source interface name.
                     only_render_mpls_rsvp_with_settings:
                        Available from AVD 6.2.0.
                        When `true`, only renders the `mpls rsvp` CLI block when at least one
                        `mpls.rsvp.*` setting is defined.
-                       When `false` (default), renders `mpls rsvp` whenever `mpls.rsvp`
-                       is defined, even if no sub-settings are set.
+                       When `false`, renders `mpls rsvp` whenever `mpls.rsvp` is defined,
+                       even if no sub-settings are set.
                     render_monitor_layer1_without_enabled:
                        Available from AVD 6.3.0.
                        When `true`, renders the `monitor layer1` CLI block only if
                        `monitor_layer1.logging_transceiver.*` / `monitor_layer1.logging_mac_fault` sub-setting is `true` no
                        matter the value of `monitor_layer1.enabled` is `true` or `false`.
-                       When `false` (default), renders
-                       the `monitor layer1` cli block only if `monitor_layer1.enabled` is `true`.
+                       When `false`, renders the
+                       `monitor layer1` cli block only if `monitor_layer1.enabled` is `true`.
                     render_spanning_tree_portfast_edge:
                        Available from AVD 6.3.0.
                        When `true`, renders `spanning-tree portfast edge` on
                        `ethernet_interfaces` and `port_channel_interfaces` when `spanning_tree_portfast` is set to `edge`,
                        matching the running-config preserved by EOS 4.33.2F and later.
-                       When `false` (default), renders the
-                       legacy `spanning-tree portfast` without the `edge` keyword.
+                       When `false`, renders the legacy
+                       `spanning-tree portfast` without the `edge` keyword.
                     only_render_separator_with_boot_secret_key:
                        Available from AVD 6.4.0.
                        When `true`, the '!' separator before 'boot secret' is only rendered when
                        `boot.secret.key` is provided.
-                       When `false` (default), the '!' separator is always rendered when
-                       `boot.secret` is defined, even if `boot.secret.key` is missing, for backward compatibility.
+                       When `false`, the '!' separator is always rendered when `boot.secret`
+                       is defined, even if `boot.secret.key` is missing, for backward compatibility.
                     new_bgp_peer_group_cli_order:
                        Available from AVD 6.5.0.
                        When `true`, renders BGP peer groups globally and under address families
                        in case-sensitive natural order, matching EOS CLI ordering.
-                       When `false` (default), preserves the
-                       legacy case-insensitive natural order for BGP peer groups globally and under address families.
+                       When `false`, preserves the legacy case-
+                       insensitive natural order for BGP peer groups globally and under address families.
 
                 """
 
@@ -83283,6 +83285,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
     """
     Opt-in to future EOS CLI behaviors which will become default behaviors in a future AVD major
     version.
+    Individual flags are unset by default. Unset flags behave as `false`, unless
+    `opt_in_through` includes the release where the behavior was introduced.
+    Explicit individual values
+    take precedence over `opt_in_through`.
 
     Subclass of AvdModel.
     """
@@ -84108,6 +84114,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 eos_config_future:
                    Opt-in to future EOS CLI behaviors which will become default behaviors in a future AVD major
                    version.
+                   Individual flags are unset by default. Unset flags behave as `false`, unless
+                   `opt_in_through` includes the release where the behavior was introduced.
+                   Explicit individual values
+                   take precedence over `opt_in_through`.
 
                    Subclass of AvdModel.
                 errdisable: Subclass of AvdModel.

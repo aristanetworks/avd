@@ -95,8 +95,8 @@ def test_reuses_templar_with_independent_render_variables(
     assert isinstance(first_vars, ChainMap)
     assert isinstance(second_vars, ChainMap)
     assert first_vars is not second_vars
-    assert first_vars.maps[0] is first_config
-    assert second_vars.maps[0] is second_config
+    assert first_vars.maps[1] is first_config
+    assert second_vars.maps[1] is second_config
     assert first_vars["hostname"] == "first-device"
     assert second_vars["hostname"] == "second-device"
     assert first_vars["_eos_cli_config_gen_hide_passwords"] is True
@@ -109,7 +109,8 @@ def test_get_device_config_hide_passwords_uses_structured_config_by_default(stru
     get_device_config(structured_config)
     rendered_template_vars = get_rendered_template_vars()
 
-    assert rendered_template_vars is structured_config
+    assert isinstance(rendered_template_vars, ChainMap)
+    assert rendered_template_vars.maps[1] is structured_config
     assert rendered_template_vars["eos_cli_config_gen_configuration"]["hide_passwords"] is True
     assert "_eos_cli_config_gen_hide_passwords" not in rendered_template_vars
 
@@ -122,7 +123,7 @@ def test_get_device_config_hide_passwords_configuration_overrides_structured_con
     rendered_template_vars = get_rendered_template_vars()
 
     assert isinstance(rendered_template_vars, ChainMap)
-    assert rendered_template_vars.maps == [structured_config, {"_eos_cli_config_gen_hide_passwords": False}]
+    assert rendered_template_vars.maps[1] is structured_config
     assert rendered_template_vars["_eos_cli_config_gen_hide_passwords"] is False
     assert rendered_template_vars["eos_cli_config_gen_configuration"]["hide_passwords"] is True
     assert structured_config == original_structured_config
@@ -156,7 +157,8 @@ def test_get_device_doc_hide_passwords_uses_structured_config_by_default(structu
     get_device_doc(structured_config)
     rendered_template_vars = get_rendered_template_vars()
 
-    assert rendered_template_vars is structured_config
+    assert isinstance(rendered_template_vars, ChainMap)
+    assert rendered_template_vars.maps[1] is structured_config
     assert rendered_template_vars["eos_cli_config_gen_documentation"]["hide_passwords"] is True
     assert "_eos_cli_config_gen_hide_passwords" not in rendered_template_vars
 
@@ -169,7 +171,7 @@ def test_get_device_doc_hide_passwords_configuration_overrides_structured_config
     rendered_template_vars = get_rendered_template_vars()
 
     assert isinstance(rendered_template_vars, ChainMap)
-    assert rendered_template_vars.maps == [structured_config, {"_eos_cli_config_gen_hide_passwords": False}]
+    assert rendered_template_vars.maps[1] is structured_config
     assert rendered_template_vars["_eos_cli_config_gen_hide_passwords"] is False
     assert rendered_template_vars["eos_cli_config_gen_documentation"]["hide_passwords"] is True
     assert structured_config == original_structured_config
@@ -196,3 +198,29 @@ def test_get_device_doc_hide_passwords_configuration_updates_dumped_eosconfig(st
     assert isinstance(rendered_template_vars, ChainMap)
     assert rendered_template_vars["_eos_cli_config_gen_hide_passwords"] is False
     assert rendered_template_vars["eos_cli_config_gen_documentation"]["hide_passwords"] is True
+
+
+@pytest.mark.parametrize(("renderer", "configuration_type"), [(get_device_config, ConfigRenderConfiguration), (get_device_doc, DocRenderConfiguration)])
+@pytest.mark.parametrize("as_model", [False, True])
+@pytest.mark.parametrize("internal_hide_passwords", [None, False, True])
+def test_future_settings_preserve_render_option_precedence(
+    renderer: Callable[..., str],
+    configuration_type: type[ConfigRenderConfiguration | DocRenderConfiguration],
+    as_model: bool,
+    internal_hide_passwords: bool | None,
+) -> None:
+    """Resolve future settings while retaining explicit flags, password precedence, and caller inputs."""
+    inputs = {"hostname": "test", "eos_config_future": {"opt_in_through": "6.3", "render_spanning_tree_portfast_edge": False}}
+    if internal_hide_passwords is not None:
+        inputs["_eos_cli_config_gen_hide_passwords"] = internal_hide_passwords
+    original = deepcopy(inputs)
+    data = EOSConfig._from_dict(inputs) if as_model else inputs
+    renderer(data, configuration=configuration_type(hide_passwords=True))
+    rendered = get_rendered_template_vars()
+    assert rendered["hostname"] == "test"
+    assert rendered["eos_config_future"]["render_monitor_layer1_without_enabled"] is True
+    assert rendered["eos_config_future"]["render_spanning_tree_portfast_edge"] is False
+    assert rendered["_eos_cli_config_gen_hide_passwords"] is (True if internal_hide_passwords is None else internal_hide_passwords)
+    assert inputs == original
+    if as_model:
+        assert data._as_dict() == original

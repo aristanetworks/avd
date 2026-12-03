@@ -7,8 +7,8 @@
 
     | Variable | Type | Required | Default | Value Restrictions | Description |
     | -------- | ---- | -------- | ------- | ------------------ | ----------- |
-    | [<samp>avd_design_future</samp>](## "avd_design_future") | Dictionary |  |  |  | Opt-in to future AVD behaviors which will become default behaviors in a future AVD major version. |
-    | [<samp>&nbsp;&nbsp;opt_in_through</samp>](## "avd_design_future.opt_in_through") | String |  |  | Valid Values:<br>- <code>6.1</code><br>- <code>6.2</code><br>- <code>6.3</code><br>- <code>6.4</code><br>- <code>6.5</code><br>- <code>6.6</code> | Enable all future AVD Design behaviors introduced in the selected AVD release or earlier.<br>This setting only affects `avd_design_future` and does not opt in to behaviors in the other future namespace.<br>Explicit individual settings take precedence, including `false` and `null`.<br>When omitted, individual behaviors remain disabled unless explicitly enabled. |
+    | [<samp>avd_design_future</samp>](## "avd_design_future") | Dictionary |  |  |  | Opt-in to future AVD behaviors which will become default behaviors in a future AVD major version.<br>Individual flags are unset by default. Unset flags behave as `false`, unless `opt_in_through` includes the release where the behavior was introduced.<br>Explicit individual values take precedence over `opt_in_through`. |
+    | [<samp>&nbsp;&nbsp;opt_in_through</samp>](## "avd_design_future.opt_in_through") | String |  |  | Valid Values:<br>- <code>6.1</code><br>- <code>6.2</code><br>- <code>6.3</code><br>- <code>6.4</code><br>- <code>6.5</code><br>- <code>6.6</code> | Enable all future AVD Design behaviors introduced in the selected AVD release or earlier.<br>This setting only affects `avd_design_future` and does not opt in to behaviors in the other future namespace.<br>Explicit individual settings take precedence, including `false`. A flag set to `null` is treated as unset and follows `opt_in_through`.<br>When omitted, individual behaviors remain disabled unless explicitly enabled. |
     | [<samp>&nbsp;&nbsp;accept_dhcp_default_route_for_mgmt_ip_dhcp</samp>](## "avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp") | Boolean |  |  |  | Available from AVD 6.2.0.<br>Configure management interface to accept DHCP default route when the management IP is set to 'dhcp'. |
     | [<samp>&nbsp;&nbsp;accept_ra_default_route_for_ipv6_mgmt_ip_auto_config</samp>](## "avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config") | Boolean |  |  |  | Available from AVD 6.4.0.<br>Configure management interface to accept Router Advertisement default route when the IPv6 management IP is set to 'auto-config'. |
     | [<samp>&nbsp;&nbsp;accept_dhcp_default_route_for_inband_mgmt_ip_dhcp</samp>](## "avd_design_future.accept_dhcp_default_route_for_inband_mgmt_ip_dhcp") | Boolean |  |  |  | Available from AVD 6.3.0.<br>Configure inband management interface to accept DHCP default route when the inband management IP is set to 'dhcp'. |
@@ -37,11 +37,13 @@
 
     ```yaml
     # Opt-in to future AVD behaviors which will become default behaviors in a future AVD major version.
+    # Individual flags are unset by default. Unset flags behave as `false`, unless `opt_in_through` includes the release where the behavior was introduced.
+    # Explicit individual values take precedence over `opt_in_through`.
     avd_design_future:
 
       # Enable all future AVD Design behaviors introduced in the selected AVD release or earlier.
       # This setting only affects `avd_design_future` and does not opt in to behaviors in the other future namespace.
-      # Explicit individual settings take precedence, including `false` and `null`.
+      # Explicit individual settings take precedence, including `false`. A flag set to `null` is treated as unset and follows `opt_in_through`.
       # When omitted, individual behaviors remain disabled unless explicitly enabled.
       opt_in_through: <str; "6.1" | "6.2" | "6.3" | "6.4" | "6.5" | "6.6">
 

@@ -2529,8 +2529,13 @@ keys:
       adjust this number.'
   eos_config_future:
     type: dict
-    description: Opt-in to future EOS CLI behaviors which will become default behaviors
+    description: 'Opt-in to future EOS CLI behaviors which will become default behaviors
       in a future AVD major version.
+
+      Individual flags are unset by default. Unset flags behave as `false`, unless
+      `opt_in_through` includes the release where the behavior was introduced.
+
+      Explicit individual values take precedence over `opt_in_through`.'
     keys:
       opt_in_through:
         type: str
@@ -2547,7 +2552,8 @@ keys:
           This setting only affects `eos_config_future` and does not opt in to behaviors
           in the other future namespace.
 
-          Explicit individual settings take precedence, including `false` and `null`.
+          Explicit individual settings take precedence, including `false`. A flag
+          set to `null` is treated as unset and follows `opt_in_through`.
 
           When omitted, individual behaviors remain disabled unless explicitly enabled.'
       always_render_ip_routing_separator:
@@ -2583,7 +2589,7 @@ keys:
           When `true`, renders the new EOS CLI order using `ip_radius`, sorted by
           VRF name.
 
-          When `false` (default), renders the legacy CLI order using `ip_radius_source_interfaces`,
+          When `false`, renders the legacy CLI order using `ip_radius_source_interfaces`,
           sorted by source interface name.'
       new_ip_tacacs_cli_order:
         type: bool
@@ -2592,7 +2598,7 @@ keys:
           When `true`, renders the new EOS CLI order using `ip_tacacs`, sorted by
           VRF name.
 
-          When `false` (default), renders the legacy CLI order using `ip_tacacs_source_interfaces`,
+          When `false`, renders the legacy CLI order using `ip_tacacs_source_interfaces`,
           sorted by source interface name.'
       only_render_mpls_rsvp_with_settings:
         type: bool
@@ -2601,8 +2607,8 @@ keys:
           When `true`, only renders the `mpls rsvp` CLI block when at least one `mpls.rsvp.*`
           setting is defined.
 
-          When `false` (default), renders `mpls rsvp` whenever `mpls.rsvp` is defined,
-          even if no sub-settings are set.'
+          When `false`, renders `mpls rsvp` whenever `mpls.rsvp` is defined, even
+          if no sub-settings are set.'
       render_monitor_layer1_without_enabled:
         type: bool
         description: 'Available from AVD 6.3.0.
@@ -2611,7 +2617,7 @@ keys:
           / `monitor_layer1.logging_mac_fault` sub-setting is `true` no matter the
           value of `monitor_layer1.enabled` is `true` or `false`.
 
-          When `false` (default), renders the `monitor layer1` cli block only if `monitor_layer1.enabled`
+          When `false`, renders the `monitor layer1` cli block only if `monitor_layer1.enabled`
           is `true`.'
       render_spanning_tree_portfast_edge:
         type: bool
@@ -2621,8 +2627,8 @@ keys:
           and `port_channel_interfaces` when `spanning_tree_portfast` is set to `edge`,
           matching the running-config preserved by EOS 4.33.2F and later.
 
-          When `false` (default), renders the legacy `spanning-tree portfast` without
-          the `edge` keyword.'
+          When `false`, renders the legacy `spanning-tree portfast` without the `edge`
+          keyword.'
       only_render_separator_with_boot_secret_key:
         type: bool
         description: 'Available from AVD 6.4.0.
@@ -2630,7 +2636,7 @@ keys:
           When `true`, the ''!'' separator before ''boot secret'' is only rendered
           when `boot.secret.key` is provided.
 
-          When `false` (default), the ''!'' separator is always rendered when `boot.secret`
+          When `false`, the ''!'' separator is always rendered when `boot.secret`
           is defined, even if `boot.secret.key` is missing, for backward compatibility.'
       new_bgp_peer_group_cli_order:
         type: bool
@@ -2639,8 +2645,8 @@ keys:
           When `true`, renders BGP peer groups globally and under address families
           in case-sensitive natural order, matching EOS CLI ordering.
 
-          When `false` (default), preserves the legacy case-insensitive natural order
-          for BGP peer groups globally and under address families.'
+          When `false`, preserves the legacy case-insensitive natural order for BGP
+          peer groups globally and under address families.'
   errdisable:
     type: dict
     keys:

@@ -1248,11 +1248,14 @@ schemas/eos_config/docs/tables/metadata.md
 
 ## Future EOS CLI Behaviors
 
+Individual flags are unset by default. Unset flags behave as `false`, unless the corresponding `opt_in_through` selector includes the release where the behavior was introduced.
+Explicit individual values take precedence over the selector.
+
 Opt-in to future EOS CLI behaviors which will become default behaviors in a future AVD major version.
 
-Set `eos_config_future.opt_in_through` to a release from `"6.1"` through `"6.6"` to enable EOS CLI behaviors introduced in that release or earlier.
+Set `eos_config_future.opt_in_through` to a supported AVD minor release to enable EOS CLI behaviors introduced in that release or earlier.
 This selector only affects EOS CLI rendering. Omit it to keep legacy behavior unless individual settings enable future behavior.
-Explicit individual values take precedence, including `false` and `null`.
+Explicit individual values take precedence, including `false`. A flag set to `null` is treated as unset and follows `opt_in_through`.
 
 --8<--
 schemas/eos_config/docs/tables/eos-config-future.md

@@ -1931,9 +1931,10 @@ class EosDesigns(EosDesignsRootModel):
         This
         setting only affects `avd_design_future` and does not opt in to behaviors in the other future
         namespace.
-        Explicit individual settings take precedence, including `false` and `null`.
-        When omitted,
-        individual behaviors remain disabled unless explicitly enabled.
+        Explicit individual settings take precedence, including `false`. A flag set to `null` is
+        treated as unset and follows `opt_in_through`.
+        When omitted, individual behaviors remain disabled
+        unless explicitly enabled.
         """
         accept_dhcp_default_route_for_mgmt_ip_dhcp: bool | None
         """
@@ -2170,9 +2171,10 @@ class EosDesigns(EosDesignsRootModel):
                        This
                        setting only affects `avd_design_future` and does not opt in to behaviors in the other future
                        namespace.
-                       Explicit individual settings take precedence, including `false` and `null`.
-                       When omitted,
-                       individual behaviors remain disabled unless explicitly enabled.
+                       Explicit individual settings take precedence, including `false`. A flag set to `null` is
+                       treated as unset and follows `opt_in_through`.
+                       When omitted, individual behaviors remain disabled
+                       unless explicitly enabled.
                     accept_dhcp_default_route_for_mgmt_ip_dhcp:
                        Available from AVD 6.2.0.
                        Configure management interface to accept DHCP default route when the
@@ -125919,6 +125921,11 @@ class EosDesigns(EosDesignsRootModel):
     avd_design_future: AvdDesignFuture
     """
     Opt-in to future AVD behaviors which will become default behaviors in a future AVD major version.
+    Individual flags are unset by default. Unset flags behave as `false`, unless `opt_in_through`
+    includes the release where the behavior was introduced.
+    Explicit individual values take precedence
+    over `opt_in_through`.
+
     Subclass of AvdModel.
     """
     avd_digital_twin_mode: bool
@@ -126616,6 +126623,10 @@ class EosDesigns(EosDesignsRootModel):
     """
     Opt-in to future EOS CLI behaviors which will become default behaviors in a future AVD major
     version.
+    Individual flags are unset by default. Unset flags behave as `false`, unless
+    `opt_in_through` includes the release where the behavior was introduced.
+    Explicit individual values
+    take precedence over `opt_in_through`.
     """
     eos_designs_custom_templates: EosDesignsCustomTemplates
     """Subclass of AvdList with `EosDesignsCustomTemplatesItem` items."""
@@ -128478,6 +128489,11 @@ class EosDesigns(EosDesignsRootModel):
                 application_classification: Application traffic recognition configuration.
                 avd_design_future:
                    Opt-in to future AVD behaviors which will become default behaviors in a future AVD major version.
+                   Individual flags are unset by default. Unset flags behave as `false`, unless `opt_in_through`
+                   includes the release where the behavior was introduced.
+                   Explicit individual values take precedence
+                   over `opt_in_through`.
+
                    Subclass of AvdModel.
                 avd_digital_twin_mode:
                    PREVIEW: This option is marked as "preview", meaning the data models or generated configuration can
@@ -129012,6 +129028,10 @@ class EosDesigns(EosDesignsRootModel):
                 eos_config_future:
                    Opt-in to future EOS CLI behaviors which will become default behaviors in a future AVD major
                    version.
+                   Individual flags are unset by default. Unset flags behave as `false`, unless
+                   `opt_in_through` includes the release where the behavior was introduced.
+                   Explicit individual values
+                   take precedence over `opt_in_through`.
                 eos_designs_custom_templates: Subclass of AvdList with `EosDesignsCustomTemplatesItem` items.
                 eos_designs_documentation:
                    Control fabric documentation generation.

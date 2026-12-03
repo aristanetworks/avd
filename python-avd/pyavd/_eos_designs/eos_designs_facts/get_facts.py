@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any
 
 from pyavd._eos_designs.eos_designs_facts.generator import EosDesignsFactsGenerator
 from pyavd._eos_designs.shared_utils import SharedUtils
+from pyavd._eos_designs.shared_utils.future_settings import resolve_design_future_flags
 from pyavd._errors import AristaAvdDuplicateDataError, AristaAvdError, AristaAvdHostError, AristaAvdInvalidInputsError, AristaAvdMissingVariableError
 
 if TYPE_CHECKING:
@@ -62,6 +63,7 @@ def get_facts(
         inputs = all_inputs[hostname]
         if not isinstance(inputs, AVDDesign):
             inputs = AVDDesign._from_dict(inputs)
+        inputs = resolve_design_future_flags(inputs)
 
         peer_facts_generators[hostname] = _create_generator_instance(
             hostname, inputs, hostvars, templar, pool_manager, digital_twin, peer_facts_generators, mlag_groups
