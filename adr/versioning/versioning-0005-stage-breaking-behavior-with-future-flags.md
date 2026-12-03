@@ -1,8 +1,6 @@
 ---
 status: proposed
 date: 2026-12-02
-decision-type: prospective
-decision-makers: [AVD maintainers]
 ---
 <!--
   ~ Copyright (c) 2026 Arista Networks, Inc.
