@@ -62,6 +62,56 @@ router ospfv3 vrf {{ vrf.name }}
    {{ timer_ospfv3_lsa_tx_delay }}
 {%         set use_delimiter = true %}
 {%     endif %}
+{%     if vrf.lsa is arista.avd.defined
+           and (vrf.address_family_ipv4.enabled is not arista.avd.defined(true) or vrf.address_family_ipv4.lsa is not arista.avd.defined)
+           and (vrf.address_family_ipv6.enabled is not arista.avd.defined(true) or vrf.address_family_ipv6.lsa is not arista.avd.defined) %}
+{%         set lsa_limit_cli = "lsa limit " ~ vrf.lsa.limit %}
+{%         set lsa_limit_has_disabled_or_incident = vrf.lsa.disabled_time is arista.avd.defined
+               or vrf.lsa.incident_count.limit is arista.avd.defined
+               or vrf.lsa.incident_count.clear_timeout is arista.avd.defined %}
+{%         if vrf.lsa.warning_limit is arista.avd.defined %}
+{%             set lsa_limit_cli = lsa_limit_cli ~ " warning limit " ~ vrf.lsa.warning_limit ~ " percent" %}
+{%         endif %}
+{%         if vrf.lsa.disabled_time is arista.avd.defined %}
+{%             set lsa_limit_cli = lsa_limit_cli ~ " disabled-time " ~ vrf.lsa.disabled_time ~ " minutes" %}
+{%         endif %}
+{%         if vrf.lsa.incident_count.limit is arista.avd.defined %}
+{%             set lsa_limit_cli = lsa_limit_cli ~ " incident-count limit " ~ vrf.lsa.incident_count.limit %}
+{%         endif %}
+{%         if vrf.lsa.incident_count.clear_timeout is arista.avd.defined %}
+{%             set lsa_limit_cli = lsa_limit_cli ~ " incident-count clear-timeout " ~ vrf.lsa.incident_count.clear_timeout ~ " minutes" %}
+{%         endif %}
+{%         if not lsa_limit_has_disabled_or_incident and vrf.lsa.exceed_action_warn is arista.avd.defined(true) %}
+{%             set lsa_limit_cli = lsa_limit_cli ~ " exceed-action warn" %}
+{%         endif %}
+   {{ lsa_limit_cli }}
+{%         set use_delimiter = true %}
+{%     endif %}
+{%     if vrf.graceful_restart.enabled is arista.avd.defined(true)
+           and (vrf.address_family_ipv4.enabled is not arista.avd.defined(true) or vrf.address_family_ipv4.graceful_restart is not arista.avd.defined)
+           and (vrf.address_family_ipv6.enabled is not arista.avd.defined(true) or vrf.address_family_ipv6.graceful_restart is not arista.avd.defined) %}
+{%         set graceful_restart_cli = "graceful-restart" %}
+{%         if vrf.graceful_restart.grace_period is arista.avd.defined %}
+{%             set graceful_restart_cli = graceful_restart_cli ~ " grace-period " ~ vrf.graceful_restart.grace_period %}
+{%         endif %}
+   {{ graceful_restart_cli }}
+{%         set use_delimiter = true %}
+{%     endif %}
+{%     if vrf.graceful_restart_helper is arista.avd.defined(true)
+           and (vrf.address_family_ipv4.enabled is not arista.avd.defined(true)
+                or vrf.address_family_ipv4.graceful_restart_helper is not arista.avd.defined)
+           and (vrf.address_family_ipv6.enabled is not arista.avd.defined(true)
+                or vrf.address_family_ipv6.graceful_restart_helper is not arista.avd.defined) %}
+   graceful-restart-helper
+{%         set use_delimiter = true %}
+{%     elif vrf.graceful_restart_helper is arista.avd.defined(false)
+           and (vrf.address_family_ipv4.enabled is not arista.avd.defined(true)
+                or vrf.address_family_ipv4.graceful_restart_helper is not arista.avd.defined)
+           and (vrf.address_family_ipv6.enabled is not arista.avd.defined(true)
+                or vrf.address_family_ipv6.graceful_restart_helper is not arista.avd.defined) %}
+   no graceful-restart-helper
+{%         set use_delimiter = true %}
+{%     endif %}
 {%     if vrf.eos_cli is arista.avd.defined %}
    {{ vrf.eos_cli | indent(3, false) }}
 {%         set use_delimiter = true %}
@@ -168,6 +218,40 @@ router ospfv3 vrf {{ vrf.name }}
 {%             set timer_ospfv3_lsa_tx_delay = timer_ospfv3_lsa_tx_delay ~ " " ~ vrf.address_family_ipv4.timers.lsa.tx.delay.min %}
 {%             set timer_ospfv3_lsa_tx_delay = timer_ospfv3_lsa_tx_delay ~ " " ~ vrf.address_family_ipv4.timers.lsa.tx.delay.max %}
       {{ timer_ospfv3_lsa_tx_delay }}
+{%         endif %}
+{%         if vrf.address_family_ipv4.lsa is arista.avd.defined %}
+{%             set lsa_limit_cli = "lsa limit " ~ vrf.address_family_ipv4.lsa.limit %}
+{%             set lsa_limit_has_disabled_or_incident = vrf.address_family_ipv4.lsa.disabled_time is arista.avd.defined
+                   or vrf.address_family_ipv4.lsa.incident_count.limit is arista.avd.defined
+                   or vrf.address_family_ipv4.lsa.incident_count.clear_timeout is arista.avd.defined %}
+{%             if vrf.address_family_ipv4.lsa.warning_limit is arista.avd.defined %}
+{%                 set lsa_limit_cli = lsa_limit_cli ~ " warning limit " ~ vrf.address_family_ipv4.lsa.warning_limit ~ " percent" %}
+{%             endif %}
+{%             if vrf.address_family_ipv4.lsa.disabled_time is arista.avd.defined %}
+{%                 set lsa_limit_cli = lsa_limit_cli ~ " disabled-time " ~ vrf.address_family_ipv4.lsa.disabled_time ~ " minutes" %}
+{%             endif %}
+{%             if vrf.address_family_ipv4.lsa.incident_count.limit is arista.avd.defined %}
+{%                 set lsa_limit_cli = lsa_limit_cli ~ " incident-count limit " ~ vrf.address_family_ipv4.lsa.incident_count.limit %}
+{%             endif %}
+{%             if vrf.address_family_ipv4.lsa.incident_count.clear_timeout is arista.avd.defined %}
+{%                 set lsa_limit_cli = lsa_limit_cli ~ " incident-count clear-timeout " ~ vrf.address_family_ipv4.lsa.incident_count.clear_timeout ~ " minutes" %}
+{%             endif %}
+{%             if not lsa_limit_has_disabled_or_incident and vrf.address_family_ipv4.lsa.exceed_action_warn is arista.avd.defined(true) %}
+{%                 set lsa_limit_cli = lsa_limit_cli ~ " exceed-action warn" %}
+{%             endif %}
+      {{ lsa_limit_cli }}
+{%         endif %}
+{%         if vrf.address_family_ipv4.graceful_restart.enabled is arista.avd.defined(true) %}
+{%             set graceful_restart_cli = "graceful-restart" %}
+{%             if vrf.address_family_ipv4.graceful_restart.grace_period is arista.avd.defined %}
+{%                 set graceful_restart_cli = graceful_restart_cli ~ " grace-period " ~ vrf.address_family_ipv4.graceful_restart.grace_period %}
+{%             endif %}
+      {{ graceful_restart_cli }}
+{%         endif %}
+{%         if vrf.address_family_ipv4.graceful_restart_helper is arista.avd.defined(true) %}
+      graceful-restart-helper
+{%         elif vrf.address_family_ipv4.graceful_restart_helper is arista.avd.defined(false) %}
+      no graceful-restart-helper
 {%         endif %}
 {%     endif %}
 {%     if use_delimiter and vrf.address_family_ipv6.enabled is arista.avd.defined(true) %}
@@ -279,6 +363,40 @@ router ospfv3 vrf {{ vrf.name }}
 {%             set timer_ospfv3_lsa_tx_delay = timer_ospfv3_lsa_tx_delay ~ " " ~ vrf.address_family_ipv6.timers.lsa.tx.delay.max %}
       {{ timer_ospfv3_lsa_tx_delay }}
 {%         endif %}
+{%         if vrf.address_family_ipv6.lsa is arista.avd.defined %}
+{%             set lsa_limit_cli = "lsa limit " ~ vrf.address_family_ipv6.lsa.limit %}
+{%             set lsa_limit_has_disabled_or_incident = vrf.address_family_ipv6.lsa.disabled_time is arista.avd.defined
+                   or vrf.address_family_ipv6.lsa.incident_count.limit is arista.avd.defined
+                   or vrf.address_family_ipv6.lsa.incident_count.clear_timeout is arista.avd.defined %}
+{%             if vrf.address_family_ipv6.lsa.warning_limit is arista.avd.defined %}
+{%                 set lsa_limit_cli = lsa_limit_cli ~ " warning limit " ~ vrf.address_family_ipv6.lsa.warning_limit ~ " percent" %}
+{%             endif %}
+{%             if vrf.address_family_ipv6.lsa.disabled_time is arista.avd.defined %}
+{%                 set lsa_limit_cli = lsa_limit_cli ~ " disabled-time " ~ vrf.address_family_ipv6.lsa.disabled_time ~ " minutes" %}
+{%             endif %}
+{%             if vrf.address_family_ipv6.lsa.incident_count.limit is arista.avd.defined %}
+{%                 set lsa_limit_cli = lsa_limit_cli ~ " incident-count limit " ~ vrf.address_family_ipv6.lsa.incident_count.limit %}
+{%             endif %}
+{%             if vrf.address_family_ipv6.lsa.incident_count.clear_timeout is arista.avd.defined %}
+{%                 set lsa_limit_cli = lsa_limit_cli ~ " incident-count clear-timeout " ~ vrf.address_family_ipv6.lsa.incident_count.clear_timeout ~ " minutes" %}
+{%             endif %}
+{%             if not lsa_limit_has_disabled_or_incident and vrf.address_family_ipv6.lsa.exceed_action_warn is arista.avd.defined(true) %}
+{%                 set lsa_limit_cli = lsa_limit_cli ~ " exceed-action warn" %}
+{%             endif %}
+      {{ lsa_limit_cli }}
+{%         endif %}
+{%         if vrf.address_family_ipv6.graceful_restart.enabled is arista.avd.defined(true) %}
+{%             set graceful_restart_cli = "graceful-restart" %}
+{%             if vrf.address_family_ipv6.graceful_restart.grace_period is arista.avd.defined %}
+{%                 set graceful_restart_cli = graceful_restart_cli ~ " grace-period " ~ vrf.address_family_ipv6.graceful_restart.grace_period %}
+{%             endif %}
+      {{ graceful_restart_cli }}
+{%         endif %}
+{%         if vrf.address_family_ipv6.graceful_restart_helper is arista.avd.defined(true) %}
+      graceful-restart-helper
+{%         elif vrf.address_family_ipv6.graceful_restart_helper is arista.avd.defined(false) %}
+      no graceful-restart-helper
+{%         endif %}
 {%     endif %}
 {% endfor %}
 {% if router_ospfv3.router_id is arista.avd.defined
@@ -286,9 +404,12 @@ router ospfv3 vrf {{ vrf.name }}
       or router_ospfv3.bfd_adjacency_state_any is arista.avd.defined(true)
       or router_ospfv3.passive_interface_default is arista.avd.defined
       or router_ospfv3.auto_cost_reference_bandwidth is arista.avd.defined
+      or router_ospfv3.lsa is arista.avd.defined
       or router_ospfv3.timers.spf.delay is arista.avd.defined
       or router_ospfv3.timers.lsa.rx.min_interval is arista.avd.defined
       or router_ospfv3.timers.lsa.tx.delay is arista.avd.defined
+      or router_ospfv3.graceful_restart.enabled is arista.avd.defined(true)
+      or router_ospfv3.graceful_restart_helper is arista.avd.defined
       or router_ospfv3.address_family_ipv4.enabled is arista.avd.defined(true)
       or router_ospfv3.address_family_ipv6.enabled is arista.avd.defined(true)
       or router_ospfv3.eos_cli is arista.avd.defined %}
@@ -347,6 +468,56 @@ router ospfv3
 {%         set timer_ospfv3_lsa_tx_delay = timer_ospfv3_lsa_tx_delay ~ " " ~ router_ospfv3.timers.lsa.tx.delay.min %}
 {%         set timer_ospfv3_lsa_tx_delay = timer_ospfv3_lsa_tx_delay ~ " " ~ router_ospfv3.timers.lsa.tx.delay.max %}
    {{ timer_ospfv3_lsa_tx_delay }}
+{%         set use_delimiter = true %}
+{%     endif %}
+{%     if router_ospfv3.lsa is arista.avd.defined
+           and (router_ospfv3.address_family_ipv4.enabled is not arista.avd.defined(true) or router_ospfv3.address_family_ipv4.lsa is not arista.avd.defined)
+           and (router_ospfv3.address_family_ipv6.enabled is not arista.avd.defined(true) or router_ospfv3.address_family_ipv6.lsa is not arista.avd.defined) %}
+{%         set lsa_limit_cli = "lsa limit " ~ router_ospfv3.lsa.limit %}
+{%         set lsa_limit_has_disabled_or_incident = router_ospfv3.lsa.disabled_time is arista.avd.defined
+               or router_ospfv3.lsa.incident_count.limit is arista.avd.defined
+               or router_ospfv3.lsa.incident_count.clear_timeout is arista.avd.defined %}
+{%         if router_ospfv3.lsa.warning_limit is arista.avd.defined %}
+{%             set lsa_limit_cli = lsa_limit_cli ~ " warning limit " ~ router_ospfv3.lsa.warning_limit ~ " percent" %}
+{%         endif %}
+{%         if router_ospfv3.lsa.disabled_time is arista.avd.defined %}
+{%             set lsa_limit_cli = lsa_limit_cli ~ " disabled-time " ~ router_ospfv3.lsa.disabled_time ~ " minutes" %}
+{%         endif %}
+{%         if router_ospfv3.lsa.incident_count.limit is arista.avd.defined %}
+{%             set lsa_limit_cli = lsa_limit_cli ~ " incident-count limit " ~ router_ospfv3.lsa.incident_count.limit %}
+{%         endif %}
+{%         if router_ospfv3.lsa.incident_count.clear_timeout is arista.avd.defined %}
+{%             set lsa_limit_cli = lsa_limit_cli ~ " incident-count clear-timeout " ~ router_ospfv3.lsa.incident_count.clear_timeout ~ " minutes" %}
+{%         endif %}
+{%         if not lsa_limit_has_disabled_or_incident and router_ospfv3.lsa.exceed_action_warn is arista.avd.defined(true) %}
+{%             set lsa_limit_cli = lsa_limit_cli ~ " exceed-action warn" %}
+{%         endif %}
+   {{ lsa_limit_cli }}
+{%         set use_delimiter = true %}
+{%     endif %}
+{%     if router_ospfv3.graceful_restart.enabled is arista.avd.defined(true)
+           and (router_ospfv3.address_family_ipv4.enabled is not arista.avd.defined(true) or router_ospfv3.address_family_ipv4.graceful_restart is not arista.avd.defined)
+           and (router_ospfv3.address_family_ipv6.enabled is not arista.avd.defined(true) or router_ospfv3.address_family_ipv6.graceful_restart is not arista.avd.defined) %}
+{%         set graceful_restart_cli = "graceful-restart" %}
+{%         if router_ospfv3.graceful_restart.grace_period is arista.avd.defined %}
+{%             set graceful_restart_cli = graceful_restart_cli ~ " grace-period " ~ router_ospfv3.graceful_restart.grace_period %}
+{%         endif %}
+   {{ graceful_restart_cli }}
+{%         set use_delimiter = true %}
+{%     endif %}
+{%     if router_ospfv3.graceful_restart_helper is arista.avd.defined(true)
+           and (router_ospfv3.address_family_ipv4.enabled is not arista.avd.defined(true)
+                or router_ospfv3.address_family_ipv4.graceful_restart_helper is not arista.avd.defined)
+           and (router_ospfv3.address_family_ipv6.enabled is not arista.avd.defined(true)
+                or router_ospfv3.address_family_ipv6.graceful_restart_helper is not arista.avd.defined) %}
+   graceful-restart-helper
+{%         set use_delimiter = true %}
+{%     elif router_ospfv3.graceful_restart_helper is arista.avd.defined(false)
+           and (router_ospfv3.address_family_ipv4.enabled is not arista.avd.defined(true)
+                or router_ospfv3.address_family_ipv4.graceful_restart_helper is not arista.avd.defined)
+           and (router_ospfv3.address_family_ipv6.enabled is not arista.avd.defined(true)
+                or router_ospfv3.address_family_ipv6.graceful_restart_helper is not arista.avd.defined) %}
+   no graceful-restart-helper
 {%         set use_delimiter = true %}
 {%     endif %}
 {%     if router_ospfv3.eos_cli is arista.avd.defined %}
@@ -455,6 +626,40 @@ router ospfv3
 {%             set timer_ospfv3_lsa_tx_delay = timer_ospfv3_lsa_tx_delay ~ " " ~ router_ospfv3.address_family_ipv4.timers.lsa.tx.delay.min %}
 {%             set timer_ospfv3_lsa_tx_delay = timer_ospfv3_lsa_tx_delay ~ " " ~ router_ospfv3.address_family_ipv4.timers.lsa.tx.delay.max %}
       {{ timer_ospfv3_lsa_tx_delay }}
+{%         endif %}
+{%         if router_ospfv3.address_family_ipv4.lsa is arista.avd.defined %}
+{%             set lsa_limit_cli = "lsa limit " ~ router_ospfv3.address_family_ipv4.lsa.limit %}
+{%             set lsa_limit_has_disabled_or_incident = router_ospfv3.address_family_ipv4.lsa.disabled_time is arista.avd.defined
+                   or router_ospfv3.address_family_ipv4.lsa.incident_count.limit is arista.avd.defined
+                   or router_ospfv3.address_family_ipv4.lsa.incident_count.clear_timeout is arista.avd.defined %}
+{%             if router_ospfv3.address_family_ipv4.lsa.warning_limit is arista.avd.defined %}
+{%                 set lsa_limit_cli = lsa_limit_cli ~ " warning limit " ~ router_ospfv3.address_family_ipv4.lsa.warning_limit ~ " percent" %}
+{%             endif %}
+{%             if router_ospfv3.address_family_ipv4.lsa.disabled_time is arista.avd.defined %}
+{%                 set lsa_limit_cli = lsa_limit_cli ~ " disabled-time " ~ router_ospfv3.address_family_ipv4.lsa.disabled_time ~ " minutes" %}
+{%             endif %}
+{%             if router_ospfv3.address_family_ipv4.lsa.incident_count.limit is arista.avd.defined %}
+{%                 set lsa_limit_cli = lsa_limit_cli ~ " incident-count limit " ~ router_ospfv3.address_family_ipv4.lsa.incident_count.limit %}
+{%             endif %}
+{%             if router_ospfv3.address_family_ipv4.lsa.incident_count.clear_timeout is arista.avd.defined %}
+{%                 set lsa_limit_cli = lsa_limit_cli ~ " incident-count clear-timeout " ~ router_ospfv3.address_family_ipv4.lsa.incident_count.clear_timeout ~ " minutes" %}
+{%             endif %}
+{%             if not lsa_limit_has_disabled_or_incident and router_ospfv3.address_family_ipv4.lsa.exceed_action_warn is arista.avd.defined(true) %}
+{%                 set lsa_limit_cli = lsa_limit_cli ~ " exceed-action warn" %}
+{%             endif %}
+      {{ lsa_limit_cli }}
+{%         endif %}
+{%         if router_ospfv3.address_family_ipv4.graceful_restart.enabled is arista.avd.defined(true) %}
+{%             set graceful_restart_cli = "graceful-restart" %}
+{%             if router_ospfv3.address_family_ipv4.graceful_restart.grace_period is arista.avd.defined %}
+{%                 set graceful_restart_cli = graceful_restart_cli ~ " grace-period " ~ router_ospfv3.address_family_ipv4.graceful_restart.grace_period %}
+{%             endif %}
+      {{ graceful_restart_cli }}
+{%         endif %}
+{%         if router_ospfv3.address_family_ipv4.graceful_restart_helper is arista.avd.defined(true) %}
+      graceful-restart-helper
+{%         elif router_ospfv3.address_family_ipv4.graceful_restart_helper is arista.avd.defined(false) %}
+      no graceful-restart-helper
 {%         endif %}
 {%     endif %}
 {%     if use_delimiter and router_ospfv3.address_family_ipv6.enabled is arista.avd.defined(true) %}
@@ -565,6 +770,40 @@ router ospfv3
 {%             set timer_ospfv3_lsa_tx_delay = timer_ospfv3_lsa_tx_delay ~ " " ~ router_ospfv3.address_family_ipv6.timers.lsa.tx.delay.min %}
 {%             set timer_ospfv3_lsa_tx_delay = timer_ospfv3_lsa_tx_delay ~ " " ~ router_ospfv3.address_family_ipv6.timers.lsa.tx.delay.max %}
       {{ timer_ospfv3_lsa_tx_delay }}
+{%         endif %}
+{%         if router_ospfv3.address_family_ipv6.lsa is arista.avd.defined %}
+{%             set lsa_limit_cli = "lsa limit " ~ router_ospfv3.address_family_ipv6.lsa.limit %}
+{%             set lsa_limit_has_disabled_or_incident = router_ospfv3.address_family_ipv6.lsa.disabled_time is arista.avd.defined
+                   or router_ospfv3.address_family_ipv6.lsa.incident_count.limit is arista.avd.defined
+                   or router_ospfv3.address_family_ipv6.lsa.incident_count.clear_timeout is arista.avd.defined %}
+{%             if router_ospfv3.address_family_ipv6.lsa.warning_limit is arista.avd.defined %}
+{%                 set lsa_limit_cli = lsa_limit_cli ~ " warning limit " ~ router_ospfv3.address_family_ipv6.lsa.warning_limit ~ " percent" %}
+{%             endif %}
+{%             if router_ospfv3.address_family_ipv6.lsa.disabled_time is arista.avd.defined %}
+{%                 set lsa_limit_cli = lsa_limit_cli ~ " disabled-time " ~ router_ospfv3.address_family_ipv6.lsa.disabled_time ~ " minutes" %}
+{%             endif %}
+{%             if router_ospfv3.address_family_ipv6.lsa.incident_count.limit is arista.avd.defined %}
+{%                 set lsa_limit_cli = lsa_limit_cli ~ " incident-count limit " ~ router_ospfv3.address_family_ipv6.lsa.incident_count.limit %}
+{%             endif %}
+{%             if router_ospfv3.address_family_ipv6.lsa.incident_count.clear_timeout is arista.avd.defined %}
+{%                 set lsa_limit_cli = lsa_limit_cli ~ " incident-count clear-timeout " ~ router_ospfv3.address_family_ipv6.lsa.incident_count.clear_timeout ~ " minutes" %}
+{%             endif %}
+{%             if not lsa_limit_has_disabled_or_incident and router_ospfv3.address_family_ipv6.lsa.exceed_action_warn is arista.avd.defined(true) %}
+{%                 set lsa_limit_cli = lsa_limit_cli ~ " exceed-action warn" %}
+{%             endif %}
+      {{ lsa_limit_cli }}
+{%         endif %}
+{%         if router_ospfv3.address_family_ipv6.graceful_restart.enabled is arista.avd.defined(true) %}
+{%             set graceful_restart_cli = "graceful-restart" %}
+{%             if router_ospfv3.address_family_ipv6.graceful_restart.grace_period is arista.avd.defined %}
+{%                 set graceful_restart_cli = graceful_restart_cli ~ " grace-period " ~ router_ospfv3.address_family_ipv6.graceful_restart.grace_period %}
+{%             endif %}
+      {{ graceful_restart_cli }}
+{%         endif %}
+{%         if router_ospfv3.address_family_ipv6.graceful_restart_helper is arista.avd.defined(true) %}
+      graceful-restart-helper
+{%         elif router_ospfv3.address_family_ipv6.graceful_restart_helper is arista.avd.defined(false) %}
+      no graceful-restart-helper
 {%         endif %}
 {%     endif %}
 {% endif %}
