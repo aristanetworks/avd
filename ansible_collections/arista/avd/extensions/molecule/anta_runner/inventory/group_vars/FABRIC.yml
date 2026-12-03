@@ -141,5 +141,5 @@ validation_profiles:
     parent_profile: profile1
     hardware:
       ignore_no_transceivers: false
-  - name: profile5
+  - name: profile5 # Test case for excluding devices from the ANTA execution inventory.
     skip_device_tests: true
