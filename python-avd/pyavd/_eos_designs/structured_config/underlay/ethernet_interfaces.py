@@ -9,6 +9,7 @@ from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._eos_designs.structured_config.constants import INTERNET_EXIT_DIRECT_NAT_PROFILE_NAME
 from pyavd._eos_designs.structured_config.structured_config_generator import structured_config_contributor
 from pyavd._errors import AristaAvdInvalidInputsError, AristaAvdMissingVariableError
+from pyavd._utils.default import default
 from pyavd._utils.password_utils.password import ospf_message_digest_encrypt
 from pyavd.api.interface_descriptions import InterfaceDescriptionData
 
@@ -270,7 +271,9 @@ class EthernetInterfacesMixin(Protocol):
             self.custom_structured_configs.nested.ethernet_interfaces.obtain(l3_interface.name)._deepmerge(
                 l3_interface.structured_config, list_merge=self.custom_structured_configs.list_merge_strategy
             )
-        interface.sflow.enable = self.structured_config_utils.get_interface_sflow(interface.name, self.inputs.fabric_sflow.l3_interfaces)
+        interface.sflow.enable = self.structured_config_utils.get_interface_sflow(
+            interface.name, default(l3_interface.sflow, self.inputs.fabric_sflow.l3_interfaces)
+        )
 
         if (
             self.shared_utils.is_wan_router
