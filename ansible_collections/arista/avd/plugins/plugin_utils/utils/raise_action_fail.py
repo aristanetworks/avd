@@ -5,17 +5,18 @@
 
 from ansible.errors import AnsibleActionFail
 
+from ansible_collections.arista.avd.plugins.plugin_utils.constants import ANSIBLE_ABOVE_2_19
+
 
 def raise_action_fail(message: str, exception: Exception | None = None) -> None:
     """
-    Raise AnsibleActionFail with a complete message and an unmodified exception chain.
+    Raise AnsibleActionFail with context and an unmodified exception chain.
 
-    Ansible 2.19+ normally appends cause messages when rendering failures. Disable
-    that augmentation on the outer error, since its message already contains the
-    diagnostic. Older versions ignore this attribute and display the outer message.
+    Ansible 2.19+ includes cause messages when rendering the failure. Older versions
+    require the immediate exception's message to be included in the outer message.
 
     Args:
-        message: The complete error message to display.
+        message: Context for the failure, without the original exception's message.
         exception: The original exception (optional). Its message, arguments, and
                    traceback chain will be preserved.
 
@@ -25,8 +26,6 @@ def raise_action_fail(message: str, exception: Exception | None = None) -> None:
     References:
         https://docs.ansible.com/projects/ansible/latest/porting_guides/porting_guide_core_2.19.html#contextual-warnings-and-errors
     """
-    failure = AnsibleActionFail(message)
-    # Ansible's formatter retains cause events and tracebacks, but omits their text
-    # from the summary when this flag is false. Do not mutate the source exceptions.
-    failure._include_cause_message = False
-    raise failure from exception
+    if not ANSIBLE_ABOVE_2_19 and exception is not None and (detail := str(exception)):
+        message = f"{message.rstrip('. ')}: {detail}"
+    raise AnsibleActionFail(message) from exception

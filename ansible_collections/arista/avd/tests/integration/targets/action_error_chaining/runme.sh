@@ -14,7 +14,7 @@ output_file=$(mktemp)
 trap 'rm -f "$output_file"' EXIT
 ansible-playbook -i localhost, -c local playbook.yml "$@" 2>&1 | tee "$output_file"
 
-# The summary excludes nested causes, but Ansible 2.19+ must retain their tracebacks.
+# Ansible 2.19+ must also retain nested cause tracebacks when rendering the summary.
 python - "$output_file" <<'PY'
 import sys
 from pathlib import Path

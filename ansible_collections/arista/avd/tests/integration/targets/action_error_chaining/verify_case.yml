@@ -9,12 +9,13 @@
   ansible.builtin.assert:
     that:
       - probe_result.failed
-      - (probe_result.msg | trim) == expected_message
-      - "'CHAIN_ROOT_DIAGNOSTIC' not in probe_result.msg"
+      - (probe_result.msg | trim) == (expected_message ~ expected_cause)
   vars:
     expected_message: >-
-      Error during plugin 'error_chaining_probe' execution:{{
+      Error during plugin 'error_chaining_probe' execution{{
         '' if probe_case == 'empty' else
-        " CHAIN_VISIBLE_DIAGNOSTIC for host 'leaf1'." if probe_case == 'rendered' else
-        ' CHAIN_VISIBLE_DIAGNOSTIC'
+        ": CHAIN_VISIBLE_DIAGNOSTIC for host 'leaf1'." if probe_case == 'rendered' else
+        ': CHAIN_VISIBLE_DIAGNOSTIC'
       }}
+    expected_cause: >-
+      {{ ': CHAIN_ROOT_DIAGNOSTIC' if probe_case == 'explicit' and ansible_version.full is version('2.19', '>=') else '' }}

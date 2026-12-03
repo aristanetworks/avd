@@ -9,6 +9,7 @@ from typing import NoReturn
 import pytest
 from ansible.errors import AnsibleActionFail
 
+from ansible_collections.arista.avd.plugins.plugin_utils.constants import ANSIBLE_ABOVE_2_19
 from ansible_collections.arista.avd.plugins.plugin_utils.utils.raise_action_fail import raise_action_fail
 
 
@@ -55,9 +56,10 @@ def test_preserves_source_exception(source: Exception) -> None:
         _raise_source(source)
     original_traceback = source.__traceback__
     with pytest.raises(AnsibleActionFail) as exc_info:
-        raise_action_fail(message, source)
+        raise_action_fail("Plugin failed", source)
 
     assert str(exc_info.value) == message
+    assert exc_info.value.args == (("Plugin failed",) if ANSIBLE_ABOVE_2_19 else (message,))
     assert exc_info.value.__cause__ is source
     assert source.args == original_args
     assert str(source) == original_text
@@ -66,8 +68,8 @@ def test_preserves_source_exception(source: Exception) -> None:
 
 
 @pytest.mark.parametrize("chain", ["explicit", "implicit", "suppressed"])
-def test_preserves_nested_chain_without_augmenting_summary(chain: str) -> None:
-    """Retain nested diagnostics for debugging without adding them to the task summary."""
+def test_preserves_nested_chain_with_versioned_summary(chain: str) -> None:
+    """Let modern Ansible render causes while legacy versions keep the immediate diagnostic."""
     with pytest.raises(RuntimeError) as source_info:
         _raise_nested_chain(chain)
     source = source_info.value
@@ -78,9 +80,12 @@ def test_preserves_nested_chain_without_augmenting_summary(chain: str) -> None:
     original_suppression = source.__suppress_context__
 
     with pytest.raises(AnsibleActionFail) as exc_info:
-        raise_action_fail("Plugin failed: Visible diagnostic", source)
+        raise_action_fail("Plugin failed", source)
 
-    assert str(exc_info.value) == "Plugin failed: Visible diagnostic"
+    expected_message = "Plugin failed: Visible diagnostic"
+    if ANSIBLE_ABOVE_2_19 and chain == "explicit":
+        expected_message += ": Root diagnostic"
+    assert str(exc_info.value) == expected_message
     assert exc_info.value.__cause__ is source
     assert source.args == original_args == ("Visible diagnostic",)
     assert original_context.args == ("Root diagnostic",)
