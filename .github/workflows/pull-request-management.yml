@@ -207,12 +207,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
-          version: "0.10.9"
+          version-file: "pyproject.toml"
           python-version: "3.11"
       - name: Check uv lock files are fresh
-        run: uv lock --project . --python 3.11 --fork-strategy requires-python --check
+        run: uv lock --check
 
   # -------------------------------------- #
   # Build PyAVD wheel and upload artifact

@@ -83,6 +83,26 @@ make pyavd-editable-install
     You may be required to set `ansible_python_interpreter` in your Ansible inventory.
     For more information consult with the [Ansible documentation](https://docs.ansible.com/ansible/latest/reference_appendices/python_3_support.html#using-python-3-on-the-managed-machines-with-commands-and-playbooks).
 
+## Dependency lock maintenance
+
+The repository root and the `python-avd` workspace member share one checked-in `uv.lock`.
+After editing either project's dependencies, update and validate the lock from the repository root:
+
+```shell
+uv lock
+uv lock --check
+```
+
+Use a uv version satisfying `[tool.uv].required-version` in the root `pyproject.toml`.
+CI selects the latest version satisfying this requirement; Renovate uses the matching constraint in `.github/renovate.jsonc`.
+uv is installed separately from the development dependency groups.
+
+`uv lock` preserves existing locked versions where possible. Renovate's scheduled lock maintenance uses `uv lock --upgrade`
+to refresh all dependencies, subject to the repository's release-age settings.
+
+The lock check validates that the shared lock matches both manifests. Existing `pip install` and `uv pip install`
+commands resolve dependencies independently and do not install from this lock.
+
 ## Running from source
 
 Ansible-AVD is able to detect when it is running from source, and will prepend the Python Path with the path to the PyAVD source. This ensures that running Ansible-AVD from source will also use PyAVD from the same source.
