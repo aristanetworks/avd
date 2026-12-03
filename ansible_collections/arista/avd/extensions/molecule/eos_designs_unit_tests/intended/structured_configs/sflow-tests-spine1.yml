@@ -108,6 +108,69 @@ ethernet_interfaces:
     enable: true
   switchport:
     enabled: false
+- name: Ethernet15
+  description: Fabric True. Profile Unset. Interface True. sFlow Support True. Subinterface Support True. Result True
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: true
+  switchport:
+    enabled: false
+- name: Ethernet16
+  description: Fabric True. Profile Unset. Interface False. sFlow Support True. Subinterface Support True. Result False
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: false
+  switchport:
+    enabled: false
+- name: Ethernet17
+  description: Fabric True. Profile Unset. Interface Unset. sFlow Support True. Subinterface Support True. Result True
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: true
+  switchport:
+    enabled: false
+- name: Ethernet18
+  description: Fabric True. Profile True. Interface Unset. sFlow Support True. Subinterface Support True. Result True
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: true
+  switchport:
+    enabled: false
+- name: Ethernet19
+  description: Fabric True. Profile False. Interface Unset. sFlow Support True. Subinterface Support True. Result False
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: false
+  switchport:
+    enabled: false
+- name: Ethernet20
+  description: Fabric True. Profile True. Interface False. sFlow Support True. Subinterface Support True. Result False
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: false
+  switchport:
+    enabled: false
+- name: Ethernet21
+  description: Fabric True. Profile False. Interface True. sFlow Support True. Subinterface Support True. Result True
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: true
+  switchport:
+    enabled: false
 - name: Ethernet9
   description: P2P_sflow-tests-spine2_Ethernet9
   shutdown: false
