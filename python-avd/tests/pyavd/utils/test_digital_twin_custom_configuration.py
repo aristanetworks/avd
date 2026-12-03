@@ -8,8 +8,9 @@ from typing import Any
 
 import pytest
 
+from pyavd import validate_inputs
 from pyavd._errors import AristaAvdInvalidInputsError
-from pyavd._utils.digital_twin_custom_configuration import merge_act_custom_configuration
+from pyavd._utils.digital_twin_custom_configuration import merge_act_custom_configuration, validate_act_topology
 
 NODE_TYPES = [
     ("veos", "veos"),
@@ -378,7 +379,7 @@ def test_colliding_custom_root_keys_raise(first_key: str, second_key: str) -> No
         merge_act_custom_configuration(topology, custom_configuration)
 
     assert str(exc_info.value) == (
-        f"'digital_twin.act_custom_configuration' contains both '{first_key}' and '{second_key}', "
+        f"'digital_twin_act_custom_configuration' contains both '{first_key}' and '{second_key}', "
         f"which normalize to '{first_key.replace('_', '-')}'. Define the section once."
     )
     assert topology == original_topology
@@ -539,7 +540,7 @@ def test_duplicate_custom_node_names_raise(second_type: str) -> None:
 
 @pytest.mark.parametrize("node_definitions", ["invalid", {"name": "node1"}, [{"version": "missing-name"}], [{"name": 42}], ["invalid-node"]])
 def test_unknown_node_types_require_named_node_lists(node_definitions: Any) -> None:
-    with pytest.raises(AristaAvdInvalidInputsError, match=r"digital_twin\.act_custom_configuration\.nodes\.future_node_type"):
+    with pytest.raises(AristaAvdInvalidInputsError, match=r"digital_twin_act_custom_configuration\.nodes\.future_node_type"):
         merge_act_custom_configuration({}, {"nodes": {"future_node_type": node_definitions}})
 
 
@@ -598,3 +599,120 @@ def test_empty_custom_links_preserve_native_topology(custom_configuration: dict[
 
     assert result == original_topology
     assert topology == original_topology
+
+
+@pytest.mark.parametrize(
+    "custom_configuration",
+    [
+        {"veos": {"password": "custom-password"}},
+        {"nodes": {"tools_server": [{"name": "tools1", "version": "ubuntu-2204-lts"}]}},
+        {"nodes": {"dmf": [{"name": "dmf1", "fabric": {"filter": "filter1"}}]}},
+        {"links": [{"description": "incomplete custom link"}]},
+    ],
+)
+def test_custom_act_inputs_allow_partial_overrides(custom_configuration: dict[str, Any]) -> None:
+    """Input validation postpones missing-field checks until after the merge."""
+    result = validate_inputs({"fabric_name": "FABRIC", "digital_twin_act_custom_configuration": custom_configuration})
+
+    assert not result.validation_result.violations
+    assert result.validated_data is not None
+    assert result.validated_data["digital_twin_act_custom_configuration"] == custom_configuration
+
+
+@pytest.mark.parametrize(
+    ("custom_configuration", "field"),
+    [
+        ({"veos": {"username": "root", "password": "password"}}, "username"),
+        ({"nodes": {"tools_server": [{"name": "tools1", "ip_addr": "invalid"}]}}, "ip_addr"),
+        ({"links": [{"connection": ["one", "two", "three"]}]}, "connection"),
+    ],
+)
+def test_relaxed_act_inputs_still_validate_supplied_values(custom_configuration: dict[str, Any], field: str) -> None:
+    """Supplied values must satisfy their constraints even when required fields are skipped."""
+    result = validate_inputs({"fabric_name": "FABRIC", "digital_twin_act_custom_configuration": custom_configuration})
+
+    assert result.validated_data is None
+    assert any(field in violation.path for violation in result.validation_result.violations)
+
+
+def test_validate_merged_act_topology_accepts_partial_overrides_and_additional_fields() -> None:
+    """Native values complete partial overrides, and validation leaves additional ACT fields untouched."""
+    topology = {
+        "veos": {"username": "arista", "password": "native-password"},
+        "tools-server": {"username": "arista", "password": "tools-password"},
+        "nodes": [
+            {"leaf1": {"node_type": "veos", "version": "4.34.1F"}},
+            {"tools1": {"node_type": "tools-server", "ip_addr": "192.0.2.10/24"}},
+            {
+                "dmf1": {
+                    "node_type": "dmf",
+                    "ip_addr": "192.0.2.20/24",
+                    "fabric": {"core": "core1", "filter": "old-filter", "delivery": "delivery1"},
+                }
+            },
+        ],
+    }
+    custom_configuration = {
+        "veos": {"password": "custom-password"},
+        "nodes": {
+            "tools_server": [{"name": "tools1", "version": "ubuntu-2204-lts", "extra": {"enabled": False, "count": 0}}],
+            "dmf": [{"name": "dmf1", "fabric": {"filter": "filter1"}}],
+            "future_node_type": [{"name": "future1", "extra": "value"}],
+        },
+        "settings": {"future_setting": ["second", "first"]},
+        "future_section": {"enabled": False},
+    }
+    result = merge_act_custom_configuration(topology, custom_configuration)
+    original_result = deepcopy(result)
+
+    validate_act_topology(result)
+
+    # Assert that validation does not mutate result
+    assert result == original_result
+    assert result["veos"] == {"username": "arista", "password": "custom-password"}
+    assert result["nodes"][1]["tools1"] == {
+        "node_type": "tools-server",
+        "ip_addr": "192.0.2.10/24",
+        "version": "ubuntu-2204-lts",
+        "extra": {"enabled": False, "count": 0},
+    }
+    assert result["nodes"][2]["dmf1"]["fabric"] == {"core": "core1", "filter": "filter1", "delivery": "delivery1"}
+    assert result["nodes"][3] == {"future1": {"node_type": "future-node-type", "extra": "value"}}
+    assert result["settings"] == {"future_setting": ["second", "first"]}
+    assert result["future-section"] == {"enabled": False}
+
+
+@pytest.mark.parametrize(
+    ("topology", "field"),
+    [
+        ({"veos": {"password": "password"}}, "username"),
+        ({"tools-server": {"username": "arista"}}, "password"),
+        ({"veos": {"username": "root", "password": "password"}}, "username"),
+        ({"nodes": [{"tools1": {"node_type": "tools-server"}}]}, "ip_addr"),
+        ({"nodes": [{"tools1": {"node_type": "tools-server", "ip_addr": "invalid"}}]}, "ip_addr"),
+        ({"nodes": [{"dmf1": {"node_type": "dmf", "ip_addr": "192.0.2.20/24", "fabric": {"core": "core1"}}}]}, "filter"),
+        ({"links": [{"description": "missing connection"}]}, "connection"),
+        ({"links": [{"connection": ["one", "two", "three"]}]}, "connection"),
+    ],
+)
+def test_validate_act_topology_rejects_invalid_merged_data(topology: dict[str, Any], field: str) -> None:
+    """The merged topology must contain required fields and valid values."""
+    with pytest.raises(AristaAvdInvalidInputsError, match=rf"(?s)Invalid ACT topology.*{field}"):
+        validate_act_topology(topology)
+
+
+@pytest.mark.parametrize("node_type", [None, "", 42])
+def test_validate_act_topology_requires_node_type_for_schema_selection(node_type: Any) -> None:
+    """A node needs a type so validation can select its schema."""
+    with pytest.raises(AristaAvdInvalidInputsError, match=r"Node 'leaf1'.*node_type"):
+        validate_act_topology({"nodes": [{"leaf1": {"node_type": node_type}}]})
+
+
+def test_changing_node_type_enforces_required_fields_of_the_merged_type() -> None:
+    """Changing a node to tools-server makes its management address mandatory."""
+    topology = {"nodes": [{"node1": {"node_type": "veos"}}]}
+    custom_configuration = {"nodes": {"tools_server": [{"name": "node1"}]}}
+    result = merge_act_custom_configuration(topology, custom_configuration)
+
+    with pytest.raises(AristaAvdInvalidInputsError, match=r"(?s)Invalid ACT topology.*ip_addr"):
+        validate_act_topology(result)

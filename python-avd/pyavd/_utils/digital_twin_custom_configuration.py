@@ -3,10 +3,11 @@
 # that can be found in the LICENSE file.
 from __future__ import annotations
 
+import json
 from dataclasses import fields
 from typing import Any
 
-from pyavd._errors import AristaAvdInvalidInputsError
+from pyavd._errors import AristaAvdInvalidInputsError, AvdValidationError
 from pyavd.api.fabric_documentation import ACTDigitalTwin
 
 from .merge import merge
@@ -31,7 +32,7 @@ def merge_act_custom_configuration(topology: dict[str, Any], custom_configuratio
         normalized_key = key.replace("_", "-")
         if normalized_key in original_root_keys:
             msg = (
-                f"'digital_twin.act_custom_configuration' contains both '{original_root_keys[normalized_key]}' and '{key}', "
+                f"'digital_twin_act_custom_configuration' contains both '{original_root_keys[normalized_key]}' and '{key}', "
                 f"which normalize to '{normalized_key}'. Define the section once."
             )
             raise AristaAvdInvalidInputsError(msg)
@@ -60,17 +61,49 @@ def _normalize_act_custom_nodes(custom_nodes: dict[str, Any]) -> dict[str, dict[
     nodes: dict[str, dict[str, Any]] = {}
     for node_type, node_definitions in custom_nodes.items():
         if not isinstance(node_definitions, list):
-            msg = f"Expected a list of nodes under 'digital_twin.act_custom_configuration.nodes.{node_type}'."
+            msg = f"Expected a list of nodes under 'digital_twin_act_custom_configuration.nodes.{node_type}'."
             raise AristaAvdInvalidInputsError(msg)
         for node in node_definitions:
             if not isinstance(node, dict) or not isinstance(name := node.get("name"), str) or not name:
-                msg = f"Each node under 'digital_twin.act_custom_configuration.nodes.{node_type}' must be a dictionary with a non-empty string 'name'."
+                msg = f"Each node under 'digital_twin_act_custom_configuration.nodes.{node_type}' must be a dictionary with a non-empty string 'name'."
                 raise AristaAvdInvalidInputsError(msg)
             if name in nodes:
-                msg = f"Custom ACT node '{name}' is defined more than once under 'digital_twin.act_custom_configuration.nodes'."
+                msg = f"Custom ACT node '{name}' is defined more than once under 'digital_twin_act_custom_configuration.nodes'."
                 raise AristaAvdInvalidInputsError(msg)
             nodes[name] = {
                 "node_type": node_type.replace("_", "-"),
                 **{key: value for key, value in node.items() if key not in ("name", "node_type")},
             }
     return nodes
+
+
+def validate_act_topology(topology: dict[str, Any]) -> None:
+    """Check the merged topology against the full schema after partial overrides have been applied."""
+    from pyavd_utils.validation import validate_json_with_adhoc_schema  # noqa: PLC0415
+
+    # Present ACT's node list in the grouped input format expected by the schema
+    validation_data = {key.replace("-", "_"): value for key, value in topology.items() if key != "nodes"}
+    if topology.get("nodes"):
+        nodes: dict[str, list[dict[str, Any]]] = {}
+        for node in topology["nodes"]:
+            for name, attributes in node.items():
+                node_type = attributes.get("node_type")
+                if not isinstance(node_type, str) or not node_type:
+                    msg = f"Node '{name}' in the merged ACT topology must have a non-empty string 'node_type'."
+                    raise AristaAvdInvalidInputsError(msg)
+                nodes.setdefault(node_type.replace("-", "_"), []).append({**attributes, "name": name})
+        validation_data["nodes"] = nodes
+
+    validation_result = validate_json_with_adhoc_schema(data_as_json=json.dumps(validation_data), schema_as_json=_get_act_validation_schema_json())
+    if validation_result.violations:
+        details = "\n".join(str(AvdValidationError.from_violation(violation)) for violation in validation_result.violations)
+        msg = f"Invalid ACT topology after merging 'digital_twin_act_custom_configuration':\n{details}"
+        raise AristaAvdInvalidInputsError(msg)
+
+
+def _get_act_validation_schema_json() -> str:
+    """Serialize the resolved ACT schema with required-key checks enabled for the merged result."""
+    from pyavd._schema.store import create_store  # noqa: PLC0415
+
+    schema = create_store()["eos_designs"]["keys"]["digital_twin_act_custom_configuration"]
+    return json.dumps({key: value for key, value in schema.items() if key != "relaxed_validation"})

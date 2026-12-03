@@ -23,7 +23,7 @@ from ansible_collections.arista.avd.plugins.plugin_utils.utils.avd_action_plugin
 # Remove once we drop ansible-core <2.20; ansible-test then pins coverage >=7.10.1.
 if TYPE_CHECKING:  # pragma: no cover
     from pyavd._eos_designs.eos_designs_facts.schema import EosDesignsFacts
-    from pyavd._utils.digital_twin_custom_configuration import merge_act_custom_configuration
+    from pyavd._utils.digital_twin_custom_configuration import merge_act_custom_configuration, validate_act_topology
     from pyavd._utils.get import get
     from pyavd._utils.normalize_yaml_data import normalize_yaml_data as _normalize_yaml_data
     from pyavd._utils.strip_empties import strip_empties_from_dict
@@ -33,7 +33,7 @@ if TYPE_CHECKING:  # pragma: no cover
 
 try:
     from pyavd._eos_designs.eos_designs_facts.schema import EosDesignsFacts
-    from pyavd._utils.digital_twin_custom_configuration import merge_act_custom_configuration
+    from pyavd._utils.digital_twin_custom_configuration import merge_act_custom_configuration, validate_act_topology
     from pyavd._utils.get import get
     from pyavd._utils.normalize_yaml_data import normalize_yaml_data as _normalize_yaml_data
     from pyavd._utils.strip_empties import strip_empties_from_dict
@@ -130,7 +130,10 @@ class ActionModule(AVDActionPlugin):
         if output.digital_twin:
             content = strip_empties_from_dict(_normalize_yaml_data(output.digital_twin))
             if isinstance(output.digital_twin, ACTDigitalTwin):
-                content = merge_act_custom_configuration(content, self.load_act_custom_configuration(task_vars["inventory_hostname"]))
+                merged_content = merge_act_custom_configuration(content, self.load_act_custom_configuration(task_vars["inventory_hostname"]))
+                if merged_content != content:
+                    validate_act_topology(merged_content)
+                content = merged_content
             # for cLab we want empty `prefix` at all times in the topology to avoid modifying hostnames
             if isinstance(output.digital_twin, ContainerlabDigitalTwin):
                 interface_mapping = content.pop("interface_mapping", None)
@@ -212,4 +215,4 @@ class ActionModule(AVDActionPlugin):
         file_path = get_validated_inputs_path(self.tmp_dir, hostname)
 
         file_handler = AVDFileHandler(AVDVaultHandler(self._loader))
-        return get(file_handler.load_json(file_path), "digital_twin.act_custom_configuration")
+        return get(file_handler.load_json(file_path), "digital_twin_act_custom_configuration")

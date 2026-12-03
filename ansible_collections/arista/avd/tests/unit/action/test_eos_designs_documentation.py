@@ -16,6 +16,7 @@ from ansible.errors import AnsibleActionFail
 
 from ansible_collections.arista.avd.plugins.action.eos_designs_documentation import ActionModule, _normalize_yaml_data
 from ansible_collections.arista.avd.plugins.plugin_utils.utils import get_tmp_paths
+from pyavd._errors import AristaAvdInvalidInputsError
 from pyavd.api.fabric_documentation import (
     ACTDigitalTwin,
     ActLinkSettings,
@@ -430,7 +431,7 @@ def test_main_merges_custom_settings_after_normalizing_native_dataclasses(
         patch(f"{MODULE_PATH}.write_file", return_value=True) as write_file_mock,
     ):
         module.main(
-            task_vars={"fabric_name": FABRIC_NAME, "inventory_hostname": "leaf1", "digital_twin": {"act_custom_configuration": {"settings": custom_settings}}}
+            task_vars={"fabric_name": FABRIC_NAME, "inventory_hostname": "leaf1", "digital_twin_act_custom_configuration": {"settings": custom_settings}}
         )
 
     write_file_mock.assert_called_once()
@@ -448,7 +449,7 @@ def test_main_merges_custom_settings_after_normalizing_native_dataclasses(
             id="task-host-overrides-digital-twin",
         ),
         pytest.param(
-            {"digital_twin": {"act_custom_configuration": {"veos": {"username": "unvalidated-user"}}}},
+            {"digital_twin_act_custom_configuration": {"veos": {"username": "unvalidated-user"}}},
             id="task-configuration-differs-from-validated",
         ),
     ],
@@ -470,9 +471,9 @@ def test_main_merges_custom_configuration_from_validated_task_host_inputs(
         "links": [{"connection": ["leaf1:Ethernet2", "tools1:eth2"], "extra_setting": {"enabled": False, "count": 0, "empty_mapping": {}}}],
     }
     (validated_path / "leaf1.json").write_text(
-        json.dumps({"digital_twin": {"act_custom_configuration": {"veos": {"username": "other-user", "password": "other-password"}}}}), encoding="utf-8"
+        json.dumps({"digital_twin_act_custom_configuration": {"veos": {"username": "other-user", "password": "other-password"}}}), encoding="utf-8"
     )
-    (validated_path / "leaf2.json").write_text(json.dumps({"digital_twin": {"act_custom_configuration": custom_configuration}}), encoding="utf-8")
+    (validated_path / "leaf2.json").write_text(json.dumps({"digital_twin_act_custom_configuration": custom_configuration}), encoding="utf-8")
     output = _empty_output()
     native_credentials = {"username": "native-user", "password": "native-password"}
     output.digital_twin = ACTDigitalTwin(
@@ -531,7 +532,7 @@ def test_main_merges_custom_configuration_from_validated_task_host_inputs(
     assert output.digital_twin == original_topology
 
 
-@pytest.mark.parametrize("validated_inputs", [{}, {"digital_twin": {"environment": "act"}}, {"digital_twin": {"act_custom_configuration": {}}}])
+@pytest.mark.parametrize("validated_inputs", [{}, {"digital_twin": {"environment": "act"}}, {"digital_twin_act_custom_configuration": {}}])
 def test_main_preserves_native_topology_when_task_host_has_no_custom_configuration(
     action_module: Callable[..., ActionModule], tmp_path: Path, validated_inputs: dict
 ) -> None:
@@ -540,7 +541,7 @@ def test_main_preserves_native_topology_when_task_host_has_no_custom_configurati
     module._loader._vault.secrets = []
     _templated_path, validated_path = get_tmp_paths(str(tmp_path))
     (validated_path / "leaf1.json").write_text(
-        json.dumps({"digital_twin": {"act_custom_configuration": {"veos": {"username": "other-user", "password": "other-password"}}}}), encoding="utf-8"
+        json.dumps({"digital_twin_act_custom_configuration": {"veos": {"username": "other-user", "password": "other-password"}}}), encoding="utf-8"
     )
     (validated_path / "leaf2.json").write_text(json.dumps(validated_inputs), encoding="utf-8")
     output = _empty_output()
@@ -567,7 +568,7 @@ def test_main_preserves_native_topology_when_task_host_has_no_custom_configurati
             task_vars={
                 "fabric_name": FABRIC_NAME,
                 "inventory_hostname": "leaf2",
-                "digital_twin": {"act_custom_configuration": {"veos": {"username": "other-user", "password": "other-password"}}},
+                "digital_twin_act_custom_configuration": {"veos": {"username": "other-user", "password": "other-password"}},
             }
         )
 
@@ -582,7 +583,7 @@ def test_load_act_custom_configuration_preserves_undeclared_settings(action_modu
     module._loader._vault.secrets = []
     _templated_path, validated_path = get_tmp_paths(str(tmp_path))
     custom_configuration = {"settings": {"extra_setting": {"enabled": False, "count": 0, "values": ["second", "first"]}}}
-    (validated_path / "leaf1.json").write_text(json.dumps({"digital_twin": {"act_custom_configuration": custom_configuration}}), encoding="utf-8")
+    (validated_path / "leaf1.json").write_text(json.dumps({"digital_twin_act_custom_configuration": custom_configuration}), encoding="utf-8")
 
     assert module.load_act_custom_configuration("leaf1") == custom_configuration
 
@@ -605,9 +606,85 @@ def test_main_reports_missing_validated_inputs_for_act_overrides(action_module: 
             task_vars={
                 "fabric_name": FABRIC_NAME,
                 "inventory_hostname": "leaf2",
-                "digital_twin": {"act_custom_configuration": {"settings": {"legacy_eos_versioning": False}}},
+                "digital_twin_act_custom_configuration": {"settings": {"legacy_eos_versioning": False}},
             }
         )
+
+
+@pytest.mark.parametrize(
+    ("custom_configuration", "changed"),
+    [
+        (None, False),
+        ({}, False),
+        ({"settings": {"empty": None}}, False),
+        ({"veos": {"username": "native-user"}}, False),
+        ({"veos": {"password": "custom-password"}}, True),
+        ({"settings": {"legacy_eos_versioning": False}}, True),
+        ({"nodes": {"veos": [{"name": "leaf1"}]}}, True),
+        ({"links": [{"connection": ["leaf1:Ethernet1", "leaf2:Ethernet1"]}]}, True),
+    ],
+)
+def test_main_validates_act_topology_only_when_merge_changes_content(
+    action_module: Callable[..., ActionModule], tmp_path: Path, custom_configuration: dict | None, changed: bool
+) -> None:
+    """Unchanged merges skip validation, while changed output is validated before writing."""
+    module = action_module(ActionModule)
+    output = _empty_output()
+    native_credentials = {"username": "native-user", "password": "native-password"}
+    output.digital_twin = ACTDigitalTwin(nodes=(), veos=ActNodeTypeSettings(**native_credentials))
+    with (
+        patch.object(
+            module,
+            "_validate_args",
+            return_value={**BASE_VALIDATED_ARGS, "digital_twin": True, "digital_twin_file": str(tmp_path / "topology.yml"), "mode": "0o664"},
+        ),
+        patch.object(module, "load_facts", return_value={}),
+        patch.object(module, "read_structured_configs", return_value={}),
+        patch.object(module, "load_act_custom_configuration", return_value=custom_configuration),
+        patch(f"{MODULE_PATH}.get_fabric_documentation", return_value=output),
+        patch(f"{MODULE_PATH}.validate_act_topology") as validate_topology,
+        patch(f"{MODULE_PATH}.write_file", return_value=True) as write_file_mock,
+    ):
+        module.main(task_vars={"fabric_name": FABRIC_NAME, "inventory_hostname": "leaf1"})
+
+    write_file_mock.assert_called_once()
+    if changed:
+        validate_topology.assert_called_once_with(yaml.safe_load(write_file_mock.call_args.kwargs["content"]))
+    else:
+        validate_topology.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("custom_configuration", "field"),
+    [
+        ({"tools_server": {"password": "password"}}, "username"),
+        ({"nodes": {"tools_server": [{"name": "tools1"}]}}, "ip_addr"),
+        ({"links": [{"description": "missing connection"}]}, "connection"),
+    ],
+)
+def test_main_rejects_incomplete_act_configuration_before_writing(
+    action_module: Callable[..., ActionModule], tmp_path: Path, custom_configuration: dict, field: str
+) -> None:
+    """Validation errors prevent an incomplete topology from being written."""
+    module = action_module(ActionModule)
+    output = _empty_output()
+    output.digital_twin = ACTDigitalTwin(nodes=())
+    with (
+        patch.object(
+            module,
+            "_validate_args",
+            return_value={**BASE_VALIDATED_ARGS, "digital_twin": True, "digital_twin_file": str(tmp_path / "topology.yml"), "mode": "0o664"},
+        ),
+        patch.object(module, "load_facts", return_value={}),
+        patch.object(module, "read_structured_configs", return_value={}),
+        patch.object(module, "load_act_custom_configuration", return_value=custom_configuration),
+        patch(f"{MODULE_PATH}.get_fabric_documentation", return_value=output),
+        patch(f"{MODULE_PATH}.write_file") as write_file_mock,
+        pytest.raises(AristaAvdInvalidInputsError, match=rf"(?s)Invalid ACT topology.*{field}"),
+    ):
+        module.main(task_vars={"fabric_name": FABRIC_NAME, "inventory_hostname": "leaf1"})
+
+    write_file_mock.assert_not_called()
 
 
 # ---------------------------------------------------------------------------
