@@ -43,8 +43,10 @@ def test_host_invalid_inputs_preserves_category_and_original_host() -> None:
     [("", ValueError, "host must not be empty"), (None, TypeError, "host must be a string"), (1, TypeError, "host must be a string")],
 )
 def test_invalid_inputs_requires_valid_host(host: object, exception: type[Exception], message: str) -> None:
+    error = AristaAvdInvalidInputsError("Invalid input")
+
     with pytest.raises(exception, match=message):
-        AristaAvdInvalidInputsError("Invalid input").as_host_error(host)
+        error.as_host_error(host)
 
 
 @pytest.mark.parametrize("existing_host", [None, "spine1"])
@@ -59,9 +61,10 @@ def test_facts_invalid_inputs_preserves_host_and_exception_chain(monkeypatch: py
     generator = Mock()
     generator.render.side_effect = render
     monkeypatch.setattr("pyavd._eos_designs.eos_designs_facts.get_facts._create_generator_instance", Mock(return_value=generator))
+    inputs = {"leaf1": AVDDesign._from_dict({})}
 
     with pytest.raises(AristaAvdHostInvalidInputsError) as exc_info:
-        get_facts({"leaf1": AVDDesign._from_dict({})})
+        get_facts(inputs)
 
     result = exc_info.value
     assert result.host == (existing_host or "leaf1")
