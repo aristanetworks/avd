@@ -32,11 +32,11 @@ class AvdIpAddressingProtocol(UtilsMixin, AvdFactsProtocol, Protocol):
 
     def mgmt_ip(self) -> str:
         """Return the calculated OOB management IPv4 address with its subnet prefix length."""
-        return self._mgmt_ip(self.shared_utils.node_config.mgmt_subnet, self.shared_utils.node_config.mgmt_ip_offset, 4)
+        return self._mgmt_ip(self._mgmt_subnet, self._mgmt_ip_offset, 4)
 
     def ipv6_mgmt_ip(self) -> str:
         """Return the calculated OOB management IPv6 address with its subnet prefix length."""
-        return self._mgmt_ip(self.shared_utils.node_config.ipv6_mgmt_subnet, self.shared_utils.node_config.ipv6_mgmt_ip_offset, 6)
+        return self._mgmt_ip(self._ipv6_mgmt_subnet, self._ipv6_mgmt_ip_offset, 6)
 
     def _mgmt_ip(self, subnet: str | None, offset: int, version: Literal[4, 6]) -> str:
         """Calculate one management address without enumerating hosts or changing node numbering."""
@@ -50,7 +50,7 @@ class AvdIpAddressingProtocol(UtilsMixin, AvdFactsProtocol, Protocol):
             msg = f"Invalid '{subnet_key}: {subnet}': {error}"
             raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname) from error
 
-        mgmt_id = self.shared_utils.node_config.mgmt_id
+        mgmt_id = self._mgmt_id
         id_key = "mgmt_id"
         if mgmt_id is None:
             mgmt_id = self.shared_utils.id
