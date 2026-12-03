@@ -31,7 +31,6 @@ jobs:
     needs:
       - file-changes
       - build_pyavd
-      - lock_files
       - build_collection
       - python_type_checking
       - python_requirements
@@ -68,7 +67,7 @@ jobs:
               .value.result == "success" or
               (.value.result == "skipped" and (
                 (.key == "python_requirements" and $requirements == "false") or
-                (.key == "lock_files" and $lock_files == "false") or
+                (.key == "test_pyavd" and $event != "merge_group" and $lock_files == "false") or
                 ($repository != "aristanetworks/avd" and (.key | IN("upload_ansible_coverage", "upload_pyavd_coverage"))) or
                 ($event != "merge_group" and (.key | IN(
                   "molecule_eos_cli_config_gen",
@@ -77,7 +76,6 @@ jobs:
                   "molecule_anta_runner",
                   "e2e",
                   "e2e_coverage",
-                  "test_pyavd",
                   "generate_pyavd_coverage_report",
                   "upload_pyavd_coverage",
                   "check_built_docs_links"
@@ -194,25 +192,6 @@ jobs:
           })')
 
           echo "matrix=$JSON_ARRAY" >> $GITHUB_OUTPUT
-
-  # ----------------------------------- #
-  # uv lock file freshness
-  # ----------------------------------- #
-  lock_files:
-    name: Check uv lock files
-    runs-on: ubuntu-latest
-    needs: [file-changes]
-    if: needs.file-changes.outputs.lock_files == 'true'
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-        with:
-          version-file: "pyproject.toml"
-          python-version: "3.11"
-      - name: Check uv lock files are fresh
-        run: uv lock --check
 
   # -------------------------------------- #
   # Build PyAVD wheel and upload artifact
@@ -1053,6 +1032,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: [file-changes]
     if: |
+      needs.file-changes.outputs.lock_files == 'true' ||
       needs.file-changes.outputs.eos_design == 'true' ||
       needs.file-changes.outputs.config_gen == 'true' ||
       needs.file-changes.outputs.plugins == 'true' ||
@@ -1073,24 +1053,23 @@ jobs:
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: ${{ matrix.python }}
-      - name: Install test requirements
+      - name: Install locked test requirements
         run: |
-          uv venv
-          uv pip install --group pytest --group coverage \
-            -e python-avd -e development/coverage_plugins
+          uv sync --locked --all-packages --no-default-groups --group pytest --group coverage
+          uv pip install --python .venv/bin/python --no-deps -e development/coverage_plugins
       - name: Build schemas and templates
         run: |
-          uv run --no-project python python-avd/scripts/compile_templates.py
-          uv run --no-project python python-avd/scripts/build_schemas.py
+          uv run --no-sync python python-avd/scripts/compile_templates.py
+          uv run --no-sync python python-avd/scripts/build_schemas.py
       - name: Run pytest for Python ${{ matrix.python }}
         if: matrix.python != '3.12'
-        run: uv run --no-project python -m pytest
+        run: uv run --no-sync python -m pytest
       - name: Run pytest with coverage for Python 3.12
         if: matrix.python == '3.12'
         run: |
-          uv run --no-project python -m coverage erase
-          uv run --no-project python -m coverage run -m pytest
-          uv run --no-project python -m coverage combine
+          uv run --no-sync python -m coverage erase
+          uv run --no-sync python -m coverage run -m pytest
+          uv run --no-sync python -m coverage combine
       - name: Rename the coverage file
         if: matrix.python == '3.12'
         run: |

@@ -2,51 +2,51 @@ version = 1
 revision = 5
 requires-python = ">=3.11"
 resolution-markers = [
-    "python_full_version >= '3.15' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.15' and sys_platform == 'linux' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.15' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version >= '3.15' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy' and extra != 'group-7-avd-dev-pytest'",
+    "python_full_version >= '3.15' and sys_platform == 'linux' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy' and extra != 'group-7-avd-dev-pytest'",
+    "python_full_version >= '3.15' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy' and extra != 'group-7-avd-dev-pytest'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.15' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy' and extra != 'group-7-avd-dev-pytest'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.15' and sys_platform == 'linux' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy' and extra != 'group-7-avd-dev-pytest'",
+    "python_full_version >= '3.12' and python_full_version < '3.15' and sys_platform == 'emscripten' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy' and extra != 'group-7-avd-dev-pytest'",
+    "python_full_version >= '3.11.5' and ((python_full_version < '3.15' and sys_platform != 'emscripten' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy' and extra != 'group-7-avd-dev-pytest') or (python_full_version < '3.12' and sys_platform == 'emscripten' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy' and extra != 'group-7-avd-dev-pytest'))",
+    "python_full_version < '3.11.5' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy' and extra != 'group-7-avd-dev-pytest'",
+    "python_full_version < '3.11.5' and sys_platform == 'linux' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy' and extra != 'group-7-avd-dev-pytest'",
+    "python_full_version < '3.11.5' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy' and extra != 'group-7-avd-dev-pytest'",
     "python_full_version >= '3.15' and sys_platform == 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version >= '3.15' and sys_platform == 'linux' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version >= '3.15' and sys_platform != 'linux' and sys_platform != 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.15' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.15' and sys_platform == 'linux' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.15' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version == '3.14.*' and sys_platform == 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version == '3.14.*' and sys_platform == 'linux' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version == '3.14.*' and sys_platform != 'linux' and sys_platform != 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version == '3.14.*' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version == '3.14.*' and sys_platform == 'linux' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version == '3.14.*' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version == '3.13.*' and sys_platform == 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version == '3.13.*' and sys_platform == 'linux' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version == '3.13.*' and sys_platform != 'linux' and sys_platform != 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version == '3.13.*' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version == '3.13.*' and sys_platform == 'linux' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version == '3.13.*' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.12' and python_full_version < '3.15' and sys_platform == 'emscripten' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy'",
     "python_full_version == '3.12.*' and sys_platform == 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version == '3.12.*' and sys_platform == 'linux' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version == '3.12.*' and sys_platform != 'linux' and sys_platform != 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version < '3.11.5' and sys_platform == 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'linux' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version < '3.11.5' and sys_platform == 'linux' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform != 'linux' and sys_platform != 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version < '3.11.5' and sys_platform != 'linux' and sys_platform != 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version >= '3.15' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version >= '3.15' and sys_platform == 'linux' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version >= '3.15' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version == '3.14.*' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version == '3.14.*' and sys_platform == 'linux' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version == '3.14.*' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version == '3.13.*' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version == '3.13.*' and sys_platform == 'linux' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version == '3.13.*' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version == '3.12.*' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version == '3.12.*' and sys_platform == 'linux' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version == '3.12.*' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.11.5' and python_full_version < '3.15' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.11.5' and python_full_version < '3.15' and sys_platform == 'linux' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.11.5' and ((python_full_version < '3.15' and sys_platform != 'emscripten' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy') or (python_full_version < '3.12' and sys_platform == 'emscripten' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy'))",
-    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'linux' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform != 'linux' and sys_platform != 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'linux' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version < '3.11.5' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version < '3.11.5' and sys_platform == 'linux' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version < '3.11.5' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version < '3.11.5' and sys_platform == 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version < '3.11.5' and sys_platform == 'linux' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version < '3.11.5' and sys_platform != 'linux' and sys_platform != 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version < '3.11.5' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'linux' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version < '3.11.5' and sys_platform == 'linux' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version < '3.11.5' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
 ]
 conflicts = [[
@@ -55,6 +55,9 @@ conflicts = [[
 ], [
     { package = "avd-dev", group = "dev" },
     { package = "avd-dev", group = "molecule-legacy" },
+], [
+    { package = "avd-dev", group = "molecule-legacy" },
+    { package = "avd-dev", group = "pytest" },
 ]]
 
 [options]
@@ -81,8 +84,10 @@ name = "ansible-compat"
 version = "26.6.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "ansible-core", version = "2.17.14", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.13' or extra == 'group-7-avd-dev-molecule-legacy'" },
-    { name = "ansible-core", version = "2.22.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy'" },
+    { name = "ansible-core", version = "2.17.14", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'group-7-avd-dev-molecule-legacy'" },
+    { name = "ansible-core", version = "2.19.11", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
+    { name = "ansible-core", version = "2.21.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.12.*' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
+    { name = "ansible-core", version = "2.22.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
     { name = "jsonschema" },
     { name = "packaging" },
     { name = "pyyaml" },
@@ -98,45 +103,72 @@ name = "ansible-core"
 version = "2.17.14"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "python_full_version >= '3.15' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.15' and sys_platform == 'linux' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.15' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.12' and python_full_version < '3.15' and sys_platform == 'emscripten' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version == '3.12.*' and sys_platform == 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version == '3.12.*' and sys_platform == 'linux' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version == '3.12.*' and sys_platform != 'linux' and sys_platform != 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version == '3.12.*' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version == '3.12.*' and sys_platform == 'linux' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version == '3.12.*' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.11.5' and python_full_version < '3.15' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.11.5' and python_full_version < '3.15' and sys_platform == 'linux' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.11.5' and ((python_full_version < '3.15' and sys_platform != 'emscripten' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy') or (python_full_version < '3.12' and sys_platform == 'emscripten' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy'))",
-    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'linux' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform != 'linux' and sys_platform != 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'linux' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version < '3.11.5' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version < '3.11.5' and sys_platform == 'linux' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version < '3.11.5' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version < '3.11.5' and sys_platform == 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version < '3.11.5' and sys_platform == 'linux' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version < '3.11.5' and sys_platform != 'linux' and sys_platform != 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version < '3.11.5' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version < '3.11.5' and sys_platform == 'linux' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version < '3.11.5' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version >= '3.15' and sys_platform == 'linux2'",
+    "python_full_version >= '3.15' and sys_platform == 'linux'",
+    "python_full_version >= '3.15' and sys_platform != 'linux' and sys_platform != 'linux2'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.15' and sys_platform == 'linux2'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.15' and sys_platform == 'linux'",
+    "python_full_version >= '3.12' and python_full_version < '3.15' and sys_platform == 'emscripten'",
+    "python_full_version >= '3.11.5' and ((python_full_version < '3.12' and sys_platform == 'emscripten') or (python_full_version < '3.15' and sys_platform != 'emscripten' and sys_platform != 'linux' and sys_platform != 'linux2'))",
+    "python_full_version < '3.11.5' and sys_platform == 'linux2'",
+    "python_full_version < '3.11.5' and sys_platform == 'linux'",
+    "python_full_version < '3.11.5' and sys_platform != 'linux' and sys_platform != 'linux2'",
 ]
 dependencies = [
-    { name = "cryptography", marker = "python_full_version < '3.13' or extra == 'group-7-avd-dev-molecule-legacy'" },
-    { name = "jinja2", marker = "python_full_version < '3.13' or extra == 'group-7-avd-dev-molecule-legacy'" },
-    { name = "packaging", marker = "python_full_version < '3.13' or extra == 'group-7-avd-dev-molecule-legacy'" },
-    { name = "pyyaml", marker = "python_full_version < '3.13' or extra == 'group-7-avd-dev-molecule-legacy'" },
-    { name = "resolvelib", marker = "python_full_version < '3.13' or extra == 'group-7-avd-dev-molecule-legacy'" },
+    { name = "cryptography", marker = "extra == 'group-7-avd-dev-molecule-legacy'" },
+    { name = "jinja2", marker = "extra == 'group-7-avd-dev-molecule-legacy'" },
+    { name = "packaging", marker = "extra == 'group-7-avd-dev-molecule-legacy'" },
+    { name = "pyyaml", marker = "extra == 'group-7-avd-dev-molecule-legacy'" },
+    { name = "resolvelib", marker = "extra == 'group-7-avd-dev-molecule-legacy'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/ff/80/2925a0564f6f99a8002c3be3885b83c3a1dc5f57ebf00163f528889865f5/ansible_core-2.17.14.tar.gz", hash = "sha256:7c17fee39f8c29d70e3282a7e9c10bd70d5cd4fd13ddffc5dcaa52adbd142ff8", size = 3119687, upload-time = "2025-09-08T18:28:03.158Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/86/29/d694562f1a875b50aa74f691521fe493704f79cf1938cd58f28f7e2327d2/ansible_core-2.17.14-py3-none-any.whl", hash = "sha256:34a49582a57c2f2af17ede2cefd3b3602a2d55d22089f3928570d52030cafa35", size = 2189656, upload-time = "2025-09-08T18:28:00.375Z" },
+]
+
+[[package]]
+name = "ansible-core"
+version = "2.19.11"
+source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'linux2'",
+    "python_full_version < '3.11.5' and sys_platform == 'linux2'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'linux'",
+    "python_full_version < '3.11.5' and sys_platform == 'linux'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform != 'linux' and sys_platform != 'linux2'",
+    "python_full_version < '3.11.5' and sys_platform != 'linux' and sys_platform != 'linux2'",
+]
+dependencies = [
+    { name = "cryptography", marker = "python_full_version < '3.12' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
+    { name = "jinja2", marker = "python_full_version < '3.12' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
+    { name = "packaging", marker = "python_full_version < '3.12' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
+    { name = "pyyaml", marker = "python_full_version < '3.12' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
+    { name = "resolvelib", marker = "python_full_version < '3.12' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/59/db/7d3c7be76df6fc3707db05a151b530a298bb37080fc9ecc669dbd7e82b28/ansible_core-2.19.11.tar.gz", hash = "sha256:e8d541720050fc0a7ddb568cde779cce25a9cf470aa489e63ee10d1c94df4248", size = 3430025, upload-time = "2026-06-18T19:37:36.721Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/5d/ad/a1b84d6e52ec1573456a6126bc1a127d8d5418b8bc9ef32a4fbf8daaaa78/ansible_core-2.19.11-py3-none-any.whl", hash = "sha256:c39612b1f55a3321445a09eaee43f59ca6c849483792088a4767b97d8fe8580f", size = 2426194, upload-time = "2026-06-18T19:37:35.292Z" },
+]
+
+[[package]]
+name = "ansible-core"
+version = "2.21.6"
+source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version == '3.12.*' and sys_platform == 'linux2'",
+    "python_full_version == '3.12.*' and sys_platform == 'linux'",
+    "python_full_version == '3.12.*' and sys_platform != 'linux' and sys_platform != 'linux2'",
+]
+dependencies = [
+    { name = "cryptography", marker = "python_full_version == '3.12.*' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
+    { name = "jinja2", marker = "python_full_version == '3.12.*' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
+    { name = "packaging", marker = "python_full_version == '3.12.*' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
+    { name = "pyyaml", marker = "python_full_version == '3.12.*' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
+    { name = "resolvelib", marker = "python_full_version == '3.12.*' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/ed/9f/c3f578633cd374db6ed981f8abc401885819e94e3d6a8548a1bd0095c575/ansible_core-2.21.6.tar.gz", hash = "sha256:3fa05b4b1af69f2fa19b49dde8edd5a23e693c2c1c3bda2d85fce73bd6cfc36d", size = 3399162, upload-time = "2026-11-02T17:33:27.104Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/20/5a/9e6cc7686b40bec066211200b6c393a7a333dfcfa91aa67a07c031df87c8/ansible_core-2.21.6-py3-none-any.whl", hash = "sha256:c1fc3cbe821176ba4227b1cae8c748e1d28d42dde605e807d23c58f71b6d1a74", size = 2457874, upload-time = "2026-11-02T17:33:24.88Z" },
 ]
 
 [[package]]
@@ -155,11 +187,11 @@ resolution-markers = [
     "python_full_version == '3.13.*' and sys_platform != 'linux' and sys_platform != 'linux2'",
 ]
 dependencies = [
-    { name = "cryptography", marker = "python_full_version >= '3.13' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy'" },
-    { name = "jinja2", marker = "python_full_version >= '3.13' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy'" },
-    { name = "packaging", marker = "python_full_version >= '3.13' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy'" },
-    { name = "pyyaml", marker = "python_full_version >= '3.13' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy'" },
-    { name = "resolvelib", marker = "python_full_version >= '3.13' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy'" },
+    { name = "cryptography", marker = "python_full_version >= '3.13' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
+    { name = "jinja2", marker = "python_full_version >= '3.13' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
+    { name = "packaging", marker = "python_full_version >= '3.13' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
+    { name = "pyyaml", marker = "python_full_version >= '3.13' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
+    { name = "resolvelib", marker = "python_full_version >= '3.13' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/9d/9c/320090b2f1542122259cd759d5148678fd98945913837ee05718920f73ea/ansible_core-2.22.0.tar.gz", hash = "sha256:bf50b4a0cfa985e30585c7ba301897ea7050d224ca49d2816cab10e33a160e1c", size = 3476434, upload-time = "2026-11-02T17:35:11.837Z" }
 wheels = [
@@ -189,15 +221,16 @@ resolution-markers = [
     "python_full_version == '3.12.*' and sys_platform == 'linux'",
     "python_full_version == '3.12.*' and sys_platform != 'linux' and sys_platform != 'linux2'",
     "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'linux2'",
-    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'linux'",
-    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform != 'linux' and sys_platform != 'linux2'",
     "python_full_version < '3.11.5' and sys_platform == 'linux2'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'linux'",
     "python_full_version < '3.11.5' and sys_platform == 'linux'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform != 'linux' and sys_platform != 'linux2'",
     "python_full_version < '3.11.5' and sys_platform != 'linux' and sys_platform != 'linux2'",
 ]
 dependencies = [
     { name = "ansible-compat", marker = "python_full_version < '3.13'" },
-    { name = "ansible-core", version = "2.17.14", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.13'" },
+    { name = "ansible-core", version = "2.19.11", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
+    { name = "ansible-core", version = "2.21.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.12.*' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
     { name = "black", marker = "python_full_version < '3.13'" },
     { name = "cffi", marker = "python_full_version < '3.13'" },
     { name = "cryptography", marker = "python_full_version < '3.13'" },
@@ -365,13 +398,14 @@ coverage = [
     { name = "coverage" },
 ]
 dev = [
-    { name = "ansible-core", version = "2.17.14", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.13' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy'" },
-    { name = "ansible-core", version = "2.22.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy'" },
+    { name = "ansible-core", version = "2.19.11", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
+    { name = "ansible-core", version = "2.21.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.12.*' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
+    { name = "ansible-core", version = "2.22.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
     { name = "ansible-doc-extractor" },
-    { name = "ansible-lint", version = "26.6.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.13' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy'" },
-    { name = "ansible-lint", version = "26.11.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy'" },
+    { name = "ansible-lint", version = "26.6.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.13' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
+    { name = "ansible-lint", version = "26.11.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
     { name = "anta" },
-    { name = "aristaproto", extra = ["compiler"], marker = "extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule' or extra != 'group-7-avd-dev-molecule-legacy'" },
+    { name = "aristaproto", extra = ["compiler"], marker = "extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule' or extra != 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-pytest'" },
     { name = "codespell" },
     { name = "deepmerge" },
     { name = "docker" },
@@ -379,7 +413,7 @@ dev = [
     { name = "identify" },
     { name = "jsonschema-rs" },
     { name = "molecule" },
-    { name = "molecule-plugins", extra = ["docker"], marker = "extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule' or extra != 'group-7-avd-dev-molecule-legacy'" },
+    { name = "molecule-plugins", extra = ["docker"], marker = "extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule' or extra != 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-pytest'" },
     { name = "netaddr" },
     { name = "prek" },
     { name = "pyavd-utils" },
@@ -387,7 +421,7 @@ dev = [
     { name = "pylint" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
-    { name = "python-socks", marker = "extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule' or extra != 'group-7-avd-dev-molecule-legacy'" },
+    { name = "python-socks", marker = "extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule' or extra != 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-pytest'" },
     { name = "pyyaml" },
     { name = "referencing" },
     { name = "ruff" },
@@ -416,7 +450,7 @@ doc = [
 ]
 molecule = [
     { name = "molecule" },
-    { name = "molecule-plugins", extra = ["docker"], marker = "extra == 'group-7-avd-dev-molecule' or (extra == 'group-7-avd-dev-dev' and extra == 'group-7-avd-dev-molecule-legacy')" },
+    { name = "molecule-plugins", extra = ["docker"], marker = "extra == 'group-7-avd-dev-molecule' or (extra == 'group-7-avd-dev-dev' and extra == 'group-7-avd-dev-molecule-legacy') or (extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest')" },
 ]
 molecule-legacy = [
     { name = "ansible-compat" },
@@ -428,8 +462,9 @@ prek = [
     { name = "prek" },
 ]
 pytest = [
-    { name = "ansible-core", version = "2.17.14", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.13' or extra == 'group-7-avd-dev-molecule-legacy'" },
-    { name = "ansible-core", version = "2.22.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy'" },
+    { name = "ansible-core", version = "2.19.11", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
+    { name = "ansible-core", version = "2.21.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.12.*' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
+    { name = "ansible-core", version = "2.22.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
     { name = "anta" },
     { name = "deepmerge" },
     { name = "jsonschema-rs" },
@@ -460,7 +495,7 @@ schema-tools = [
 benchmark = [{ name = "pytest-codspeed", specifier = ">=5.0.4" }]
 coverage = [{ name = "coverage", extras = ["toml"], specifier = "==7.17.5" }]
 dev = [
-    { name = "ansible-core", specifier = ">=2.16.0,<2.23.0" },
+    { name = "ansible-core", specifier = ">=2.19.0,<2.23.0" },
     { name = "ansible-doc-extractor", specifier = ">=0.1.11" },
     { name = "ansible-lint", specifier = ">=26.6.0" },
     { name = "anta", specifier = "==1.11.0" },
@@ -520,7 +555,7 @@ molecule-legacy = [
 ]
 prek = [{ name = "prek", specifier = "==0.5.11" }]
 pytest = [
-    { name = "ansible-core", specifier = ">=2.16.0,<2.23.0" },
+    { name = "ansible-core", specifier = ">=2.19.0,<2.23.0" },
     { name = "anta", specifier = "==1.11.0" },
     { name = "deepmerge", specifier = ">=1.1.0" },
     { name = "jsonschema-rs", specifier = ">=0.46.0" },
@@ -2021,8 +2056,10 @@ version = "26.6.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "ansible-compat" },
-    { name = "ansible-core", version = "2.17.14", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.13' or extra == 'group-7-avd-dev-molecule-legacy'" },
-    { name = "ansible-core", version = "2.22.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy'" },
+    { name = "ansible-core", version = "2.17.14", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'group-7-avd-dev-molecule-legacy'" },
+    { name = "ansible-core", version = "2.19.11", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
+    { name = "ansible-core", version = "2.21.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.12.*' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
+    { name = "ansible-core", version = "2.22.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
     { name = "click" },
     { name = "enrich" },
     { name = "jinja2" },
@@ -2415,8 +2452,10 @@ dependencies = [
 
 [package.optional-dependencies]
 ansible = [
-    { name = "ansible-core", version = "2.17.14", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.13' or extra == 'group-7-avd-dev-molecule-legacy'" },
-    { name = "ansible-core", version = "2.22.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy'" },
+    { name = "ansible-core", version = "2.17.14", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'group-7-avd-dev-molecule-legacy'" },
+    { name = "ansible-core", version = "2.19.11", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
+    { name = "ansible-core", version = "2.21.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.12.*' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
+    { name = "ansible-core", version = "2.22.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy' or extra == 'group-7-avd-dev-molecule-legacy' and extra == 'group-7-avd-dev-pytest'" },
     { name = "netaddr" },
 ]
 ansible-collection = [
@@ -2718,40 +2757,40 @@ name = "pymdown-extensions"
 version = "13.1.2"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "python_full_version >= '3.15' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.15' and sys_platform == 'linux' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.15' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version >= '3.15' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy' and extra != 'group-7-avd-dev-pytest'",
+    "python_full_version >= '3.15' and sys_platform == 'linux' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy' and extra != 'group-7-avd-dev-pytest'",
+    "python_full_version >= '3.15' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy' and extra != 'group-7-avd-dev-pytest'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.15' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy' and extra != 'group-7-avd-dev-pytest'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.15' and sys_platform == 'linux' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy' and extra != 'group-7-avd-dev-pytest'",
+    "python_full_version >= '3.12' and python_full_version < '3.15' and sys_platform == 'emscripten' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy' and extra != 'group-7-avd-dev-pytest'",
+    "python_full_version >= '3.11.5' and ((python_full_version < '3.15' and sys_platform != 'emscripten' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy' and extra != 'group-7-avd-dev-pytest') or (python_full_version < '3.12' and sys_platform == 'emscripten' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy' and extra != 'group-7-avd-dev-pytest'))",
     "python_full_version >= '3.15' and sys_platform == 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version >= '3.15' and sys_platform == 'linux' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version >= '3.15' and sys_platform != 'linux' and sys_platform != 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.15' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.15' and sys_platform == 'linux' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.15' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version == '3.14.*' and sys_platform == 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version == '3.14.*' and sys_platform == 'linux' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version == '3.14.*' and sys_platform != 'linux' and sys_platform != 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version == '3.14.*' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version == '3.14.*' and sys_platform == 'linux' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version == '3.14.*' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version == '3.13.*' and sys_platform == 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version == '3.13.*' and sys_platform == 'linux' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version == '3.13.*' and sys_platform != 'linux' and sys_platform != 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version == '3.13.*' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version == '3.13.*' and sys_platform == 'linux' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version == '3.13.*' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.12' and python_full_version < '3.15' and sys_platform == 'emscripten' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy'",
     "python_full_version == '3.12.*' and sys_platform == 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version == '3.12.*' and sys_platform == 'linux' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version == '3.12.*' and sys_platform != 'linux' and sys_platform != 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version == '3.12.*' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version == '3.12.*' and sys_platform == 'linux' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version == '3.12.*' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.11.5' and python_full_version < '3.15' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.11.5' and python_full_version < '3.15' and sys_platform == 'linux' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy'",
-    "python_full_version >= '3.11.5' and ((python_full_version < '3.15' and sys_platform != 'emscripten' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy') or (python_full_version < '3.12' and sys_platform == 'emscripten' and extra != 'group-7-avd-dev-dev' and extra != 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy'))",
     "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'linux' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform != 'linux' and sys_platform != 'linux2' and extra == 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version >= '3.15' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version >= '3.15' and sys_platform == 'linux' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version >= '3.15' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version == '3.14.*' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version == '3.14.*' and sys_platform == 'linux' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version == '3.14.*' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version == '3.13.*' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version == '3.13.*' and sys_platform == 'linux' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version == '3.13.*' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version == '3.12.*' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version == '3.12.*' and sys_platform == 'linux' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
+    "python_full_version == '3.12.*' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'linux' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",
     "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform != 'linux' and sys_platform != 'linux2' and extra != 'group-7-avd-dev-molecule' and extra != 'group-7-avd-dev-molecule-legacy'",

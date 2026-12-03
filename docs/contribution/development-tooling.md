@@ -100,8 +100,9 @@ uv is installed separately from the development dependency groups.
 `uv lock` preserves existing locked versions where possible. Renovate's scheduled lock maintenance uses `uv lock --upgrade`
 to refresh all dependencies, subject to the repository's release-age settings.
 
-The lock check validates that the shared lock matches both manifests. Existing `pip install` and `uv pip install`
-commands resolve dependencies independently and do not install from this lock.
+The PyAVD test matrix runs `uv sync --locked` to validate the shared lock against both manifests and install locked dependencies.
+The local coverage plugin is installed separately without resolving its dependencies again.
+Other `pip install` and `uv pip install` commands resolve dependencies independently and do not install from this lock.
 
 ## Running from source
 
