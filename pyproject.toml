@@ -26,7 +26,7 @@ prek = [
     "prek==0.5.11",
 ]
 coverage = [
-    "coverage[toml]==7.17.4",
+    "coverage[toml]==7.17.5",
 ]
 release = [
     "build",
@@ -43,7 +43,6 @@ doc = [
     "mike==1.1.2",
     "mkdocs-git-revision-date-localized-plugin",
     "mkdocs-git-revision-date-plugin",
-    "mkdocs-exclude",
     "mkdocs-include-dir-to-nav",
     "mkdocstrings[python]",
     {include-group = "schema-tools"},
@@ -90,8 +89,6 @@ conflicts = [
 # Apply a seven-day cutoff to each distribution's upload time, including transitive dependencies.
 # Renovate's release-age check instead uses the version's earliest upload.
 exclude-newer = "7 days"
-# Temporary exception for PyYAML 6.0.4's Python 3.15 wheels; remove on or after 2026-11-28.
-exclude-newer-package = { pyyaml = "2026-11-21T00:00:00Z" }
 
 [tool.uv.workspace]
 members = ["python-avd"]
@@ -315,7 +312,7 @@ exclude_also = [
 
 [tool.bumpversion]
 
-current_version = "6.6.0-dev0"
+current_version = "6.6.0-dev1"
 
 allow_dirty = true
 commit = false

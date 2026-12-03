@@ -4,6 +4,116 @@ config_end: true
 enable_password:
   disabled: true
 ethernet_interfaces:
+- name: Ethernet15
+  description: Fabric True. Parent Device Profile Unset. Device Profile Unset. Profile Unset. Interface True. sFlow Support True. Subinterface
+    Support True. Result True
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: true
+  switchport:
+    enabled: false
+- name: Ethernet16
+  description: Fabric True. Parent Device Profile Unset. Device Profile Unset. Profile Unset. Interface False. sFlow Support True. Subinterface
+    Support True. Result False
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: false
+  switchport:
+    enabled: false
+- name: Ethernet17
+  description: Fabric True. Parent Device Profile Unset. Device Profile Unset. Profile Unset. Interface Unset. sFlow Support True. Subinterface
+    Support True. Result True
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: true
+  switchport:
+    enabled: false
+- name: Ethernet20
+  description: Fabric True. Parent Device Profile Unset. Device Profile True. Profile Unset. Interface False. sFlow Support True. Subinterface
+    Support True. Result False
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: false
+  switchport:
+    enabled: false
+- name: Ethernet21
+  description: Fabric True. Parent Device Profile Unset. Device Profile False. Profile Unset. Interface True. sFlow Support True. Subinterface
+    Support True. Result True
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: true
+  switchport:
+    enabled: false
+- name: Ethernet18
+  description: Fabric True. Parent Device Profile Unset. Device Profile True. Profile Unset. Interface Unset. sFlow Support True. Subinterface
+    Support True. Result True
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: true
+  switchport:
+    enabled: false
+- name: Ethernet19
+  description: Fabric True. Parent Device Profile Unset. Device Profile False. Profile Unset. Interface Unset. sFlow Support True. Subinterface
+    Support True. Result False
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: false
+  switchport:
+    enabled: false
+- name: Ethernet24
+  description: Fabric True. Parent Device Profile True. Device Profile False. Profile Unset. Interface Unset. sFlow Support True. Subinterface
+    Support True. Result False
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: false
+  switchport:
+    enabled: false
+- name: Ethernet25
+  description: Fabric True. Parent Device Profile False. Device Profile True. Profile Unset. Interface Unset. sFlow Support True. Subinterface
+    Support True. Result True
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: true
+  switchport:
+    enabled: false
+- name: Ethernet22
+  description: Fabric True. Parent Device Profile True. Device Profile Unset. Profile Unset. Interface Unset. sFlow Support True. Subinterface
+    Support True. Result True
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: true
+  switchport:
+    enabled: false
+- name: Ethernet23
+  description: Fabric True. Parent Device Profile False. Device Profile Unset. Profile Unset. Interface Unset. sFlow Support True. Subinterface
+    Support True. Result False
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: false
+  switchport:
+    enabled: false
 - name: Ethernet9
   description: P2P_sflow-tests-spine1_Ethernet9
   shutdown: false

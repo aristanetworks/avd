@@ -709,5 +709,4 @@ Project is published under [Apache 2.0 License](https://github.com/aristanetwork
 
 ## Known Issues
 
-- `No ANTA tests were run.` The role currently fails when no test results are produced, even if `anta_runner_dry_run: true`. This affects runs where no selected devices are deployed or none have eAPI enabled. See [#7729](https://github.com/aristanetworks/avd/issues/7729) for details.
 - `[__NSCFConstantString initialize] may have been in progress in another thread when fork() was called.` This issue affects OSX users only and is covered in Ansible documentation: https://docs.ansible.com/ansible/latest/reference_appendices/faq.html#running-on-macos-as-a-control-node.
