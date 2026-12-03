@@ -1,0 +1,20 @@
+---
+- name: "Trigger an action failure - {{ probe_case }}"
+  error_chaining_probe:
+    case: "{{ probe_case }}"
+  register: probe_result
+  ignore_errors: true
+
+- name: "Verify the complete failure summary - {{ probe_case }}"
+  ansible.builtin.assert:
+    that:
+      - probe_result.failed
+      - (probe_result.msg | trim) == expected_message
+      - "'CHAIN_ROOT_DIAGNOSTIC' not in probe_result.msg"
+  vars:
+    expected_message: >-
+      Error during plugin 'error_chaining_probe' execution:{{
+        '' if probe_case == 'empty' else
+        " CHAIN_VISIBLE_DIAGNOSTIC for host 'leaf1'." if probe_case == 'rendered' else
+        ' CHAIN_VISIBLE_DIAGNOSTIC'
+      }}

@@ -8,19 +8,16 @@ from ansible.errors import AnsibleActionFail
 
 def raise_action_fail(message: str, exception: Exception | None = None) -> None:
     """
-    Raise AnsibleActionFail with exception chaining but without message duplication.
+    Raise AnsibleActionFail with a complete message and an unmodified exception chain.
 
-    In Ansible 2.19+, using `raise AnsibleActionFail(msg) from exception` causes the
-    error message to be duplicated/concatenated. To avoid this while preserving the
-    full traceback chain, we recursively clear all exception messages in the chain
-    as we tend to add the deeper error message in our top level Exception.
-
-    TODO: Reevaluate this as Ansible way of handling nested exceptions evolves. Cf References.
+    Ansible 2.19+ normally appends cause messages when rendering failures. Disable
+    that augmentation on the outer error, since its message already contains the
+    diagnostic. Older versions ignore this attribute and display the outer message.
 
     Args:
-        message: The error message to display
-        exception: The original exception (optional). If provided, the full traceback
-                  chain will be preserved.
+        message: The complete error message to display.
+        exception: The original exception (optional). Its message, arguments, and
+                   traceback chain will be preserved.
 
     Raises:
         AnsibleActionFail: Always raises with the provided message.
@@ -28,18 +25,8 @@ def raise_action_fail(message: str, exception: Exception | None = None) -> None:
     References:
         https://docs.ansible.com/projects/ansible/latest/porting_guides/porting_guide_core_2.19.html#contextual-warnings-and-errors
     """
-    if exception is None:
-        raise AnsibleActionFail(message) from None
-
-    _clear_exception_chain(exception)
-    raise AnsibleActionFail(message) from exception
-
-
-def _clear_exception_chain(exc: BaseException) -> None:
-    """Recursively clear all exception messages in the chain to avoid duplication while preserving the full traceback chain."""
-    if exc is not None:
-        exc.args = ()
-        if exc.__cause__ is not None:
-            _clear_exception_chain(exc.__cause__)
-        if exc.__context__ is not None and not exc.__suppress_context__:
-            _clear_exception_chain(exc.__context__)
+    failure = AnsibleActionFail(message)
+    # Ansible's formatter retains cause events and tracebacks, but omits their text
+    # from the summary when this flag is false. Do not mutate the source exceptions.
+    failure._include_cause_message = False
+    raise failure from exception
