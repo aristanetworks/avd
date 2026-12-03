@@ -210,7 +210,7 @@ def test_future_settings_preserve_render_option_precedence(
     internal_hide_passwords: bool | None,
 ) -> None:
     """Resolve future settings while retaining explicit flags, password precedence, and caller inputs."""
-    inputs = {"hostname": "test", "eos_config_future": {"opt_in_through": "6.3", "render_spanning_tree_portfast_edge": False}}
+    inputs = {"hostname": "test", "eos_config_future": {"opt_in_through": "6.3.0", "render_spanning_tree_portfast_edge": False}}
     if internal_hide_passwords is not None:
         inputs["_eos_cli_config_gen_hide_passwords"] = internal_hide_passwords
     original = deepcopy(inputs)

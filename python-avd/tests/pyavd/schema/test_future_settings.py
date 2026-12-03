@@ -30,14 +30,14 @@ if TYPE_CHECKING:
 
     from pyavd.api.validation import ValidatedDataResult
 
-RELEASES = ("6.1", "6.2", "6.3", "6.4", "6.5", "6.6")
+RELEASES = ("6.1.0", "6.2.0", "6.3.0", "6.4.0", "6.5.0", "6.6.0")
 NAMESPACES = ((AVDDesign, "avd_design_future", "eos_designs"), (EOSConfig, "eos_config_future", "eos_cli_config_gen"))
 
 
 @pytest.mark.parametrize(("schema_name", "future_key"), [("eos_designs", "avd_design_future"), ("eos_cli_config_gen", "eos_config_future")])
 def test_future_selectors_include_current_minor_release(schema_name: str, future_key: str) -> None:
     """Require both selectors to support the current minor release, including development releases."""
-    current_minor = ".".join(pyavd.__version__.split(".")[:2])
+    current_minor = ".".join((*pyavd.__version__.split(".")[:2], "0"))
     valid_values = create_store()[schema_name]["keys"][future_key]["keys"]["opt_in_through"]["valid_values"]
     assert current_minor in valid_values, (
         f"Add {current_minor!r} to '{future_key}.opt_in_through' valid_values in the '{schema_name}' schema for AVD {pyavd.__version__}."
@@ -83,7 +83,7 @@ def test_version_defaults(model: type[AVDDesign | EOSConfig], future_key: str, s
         if name == "opt_in_through":
             continue
         introduced = schema["description"].splitlines()[0].removeprefix("Available from AVD ").removesuffix(".")
-        expected = version is not None and tuple(map(int, introduced.split(".")[:2])) <= tuple(map(int, version.split(".")))
+        expected = version is not None and tuple(map(int, introduced.split("."))) <= tuple(map(int, version.split(".")))
         assert bool(settings.get(name)) is expected
     assert inputs == original
 
@@ -99,8 +99,8 @@ def test_namespaces_are_independent(version: str, future_key: str) -> None:
 
 def test_different_namespace_versions_and_overrides() -> None:
     inputs = {
-        "avd_design_future": {"opt_in_through": "6.2", "accept_dhcp_default_route_for_mgmt_ip_dhcp": False, "allow_recursive_profile_inheritance": True},
-        "eos_config_future": {"opt_in_through": "6.4", "render_spanning_tree_portfast_edge": False, "new_bgp_peer_group_cli_order": True},
+        "avd_design_future": {"opt_in_through": "6.2.0", "accept_dhcp_default_route_for_mgmt_ip_dhcp": False, "allow_recursive_profile_inheritance": True},
+        "eos_config_future": {"opt_in_through": "6.4.0", "render_spanning_tree_portfast_edge": False, "new_bgp_peer_group_cli_order": True},
     }
     original = deepcopy(inputs)
     loaded = AVDDesign._from_dict(inputs)
@@ -125,7 +125,7 @@ def test_different_namespace_versions_and_overrides() -> None:
 def test_all_explicit_opt_outs(model: type[AVDDesign | EOSConfig], future_key: str, schema_name: str) -> None:
     """Every individual flag must be able to override the highest selector."""
     flags = create_store()[schema_name]["keys"][future_key]["keys"]
-    inputs = {future_key: {name: False for name in flags if name != "opt_in_through"} | {"opt_in_through": "6.6"}}
+    inputs = {future_key: {name: False for name in flags if name != "opt_in_through"} | {"opt_in_through": "6.6.0"}}
     loaded = model._from_dict(inputs)
     assert getattr(loaded, future_key)._as_dict() == inputs[future_key]
     if model is AVDDesign:
@@ -139,7 +139,7 @@ def test_all_explicit_opt_outs(model: type[AVDDesign | EOSConfig], future_key: s
 def test_model_constructor_does_not_modify_supplied_settings(
     model: type[AVDDesign | EOSConfig], future_key: str, _schema_name: str, read_unset_flag: bool
 ) -> None:
-    settings = model._fields[future_key]["type"](opt_in_through="6.6")
+    settings = model._fields[future_key]["type"](opt_in_through="6.6.0")
     flag = "accept_dhcp_default_route_for_mgmt_ip_dhcp" if model is AVDDesign else "render_spanning_tree_portfast_edge"
     if read_unset_flag:
         assert getattr(settings, flag) is None
@@ -158,7 +158,7 @@ def test_model_constructor_does_not_modify_supplied_settings(
 
 
 def test_design_resolution_preserves_private_settings() -> None:
-    inputs = AVDDesign._from_dict({"avd_design_future": {"opt_in_through": "6.6", "_note": {"owner": "original"}}})
+    inputs = AVDDesign._from_dict({"avd_design_future": {"opt_in_through": "6.6.0", "_note": {"owner": "original"}}})
     before = inputs._as_dict()
     prepared = resolve_design_future_flags(inputs)
     assert prepared.avd_design_future._as_dict()["_note"] == {"owner": "original"}
@@ -183,16 +183,16 @@ def test_design_selector_is_resolved_before_facts_for_each_build() -> None:
                     }
                 ]
             },
-            "avd_design_future": {"opt_in_through": "6.2"},
+            "avd_design_future": {"opt_in_through": "6.2.0"},
         }
     )
     # The future check raises in facts generation, before structured configuration is built.
     with pytest.raises(AristaAvdInvalidInputsError, match="'underlay_router: true' is not supported with 'uplink_type: port-channel'"):
         get_avd_facts({"testhost1": inputs})
-    assert inputs.avd_design_future._as_dict() == {"opt_in_through": "6.2"}
-    inputs.avd_design_future.opt_in_through = "6.1"
+    assert inputs.avd_design_future._as_dict() == {"opt_in_through": "6.2.0"}
+    inputs.avd_design_future.opt_in_through = "6.1.0"
     assert "testhost1" in get_avd_facts({"testhost1": inputs})
-    assert inputs.avd_design_future._as_dict() == {"opt_in_through": "6.1"}
+    assert inputs.avd_design_future._as_dict() == {"opt_in_through": "6.1.0"}
 
 
 def test_design_selector_is_resolved_with_precomputed_facts_for_each_build() -> None:
@@ -200,11 +200,11 @@ def test_design_selector_is_resolved_with_precomputed_facts_for_each_build() -> 
         {
             "fabric_name": "FABRIC",
             "devices": [{"name": "testhost1", "type": "l2leaf", "mgmt_ip": "dhcp"}],
-            "avd_design_future": {"opt_in_through": "6.1"},
+            "avd_design_future": {"opt_in_through": "6.1.0"},
         }
     )
     facts = get_avd_facts({"testhost1": inputs})
-    for version, expected_dhcp in [("6.2", True), ("6.1", False), ("6.2", True)]:
+    for version, expected_dhcp in [("6.2.0", True), ("6.1.0", False), ("6.2.0", True)]:
         inputs.avd_design_future.opt_in_through = version
         config = get_device_structured_config("testhost1", inputs, facts)
         assert bool(config.management_interfaces["Management1"].dhcp_client_accept_default_route) is expected_dhcp
@@ -212,7 +212,9 @@ def test_design_selector_is_resolved_with_precomputed_facts_for_each_build() -> 
 
 
 @pytest.mark.parametrize("as_model", [False, True])
-@pytest.mark.parametrize(("version", "override", "expected_edge"), [(None, None, False), ("6.2", None, False), ("6.3", None, True), ("6.6", False, False)])
+@pytest.mark.parametrize(
+    ("version", "override", "expected_edge"), [(None, None, False), ("6.2.0", None, False), ("6.3.0", None, True), ("6.6.0", False, False)]
+)
 def test_config_rendering(as_model: bool, version: str | None, override: bool | None, expected_edge: bool) -> None:
     inputs = {"hostname": "test", "ethernet_interfaces": [{"name": "Ethernet1", "spanning_tree_portfast": "edge"}]}
     if version is not None:
@@ -230,7 +232,7 @@ def test_config_rendering(as_model: bool, version: str | None, override: bool | 
 @pytest.mark.parametrize("as_model", [False, True])
 @pytest.mark.parametrize("override", [None, False])
 def test_documentation_rendering(as_model: bool, override: bool | None) -> None:
-    inputs = {"hostname": "test", "eos_config_future": {"opt_in_through": "6.3"}, "monitor_layer1": {"enabled": False, "logging_mac_fault": True}}
+    inputs = {"hostname": "test", "eos_config_future": {"opt_in_through": "6.3.0"}, "monitor_layer1": {"enabled": False, "logging_mac_fault": True}}
     if override is not None:
         inputs["eos_config_future"]["render_monitor_layer1_without_enabled"] = override
     original = deepcopy(inputs)
@@ -244,7 +246,7 @@ def test_documentation_rendering(as_model: bool, override: bool | None) -> None:
     ("validator", "future_key"),
     [(validate_inputs, "avd_design_future"), (validate_inputs, "eos_config_future"), (validate_structured_config, "eos_config_future")],
 )
-@pytest.mark.parametrize("version", [*RELEASES, "6.0", "6.7", "6.10", "6.5.0", "invalid", "", "6.5\n"])
+@pytest.mark.parametrize("version", [*RELEASES, "6.0.0", "6.7.0", "6.10.0", "6.5", "6.5.1", "6.5.0.dev0", "invalid", "", "6.5.0\n"])
 def test_version_validation(validator: Callable[..., ValidatedDataResult], future_key: str, version: str) -> None:
     inputs = {future_key: {"opt_in_through": version}}
     if validator is validate_inputs:
@@ -255,12 +257,13 @@ def test_version_validation(validator: Callable[..., ValidatedDataResult], futur
         diagnostics = "\n".join(f"{'.'.join(map(str, error.path))}: {error.message}" for error in result.validation_result.violations)
         assert future_key in diagnostics
         assert "opt_in_through" in diagnostics
-        assert "6.1" in diagnostics
-        assert "6.6" in diagnostics
+        assert "6.1.0" in diagnostics
+        assert "6.6.0" in diagnostics
 
 
 @pytest.mark.parametrize(
-    ("future_key", "version", "expected_dhcp"), [("avd_design_future", "6.1", False), ("avd_design_future", "6.2", True), ("eos_config_future", "6.6", False)]
+    ("future_key", "version", "expected_dhcp"),
+    [("avd_design_future", "6.1.0", False), ("avd_design_future", "6.2.0", True), ("eos_config_future", "6.6.0", False)],
 )
 def test_design_behavior_and_rendering_selector_are_independent(future_key: str, version: str, expected_dhcp: bool) -> None:
     inputs = {
@@ -280,7 +283,7 @@ def test_design_to_config_propagation(as_model: bool, future_key: str, override:
     inputs = {
         "fabric_name": "FABRIC",
         "devices": [{"name": "testhost1", "type": "l2leaf"}],
-        future_key: {"opt_in_through": "6.3"},
+        future_key: {"opt_in_through": "6.3.0"},
         "custom_structured_configuration_ethernet_interfaces": [{"name": "Ethernet1", "spanning_tree_portfast": "edge"}],
     }
     if future_key == "eos_config_future":
@@ -296,7 +299,7 @@ def test_design_to_config_propagation(as_model: bool, future_key: str, override:
     if future_key == "avd_design_future":
         assert config.eos_config_future._as_dict() == {}
     else:
-        assert config.eos_config_future.opt_in_through == "6.3"
+        assert config.eos_config_future.opt_in_through == "6.3.0"
         expected_settings = {key: value for key, value in inputs[future_key].items() if value is not None}
         assert config.eos_config_future._as_dict() == expected_settings
         rendering = EOSConfig._from_dict(config._as_dict())
@@ -316,8 +319,8 @@ def test_design_to_config_propagation(as_model: bool, future_key: str, override:
         (None, False),
         ({}, False),
         ({"opt_in_through": None}, False),
-        ({"opt_in_through": "6.6", "render_spanning_tree_portfast_edge": None}, True),
-        ({"opt_in_through": "6.2", "render_spanning_tree_portfast_edge": None}, False),
+        ({"opt_in_through": "6.6.0", "render_spanning_tree_portfast_edge": None}, True),
+        ({"opt_in_through": "6.2.0", "render_spanning_tree_portfast_edge": None}, False),
     ],
 )
 def test_null_settings_follow_selector(as_model: bool, settings: dict | None, expected_edge: bool) -> None:
@@ -333,7 +336,7 @@ def test_reading_unset_flag_does_not_change_rendering(renderer: Callable[..., st
         "hostname": "test",
         "ethernet_interfaces": [{"name": "Ethernet1", "spanning_tree_portfast": "edge"}],
         "monitor_layer1": {"enabled": False, "logging_mac_fault": True},
-        "eos_config_future": {"opt_in_through": "6.3"},
+        "eos_config_future": {"opt_in_through": "6.3.0"},
     }
     model = EOSConfig._from_dict(inputs)
     expected = renderer(model)

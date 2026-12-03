@@ -2383,7 +2383,7 @@ Opt-in to future AVD behaviors which will become default behaviors in a future A
 
 ### AVD Design behaviors
 
-Set `avd_design_future.opt_in_through` to a supported AVD minor release to enable design behaviors introduced in that release or earlier.
+Set `avd_design_future.opt_in_through` to a supported AVD release in `major.minor.patch` format to enable design behaviors introduced in that release or earlier.
 This selector only affects AVD Design. Omit it to keep legacy behavior unless individual settings enable future behavior.
 Explicit individual values take precedence, including `false`. A flag set to `null` is treated as unset and follows `opt_in_through`.
 

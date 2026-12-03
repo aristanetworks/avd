@@ -6748,7 +6748,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
     class EosConfigFuture(AvdModel):
         """Subclass of AvdModel."""
 
-        OptInThrough: TypeAlias = Literal["6.1", "6.2", "6.3", "6.4", "6.5", "6.6"]
+        OptInThrough: TypeAlias = Literal["6.1.0", "6.2.0", "6.3.0", "6.4.0", "6.5.0", "6.6.0"]
         _fields: ClassVar[dict] = {
             "opt_in_through": {"type": str},
             "always_render_ip_routing_separator": {"type": bool},

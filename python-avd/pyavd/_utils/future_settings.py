@@ -61,7 +61,7 @@ def resolve_future_flags(settings: dict[str, Any], future_key: str) -> dict[str,
     resolved = {key: value for key, value in settings.items() if value is not None}
     if (version := settings.get("opt_in_through")) is None:
         return resolved
-    selected_version = (*map(int, version.split(".")), 0)
+    selected_version = tuple(map(int, version.split(".")))
     for since, flags in FUTURE_SETTINGS[future_key].items():
         if since <= selected_version:
             for flag in flags:

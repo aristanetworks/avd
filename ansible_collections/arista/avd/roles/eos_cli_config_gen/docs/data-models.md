@@ -1253,7 +1253,7 @@ Explicit individual values take precedence over the selector.
 
 Opt-in to future EOS CLI behaviors which will become default behaviors in a future AVD major version.
 
-Set `eos_config_future.opt_in_through` to a supported AVD minor release to enable EOS CLI behaviors introduced in that release or earlier.
+Set `eos_config_future.opt_in_through` to a supported AVD release in `major.minor.patch` format to enable EOS CLI behaviors introduced in that release or earlier.
 This selector only affects EOS CLI rendering. Omit it to keep legacy behavior unless individual settings enable future behavior.
 Explicit individual values take precedence, including `false`. A flag set to `null` is treated as unset and follows `opt_in_through`.
 
