@@ -2031,11 +2031,6 @@ ASN Notation: asplain
 
 #### Router BGP IPv6 Labeled Unicast
 
-##### General Settings
-
-| Settings | Value |
-| -------- | ----- |
-
 ##### BGP LU RIB
 
 | RIB | Enabled | Route-map |

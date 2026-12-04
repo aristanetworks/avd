@@ -1924,7 +1924,7 @@ router bgp {{ router_bgp.as }}
 {%         for peer in router_bgp.address_family_ipv6_labeled_unicast.peer_groups | arista.avd.natural_sort(sort_key='name', ignore_case=peer_group_ignore_case) %}
 {%             if peer.activate is arista.avd.defined(true) %}
       neighbor {{ peer.name }} activate
-{%             else %}
+{%             elif peer.activate is arista.avd.defined(false) %}
       no neighbor {{ peer.name }} activate
 {%             endif %}
 {%             if peer.additional_paths.receive is arista.avd.defined(true) %}
@@ -2016,7 +2016,7 @@ router bgp {{ router_bgp.as }}
 {%         for neighbor in router_bgp.address_family_ipv6_labeled_unicast.neighbors | arista.avd.natural_sort(sort_key='ip_address') %}
 {%             if neighbor.activate is arista.avd.defined(true) %}
       neighbor {{ neighbor.ip_address }} activate
-{%             else %}
+{%             elif neighbor.activate is arista.avd.defined(false) %}
       no neighbor {{ neighbor.ip_address }} activate
 {%             endif %}
 {%             if neighbor.additional_paths.receive is arista.avd.defined(true) %}
@@ -2117,13 +2117,16 @@ router bgp {{ router_bgp.as }}
 {%             endfor %}
 {%         endif %}
 {%         if router_bgp.address_family_ipv6_labeled_unicast.next_hops is arista.avd.defined %}
-{%             for lfib_backup_ip_forwarding, next_hops in router_bgp.address_family_ipv6_labeled_unicast.next_hops | groupby('lfib_backup_ip_forwarding', default=false) %}
-{%                 for next_hop in next_hops | arista.avd.natural_sort(sort_key='ip_address') %}
-{%                     set next_hop_cli = "next-hop " ~ next_hop.ip_address ~ " originate" %}
-{%                     if lfib_backup_ip_forwarding %}
-{%                         set next_hop_cli = next_hop_cli ~ " lfib-backup ip-forwarding" %}
-{%                     endif %}
+{%             set v6_bgp_lu_next_hops = router_bgp.address_family_ipv6_labeled_unicast.next_hops | arista.avd.natural_sort(sort_key='ip_address') %}
+{%             for lfib_backup_ip_forwarding in [false, true] %}
+{%                 for next_hop in v6_bgp_lu_next_hops %}
+{%                     if (next_hop.lfib_backup_ip_forwarding is arista.avd.defined(true)) == lfib_backup_ip_forwarding %}
+{%                         set next_hop_cli = "next-hop " ~ next_hop.ip_address ~ " originate" %}
+{%                         if lfib_backup_ip_forwarding %}
+{%                             set next_hop_cli = next_hop_cli ~ " lfib-backup ip-forwarding" %}
+{%                         endif %}
       {{ next_hop_cli }}
+{%                     endif %}
 {%                 endfor %}
 {%             endfor %}
 {%         endif %}

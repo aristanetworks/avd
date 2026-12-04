@@ -53086,7 +53086,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 """Subclass of AvdModel."""
                 missing_policy: MissingPolicy
                 """
-                Missing policy configuration for all address-families.
+                Missing policy configuration for IPv6 BGP Labeled-Unicast neighbor.
 
                 Subclass of AvdModel.
                 """
@@ -53110,7 +53110,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         Args:
                             additional_paths: Subclass of AvdModel.
                             missing_policy:
-                               Missing policy configuration for all address-families.
+                               Missing policy configuration for IPv6 BGP Labeled-Unicast neighbor.
 
                                Subclass of AvdModel.
                             next_hop_unchanged: next_hop_unchanged

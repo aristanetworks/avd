@@ -1250,9 +1250,12 @@ router_bgp:
       - ip_address: 2001:db8::2
         lfib_backup_ip_forwarding: true
       - ip_address: 2001:db8::4
+        lfib_backup_ip_forwarding: false
       - ip_address: 2001:db8::1
         lfib_backup_ip_forwarding: true
       - ip_address: 2001:db8::3
+      - ip_address: 2001:db8::5
+        lfib_backup_ip_forwarding: null
   address_family_link_state:
     bgp:
       missing_policy:

@@ -18077,7 +18077,8 @@ keys:
                 $ref: eos_cli_config_gen#/$defs/bgp_additional_paths
               missing_policy:
                 type: dict
-                description: Missing policy configuration for all address-families.
+                description: Missing policy configuration for IPv6 BGP Labeled-Unicast
+                  neighbor.
                 keys:
                   direction_in:
                     description: Missing policy inbound direction.
