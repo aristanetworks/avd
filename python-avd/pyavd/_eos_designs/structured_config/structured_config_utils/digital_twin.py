@@ -7,7 +7,7 @@ from functools import cached_property
 from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_designs.digital_twin import ActNodeTypeFeature, act_node_type_supports_feature
-from pyavd._errors import AristaAvdInvalidInputsError
+from pyavd._errors import AristaAvdHostInvalidInputsError
 from pyavd._utils.default import default
 from pyavd._utils.format_string import AvdStringFormatter
 from pyavd._utils.strip_empties import strip_null_from_data
@@ -47,14 +47,11 @@ class DigitalTwinMixin(Protocol):
         except KeyError as error:
             field_name = error.args[0]
             if field_name in _SUPPORTED_DIGITAL_TWIN_HARDWARE_IDENTITY_TEMPLATE_FIELDS:
-                msg = (
-                    f"'{setting_path}' uses template variable '{field_name}' which is not configured for device '{self.shared_utils.hostname}'. "
-                    "Ensure the device has this value set."
-                )
+                msg = f"'{setting_path}' uses template variable '{field_name}' which is not configured. Ensure the device has this value set."
             else:
                 supported_fields = ", ".join(repr(field) for field in _SUPPORTED_DIGITAL_TWIN_HARDWARE_IDENTITY_TEMPLATE_FIELDS)
                 msg = f"'{setting_path}' uses unsupported template variable '{field_name}'. Supported template variables are: {supported_fields}."
-            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname) from error
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname) from error
 
     @cached_property
     def digital_twin_serial_number(self: StructuredConfigUtilsProtocol) -> str | None:
@@ -68,8 +65,8 @@ class DigitalTwinMixin(Protocol):
         setting_path = "node_config.digital_twin.serial_number" if node_serial_number is not None else "digital_twin.fabric.serial_number_template"
         serial_number = self.render_digital_twin_hardware_identity_template(serial_number_template, setting_path)
         if not serial_number:
-            msg = f"'{setting_path}' rendered an empty serial number for device '{self.shared_utils.hostname}'."
-            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+            msg = f"'{setting_path}' rendered an empty serial number."
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
         return serial_number
 
     @cached_property

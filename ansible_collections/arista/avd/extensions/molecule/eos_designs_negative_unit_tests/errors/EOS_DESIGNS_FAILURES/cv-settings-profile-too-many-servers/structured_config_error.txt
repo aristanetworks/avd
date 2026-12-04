@@ -1,1 +1,1 @@
-pyavd._errors.AristaAvdInvalidInputsError: Max 3 servers allowed for on-prem CVP cluster onprem, provided: ['192.0.2.1', '192.0.2.2', '192.0.2.3', '192.0.2.4']
+pyavd._errors.AristaAvdHostInvalidInputsError: Max 3 servers allowed for on-prem CVP cluster onprem, provided: ['192.0.2.1', '192.0.2.2', '192.0.2.3', '192.0.2.4'] for host 'cv-settings-profile-too-many-servers'.

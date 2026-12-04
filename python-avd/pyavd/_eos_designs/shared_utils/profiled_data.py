@@ -6,7 +6,7 @@ from __future__ import annotations
 from functools import cached_property
 from typing import TYPE_CHECKING, Protocol
 
-from pyavd._errors import AristaAvdInvalidInputsError
+from pyavd._errors import AristaAvdHostInvalidInputsError
 from pyavd._utils.profiles import resolve_profile
 
 if TYPE_CHECKING:
@@ -102,7 +102,7 @@ class ProfiledDataMixin(Protocol):
         cvaas = cv_settings._get("cvaas")
         if cvaas is not None and not cvaas._created_from_null and cvaas.enabled is None:
             msg = "The 'cv_settings.cvaas.enabled' setting must be configured when CVaaS settings are provided."
-            raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+            raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
 
         self._validate_cv_onprem_clusters(cv_settings)
 
@@ -125,14 +125,14 @@ class ProfiledDataMixin(Protocol):
             # The global schema requires at least one server after profile inheritance is resolved.
             if not servers:
                 msg = f"At least 1 server must be provided for on-prem CVP cluster {cluster.name}"
-                raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+                raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
             # The global schema caps each resolved cluster's server list at three.
             if len(servers) > 3:
                 msg = f"Max 3 servers allowed for on-prem CVP cluster {cluster.name}, provided: {sorted(servers)}"
-                raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+                raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
             for server_name in servers:
                 # Mirrors `onprem_clusters.unique_keys: [servers.name]` across cluster entries.
                 if server_name in server_names:
                     msg = f"Duplicate on-prem CVP server name '{server_name}'. Server names must be unique across clusters."
-                    raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+                    raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
                 server_names.add(server_name)

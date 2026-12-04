@@ -16,6 +16,8 @@ if TYPE_CHECKING:
 
 
 class AristaAvdError(Exception):
+    message: str
+
     def __init__(self, message: str = "An Error has occurred in an arista.avd plugin") -> None:
         self.message = message
         # Temporary state for facts errors that have not migrated to AristaAvdHostError yet.
@@ -24,6 +26,8 @@ class AristaAvdError(Exception):
 
 
 class AristaAvdHostError(AristaAvdError):
+    host: str
+
     def __init__(self, message: str, *, host: str) -> None:
         if not isinstance(host, str):
             msg = "host must be a string"
@@ -32,15 +36,22 @@ class AristaAvdHostError(AristaAvdError):
             msg = "host must not be empty"
             raise ValueError(msg)
         self.host = host
-        super().__init__(f"{message.removesuffix('.')} for host '{host}'.")
+        super().__init__(message)
+
+    def __str__(self) -> str:
+        return f"{self.message.removesuffix('.')} for host '{self.host}'."
 
 
 class AristaAvdInvalidInputsError(AristaAvdError):
-    host: str | None
+    def as_host_error(self, hostname: str) -> AristaAvdHostInvalidInputsError:
+        """Add host context without modifying this error or replacing an existing host."""
+        if isinstance(self, AristaAvdHostInvalidInputsError):
+            return self
+        return AristaAvdHostInvalidInputsError(self.message, host=hostname)
 
-    def __init__(self, message: str, host: str | None = None) -> None:
-        self.host = host
-        super().__init__(message)
+
+class AristaAvdHostInvalidInputsError(AristaAvdInvalidInputsError, AristaAvdHostError):
+    """Invalid inputs attributed to a specific host."""
 
 
 class AristaAvdMissingVariableError(AristaAvdError):

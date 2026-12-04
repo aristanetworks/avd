@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Protocol
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._eos_designs.eos_designs_facts.schema import EosDesignsFacts
 from pyavd._eos_designs.schema import EosDesigns
-from pyavd._errors import AristaAvdError, AristaAvdInvalidInputsError, AristaAvdMissingVariableError
+from pyavd._errors import AristaAvdError, AristaAvdHostInvalidInputsError, AristaAvdInvalidInputsError, AristaAvdMissingVariableError
 from pyavd._utils.default import default
 from pyavd._utils.password_utils.password import simple_7_encrypt
 from pyavd.api.interface_descriptions import InterfaceDescriptionData
@@ -116,7 +116,7 @@ class MiscMixin(Protocol):
                     f"Length of 'uplink_interfaces': {len(uplink_interface_candidates)} does not match the length of 'uplink_switches':"
                     f" {len(self.uplink_switches)}"
                 )
-                raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+                raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
             return uplink_interface_candidates
 
         uplink_interface_candidates = range_expand(self.default_interfaces.uplink_interfaces)
@@ -125,7 +125,7 @@ class MiscMixin(Protocol):
                 f"Length of 'default_interfaces.uplink_interfaces': {len(uplink_interface_candidates)} is less than the length of 'uplink_switches': "
                 f"{len(self.uplink_switches)}."
             )
-            raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+            raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
 
         return uplink_interface_candidates[: len(self.uplink_switches)]
 
@@ -244,9 +244,9 @@ class MiscMixin(Protocol):
                     msg = (
                         f"Field substitution of the value '{field_value}' defined under "
                         f"'ipv4_acls[name={name}].entries[{index}].{field}' "
-                        f"is not supported for reference '{context}' for host '{self.hostname}'."
+                        f"is not supported for reference '{context}'."
                     )
-                    raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+                    raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
 
         return ipv4_acl
 
