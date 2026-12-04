@@ -4,15 +4,18 @@
 from __future__ import annotations
 
 from typing import Any
+from unittest.mock import Mock, patch
 
 from ansible_collections.arista.avd.plugins.plugin_utils.utils.avd_action_plugin import AVDActionPlugin
+from pyavd._eos_designs.eos_designs_facts.get_facts import get_facts
+from pyavd._errors import AristaAvdDuplicateDataError, AristaAvdHostError
+from pyavd.api.schemas import AVDDesign
 
 
-class RenderedError(Exception):
-    """Render a diagnostic without using exception arguments."""
-
-    def __str__(self) -> str:
-        return "CHAIN_VISIBLE_DIAGNOSTIC for host 'leaf1'."
+def _raise_duplicate() -> None:
+    source = AristaAvdDuplicateDataError("CHAIN_DUPLICATE_CONTEXT", "CHAIN_ITEM_A", "CHAIN_ITEM_B")
+    underlying = ValueError("CHAIN_ROOT_DIAGNOSTIC")
+    raise source from underlying
 
 
 class ActionModule(AVDActionPlugin):
@@ -22,13 +25,20 @@ class ActionModule(AVDActionPlugin):
         _task_vars = task_vars
         case = self._task.args["case"]
         if case == "rendered":
-            msg = "raw argument"
-            raise RenderedError(msg)
+            msg = "CHAIN_VISIBLE_DIAGNOSTIC."
+            raise AristaAvdHostError(msg, host="leaf1")
         if case == "empty":
             raise ValueError
         if case == "simple":
             msg = "CHAIN_VISIBLE_DIAGNOSTIC"
             raise ValueError(msg)
+        if case == "converted":
+            generator = Mock()
+            generator.render.side_effect = _raise_duplicate
+            inputs = {"leaf1": AVDDesign._from_dict({})}
+            with patch("pyavd._eos_designs.eos_designs_facts.get_facts._create_generator_instance", return_value=generator):
+                get_facts(inputs)
+            return
 
         root = ValueError("CHAIN_ROOT_DIAGNOSTIC")
         try:

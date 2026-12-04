@@ -11,6 +11,7 @@
         - implicit
         - suppressed
         - rendered
+        - converted
         - empty
       loop_control:
         loop_var: probe_case

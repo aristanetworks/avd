@@ -1,1 +1,1 @@
-pyavd._errors.AristaAvdInvalidInputsError: 'id' is required to compute MLAG ids for host 'missing-id-for-mlag1'.
+pyavd._errors.AristaAvdHostInvalidInputsError: 'id' is required to compute MLAG ids for host 'missing-id-for-mlag1'.

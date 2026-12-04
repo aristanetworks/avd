@@ -8,7 +8,7 @@ from hashlib import sha256
 from typing import TYPE_CHECKING, Literal, Protocol
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
-from pyavd._errors import AristaAvdError, AristaAvdInvalidInputsError, AristaAvdMissingVariableError
+from pyavd._errors import AristaAvdError, AristaAvdHostMissingVariableError, AristaAvdInvalidInputsError
 from pyavd._utils.get import get_v2
 from pyavd._utils.short_esi_to_route_target import short_esi_to_route_target
 from pyavd._utils.undefined import Undefined, UndefinedType
@@ -286,7 +286,7 @@ class UtilsMixin(Protocol):
                 acl_found = True
             if not acl_found:
                 msg = f"ipv4_acls[name={acl_name}] or ipv6_acls[name={acl_name}]"
-                raise AristaAvdMissingVariableError(msg, host=self.shared_utils.hostname)
+                raise AristaAvdHostMissingVariableError(msg, host=self.shared_utils.hostname)
 
         return dot1x
 

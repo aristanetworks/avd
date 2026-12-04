@@ -16,6 +16,8 @@ if TYPE_CHECKING:
 
 
 class AristaAvdError(Exception):
+    message: str
+
     def __init__(self, message: str = "An Error has occurred in an arista.avd plugin") -> None:
         self.message = message
         # Temporary state for facts errors that have not migrated to AristaAvdHostError yet.
@@ -24,6 +26,8 @@ class AristaAvdError(Exception):
 
 
 class AristaAvdHostError(AristaAvdError):
+    host: str
+
     def __init__(self, message: str, *, host: str) -> None:
         if not isinstance(host, str):
             msg = "host must be a string"
@@ -32,30 +36,46 @@ class AristaAvdHostError(AristaAvdError):
             msg = "host must not be empty"
             raise ValueError(msg)
         self.host = host
-        super().__init__(f"{message.removesuffix('.')} for host '{host}'.")
+        super().__init__(message)
+
+    def __str__(self) -> str:
+        return f"{self.message.removesuffix('.')} for host '{self.host}'."
 
 
 class AristaAvdInvalidInputsError(AristaAvdError):
-    host: str | None
+    def as_host_error(self, hostname: str) -> AristaAvdHostInvalidInputsError:
+        """Add host context without modifying this error or replacing an existing host."""
+        if isinstance(self, AristaAvdHostInvalidInputsError):
+            return self
+        return AristaAvdHostInvalidInputsError(self.message, host=hostname)
 
-    def __init__(self, message: str, host: str | None = None) -> None:
-        self.host = host
-        super().__init__(message)
+
+class AristaAvdHostInvalidInputsError(AristaAvdInvalidInputsError, AristaAvdHostError):
+    """Invalid inputs attributed to a specific host."""
 
 
 class AristaAvdMissingVariableError(AristaAvdError):
     variable: str | None
-    host: str | None
 
-    def __init__(self, variable: str | None = None, host: str | None = None) -> None:
-        """Fact host message is used only if host is set as well."""
+    def __init__(self, variable: str | None = None) -> None:
+        super().__init__(self._init_variable(variable))
+
+    def _init_variable(self, variable: str | None) -> str:
+        """Store the missing variable and build its diagnostic."""
         self.variable = variable
-        self.host = host
-        host_msg = f" for host '{host}'" if host else ""
-        message = f"'{variable}' is required but was not found{host_msg}."
-        super().__init__(message)
-        # This constructor already includes a nonempty host in its diagnostic.
-        self._host_context_added = bool(host)
+        return f"'{variable}' is required but was not found."
+
+    def as_host_error(self, hostname: str) -> AristaAvdHostMissingVariableError:
+        """Rebuild this error with a hostname, preserving the missing variable."""
+        if isinstance(self, AristaAvdHostMissingVariableError):
+            return self
+        return AristaAvdHostMissingVariableError(self.variable, host=hostname)
+
+
+class AristaAvdHostMissingVariableError(AristaAvdMissingVariableError, AristaAvdHostError):
+    def __init__(self, variable: str | None = None, *, host: str) -> None:  # pylint: disable=super-init-not-called
+        message = self._init_variable(variable)
+        AristaAvdHostError.__init__(self, message, host=host)
 
 
 class AvdValidationError(AristaAvdError):

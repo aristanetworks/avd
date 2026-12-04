@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Protocol
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._eos_designs.schema import EosDesigns
 from pyavd._eos_designs.structured_config.structured_config_generator import structured_config_contributor
-from pyavd._errors import AristaAvdInvalidInputsError
+from pyavd._errors import AristaAvdHostInvalidInputsError, AristaAvdInvalidInputsError
 from pyavd._utils.default import default
 from pyavd._utils.format_string import AvdStringFormatter
 from pyavd._utils.short_esi_to_route_target import short_esi_to_route_target
@@ -268,13 +268,13 @@ class PortChannelInterfacesMixin(Protocol):
                 f"'vlan_id' must be set for '{adapter._internal_data.context}.port_channel.subinterfaces[number={subinterface.number}]'"
                 " since the subinterface number is above 4094."
             )
-            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
         if (dot1q_client_vlan := subinterface.encapsulation_vlan.client_dot1q or subinterface.number) > 4094:
             msg = (
                 f"'encapsulation_vlan.client_dot1q' must be set for '{adapter._internal_data.context}.port_channel."
                 f"subinterfaces[number={subinterface.number}]' since the subinterface number is above 4094."
             )
-            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
 
         # Common port_channel_interface settings
         port_channel_interface = EosCliConfigGen.PortChannelInterfacesItem(

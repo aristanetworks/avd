@@ -14,8 +14,9 @@ from pyavd._eos_designs.structured_config.structured_config_generator import (
 )
 from pyavd._errors import (
     AristaAvdHostDuplicateDataError,
+    AristaAvdHostInvalidInputsError,
+    AristaAvdHostMissingVariableError,
     AristaAvdInvalidInputsError,
-    AristaAvdMissingVariableError,
     AvdDeprecationWarning,
 )
 from pyavd._utils.default import default
@@ -402,7 +403,7 @@ class AvdStructuredConfigBaseProtocol(
         for additional_tcam_profile_name in additional_tcam_profile_names:
             if additional_tcam_profile_name not in self.inputs.tcam_profiles:
                 msg = f"TCAM profile '{additional_tcam_profile_name}' referenced under 'additional_tcam_profiles' is not defined under 'tcam_profiles'."
-                raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+                raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
             if additional_tcam_profile_name != tcam_profile_name:
                 tcam_profiles.append(self.inputs.tcam_profiles[additional_tcam_profile_name])
 
@@ -543,7 +544,7 @@ class AvdStructuredConfigBaseProtocol(
                 source_interface = self.shared_utils.get_source_interface(client_vrf.name, client_vrf.source_interface)
                 if source_interface is None:
                     msg = f"ssh_settings.client_vrfs[name={client_vrf.name}].source_interface"
-                    raise AristaAvdMissingVariableError(msg, host=self.shared_utils.hostname)
+                    raise AristaAvdHostMissingVariableError(msg, host=self.shared_utils.hostname)
 
                 if vrf_name == "default" and ip_ssh_client.source_interface and ip_ssh_client.source_interface != source_interface:
                     raise AristaAvdHostDuplicateDataError(
