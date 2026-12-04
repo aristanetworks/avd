@@ -4,10 +4,13 @@
 from __future__ import annotations
 
 import traceback
+from unittest.mock import Mock
 
 import pytest
 
+from pyavd._eos_designs.eos_designs_facts.get_facts import get_facts
 from pyavd._errors import AristaAvdDuplicateDataError, AristaAvdError, AristaAvdHostDuplicateDataError, AristaAvdHostError
+from pyavd.api.schemas import AVDDesign
 
 
 @pytest.mark.parametrize("message", ["Invalid input", "Invalid input.", "", "First line.\nSecond line."])
@@ -70,3 +73,37 @@ def test_host_duplicate_keeps_details_and_raw_message(direct: bool) -> None:
 def test_host_error_still_validates_hostname(host: object, exception: type[Exception], message: str) -> None:
     with pytest.raises(exception, match=message):
         AristaAvdHostError("Invalid input", host=host)
+
+
+@pytest.mark.parametrize("with_cause", [False, True])
+def test_facts_host_conversion_preserves_implicit_context(monkeypatch: pytest.MonkeyPatch, with_cause: bool) -> None:
+    """Host attribution preserves the failure chain without adding a new explicit cause."""
+    source = AristaAvdDuplicateDataError("tenants", "Tenant_A: 10000", "Tenant_A: 20000")
+    underlying = ValueError("Underlying diagnostic")
+
+    def render() -> None:
+        if with_cause:
+            raise source from underlying
+        raise source
+
+    generator = Mock()
+    generator.render.side_effect = render
+    monkeypatch.setattr("pyavd._eos_designs.eos_designs_facts.get_facts._create_generator_instance", Mock(return_value=generator))
+    inputs = {"leaf1": AVDDesign._from_dict({})}
+
+    with pytest.raises(AristaAvdHostDuplicateDataError) as exc_info:
+        get_facts(inputs)
+
+    error = exc_info.value
+    assert error.__cause__ is None
+    assert error.__context__ is source
+    assert not error.__suppress_context__
+    assert source.__cause__ is (underlying if with_cause else None)
+    assert source.__traceback__ is not None
+    assert error.host == "leaf1"
+    assert error.message == source.message
+    assert error.args == source.args
+    assert not hasattr(source, "host")
+    rendered = "".join(traceback.format_exception(error))
+    assert "During handling of the above exception" in rendered
+    assert ("Underlying diagnostic" in rendered) == with_cause
