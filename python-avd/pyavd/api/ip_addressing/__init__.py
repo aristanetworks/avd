@@ -300,12 +300,12 @@ class AvdIpAddressingProtocol(UtilsMixin, AvdFactsProtocol, Protocol):
             return self._loopback_ipv4_address
 
         underlay_ipv6_numbered = self.shared_utils.underlay_ipv6_numbered
+        pool_name = "loopback_ipv4_pool"
         try:
             if underlay_ipv6_numbered:
                 pool_name = "router_id_pool"
                 loopback_pool = self._router_id_pool
             else:
-                pool_name = "loopback_ipv4_pool"
                 loopback_pool = self._loopback_ipv4_pool
         except AristaAvdMissingVariableError as exc:
             if exc.variable != pool_name:
