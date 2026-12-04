@@ -1657,6 +1657,10 @@
               - vEOS
               - vEOS-lab
             feature_support:
+              address_locking:
+                ipv6_enforcement_disabled: false
+                ipv6_ethernet_interface: false
+                ipv6_vlan: false
               dot1x_mac_based_access_list: false
               bgp_update_wait_for_convergence: false
               bgp_update_wait_install: false
@@ -1741,6 +1745,10 @@
               - ceos
               - cEOSLab
             feature_support:
+              address_locking:
+                ipv6_enforcement_disabled: false
+                ipv6_ethernet_interface: false
+                ipv6_vlan: false
               dot1x_mac_based_access_list: false
               bgp_update_wait_for_convergence: false
               bgp_update_wait_install: false
