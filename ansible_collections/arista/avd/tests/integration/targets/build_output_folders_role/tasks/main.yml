@@ -7,6 +7,24 @@
 
 - name: Test output folder management
   vars:
+    filesystem_helper:
+      - "{{ ansible_playbook_python }}"
+      - "{{ playbook_dir }}/files/filesystem.py"
+    expected_directories:
+      - "{{ expected_output }}"
+      - "{{ expected_structured }}"
+      - "{{ expected_cvp }}"
+      - "{{ expected_configs }}"
+      - "{{ expected_documentation }}"
+      - "{{ expected_fabric }}"
+      - "{{ expected_devices }}"
+      - "{{ expected_pre_backup }}"
+      - "{{ expected_post_backup }}"
+      - "{{ expected_snapshots }}"
+      - "{{ expected_anta }}"
+      - "{{ expected_user_catalogs }}"
+      - "{{ expected_avd_catalogs }}"
+      - "{{ expected_reports }}"
     stale_files:
       - "{{ expected_configs }}/old.cfg"
       - "{{ expected_structured }}/old.yml"
@@ -24,6 +42,8 @@
       - "{{ expected_snapshots }}/keep.txt"
       - "{{ expected_user_catalogs }}/nested/keep.yml"
       - "{{ expected_anta }}/keep.txt"
+    stale_contents: "{{ dict(stale_files | zip(['stale output\n'] * (stale_files | length))) }}"
+    preserved_contents: "{{ dict(preserved_files | zip(['keep this content\n'] * (preserved_files | length))) }}"
   block:
     - name: Test default directory names
       ansible.builtin.include_tasks: test.yml
