@@ -10,6 +10,40 @@ ansible_httpapi_use_ssl: true
 # Should be set to true in production networks
 ansible_httpapi_validate_certs: false
 
+# Opt-in to future AVD behaviors which will become default behaviors in a future AVD major version.
+avd_design_future:
+  accept_dhcp_default_route_for_mgmt_ip_dhcp: true
+  accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true
+  accept_dhcp_default_route_for_inband_mgmt_ip_dhcp: true
+  allow_recursive_profile_inheritance: true
+  configure_inband_mgmt_ipv6_vrf: true
+  consistent_uplink_vlans: true
+  fix_address_locking_dhcp_server_interfaces: true
+  fix_match_ipv6_prefix_list_on_mlag_route_map: true
+  fix_mlag_ibgp_peering_ipv6_pool: true
+  fix_mlag_ibgp_peering_vrfs_address_families: true
+  fix_radius_server_group_tls: true
+  fix_virtual_source_nat_address_families: true
+  only_configure_ipv6_inband_mgmt_prefix_list_when_used: true
+  only_configure_mlag_vrfs_peer_group_when_used: true
+  only_configure_pvst_border_when_mode_is_mstp: true
+  only_configure_route_map_connected_to_bgp_vrfs_when_used: true
+  raise_for_port_channels_without_members: true
+  raise_for_underlay_router_with_uplink_type_port_channel: true
+  remove_redundant_ipv4_unicast_for_peer_groups: true
+  only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used: true
+
+custom_structured_configuration_eos_config_future:
+  always_render_ip_routing_separator: true
+  render_combined_separator_for_ipv6_hardware_and_unicast_routing: true
+  new_ip_radius_cli_order: true
+  new_ip_tacacs_cli_order: true
+  only_render_mpls_rsvp_with_settings: true
+  render_monitor_layer1_without_enabled: true
+  render_spanning_tree_portfast_edge: true # In EOS 4.33.2F, the edge keyword spanning-tree portfast edge is preserved in the running-config.
+  only_render_separator_with_boot_secret_key: true
+  new_bgp_peer_group_cli_order: true
+
 # fabric_name needs to be the same for all devices
 fabric_name: WAN
 
