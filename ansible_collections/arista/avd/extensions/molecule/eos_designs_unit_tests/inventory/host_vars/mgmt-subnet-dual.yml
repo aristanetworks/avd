@@ -1,0 +1,8 @@
+---
+ntp_settings:
+  server_vrf: use_mgmt_interface_vrf
+  servers:
+    - name: 10.64.4.123
+      source_address: use_mgmt_interface_ipv4
+    - name: 2001:db8:ffff::123
+      source_address: use_mgmt_interface_ipv6

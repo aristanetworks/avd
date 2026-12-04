@@ -1,0 +1,67 @@
+---
+type: l2leaf
+mgmt_gateway: 10.64.0.1
+ipv6_mgmt_gateway: 2001:db8:100::1
+mgmt_interface_settings:
+  shutdown: auto
+  vrf_routing: true
+avd_design_future:
+  accept_dhcp_default_route_for_mgmt_ip_dhcp: true
+  accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true
+  only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used: true
+l2leaf:
+  defaults:
+    mgmt_ip_offset: 10
+    ipv6_mgmt_ip_offset: 16
+  nodes:
+    - name: mgmt-subnet-v4
+      id: 1
+      mgmt_subnet: 10.64.0.0/24
+    - name: mgmt-subnet-v6
+      id: 2
+      ipv6_mgmt_subnet: 2001:db8:100::/64
+    - name: mgmt-subnet-dual
+      id: 3
+      mgmt_subnet: 10.64.0.0/24
+      ipv6_mgmt_subnet: 2001:db8:100::/64
+    - name: mgmt-subnet-id-override
+      id: 4
+      mgmt_id: 20
+      mgmt_subnet: 10.64.0.0/24
+      ipv6_mgmt_subnet: 2001:db8:100::/64
+    - name: mgmt-subnet-independent-offsets
+      id: 5
+      mgmt_subnet: 10.64.0.0/24
+      ipv6_mgmt_subnet: 2001:db8:100::/64
+      mgmt_ip_offset: 100
+      ipv6_mgmt_ip_offset: 0
+    - name: mgmt-subnet-explicit
+      mgmt_subnet: 10.64.0.0/24
+      ipv6_mgmt_subnet: 2001:db8:100::/64
+      mgmt_ip: 10.64.4.10/24
+      ipv6_mgmt_ip: 2001:db8:ffff::10/64
+    - name: mgmt-subnet-dynamic
+      mgmt_subnet: 10.64.0.0/24
+      ipv6_mgmt_subnet: 2001:db8:100::/64
+      mgmt_ip: dhcp
+      ipv6_mgmt_ip: auto-config
+    - name: mgmt-subnet-dhcp-v6
+      id: 6
+      mgmt_subnet: 10.64.0.0/24
+      ipv6_mgmt_subnet: 2001:db8:100::/64
+      mgmt_ip: dhcp
+    - name: mgmt-subnet-v4-slaac
+      id: 7
+      mgmt_subnet: 10.64.0.0/24
+      ipv6_mgmt_subnet: 2001:db8:100::/64
+      ipv6_mgmt_ip: auto-config
+    - name: mgmt-subnet-normalized
+      id: 1
+      mgmt_subnet: 10.64.4.200/25
+      ipv6_mgmt_subnet: 2001:db8:700::abcd/64
+      mgmt_ip_offset: 0
+      ipv6_mgmt_ip_offset: 0
+    - name: mgmt-subnet-v6-large
+      mgmt_id: 4294967296
+      ipv6_mgmt_subnet: 2001:db8:300::/64
+      ipv6_mgmt_ip_offset: 0

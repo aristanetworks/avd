@@ -89,8 +89,29 @@ class EosDesignsFactsGeneratorProtocol(
     @remove_cached_property_type
     @cached_property
     def mgmt_ip(self) -> str | None:
-        """Exposed in avd_switch_facts."""
-        return self.shared_utils.oob_mgmt_ip
+        """Resolve the effective OOB management IPv4 address exposed in avd_switch_facts."""
+        node_config = self.shared_utils.node_config
+        if (
+            self.shared_utils.is_act_digital_twin
+            and (node_config.mgmt_ip is not None or node_config.mgmt_subnet is not None)
+            and node_config.digital_twin.mgmt_ip is not None
+        ):
+            return node_config.digital_twin.mgmt_ip
+        if node_config.mgmt_ip is not None:
+            return node_config.mgmt_ip
+        if node_config.mgmt_subnet is not None:
+            return self.shared_utils.ip_addressing.mgmt_ip()
+        return None
+
+    @remove_cached_property_type
+    @cached_property
+    def ipv6_mgmt_ip(self) -> str | None:
+        """Effective OOB management IPv6 address exposed in avd_switch_facts."""
+        if self.shared_utils.node_config.ipv6_mgmt_ip is not None:
+            return self.shared_utils.node_config.ipv6_mgmt_ip
+        if self.shared_utils.node_config.ipv6_mgmt_subnet is not None:
+            return self.shared_utils.ip_addressing.ipv6_mgmt_ip()
+        return None
 
     @remove_cached_property_type
     @cached_property

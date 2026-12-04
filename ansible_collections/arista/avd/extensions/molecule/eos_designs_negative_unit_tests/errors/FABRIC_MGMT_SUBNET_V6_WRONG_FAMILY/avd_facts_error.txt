@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdInvalidInputsError: Invalid 'ipv6_mgmt_subnet: 10.64.0.0/24': At least 3 parts expected in '10.64.0.0' for host 'mgmt-subnet-v6-wrong-family'.

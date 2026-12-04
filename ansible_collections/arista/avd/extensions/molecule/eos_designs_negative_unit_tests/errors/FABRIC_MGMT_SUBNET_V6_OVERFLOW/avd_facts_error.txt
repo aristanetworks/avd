@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdInvalidInputsError: OOB IPv6 management address out of range: 'ipv6_mgmt_subnet: 2001:db8::/126', 'id: 4', 'ipv6_mgmt_ip_offset: 0' for host 'mgmt-subnet-v6-overflow'.

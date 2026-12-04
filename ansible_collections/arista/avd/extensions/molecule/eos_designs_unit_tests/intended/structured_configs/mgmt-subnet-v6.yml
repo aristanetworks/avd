@@ -1,0 +1,53 @@
+aaa_root:
+  disabled: true
+config_end: true
+enable_password:
+  disabled: true
+hostname: mgmt-subnet-v6
+ip_igmp_snooping:
+  globally_enabled: true
+ip_ssh_client:
+  vrfs:
+  - name: MGMT
+    source_interface: Management1
+ipv6_static_routes:
+- vrf: MGMT
+  prefix: ::/0
+  next_hop: 2001:db8:100::1
+management_interfaces:
+- name: Management1
+  description: OOB_MANAGEMENT
+  shutdown: false
+  vrf: MGMT
+  ipv6_enable: true
+  ipv6_addresses:
+  - 2001:db8:100::12/64
+  type: oob
+  gateway: 10.64.0.1
+  ipv6_gateway: 2001:db8:100::1
+metadata:
+  is_deployed: true
+  fabric_name: EOS_DESIGNS_UNIT_TESTS
+ntp:
+  local_interface:
+    name: Management1
+    vrf: MGMT
+  servers:
+  - name: 2001:db8:ffff::123
+    source_address: 2001:db8:100::12
+    preferred: true
+  vrf: MGMT
+service_routing_protocols_model: multi-agent
+snmp_server:
+  engine_ids:
+    local: 8000757105d1ee18c3b8691b61333ebca928068489e5e30023
+transceiver_qsfp_default_mode_4x10: true
+vlan_internal_order:
+  allocation: ascending
+  range:
+    beginning: 1006
+    ending: 1199
+vrfs:
+- name: MGMT
+  ip_routing: true
+  ipv6_routing: true

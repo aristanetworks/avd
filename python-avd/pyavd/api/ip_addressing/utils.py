@@ -21,6 +21,26 @@ class UtilsMixin(Protocol):
     """
 
     @cached_property
+    def _mgmt_subnet(self: AvdIpAddressingProtocol) -> str | None:
+        return self.shared_utils.node_config.mgmt_subnet
+
+    @cached_property
+    def _ipv6_mgmt_subnet(self: AvdIpAddressingProtocol) -> str | None:
+        return self.shared_utils.node_config.ipv6_mgmt_subnet
+
+    @cached_property
+    def _mgmt_id(self: AvdIpAddressingProtocol) -> int | None:
+        return self.shared_utils.node_config.mgmt_id
+
+    @cached_property
+    def _mgmt_ip_offset(self: AvdIpAddressingProtocol) -> int:
+        return self.shared_utils.node_config.mgmt_ip_offset
+
+    @cached_property
+    def _ipv6_mgmt_ip_offset(self: AvdIpAddressingProtocol) -> int:
+        return self.shared_utils.node_config.ipv6_mgmt_ip_offset
+
+    @cached_property
     def _mlag_primary_id(self: AvdIpAddressingProtocol) -> int:
         if self.shared_utils.mlag_switch_ids is None or self.shared_utils.mlag_switch_ids.get("primary") is None:
             msg = "'mlag_switch_ids' is required to calculate MLAG IP addresses."

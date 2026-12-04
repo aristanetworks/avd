@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdInvalidInputsError: OOB IPv4 management address out of range: 'mgmt_subnet: 10.64.0.0/24', 'id: 245', 'mgmt_ip_offset: 10' for host 'mgmt-subnet-overflow'.
