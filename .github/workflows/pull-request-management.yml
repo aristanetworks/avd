@@ -47,6 +47,7 @@ jobs:
       - e2e_coverage
       - test_pyavd
       - generate_pyavd_coverage_report
+      - check_built_docs_links
       - upload_pyavd_coverage
     if: always()
     runs-on: ubuntu-latest
@@ -65,6 +66,7 @@ jobs:
               .value.result == "success" or
               (.value.result == "skipped" and (
                 (.key == "python_requirements" and $requirements == "false") or
+                (.key == "test_pyavd" and $event != "merge_group" and $requirements == "false") or
                 ($repository != "aristanetworks/avd" and (.key | IN("upload_ansible_coverage", "upload_pyavd_coverage"))) or
                 ($event != "merge_group" and (.key | IN(
                   "molecule_eos_cli_config_gen",
@@ -73,9 +75,9 @@ jobs:
                   "molecule_anta_runner",
                   "e2e",
                   "e2e_coverage",
-                  "test_pyavd",
                   "generate_pyavd_coverage_report",
-                  "upload_pyavd_coverage"
+                  "upload_pyavd_coverage",
+                  "check_built_docs_links"
                 )))
               ))
             )'
@@ -89,6 +91,7 @@ jobs:
       pyavd: ${{ steps.filter.outputs.pyavd }}
       requirements: ${{ steps.filter.outputs.requirements }}
       anta_runner: ${{ steps.filter.outputs.anta_runner }}
+      docs: ${{ steps.filter.outputs.docs }}
       e2e: ${{ steps.filter.outputs.e2e }}
       e2e_test_matrix: ${{ steps.e2e_test_matrix.outputs.matrix }}
     steps:
@@ -127,6 +130,7 @@ jobs:
             requirements:
               - '.codecov.yml'
               - 'pyproject.toml'
+              - 'uv.lock'
               - 'python-avd/pyproject.toml'
               - 'ansible_collections/arista/avd/requirements.txt'
               - 'ansible_collections/arista/avd/meta/runtime.yml'
@@ -147,10 +151,28 @@ jobs:
               - 'python-avd/pyavd/api/_anta/*'
               - 'python-avd/pyavd/api/_anta/**/*'
               - 'python-avd/pyavd/get_device_anta_catalog.py'
+            docs:
+              - '.github/workflows/pull-request-management.yml'
+              - '.readthedocs.yaml'
+              - 'development/check_built_docs_links.py'
+              - 'docs/**'
+              - 'index.md'
+              - 'assets/**'
+              - 'python-avd/pyavd/**'
+              - 'mkdocs.yml'
+              - 'pyproject.toml'
+              - 'ansible_collections/arista/avd/examples/**'
+              - 'ansible_collections/arista/avd/roles/*/README.md'
+              - 'ansible_collections/arista/avd/roles/*/docs/**'
+              - 'ansible_collections/arista/avd/roles/*/defaults/**'
+              - 'schemas/**'
+              - 'tools/schema-explorer/**'
+              - 'tools/schema_explorer_markdown.py'
             e2e:
               - '.github/workflows/pull-request-management.yml'
               - 'Makefile'
               - 'tools/e2e-test-avd.py'
+              - 'tools/e2e_test_avd.py'
               - '**/e2e-test.toml'
       - name: Find all e2e-test.toml file
         id: e2e_test_matrix
@@ -173,10 +195,10 @@ jobs:
     uses: $/.github/workflows/build-pyavd-wheel.yml
 
   # -------------------------------------------- #
-  # Python type checking not covered in pre-commit
+  # Python type checking not covered in prek
   # -------------------------------------------- #
   python_type_checking:
-    name: Python Linting not covered in pre-commit
+    name: Python Linting not covered in prek
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -187,7 +209,7 @@ jobs:
           python-version: "3.12"
       - name: Install pyavd and Ansible requirements
         run: |
-          pip install --group dev --group coverage --upgrade
+          pip install --group dev --group coverage --group benchmark --upgrade
       - name: PyRight static type checker
         # Specific SHA as allowed by github org admins
         uses: jakebailey/pyright-action@8ec14b5cfe41f26e5f41686a31eb6012758217ef # v3.0.2
@@ -208,6 +230,7 @@ jobs:
           - "3.12"
           - "3.13"
           - "3.14"
+          - "3.15"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -226,6 +249,7 @@ jobs:
           WHEEL_FILE: /tmp/pyavd/${{ needs.build_pyavd.outputs.wheel_file }}
         run: |
           pip install "$WHEEL_FILE" --group dev --upgrade
+          pip check
 
   # ----------------------------------- #
   # EOS CLI CONFIG GEN MOLECULE
@@ -249,12 +273,13 @@ jobs:
         ansible_version:
           - "ansible-core>=2.22.0,<2.23.0"
         python_version:
-          - "3.14"
+          - "3.15"
         # Also test minimum ansible version for one scenario.
         include:
           - avd_scenario: "eos_cli_config_gen"
             ansible_version: "ansible-core==2.16.0"
             python_version: "3.11"
+            molecule_group: "molecule-legacy"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -272,7 +297,7 @@ jobs:
         env:
           WHEEL_FILE: /tmp/pyavd/${{ needs.build_pyavd.outputs.wheel_file }}
         run: |
-          python -m pip install "${{ matrix.ansible_version}}" "$WHEEL_FILE[ansible-collection]" --group molecule
+          python -m pip install "${{ matrix.ansible_version}}" "$WHEEL_FILE[ansible-collection]" --group "${{ matrix.molecule_group || 'molecule' }}"
       - name: Restore Ansible collection dependencies
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -312,16 +337,18 @@ jobs:
         ansible_version:
           - "ansible-core>=2.22.0,<2.23.0"
         python_version:
-          - "3.14"
+          - "3.15"
         include:
           # TODO: reevaluate here what we do as this was done to "guarantee" we don't break
           # across ansible versions but maybe we don't need it to be these molecule scenario
           - avd_scenario: "eos_designs_unit_tests"
             ansible_version: "ansible-core<2.17.0"
             python_version: "3.11"
+            molecule_group: "molecule-legacy"
           - avd_scenario: "eos_designs_unit_tests"
-            ansible_version: "ansible-core<2.18.0"
+            ansible_version: "ansible-core>=2.17.0,<2.18.0"
             python_version: "3.11"
+            molecule_group: "molecule-legacy"
           - avd_scenario: "eos_designs_unit_tests"
             ansible_version: "ansible-core<2.19.0"
             python_version: "3.11"
@@ -337,7 +364,7 @@ jobs:
           # Test latest ansible-core with latest Python
           - avd_scenario: "eos_designs_unit_tests"
             ansible_version: "ansible-core>=2.22.0,<2.23.0"
-            python_version: "3.14"
+            python_version: "3.15"
           # Test ansible-core milestone release
           # We need to ignore requirements checks to avoid raising an error with new ansible versions not officially supported
           - avd_scenario: "eos_designs_unit_tests -- -e avd_ignore_requirements=True"
@@ -361,7 +388,7 @@ jobs:
         env:
           WHEEL_FILE: /tmp/pyavd/${{ needs.build_pyavd.outputs.wheel_file }}
         run: |
-          python -m pip install "${{ matrix.ansible_version}}" "$WHEEL_FILE[ansible-collection]" --group molecule
+          python -m pip install "${{ matrix.ansible_version}}" "$WHEEL_FILE[ansible-collection]" --group "${{ matrix.molecule_group || 'molecule' }}"
       - name: Restore Ansible collection dependencies
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -411,7 +438,7 @@ jobs:
           uv pip compile python-avd/pyproject.toml --extra ansible-collection --resolution lowest-direct > /tmp/pyavd/min_requirements.txt
           cat /tmp/pyavd/min_requirements.txt
           pip install pip --upgrade
-          python -m pip install --group molecule
+          python -m pip install --group molecule-legacy
           python -m pip install "ansible-core==2.16.0" "$WHEEL_FILE[ansible-collection]" -r /tmp/pyavd/min_requirements.txt
       - name: Restore Ansible collection dependencies
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -448,11 +475,12 @@ jobs:
         ansible_version:
           - "ansible-core>=2.22.0,<2.23.0"
         python_version:
-          - "3.14"
+          - "3.15"
         include:
           - avd_scenario: "anta_runner"
             ansible_version: "ansible-core==2.16.0"
             python_version: "3.11"
+            molecule_group: "molecule-legacy"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -470,7 +498,7 @@ jobs:
         env:
           WHEEL_FILE: /tmp/pyavd/${{ needs.build_pyavd.outputs.wheel_file }}
         run: |
-          python -m pip install "${{ matrix.ansible_version}}" "$WHEEL_FILE[ansible-collection]" --group molecule
+          python -m pip install "${{ matrix.ansible_version}}" "$WHEEL_FILE[ansible-collection]" --group "${{ matrix.molecule_group || 'molecule' }}"
       - name: Restore Ansible collection dependencies
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -510,6 +538,7 @@ jobs:
             python_version: |
               3.13
               3.14
+              3.15
           - ansible_version: devel
             pip_installation: "ansible-core @ git+https://github.com/ansible/ansible.git@milestone"
             # Skip ansible-doc due to testing with ansible-core @ devel and raising error on supported Ansible version
@@ -548,7 +577,7 @@ jobs:
       fail-fast: false
       matrix:
         ansible_version: [latest_stable]
-        python_version: ["3.13", "3.14"]
+        python_version: ["3.13", "3.14", "3.15"]
         include:
           - ansible_version: latest_stable
             pip_installation: "ansible-core>=2.22.0,<2.23.0"
@@ -780,7 +809,7 @@ jobs:
         # The version conflicts with our requirements,
         # so we let the galaxy-importer version resolve remaining requirements.
         run: |
-          pip install "galaxy-importer==0.4.31"
+          pip install "galaxy-importer==0.4.39"
       - name: Run galaxy-importer checks
         run: python -m galaxy_importer.main *.tar.gz
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -810,6 +839,7 @@ jobs:
             3.12
             3.13
             3.14
+            3.15
       - name: Download pyavd Artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -834,6 +864,29 @@ jobs:
           ansible-lint --force-color --strict -v
 
   # ----------------------------------- #
+  # Check links in built docs
+  # ----------------------------------- #
+  check_built_docs_links:
+    name: Check links in built documentation
+    runs-on: ubuntu-latest
+    needs: [file-changes]
+    if: needs.file-changes.outputs.docs == 'true' || github.event_name == 'merge_group'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install documentation dependencies
+        run: pip install --group doc --upgrade
+      - name: Build documentation
+        run: mkdocs build --strict --clean --site-dir /tmp/avd-doc-site
+      - name: Check internal links in built documentation
+        run: python development/check_built_docs_links.py /tmp/avd-doc-site
+
+  # ----------------------------------- #
   # End-to-end tests
   # ----------------------------------- #
   e2e:
@@ -855,7 +908,7 @@ jobs:
       fail-fast: false
       matrix:
         # 3.12 is in coverage job.
-        python: ["3.11", "3.13", "3.14"]
+        python: ["3.11", "3.13", "3.14", "3.15"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -984,33 +1037,35 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.11", "3.12", "3.13", "3.14"]
+        python: ["3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Set up uv and Python
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: ${{ matrix.python }}
-      - name: Install test requirements
+      - name: Install locked test requirements
         run: |
-          uv venv
-          uv pip install --group pytest --group coverage \
-            -e python-avd -e development/coverage_plugins
+          uv sync --locked --all-packages --no-default-groups --group pytest --group coverage
+          uv pip install --python .venv/bin/python --no-deps -e development/coverage_plugins
       - name: Build schemas and templates
         run: |
-          uv run --no-project python python-avd/scripts/compile_templates.py
-          uv run --no-project python python-avd/scripts/build_schemas.py
+          uv run --no-sync python python-avd/scripts/compile_templates.py
+          uv run --no-sync python python-avd/scripts/build_schemas.py
+      - name: Run coverage plugin tests
+        # These tests manage their own coverage sessions and must run outside the PyAVD coverage session.
+        run: uv run --no-sync python -m pytest development/coverage_plugins/tests
       - name: Run pytest for Python ${{ matrix.python }}
         if: matrix.python != '3.12'
-        run: uv run --no-project python -m pytest
+        run: uv run --no-sync python -m pytest python-avd/tests
       - name: Run pytest with coverage for Python 3.12
         if: matrix.python == '3.12'
         run: |
-          uv run --no-project python -m coverage erase
-          uv run --no-project python -m coverage run -m pytest
-          uv run --no-project python -m coverage combine
+          uv run --no-sync python -m coverage erase
+          uv run --no-sync python -m coverage run -m pytest python-avd/tests
+          uv run --no-sync python -m coverage combine
       - name: Rename the coverage file
         if: matrix.python == '3.12'
         run: |
