@@ -14,8 +14,6 @@ from ansible_collections.arista.avd.plugins.action import anta_workflow
 async def simulate_runner(
     _runner: anta_workflow.AntaRunner,
     *,
-    _inventory: anta_workflow.AntaInventory,
-    _catalog: anta_workflow.AntaCatalog,
     result_manager: anta_workflow.ResultManager,
     filters: anta_workflow.AntaRunFilters,
     **_kwargs: Any,
