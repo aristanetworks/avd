@@ -93,13 +93,17 @@ def test_run_raises_when_pyavd_not_installed(action_module: Callable[..., Action
         module.run(task_vars={})
 
 
-def test_run_wraps_exceptions_as_action_fail(action_module: Callable[..., ActionModule]) -> None:
+@pytest.mark.parametrize("ansible_above_2_19", [False, True])
+def test_run_wraps_exceptions_as_action_fail(action_module: Callable[..., ActionModule], ansible_above_2_19: bool) -> None:
     """Any exception raised during deploy() is wrapped by run() as AnsibleActionFail with chaining."""
     module = action_module(ActionModule)
     module.ansible_name = "arista.avd.cv_workflow"
     original_error = RuntimeError("CloudVision connection failed")
     shared_display = MagicMock(verbosity=0)
     validated_args = _make_validated_args()
+    expected_message = "Error during plugin 'arista.avd.cv_workflow' execution"
+    if not ansible_above_2_19:
+        expected_message += ": CloudVision connection failed"
 
     with (
         patch(f"{MODULE_PATH}.HAS_PYAVD", new=True),
@@ -109,14 +113,16 @@ def test_run_wraps_exceptions_as_action_fail(action_module: Callable[..., Action
         patch(f"{MODULE_PATH}.CloudVision", side_effect=original_error, create=True),
         patch(f"{LOG_HANDLERS_PATH}.Display", return_value=shared_display),
         patch(f"{LOG_CONFIG_PATH}.Display", return_value=shared_display),
+        patch("ansible_collections.arista.avd.plugins.plugin_utils.utils.raise_action_fail.ANSIBLE_ABOVE_2_19", ansible_above_2_19),
         pytest.raises(
             AnsibleActionFail,
-            match=r"Error during plugin 'arista.avd.cv_workflow' execution: CloudVision connection failed",
+            match=f"^{expected_message}$",
         ) as exc_info,
     ):
         module.run(task_vars={})
 
     assert exc_info.value.__cause__ is original_error
+    assert str(original_error) == "CloudVision connection failed"
 
 
 # ---------------------------------------------------------------------------

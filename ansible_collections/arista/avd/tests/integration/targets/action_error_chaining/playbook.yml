@@ -1,0 +1,16 @@
+---
+- name: Verify action failure summaries with the real Ansible executor
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Verify ordinary and nested failures
+      ansible.builtin.include_tasks: verify_case.yml
+      loop:
+        - simple
+        - explicit
+        - implicit
+        - suppressed
+        - rendered
+        - empty
+      loop_control:
+        loop_var: probe_case
