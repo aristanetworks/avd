@@ -128,12 +128,18 @@ class ActionModule(AVDActionPlugin):
             self.result["changed"] = self.result["changed"] or changed
 
         if output.digital_twin:
-            content = strip_empties_from_dict(_normalize_yaml_data(output.digital_twin))
-            if isinstance(output.digital_twin, ACTDigitalTwin):
-                merged_content = merge_act_custom_configuration(content, self.load_act_custom_configuration(task_vars["inventory_hostname"]))
-                if merged_content != content:
-                    validate_act_topology(merged_content)
-                content = merged_content
+            content = _normalize_yaml_data(output.digital_twin)
+            if (
+                isinstance(output.digital_twin, ACTDigitalTwin)
+                and (act_custom_configuration := self.load_act_custom_configuration(task_vars["inventory_hostname"])) is not None
+            ):
+                # Merge native content with custom content using schema-aware merging and strip empty values
+                content = merge_act_custom_configuration(content, act_custom_configuration)
+                # Validate final post-merge content against schema
+                validate_act_topology(content)
+            else:
+                # Strip empty values in case there was no custom input
+                content = strip_empties_from_dict(content)
             # for cLab we want empty `prefix` at all times in the topology to avoid modifying hostnames
             if isinstance(output.digital_twin, ContainerlabDigitalTwin):
                 interface_mapping = content.pop("interface_mapping", None)
@@ -212,7 +218,7 @@ class ActionModule(AVDActionPlugin):
 
     def load_act_custom_configuration(self, hostname: str) -> dict[str, Any] | None:
         """Read and return fabric-wide ACT topology overrides."""
-        file_path = get_validated_inputs_path(self.tmp_dir, hostname)
+        validated_inputs_path = get_validated_inputs_path(self.tmp_dir, hostname)
 
         file_handler = AVDFileHandler(AVDVaultHandler(self._loader))
-        return get(file_handler.load_json(file_path), "digital_twin_act_custom_configuration")
+        return get(file_handler.load_json(validated_inputs_path), "digital_twin_act_custom_configuration")

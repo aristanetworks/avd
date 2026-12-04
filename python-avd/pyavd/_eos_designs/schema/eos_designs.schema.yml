@@ -2774,7 +2774,10 @@ keys:
       Custom values override native values. Nodes merge by name, and other lists append
       without deduplication.
 
-      Partial overrides are allowed. If the merge changes the topology, the merged
+      Use `null` to clear a generated value. Empty values are removed after merging.
+      Values of `false` and `0` are kept.
+
+      Partial overrides are allowed. When custom configuration is provided, the merged
       result is validated with required-key checks enabled.
 
       Additional ACT fields are preserved without validation.'

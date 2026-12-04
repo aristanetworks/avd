@@ -127800,12 +127800,14 @@ class EosDesigns(EosDesignsRootModel):
     configuration from the validated inputs of the host running the fabric documentation task.
     Custom
     values override native values. Nodes merge by name, and other lists append without deduplication.
-    Partial overrides are allowed. If the merge changes the topology, the merged result is validated
-    with required-key checks enabled.
-    Additional ACT fields are preserved without validation.
+    Use `null` to clear a generated value. Empty values are removed after merging. Values of `false` and
+    `0` are kept.
+    Partial overrides are allowed. When custom configuration is provided, the merged
+    result is validated with required-key checks enabled.
+    Additional ACT fields are preserved without
+    validation.
 
-    Subclass
-    of AvdModel.
+    Subclass of AvdModel.
     """
     dns_settings: DnsSettings
     """
@@ -130217,12 +130219,14 @@ class EosDesigns(EosDesignsRootModel):
                    configuration from the validated inputs of the host running the fabric documentation task.
                    Custom
                    values override native values. Nodes merge by name, and other lists append without deduplication.
-                   Partial overrides are allowed. If the merge changes the topology, the merged result is validated
-                   with required-key checks enabled.
-                   Additional ACT fields are preserved without validation.
+                   Use `null` to clear a generated value. Empty values are removed after merging. Values of `false` and
+                   `0` are kept.
+                   Partial overrides are allowed. When custom configuration is provided, the merged
+                   result is validated with required-key checks enabled.
+                   Additional ACT fields are preserved without
+                   validation.
 
-                   Subclass
-                   of AvdModel.
+                   Subclass of AvdModel.
                 dns_settings:
                    DNS settings
 

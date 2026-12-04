@@ -38,11 +38,11 @@ nodes:
     node_type: veos
     ip_addr: 10.10.10.100/24
     version: 4.34.1F
+    internet_access: false
     ports:
     - Ethernet3
     - Ethernet9
     - Ethernet2
-    internet_access: false
     extra_setting:
       enabled: false
       count: 0

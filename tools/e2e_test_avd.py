@@ -679,8 +679,8 @@ class AvdV6Build:
 
         if self.config.digital_twin and self._validated_inputs_dict:
             # Match Ansible's run_once host selection using inventory order among validated fabric devices.
-            hostname = next(host.name for host in self.inventory.get_hosts("all", order="inventory") if host.name in self._validated_inputs_dict)
-            self._act_custom_configuration = get(self._validated_inputs_dict[hostname], "digital_twin_act_custom_configuration")
+            documentation_hostname = next(host.name for host in self.inventory.get_hosts("all", order="inventory") if host.name in self._validated_inputs_dict)
+            self._act_custom_configuration = get(self._validated_inputs_dict[documentation_hostname], "digital_twin_act_custom_configuration")
 
         pool_manager = PoolManager(self.config.full_output_dir)
         # Get avd_facts from PyAVD
@@ -778,14 +778,14 @@ class AvdV6Build:
         if output.digital_twin:
             from pyavd.api.fabric_documentation import ACTDigitalTwin, ContainerlabDigitalTwin
 
-            content = strip_empties_from_dict(normalize_yaml_data(output.digital_twin))
-            if isinstance(output.digital_twin, ACTDigitalTwin):
+            content = normalize_yaml_data(output.digital_twin)
+            if isinstance(output.digital_twin, ACTDigitalTwin) and self._act_custom_configuration is not None:
                 from pyavd._utils.digital_twin_custom_configuration import merge_act_custom_configuration, validate_act_topology
 
-                merged_content = merge_act_custom_configuration(content, self._act_custom_configuration)
-                if merged_content != content:
-                    validate_act_topology(merged_content)
-                content = merged_content
+                content = merge_act_custom_configuration(content, self._act_custom_configuration)
+                validate_act_topology(content)
+            else:
+                content = strip_empties_from_dict(content)
             fabric_doc_dir.mkdir(parents=True, exist_ok=True)
             if isinstance(output.digital_twin, ContainerlabDigitalTwin):
                 topology_dir = self.config.full_output_dir.parent

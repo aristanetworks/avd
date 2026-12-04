@@ -14,6 +14,7 @@ keys:
       Define this configuration at the fabric group level and keep its resolved value consistent across all fabric devices.
       AVD reads this configuration from the validated inputs of the host running the fabric documentation task.
       Custom values override native values. Nodes merge by name, and other lists append without deduplication.
-      Partial overrides are allowed. If the merge changes the topology, the merged result is validated with required-key checks enabled.
+      Use `null` to clear a generated value. Empty values are removed after merging. Values of `false` and `0` are kept.
+      Partial overrides are allowed. When custom configuration is provided, the merged result is validated with required-key checks enabled.
       Additional ACT fields are preserved without validation.
     $ref: "eos_designs#/$defs/digital_twin_act"

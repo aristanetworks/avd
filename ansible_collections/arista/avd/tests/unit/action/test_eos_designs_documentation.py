@@ -356,8 +356,8 @@ def test_main_writes_act_topology_without_containerlab_post_processing(action_mo
     [
         pytest.param(
             None,
-            {"native_option": True, "nested": {"keep": "native", "override": "native"}, "values": ["native-second", "native-first"]},
-            id="no-custom-settings",
+            None,
+            id="clear-native-settings",
         ),
         pytest.param(
             {},
@@ -390,16 +390,14 @@ def test_main_writes_act_topology_without_containerlab_post_processing(action_mo
                 "empty_branch": {"nested": [None, "", {}, []]},
             },
             {
-                "native_option": True,
-                "nested": {"keep": "native", "override": "native"},
                 "values": ["native-second", "native-first", False, 0, "custom"],
             },
-            id="strip-empty-custom-values-and-retain-native-defaults",
+            id="clear-native-values-before-stripping-empties",
         ),
     ],
 )
 def test_main_merges_custom_settings_after_normalizing_native_dataclasses(
-    action_module: Callable[..., ActionModule], tmp_path: Path, custom_settings: dict | None, expected_settings: dict
+    action_module: Callable[..., ActionModule], tmp_path: Path, custom_settings: dict | None, expected_settings: dict | None
 ) -> None:
     """Native settings can have a fixed dataclass shape while custom settings remain extensible dictionaries."""
 
@@ -435,7 +433,8 @@ def test_main_merges_custom_settings_after_normalizing_native_dataclasses(
         )
 
     write_file_mock.assert_called_once()
-    assert yaml.safe_load(write_file_mock.call_args.kwargs["content"]) == {"settings": expected_settings}
+    expected = {"settings": expected_settings} if expected_settings is not None else {}
+    assert yaml.safe_load(write_file_mock.call_args.kwargs["content"]) == expected
     assert output.digital_twin == original_topology
     assert custom_settings == original_custom_settings
 
@@ -612,22 +611,22 @@ def test_main_reports_missing_validated_inputs_for_act_overrides(action_module: 
 
 
 @pytest.mark.parametrize(
-    ("custom_configuration", "changed"),
+    ("custom_configuration", "custom_configuration_provided"),
     [
         (None, False),
-        ({}, False),
-        ({"settings": {"empty": None}}, False),
-        ({"veos": {"username": "native-user"}}, False),
+        ({}, True),
+        ({"settings": {"empty": None}}, True),
+        ({"veos": {"username": "native-user"}}, True),
         ({"veos": {"password": "custom-password"}}, True),
         ({"settings": {"legacy_eos_versioning": False}}, True),
         ({"nodes": {"veos": [{"name": "leaf1"}]}}, True),
         ({"links": [{"connection": ["leaf1:Ethernet1", "leaf2:Ethernet1"]}]}, True),
     ],
 )
-def test_main_validates_act_topology_only_when_merge_changes_content(
-    action_module: Callable[..., ActionModule], tmp_path: Path, custom_configuration: dict | None, changed: bool
+def test_main_merges_and_validates_act_topology_when_custom_configuration_is_provided(
+    action_module: Callable[..., ActionModule], tmp_path: Path, custom_configuration: dict | None, custom_configuration_provided: bool
 ) -> None:
-    """Unchanged merges skip validation, while changed output is validated before writing."""
+    """Merge and validate supplied configuration, while missing configuration only needs native cleanup."""
     module = action_module(ActionModule)
     output = _empty_output()
     native_credentials = {"username": "native-user", "password": "native-password"}
@@ -642,33 +641,38 @@ def test_main_validates_act_topology_only_when_merge_changes_content(
         patch.object(module, "read_structured_configs", return_value={}),
         patch.object(module, "load_act_custom_configuration", return_value=custom_configuration),
         patch(f"{MODULE_PATH}.get_fabric_documentation", return_value=output),
-        patch(f"{MODULE_PATH}.validate_act_topology") as validate_topology,
+        patch(f"{MODULE_PATH}.merge_act_custom_configuration", return_value={"veos": native_credentials}) as merge_custom_configuration_mock,
+        patch(f"{MODULE_PATH}.validate_act_topology") as validate_topology_mock,
         patch(f"{MODULE_PATH}.write_file", return_value=True) as write_file_mock,
     ):
         module.main(task_vars={"fabric_name": FABRIC_NAME, "inventory_hostname": "leaf1"})
 
     write_file_mock.assert_called_once()
-    if changed:
-        validate_topology.assert_called_once_with(yaml.safe_load(write_file_mock.call_args.kwargs["content"]))
+    if custom_configuration_provided:
+        merge_custom_configuration_mock.assert_called_once()
+        validate_topology_mock.assert_called_once_with(yaml.safe_load(write_file_mock.call_args.kwargs["content"]))
     else:
-        validate_topology.assert_not_called()
+        merge_custom_configuration_mock.assert_not_called()
+        validate_topology_mock.assert_not_called()
+        assert yaml.safe_load(write_file_mock.call_args.kwargs["content"]) == {"veos": native_credentials}
 
 
 @pytest.mark.parametrize(
-    ("custom_configuration", "field"),
+    ("custom_configuration", "field", "native_credentials"),
     [
-        ({"tools_server": {"password": "password"}}, "username"),
-        ({"nodes": {"tools_server": [{"name": "tools1"}]}}, "ip_addr"),
-        ({"links": [{"description": "missing connection"}]}, "connection"),
+        ({"tools_server": {"password": "password"}}, "username", None),
+        ({"nodes": {"tools_server": [{"name": "tools1"}]}}, "ip_addr", None),
+        ({"links": [{"description": "missing connection"}]}, "connection", None),
+        ({"veos": {"password": None}}, "password", {"username": "native-user", "password": "native-password"}),
     ],
 )
 def test_main_rejects_incomplete_act_configuration_before_writing(
-    action_module: Callable[..., ActionModule], tmp_path: Path, custom_configuration: dict, field: str
+    action_module: Callable[..., ActionModule], tmp_path: Path, custom_configuration: dict, field: str, native_credentials: dict[str, str] | None
 ) -> None:
     """Validation errors prevent an incomplete topology from being written."""
     module = action_module(ActionModule)
     output = _empty_output()
-    output.digital_twin = ACTDigitalTwin(nodes=())
+    output.digital_twin = ACTDigitalTwin(nodes=(), veos=ActNodeTypeSettings(**native_credentials) if native_credentials else None)
     with (
         patch.object(
             module,

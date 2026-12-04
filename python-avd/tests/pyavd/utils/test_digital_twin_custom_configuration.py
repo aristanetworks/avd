@@ -12,7 +12,7 @@ from pyavd import validate_inputs
 from pyavd._errors import AristaAvdInvalidInputsError
 from pyavd._utils.digital_twin_custom_configuration import merge_act_custom_configuration, validate_act_topology
 
-NODE_TYPES = [
+NODE_TYPE_KEY_CASES = [
     ("veos", "veos"),
     ("cloudeos", "cloudeos"),
     ("cvp", "cvp"),
@@ -26,7 +26,7 @@ NODE_TYPES = [
 ]
 
 
-@pytest.mark.parametrize(("input_key", "output_key"), NODE_TYPES)
+@pytest.mark.parametrize(("input_key", "output_key"), NODE_TYPE_KEY_CASES)
 @pytest.mark.parametrize("native_section", [None, {}, {"username": "native-user", "password": "native-password", "native_only": True}])
 def test_merge_root_node_type(input_key: str, output_key: str, native_section: dict[str, Any] | None) -> None:
     """Merge each supported root section while preserving native nodes, links, and unmodified fields."""
@@ -48,7 +48,7 @@ def test_merge_root_node_type(input_key: str, output_key: str, native_section: d
     assert custom_configuration == original_custom_configuration
 
 
-@pytest.mark.parametrize(("input_key", "output_key"), NODE_TYPES)
+@pytest.mark.parametrize(("input_key", "output_key"), NODE_TYPE_KEY_CASES)
 def test_insert_root_node_type_without_settings(input_key: str, output_key: str) -> None:
     """Insert defaults even when no native node uses the type and no custom settings are supplied."""
     topology = {"nodes": [{"leaf1": {"node_type": "veos"}}]}
@@ -63,9 +63,9 @@ def test_insert_root_node_type_without_settings(input_key: str, output_key: str)
     assert output_key not in topology
 
 
-@pytest.mark.parametrize(("input_key", "output_key"), NODE_TYPES)
+@pytest.mark.parametrize(("input_key", "output_key"), NODE_TYPE_KEY_CASES)
 def test_merge_root_node_type_nested_values(input_key: str, output_key: str) -> None:
-    """Preserve unknown keys, false, zero, and ordered lists while ignoring empty overrides."""
+    """Preserve extra fields and list order while allowing null overrides to clear native values."""
     native_section = {
         "username": "native-user",
         "password": "native-password",
@@ -107,7 +107,6 @@ def test_merge_root_node_type_nested_values(input_key: str, output_key: str) -> 
         },
         "type_conflict": "custom",
         "scalar_to_mapping": {"custom": True},
-        "replace_with_null": "native",
     }
     assert native_section == original_native_section
     assert custom_section == original_custom_section
@@ -116,12 +115,13 @@ def test_merge_root_node_type_nested_values(input_key: str, output_key: str) -> 
     assert custom_section == original_custom_section
 
 
-@pytest.mark.parametrize(("input_key", "output_key"), NODE_TYPES)
+@pytest.mark.parametrize(("input_key", "output_key"), NODE_TYPE_KEY_CASES)
 @pytest.mark.parametrize("custom_section", [None, {}, "", [], {"nested": [None, "", [], {}]}])
 @pytest.mark.parametrize("native_present", [False, True])
-def test_empty_root_node_type_does_not_clear_or_insert_defaults(
+def test_empty_root_node_type_values_are_cleaned_after_merging(
     input_key: str, output_key: str, custom_section: dict[str, Any] | list | str | None, native_present: bool
 ) -> None:
+    """Null overrides clear defaults, while empty dictionaries leave existing fields intact."""
     topology = {"nodes": [{"leaf1": {"node_type": "veos"}}]}
     if native_present:
         topology[output_key] = {"username": "native-user", "password": "native-password"}
@@ -129,7 +129,10 @@ def test_empty_root_node_type_does_not_clear_or_insert_defaults(
 
     result = merge_act_custom_configuration(topology, {input_key: custom_section})
 
-    assert result == original_topology
+    expected = deepcopy(original_topology)
+    if custom_section is None or isinstance(custom_section, (str, list)):
+        expected.pop(output_key, None)
+    assert result == expected
     assert topology == original_topology
 
 
@@ -147,15 +150,15 @@ def test_empty_custom_configuration_still_orders_topology(custom_configuration: 
 
     result = merge_act_custom_configuration(topology, custom_configuration)
 
-    assert result == {
-        "settings": topology["settings"],
-        "nodes": [],
+    expected = {
         "tools-server": topology["tools-server"],
         "veos": topology["veos"],
-        "links": [],
         "future-root": {"nested_key": True},
     }
-    assert list(result) == ["settings", "nodes", "tools-server", "veos", "links", "future-root"]
+    if custom_configuration != {"settings": None}:
+        expected = {"settings": topology["settings"], **expected}
+    assert result == expected
+    assert list(result) == list(expected)
     assert topology == original_topology
 
 
@@ -213,12 +216,11 @@ def test_root_node_type_override_preserves_existing_settings_and_other_types() -
     result = merge_act_custom_configuration(topology, {"veos": {"username": "custom-user", "password": "custom-password"}})
 
     assert result == {
-        "nodes": [],
         "settings": {"native_option": True},
         "veos": {"username": "custom-user", "password": "custom-password"},
         "cvp": {"username": "cvp-user", "password": "cvp-password"},
     }
-    assert list(result) == ["settings", "nodes", "cvp", "veos"]
+    assert list(result) == ["settings", "cvp", "veos"]
 
 
 def test_merge_orders_root_keys_and_preserves_nested_key_order() -> None:
@@ -235,7 +237,7 @@ def test_merge_orders_root_keys_and_preserves_nested_key_order() -> None:
 
     result = merge_act_custom_configuration(topology, custom_configuration)
 
-    assert list(result) == ["nodes", "tools-server", "veos", "links", "dmf"]
+    assert list(result) == ["nodes", "tools-server", "veos", "dmf"]
     assert list(result["veos"]) == ["username", "password", "extra", "new_key"]
     assert list(result["veos"]["extra"]) == ["first", "second", "fourth", "third"]
     assert result["veos"]["extra"] == {"first": "custom", "second": "native", "fourth": 4, "third": 3}
@@ -246,12 +248,12 @@ def test_merge_preserves_false_and_zero_in_undeclared_root_keys() -> None:
 
     result = merge_act_custom_configuration(topology, {"future_flag": False, "future_count": 0, "future_list": [], "future_string": ""})
 
-    assert result == {"nodes": [], "future-flag": False, "future-count": 0}
-    assert list(result) == ["nodes", "future-flag", "future-count"]
+    assert result == {"future-flag": False, "future-count": 0}
+    assert list(result) == ["future-flag", "future-count"]
 
 
 @pytest.mark.parametrize("root_key", ["settings", "veos"])
-def test_merge_strips_nested_empty_custom_values(root_key: str) -> None:
+def test_merge_strips_nested_empty_values_after_overrides(root_key: str) -> None:
     topology = {
         root_key: {
             "keep_null": "native",
@@ -285,7 +287,8 @@ def test_merge_strips_nested_empty_custom_values(root_key: str) -> None:
 
     assert result == {
         root_key: {
-            **topology[root_key],
+            "keep_list": topology[root_key]["keep_list"],
+            "keep_mapping": topology[root_key]["keep_mapping"],
             "extra_setting": {"enabled": False, "count": 0, "values": [False, 0, "second", "first", "second", {"nested_key": False}]},
         }
     }
@@ -322,7 +325,6 @@ def test_merge_orders_all_known_sections_before_unknown_sections() -> None:
         "third-party",
         "tools-server",
         "veos",
-        "links",
         "native-extension",
         "custom-extension",
         "dmf",
@@ -388,16 +390,16 @@ def test_colliding_custom_root_keys_raise(first_key: str, second_key: str) -> No
 
 @pytest.mark.parametrize(("empty_key", "custom_key"), [("tools_server", "tools-server"), ("tools-server", "tools_server")])
 @pytest.mark.parametrize("empty_section", [None, {}, {"nested": None}])
-def test_empty_custom_root_alias_does_not_conflict(empty_key: str, custom_key: str, empty_section: dict[str, Any] | None) -> None:
+def test_empty_custom_root_alias_conflicts(empty_key: str, custom_key: str, empty_section: dict[str, Any] | None) -> None:
+    """Aliases remain ambiguous when one of the values would clear a section."""
     topology = {"tools-server": {"username": "native-user", "password": "native-password", "version": "native-version"}}
     custom_section = {"username": "custom-user", "password": "custom-password"}
 
-    result = merge_act_custom_configuration(topology, {empty_key: empty_section, custom_key: custom_section})
+    with pytest.raises(AristaAvdInvalidInputsError, match="which normalize to 'tools-server'"):
+        merge_act_custom_configuration(topology, {empty_key: empty_section, custom_key: custom_section})
 
-    assert result == {"tools-server": {**custom_section, "version": "native-version"}}
 
-
-@pytest.mark.parametrize(("input_key", "output_key"), NODE_TYPES)
+@pytest.mark.parametrize(("input_key", "output_key"), NODE_TYPE_KEY_CASES)
 def test_append_custom_nodes_by_type(input_key: str, output_key: str) -> None:
     topology = {
         "nodes": [{"native-leaf": {"node_type": "veos", "version": "native-version"}}],
@@ -446,13 +448,14 @@ def test_custom_nodes_without_native_nodes(topology: dict[str, Any]) -> None:
     assert result == {"nodes": [{"cvp1": {"node_type": "cvp", "ip_addr": "192.0.2.10/32"}}]}
 
 
-@pytest.mark.parametrize("node_type", ["veos", "cloudeos"])
-def test_custom_nodes_override_existing_nodes_by_name(node_type: str) -> None:
+@pytest.mark.parametrize(("input_key", "output_key"), NODE_TYPE_KEY_CASES)
+@pytest.mark.parametrize("native_node_type", ["veos", "future-node-type"])
+def test_custom_nodes_override_existing_nodes_by_name(input_key: str, output_key: str, native_node_type: str) -> None:
     topology = {
         "nodes": [
             {
                 "leaf2": {
-                    "node_type": "veos",
+                    "node_type": native_node_type,
                     "version": "native-version",
                     "ip_addr": "192.0.2.2/32",
                     "ports": ["Ethernet3", "Ethernet1"],
@@ -464,7 +467,7 @@ def test_custom_nodes_override_existing_nodes_by_name(node_type: str) -> None:
     }
     custom_configuration = {
         "nodes": {
-            node_type: [
+            input_key: [
                 {"name": "new-leaf", "version": "new-version"},
                 {
                     "name": "leaf2",
@@ -483,7 +486,7 @@ def test_custom_nodes_override_existing_nodes_by_name(node_type: str) -> None:
     assert result["nodes"] == [
         {
             "leaf2": {
-                "node_type": node_type,
+                "node_type": output_key,
                 "version": "custom-version",
                 "ip_addr": "192.0.2.2/32",
                 "ports": ["Ethernet3", "Ethernet1", "Ethernet2", "Ethernet1"],
@@ -491,7 +494,7 @@ def test_custom_nodes_override_existing_nodes_by_name(node_type: str) -> None:
             }
         },
         topology["nodes"][1],
-        {"new-leaf": {"node_type": node_type, "version": "new-version"}},
+        {"new-leaf": {"node_type": output_key, "version": "new-version"}},
     ]
     result["nodes"][0]["leaf2"]["ports"].append("Ethernet4")
     result["nodes"][0]["leaf2"]["extra"]["keep"] = "result-only"
@@ -519,13 +522,15 @@ def test_custom_node_groups_preserve_input_order_and_define_node_type() -> None:
 
 
 @pytest.mark.parametrize("custom_nodes", [None, {}, {"veos": []}, {"veos": None}])
-def test_empty_custom_nodes_preserve_native_topology(custom_nodes: dict[str, Any] | None) -> None:
+def test_empty_custom_nodes_clear_only_null_sections(custom_nodes: dict[str, Any] | None) -> None:
+    """Null clears all nodes or one type, while empty lists and dictionaries merge without clearing."""
     topology = {"nodes": [{"leaf1": {"node_type": "veos", "version": "native-version"}}]}
     original_topology = deepcopy(topology)
 
     result = merge_act_custom_configuration(topology, {"nodes": custom_nodes})
 
-    assert result == original_topology
+    clears_nodes = custom_nodes is None or ("veos" in custom_nodes and custom_nodes["veos"] is None)
+    assert result == ({} if clears_nodes else original_topology)
     assert topology == original_topology
 
 
@@ -591,13 +596,15 @@ def test_append_custom_links_preserves_order_duplicates_and_extra_fields(topolog
 
 
 @pytest.mark.parametrize("custom_configuration", [None, {}, {"links": None}, {"links": []}])
-def test_empty_custom_links_preserve_native_topology(custom_configuration: dict[str, Any] | None) -> None:
+def test_empty_custom_links_clear_only_null_sections(custom_configuration: dict[str, Any] | None) -> None:
+    """Null removes native links, while an omitted field or an empty list leaves them intact."""
     topology = {"nodes": [{"leaf1": {"node_type": "veos"}}], "links": [{"connection": ["leaf1:Ethernet1", "leaf2:Ethernet1"]}]}
     original_topology = deepcopy(topology)
 
     result = merge_act_custom_configuration(topology, custom_configuration)
 
-    assert result == original_topology
+    expected = {"nodes": topology["nodes"]} if custom_configuration == {"links": None} else original_topology
+    assert result == expected
     assert topology == original_topology
 
 
@@ -608,6 +615,12 @@ def test_empty_custom_links_preserve_native_topology(custom_configuration: dict[
         {"nodes": {"tools_server": [{"name": "tools1", "version": "ubuntu-2204-lts"}]}},
         {"nodes": {"dmf": [{"name": "dmf1", "fabric": {"filter": "filter1"}}]}},
         {"links": [{"description": "incomplete custom link"}]},
+        {"links": None},
+        {"nodes": None},
+        {"nodes": {"veos": None}},
+        {"nodes": {"veos": [{"name": "leaf1", "ports": None}]}},
+        {"veos": {"password": None}},
+        {"settings": {"legacy_eos_versioning": None}},
     ],
 )
 def test_custom_act_inputs_allow_partial_overrides(custom_configuration: dict[str, Any]) -> None:
@@ -625,6 +638,9 @@ def test_custom_act_inputs_allow_partial_overrides(custom_configuration: dict[st
         ({"veos": {"username": "root", "password": "password"}}, "username"),
         ({"nodes": {"tools_server": [{"name": "tools1", "ip_addr": "invalid"}]}}, "ip_addr"),
         ({"links": [{"connection": ["one", "two", "three"]}]}, "connection"),
+        ({"links": []}, "links"),
+        ({"nodes": {"veos": []}}, "veos"),
+        ({"veos": {"password": ""}}, "password"),
     ],
 )
 def test_relaxed_act_inputs_still_validate_supplied_values(custom_configuration: dict[str, Any], field: str) -> None:
@@ -715,4 +731,159 @@ def test_changing_node_type_enforces_required_fields_of_the_merged_type() -> Non
     result = merge_act_custom_configuration(topology, custom_configuration)
 
     with pytest.raises(AristaAvdInvalidInputsError, match=r"(?s)Invalid ACT topology.*ip_addr"):
+        validate_act_topology(result)
+
+
+@pytest.mark.parametrize(
+    ("native_value", "custom_value", "expected_value"),
+    [
+        (["native"], [], ["native"]),
+        ({"native": True}, {}, {"native": True}),
+        (["native"], None, None),
+        ({"native": True}, None, None),
+    ],
+)
+def test_null_clears_collections_while_empty_containers_merge(native_value: Any, custom_value: Any, expected_value: Any) -> None:
+    """Null is the clearing operation for both lists and dictionaries."""
+    topology = {"settings": {"keep": True, "option": native_value}}
+    custom_configuration = {"settings": {"option": custom_value}}
+    original_topology = deepcopy(topology)
+    original_custom_configuration = deepcopy(custom_configuration)
+
+    result = merge_act_custom_configuration(topology, custom_configuration)
+
+    expected_settings = {"keep": True} if expected_value is None else {"keep": True, "option": expected_value}
+    assert result == {"settings": expected_settings}
+    assert topology == original_topology
+    assert custom_configuration == original_custom_configuration
+
+
+@pytest.mark.parametrize("node_type", ["veos", "future_node_type"])
+def test_null_clears_native_node_attributes(node_type: str) -> None:
+    """Clearing works for known and future node types without discarding false or zero."""
+    topology = {
+        "nodes": [
+            {
+                "leaf1": {
+                    "node_type": node_type.replace("_", "-"),
+                    "version": "native-version",
+                    "ports": ["Ethernet1"],
+                    "extra": {"remove": {"native": True}, "enabled": True, "count": 1},
+                }
+            }
+        ]
+    }
+    custom_configuration = {"nodes": {node_type: [{"name": "leaf1", "ports": None, "extra": {"remove": None, "enabled": False, "count": 0}}]}}
+    original_topology = deepcopy(topology)
+    original_custom_configuration = deepcopy(custom_configuration)
+
+    result = merge_act_custom_configuration(topology, custom_configuration)
+
+    assert result == {"nodes": [{"leaf1": {"node_type": node_type.replace("_", "-"), "version": "native-version", "extra": {"enabled": False, "count": 0}}}]}
+    assert topology == original_topology
+    assert custom_configuration == original_custom_configuration
+
+
+def test_merge_preserves_node_order_across_types() -> None:
+    """Grouping nodes for schema merging must not change their global output order."""
+    topology = {
+        "nodes": [
+            {"leaf2": {"node_type": "veos", "version": "native-version"}},
+            {"cloud1": {"node_type": "cloudeos", "version": "native-version"}},
+            {"leaf1": {"node_type": "veos", "version": "native-version"}},
+        ]
+    }
+    custom_configuration = {
+        "nodes": {
+            "cvp": [{"name": "cvp1"}],
+            "veos": [{"name": "leaf3"}, {"name": "cloud1", "version": "custom-version"}],
+            "future_node_type": [{"name": "future1"}],
+        }
+    }
+
+    result = merge_act_custom_configuration(topology, custom_configuration)
+
+    assert result["nodes"] == [
+        topology["nodes"][0],
+        {"cloud1": {"node_type": "veos", "version": "custom-version"}},
+        topology["nodes"][2],
+        {"cvp1": {"node_type": "cvp"}},
+        {"leaf3": {"node_type": "veos"}},
+        {"future1": {"node_type": "future-node-type"}},
+    ]
+
+
+@pytest.mark.parametrize("node_type", ["veos", "future_node_type"])
+def test_null_node_group_preserves_other_types(node_type: str) -> None:
+    """A null node group removes that type while keeping the remaining nodes in order."""
+    topology = {
+        "nodes": [
+            {"leaf1": {"node_type": node_type.replace("_", "-")}},
+            {"cvp1": {"node_type": "cvp"}},
+            {"leaf2": {"node_type": node_type.replace("_", "-")}},
+            {"cloud1": {"node_type": "cloudeos"}},
+        ],
+        "veos": {"username": "arista", "password": "password"},
+    }
+
+    result = merge_act_custom_configuration(topology, {"nodes": {node_type: None}})
+
+    assert result == {"nodes": [topology["nodes"][1], topology["nodes"][3]], "veos": topology["veos"]}
+
+
+def test_null_node_group_allows_an_explicit_type_override() -> None:
+    """A node explicitly moved to another type survives clearing its former group."""
+    topology = {"nodes": [{"leaf1": {"node_type": "veos", "version": "native-version"}}, {"leaf2": {"node_type": "veos"}}]}
+    custom_configuration = {"nodes": {"veos": None, "cloudeos": [{"name": "leaf1"}]}}
+
+    result = merge_act_custom_configuration(topology, custom_configuration)
+
+    assert result == {"nodes": [{"leaf1": {"node_type": "cloudeos", "version": "native-version"}}]}
+
+
+@pytest.mark.parametrize("node_definitions", [None, [], [{"name": "tools1"}]])
+@pytest.mark.parametrize(
+    ("first_node_type", "second_node_type"),
+    [
+        ("tools_server", "tools-server"),
+        ("tools-server", "tools_server"),
+        ("super_servers", "super-servers"),
+        ("super-servers", "super_servers"),
+    ],
+)
+def test_custom_node_type_aliases_raise(first_node_type: str, second_node_type: str, node_definitions: list[dict[str, str]] | None) -> None:
+    """Report both original spellings when known or future node types share a normalized name."""
+    with pytest.raises(AristaAvdInvalidInputsError) as exc_info:
+        merge_act_custom_configuration({}, {"nodes": {first_node_type: node_definitions, second_node_type: [{"name": "tools2"}]}})
+
+    assert str(exc_info.value) == (
+        f"Node types '{first_node_type}' and '{second_node_type}' both normalize to "
+        f"'{first_node_type.replace('-', '_')}' under 'digital_twin_act_custom_configuration.nodes'. Define the section once."
+    )
+
+
+@pytest.mark.parametrize(
+    ("topology", "custom_configuration", "field"),
+    [
+        ({"veos": {"username": "arista", "password": "password"}}, {"veos": {"password": None}}, "password"),
+        (
+            {"nodes": [{"tools1": {"node_type": "tools-server", "ip_addr": "192.0.2.10/24"}}]},
+            {"nodes": {"tools_server": [{"name": "tools1", "ip_addr": None}]}},
+            "ip_addr",
+        ),
+        (
+            {"nodes": [{"dmf1": {"node_type": "dmf", "ip_addr": "192.0.2.20/24", "fabric": {"core": "core1", "filter": "filter1", "delivery": "delivery1"}}}]},
+            {"nodes": {"dmf": [{"name": "dmf1", "fabric": {"filter": None}}]}},
+            "filter",
+        ),
+    ],
+)
+def test_clearing_required_fields_fails_final_validation(topology: dict[str, Any], custom_configuration: dict[str, Any], field: str) -> None:
+    """Partial inputs may clear a field, but retained sections must still satisfy required-key checks."""
+    input_validation_result = validate_inputs({"fabric_name": "FABRIC", "digital_twin_act_custom_configuration": custom_configuration})
+    assert not input_validation_result.validation_result.violations
+
+    result = merge_act_custom_configuration(topology, custom_configuration)
+
+    with pytest.raises(AristaAvdInvalidInputsError, match=rf"(?s)Invalid ACT topology.*{field}"):
         validate_act_topology(result)
