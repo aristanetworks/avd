@@ -20,8 +20,8 @@ one full-scenario facts case, and one 15-device synthetic workflow:
   the per-host timed path. It also benchmarks fabric-wide facts generation for
   the full scenario.
 - `test_large_fabric_scaling.py` benchmarks a deterministic synthetic full
-  workflow. The 15-device case runs in the default suite; the 150-device case is
-  marked `benchmark_scale` and runs only in local scale-inclusive runs.
+  workflow. The 15-device case runs in the default suite; the 90-device case is
+  marked `benchmark_scale` so it can be excluded from smaller runs.
   Adjacent L3 leaves form MLAG pairs; each L2 leaf has a port-channel to both
   members of one pair. Access ports, uplinks, MLAG peer links, and downlinks use
   separate interfaces.
@@ -32,7 +32,7 @@ service density, and two uplinks per leaf constant:
 | Devices | Spines | L3 leaves | L2 leaves | VRFs | SVIs per VRF |
 |---------|--------|-----------|-----------|------|--------------|
 | 15      | 3      | 6         | 6         | 5    | 10           |
-| 150     | 30     | 60        | 60        | 5    | 10           |
+| 90      | 18     | 36        | 36        | 5    | 10           |
 
 Add sizes in multiples of 15 to the `device_count` parameters in
 `test_large_fabric_scaling.py`; role counts are derived from that size. Compare
@@ -56,17 +56,22 @@ pool state.
 
 ## GitHub Actions
 
-The standalone `Benchmarks` workflow runs on `ubuntu-24.04` with Python 3.14.9,
+The standalone `Memory stack-budget experiment` workflow runs on `ubuntu-24.04` with Python 3.14.9,
 tokenless CodSpeed upload, and no write-capable checkout token. It runs on:
 
 - Pushes to `devel` affecting PyAVD, benchmark, molecule fixture, dependency, or
   benchmark workflow files.
 - Pull requests with the `benchmark` label.
 
-There is no scheduled or manually dispatched GitHub Actions run. The 150-device
-case is available through the local commands below.
+There is no scheduled or manually dispatched GitHub Actions run.
 
-CI runs all 15 default cases in two parallel jobs: simulation and memory.
+This diagnostic branch includes the same 90-device scale case in simulation and
+memory profiling, using CodSpeed 5.8.0 and three parallel jobs: simulation of the
+15 default cases, simulation of only the 90-device case, and memory profiling of
+all 16 cases. Splitting simulation gives the 90-device case its own execution-time
+budget. Larger 150- and 1,500-device experiments are reserved for runs outside CI.
+The memory profiler uses
+`CODSPEED_MEMTRACK_STACK_BUDGET=32768` to test 32 KiB stack captures.
 Each job uploads results separately. The memory job installs `libc6-dbg` for
 native symbol resolution and also reports peak physical memory on supported
 runners.
@@ -105,5 +110,5 @@ make benchmark-scaling
 - Use assertions inside the timed path so the benchmark cannot silently skip the
   work.
 - Batch very small operations instead of adding noisy micro-benchmarks.
-- Keep default CI benchmark count and runtime low; reserve larger scale tests for
-  manual full-suite runs.
+- Keep default CI benchmark count and runtime low. This diagnostic branch
+  temporarily includes the 90-device scale case in both CI modes.
