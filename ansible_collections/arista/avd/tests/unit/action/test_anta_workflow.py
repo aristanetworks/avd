@@ -241,7 +241,7 @@ def test_run_anta_logs_info_for_start_and_completion(
     with (
         patch(f"{MODULE_PATH}.build_anta_runner_objects", return_value=(MagicMock(), MagicMock(), MagicMock())),
         # `run` is mocked below, so use a synchronous stub for the async runner to avoid creating an unawaited coroutine.
-        patch(f"{MODULE_PATH}.anta_runner", new=MagicMock(return_value=MagicMock())),
+        patch(f"{MODULE_PATH}.AntaRunner"),
         patch(f"{MODULE_PATH}.run"),
         caplog.at_level(logging.INFO, logger=AVD_LOGGER_NAME),
     ):
@@ -576,7 +576,7 @@ def test_worker_log_controls_final_anta_result(action_module: Callable[..., Acti
     }
 
     async def successful_runner(result_manager: Any, *_args: Any, **_kwargs: Any) -> None:
-        """Stub network execution, but emit a log and return a real successful ANTA result in the worker."""
+        """Stub network execution, but emit a log and a successful ANTA result in the worker."""
         assert os.getpid() != parent_pid
         result_manager.add(anta_module.TestResult(name="leaf1", test="ExampleTest", categories=[], description="Example test", result="success"))
         anta_module.LOGGER.log(log_level, "Worker log from process %s", os.getpid())
@@ -601,7 +601,7 @@ def test_worker_log_controls_final_anta_result(action_module: Callable[..., Acti
         patch(f"{MODULE_PATH}.ActionPluginVars"),
         patch(f"{MODULE_PATH}.load_user_catalogs", return_value=MagicMock(tests=["ExampleTest"])),
         patch(f"{MODULE_PATH}.build_anta_runner_objects", return_value=(anta_module.ResultManager(), MagicMock(), MagicMock())),
-        patch(f"{MODULE_PATH}.anta_runner", new=successful_runner),
+        patch(f"{MODULE_PATH}.AntaRunner", return_value=SimpleNamespace(run=successful_runner)),
         patch.object(module, "_handle_logging_outcome", side_effect=observe_logging_outcome) as policy_hook,
     ):
         result = module.run(task_vars={"ansible_forks": 2})
