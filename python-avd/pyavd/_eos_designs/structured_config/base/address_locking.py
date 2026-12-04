@@ -3,11 +3,12 @@
 # that can be found in the LICENSE file.
 from __future__ import annotations
 
+import warnings
 from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._eos_designs.structured_config.structured_config_generator import structured_config_contributor
-from pyavd._errors import AristaAvdInvalidInputsError
+from pyavd._errors import AristaAvdInvalidInputsError, AvdFutureBehaviorWarning
 from pyavd._utils.undefined import Undefined
 
 if TYPE_CHECKING:
@@ -26,6 +27,20 @@ class AddressLockingMixin(Protocol):
         feature_support = self.shared_utils.platform_settings.feature_support
         if not (address_locking_settings := self.inputs.address_locking_settings) or not feature_support.address_locking.supported:
             return
+
+        if (
+            address_locking_settings.local_interface
+            and address_locking_settings.dhcp_server_interfaces
+            and not self.inputs.avd_design_future.fix_address_locking_dhcp_server_interfaces
+        ):
+            warnings.warn(
+                AvdFutureBehaviorWarning(
+                    f"Host '{self.shared_utils.hostname}': Setting both 'address_locking_settings.local_interface' and "
+                    "'address_locking_settings.dhcp_server_interfaces' is not supported. Only one of these settings should be configured.",
+                    version="7.0.0",
+                ),
+                stacklevel=2,
+            )
 
         if not self.inputs.avd_design_future.fix_address_locking_dhcp_server_interfaces:
             local_interface = self.shared_utils.get_local_interface(address_locking_settings.local_interface)

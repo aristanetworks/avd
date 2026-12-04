@@ -113,6 +113,22 @@ class AvdDeprecationWarning(AristaAvdError, DeprecationWarning):  # noqa: N818
         super().__init__(self.message)
 
 
+class AvdFutureBehaviorWarning(FutureWarning):
+    """Warning for behavior that will change when a future-behavior knob becomes the default."""
+
+    def __init__(self, message: str, *, version: str | None = None) -> None:
+        self.message = message
+        self.version = version
+        super().__init__(message)
+
+    @property
+    def detailed_message(self) -> str:
+        """Return the warning message including the version where the configuration becomes unsupported."""
+        if self.version is None:
+            return self.message
+        return f"{self.message} This configuration will be rejected in AVD {self.version}."
+
+
 class AristaAvdDuplicateDataError(AristaAvdError):
     @dataclass(frozen=True, slots=True)
     class _Details:

@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Any, ClassVar, final
 from ansible.plugins.action import ActionBase
 
 from ansible_collections.arista.avd.plugins.plugin_utils.utils.raise_action_fail import raise_action_fail
+from pyavd._errors import AvdFutureBehaviorWarning
 
 from .log_config import AVDLoggingConfig, LoggerState, get_avd_log_level
 from .log_handlers import AnsibleDisplayHandler, ContextFilter, ErrorTrackingHandler, LogContextFilter, LoggingOutcome, SaveToResultHandler, log_context
@@ -131,9 +132,10 @@ class AVDActionPlugin(ActionBase):
                     worker_warnings=worker_warnings,
                 ),
             ):
-                # DeprecationWarning is ignored by default
+                # Capture all deprecations and future-behavior warnings consistently.
                 # NOTE: This will override PYTHONWARNINGS environment variable
                 warnings.simplefilter("always", DeprecationWarning)
+                warnings.simplefilter("always", AvdFutureBehaviorWarning)
 
                 # Run the plugin
                 self.main(task_vars)
