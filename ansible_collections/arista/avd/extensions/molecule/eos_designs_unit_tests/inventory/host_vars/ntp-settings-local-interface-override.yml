@@ -1,0 +1,15 @@
+# Testing local_interface override for a predefined VRF keyword.
+# use_mgmt_interface_vrf would normally auto-select Management1 as local-interface,
+# but local_interface: Loopback0 should take precedence.
+type: l2leaf
+l2leaf:
+  defaults:
+  nodes:
+    - name: ntp-settings-local-interface-override
+      mgmt_ip: 192.168.0.6/24
+
+ntp_settings:
+  server_vrf: use_mgmt_interface_vrf
+  local_interface: Loopback0
+  servers:
+    - name: 10.10.10.1
