@@ -11,7 +11,7 @@ import sys
 from datetime import UTC, datetime
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
-from unittest.mock import MagicMock, mock_open, patch
+from unittest.mock import MagicMock, call, mock_open, patch
 
 import pytest
 from ansible.errors import AnsibleActionFail
@@ -31,6 +31,7 @@ from ansible_collections.arista.avd.plugins.action.anta_workflow import (
     setup_anta_debug_mode,
     update_ansible_result,
 )
+from pyavd.api.anta import AVDFabricData
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -957,6 +958,110 @@ def test_build_anta_runner_objects_builds_catalog_and_inventory_without_connecti
     )
     inventory.add_device.assert_called_once_with(device)
     catalog.merge_catalogs.assert_called_once_with([user_catalog, generated_catalog])
+
+
+@pytest.mark.parametrize(
+    ("leaf1_metadata", "devices", "expected_devices"),
+    [
+        pytest.param({}, ["leaf1"], ["leaf1"], id="skip_not_set"),
+        pytest.param({"skip_anta_tests": False}, ["leaf1"], ["leaf1"], id="skip_false"),
+        pytest.param({"skip_anta_tests": True}, ["leaf1"], [], id="all_devices_skipped"),
+        pytest.param({"skip_anta_tests": True}, ["leaf1", "leaf2"], ["leaf2"], id="with_active_device"),
+        pytest.param({"skip_anta_tests": True}, ["leaf1", "leaf2", "leaf3", "leaf4"], ["leaf2", "leaf4"], id="multiple_active_and_skipped_devices"),
+    ],
+)
+def test_build_anta_runner_objects_skips_device_validation(
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    leaf1_metadata: dict[str, bool],
+    devices: list[str],
+    expected_devices: list[str],
+) -> None:
+    """Devices marked to skip validation are excluded from execution and retained as fabric targets."""
+    structured_config = {
+        "leaf1": {
+            "hostname": "leaf1",
+            "loopback_interfaces": [{"name": "Loopback0", "ip_address": "192.0.2.1/32"}],
+            "metadata": {"is_deployed": True, **leaf1_metadata},
+            "management_api_http": {"enable_https": True},
+        },
+        "leaf2": {
+            "hostname": "leaf2",
+            "metadata": {"is_deployed": True},
+            "management_api_http": {"enable_https": True},
+        },
+        "leaf3": {
+            "hostname": "leaf3",
+            "metadata": {"is_deployed": True, "skip_anta_tests": True},
+            "management_api_http": {"enable_https": True},
+        },
+        "leaf4": {
+            "hostname": "leaf4",
+            "metadata": {"is_deployed": True},
+            "management_api_http": {"enable_https": True},
+        },
+    }
+    structured_config = {name: structured_config[name] for name in devices}
+    fabric_data = AVDFabricData.from_structured_configs(structured_config)
+    monkeypatch.setattr(anta_module, "STRUCTURED_CONFIGS", structured_config)
+    monkeypatch.setattr(anta_module, "FABRIC_DATA", fabric_data)
+    monkeypatch.setattr(anta_module, "PLUGIN_ARGS", {"avd_catalogs": {"filters": []}})
+    user_catalog = MagicMock(name="user_catalog")
+    monkeypatch.setattr(anta_module, "USER_CATALOG", user_catalog)
+    inventory = MagicMock(name="inventory")
+    device = MagicMock(name="device")
+    generated_catalog = MagicMock(name="generated_catalog")
+
+    with (
+        patch(f"{MODULE_PATH}.AntaInventory", return_value=inventory),
+        patch(f"{MODULE_PATH}.AntaCatalog") as catalog,
+        patch(f"{MODULE_PATH}.AVDCatalogGenerationSettings", return_value=MagicMock()) as settings,
+        patch(f"{MODULE_PATH}.get_device_test_catalog", return_value=generated_catalog) as get_catalog,
+        patch(f"{MODULE_PATH}.build_anta_device", return_value=device) as build_device,
+    ):
+        build_anta_runner_objects(devices)
+
+    assert get_catalog.call_args_list == [
+        call(hostname=name, structured_config=structured_config[name], fabric_data=fabric_data, settings=settings.return_value) for name in expected_devices
+    ]
+    assert build_device.call_args_list == [call(name) for name in expected_devices]
+    assert inventory.add_device.call_args_list == [call(device) for _device_name in expected_devices]
+    catalog.merge_catalogs.assert_called_once_with([user_catalog, *[generated_catalog for _device_name in expected_devices]])
+    assert fabric_data.devices["leaf1"].is_deployed
+    assert str(fabric_data.loopback0_mapping["leaf1"]) == "192.0.2.1"
+    assert fabric_data.loopback0_mapping["leaf1"] in fabric_data.underlay_reachability_targets
+
+
+def test_anta_workflow_skips_when_all_devices_skip_validation(action_module: Callable[..., ActionModule]) -> None:
+    """The Ansible task is skipped when every deployed device is configured to skip validation."""
+    module = action_module(ActionModule)
+    validated_args = {
+        "device_list": ["leaf1", "leaf2"],
+        "avd_catalogs": {"enabled": True, "structured_config_dir": "/configs"},
+        "user_catalogs": {"enabled": False},
+    }
+    structured_config = {name: {"hostname": name, "metadata": {"is_deployed": True, "skip_anta_tests": True}} for name in ["leaf1", "leaf2"]}
+    with (
+        patch(f"{MODULE_PATH}.HAS_PYAVD", new=True),
+        patch(f"{MODULE_PATH}.PLUGIN_ARGS", new=None),
+        patch(f"{MODULE_PATH}.ANSIBLE_VARS", new=None),
+        patch(f"{MODULE_PATH}.STRUCTURED_CONFIGS", new=None),
+        patch(f"{MODULE_PATH}.FABRIC_DATA", new=None),
+        patch(f"{MODULE_PATH}.setup_anta_debug_mode"),
+        patch.object(module, "validate_argument_spec", return_value=(MagicMock(), validated_args)),
+        patch(f"{MODULE_PATH}.ActionPluginVars"),
+        patch(f"{MODULE_PATH}.get_ansible_vars", return_value={"leaf1": {}, "leaf2": {}}),
+        patch(f"{MODULE_PATH}.load_structured_configs", return_value=structured_config),
+        patch(f"{MODULE_PATH}.ProcessPoolExecutor") as executor,
+        patch(f"{MODULE_PATH}.build_reports") as reports,
+    ):
+        result = module.run(task_vars={})
+
+    assert result["skipped"] is True
+    assert result.get("failed", False) is False
+    assert result["msg"] == "All devices are configured to skip ANTA tests."
+    executor.assert_not_called()
+    reports.assert_not_called()
 
 
 def test_build_anta_device_applies_anta_overrides_and_connection_defaults(

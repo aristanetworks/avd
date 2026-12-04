@@ -11959,6 +11959,16 @@ keys:
           description: 'Inherit settings from a parent profile defined under `validation_profiles`.
 
             Max one level of profile inheritance: profile -> parent_profile'
+        skip_device_tests:
+          type: bool
+          description: 'Skip all tests on this device when running the `anta_runner`
+            role.
+
+            The device is still available as a destination target for tests from other
+            devices.
+
+            This setting only applies when `avd_catalogs_enabled` is enabled.'
+          default: false
         hardware:
           type: dict
           description: 'Hardware validation thresholds for the device.
