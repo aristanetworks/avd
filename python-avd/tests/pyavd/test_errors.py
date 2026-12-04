@@ -104,7 +104,8 @@ def test_missing_variable_conversion_preserves_details(variable: str | None) -> 
     assert isinstance(first, AristaAvdHostError)
     assert isinstance(first, AristaAvdError)
     assert first.host == "leaf1"
-    assert str(first) == first.message == f"'{variable}' is required but was not found for host 'leaf1'."
+    assert str(first) == f"'{variable}' is required but was not found for host 'leaf1'."
+    assert first.message == second.message == error.message
     assert first.args == (first.message,)
     assert str(second) == f"'{variable}' is required but was not found for host 'leaf2'."
     assert first.as_host_error("spine1") is first
@@ -160,7 +161,10 @@ def test_facts_missing_variable_preserves_host_and_exception_chain(monkeypatch: 
         assert result.__cause__ is original_cause
     else:
         assert result is not error
-        assert result.__cause__ is error
+        assert result.__cause__ is None
+        assert result.__context__ is error
+        assert not result.__suppress_context__
         assert error.__cause__ is original_cause
         assert str(error) == "'bgp_as' is required but was not found."
+        assert "Original cause" in "".join(traceback.format_exception(result))
     assert error.__traceback__ is not None
