@@ -6,13 +6,7 @@ from __future__ import annotations
 from typing import Any
 
 from ansible_collections.arista.avd.plugins.plugin_utils.utils.avd_action_plugin import AVDActionPlugin
-
-
-class RenderedError(Exception):
-    """Render a diagnostic without using exception arguments."""
-
-    def __str__(self) -> str:
-        return "CHAIN_VISIBLE_DIAGNOSTIC for host 'leaf1'."
+from pyavd._errors import AristaAvdHostError
 
 
 class ActionModule(AVDActionPlugin):
@@ -22,8 +16,8 @@ class ActionModule(AVDActionPlugin):
         _task_vars = task_vars
         case = self._task.args["case"]
         if case == "rendered":
-            msg = "raw argument"
-            raise RenderedError(msg)
+            msg = "CHAIN_VISIBLE_DIAGNOSTIC."
+            raise AristaAvdHostError(msg, host="leaf1")
         if case == "empty":
             raise ValueError
         if case == "simple":
