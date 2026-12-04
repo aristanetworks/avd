@@ -1054,14 +1054,17 @@ jobs:
         run: |
           uv run --no-sync python python-avd/scripts/compile_templates.py
           uv run --no-sync python python-avd/scripts/build_schemas.py
+      - name: Run coverage plugin tests
+        # These tests manage their own coverage sessions and must run outside the PyAVD coverage session.
+        run: uv run --no-sync python -m pytest development/coverage_plugins/tests
       - name: Run pytest for Python ${{ matrix.python }}
         if: matrix.python != '3.12'
-        run: uv run --no-sync python -m pytest
+        run: uv run --no-sync python -m pytest python-avd/tests
       - name: Run pytest with coverage for Python 3.12
         if: matrix.python == '3.12'
         run: |
           uv run --no-sync python -m coverage erase
-          uv run --no-sync python -m coverage run -m pytest
+          uv run --no-sync python -m coverage run -m pytest python-avd/tests
           uv run --no-sync python -m coverage combine
       - name: Rename the coverage file
         if: matrix.python == '3.12'
