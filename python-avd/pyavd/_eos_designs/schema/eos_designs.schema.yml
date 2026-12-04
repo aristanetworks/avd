@@ -540,6 +540,19 @@ keys:
           If the referenced ACL is a standard ACL, use `management_eapi.vrfs[].ipv4_standard_acl`
           instead.'
         default: false
+      configure_snmp_settings_vrfs_ipv4_acl_from_catalog:
+        type: bool
+        description: 'Available from AVD 6.6.0.
+
+          Configure ACLs referenced by `snmp_settings.vrfs[].ipv4_acl` from `ipv4_acls`.
+
+          Applies to all VRFs where `snmp_settings.vrfs[].enable` is set.
+
+          An error will be raised if the referenced ACL is not defined under `ipv4_acls`.
+
+          If the referenced ACL is a standard ACL, use `snmp_settings.vrfs[].ipv4_standard_acl`
+          instead.'
+        default: false
       consistent_uplink_vlans:
         type: bool
         description: 'Available from AVD 6.2.0.
@@ -4270,6 +4283,11 @@ keys:
       is enabled.
 
       Field substitution is not supported for `ssh_settings` references.
+
+      They can also be referenced using `snmp_settings.vrfs[].ipv4_acl` when `avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog`
+      is enabled.
+
+      Field substitution is not supported for `snmp_settings` references.
 
 
       The substitution is useful when assigning the same access-list on multiple interfaces
@@ -10939,7 +10957,30 @@ keys:
                 this setting will take precedence.'
             ipv4_acl:
               type: str
-              description: IPv4 access-list name.
+              description: 'IPv4 extended access-list name.
+
+                Requires `enable` to be explicitly set to `true` or `false`, otherwise
+                this ACL is not configured.
+
+                When `avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog`
+                is enabled, the access-list must be defined under `ipv4_acls`.
+
+                Otherwise, no catalog entry is required.
+
+                An error will be raised if both `ipv4_acl` and `ipv4_standard_acl`
+                are set.
+
+                Field substitution is not supported for SNMP references.'
+            ipv4_standard_acl:
+              type: str
+              description: 'IPv4 standard access-list name. The access-list must be
+                defined under `ipv4_standard_acls`.
+
+                Requires `enable` to be explicitly set to `true` or `false`, otherwise
+                this ACL is not configured.
+
+                An error will be raised if both `ipv4_acl` and `ipv4_standard_acl`
+                are set.'
             ipv6_acl:
               type: str
               description: IPv6 access-list name.
