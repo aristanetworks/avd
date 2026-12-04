@@ -1,0 +1,15 @@
+---
+type: "l2leaf"
+
+l2leaf:
+  nodes:
+    - name: "invalid-link-metadata-port-pattern"
+      id: 1
+
+network_ports:
+  - switches: ["invalid-link-metadata-port-pattern"]
+    switch_ports: ["Ethernet1-2"]
+    link_metadata_rules:
+      - switch_pattern: "invalid-link-metadata-port-pattern"
+        switch_port_pattern: "["
+        cable_path: "A"

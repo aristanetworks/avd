@@ -57,7 +57,7 @@ ethernet_interfaces:
     transceiver: Arista SFP-10G-SR
     peer_transceiver: Arista SFP-10G-SRL
     media: OM4
-    cable_path: A
+    cable_path: C
   switchport:
     enabled: true
     mode: access
@@ -72,6 +72,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: B
   switchport:
     enabled: true
     mode: access
@@ -86,9 +90,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
-    peer_transceiver: Arista SFP-10G-LRL
-    media: SM
-    cable_path: B
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: A
   switchport:
     enabled: true
     mode: access
@@ -103,6 +108,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: B
   switchport:
     enabled: true
     mode: access
@@ -117,6 +126,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: A
   switchport:
     enabled: true
     mode: access
@@ -131,6 +144,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: B
   switchport:
     enabled: true
     mode: access
@@ -145,6 +162,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: A
   switchport:
     enabled: true
     mode: access
@@ -159,6 +180,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: B
   switchport:
     enabled: true
     mode: access
@@ -173,6 +198,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: A
   switchport:
     enabled: true
     mode: access
@@ -187,6 +216,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: B
   switchport:
     enabled: true
     mode: access
@@ -201,6 +234,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: A
   switchport:
     enabled: true
     mode: access
@@ -215,6 +252,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: B
   switchport:
     enabled: true
     mode: access
@@ -229,6 +270,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: A
   switchport:
     enabled: true
     mode: access
@@ -243,6 +288,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: B
   switchport:
     enabled: true
     mode: access
@@ -257,6 +306,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: A
   switchport:
     enabled: true
     mode: access
@@ -271,6 +324,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: B
   switchport:
     enabled: true
     mode: access
@@ -285,6 +342,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: A
   switchport:
     enabled: true
     mode: access
@@ -299,6 +360,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: B
   switchport:
     enabled: true
     mode: access
@@ -313,6 +378,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: A
   switchport:
     enabled: true
     mode: access
@@ -327,6 +396,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: B
   switchport:
     enabled: true
     mode: access
@@ -341,6 +414,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: A
   switchport:
     enabled: true
     mode: access
@@ -355,6 +432,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: B
   switchport:
     enabled: true
     mode: access
@@ -369,6 +450,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: A
   switchport:
     enabled: true
     mode: access
@@ -383,6 +468,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: B
   switchport:
     enabled: true
     mode: access
@@ -397,6 +486,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: A
   switchport:
     enabled: true
     mode: access
@@ -411,6 +504,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: B
   switchport:
     enabled: true
     mode: access
@@ -425,6 +522,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: A
   switchport:
     enabled: true
     mode: access
@@ -439,6 +540,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: B
   switchport:
     enabled: true
     mode: access
@@ -453,6 +558,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: A
   switchport:
     enabled: true
     mode: access
@@ -467,6 +576,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: B
   switchport:
     enabled: true
     mode: access
@@ -481,6 +594,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: A
   switchport:
     enabled: true
     mode: access
@@ -495,6 +612,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: B
   switchport:
     enabled: true
     mode: access
@@ -509,6 +630,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: A
   switchport:
     enabled: true
     mode: access
@@ -523,6 +648,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: B
   switchport:
     enabled: true
     mode: access
@@ -537,6 +666,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: A
   switchport:
     enabled: true
     mode: access
@@ -551,6 +684,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: B
   switchport:
     enabled: true
     mode: access
@@ -565,6 +702,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: A
   switchport:
     enabled: true
     mode: access
@@ -579,6 +720,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: B
   switchport:
     enabled: true
     mode: access
@@ -593,6 +738,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: A
   switchport:
     enabled: true
     mode: access
@@ -607,6 +756,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: B
   switchport:
     enabled: true
     mode: access
@@ -621,6 +774,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: A
   switchport:
     enabled: true
     mode: access
@@ -635,6 +792,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: B
   switchport:
     enabled: true
     mode: access
@@ -649,6 +810,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: A
   switchport:
     enabled: true
     mode: access
@@ -663,6 +828,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: B
   switchport:
     enabled: true
     mode: access
@@ -677,6 +846,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: A
   switchport:
     enabled: true
     mode: access
@@ -691,6 +864,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: B
   switchport:
     enabled: true
     mode: access
@@ -705,6 +882,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: A
   switchport:
     enabled: true
     mode: access
@@ -719,6 +900,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: B
   switchport:
     enabled: true
     mode: access
@@ -733,6 +918,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: A
   switchport:
     enabled: true
     mode: access
@@ -747,6 +936,10 @@ ethernet_interfaces:
     peer_type: network_port
     peer_key: network_ports
     port_profile: pc
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: B
   switchport:
     enabled: true
     mode: access
@@ -809,6 +1002,8 @@ ethernet_interfaces:
     peer: Checking port-channels
     peer_type: network_port
     peer_key: network_ports
+    media: OM4
+    cable_path: C
 - name: Ethernet9
   description: Checking port-channels
   shutdown: false
@@ -832,6 +1027,8 @@ ethernet_interfaces:
     peer: Checking port-channels
     peer_type: network_port
     peer_key: network_ports
+    media: OM4
+    cable_path: C
 - name: Ethernet14
   description: Checking monitor sessions on single interface
   shutdown: false

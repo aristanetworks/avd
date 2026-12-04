@@ -18,7 +18,14 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;platform</samp>](## "<connected_endpoints_keys.key>.[].platform") | String |  |  |  | Hardware platform of the endpoint. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;serial_number</samp>](## "<connected_endpoints_keys.key>.[].serial_number") | String |  |  |  | Serial number of the endpoint. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;adapters</samp>](## "<connected_endpoints_keys.key>.[].adapters") | List, items: Dictionary |  |  |  | A list of adapters, group by adapters leveraging the same port-profile. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;switch_ports</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].switch_ports") | List, items: String | Required |  |  | List of switch interfaces.<br>The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same length.<br> |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;link_metadata_rules</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].link_metadata_rules") | List, items: Dictionary |  |  |  | Override physical link metadata for interfaces selected by switch and port regex patterns.<br>Patterns must match the full local switch hostname and expanded local interface name.<br>An omitted pattern matches all values. When both patterns are set, both must match.<br>Rules apply only to physical interfaces selected by this adapter or network port entry.<br>All matching rules are applied in order. Later rules override only the metadata fields they define.<br>Interfaces without a matching rule retain their shared `link_metadata` settings.<br>Configure rules directly on adapters or network port entries. Rules cannot be configured in port profiles. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;switch_pattern</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].link_metadata_rules.[].switch_pattern") | String |  |  |  | Regular expression matching the full local switch hostname. If omitted, matches all switches selected by this entry. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;switch_port_pattern</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].link_metadata_rules.[].switch_port_pattern") | String |  |  |  | Regular expression matching the full expanded local interface name. If omitted, matches all interfaces selected by this entry. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].link_metadata_rules.[].transceiver") | String |  |  |  | Transceiver on the fabric switch. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].link_metadata_rules.[].peer_transceiver") | String |  |  |  | Transceiver on the connected endpoint. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].link_metadata_rules.[].media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].link_metadata_rules.[].cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;switch_ports</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].switch_ports") | List, items: String | Required |  |  | List of switch interfaces.<br>The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same length.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].switch_ports.[]") | String |  |  |  | Switchport interface. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;switches</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].switches") | List, items: String | Required |  |  | List of switches.<br>The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same length.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].switches.[]") | String |  |  |  | Device. |
@@ -64,11 +71,11 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;multiplier</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].port_channel.lacp_timer.multiplier") | Integer |  |  |  | Number of LACP BPDUs lost before deeming the peer down. EOS default is 3. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;raw_eos_cli</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].port_channel.raw_eos_cli") | String |  |  |  | EOS CLI rendered directly on the port-channel interface in the final EOS configuration. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;structured_config</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].port_channel.structured_config") | Dictionary |  |  |  | Custom structured config added under port_channel_interfaces.[name=<interface>] for the EOS Config schema. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;links_metadata</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].links_metadata") | List, items: Dictionary |  |  |  | Physical link metadata.<br>For connected endpoints, entries follow the order of `switches` and `switch_ports` on the adapter.<br>For network ports, entries follow the order of the expanded `switch_ports` and are applied independently on each matched switch.<br>Use an empty dictionary to skip a link.<br>If this list contains fewer entries than the links, the remaining links receive no link metadata. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;transceiver</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].links_metadata.[].transceiver") | String |  |  |  | Transceiver on the fabric switch. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].links_metadata.[].peer_transceiver") | String |  |  |  | Transceiver on the connected endpoint. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].links_metadata.[].media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].links_metadata.[].cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;link_metadata</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].link_metadata") | Dictionary |  |  |  | Shared physical link metadata applied to all physical interfaces selected by this entry.<br>Unset fields are inherited from port profiles. Fields configured on the adapter or network port entry take precedence.<br>Matching `link_metadata_rules` can override individual fields. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].link_metadata.transceiver") | String |  |  |  | Transceiver on the fabric switch. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].link_metadata.peer_transceiver") | String |  |  |  | Transceiver on the connected endpoint. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].link_metadata.media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].link_metadata.cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;speed</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].speed") | String |  |  | Valid Values:<br>- <code>100full</code><br>- <code>100g</code><br>- <code>100g-1</code><br>- <code>100g-2</code><br>- <code>100g-4</code><br>- <code>100half</code><br>- <code>10full</code><br>- <code>10g</code><br>- <code>10half</code><br>- <code>1g</code><br>- <code>200g</code><br>- <code>200g-2</code><br>- <code>200g-4</code><br>- <code>25g</code><br>- <code>400g</code><br>- <code>400g-4</code><br>- <code>400g-8</code><br>- <code>40g</code><br>- <code>50g</code><br>- <code>50g-1</code><br>- <code>50g-2</code><br>- <code>800g-8</code><br>- <code>sfp-1000baset auto 100full</code><br>- <code>1.6t-8</code><br>- <code>100mfull</code><br>- <code>100mhalf</code><br>- <code>10mfull</code><br>- <code>10mhalf</code><br>- <code>200g-1</code><br>- <code>400g-2</code><br>- <code>40g-4</code><br>- <code>800g-4</code><br>- <code>auto</code><br>- <code>auto 10000full</code><br>- <code>auto 1000full</code><br>- <code>auto 100full</code><br>- <code>auto 100g-1</code><br>- <code>auto 100g-2</code><br>- <code>auto 100g-4</code><br>- <code>auto 100gfull</code><br>- <code>auto 100half</code><br>- <code>auto 10full</code><br>- <code>auto 10gfull</code><br>- <code>auto 10half</code><br>- <code>auto 1gfull</code><br>- <code>auto 2.5gfull</code><br>- <code>auto 200g-2</code><br>- <code>auto 200g-4</code><br>- <code>auto 25gfull</code><br>- <code>auto 400g-4</code><br>- <code>auto 400g-8</code><br>- <code>auto 40gfull</code><br>- <code>auto 50g-1</code><br>- <code>auto 50g-2</code><br>- <code>auto 50gfull</code><br>- <code>auto 5gfull</code><br>- <code>auto 800g-8</code><br>- <code>auto 1.6t-8</code><br>- <code>auto 100mfull</code><br>- <code>auto 100mhalf</code><br>- <code>auto 10g</code><br>- <code>auto 10mfull</code><br>- <code>auto 10mhalf</code><br>- <code>auto 1g</code><br>- <code>auto 2.5g</code><br>- <code>auto 200g-1</code><br>- <code>auto 25g</code><br>- <code>auto 400g-2</code><br>- <code>auto 40g-4</code><br>- <code>auto 5g</code><br>- <code>auto 800g-4</code><br>- <code>forced 10000full</code><br>- <code>forced 1000full</code><br>- <code>forced 1000half</code><br>- <code>forced 100full</code><br>- <code>forced 100gfull</code><br>- <code>forced 100half</code><br>- <code>forced 10full</code><br>- <code>forced 10half</code><br>- <code>forced 25gfull</code><br>- <code>forced 40gfull</code><br>- <code>forced 50gfull</code> | Set adapter speed.<br>If not specified speed will be auto.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;description</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].description") | String |  |  |  | Description or description template to be used on all ports.<br>This can be a template using the AVD string formatter syntax: https://avd.arista.com/stable/ansible_collections/arista/avd/roles/eos_designs/docs/how-to/custom-descriptions-names.html#avd-string-formatter-syntax.<br>The available template fields are:<br>  - `endpoint_type` - the `type` of the connected endpoint either set on the endpoint or taken from `connected_endpoints_keys.type` like `server`, `router` etc.<br>  - `endpoint` - The name of the connected endpoint<br>  - `endpoint_port` - The value from `endpoint_ports` for this switch port if set.<br><br>The default description is set by `default_connected_endpoints_description`.<br>By default the description is templated from the type, name and port of the endpoint if set. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;profile</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].profile") | String |  |  |  | Port-profile name to inherit configuration. |
@@ -234,7 +241,14 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;platform</samp>](## "<custom_connected_endpoints_keys.key>.[].platform") | String |  |  |  | Hardware platform of the endpoint. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;serial_number</samp>](## "<custom_connected_endpoints_keys.key>.[].serial_number") | String |  |  |  | Serial number of the endpoint. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;adapters</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters") | List, items: Dictionary |  |  |  | A list of adapters, group by adapters leveraging the same port-profile. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;switch_ports</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].switch_ports") | List, items: String | Required |  |  | List of switch interfaces.<br>The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same length.<br> |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;link_metadata_rules</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].link_metadata_rules") | List, items: Dictionary |  |  |  | Override physical link metadata for interfaces selected by switch and port regex patterns.<br>Patterns must match the full local switch hostname and expanded local interface name.<br>An omitted pattern matches all values. When both patterns are set, both must match.<br>Rules apply only to physical interfaces selected by this adapter or network port entry.<br>All matching rules are applied in order. Later rules override only the metadata fields they define.<br>Interfaces without a matching rule retain their shared `link_metadata` settings.<br>Configure rules directly on adapters or network port entries. Rules cannot be configured in port profiles. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;switch_pattern</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].link_metadata_rules.[].switch_pattern") | String |  |  |  | Regular expression matching the full local switch hostname. If omitted, matches all switches selected by this entry. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;switch_port_pattern</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].link_metadata_rules.[].switch_port_pattern") | String |  |  |  | Regular expression matching the full expanded local interface name. If omitted, matches all interfaces selected by this entry. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].link_metadata_rules.[].transceiver") | String |  |  |  | Transceiver on the fabric switch. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].link_metadata_rules.[].peer_transceiver") | String |  |  |  | Transceiver on the connected endpoint. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].link_metadata_rules.[].media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].link_metadata_rules.[].cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;switch_ports</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].switch_ports") | List, items: String | Required |  |  | List of switch interfaces.<br>The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same length.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].switch_ports.[]") | String |  |  |  | Switchport interface. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;switches</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].switches") | List, items: String | Required |  |  | List of switches.<br>The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same length.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].switches.[]") | String |  |  |  | Device. |
@@ -280,11 +294,11 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;multiplier</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].port_channel.lacp_timer.multiplier") | Integer |  |  |  | Number of LACP BPDUs lost before deeming the peer down. EOS default is 3. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;raw_eos_cli</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].port_channel.raw_eos_cli") | String |  |  |  | EOS CLI rendered directly on the port-channel interface in the final EOS configuration. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;structured_config</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].port_channel.structured_config") | Dictionary |  |  |  | Custom structured config added under port_channel_interfaces.[name=<interface>] for the EOS Config schema. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;links_metadata</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].links_metadata") | List, items: Dictionary |  |  |  | Physical link metadata.<br>For connected endpoints, entries follow the order of `switches` and `switch_ports` on the adapter.<br>For network ports, entries follow the order of the expanded `switch_ports` and are applied independently on each matched switch.<br>Use an empty dictionary to skip a link.<br>If this list contains fewer entries than the links, the remaining links receive no link metadata. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;transceiver</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].links_metadata.[].transceiver") | String |  |  |  | Transceiver on the fabric switch. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].links_metadata.[].peer_transceiver") | String |  |  |  | Transceiver on the connected endpoint. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].links_metadata.[].media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].links_metadata.[].cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;link_metadata</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].link_metadata") | Dictionary |  |  |  | Shared physical link metadata applied to all physical interfaces selected by this entry.<br>Unset fields are inherited from port profiles. Fields configured on the adapter or network port entry take precedence.<br>Matching `link_metadata_rules` can override individual fields. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].link_metadata.transceiver") | String |  |  |  | Transceiver on the fabric switch. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].link_metadata.peer_transceiver") | String |  |  |  | Transceiver on the connected endpoint. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].link_metadata.media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].link_metadata.cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;speed</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].speed") | String |  |  | Valid Values:<br>- <code>100full</code><br>- <code>100g</code><br>- <code>100g-1</code><br>- <code>100g-2</code><br>- <code>100g-4</code><br>- <code>100half</code><br>- <code>10full</code><br>- <code>10g</code><br>- <code>10half</code><br>- <code>1g</code><br>- <code>200g</code><br>- <code>200g-2</code><br>- <code>200g-4</code><br>- <code>25g</code><br>- <code>400g</code><br>- <code>400g-4</code><br>- <code>400g-8</code><br>- <code>40g</code><br>- <code>50g</code><br>- <code>50g-1</code><br>- <code>50g-2</code><br>- <code>800g-8</code><br>- <code>sfp-1000baset auto 100full</code><br>- <code>1.6t-8</code><br>- <code>100mfull</code><br>- <code>100mhalf</code><br>- <code>10mfull</code><br>- <code>10mhalf</code><br>- <code>200g-1</code><br>- <code>400g-2</code><br>- <code>40g-4</code><br>- <code>800g-4</code><br>- <code>auto</code><br>- <code>auto 10000full</code><br>- <code>auto 1000full</code><br>- <code>auto 100full</code><br>- <code>auto 100g-1</code><br>- <code>auto 100g-2</code><br>- <code>auto 100g-4</code><br>- <code>auto 100gfull</code><br>- <code>auto 100half</code><br>- <code>auto 10full</code><br>- <code>auto 10gfull</code><br>- <code>auto 10half</code><br>- <code>auto 1gfull</code><br>- <code>auto 2.5gfull</code><br>- <code>auto 200g-2</code><br>- <code>auto 200g-4</code><br>- <code>auto 25gfull</code><br>- <code>auto 400g-4</code><br>- <code>auto 400g-8</code><br>- <code>auto 40gfull</code><br>- <code>auto 50g-1</code><br>- <code>auto 50g-2</code><br>- <code>auto 50gfull</code><br>- <code>auto 5gfull</code><br>- <code>auto 800g-8</code><br>- <code>auto 1.6t-8</code><br>- <code>auto 100mfull</code><br>- <code>auto 100mhalf</code><br>- <code>auto 10g</code><br>- <code>auto 10mfull</code><br>- <code>auto 10mhalf</code><br>- <code>auto 1g</code><br>- <code>auto 2.5g</code><br>- <code>auto 200g-1</code><br>- <code>auto 25g</code><br>- <code>auto 400g-2</code><br>- <code>auto 40g-4</code><br>- <code>auto 5g</code><br>- <code>auto 800g-4</code><br>- <code>forced 10000full</code><br>- <code>forced 1000full</code><br>- <code>forced 1000half</code><br>- <code>forced 100full</code><br>- <code>forced 100gfull</code><br>- <code>forced 100half</code><br>- <code>forced 10full</code><br>- <code>forced 10half</code><br>- <code>forced 25gfull</code><br>- <code>forced 40gfull</code><br>- <code>forced 50gfull</code> | Set adapter speed.<br>If not specified speed will be auto.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;description</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].description") | String |  |  |  | Description or description template to be used on all ports.<br>This can be a template using the AVD string formatter syntax: https://avd.arista.com/stable/ansible_collections/arista/avd/roles/eos_designs/docs/how-to/custom-descriptions-names.html#avd-string-formatter-syntax.<br>The available template fields are:<br>  - `endpoint_type` - the `type` of the connected endpoint either set on the endpoint or taken from `connected_endpoints_keys.type` like `server`, `router` etc.<br>  - `endpoint` - The name of the connected endpoint<br>  - `endpoint_port` - The value from `endpoint_ports` for this switch port if set.<br><br>The default description is set by `default_connected_endpoints_description`.<br>By default the description is templated from the type, name and port of the endpoint if set. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;profile</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].profile") | String |  |  |  | Port-profile name to inherit configuration. |
@@ -450,7 +464,14 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;platform</samp>](## "connected_endpoints.[].platform") | String |  |  |  | Hardware platform of the endpoint. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;serial_number</samp>](## "connected_endpoints.[].serial_number") | String |  |  |  | Serial number of the endpoint. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;adapters</samp>](## "connected_endpoints.[].adapters") | List, items: Dictionary |  |  |  | A list of adapters, group by adapters leveraging the same port-profile. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;switch_ports</samp>](## "connected_endpoints.[].adapters.[].switch_ports") | List, items: String | Required |  |  | List of switch interfaces.<br>The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same length.<br> |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;link_metadata_rules</samp>](## "connected_endpoints.[].adapters.[].link_metadata_rules") | List, items: Dictionary |  |  |  | Override physical link metadata for interfaces selected by switch and port regex patterns.<br>Patterns must match the full local switch hostname and expanded local interface name.<br>An omitted pattern matches all values. When both patterns are set, both must match.<br>Rules apply only to physical interfaces selected by this adapter or network port entry.<br>All matching rules are applied in order. Later rules override only the metadata fields they define.<br>Interfaces without a matching rule retain their shared `link_metadata` settings.<br>Configure rules directly on adapters or network port entries. Rules cannot be configured in port profiles. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;switch_pattern</samp>](## "connected_endpoints.[].adapters.[].link_metadata_rules.[].switch_pattern") | String |  |  |  | Regular expression matching the full local switch hostname. If omitted, matches all switches selected by this entry. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;switch_port_pattern</samp>](## "connected_endpoints.[].adapters.[].link_metadata_rules.[].switch_port_pattern") | String |  |  |  | Regular expression matching the full expanded local interface name. If omitted, matches all interfaces selected by this entry. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "connected_endpoints.[].adapters.[].link_metadata_rules.[].transceiver") | String |  |  |  | Transceiver on the fabric switch. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "connected_endpoints.[].adapters.[].link_metadata_rules.[].peer_transceiver") | String |  |  |  | Transceiver on the connected endpoint. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "connected_endpoints.[].adapters.[].link_metadata_rules.[].media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "connected_endpoints.[].adapters.[].link_metadata_rules.[].cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;switch_ports</samp>](## "connected_endpoints.[].adapters.[].switch_ports") | List, items: String | Required |  |  | List of switch interfaces.<br>The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same length.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "connected_endpoints.[].adapters.[].switch_ports.[]") | String |  |  |  | Switchport interface. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;switches</samp>](## "connected_endpoints.[].adapters.[].switches") | List, items: String | Required |  |  | List of switches.<br>The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same length.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "connected_endpoints.[].adapters.[].switches.[]") | String |  |  |  | Device. |
@@ -496,11 +517,11 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;multiplier</samp>](## "connected_endpoints.[].adapters.[].port_channel.lacp_timer.multiplier") | Integer |  |  |  | Number of LACP BPDUs lost before deeming the peer down. EOS default is 3. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;raw_eos_cli</samp>](## "connected_endpoints.[].adapters.[].port_channel.raw_eos_cli") | String |  |  |  | EOS CLI rendered directly on the port-channel interface in the final EOS configuration. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;structured_config</samp>](## "connected_endpoints.[].adapters.[].port_channel.structured_config") | Dictionary |  |  |  | Custom structured config added under port_channel_interfaces.[name=<interface>] for the EOS Config schema. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;links_metadata</samp>](## "connected_endpoints.[].adapters.[].links_metadata") | List, items: Dictionary |  |  |  | Physical link metadata.<br>For connected endpoints, entries follow the order of `switches` and `switch_ports` on the adapter.<br>For network ports, entries follow the order of the expanded `switch_ports` and are applied independently on each matched switch.<br>Use an empty dictionary to skip a link.<br>If this list contains fewer entries than the links, the remaining links receive no link metadata. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;transceiver</samp>](## "connected_endpoints.[].adapters.[].links_metadata.[].transceiver") | String |  |  |  | Transceiver on the fabric switch. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "connected_endpoints.[].adapters.[].links_metadata.[].peer_transceiver") | String |  |  |  | Transceiver on the connected endpoint. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "connected_endpoints.[].adapters.[].links_metadata.[].media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "connected_endpoints.[].adapters.[].links_metadata.[].cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;link_metadata</samp>](## "connected_endpoints.[].adapters.[].link_metadata") | Dictionary |  |  |  | Shared physical link metadata applied to all physical interfaces selected by this entry.<br>Unset fields are inherited from port profiles. Fields configured on the adapter or network port entry take precedence.<br>Matching `link_metadata_rules` can override individual fields. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "connected_endpoints.[].adapters.[].link_metadata.transceiver") | String |  |  |  | Transceiver on the fabric switch. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "connected_endpoints.[].adapters.[].link_metadata.peer_transceiver") | String |  |  |  | Transceiver on the connected endpoint. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "connected_endpoints.[].adapters.[].link_metadata.media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "connected_endpoints.[].adapters.[].link_metadata.cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;speed</samp>](## "connected_endpoints.[].adapters.[].speed") | String |  |  | Valid Values:<br>- <code>100full</code><br>- <code>100g</code><br>- <code>100g-1</code><br>- <code>100g-2</code><br>- <code>100g-4</code><br>- <code>100half</code><br>- <code>10full</code><br>- <code>10g</code><br>- <code>10half</code><br>- <code>1g</code><br>- <code>200g</code><br>- <code>200g-2</code><br>- <code>200g-4</code><br>- <code>25g</code><br>- <code>400g</code><br>- <code>400g-4</code><br>- <code>400g-8</code><br>- <code>40g</code><br>- <code>50g</code><br>- <code>50g-1</code><br>- <code>50g-2</code><br>- <code>800g-8</code><br>- <code>sfp-1000baset auto 100full</code><br>- <code>1.6t-8</code><br>- <code>100mfull</code><br>- <code>100mhalf</code><br>- <code>10mfull</code><br>- <code>10mhalf</code><br>- <code>200g-1</code><br>- <code>400g-2</code><br>- <code>40g-4</code><br>- <code>800g-4</code><br>- <code>auto</code><br>- <code>auto 10000full</code><br>- <code>auto 1000full</code><br>- <code>auto 100full</code><br>- <code>auto 100g-1</code><br>- <code>auto 100g-2</code><br>- <code>auto 100g-4</code><br>- <code>auto 100gfull</code><br>- <code>auto 100half</code><br>- <code>auto 10full</code><br>- <code>auto 10gfull</code><br>- <code>auto 10half</code><br>- <code>auto 1gfull</code><br>- <code>auto 2.5gfull</code><br>- <code>auto 200g-2</code><br>- <code>auto 200g-4</code><br>- <code>auto 25gfull</code><br>- <code>auto 400g-4</code><br>- <code>auto 400g-8</code><br>- <code>auto 40gfull</code><br>- <code>auto 50g-1</code><br>- <code>auto 50g-2</code><br>- <code>auto 50gfull</code><br>- <code>auto 5gfull</code><br>- <code>auto 800g-8</code><br>- <code>auto 1.6t-8</code><br>- <code>auto 100mfull</code><br>- <code>auto 100mhalf</code><br>- <code>auto 10g</code><br>- <code>auto 10mfull</code><br>- <code>auto 10mhalf</code><br>- <code>auto 1g</code><br>- <code>auto 2.5g</code><br>- <code>auto 200g-1</code><br>- <code>auto 25g</code><br>- <code>auto 400g-2</code><br>- <code>auto 40g-4</code><br>- <code>auto 5g</code><br>- <code>auto 800g-4</code><br>- <code>forced 10000full</code><br>- <code>forced 1000full</code><br>- <code>forced 1000half</code><br>- <code>forced 100full</code><br>- <code>forced 100gfull</code><br>- <code>forced 100half</code><br>- <code>forced 10full</code><br>- <code>forced 10half</code><br>- <code>forced 25gfull</code><br>- <code>forced 40gfull</code><br>- <code>forced 50gfull</code> | Set adapter speed.<br>If not specified speed will be auto.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;description</samp>](## "connected_endpoints.[].adapters.[].description") | String |  |  |  | Description or description template to be used on all ports.<br>This can be a template using the AVD string formatter syntax: https://avd.arista.com/stable/ansible_collections/arista/avd/roles/eos_designs/docs/how-to/custom-descriptions-names.html#avd-string-formatter-syntax.<br>The available template fields are:<br>  - `endpoint_type` - the `type` of the connected endpoint either set on the endpoint or taken from `connected_endpoints_keys.type` like `server`, `router` etc.<br>  - `endpoint` - The name of the connected endpoint<br>  - `endpoint_port` - The value from `endpoint_ports` for this switch port if set.<br><br>The default description is set by `default_connected_endpoints_description`.<br>By default the description is templated from the type, name and port of the endpoint if set. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;profile</samp>](## "connected_endpoints.[].adapters.[].profile") | String |  |  |  | Port-profile name to inherit configuration. |
@@ -696,9 +717,36 @@
         # A list of adapters, group by adapters leveraging the same port-profile.
         adapters:
 
+            # Override physical link metadata for interfaces selected by switch and port regex patterns.
+            # Patterns must match the full local switch hostname and expanded local interface name.
+            # An omitted pattern matches all values. When both patterns are set, both must match.
+            # Rules apply only to physical interfaces selected by this adapter or network port entry.
+            # All matching rules are applied in order. Later rules override only the metadata fields they define.
+            # Interfaces without a matching rule retain their shared `link_metadata` settings.
+            # Configure rules directly on adapters or network port entries. Rules cannot be configured in port profiles.
+          - link_metadata_rules:
+
+                # Regular expression matching the full local switch hostname. If omitted, matches all switches selected by this entry.
+              - switch_pattern: <str>
+
+                # Regular expression matching the full expanded local interface name. If omitted, matches all interfaces selected by this entry.
+                switch_port_pattern: <str>
+
+                # Transceiver on the fabric switch.
+                transceiver: <str>
+
+                # Transceiver on the connected endpoint.
+                peer_transceiver: <str>
+
+                # Physical medium used for the link, such as SM, OM4, or Cat6.
+                media: <str>
+
+                # Identifier of the physical route between the two interfaces.
+                cable_path: <str>
+
             # List of switch interfaces.
             # The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same length.
-          - switch_ports: # required
+            switch_ports: # required
 
                 # Switchport interface.
               - <str>
@@ -883,24 +931,22 @@
               # Custom structured config added under port_channel_interfaces.[name=<interface>] for the EOS Config schema.
               structured_config: <dict>
 
-            # Physical link metadata.
-            # For connected endpoints, entries follow the order of `switches` and `switch_ports` on the adapter.
-            # For network ports, entries follow the order of the expanded `switch_ports` and are applied independently on each matched switch.
-            # Use an empty dictionary to skip a link.
-            # If this list contains fewer entries than the links, the remaining links receive no link metadata.
-            links_metadata:
+            # Shared physical link metadata applied to all physical interfaces selected by this entry.
+            # Unset fields are inherited from port profiles. Fields configured on the adapter or network port entry take precedence.
+            # Matching `link_metadata_rules` can override individual fields.
+            link_metadata:
 
-                # Transceiver on the fabric switch.
-              - transceiver: <str>
+              # Transceiver on the fabric switch.
+              transceiver: <str>
 
-                # Transceiver on the connected endpoint.
-                peer_transceiver: <str>
+              # Transceiver on the connected endpoint.
+              peer_transceiver: <str>
 
-                # Physical medium used for the link, such as SM, OM4, or Cat6.
-                media: <str>
+              # Physical medium used for the link, such as SM, OM4, or Cat6.
+              media: <str>
 
-                # Identifier of the physical route between the two interfaces.
-                cable_path: <str>
+              # Identifier of the physical route between the two interfaces.
+              cable_path: <str>
 
             # Set adapter speed.
             # If not specified speed will be auto.
@@ -1341,9 +1387,36 @@
         # A list of adapters, group by adapters leveraging the same port-profile.
         adapters:
 
+            # Override physical link metadata for interfaces selected by switch and port regex patterns.
+            # Patterns must match the full local switch hostname and expanded local interface name.
+            # An omitted pattern matches all values. When both patterns are set, both must match.
+            # Rules apply only to physical interfaces selected by this adapter or network port entry.
+            # All matching rules are applied in order. Later rules override only the metadata fields they define.
+            # Interfaces without a matching rule retain their shared `link_metadata` settings.
+            # Configure rules directly on adapters or network port entries. Rules cannot be configured in port profiles.
+          - link_metadata_rules:
+
+                # Regular expression matching the full local switch hostname. If omitted, matches all switches selected by this entry.
+              - switch_pattern: <str>
+
+                # Regular expression matching the full expanded local interface name. If omitted, matches all interfaces selected by this entry.
+                switch_port_pattern: <str>
+
+                # Transceiver on the fabric switch.
+                transceiver: <str>
+
+                # Transceiver on the connected endpoint.
+                peer_transceiver: <str>
+
+                # Physical medium used for the link, such as SM, OM4, or Cat6.
+                media: <str>
+
+                # Identifier of the physical route between the two interfaces.
+                cable_path: <str>
+
             # List of switch interfaces.
             # The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same length.
-          - switch_ports: # required
+            switch_ports: # required
 
                 # Switchport interface.
               - <str>
@@ -1528,24 +1601,22 @@
               # Custom structured config added under port_channel_interfaces.[name=<interface>] for the EOS Config schema.
               structured_config: <dict>
 
-            # Physical link metadata.
-            # For connected endpoints, entries follow the order of `switches` and `switch_ports` on the adapter.
-            # For network ports, entries follow the order of the expanded `switch_ports` and are applied independently on each matched switch.
-            # Use an empty dictionary to skip a link.
-            # If this list contains fewer entries than the links, the remaining links receive no link metadata.
-            links_metadata:
+            # Shared physical link metadata applied to all physical interfaces selected by this entry.
+            # Unset fields are inherited from port profiles. Fields configured on the adapter or network port entry take precedence.
+            # Matching `link_metadata_rules` can override individual fields.
+            link_metadata:
 
-                # Transceiver on the fabric switch.
-              - transceiver: <str>
+              # Transceiver on the fabric switch.
+              transceiver: <str>
 
-                # Transceiver on the connected endpoint.
-                peer_transceiver: <str>
+              # Transceiver on the connected endpoint.
+              peer_transceiver: <str>
 
-                # Physical medium used for the link, such as SM, OM4, or Cat6.
-                media: <str>
+              # Physical medium used for the link, such as SM, OM4, or Cat6.
+              media: <str>
 
-                # Identifier of the physical route between the two interfaces.
-                cable_path: <str>
+              # Identifier of the physical route between the two interfaces.
+              cable_path: <str>
 
             # Set adapter speed.
             # If not specified speed will be auto.
@@ -1984,9 +2055,36 @@
         # A list of adapters, group by adapters leveraging the same port-profile.
         adapters:
 
+            # Override physical link metadata for interfaces selected by switch and port regex patterns.
+            # Patterns must match the full local switch hostname and expanded local interface name.
+            # An omitted pattern matches all values. When both patterns are set, both must match.
+            # Rules apply only to physical interfaces selected by this adapter or network port entry.
+            # All matching rules are applied in order. Later rules override only the metadata fields they define.
+            # Interfaces without a matching rule retain their shared `link_metadata` settings.
+            # Configure rules directly on adapters or network port entries. Rules cannot be configured in port profiles.
+          - link_metadata_rules:
+
+                # Regular expression matching the full local switch hostname. If omitted, matches all switches selected by this entry.
+              - switch_pattern: <str>
+
+                # Regular expression matching the full expanded local interface name. If omitted, matches all interfaces selected by this entry.
+                switch_port_pattern: <str>
+
+                # Transceiver on the fabric switch.
+                transceiver: <str>
+
+                # Transceiver on the connected endpoint.
+                peer_transceiver: <str>
+
+                # Physical medium used for the link, such as SM, OM4, or Cat6.
+                media: <str>
+
+                # Identifier of the physical route between the two interfaces.
+                cable_path: <str>
+
             # List of switch interfaces.
             # The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same length.
-          - switch_ports: # required
+            switch_ports: # required
 
                 # Switchport interface.
               - <str>
@@ -2171,24 +2269,22 @@
               # Custom structured config added under port_channel_interfaces.[name=<interface>] for the EOS Config schema.
               structured_config: <dict>
 
-            # Physical link metadata.
-            # For connected endpoints, entries follow the order of `switches` and `switch_ports` on the adapter.
-            # For network ports, entries follow the order of the expanded `switch_ports` and are applied independently on each matched switch.
-            # Use an empty dictionary to skip a link.
-            # If this list contains fewer entries than the links, the remaining links receive no link metadata.
-            links_metadata:
+            # Shared physical link metadata applied to all physical interfaces selected by this entry.
+            # Unset fields are inherited from port profiles. Fields configured on the adapter or network port entry take precedence.
+            # Matching `link_metadata_rules` can override individual fields.
+            link_metadata:
 
-                # Transceiver on the fabric switch.
-              - transceiver: <str>
+              # Transceiver on the fabric switch.
+              transceiver: <str>
 
-                # Transceiver on the connected endpoint.
-                peer_transceiver: <str>
+              # Transceiver on the connected endpoint.
+              peer_transceiver: <str>
 
-                # Physical medium used for the link, such as SM, OM4, or Cat6.
-                media: <str>
+              # Physical medium used for the link, such as SM, OM4, or Cat6.
+              media: <str>
 
-                # Identifier of the physical route between the two interfaces.
-                cable_path: <str>
+              # Identifier of the physical route between the two interfaces.
+              cable_path: <str>
 
             # Set adapter speed.
             # If not specified speed will be auto.

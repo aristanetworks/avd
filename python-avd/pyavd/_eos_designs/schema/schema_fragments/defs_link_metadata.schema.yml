@@ -1,0 +1,43 @@
+# Copyright (c) 2026 Arista Networks, Inc.
+# Use of this source code is governed by the Apache License 2.0
+# that can be found in the LICENSE file.
+# yaml-language-server: $schema=../../../_schema/avd_meta_schema.json
+# Line above is used by RedHat's YAML Schema vscode extension
+# Use Ctrl + Space to get suggestions for every field. Autocomplete will pop up after typing 2 letters.
+type: dict
+$defs:
+  link_metadata:
+    type: dict
+    keys:
+      transceiver:
+        type: str
+        description: Transceiver on the fabric switch.
+      peer_transceiver:
+        type: str
+        description: Transceiver on the connected endpoint.
+      media:
+        type: str
+        description: Physical medium used for the link, such as SM, OM4, or Cat6.
+      cable_path:
+        type: str
+        description: Identifier of the physical route between the two interfaces.
+  link_metadata_rules:
+    type: list
+    description: |-
+      Override physical link metadata for interfaces selected by switch and port regex patterns.
+      Patterns must match the full local switch hostname and expanded local interface name.
+      An omitted pattern matches all values. When both patterns are set, both must match.
+      Rules apply only to physical interfaces selected by this adapter or network port entry.
+      All matching rules are applied in order. Later rules override only the metadata fields they define.
+      Interfaces without a matching rule retain their shared `link_metadata` settings.
+      Configure rules directly on adapters or network port entries. Rules cannot be configured in port profiles.
+    items:
+      type: dict
+      $ref: "eos_designs#/$defs/link_metadata"
+      keys:
+        switch_pattern:
+          type: str
+          description: Regular expression matching the full local switch hostname. If omitted, matches all switches selected by this entry.
+        switch_port_pattern:
+          type: str
+          description: Regular expression matching the full expanded local interface name. If omitted, matches all interfaces selected by this entry.

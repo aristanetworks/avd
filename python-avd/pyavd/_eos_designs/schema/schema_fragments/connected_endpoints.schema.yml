@@ -65,6 +65,9 @@ keys:
             $ref: "eos_designs#/$defs/adapter_config"
             type: dict
             keys:
+              link_metadata_rules:
+                type: list
+                $ref: "eos_designs#/$defs/link_metadata_rules"
               switch_ports:
                 type: list
                 required: true

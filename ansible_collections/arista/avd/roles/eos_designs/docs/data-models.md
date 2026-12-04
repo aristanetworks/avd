@@ -1462,6 +1462,49 @@ If a switch port is defined in both "Connected Endpoints" and "Network Ports", t
 
 Both data models support variable inheritance from profiles defined under [`port_profiles`](#port-profiles-settings). The profiles can be shared between the models. Any setting defined under the `port_profiles` will be inherited from `parent_profile` to `profile` to `adapter`.
 
+### Physical link metadata
+
+Use `link_metadata` to define shared transceiver, peer transceiver, media, and cable path properties for physical Ethernet interfaces.
+These settings can be inherited from port profiles. Values set on an adapter or network port entry override individual inherited fields.
+
+Use `link_metadata_rules` directly on an adapter or network port entry to override properties for selected links.
+The optional `switch_pattern` and `switch_port_pattern` selectors use regular expressions matching the full local switch hostname and expanded interface name.
+An omitted selector matches all values. If both selectors are set, both must match.
+Rules apply only to the physical interfaces selected by the adapter or network port entry.
+All matching rules apply in their configured order, and later rules override only the fields they specify.
+Interfaces without a matching rule retain their shared defaults. Link properties are not applied to port-channel interfaces or subinterfaces.
+
+```yaml
+port_profiles:
+  - profile: "server_links"
+    link_metadata:
+      transceiver: "Arista SFP-10G-SR"
+      media: "OM4"
+
+network_ports:
+  - switches:
+      - "leaf1[ab]"
+    switch_ports: ["Ethernet1-48"]
+    profile: "server_links"
+    link_metadata:
+      # Transceiver on all connected endpoints
+      peer_transceiver: "Arista SFP-10G-SRL"
+    link_metadata_rules:
+      # Odd ports of both switches use cable path A
+      - switch_port_pattern: "Ethernet.*[13579]"
+        cable_path: "A"
+      # Even ports of leaf1a use cable path B
+      - switch_pattern: "leaf1a"
+        switch_port_pattern: "Ethernet.*[02468]"
+        cable_path: "B"
+      # Even ports of leaf1b use cable path C
+      - switch_pattern: "leaf1b"
+        switch_port_pattern: "Ethernet.*[02468]"
+        cable_path: "C"
+```
+
+Link metadata rules cannot be configured in port profiles.
+
 ### Connected endpoints settings
 
 - The connected endpoints variables define connectivity from the perspective of the endpoints that connect to the fabric.

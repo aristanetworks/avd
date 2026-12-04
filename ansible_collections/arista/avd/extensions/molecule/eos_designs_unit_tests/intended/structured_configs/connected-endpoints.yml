@@ -809,7 +809,7 @@ ethernet_interfaces:
     transceiver: Arista SFP-10G-SR
     peer_transceiver: Arista SFP-10G-SRL
     media: OM4
-    cable_path: A
+    cable_path: B
   sflow:
     enable: false
   switchport:
@@ -852,7 +852,10 @@ ethernet_interfaces:
     peer_type: custom_server
     peer_key: servers
     port_profile: profile2
-    peer_transceiver: Arista SFP-10G-LRL
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: C
   sflow:
     enable: false
   switchport:
@@ -882,7 +885,7 @@ ethernet_interfaces:
     transceiver: Arista SFP-10G-SR
     peer_transceiver: Arista SFP-10G-SRL
     media: OM4
-    cable_path: A
+    cable_path: B
   switchport:
     enabled: true
 hostname: connected-endpoints
