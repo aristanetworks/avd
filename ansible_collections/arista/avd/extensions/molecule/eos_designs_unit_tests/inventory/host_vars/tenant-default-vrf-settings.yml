@@ -5,6 +5,7 @@ l3leaf:
   defaults:
     loopback_ipv4_pool: 10.10.0.0/24
     vtep_loopback_ipv4_pool: 10.11.0.0/24
+    vtep_loopback_ipv4_address: 10.11.0.3
     vtep_loopback: Loopback1
     evpn_services_l2_only: false
   nodes:
