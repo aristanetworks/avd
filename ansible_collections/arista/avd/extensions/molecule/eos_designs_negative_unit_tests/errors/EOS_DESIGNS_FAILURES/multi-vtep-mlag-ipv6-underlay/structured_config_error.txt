@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdInvalidInputsError: 'multi_vtep_mlag' is not supported with IPv6 underlay ('underlay_ipv6: true').
