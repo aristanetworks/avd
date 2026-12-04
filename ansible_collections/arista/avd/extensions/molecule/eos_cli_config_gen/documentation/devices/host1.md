@@ -14914,6 +14914,48 @@ FIPS restrictions enabled.
 | ------ | -------- |
 | ab | False |
 
+##### Profile Connection_with_key_type_0
+
+###### Settings
+
+| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window |
+| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ |
+| - | - | - | - | - | - | - |
+
+###### Keys
+
+| Key ID | Fallback |
+| ------ | -------- |
+| 11 | - |
+
+##### Profile Connection_with_key_type_7
+
+###### Settings
+
+| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window |
+| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ |
+| - | - | - | - | - | - | - |
+
+###### Keys
+
+| Key ID | Fallback |
+| ------ | -------- |
+| 33 | - |
+
+##### Profile Connection_with_key_type_8a
+
+###### Settings
+
+| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window |
+| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ |
+| - | - | - | - | - | - | - |
+
+###### Keys
+
+| Key ID | Fallback |
+| ------ | -------- |
+| 22 | - |
+
 ### MACsec Device Configuration
 
 ```eos
@@ -14943,6 +14985,15 @@ mac security
       key ab 7 <removed>
       traffic unprotected drop
       replay protection window 20000
+   !
+   profile Connection_with_key_type_0
+      key 11 0 <removed>
+   !
+   profile Connection_with_key_type_7
+      key 33 7 <removed>
+   !
+   profile Connection_with_key_type_8a
+      key 22 8a <removed>
 ```
 
 ### Traffic Policies information
