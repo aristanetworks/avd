@@ -26,6 +26,12 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;transmit</samp>](## "mgmt_interface_settings.lldp.transmit") | Boolean |  |  |  | Enable LLDP transmission on the management interface. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;receive</samp>](## "mgmt_interface_settings.lldp.receive") | Boolean |  |  |  | Enable LLDP reception on the management interface. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ztp_vlan</samp>](## "mgmt_interface_settings.lldp.ztp_vlan") | Integer |  |  |  | VLAN ID advertised via LLDP for Zero Touch Provisioning (ZTP). |
+    | [<samp>&nbsp;&nbsp;ipv4</samp>](## "mgmt_interface_settings.ipv4") | Dictionary |  |  |  |  |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;default_dhcp</samp>](## "mgmt_interface_settings.ipv4.default_dhcp") | Boolean |  | `False` |  | Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when the node's `mgmt_ip` is unset.<br>An explicit node `mgmt_ip`, including `dhcp`, takes precedence. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;dhcp_accept_default_route</samp>](## "mgmt_interface_settings.ipv4.dhcp_accept_default_route") | Boolean |  | `True` |  | Accept the default route learned through DHCP.<br>When node `mgmt_ip` is set to `dhcp`, this also requires `avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true`.<br>That requirement does not apply when DHCP is enabled through `default_dhcp`.<br>When default-route acceptance is enabled, `mgmt_gateway` and `mgmt_destination_networks` are ignored. |
+    | [<samp>&nbsp;&nbsp;ipv6</samp>](## "mgmt_interface_settings.ipv6") | Dictionary |  |  |  |  |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;default_auto_config</samp>](## "mgmt_interface_settings.ipv6.default_auto_config") | Boolean |  | `False` |  | Use SLAAC (Stateless Address Auto-Configuration) for IPv6 management addressing when the node's `ipv6_mgmt_ip` is unset.<br>An explicit node `ipv6_mgmt_ip`, including `auto-config`, takes precedence. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;auto_config_accept_default_route</samp>](## "mgmt_interface_settings.ipv6.auto_config_accept_default_route") | Boolean |  | `True` |  | Accept the default route and honor route preferences from Router Advertisements when using SLAAC.<br>When node `ipv6_mgmt_ip` is set to `auto-config`, this also requires `avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true`.<br>That requirement does not apply when SLAAC is enabled through `default_auto_config`.<br>When default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks` are ignored. |
     | [<samp>mgmt_interface_vrf</samp>](## "mgmt_interface_vrf") <span style="color:red">deprecated</span> | String |  | `MGMT` |  | OOB Management VRF.<span style="color:red">This key is deprecated. Support will be removed in AVD version 7.0.0. Use <samp>mgmt_interface_settings.vrf</samp> instead.</span> |
     | [<samp>mgmt_vrf_routing</samp>](## "mgmt_vrf_routing") <span style="color:red">deprecated</span> | Boolean |  | `False` |  | Configure IP routing for the OOB Management VRF.<span style="color:red">This key is deprecated. Support will be removed in AVD version 7.0.0. Use <samp>mgmt_interface_settings.vrf_routing</samp> instead.</span> |
 
@@ -125,6 +131,28 @@
 
         # VLAN ID advertised via LLDP for Zero Touch Provisioning (ZTP).
         ztp_vlan: <int>
+      ipv4:
+
+        # Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when the node's `mgmt_ip` is unset.
+        # An explicit node `mgmt_ip`, including `dhcp`, takes precedence.
+        default_dhcp: <bool; default=False>
+
+        # Accept the default route learned through DHCP.
+        # When node `mgmt_ip` is set to `dhcp`, this also requires `avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true`.
+        # That requirement does not apply when DHCP is enabled through `default_dhcp`.
+        # When default-route acceptance is enabled, `mgmt_gateway` and `mgmt_destination_networks` are ignored.
+        dhcp_accept_default_route: <bool; default=True>
+      ipv6:
+
+        # Use SLAAC (Stateless Address Auto-Configuration) for IPv6 management addressing when the node's `ipv6_mgmt_ip` is unset.
+        # An explicit node `ipv6_mgmt_ip`, including `auto-config`, takes precedence.
+        default_auto_config: <bool; default=False>
+
+        # Accept the default route and honor route preferences from Router Advertisements when using SLAAC.
+        # When node `ipv6_mgmt_ip` is set to `auto-config`, this also requires `avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true`.
+        # That requirement does not apply when SLAAC is enabled through `default_auto_config`.
+        # When default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks` are ignored.
+        auto_config_accept_default_route: <bool; default=True>
 
     # OOB Management VRF.
     # This key is deprecated.
