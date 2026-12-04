@@ -66,6 +66,7 @@ jobs:
               .value.result == "success" or
               (.value.result == "skipped" and (
                 (.key == "python_requirements" and $requirements == "false") or
+                (.key == "test_pyavd" and $event != "merge_group" and $requirements == "false") or
                 ($repository != "aristanetworks/avd" and (.key | IN("upload_ansible_coverage", "upload_pyavd_coverage"))) or
                 ($event != "merge_group" and (.key | IN(
                   "molecule_eos_cli_config_gen",
@@ -74,7 +75,6 @@ jobs:
                   "molecule_anta_runner",
                   "e2e",
                   "e2e_coverage",
-                  "test_pyavd",
                   "generate_pyavd_coverage_report",
                   "upload_pyavd_coverage",
                   "check_built_docs_links"
@@ -130,6 +130,7 @@ jobs:
             requirements:
               - '.codecov.yml'
               - 'pyproject.toml'
+              - 'uv.lock'
               - 'python-avd/pyproject.toml'
               - 'ansible_collections/arista/avd/requirements.txt'
               - 'ansible_collections/arista/avd/meta/runtime.yml'
@@ -1045,24 +1046,23 @@ jobs:
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: ${{ matrix.python }}
-      - name: Install test requirements
+      - name: Install locked test requirements
         run: |
-          uv venv
-          uv pip install --group pytest --group coverage \
-            -e python-avd -e development/coverage_plugins
+          uv sync --locked --all-packages --no-default-groups --group pytest --group coverage
+          uv pip install --python .venv/bin/python --no-deps -e development/coverage_plugins
       - name: Build schemas and templates
         run: |
-          uv run --no-project python python-avd/scripts/compile_templates.py
-          uv run --no-project python python-avd/scripts/build_schemas.py
+          uv run --no-sync python python-avd/scripts/compile_templates.py
+          uv run --no-sync python python-avd/scripts/build_schemas.py
       - name: Run pytest for Python ${{ matrix.python }}
         if: matrix.python != '3.12'
-        run: uv run --no-project python -m pytest
+        run: uv run --no-sync python -m pytest
       - name: Run pytest with coverage for Python 3.12
         if: matrix.python == '3.12'
         run: |
-          uv run --no-project python -m coverage erase
-          uv run --no-project python -m coverage run -m pytest
-          uv run --no-project python -m coverage combine
+          uv run --no-sync python -m coverage erase
+          uv run --no-sync python -m coverage run -m pytest
+          uv run --no-sync python -m coverage combine
       - name: Rename the coverage file
         if: matrix.python == '3.12'
         run: |
