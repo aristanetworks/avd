@@ -87,6 +87,12 @@ class AvdStructuredConfigBaseProtocol(
         self.structured_config.hostname = self.shared_utils.hostname
 
     @structured_config_contributor
+    def eos_config_future(self) -> None:
+        """Carry EOS Config future settings into the structured config for rendering."""
+        if isinstance(future_settings := self.inputs._get_defined_attr("eos_config_future"), EosCliConfigGen.EosConfigFuture):
+            self.structured_config.eos_config_future = future_settings._cast_as(EosCliConfigGen.EosConfigFuture)
+
+    @structured_config_contributor
     def static_routes(self) -> None:
         """static_routes set based on mgmt_gateway, mgmt_destination_networks and mgmt_interface_vrf."""
         # Skip static routes if mgmt_ip is set to "dhcp" and avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true,
