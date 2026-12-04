@@ -3,6 +3,7 @@
 # that can be found in the LICENSE file.
 from __future__ import annotations
 
+import traceback
 from unittest.mock import Mock
 
 import pytest
@@ -19,7 +20,8 @@ def test_invalid_inputs_conversion_does_not_mutate_source(message: str) -> None:
     first = error.as_host_error("leaf1")
     second = error.as_host_error("leaf2")
 
-    assert str(first) == first.message == f"{message.removesuffix('.')} for host 'leaf1'."
+    assert str(first) == f"{message.removesuffix('.')} for host 'leaf1'."
+    assert first.message == second.message == message
     assert first.args == (first.message,)
     assert str(second) == f"{message.removesuffix('.')} for host 'leaf2'."
     assert str(error) == error.message == message
@@ -74,7 +76,10 @@ def test_facts_invalid_inputs_preserves_host_and_exception_chain(monkeypatch: py
         assert result.__cause__ is original_cause
     else:
         assert result is not error
-        assert result.__cause__ is error
+        assert result.__cause__ is None
+        assert result.__context__ is error
+        assert not result.__suppress_context__
         assert str(error) == "Invalid input"
         assert error.__cause__ is original_cause
+        assert "Original cause" in "".join(traceback.format_exception(result))
     assert error.__traceback__ is not None
