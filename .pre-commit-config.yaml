@@ -17,6 +17,7 @@ repos:
         exclude: >-
           (?x)
           (ansible_collections/arista/avd/extensions/molecule
+          |(^|/)uv\.lock$
           |pickle$
           |^python-avd/pyavd/_schema/schemas\.rkyv$
           |python-avd/pyavd/_(eos_cli_config_gen|eos_designs)/schema/__init__.py
@@ -134,7 +135,7 @@ repos:
           - 'deepmerge>=1.1.1'
           - 'gitpython>=3.2.1'
           - 'jinja2>=3.1.6'
-          - 'jsonschema-rs>=0.63.1'
+          - 'jsonschema-rs>=0.63.2'
           - 'pyavd-utils==0.0.14'
           - 'pyavd-utils-gen==0.0.14'
           - 'pytest>=9.2.0'
@@ -183,6 +184,7 @@ repos:
       - id: codespell
         name: Check for common misspellings in text files.
         args: [--config, .codespellrc]
+        exclude: (^|/)uv\.lock$
 
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
     rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8  # frozen: v1.33.1
@@ -301,7 +303,7 @@ repos:
         pass_filenames: false
         additional_dependencies:
           - deepmerge>=1.1.1
-          - jsonschema-rs>=0.63.1
+          - jsonschema-rs>=0.63.2
           - PyYAML>=6.0.4
           - pyavd-utils-gen==0.0.14
           - referencing>=0.37.0
