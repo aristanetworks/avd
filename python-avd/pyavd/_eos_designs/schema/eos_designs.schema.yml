@@ -8339,8 +8339,21 @@ keys:
           \ An error will be raised if inband management is not configured for the
           device.\n- `use_default_mgmt_method_vrf` will configure the VRF for NTP
           server(s) and local-interface for NTP depending on the value of `default_mgmt_method`.\n-
-          Any other string will be used directly as the VRF name but local interface
-          must be set with `custom_structured_configuration_ntp` if needed."
+          Any other string will be used directly as the VRF name. Use `local_interface`
+          to set the NTP local interface when using a custom VRF."
+      local_interface:
+        type: str
+        description: 'Override the NTP local interface. When set, this value takes
+          precedence over the automatically selected local interface for the VRF configured
+          under `server_vrf`.
+
+
+          This can be used to:
+
+          - Set an arbitrary L3 interface as the NTP source when using a custom VRF.
+
+          - Override the auto-selected local interface when using predefined VRF keywords
+          like `use_mgmt_interface_vrf` or `use_inband_mgmt_vrf`.'
       set_first_ntp_server_as_preferred:
         type: bool
         description: 'If ''true'', AVD marks the first entry under ''ntp_settings.servers''
