@@ -163,12 +163,15 @@ class SnmpServerMixin(Protocol):
         self.structured_config.snmp_server.location = AvdStringFormatter().format(
             self.inputs.snmp_settings.location_template,
             **strip_null_from_data(
-                # TODO: Consider exposing site, location, row, and rack_unit in custom SNMP location template
                 {
                     "fabric_name": self.shared_utils.fabric_name,
                     "dc_name": self.inputs.dc_name,
                     "pod_name": self.inputs.pod_name,
+                    "site": self.shared_utils.site,
+                    "location": self.shared_utils.location,
+                    "row": self.shared_utils.row,
                     "rack": self.shared_utils.rack,
+                    "rack_unit": self.shared_utils.rack_unit,
                     "hostname": self.shared_utils.hostname,
                 }
             ),

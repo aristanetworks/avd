@@ -55451,9 +55451,18 @@ class EosDesigns(EosDesignsRootModel):
           - dc_name: The name of the data center associated with the fabric.
           -
         pod_name: The pod or cluster grouping within the data center.
-          - rack: Physical rack location of
-        switch.
+          - site: Physical building or data
+        center facility where the switch is located.
+          - location: Room, floor, data hall, or cage within
+        the site where the switch is located.
+          - row: Row within the location where the switch is located.
+        - rack: Physical rack location of switch.
+          - rack_unit: Rack unit or range of rack units occupied
+        by the switch.
           - hostname: Hostname used in inventory.
+        The `site`, `location`, `row`, `rack`, and
+        `rack_unit` values use the resolved node configuration, falling back to the corresponding top-level
+        variables.
 
         Default value: `"{fabric_name} {dc_name?> }{pod_name?> }{rack?> }{hostname}"`
         """
@@ -55576,9 +55585,18 @@ class EosDesigns(EosDesignsRootModel):
                          - dc_name: The name of the data center associated with the fabric.
                          -
                        pod_name: The pod or cluster grouping within the data center.
-                         - rack: Physical rack location of
-                       switch.
+                         - site: Physical building or data
+                       center facility where the switch is located.
+                         - location: Room, floor, data hall, or cage within
+                       the site where the switch is located.
+                         - row: Row within the location where the switch is located.
+                       - rack: Physical rack location of switch.
+                         - rack_unit: Rack unit or range of rack units occupied
+                       by the switch.
                          - hostname: Hostname used in inventory.
+                       The `site`, `location`, `row`, `rack`, and
+                       `rack_unit` values use the resolved node configuration, falling back to the corresponding top-level
+                       variables.
                     vrfs: Subclass of AvdIndexedList with `VrfsItem` items. Primary key is `name` (`str`).
                     compute_local_engineid: Generate a local engineId for SNMP using the 'compute_local_engineid_source' method.
                     compute_local_engineid_source:

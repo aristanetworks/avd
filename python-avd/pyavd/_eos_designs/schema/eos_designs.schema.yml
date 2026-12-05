@@ -10977,8 +10977,14 @@ keys:
         description: "Customize the SNMP location description.\nThe available template
           fields are:\n  - fabric_name: The logical name of the fabric.\n  - dc_name:
           The name of the data center associated with the fabric.\n  - pod_name: The
-          pod or cluster grouping within the data center.\n  - rack: Physical rack
-          location of switch.\n  - hostname: Hostname used in inventory."
+          pod or cluster grouping within the data center.\n  - site: Physical building
+          or data center facility where the switch is located.\n  - location: Room,
+          floor, data hall, or cage within the site where the switch is located.\n
+          \ - row: Row within the location where the switch is located.\n  - rack:
+          Physical rack location of switch.\n  - rack_unit: Rack unit or range of
+          rack units occupied by the switch.\n  - hostname: Hostname used in inventory.\nThe
+          `site`, `location`, `row`, `rack`, and `rack_unit` values use the resolved
+          node configuration, falling back to the corresponding top-level variables."
         default: '{fabric_name} {dc_name?> }{pod_name?> }{rack?> }{hostname}'
       vrfs:
         type: list
