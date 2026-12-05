@@ -9854,6 +9854,14 @@ keys:
         min: 0
         max: 86400
         description: Idle timeout in minutes.
+      login_timeout:
+        type: int
+        min: 0
+        max: 600
+        description: 'Time in seconds allowed for a user to complete the SSH login
+          before the connection is closed.
+
+          `0` disables the login timeout and renders `no login timeout`.'
       cipher:
         description: Cryptographic ciphers for SSH to use.
         type: list
