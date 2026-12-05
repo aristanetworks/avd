@@ -168,7 +168,7 @@ class SnmpServerMixin(Protocol):
                     "fabric_name": self.shared_utils.fabric_name,
                     "dc_name": self.inputs.dc_name,
                     "pod_name": self.inputs.pod_name,
-                    "rack": self.shared_utils.node_config.rack,
+                    "rack": self.shared_utils.rack,
                     "hostname": self.shared_utils.hostname,
                 }
             ),

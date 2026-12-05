@@ -33,7 +33,7 @@ class NodeIdPoolCollection(PoolCollection[int]):
             dc_name=shared_utils.inputs.dc_name,
             pod_name=shared_utils.inputs.pod_name,
             type=shared_utils.type,
-            rack=shared_utils.node_config.rack,
+            rack=shared_utils.rack,
         )
 
     @staticmethod
