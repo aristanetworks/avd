@@ -107,6 +107,46 @@ class EthernetInterfacesMixin(Protocol):
                     structured_config, list_merge=self.custom_structured_configs.list_merge_strategy
                 )
 
+    def _get_adapter_link_metadata(
+        self: AvdStructuredConfigConnectedEndpointsProtocol,
+        adapter: EosDesigns._DynamicKeys.DynamicConnectedEndpointsItem.ConnectedEndpointsItem.AdaptersItem,
+        interface_name: str,
+    ) -> EosCliConfigGen.EthernetInterfacesItem.Metadata:
+        """
+        Apply matching rules to the adapter's already-resolved link metadata.
+
+        The input adapter's link_metadata already combines profile defaults and direct
+        adapter overrides. This method copies those resolved values, then applies rules
+        matching the current switch and interface in order, overriding only the fields
+        each rule defines.
+        """
+        if adapter.link_metadata:
+            link_metadata = adapter.link_metadata._cast_as(EosCliConfigGen.EthernetInterfacesItem.Metadata)
+        else:
+            link_metadata = EosCliConfigGen.EthernetInterfacesItem.Metadata()
+
+        for index, rule in enumerate(adapter.link_metadata_rules):
+            matches = True
+            for key, value in (("switch_pattern", self.shared_utils.hostname), ("switch_port_pattern", interface_name)):
+                if (pattern := getattr(rule, key)) is None:
+                    continue
+                try:
+                    match = re.fullmatch(pattern, value)
+                except re.error as err:
+                    msg = (
+                        f"Invalid regular expression '{pattern}' in '{adapter._internal_data.context}.link_metadata_rules[{index}].{key}' "
+                        f"on node '{self.shared_utils.hostname}'."
+                    )
+                    raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname) from err
+                if match is None:
+                    matches = False
+                    break
+
+            if matches and (rule_metadata := rule._cast_as(EosCliConfigGen.EthernetInterfacesItem.Metadata, ignore_extra_keys=True)):
+                link_metadata._deepmerge(rule_metadata)
+
+        return link_metadata
+
     def _update_ethernet_interface_cfg(
         self: AvdStructuredConfigConnectedEndpointsProtocol,
         adapter: EosDesigns._DynamicKeys.DynamicConnectedEndpointsItem.ConnectedEndpointsItem.AdaptersItem,
@@ -234,8 +274,15 @@ class EthernetInterfacesMixin(Protocol):
             eos_cli=adapter.raw_eos_cli,
             metadata=EosCliConfigGen.EthernetInterfacesItem.Metadata(
                 peer=peer,
+                peer_site=connected_endpoint.site,
+                peer_location=connected_endpoint.location,
+                peer_row=connected_endpoint.row,
+                peer_rack=connected_endpoint.rack,
+                peer_rack_unit=connected_endpoint.rack_unit,
                 peer_interface=peer_interface,
                 peer_type=connected_endpoint.type,
+                peer_platform=connected_endpoint.platform,
+                peer_serial_number=connected_endpoint.serial_number,
                 port_profile=adapter.profile,
                 peer_key=connected_endpoint._internal_data.context,
                 # TODO: Make logic conditional once functionality allows to include (some) connected endpoints into the ACT topology definition file
@@ -243,6 +290,9 @@ class EthernetInterfacesMixin(Protocol):
                 validate_lldp=adapter.validate_lldp,
             ),
         )
+
+        if link_metadata := self._get_adapter_link_metadata(adapter, ethernet_interface.name):
+            ethernet_interface.metadata._deepmerge(link_metadata)
 
         # 802.1x settings
         if adapter.dot1x:

@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdInvalidInputsError: Invalid regular expression '[' in 'network_ports[0].link_metadata_rules[0].switch_port_pattern' on node 'invalid-link-metadata-port-pattern'.

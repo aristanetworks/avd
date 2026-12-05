@@ -3414,6 +3414,73 @@ class EosDesigns(EosDesignsRootModel):
         class AdaptersItem(AvdModel):
             """Subclass of AvdModel."""
 
+            class LinkMetadataRulesItem(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {
+                    "switch_pattern": {"type": str},
+                    "switch_port_pattern": {"type": str},
+                    "transceiver": {"type": str},
+                    "peer_transceiver": {"type": str},
+                    "media": {"type": str},
+                    "cable_path": {"type": str},
+                }
+                switch_pattern: str | None
+                """
+                Regular expression matching the full local switch hostname. If omitted, matches all switches
+                selected by this entry.
+                """
+                switch_port_pattern: str | None
+                """
+                Regular expression matching the full expanded local interface name. If omitted, matches all
+                interfaces selected by this entry.
+                """
+                transceiver: str | None
+                """Transceiver on the fabric switch."""
+                peer_transceiver: str | None
+                """Transceiver on the connected endpoint."""
+                media: str | None
+                """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                cable_path: str | None
+                """Identifier of the physical route between the two interfaces."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        switch_pattern: str | UndefinedType | None = Undefined,
+                        switch_port_pattern: str | UndefinedType | None = Undefined,
+                        transceiver: str | UndefinedType | None = Undefined,
+                        peer_transceiver: str | UndefinedType | None = Undefined,
+                        media: str | UndefinedType | None = Undefined,
+                        cable_path: str | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        LinkMetadataRulesItem.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            switch_pattern:
+                               Regular expression matching the full local switch hostname. If omitted, matches all switches
+                               selected by this entry.
+                            switch_port_pattern:
+                               Regular expression matching the full expanded local interface name. If omitted, matches all
+                               interfaces selected by this entry.
+                            transceiver: Transceiver on the fabric switch.
+                            peer_transceiver: Transceiver on the connected endpoint.
+                            media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                            cable_path: Identifier of the physical route between the two interfaces.
+
+                        """
+
+            class LinkMetadataRules(AvdList[LinkMetadataRulesItem]):
+                """Subclass of AvdList with `LinkMetadataRulesItem` items."""
+
+            LinkMetadataRules._item_type = LinkMetadataRulesItem
+
             class SwitchPorts(AvdList[str]):
                 """Subclass of AvdList with `str` items."""
 
@@ -4031,6 +4098,43 @@ class EosDesigns(EosDesignsRootModel):
                             structured_config:
                                Custom structured config added under port_channel_interfaces.[name=<interface>] for the EOS Config
                                schema.
+
+                        """
+
+            class LinkMetadata(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"transceiver": {"type": str}, "peer_transceiver": {"type": str}, "media": {"type": str}, "cable_path": {"type": str}}
+                transceiver: str | None
+                """Transceiver on the fabric switch."""
+                peer_transceiver: str | None
+                """Transceiver on the connected endpoint."""
+                media: str | None
+                """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                cable_path: str | None
+                """Identifier of the physical route between the two interfaces."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        transceiver: str | UndefinedType | None = Undefined,
+                        peer_transceiver: str | UndefinedType | None = Undefined,
+                        media: str | UndefinedType | None = Undefined,
+                        cable_path: str | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        LinkMetadata.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            transceiver: Transceiver on the fabric switch.
+                            peer_transceiver: Transceiver on the connected endpoint.
+                            media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                            cable_path: Identifier of the physical route between the two interfaces.
 
                         """
 
@@ -5321,12 +5425,14 @@ class EosDesigns(EosDesignsRootModel):
             CampusLinkType._item_type = str
 
             _fields: ClassVar[dict] = {
+                "link_metadata_rules": {"type": LinkMetadataRules},
                 "switch_ports": {"type": SwitchPorts},
                 "switches": {"type": Switches},
                 "endpoint_ports": {"type": EndpointPorts},
                 "descriptions": {"type": Descriptions},
                 "subinterfaces": {"type": Subinterfaces},
                 "port_channel": {"type": PortChannel},
+                "link_metadata": {"type": LinkMetadata},
                 "speed": {"type": str},
                 "description": {"type": str},
                 "profile": {"type": str},
@@ -5365,6 +5471,25 @@ class EosDesigns(EosDesignsRootModel):
                 "raw_eos_cli": {"type": str},
                 "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
             }
+            link_metadata_rules: LinkMetadataRules
+            """
+            Override physical link metadata for interfaces selected by switch and port regex patterns.
+            Patterns
+            must match the full local switch hostname and expanded local interface name.
+            An omitted pattern
+            matches all values. When both patterns are set, both must match.
+            Rules apply only to physical
+            interfaces selected by this adapter or network port entry.
+            All matching rules are applied in order.
+            Later rules override only the metadata fields they define.
+            Interfaces without a matching rule retain
+            their shared `link_metadata` settings.
+            Configure rules directly on adapters or network port entries.
+            Rules cannot be configured in port profiles.
+
+            Subclass of AvdList with `LinkMetadataRulesItem`
+            items.
+            """
             switch_ports: SwitchPorts
             """
             List of switch interfaces.
@@ -5427,6 +5552,16 @@ class EosDesigns(EosDesignsRootModel):
             port_channel: PortChannel
             """
             Used for port-channel adapter.
+
+            Subclass of AvdModel.
+            """
+            link_metadata: LinkMetadata
+            """
+            Shared physical link metadata applied to all physical interfaces selected by this entry.
+            Unset
+            fields are inherited from port profiles. Fields configured on the adapter or network port entry take
+            precedence.
+            Matching `link_metadata_rules` can override individual fields.
 
             Subclass of AvdModel.
             """
@@ -5628,12 +5763,14 @@ class EosDesigns(EosDesignsRootModel):
                 def __init__(
                     self,
                     *,
+                    link_metadata_rules: LinkMetadataRules | UndefinedType = Undefined,
                     switch_ports: SwitchPorts | UndefinedType = Undefined,
                     switches: Switches | UndefinedType = Undefined,
                     endpoint_ports: EndpointPorts | UndefinedType = Undefined,
                     descriptions: Descriptions | UndefinedType = Undefined,
                     subinterfaces: Subinterfaces | UndefinedType = Undefined,
                     port_channel: PortChannel | UndefinedType = Undefined,
+                    link_metadata: LinkMetadata | UndefinedType = Undefined,
                     speed: Speed | UndefinedType | None = Undefined,
                     description: str | UndefinedType | None = Undefined,
                     profile: str | UndefinedType | None = Undefined,
@@ -5679,6 +5816,23 @@ class EosDesigns(EosDesignsRootModel):
                     Subclass of AvdModel.
 
                     Args:
+                        link_metadata_rules:
+                           Override physical link metadata for interfaces selected by switch and port regex patterns.
+                           Patterns
+                           must match the full local switch hostname and expanded local interface name.
+                           An omitted pattern
+                           matches all values. When both patterns are set, both must match.
+                           Rules apply only to physical
+                           interfaces selected by this adapter or network port entry.
+                           All matching rules are applied in order.
+                           Later rules override only the metadata fields they define.
+                           Interfaces without a matching rule retain
+                           their shared `link_metadata` settings.
+                           Configure rules directly on adapters or network port entries.
+                           Rules cannot be configured in port profiles.
+
+                           Subclass of AvdList with `LinkMetadataRulesItem`
+                           items.
                         switch_ports:
                            List of switch interfaces.
                            The lists `endpoint_ports`, `switch_ports`, and `switches` must have the
@@ -5730,6 +5884,14 @@ class EosDesigns(EosDesignsRootModel):
                            Subclass of AvdIndexedList with `SubinterfacesItem` items. Primary key is `number` (`int`).
                         port_channel:
                            Used for port-channel adapter.
+
+                           Subclass of AvdModel.
+                        link_metadata:
+                           Shared physical link metadata applied to all physical interfaces selected by this entry.
+                           Unset
+                           fields are inherited from port profiles. Fields configured on the adapter or network port entry take
+                           precedence.
+                           Matching `link_metadata_rules` can override individual fields.
 
                            Subclass of AvdModel.
                         speed:
@@ -5879,7 +6041,18 @@ class EosDesigns(EosDesignsRootModel):
 
         Adapters._item_type = AdaptersItem
 
-        _fields: ClassVar[dict] = {"name": {"type": str}, "type": {"type": str}, "rack": {"type": str}, "adapters": {"type": Adapters}}
+        _fields: ClassVar[dict] = {
+            "name": {"type": str},
+            "type": {"type": str},
+            "site": {"type": str},
+            "location": {"type": str},
+            "row": {"type": str},
+            "rack": {"type": str},
+            "rack_unit": {"type": str},
+            "platform": {"type": str},
+            "serial_number": {"type": str},
+            "adapters": {"type": Adapters},
+        }
         name: str
         """Endpoint name will be used in the switchport description."""
         type: str | None
@@ -5887,8 +6060,20 @@ class EosDesigns(EosDesignsRootModel):
         Type of endpoint.
         This is used in descriptions and in documentation.
         """
+        site: str | None
+        """Physical building or data center facility where the endpoint is located."""
+        location: str | None
+        """Room, floor, data hall, or cage within the site where the endpoint is located."""
+        row: str | None
+        """Row within the location where the endpoint is located."""
         rack: str | None
-        """Rack is used for documentation purposes only."""
+        """Rack within the row where the endpoint is located."""
+        rack_unit: str | None
+        """Rack unit or range of rack units occupied by the endpoint."""
+        platform: str | None
+        """Hardware platform of the endpoint."""
+        serial_number: str | None
+        """Serial number of the endpoint."""
         adapters: Adapters
         """
         A list of adapters, group by adapters leveraging the same port-profile.
@@ -5904,7 +6089,13 @@ class EosDesigns(EosDesignsRootModel):
                 *,
                 name: str | UndefinedType = Undefined,
                 type: str | UndefinedType | None = Undefined,
+                site: str | UndefinedType | None = Undefined,
+                location: str | UndefinedType | None = Undefined,
+                row: str | UndefinedType | None = Undefined,
                 rack: str | UndefinedType | None = Undefined,
+                rack_unit: str | UndefinedType | None = Undefined,
+                platform: str | UndefinedType | None = Undefined,
+                serial_number: str | UndefinedType | None = Undefined,
                 adapters: Adapters | UndefinedType = Undefined,
             ) -> None:
                 """
@@ -5918,7 +6109,13 @@ class EosDesigns(EosDesignsRootModel):
                     type:
                        Type of endpoint.
                        This is used in descriptions and in documentation.
-                    rack: Rack is used for documentation purposes only.
+                    site: Physical building or data center facility where the endpoint is located.
+                    location: Room, floor, data hall, or cage within the site where the endpoint is located.
+                    row: Row within the location where the endpoint is located.
+                    rack: Rack within the row where the endpoint is located.
+                    rack_unit: Rack unit or range of rack units occupied by the endpoint.
+                    platform: Hardware platform of the endpoint.
+                    serial_number: Serial number of the endpoint.
                     adapters:
                        A list of adapters, group by adapters leveraging the same port-profile.
 
@@ -9879,6 +10076,48 @@ class EosDesigns(EosDesignsRootModel):
 
         UplinkInterfaces._item_type = str
 
+        class UplinkInterfacesMetadataItem(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"transceiver": {"type": str}, "peer_transceiver": {"type": str}, "media": {"type": str}, "cable_path": {"type": str}}
+            transceiver: str | None
+            """Transceiver on the downstream switch."""
+            peer_transceiver: str | None
+            """Transceiver on the upstream switch."""
+            media: str | None
+            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+            cable_path: str | None
+            """Identifier of the physical route between the two interfaces."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    transceiver: str | UndefinedType | None = Undefined,
+                    peer_transceiver: str | UndefinedType | None = Undefined,
+                    media: str | UndefinedType | None = Undefined,
+                    cable_path: str | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    UplinkInterfacesMetadataItem.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        transceiver: Transceiver on the downstream switch.
+                        peer_transceiver: Transceiver on the upstream switch.
+                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                        cable_path: Identifier of the physical route between the two interfaces.
+
+                    """
+
+        class UplinkInterfacesMetadata(AvdList[UplinkInterfacesMetadataItem]):
+            """Subclass of AvdList with `UplinkInterfacesMetadataItem` items."""
+
+        UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
+
         class UplinkSwitchInterfaces(AvdList[str]):
             """Subclass of AvdList with `str` items."""
 
@@ -10815,6 +11054,48 @@ class EosDesigns(EosDesignsRootModel):
             """Subclass of AvdList with `str` items."""
 
         MlagInterfaces._item_type = str
+
+        class MlagInterfacesMetadataItem(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"transceiver": {"type": str}, "peer_transceiver": {"type": str}, "media": {"type": str}, "cable_path": {"type": str}}
+            transceiver: str | None
+            """Transceiver on the MLAG primary node."""
+            peer_transceiver: str | None
+            """Transceiver on the MLAG secondary node."""
+            media: str | None
+            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+            cable_path: str | None
+            """Identifier of the physical route between the two interfaces."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    transceiver: str | UndefinedType | None = Undefined,
+                    peer_transceiver: str | UndefinedType | None = Undefined,
+                    media: str | UndefinedType | None = Undefined,
+                    cable_path: str | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    MlagInterfacesMetadataItem.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        transceiver: Transceiver on the MLAG primary node.
+                        peer_transceiver: Transceiver on the MLAG secondary node.
+                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                        cable_path: Identifier of the physical route between the two interfaces.
+
+                    """
+
+        class MlagInterfacesMetadata(AvdList[MlagInterfacesMetadataItem]):
+            """Subclass of AvdList with `MlagInterfacesMetadataItem` items."""
+
+        MlagInterfacesMetadata._item_type = MlagInterfacesMetadataItem
 
         MlagInterfacesSpeed: TypeAlias = Literal[
             "100full",
@@ -13447,7 +13728,11 @@ class EosDesigns(EosDesignsRootModel):
             "system_mac_address": {"type": str},
             "custom_system_mac_address": {"type": str},
             "serial_number": {"type": str},
+            "site": {"type": str},
+            "location": {"type": str},
+            "row": {"type": str},
             "rack": {"type": str},
+            "rack_unit": {"type": str},
             "mgmt_ip": {"type": str},
             "mgmt_gateway": {"type": str},
             "ipv6_mgmt_ip": {"type": str},
@@ -13462,6 +13747,7 @@ class EosDesigns(EosDesignsRootModel):
             "uplink_ipv4_pool": {"type": str},
             "uplink_ipv6_pool": {"type": str},
             "uplink_interfaces": {"type": UplinkInterfaces},
+            "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
             "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
             "uplink_switches": {"type": UplinkSwitches},
             "uplink_interface_speed": {"type": str},
@@ -13513,6 +13799,7 @@ class EosDesigns(EosDesignsRootModel):
             "mlag_dual_primary_detection": {"type": bool, "default": False},
             "mlag_ibgp_origin_incomplete": {"type": bool, "default": True},
             "mlag_interfaces": {"type": MlagInterfaces},
+            "mlag_interfaces_metadata": {"type": MlagInterfacesMetadata},
             "mlag_interfaces_speed": {"type": str},
             "mlag_peer_l3_vlan": {"type": int, "default": 4093},
             "mlag_peer_l3_ipv4_pool": {"type": str},
@@ -13654,8 +13941,37 @@ class EosDesigns(EosDesignsRootModel):
         hostvar.
         If both are set, the setting under node type settings takes precedence.
         """
+        site: str | None
+        """
+        Physical building or data center facility where the switch is located.
+        The node configuration value
+        takes precedence over the global `site` value.
+        """
+        location: str | None
+        """
+        Room, floor, data hall, or cage within the site where the switch is located.
+        The node configuration
+        value takes precedence over the global `location` value.
+        """
+        row: str | None
+        """
+        Row within the location where the switch is located.
+        The node configuration value takes precedence
+        over the global `row` value.
+        """
         rack: str | None
-        """Rack that the switch is located in (only used in snmp_settings location)."""
+        """
+        Rack within the row where the switch is located.
+        The node configuration value takes precedence over
+        the global `rack` value.
+        Used for CloudVision topology tags and SNMP location settings when enabled.
+        """
+        rack_unit: str | None
+        """
+        Rack unit or range of rack units occupied by the switch.
+        The node configuration value takes
+        precedence over the global `rack_unit` value.
+        """
         mgmt_ip: str | None
         """
         Node management interface IPv4 address/Mask or 'dhcp'.
@@ -13762,6 +14078,18 @@ class EosDesigns(EosDesignsRootModel):
 
 
         Subclass of AvdList with `str` items.
+        """
+        uplink_interfaces_metadata: UplinkInterfacesMetadata
+        """
+        Physical link metadata.
+        Entries correspond by position to the resolved uplink interfaces, after
+        expanding ranges and applying interface defaults.
+        Use an empty dictionary to skip an interface.
+        If
+        this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
+        receive no link metadata.
+
+        Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
         """
         uplink_switch_interfaces: UplinkSwitchInterfaces
         """
@@ -14117,6 +14445,27 @@ class EosDesigns(EosDesignsRootModel):
 
 
         Subclass of AvdList with `str` items.
+        """
+        mlag_interfaces_metadata: MlagInterfacesMetadata
+        """
+        Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
+        Entries
+        follow the order of the MLAG primary node's resolved `mlag_interfaces`.
+        With CloudVision topology,
+        metadata on the secondary node follows the discovered port connections.
+        Use an empty dictionary to
+        skip an interface.
+        If this list contains fewer entries than the resolved MLAG interfaces, the
+        remaining interfaces receive no link metadata.
+        Configure the metadata on the MLAG node group or the
+        MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+        The primary
+        node's resolved metadata is used for both ends of the link.
+        If metadata is also configured on the
+        secondary node, it must match the primary node's metadata.
+        On the MLAG secondary node, `transceiver`
+        and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
+        Subclass of AvdList with `MlagInterfacesMetadataItem` items.
         """
         mlag_interfaces_speed: MlagInterfacesSpeed | None
         """Set MLAG interface speed."""
@@ -14633,7 +14982,11 @@ class EosDesigns(EosDesignsRootModel):
                 system_mac_address: str | UndefinedType | None = Undefined,
                 custom_system_mac_address: str | UndefinedType | None = Undefined,
                 serial_number: str | UndefinedType | None = Undefined,
+                site: str | UndefinedType | None = Undefined,
+                location: str | UndefinedType | None = Undefined,
+                row: str | UndefinedType | None = Undefined,
                 rack: str | UndefinedType | None = Undefined,
+                rack_unit: str | UndefinedType | None = Undefined,
                 mgmt_ip: str | UndefinedType | None = Undefined,
                 mgmt_gateway: str | UndefinedType | None = Undefined,
                 ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -14648,6 +15001,7 @@ class EosDesigns(EosDesignsRootModel):
                 uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                 uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                 uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                 uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                 uplink_switches: UplinkSwitches | UndefinedType = Undefined,
                 uplink_interface_speed: UplinkInterfaceSpeed | UndefinedType | None = Undefined,
@@ -14699,6 +15053,7 @@ class EosDesigns(EosDesignsRootModel):
                 mlag_dual_primary_detection: bool | UndefinedType = Undefined,
                 mlag_ibgp_origin_incomplete: bool | UndefinedType = Undefined,
                 mlag_interfaces: MlagInterfaces | UndefinedType = Undefined,
+                mlag_interfaces_metadata: MlagInterfacesMetadata | UndefinedType = Undefined,
                 mlag_interfaces_speed: MlagInterfacesSpeed | UndefinedType | None = Undefined,
                 mlag_peer_l3_vlan: int | UndefinedType = Undefined,
                 mlag_peer_l3_ipv4_pool: str | UndefinedType | None = Undefined,
@@ -14831,7 +15186,27 @@ class EosDesigns(EosDesignsRootModel):
                        "serial_number" can also be set directly as a
                        hostvar.
                        If both are set, the setting under node type settings takes precedence.
-                    rack: Rack that the switch is located in (only used in snmp_settings location).
+                    site:
+                       Physical building or data center facility where the switch is located.
+                       The node configuration value
+                       takes precedence over the global `site` value.
+                    location:
+                       Room, floor, data hall, or cage within the site where the switch is located.
+                       The node configuration
+                       value takes precedence over the global `location` value.
+                    row:
+                       Row within the location where the switch is located.
+                       The node configuration value takes precedence
+                       over the global `row` value.
+                    rack:
+                       Rack within the row where the switch is located.
+                       The node configuration value takes precedence over
+                       the global `rack` value.
+                       Used for CloudVision topology tags and SNMP location settings when enabled.
+                    rack_unit:
+                       Rack unit or range of rack units occupied by the switch.
+                       The node configuration value takes
+                       precedence over the global `rack_unit` value.
                     mgmt_ip:
                        Node management interface IPv4 address/Mask or 'dhcp'.
                        When set to 'dhcp' and
@@ -14911,6 +15286,16 @@ class EosDesigns(EosDesignsRootModel):
 
 
                        Subclass of AvdList with `str` items.
+                    uplink_interfaces_metadata:
+                       Physical link metadata.
+                       Entries correspond by position to the resolved uplink interfaces, after
+                       expanding ranges and applying interface defaults.
+                       Use an empty dictionary to skip an interface.
+                       If
+                       this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
+                       receive no link metadata.
+
+                       Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
                     uplink_switch_interfaces:
                        Interfaces located on uplink switches.
 
@@ -15154,6 +15539,25 @@ class EosDesigns(EosDesignsRootModel):
 
 
                        Subclass of AvdList with `str` items.
+                    mlag_interfaces_metadata:
+                       Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
+                       Entries
+                       follow the order of the MLAG primary node's resolved `mlag_interfaces`.
+                       With CloudVision topology,
+                       metadata on the secondary node follows the discovered port connections.
+                       Use an empty dictionary to
+                       skip an interface.
+                       If this list contains fewer entries than the resolved MLAG interfaces, the
+                       remaining interfaces receive no link metadata.
+                       Configure the metadata on the MLAG node group or the
+                       MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+                       The primary
+                       node's resolved metadata is used for both ends of the link.
+                       If metadata is also configured on the
+                       secondary node, it must match the primary node's metadata.
+                       On the MLAG secondary node, `transceiver`
+                       and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
+                       Subclass of AvdList with `MlagInterfacesMetadataItem` items.
                     mlag_interfaces_speed: Set MLAG interface speed.
                     mlag_peer_l3_vlan:
                        Underlay L3 peering SVI interface id.
@@ -15793,6 +16197,48 @@ class EosDesigns(EosDesignsRootModel):
             """Subclass of AvdList with `str` items."""
 
         UplinkInterfaces._item_type = str
+
+        class UplinkInterfacesMetadataItem(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"transceiver": {"type": str}, "peer_transceiver": {"type": str}, "media": {"type": str}, "cable_path": {"type": str}}
+            transceiver: str | None
+            """Transceiver on the downstream switch."""
+            peer_transceiver: str | None
+            """Transceiver on the upstream switch."""
+            media: str | None
+            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+            cable_path: str | None
+            """Identifier of the physical route between the two interfaces."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    transceiver: str | UndefinedType | None = Undefined,
+                    peer_transceiver: str | UndefinedType | None = Undefined,
+                    media: str | UndefinedType | None = Undefined,
+                    cable_path: str | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    UplinkInterfacesMetadataItem.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        transceiver: Transceiver on the downstream switch.
+                        peer_transceiver: Transceiver on the upstream switch.
+                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                        cable_path: Identifier of the physical route between the two interfaces.
+
+                    """
+
+        class UplinkInterfacesMetadata(AvdList[UplinkInterfacesMetadataItem]):
+            """Subclass of AvdList with `UplinkInterfacesMetadataItem` items."""
+
+        UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
 
         class UplinkSwitchInterfaces(AvdList[str]):
             """Subclass of AvdList with `str` items."""
@@ -16730,6 +17176,48 @@ class EosDesigns(EosDesignsRootModel):
             """Subclass of AvdList with `str` items."""
 
         MlagInterfaces._item_type = str
+
+        class MlagInterfacesMetadataItem(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"transceiver": {"type": str}, "peer_transceiver": {"type": str}, "media": {"type": str}, "cable_path": {"type": str}}
+            transceiver: str | None
+            """Transceiver on the MLAG primary node."""
+            peer_transceiver: str | None
+            """Transceiver on the MLAG secondary node."""
+            media: str | None
+            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+            cable_path: str | None
+            """Identifier of the physical route between the two interfaces."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    transceiver: str | UndefinedType | None = Undefined,
+                    peer_transceiver: str | UndefinedType | None = Undefined,
+                    media: str | UndefinedType | None = Undefined,
+                    cable_path: str | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    MlagInterfacesMetadataItem.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        transceiver: Transceiver on the MLAG primary node.
+                        peer_transceiver: Transceiver on the MLAG secondary node.
+                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                        cable_path: Identifier of the physical route between the two interfaces.
+
+                    """
+
+        class MlagInterfacesMetadata(AvdList[MlagInterfacesMetadataItem]):
+            """Subclass of AvdList with `MlagInterfacesMetadataItem` items."""
+
+        MlagInterfacesMetadata._item_type = MlagInterfacesMetadataItem
 
         MlagInterfacesSpeed: TypeAlias = Literal[
             "100full",
@@ -19363,7 +19851,11 @@ class EosDesigns(EosDesignsRootModel):
             "system_mac_address": {"type": str},
             "custom_system_mac_address": {"type": str},
             "serial_number": {"type": str},
+            "site": {"type": str},
+            "location": {"type": str},
+            "row": {"type": str},
             "rack": {"type": str},
+            "rack_unit": {"type": str},
             "mgmt_ip": {"type": str},
             "mgmt_gateway": {"type": str},
             "ipv6_mgmt_ip": {"type": str},
@@ -19378,6 +19870,7 @@ class EosDesigns(EosDesignsRootModel):
             "uplink_ipv4_pool": {"type": str},
             "uplink_ipv6_pool": {"type": str},
             "uplink_interfaces": {"type": UplinkInterfaces},
+            "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
             "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
             "uplink_switches": {"type": UplinkSwitches},
             "uplink_interface_speed": {"type": str},
@@ -19429,6 +19922,7 @@ class EosDesigns(EosDesignsRootModel):
             "mlag_dual_primary_detection": {"type": bool, "default": False},
             "mlag_ibgp_origin_incomplete": {"type": bool, "default": True},
             "mlag_interfaces": {"type": MlagInterfaces},
+            "mlag_interfaces_metadata": {"type": MlagInterfacesMetadata},
             "mlag_interfaces_speed": {"type": str},
             "mlag_peer_l3_vlan": {"type": int, "default": 4093},
             "mlag_peer_l3_ipv4_pool": {"type": str},
@@ -19579,8 +20073,37 @@ class EosDesigns(EosDesignsRootModel):
         hostvar.
         If both are set, the setting under node type settings takes precedence.
         """
+        site: str | None
+        """
+        Physical building or data center facility where the switch is located.
+        The node configuration value
+        takes precedence over the global `site` value.
+        """
+        location: str | None
+        """
+        Room, floor, data hall, or cage within the site where the switch is located.
+        The node configuration
+        value takes precedence over the global `location` value.
+        """
+        row: str | None
+        """
+        Row within the location where the switch is located.
+        The node configuration value takes precedence
+        over the global `row` value.
+        """
         rack: str | None
-        """Rack that the switch is located in (only used in snmp_settings location)."""
+        """
+        Rack within the row where the switch is located.
+        The node configuration value takes precedence over
+        the global `rack` value.
+        Used for CloudVision topology tags and SNMP location settings when enabled.
+        """
+        rack_unit: str | None
+        """
+        Rack unit or range of rack units occupied by the switch.
+        The node configuration value takes
+        precedence over the global `rack_unit` value.
+        """
         mgmt_ip: str | None
         """
         Node management interface IPv4 address/Mask or 'dhcp'.
@@ -19687,6 +20210,18 @@ class EosDesigns(EosDesignsRootModel):
 
 
         Subclass of AvdList with `str` items.
+        """
+        uplink_interfaces_metadata: UplinkInterfacesMetadata
+        """
+        Physical link metadata.
+        Entries correspond by position to the resolved uplink interfaces, after
+        expanding ranges and applying interface defaults.
+        Use an empty dictionary to skip an interface.
+        If
+        this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
+        receive no link metadata.
+
+        Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
         """
         uplink_switch_interfaces: UplinkSwitchInterfaces
         """
@@ -20042,6 +20577,27 @@ class EosDesigns(EosDesignsRootModel):
 
 
         Subclass of AvdList with `str` items.
+        """
+        mlag_interfaces_metadata: MlagInterfacesMetadata
+        """
+        Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
+        Entries
+        follow the order of the MLAG primary node's resolved `mlag_interfaces`.
+        With CloudVision topology,
+        metadata on the secondary node follows the discovered port connections.
+        Use an empty dictionary to
+        skip an interface.
+        If this list contains fewer entries than the resolved MLAG interfaces, the
+        remaining interfaces receive no link metadata.
+        Configure the metadata on the MLAG node group or the
+        MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+        The primary
+        node's resolved metadata is used for both ends of the link.
+        If metadata is also configured on the
+        secondary node, it must match the primary node's metadata.
+        On the MLAG secondary node, `transceiver`
+        and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
+        Subclass of AvdList with `MlagInterfacesMetadataItem` items.
         """
         mlag_interfaces_speed: MlagInterfacesSpeed | None
         """Set MLAG interface speed."""
@@ -20559,7 +21115,11 @@ class EosDesigns(EosDesignsRootModel):
                 system_mac_address: str | UndefinedType | None = Undefined,
                 custom_system_mac_address: str | UndefinedType | None = Undefined,
                 serial_number: str | UndefinedType | None = Undefined,
+                site: str | UndefinedType | None = Undefined,
+                location: str | UndefinedType | None = Undefined,
+                row: str | UndefinedType | None = Undefined,
                 rack: str | UndefinedType | None = Undefined,
+                rack_unit: str | UndefinedType | None = Undefined,
                 mgmt_ip: str | UndefinedType | None = Undefined,
                 mgmt_gateway: str | UndefinedType | None = Undefined,
                 ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -20574,6 +21134,7 @@ class EosDesigns(EosDesignsRootModel):
                 uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                 uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                 uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                 uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                 uplink_switches: UplinkSwitches | UndefinedType = Undefined,
                 uplink_interface_speed: UplinkInterfaceSpeed | UndefinedType | None = Undefined,
@@ -20625,6 +21186,7 @@ class EosDesigns(EosDesignsRootModel):
                 mlag_dual_primary_detection: bool | UndefinedType = Undefined,
                 mlag_ibgp_origin_incomplete: bool | UndefinedType = Undefined,
                 mlag_interfaces: MlagInterfaces | UndefinedType = Undefined,
+                mlag_interfaces_metadata: MlagInterfacesMetadata | UndefinedType = Undefined,
                 mlag_interfaces_speed: MlagInterfacesSpeed | UndefinedType | None = Undefined,
                 mlag_peer_l3_vlan: int | UndefinedType = Undefined,
                 mlag_peer_l3_ipv4_pool: str | UndefinedType | None = Undefined,
@@ -20764,7 +21326,27 @@ class EosDesigns(EosDesignsRootModel):
                        "serial_number" can also be set directly as a
                        hostvar.
                        If both are set, the setting under node type settings takes precedence.
-                    rack: Rack that the switch is located in (only used in snmp_settings location).
+                    site:
+                       Physical building or data center facility where the switch is located.
+                       The node configuration value
+                       takes precedence over the global `site` value.
+                    location:
+                       Room, floor, data hall, or cage within the site where the switch is located.
+                       The node configuration
+                       value takes precedence over the global `location` value.
+                    row:
+                       Row within the location where the switch is located.
+                       The node configuration value takes precedence
+                       over the global `row` value.
+                    rack:
+                       Rack within the row where the switch is located.
+                       The node configuration value takes precedence over
+                       the global `rack` value.
+                       Used for CloudVision topology tags and SNMP location settings when enabled.
+                    rack_unit:
+                       Rack unit or range of rack units occupied by the switch.
+                       The node configuration value takes
+                       precedence over the global `rack_unit` value.
                     mgmt_ip:
                        Node management interface IPv4 address/Mask or 'dhcp'.
                        When set to 'dhcp' and
@@ -20844,6 +21426,16 @@ class EosDesigns(EosDesignsRootModel):
 
 
                        Subclass of AvdList with `str` items.
+                    uplink_interfaces_metadata:
+                       Physical link metadata.
+                       Entries correspond by position to the resolved uplink interfaces, after
+                       expanding ranges and applying interface defaults.
+                       Use an empty dictionary to skip an interface.
+                       If
+                       this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
+                       receive no link metadata.
+
+                       Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
                     uplink_switch_interfaces:
                        Interfaces located on uplink switches.
 
@@ -21087,6 +21679,25 @@ class EosDesigns(EosDesignsRootModel):
 
 
                        Subclass of AvdList with `str` items.
+                    mlag_interfaces_metadata:
+                       Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
+                       Entries
+                       follow the order of the MLAG primary node's resolved `mlag_interfaces`.
+                       With CloudVision topology,
+                       metadata on the secondary node follows the discovered port connections.
+                       Use an empty dictionary to
+                       skip an interface.
+                       If this list contains fewer entries than the resolved MLAG interfaces, the
+                       remaining interfaces receive no link metadata.
+                       Configure the metadata on the MLAG node group or the
+                       MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+                       The primary
+                       node's resolved metadata is used for both ends of the link.
+                       If metadata is also configured on the
+                       secondary node, it must match the primary node's metadata.
+                       On the MLAG secondary node, `transceiver`
+                       and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
+                       Subclass of AvdList with `MlagInterfacesMetadataItem` items.
                     mlag_interfaces_speed: Set MLAG interface speed.
                     mlag_peer_l3_vlan:
                        Underlay L3 peering SVI interface id.
@@ -31515,6 +32126,73 @@ class EosDesigns(EosDesignsRootModel):
     class NetworkPortsItem(AvdModel):
         """Subclass of AvdModel."""
 
+        class LinkMetadataRulesItem(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {
+                "switch_pattern": {"type": str},
+                "switch_port_pattern": {"type": str},
+                "transceiver": {"type": str},
+                "peer_transceiver": {"type": str},
+                "media": {"type": str},
+                "cable_path": {"type": str},
+            }
+            switch_pattern: str | None
+            """
+            Regular expression matching the full local switch hostname. If omitted, matches all switches
+            selected by this entry.
+            """
+            switch_port_pattern: str | None
+            """
+            Regular expression matching the full expanded local interface name. If omitted, matches all
+            interfaces selected by this entry.
+            """
+            transceiver: str | None
+            """Transceiver on the fabric switch."""
+            peer_transceiver: str | None
+            """Transceiver on the connected endpoint."""
+            media: str | None
+            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+            cable_path: str | None
+            """Identifier of the physical route between the two interfaces."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    switch_pattern: str | UndefinedType | None = Undefined,
+                    switch_port_pattern: str | UndefinedType | None = Undefined,
+                    transceiver: str | UndefinedType | None = Undefined,
+                    peer_transceiver: str | UndefinedType | None = Undefined,
+                    media: str | UndefinedType | None = Undefined,
+                    cable_path: str | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    LinkMetadataRulesItem.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        switch_pattern:
+                           Regular expression matching the full local switch hostname. If omitted, matches all switches
+                           selected by this entry.
+                        switch_port_pattern:
+                           Regular expression matching the full expanded local interface name. If omitted, matches all
+                           interfaces selected by this entry.
+                        transceiver: Transceiver on the fabric switch.
+                        peer_transceiver: Transceiver on the connected endpoint.
+                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                        cable_path: Identifier of the physical route between the two interfaces.
+
+                    """
+
+        class LinkMetadataRules(AvdList[LinkMetadataRulesItem]):
+            """Subclass of AvdList with `LinkMetadataRulesItem` items."""
+
+        LinkMetadataRules._item_type = LinkMetadataRulesItem
+
         class Switches(AvdList[str]):
             """Subclass of AvdList with `str` items."""
 
@@ -31529,6 +32207,43 @@ class EosDesigns(EosDesignsRootModel):
             """Subclass of AvdList with `str` items."""
 
         SwitchPorts._item_type = str
+
+        class LinkMetadata(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"transceiver": {"type": str}, "peer_transceiver": {"type": str}, "media": {"type": str}, "cable_path": {"type": str}}
+            transceiver: str | None
+            """Transceiver on the fabric switch."""
+            peer_transceiver: str | None
+            """Transceiver on the connected endpoint."""
+            media: str | None
+            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+            cable_path: str | None
+            """Identifier of the physical route between the two interfaces."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    transceiver: str | UndefinedType | None = Undefined,
+                    peer_transceiver: str | UndefinedType | None = Undefined,
+                    media: str | UndefinedType | None = Undefined,
+                    cable_path: str | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    LinkMetadata.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        transceiver: Transceiver on the fabric switch.
+                        peer_transceiver: Transceiver on the connected endpoint.
+                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                        cable_path: Identifier of the physical route between the two interfaces.
+
+                    """
 
         Speed: TypeAlias = Literal[
             "100full",
@@ -33108,11 +33823,13 @@ class EosDesigns(EosDesignsRootModel):
         CampusLinkType._item_type = str
 
         _fields: ClassVar[dict] = {
+            "link_metadata_rules": {"type": LinkMetadataRules},
             "switches": {"type": Switches},
             "platforms": {"type": Platforms},
             "switch_ports": {"type": SwitchPorts},
             "description": {"type": str},
             "endpoint": {"type": str},
+            "link_metadata": {"type": LinkMetadata},
             "speed": {"type": str},
             "profile": {"type": str},
             "enabled": {"type": bool, "default": True},
@@ -33151,6 +33868,25 @@ class EosDesigns(EosDesignsRootModel):
             "raw_eos_cli": {"type": str},
             "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
         }
+        link_metadata_rules: LinkMetadataRules
+        """
+        Override physical link metadata for interfaces selected by switch and port regex patterns.
+        Patterns
+        must match the full local switch hostname and expanded local interface name.
+        An omitted pattern
+        matches all values. When both patterns are set, both must match.
+        Rules apply only to physical
+        interfaces selected by this adapter or network port entry.
+        All matching rules are applied in order.
+        Later rules override only the metadata fields they define.
+        Interfaces without a matching rule retain
+        their shared `link_metadata` settings.
+        Configure rules directly on adapters or network port entries.
+        Rules cannot be configured in port profiles.
+
+        Subclass of AvdList with `LinkMetadataRulesItem`
+        items.
+        """
         switches: Switches
         """
         Regex matching the full hostname of one or more switches.
@@ -33220,6 +33956,16 @@ class EosDesigns(EosDesignsRootModel):
         """
         endpoint: str | None
         """Name or description of the endpoints connected to these ports."""
+        link_metadata: LinkMetadata
+        """
+        Shared physical link metadata applied to all physical interfaces selected by this entry.
+        Unset
+        fields are inherited from port profiles. Fields configured on the adapter or network port entry take
+        precedence.
+        Matching `link_metadata_rules` can override individual fields.
+
+        Subclass of AvdModel.
+        """
         speed: Speed | None
         """
         Set adapter speed.
@@ -33404,11 +34150,13 @@ class EosDesigns(EosDesignsRootModel):
             def __init__(
                 self,
                 *,
+                link_metadata_rules: LinkMetadataRules | UndefinedType = Undefined,
                 switches: Switches | UndefinedType = Undefined,
                 platforms: Platforms | UndefinedType = Undefined,
                 switch_ports: SwitchPorts | UndefinedType = Undefined,
                 description: str | UndefinedType | None = Undefined,
                 endpoint: str | UndefinedType | None = Undefined,
+                link_metadata: LinkMetadata | UndefinedType = Undefined,
                 speed: Speed | UndefinedType | None = Undefined,
                 profile: str | UndefinedType | None = Undefined,
                 enabled: bool | UndefinedType = Undefined,
@@ -33454,6 +34202,23 @@ class EosDesigns(EosDesignsRootModel):
                 Subclass of AvdModel.
 
                 Args:
+                    link_metadata_rules:
+                       Override physical link metadata for interfaces selected by switch and port regex patterns.
+                       Patterns
+                       must match the full local switch hostname and expanded local interface name.
+                       An omitted pattern
+                       matches all values. When both patterns are set, both must match.
+                       Rules apply only to physical
+                       interfaces selected by this adapter or network port entry.
+                       All matching rules are applied in order.
+                       Later rules override only the metadata fields they define.
+                       Interfaces without a matching rule retain
+                       their shared `link_metadata` settings.
+                       Configure rules directly on adapters or network port entries.
+                       Rules cannot be configured in port profiles.
+
+                       Subclass of AvdList with `LinkMetadataRulesItem`
+                       items.
                     switches:
                        Regex matching the full hostname of one or more switches.
                        The regular expression must match the full
@@ -33514,6 +34279,14 @@ class EosDesigns(EosDesignsRootModel):
                        By default the description is templated from the `endpoint`
                        key if set.
                     endpoint: Name or description of the endpoints connected to these ports.
+                    link_metadata:
+                       Shared physical link metadata applied to all physical interfaces selected by this entry.
+                       Unset
+                       fields are inherited from port profiles. Fields configured on the adapter or network port entry take
+                       precedence.
+                       Matching `link_metadata_rules` can override individual fields.
+
+                       Subclass of AvdModel.
                     speed:
                        Set adapter speed.
                        If not specified speed will be auto.
@@ -51495,6 +52268,43 @@ class EosDesigns(EosDesignsRootModel):
 
                     """
 
+        class LinkMetadata(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"transceiver": {"type": str}, "peer_transceiver": {"type": str}, "media": {"type": str}, "cable_path": {"type": str}}
+            transceiver: str | None
+            """Transceiver on the fabric switch."""
+            peer_transceiver: str | None
+            """Transceiver on the connected endpoint."""
+            media: str | None
+            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+            cable_path: str | None
+            """Identifier of the physical route between the two interfaces."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    transceiver: str | UndefinedType | None = Undefined,
+                    peer_transceiver: str | UndefinedType | None = Undefined,
+                    media: str | UndefinedType | None = Undefined,
+                    cable_path: str | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    LinkMetadata.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        transceiver: Transceiver on the fabric switch.
+                        peer_transceiver: Transceiver on the connected endpoint.
+                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                        cable_path: Identifier of the physical route between the two interfaces.
+
+                    """
+
         Speed: TypeAlias = Literal[
             "100full",
             "100g",
@@ -52780,6 +53590,7 @@ class EosDesigns(EosDesignsRootModel):
             "profile": {"type": str},
             "parent_profile": {"type": str},
             "port_channel": {"type": PortChannel},
+            "link_metadata": {"type": LinkMetadata},
             "speed": {"type": str},
             "description": {"type": str},
             "enabled": {"type": bool, "default": True},
@@ -52832,6 +53643,16 @@ class EosDesigns(EosDesignsRootModel):
         port_channel: PortChannel
         """
         Used for port-channel adapter.
+
+        Subclass of AvdModel.
+        """
+        link_metadata: LinkMetadata
+        """
+        Shared physical link metadata applied to all physical interfaces selected by this entry.
+        Unset
+        fields are inherited from port profiles. Fields configured on the adapter or network port entry take
+        precedence.
+        Matching `link_metadata_rules` can override individual fields.
 
         Subclass of AvdModel.
         """
@@ -53034,6 +53855,7 @@ class EosDesigns(EosDesignsRootModel):
                 profile: str | UndefinedType = Undefined,
                 parent_profile: str | UndefinedType | None = Undefined,
                 port_channel: PortChannel | UndefinedType = Undefined,
+                link_metadata: LinkMetadata | UndefinedType = Undefined,
                 speed: Speed | UndefinedType | None = Undefined,
                 description: str | UndefinedType | None = Undefined,
                 enabled: bool | UndefinedType = Undefined,
@@ -53089,6 +53911,14 @@ class EosDesigns(EosDesignsRootModel):
                        across any number of levels.
                     port_channel:
                        Used for port-channel adapter.
+
+                       Subclass of AvdModel.
+                    link_metadata:
+                       Shared physical link metadata applied to all physical interfaces selected by this entry.
+                       Unset
+                       fields are inherited from port profiles. Fields configured on the adapter or network port entry take
+                       precedence.
+                       Matching `link_metadata_rules` can override individual fields.
 
                        Subclass of AvdModel.
                     speed:
@@ -54621,9 +55451,18 @@ class EosDesigns(EosDesignsRootModel):
           - dc_name: The name of the data center associated with the fabric.
           -
         pod_name: The pod or cluster grouping within the data center.
-          - rack: Physical rack location of
-        switch.
+          - site: Physical building or data
+        center facility where the switch is located.
+          - location: Room, floor, data hall, or cage within
+        the site where the switch is located.
+          - row: Row within the location where the switch is located.
+        - rack: Physical rack location of switch.
+          - rack_unit: Rack unit or range of rack units occupied
+        by the switch.
           - hostname: Hostname used in inventory.
+        The `site`, `location`, `row`, `rack`, and
+        `rack_unit` values use the resolved node configuration, falling back to the corresponding top-level
+        variables.
 
         Default value: `"{fabric_name} {dc_name?> }{pod_name?> }{rack?> }{hostname}"`
         """
@@ -54746,9 +55585,18 @@ class EosDesigns(EosDesignsRootModel):
                          - dc_name: The name of the data center associated with the fabric.
                          -
                        pod_name: The pod or cluster grouping within the data center.
-                         - rack: Physical rack location of
-                       switch.
+                         - site: Physical building or data
+                       center facility where the switch is located.
+                         - location: Room, floor, data hall, or cage within
+                       the site where the switch is located.
+                         - row: Row within the location where the switch is located.
+                       - rack: Physical rack location of switch.
+                         - rack_unit: Rack unit or range of rack units occupied
+                       by the switch.
                          - hostname: Hostname used in inventory.
+                       The `site`, `location`, `row`, `rack`, and
+                       `rack_unit` values use the resolved node configuration, falling back to the corresponding top-level
+                       variables.
                     vrfs: Subclass of AvdIndexedList with `VrfsItem` items. Primary key is `name` (`str`).
                     compute_local_engineid: Generate a local engineId for SNMP using the 'compute_local_engineid_source' method.
                     compute_local_engineid_source:
@@ -61040,6 +61888,53 @@ class EosDesigns(EosDesignsRootModel):
 
                     UplinkInterfaces._item_type = str
 
+                    class UplinkInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        transceiver: str | None
+                        """Transceiver on the downstream switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the upstream switch."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                UplinkInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    transceiver: Transceiver on the downstream switch.
+                                    peer_transceiver: Transceiver on the upstream switch.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class UplinkInterfacesMetadata(AvdList[UplinkInterfacesMetadataItem]):
+                        """Subclass of AvdList with `UplinkInterfacesMetadataItem` items."""
+
+                    UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
+
                     class UplinkSwitchInterfaces(AvdList[str]):
                         """Subclass of AvdList with `str` items."""
 
@@ -61984,6 +62879,53 @@ class EosDesigns(EosDesignsRootModel):
                         """Subclass of AvdList with `str` items."""
 
                     MlagInterfaces._item_type = str
+
+                    class MlagInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        transceiver: str | None
+                        """Transceiver on the MLAG primary node."""
+                        peer_transceiver: str | None
+                        """Transceiver on the MLAG secondary node."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                MlagInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    transceiver: Transceiver on the MLAG primary node.
+                                    peer_transceiver: Transceiver on the MLAG secondary node.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class MlagInterfacesMetadata(AvdList[MlagInterfacesMetadataItem]):
+                        """Subclass of AvdList with `MlagInterfacesMetadataItem` items."""
+
+                    MlagInterfacesMetadata._item_type = MlagInterfacesMetadataItem
 
                     MlagInterfacesSpeed: TypeAlias = Literal[
                         "100full",
@@ -64619,7 +65561,11 @@ class EosDesigns(EosDesignsRootModel):
                         "system_mac_address": {"type": str},
                         "custom_system_mac_address": {"type": str},
                         "serial_number": {"type": str},
+                        "site": {"type": str},
+                        "location": {"type": str},
+                        "row": {"type": str},
                         "rack": {"type": str},
+                        "rack_unit": {"type": str},
                         "mgmt_ip": {"type": str},
                         "mgmt_gateway": {"type": str},
                         "ipv6_mgmt_ip": {"type": str},
@@ -64634,6 +65580,7 @@ class EosDesigns(EosDesignsRootModel):
                         "uplink_ipv4_pool": {"type": str},
                         "uplink_ipv6_pool": {"type": str},
                         "uplink_interfaces": {"type": UplinkInterfaces},
+                        "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
                         "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
                         "uplink_switches": {"type": UplinkSwitches},
                         "uplink_interface_speed": {"type": str},
@@ -64685,6 +65632,7 @@ class EosDesigns(EosDesignsRootModel):
                         "mlag_dual_primary_detection": {"type": bool, "default": False},
                         "mlag_ibgp_origin_incomplete": {"type": bool, "default": True},
                         "mlag_interfaces": {"type": MlagInterfaces},
+                        "mlag_interfaces_metadata": {"type": MlagInterfacesMetadata},
                         "mlag_interfaces_speed": {"type": str},
                         "mlag_peer_l3_vlan": {"type": int, "default": 4093},
                         "mlag_peer_l3_ipv4_pool": {"type": str},
@@ -64801,8 +65749,37 @@ class EosDesigns(EosDesignsRootModel):
                     hostvar.
                     If both are set, the setting under node type settings takes precedence.
                     """
+                    site: str | None
+                    """
+                    Physical building or data center facility where the switch is located.
+                    The node configuration value
+                    takes precedence over the global `site` value.
+                    """
+                    location: str | None
+                    """
+                    Room, floor, data hall, or cage within the site where the switch is located.
+                    The node configuration
+                    value takes precedence over the global `location` value.
+                    """
+                    row: str | None
+                    """
+                    Row within the location where the switch is located.
+                    The node configuration value takes precedence
+                    over the global `row` value.
+                    """
                     rack: str | None
-                    """Rack that the switch is located in (only used in snmp_settings location)."""
+                    """
+                    Rack within the row where the switch is located.
+                    The node configuration value takes precedence over
+                    the global `rack` value.
+                    Used for CloudVision topology tags and SNMP location settings when enabled.
+                    """
+                    rack_unit: str | None
+                    """
+                    Rack unit or range of rack units occupied by the switch.
+                    The node configuration value takes
+                    precedence over the global `rack_unit` value.
+                    """
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
@@ -64909,6 +65886,18 @@ class EosDesigns(EosDesignsRootModel):
 
 
                     Subclass of AvdList with `str` items.
+                    """
+                    uplink_interfaces_metadata: UplinkInterfacesMetadata
+                    """
+                    Physical link metadata.
+                    Entries correspond by position to the resolved uplink interfaces, after
+                    expanding ranges and applying interface defaults.
+                    Use an empty dictionary to skip an interface.
+                    If
+                    this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
+                    receive no link metadata.
+
+                    Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
                     """
                     uplink_switch_interfaces: UplinkSwitchInterfaces
                     """
@@ -65264,6 +66253,27 @@ class EosDesigns(EosDesignsRootModel):
 
 
                     Subclass of AvdList with `str` items.
+                    """
+                    mlag_interfaces_metadata: MlagInterfacesMetadata
+                    """
+                    Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
+                    Entries
+                    follow the order of the MLAG primary node's resolved `mlag_interfaces`.
+                    With CloudVision topology,
+                    metadata on the secondary node follows the discovered port connections.
+                    Use an empty dictionary to
+                    skip an interface.
+                    If this list contains fewer entries than the resolved MLAG interfaces, the
+                    remaining interfaces receive no link metadata.
+                    Configure the metadata on the MLAG node group or the
+                    MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+                    The primary
+                    node's resolved metadata is used for both ends of the link.
+                    If metadata is also configured on the
+                    secondary node, it must match the primary node's metadata.
+                    On the MLAG secondary node, `transceiver`
+                    and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
+                    Subclass of AvdList with `MlagInterfacesMetadataItem` items.
                     """
                     mlag_interfaces_speed: MlagInterfacesSpeed | None
                     """Set MLAG interface speed."""
@@ -65776,7 +66786,11 @@ class EosDesigns(EosDesignsRootModel):
                             system_mac_address: str | UndefinedType | None = Undefined,
                             custom_system_mac_address: str | UndefinedType | None = Undefined,
                             serial_number: str | UndefinedType | None = Undefined,
+                            site: str | UndefinedType | None = Undefined,
+                            location: str | UndefinedType | None = Undefined,
+                            row: str | UndefinedType | None = Undefined,
                             rack: str | UndefinedType | None = Undefined,
+                            rack_unit: str | UndefinedType | None = Undefined,
                             mgmt_ip: str | UndefinedType | None = Undefined,
                             mgmt_gateway: str | UndefinedType | None = Undefined,
                             ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -65791,6 +66805,7 @@ class EosDesigns(EosDesignsRootModel):
                             uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                             uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                             uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                            uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                             uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                             uplink_switches: UplinkSwitches | UndefinedType = Undefined,
                             uplink_interface_speed: UplinkInterfaceSpeed | UndefinedType | None = Undefined,
@@ -65842,6 +66857,7 @@ class EosDesigns(EosDesignsRootModel):
                             mlag_dual_primary_detection: bool | UndefinedType = Undefined,
                             mlag_ibgp_origin_incomplete: bool | UndefinedType = Undefined,
                             mlag_interfaces: MlagInterfaces | UndefinedType = Undefined,
+                            mlag_interfaces_metadata: MlagInterfacesMetadata | UndefinedType = Undefined,
                             mlag_interfaces_speed: MlagInterfacesSpeed | UndefinedType | None = Undefined,
                             mlag_peer_l3_vlan: int | UndefinedType = Undefined,
                             mlag_peer_l3_ipv4_pool: str | UndefinedType | None = Undefined,
@@ -65957,7 +66973,27 @@ class EosDesigns(EosDesignsRootModel):
                                    "serial_number" can also be set directly as a
                                    hostvar.
                                    If both are set, the setting under node type settings takes precedence.
-                                rack: Rack that the switch is located in (only used in snmp_settings location).
+                                site:
+                                   Physical building or data center facility where the switch is located.
+                                   The node configuration value
+                                   takes precedence over the global `site` value.
+                                location:
+                                   Room, floor, data hall, or cage within the site where the switch is located.
+                                   The node configuration
+                                   value takes precedence over the global `location` value.
+                                row:
+                                   Row within the location where the switch is located.
+                                   The node configuration value takes precedence
+                                   over the global `row` value.
+                                rack:
+                                   Rack within the row where the switch is located.
+                                   The node configuration value takes precedence over
+                                   the global `rack` value.
+                                   Used for CloudVision topology tags and SNMP location settings when enabled.
+                                rack_unit:
+                                   Rack unit or range of rack units occupied by the switch.
+                                   The node configuration value takes
+                                   precedence over the global `rack_unit` value.
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
                                    When set to 'dhcp' and
@@ -66037,6 +67073,16 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
+                                uplink_interfaces_metadata:
+                                   Physical link metadata.
+                                   Entries correspond by position to the resolved uplink interfaces, after
+                                   expanding ranges and applying interface defaults.
+                                   Use an empty dictionary to skip an interface.
+                                   If
+                                   this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
+                                   receive no link metadata.
+
+                                   Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
                                 uplink_switch_interfaces:
                                    Interfaces located on uplink switches.
 
@@ -66280,6 +67326,25 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
+                                mlag_interfaces_metadata:
+                                   Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
+                                   Entries
+                                   follow the order of the MLAG primary node's resolved `mlag_interfaces`.
+                                   With CloudVision topology,
+                                   metadata on the secondary node follows the discovered port connections.
+                                   Use an empty dictionary to
+                                   skip an interface.
+                                   If this list contains fewer entries than the resolved MLAG interfaces, the
+                                   remaining interfaces receive no link metadata.
+                                   Configure the metadata on the MLAG node group or the
+                                   MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+                                   The primary
+                                   node's resolved metadata is used for both ends of the link.
+                                   If metadata is also configured on the
+                                   secondary node, it must match the primary node's metadata.
+                                   On the MLAG secondary node, `transceiver`
+                                   and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
+                                   Subclass of AvdList with `MlagInterfacesMetadataItem` items.
                                 mlag_interfaces_speed: Set MLAG interface speed.
                                 mlag_peer_l3_vlan:
                                    Underlay L3 peering SVI interface id.
@@ -66923,6 +67988,53 @@ class EosDesigns(EosDesignsRootModel):
                             """Subclass of AvdList with `str` items."""
 
                         UplinkInterfaces._item_type = str
+
+                        class UplinkInterfacesMetadataItem(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            _fields: ClassVar[dict] = {
+                                "transceiver": {"type": str},
+                                "peer_transceiver": {"type": str},
+                                "media": {"type": str},
+                                "cable_path": {"type": str},
+                            }
+                            transceiver: str | None
+                            """Transceiver on the downstream switch."""
+                            peer_transceiver: str | None
+                            """Transceiver on the upstream switch."""
+                            media: str | None
+                            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                            cable_path: str | None
+                            """Identifier of the physical route between the two interfaces."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(
+                                    self,
+                                    *,
+                                    transceiver: str | UndefinedType | None = Undefined,
+                                    peer_transceiver: str | UndefinedType | None = Undefined,
+                                    media: str | UndefinedType | None = Undefined,
+                                    cable_path: str | UndefinedType | None = Undefined,
+                                ) -> None:
+                                    """
+                                    UplinkInterfacesMetadataItem.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        transceiver: Transceiver on the downstream switch.
+                                        peer_transceiver: Transceiver on the upstream switch.
+                                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                        cable_path: Identifier of the physical route between the two interfaces.
+
+                                    """
+
+                        class UplinkInterfacesMetadata(AvdList[UplinkInterfacesMetadataItem]):
+                            """Subclass of AvdList with `UplinkInterfacesMetadataItem` items."""
+
+                        UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
 
                         class UplinkSwitchInterfaces(AvdList[str]):
                             """Subclass of AvdList with `str` items."""
@@ -67868,6 +68980,53 @@ class EosDesigns(EosDesignsRootModel):
                             """Subclass of AvdList with `str` items."""
 
                         MlagInterfaces._item_type = str
+
+                        class MlagInterfacesMetadataItem(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            _fields: ClassVar[dict] = {
+                                "transceiver": {"type": str},
+                                "peer_transceiver": {"type": str},
+                                "media": {"type": str},
+                                "cable_path": {"type": str},
+                            }
+                            transceiver: str | None
+                            """Transceiver on the MLAG primary node."""
+                            peer_transceiver: str | None
+                            """Transceiver on the MLAG secondary node."""
+                            media: str | None
+                            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                            cable_path: str | None
+                            """Identifier of the physical route between the two interfaces."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(
+                                    self,
+                                    *,
+                                    transceiver: str | UndefinedType | None = Undefined,
+                                    peer_transceiver: str | UndefinedType | None = Undefined,
+                                    media: str | UndefinedType | None = Undefined,
+                                    cable_path: str | UndefinedType | None = Undefined,
+                                ) -> None:
+                                    """
+                                    MlagInterfacesMetadataItem.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        transceiver: Transceiver on the MLAG primary node.
+                                        peer_transceiver: Transceiver on the MLAG secondary node.
+                                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                        cable_path: Identifier of the physical route between the two interfaces.
+
+                                    """
+
+                        class MlagInterfacesMetadata(AvdList[MlagInterfacesMetadataItem]):
+                            """Subclass of AvdList with `MlagInterfacesMetadataItem` items."""
+
+                        MlagInterfacesMetadata._item_type = MlagInterfacesMetadataItem
 
                         MlagInterfacesSpeed: TypeAlias = Literal[
                             "100full",
@@ -70514,7 +71673,11 @@ class EosDesigns(EosDesignsRootModel):
                             "system_mac_address": {"type": str},
                             "custom_system_mac_address": {"type": str},
                             "serial_number": {"type": str},
+                            "site": {"type": str},
+                            "location": {"type": str},
+                            "row": {"type": str},
                             "rack": {"type": str},
+                            "rack_unit": {"type": str},
                             "mgmt_ip": {"type": str},
                             "mgmt_gateway": {"type": str},
                             "ipv6_mgmt_ip": {"type": str},
@@ -70529,6 +71692,7 @@ class EosDesigns(EosDesignsRootModel):
                             "uplink_ipv4_pool": {"type": str},
                             "uplink_ipv6_pool": {"type": str},
                             "uplink_interfaces": {"type": UplinkInterfaces},
+                            "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
                             "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
                             "uplink_switches": {"type": UplinkSwitches},
                             "uplink_interface_speed": {"type": str},
@@ -70580,6 +71744,7 @@ class EosDesigns(EosDesignsRootModel):
                             "mlag_dual_primary_detection": {"type": bool, "default": False},
                             "mlag_ibgp_origin_incomplete": {"type": bool, "default": True},
                             "mlag_interfaces": {"type": MlagInterfaces},
+                            "mlag_interfaces_metadata": {"type": MlagInterfacesMetadata},
                             "mlag_interfaces_speed": {"type": str},
                             "mlag_peer_l3_vlan": {"type": int, "default": 4093},
                             "mlag_peer_l3_ipv4_pool": {"type": str},
@@ -70706,8 +71871,37 @@ class EosDesigns(EosDesignsRootModel):
                         hostvar.
                         If both are set, the setting under node type settings takes precedence.
                         """
+                        site: str | None
+                        """
+                        Physical building or data center facility where the switch is located.
+                        The node configuration value
+                        takes precedence over the global `site` value.
+                        """
+                        location: str | None
+                        """
+                        Room, floor, data hall, or cage within the site where the switch is located.
+                        The node configuration
+                        value takes precedence over the global `location` value.
+                        """
+                        row: str | None
+                        """
+                        Row within the location where the switch is located.
+                        The node configuration value takes precedence
+                        over the global `row` value.
+                        """
                         rack: str | None
-                        """Rack that the switch is located in (only used in snmp_settings location)."""
+                        """
+                        Rack within the row where the switch is located.
+                        The node configuration value takes precedence over
+                        the global `rack` value.
+                        Used for CloudVision topology tags and SNMP location settings when enabled.
+                        """
+                        rack_unit: str | None
+                        """
+                        Rack unit or range of rack units occupied by the switch.
+                        The node configuration value takes
+                        precedence over the global `rack_unit` value.
+                        """
                         mgmt_ip: str | None
                         """
                         Node management interface IPv4 address/Mask or 'dhcp'.
@@ -70814,6 +72008,18 @@ class EosDesigns(EosDesignsRootModel):
 
 
                         Subclass of AvdList with `str` items.
+                        """
+                        uplink_interfaces_metadata: UplinkInterfacesMetadata
+                        """
+                        Physical link metadata.
+                        Entries correspond by position to the resolved uplink interfaces, after
+                        expanding ranges and applying interface defaults.
+                        Use an empty dictionary to skip an interface.
+                        If
+                        this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
+                        receive no link metadata.
+
+                        Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
                         """
                         uplink_switch_interfaces: UplinkSwitchInterfaces
                         """
@@ -71169,6 +72375,27 @@ class EosDesigns(EosDesignsRootModel):
 
 
                         Subclass of AvdList with `str` items.
+                        """
+                        mlag_interfaces_metadata: MlagInterfacesMetadata
+                        """
+                        Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
+                        Entries
+                        follow the order of the MLAG primary node's resolved `mlag_interfaces`.
+                        With CloudVision topology,
+                        metadata on the secondary node follows the discovered port connections.
+                        Use an empty dictionary to
+                        skip an interface.
+                        If this list contains fewer entries than the resolved MLAG interfaces, the
+                        remaining interfaces receive no link metadata.
+                        Configure the metadata on the MLAG node group or the
+                        MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+                        The primary
+                        node's resolved metadata is used for both ends of the link.
+                        If metadata is also configured on the
+                        secondary node, it must match the primary node's metadata.
+                        On the MLAG secondary node, `transceiver`
+                        and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
+                        Subclass of AvdList with `MlagInterfacesMetadataItem` items.
                         """
                         mlag_interfaces_speed: MlagInterfacesSpeed | None
                         """Set MLAG interface speed."""
@@ -71683,7 +72910,11 @@ class EosDesigns(EosDesignsRootModel):
                                 system_mac_address: str | UndefinedType | None = Undefined,
                                 custom_system_mac_address: str | UndefinedType | None = Undefined,
                                 serial_number: str | UndefinedType | None = Undefined,
+                                site: str | UndefinedType | None = Undefined,
+                                location: str | UndefinedType | None = Undefined,
+                                row: str | UndefinedType | None = Undefined,
                                 rack: str | UndefinedType | None = Undefined,
+                                rack_unit: str | UndefinedType | None = Undefined,
                                 mgmt_ip: str | UndefinedType | None = Undefined,
                                 mgmt_gateway: str | UndefinedType | None = Undefined,
                                 ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -71698,6 +72929,7 @@ class EosDesigns(EosDesignsRootModel):
                                 uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                                 uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                                 uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                                uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                                 uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                                 uplink_switches: UplinkSwitches | UndefinedType = Undefined,
                                 uplink_interface_speed: UplinkInterfaceSpeed | UndefinedType | None = Undefined,
@@ -71749,6 +72981,7 @@ class EosDesigns(EosDesignsRootModel):
                                 mlag_dual_primary_detection: bool | UndefinedType = Undefined,
                                 mlag_ibgp_origin_incomplete: bool | UndefinedType = Undefined,
                                 mlag_interfaces: MlagInterfaces | UndefinedType = Undefined,
+                                mlag_interfaces_metadata: MlagInterfacesMetadata | UndefinedType = Undefined,
                                 mlag_interfaces_speed: MlagInterfacesSpeed | UndefinedType | None = Undefined,
                                 mlag_peer_l3_vlan: int | UndefinedType = Undefined,
                                 mlag_peer_l3_ipv4_pool: str | UndefinedType | None = Undefined,
@@ -71871,7 +73104,27 @@ class EosDesigns(EosDesignsRootModel):
                                        "serial_number" can also be set directly as a
                                        hostvar.
                                        If both are set, the setting under node type settings takes precedence.
-                                    rack: Rack that the switch is located in (only used in snmp_settings location).
+                                    site:
+                                       Physical building or data center facility where the switch is located.
+                                       The node configuration value
+                                       takes precedence over the global `site` value.
+                                    location:
+                                       Room, floor, data hall, or cage within the site where the switch is located.
+                                       The node configuration
+                                       value takes precedence over the global `location` value.
+                                    row:
+                                       Row within the location where the switch is located.
+                                       The node configuration value takes precedence
+                                       over the global `row` value.
+                                    rack:
+                                       Rack within the row where the switch is located.
+                                       The node configuration value takes precedence over
+                                       the global `rack` value.
+                                       Used for CloudVision topology tags and SNMP location settings when enabled.
+                                    rack_unit:
+                                       Rack unit or range of rack units occupied by the switch.
+                                       The node configuration value takes
+                                       precedence over the global `rack_unit` value.
                                     mgmt_ip:
                                        Node management interface IPv4 address/Mask or 'dhcp'.
                                        When set to 'dhcp' and
@@ -71951,6 +73204,16 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                        Subclass of AvdList with `str` items.
+                                    uplink_interfaces_metadata:
+                                       Physical link metadata.
+                                       Entries correspond by position to the resolved uplink interfaces, after
+                                       expanding ranges and applying interface defaults.
+                                       Use an empty dictionary to skip an interface.
+                                       If
+                                       this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
+                                       receive no link metadata.
+
+                                       Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
                                     uplink_switch_interfaces:
                                        Interfaces located on uplink switches.
 
@@ -72194,6 +73457,25 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                        Subclass of AvdList with `str` items.
+                                    mlag_interfaces_metadata:
+                                       Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
+                                       Entries
+                                       follow the order of the MLAG primary node's resolved `mlag_interfaces`.
+                                       With CloudVision topology,
+                                       metadata on the secondary node follows the discovered port connections.
+                                       Use an empty dictionary to
+                                       skip an interface.
+                                       If this list contains fewer entries than the resolved MLAG interfaces, the
+                                       remaining interfaces receive no link metadata.
+                                       Configure the metadata on the MLAG node group or the
+                                       MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+                                       The primary
+                                       node's resolved metadata is used for both ends of the link.
+                                       If metadata is also configured on the
+                                       secondary node, it must match the primary node's metadata.
+                                       On the MLAG secondary node, `transceiver`
+                                       and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
+                                       Subclass of AvdList with `MlagInterfacesMetadataItem` items.
                                     mlag_interfaces_speed: Set MLAG interface speed.
                                     mlag_peer_l3_vlan:
                                        Underlay L3 peering SVI interface id.
@@ -72762,6 +74044,53 @@ class EosDesigns(EosDesignsRootModel):
                         """Subclass of AvdList with `str` items."""
 
                     UplinkInterfaces._item_type = str
+
+                    class UplinkInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        transceiver: str | None
+                        """Transceiver on the downstream switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the upstream switch."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                UplinkInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    transceiver: Transceiver on the downstream switch.
+                                    peer_transceiver: Transceiver on the upstream switch.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class UplinkInterfacesMetadata(AvdList[UplinkInterfacesMetadataItem]):
+                        """Subclass of AvdList with `UplinkInterfacesMetadataItem` items."""
+
+                    UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
 
                     class UplinkSwitchInterfaces(AvdList[str]):
                         """Subclass of AvdList with `str` items."""
@@ -73707,6 +75036,53 @@ class EosDesigns(EosDesignsRootModel):
                         """Subclass of AvdList with `str` items."""
 
                     MlagInterfaces._item_type = str
+
+                    class MlagInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        transceiver: str | None
+                        """Transceiver on the MLAG primary node."""
+                        peer_transceiver: str | None
+                        """Transceiver on the MLAG secondary node."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                MlagInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    transceiver: Transceiver on the MLAG primary node.
+                                    peer_transceiver: Transceiver on the MLAG secondary node.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class MlagInterfacesMetadata(AvdList[MlagInterfacesMetadataItem]):
+                        """Subclass of AvdList with `MlagInterfacesMetadataItem` items."""
+
+                    MlagInterfacesMetadata._item_type = MlagInterfacesMetadataItem
 
                     MlagInterfacesSpeed: TypeAlias = Literal[
                         "100full",
@@ -76344,7 +77720,11 @@ class EosDesigns(EosDesignsRootModel):
                         "system_mac_address": {"type": str},
                         "custom_system_mac_address": {"type": str},
                         "serial_number": {"type": str},
+                        "site": {"type": str},
+                        "location": {"type": str},
+                        "row": {"type": str},
                         "rack": {"type": str},
+                        "rack_unit": {"type": str},
                         "mgmt_ip": {"type": str},
                         "mgmt_gateway": {"type": str},
                         "ipv6_mgmt_ip": {"type": str},
@@ -76359,6 +77739,7 @@ class EosDesigns(EosDesignsRootModel):
                         "uplink_ipv4_pool": {"type": str},
                         "uplink_ipv6_pool": {"type": str},
                         "uplink_interfaces": {"type": UplinkInterfaces},
+                        "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
                         "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
                         "uplink_switches": {"type": UplinkSwitches},
                         "uplink_interface_speed": {"type": str},
@@ -76410,6 +77791,7 @@ class EosDesigns(EosDesignsRootModel):
                         "mlag_dual_primary_detection": {"type": bool, "default": False},
                         "mlag_ibgp_origin_incomplete": {"type": bool, "default": True},
                         "mlag_interfaces": {"type": MlagInterfaces},
+                        "mlag_interfaces_metadata": {"type": MlagInterfacesMetadata},
                         "mlag_interfaces_speed": {"type": str},
                         "mlag_peer_l3_vlan": {"type": int, "default": 4093},
                         "mlag_peer_l3_ipv4_pool": {"type": str},
@@ -76539,8 +77921,37 @@ class EosDesigns(EosDesignsRootModel):
                     hostvar.
                     If both are set, the setting under node type settings takes precedence.
                     """
+                    site: str | None
+                    """
+                    Physical building or data center facility where the switch is located.
+                    The node configuration value
+                    takes precedence over the global `site` value.
+                    """
+                    location: str | None
+                    """
+                    Room, floor, data hall, or cage within the site where the switch is located.
+                    The node configuration
+                    value takes precedence over the global `location` value.
+                    """
+                    row: str | None
+                    """
+                    Row within the location where the switch is located.
+                    The node configuration value takes precedence
+                    over the global `row` value.
+                    """
                     rack: str | None
-                    """Rack that the switch is located in (only used in snmp_settings location)."""
+                    """
+                    Rack within the row where the switch is located.
+                    The node configuration value takes precedence over
+                    the global `rack` value.
+                    Used for CloudVision topology tags and SNMP location settings when enabled.
+                    """
+                    rack_unit: str | None
+                    """
+                    Rack unit or range of rack units occupied by the switch.
+                    The node configuration value takes
+                    precedence over the global `rack_unit` value.
+                    """
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
@@ -76647,6 +78058,18 @@ class EosDesigns(EosDesignsRootModel):
 
 
                     Subclass of AvdList with `str` items.
+                    """
+                    uplink_interfaces_metadata: UplinkInterfacesMetadata
+                    """
+                    Physical link metadata.
+                    Entries correspond by position to the resolved uplink interfaces, after
+                    expanding ranges and applying interface defaults.
+                    Use an empty dictionary to skip an interface.
+                    If
+                    this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
+                    receive no link metadata.
+
+                    Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
                     """
                     uplink_switch_interfaces: UplinkSwitchInterfaces
                     """
@@ -77002,6 +78425,27 @@ class EosDesigns(EosDesignsRootModel):
 
 
                     Subclass of AvdList with `str` items.
+                    """
+                    mlag_interfaces_metadata: MlagInterfacesMetadata
+                    """
+                    Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
+                    Entries
+                    follow the order of the MLAG primary node's resolved `mlag_interfaces`.
+                    With CloudVision topology,
+                    metadata on the secondary node follows the discovered port connections.
+                    Use an empty dictionary to
+                    skip an interface.
+                    If this list contains fewer entries than the resolved MLAG interfaces, the
+                    remaining interfaces receive no link metadata.
+                    Configure the metadata on the MLAG node group or the
+                    MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+                    The primary
+                    node's resolved metadata is used for both ends of the link.
+                    If metadata is also configured on the
+                    secondary node, it must match the primary node's metadata.
+                    On the MLAG secondary node, `transceiver`
+                    and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
+                    Subclass of AvdList with `MlagInterfacesMetadataItem` items.
                     """
                     mlag_interfaces_speed: MlagInterfacesSpeed | None
                     """Set MLAG interface speed."""
@@ -77516,7 +78960,11 @@ class EosDesigns(EosDesignsRootModel):
                             system_mac_address: str | UndefinedType | None = Undefined,
                             custom_system_mac_address: str | UndefinedType | None = Undefined,
                             serial_number: str | UndefinedType | None = Undefined,
+                            site: str | UndefinedType | None = Undefined,
+                            location: str | UndefinedType | None = Undefined,
+                            row: str | UndefinedType | None = Undefined,
                             rack: str | UndefinedType | None = Undefined,
+                            rack_unit: str | UndefinedType | None = Undefined,
                             mgmt_ip: str | UndefinedType | None = Undefined,
                             mgmt_gateway: str | UndefinedType | None = Undefined,
                             ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -77531,6 +78979,7 @@ class EosDesigns(EosDesignsRootModel):
                             uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                             uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                             uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                            uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                             uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                             uplink_switches: UplinkSwitches | UndefinedType = Undefined,
                             uplink_interface_speed: UplinkInterfaceSpeed | UndefinedType | None = Undefined,
@@ -77582,6 +79031,7 @@ class EosDesigns(EosDesignsRootModel):
                             mlag_dual_primary_detection: bool | UndefinedType = Undefined,
                             mlag_ibgp_origin_incomplete: bool | UndefinedType = Undefined,
                             mlag_interfaces: MlagInterfaces | UndefinedType = Undefined,
+                            mlag_interfaces_metadata: MlagInterfacesMetadata | UndefinedType = Undefined,
                             mlag_interfaces_speed: MlagInterfacesSpeed | UndefinedType | None = Undefined,
                             mlag_peer_l3_vlan: int | UndefinedType = Undefined,
                             mlag_peer_l3_ipv4_pool: str | UndefinedType | None = Undefined,
@@ -77706,7 +79156,27 @@ class EosDesigns(EosDesignsRootModel):
                                    "serial_number" can also be set directly as a
                                    hostvar.
                                    If both are set, the setting under node type settings takes precedence.
-                                rack: Rack that the switch is located in (only used in snmp_settings location).
+                                site:
+                                   Physical building or data center facility where the switch is located.
+                                   The node configuration value
+                                   takes precedence over the global `site` value.
+                                location:
+                                   Room, floor, data hall, or cage within the site where the switch is located.
+                                   The node configuration
+                                   value takes precedence over the global `location` value.
+                                row:
+                                   Row within the location where the switch is located.
+                                   The node configuration value takes precedence
+                                   over the global `row` value.
+                                rack:
+                                   Rack within the row where the switch is located.
+                                   The node configuration value takes precedence over
+                                   the global `rack` value.
+                                   Used for CloudVision topology tags and SNMP location settings when enabled.
+                                rack_unit:
+                                   Rack unit or range of rack units occupied by the switch.
+                                   The node configuration value takes
+                                   precedence over the global `rack_unit` value.
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
                                    When set to 'dhcp' and
@@ -77786,6 +79256,16 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
+                                uplink_interfaces_metadata:
+                                   Physical link metadata.
+                                   Entries correspond by position to the resolved uplink interfaces, after
+                                   expanding ranges and applying interface defaults.
+                                   Use an empty dictionary to skip an interface.
+                                   If
+                                   this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
+                                   receive no link metadata.
+
+                                   Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
                                 uplink_switch_interfaces:
                                    Interfaces located on uplink switches.
 
@@ -78029,6 +79509,25 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
+                                mlag_interfaces_metadata:
+                                   Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
+                                   Entries
+                                   follow the order of the MLAG primary node's resolved `mlag_interfaces`.
+                                   With CloudVision topology,
+                                   metadata on the secondary node follows the discovered port connections.
+                                   Use an empty dictionary to
+                                   skip an interface.
+                                   If this list contains fewer entries than the resolved MLAG interfaces, the
+                                   remaining interfaces receive no link metadata.
+                                   Configure the metadata on the MLAG node group or the
+                                   MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+                                   The primary
+                                   node's resolved metadata is used for both ends of the link.
+                                   If metadata is also configured on the
+                                   secondary node, it must match the primary node's metadata.
+                                   On the MLAG secondary node, `transceiver`
+                                   and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
+                                   Subclass of AvdList with `MlagInterfacesMetadataItem` items.
                                 mlag_interfaces_speed: Set MLAG interface speed.
                                 mlag_peer_l3_vlan:
                                    Underlay L3 peering SVI interface id.
@@ -78672,6 +80171,53 @@ class EosDesigns(EosDesignsRootModel):
                         """Subclass of AvdList with `str` items."""
 
                     UplinkInterfaces._item_type = str
+
+                    class UplinkInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        transceiver: str | None
+                        """Transceiver on the downstream switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the upstream switch."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                UplinkInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    transceiver: Transceiver on the downstream switch.
+                                    peer_transceiver: Transceiver on the upstream switch.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class UplinkInterfacesMetadata(AvdList[UplinkInterfacesMetadataItem]):
+                        """Subclass of AvdList with `UplinkInterfacesMetadataItem` items."""
+
+                    UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
 
                     class UplinkSwitchInterfaces(AvdList[str]):
                         """Subclass of AvdList with `str` items."""
@@ -79617,6 +81163,53 @@ class EosDesigns(EosDesignsRootModel):
                         """Subclass of AvdList with `str` items."""
 
                     MlagInterfaces._item_type = str
+
+                    class MlagInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        transceiver: str | None
+                        """Transceiver on the MLAG primary node."""
+                        peer_transceiver: str | None
+                        """Transceiver on the MLAG secondary node."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                MlagInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    transceiver: Transceiver on the MLAG primary node.
+                                    peer_transceiver: Transceiver on the MLAG secondary node.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class MlagInterfacesMetadata(AvdList[MlagInterfacesMetadataItem]):
+                        """Subclass of AvdList with `MlagInterfacesMetadataItem` items."""
+
+                    MlagInterfacesMetadata._item_type = MlagInterfacesMetadataItem
 
                     MlagInterfacesSpeed: TypeAlias = Literal[
                         "100full",
@@ -82254,7 +83847,11 @@ class EosDesigns(EosDesignsRootModel):
                         "system_mac_address": {"type": str},
                         "custom_system_mac_address": {"type": str},
                         "serial_number": {"type": str},
+                        "site": {"type": str},
+                        "location": {"type": str},
+                        "row": {"type": str},
                         "rack": {"type": str},
+                        "rack_unit": {"type": str},
                         "mgmt_ip": {"type": str},
                         "mgmt_gateway": {"type": str},
                         "ipv6_mgmt_ip": {"type": str},
@@ -82269,6 +83866,7 @@ class EosDesigns(EosDesignsRootModel):
                         "uplink_ipv4_pool": {"type": str},
                         "uplink_ipv6_pool": {"type": str},
                         "uplink_interfaces": {"type": UplinkInterfaces},
+                        "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
                         "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
                         "uplink_switches": {"type": UplinkSwitches},
                         "uplink_interface_speed": {"type": str},
@@ -82320,6 +83918,7 @@ class EosDesigns(EosDesignsRootModel):
                         "mlag_dual_primary_detection": {"type": bool, "default": False},
                         "mlag_ibgp_origin_incomplete": {"type": bool, "default": True},
                         "mlag_interfaces": {"type": MlagInterfaces},
+                        "mlag_interfaces_metadata": {"type": MlagInterfacesMetadata},
                         "mlag_interfaces_speed": {"type": str},
                         "mlag_peer_l3_vlan": {"type": int, "default": 4093},
                         "mlag_peer_l3_ipv4_pool": {"type": str},
@@ -82446,8 +84045,37 @@ class EosDesigns(EosDesignsRootModel):
                     hostvar.
                     If both are set, the setting under node type settings takes precedence.
                     """
+                    site: str | None
+                    """
+                    Physical building or data center facility where the switch is located.
+                    The node configuration value
+                    takes precedence over the global `site` value.
+                    """
+                    location: str | None
+                    """
+                    Room, floor, data hall, or cage within the site where the switch is located.
+                    The node configuration
+                    value takes precedence over the global `location` value.
+                    """
+                    row: str | None
+                    """
+                    Row within the location where the switch is located.
+                    The node configuration value takes precedence
+                    over the global `row` value.
+                    """
                     rack: str | None
-                    """Rack that the switch is located in (only used in snmp_settings location)."""
+                    """
+                    Rack within the row where the switch is located.
+                    The node configuration value takes precedence over
+                    the global `rack` value.
+                    Used for CloudVision topology tags and SNMP location settings when enabled.
+                    """
+                    rack_unit: str | None
+                    """
+                    Rack unit or range of rack units occupied by the switch.
+                    The node configuration value takes
+                    precedence over the global `rack_unit` value.
+                    """
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
@@ -82554,6 +84182,18 @@ class EosDesigns(EosDesignsRootModel):
 
 
                     Subclass of AvdList with `str` items.
+                    """
+                    uplink_interfaces_metadata: UplinkInterfacesMetadata
+                    """
+                    Physical link metadata.
+                    Entries correspond by position to the resolved uplink interfaces, after
+                    expanding ranges and applying interface defaults.
+                    Use an empty dictionary to skip an interface.
+                    If
+                    this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
+                    receive no link metadata.
+
+                    Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
                     """
                     uplink_switch_interfaces: UplinkSwitchInterfaces
                     """
@@ -82909,6 +84549,27 @@ class EosDesigns(EosDesignsRootModel):
 
 
                     Subclass of AvdList with `str` items.
+                    """
+                    mlag_interfaces_metadata: MlagInterfacesMetadata
+                    """
+                    Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
+                    Entries
+                    follow the order of the MLAG primary node's resolved `mlag_interfaces`.
+                    With CloudVision topology,
+                    metadata on the secondary node follows the discovered port connections.
+                    Use an empty dictionary to
+                    skip an interface.
+                    If this list contains fewer entries than the resolved MLAG interfaces, the
+                    remaining interfaces receive no link metadata.
+                    Configure the metadata on the MLAG node group or the
+                    MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+                    The primary
+                    node's resolved metadata is used for both ends of the link.
+                    If metadata is also configured on the
+                    secondary node, it must match the primary node's metadata.
+                    On the MLAG secondary node, `transceiver`
+                    and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
+                    Subclass of AvdList with `MlagInterfacesMetadataItem` items.
                     """
                     mlag_interfaces_speed: MlagInterfacesSpeed | None
                     """Set MLAG interface speed."""
@@ -83423,7 +85084,11 @@ class EosDesigns(EosDesignsRootModel):
                             system_mac_address: str | UndefinedType | None = Undefined,
                             custom_system_mac_address: str | UndefinedType | None = Undefined,
                             serial_number: str | UndefinedType | None = Undefined,
+                            site: str | UndefinedType | None = Undefined,
+                            location: str | UndefinedType | None = Undefined,
+                            row: str | UndefinedType | None = Undefined,
                             rack: str | UndefinedType | None = Undefined,
+                            rack_unit: str | UndefinedType | None = Undefined,
                             mgmt_ip: str | UndefinedType | None = Undefined,
                             mgmt_gateway: str | UndefinedType | None = Undefined,
                             ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -83438,6 +85103,7 @@ class EosDesigns(EosDesignsRootModel):
                             uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                             uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                             uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                            uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                             uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                             uplink_switches: UplinkSwitches | UndefinedType = Undefined,
                             uplink_interface_speed: UplinkInterfaceSpeed | UndefinedType | None = Undefined,
@@ -83489,6 +85155,7 @@ class EosDesigns(EosDesignsRootModel):
                             mlag_dual_primary_detection: bool | UndefinedType = Undefined,
                             mlag_ibgp_origin_incomplete: bool | UndefinedType = Undefined,
                             mlag_interfaces: MlagInterfaces | UndefinedType = Undefined,
+                            mlag_interfaces_metadata: MlagInterfacesMetadata | UndefinedType = Undefined,
                             mlag_interfaces_speed: MlagInterfacesSpeed | UndefinedType | None = Undefined,
                             mlag_peer_l3_vlan: int | UndefinedType = Undefined,
                             mlag_peer_l3_ipv4_pool: str | UndefinedType | None = Undefined,
@@ -83611,7 +85278,27 @@ class EosDesigns(EosDesignsRootModel):
                                    "serial_number" can also be set directly as a
                                    hostvar.
                                    If both are set, the setting under node type settings takes precedence.
-                                rack: Rack that the switch is located in (only used in snmp_settings location).
+                                site:
+                                   Physical building or data center facility where the switch is located.
+                                   The node configuration value
+                                   takes precedence over the global `site` value.
+                                location:
+                                   Room, floor, data hall, or cage within the site where the switch is located.
+                                   The node configuration
+                                   value takes precedence over the global `location` value.
+                                row:
+                                   Row within the location where the switch is located.
+                                   The node configuration value takes precedence
+                                   over the global `row` value.
+                                rack:
+                                   Rack within the row where the switch is located.
+                                   The node configuration value takes precedence over
+                                   the global `rack` value.
+                                   Used for CloudVision topology tags and SNMP location settings when enabled.
+                                rack_unit:
+                                   Rack unit or range of rack units occupied by the switch.
+                                   The node configuration value takes
+                                   precedence over the global `rack_unit` value.
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
                                    When set to 'dhcp' and
@@ -83691,6 +85378,16 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
+                                uplink_interfaces_metadata:
+                                   Physical link metadata.
+                                   Entries correspond by position to the resolved uplink interfaces, after
+                                   expanding ranges and applying interface defaults.
+                                   Use an empty dictionary to skip an interface.
+                                   If
+                                   this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
+                                   receive no link metadata.
+
+                                   Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
                                 uplink_switch_interfaces:
                                    Interfaces located on uplink switches.
 
@@ -83934,6 +85631,25 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
+                                mlag_interfaces_metadata:
+                                   Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
+                                   Entries
+                                   follow the order of the MLAG primary node's resolved `mlag_interfaces`.
+                                   With CloudVision topology,
+                                   metadata on the secondary node follows the discovered port connections.
+                                   Use an empty dictionary to
+                                   skip an interface.
+                                   If this list contains fewer entries than the resolved MLAG interfaces, the
+                                   remaining interfaces receive no link metadata.
+                                   Configure the metadata on the MLAG node group or the
+                                   MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+                                   The primary
+                                   node's resolved metadata is used for both ends of the link.
+                                   If metadata is also configured on the
+                                   secondary node, it must match the primary node's metadata.
+                                   On the MLAG secondary node, `transceiver`
+                                   and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
+                                   Subclass of AvdList with `MlagInterfacesMetadataItem` items.
                                 mlag_interfaces_speed: Set MLAG interface speed.
                                 mlag_peer_l3_vlan:
                                    Underlay L3 peering SVI interface id.
@@ -84391,6 +86107,73 @@ class EosDesigns(EosDesignsRootModel):
                 class AdaptersItem(AvdModel):
                     """Subclass of AvdModel."""
 
+                    class LinkMetadataRulesItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "switch_pattern": {"type": str},
+                            "switch_port_pattern": {"type": str},
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        switch_pattern: str | None
+                        """
+                        Regular expression matching the full local switch hostname. If omitted, matches all switches
+                        selected by this entry.
+                        """
+                        switch_port_pattern: str | None
+                        """
+                        Regular expression matching the full expanded local interface name. If omitted, matches all
+                        interfaces selected by this entry.
+                        """
+                        transceiver: str | None
+                        """Transceiver on the fabric switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the connected endpoint."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                switch_pattern: str | UndefinedType | None = Undefined,
+                                switch_port_pattern: str | UndefinedType | None = Undefined,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                LinkMetadataRulesItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    switch_pattern:
+                                       Regular expression matching the full local switch hostname. If omitted, matches all switches
+                                       selected by this entry.
+                                    switch_port_pattern:
+                                       Regular expression matching the full expanded local interface name. If omitted, matches all
+                                       interfaces selected by this entry.
+                                    transceiver: Transceiver on the fabric switch.
+                                    peer_transceiver: Transceiver on the connected endpoint.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class LinkMetadataRules(AvdList[LinkMetadataRulesItem]):
+                        """Subclass of AvdList with `LinkMetadataRulesItem` items."""
+
+                    LinkMetadataRules._item_type = LinkMetadataRulesItem
+
                     class SwitchPorts(AvdList[str]):
                         """Subclass of AvdList with `str` items."""
 
@@ -85015,6 +86798,48 @@ class EosDesigns(EosDesignsRootModel):
                                     structured_config:
                                        Custom structured config added under port_channel_interfaces.[name=<interface>] for the EOS Config
                                        schema.
+
+                                """
+
+                    class LinkMetadata(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        transceiver: str | None
+                        """Transceiver on the fabric switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the connected endpoint."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                LinkMetadata.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    transceiver: Transceiver on the fabric switch.
+                                    peer_transceiver: Transceiver on the connected endpoint.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
 
                                 """
 
@@ -86312,12 +88137,14 @@ class EosDesigns(EosDesignsRootModel):
                     CampusLinkType._item_type = str
 
                     _fields: ClassVar[dict] = {
+                        "link_metadata_rules": {"type": LinkMetadataRules},
                         "switch_ports": {"type": SwitchPorts},
                         "switches": {"type": Switches},
                         "endpoint_ports": {"type": EndpointPorts},
                         "descriptions": {"type": Descriptions},
                         "subinterfaces": {"type": Subinterfaces},
                         "port_channel": {"type": PortChannel},
+                        "link_metadata": {"type": LinkMetadata},
                         "speed": {"type": str},
                         "description": {"type": str},
                         "profile": {"type": str},
@@ -86356,6 +88183,25 @@ class EosDesigns(EosDesignsRootModel):
                         "raw_eos_cli": {"type": str},
                         "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
                     }
+                    link_metadata_rules: LinkMetadataRules
+                    """
+                    Override physical link metadata for interfaces selected by switch and port regex patterns.
+                    Patterns
+                    must match the full local switch hostname and expanded local interface name.
+                    An omitted pattern
+                    matches all values. When both patterns are set, both must match.
+                    Rules apply only to physical
+                    interfaces selected by this adapter or network port entry.
+                    All matching rules are applied in order.
+                    Later rules override only the metadata fields they define.
+                    Interfaces without a matching rule retain
+                    their shared `link_metadata` settings.
+                    Configure rules directly on adapters or network port entries.
+                    Rules cannot be configured in port profiles.
+
+                    Subclass of AvdList with `LinkMetadataRulesItem`
+                    items.
+                    """
                     switch_ports: SwitchPorts
                     """
                     List of switch interfaces.
@@ -86418,6 +88264,16 @@ class EosDesigns(EosDesignsRootModel):
                     port_channel: PortChannel
                     """
                     Used for port-channel adapter.
+
+                    Subclass of AvdModel.
+                    """
+                    link_metadata: LinkMetadata
+                    """
+                    Shared physical link metadata applied to all physical interfaces selected by this entry.
+                    Unset
+                    fields are inherited from port profiles. Fields configured on the adapter or network port entry take
+                    precedence.
+                    Matching `link_metadata_rules` can override individual fields.
 
                     Subclass of AvdModel.
                     """
@@ -86619,12 +88475,14 @@ class EosDesigns(EosDesignsRootModel):
                         def __init__(
                             self,
                             *,
+                            link_metadata_rules: LinkMetadataRules | UndefinedType = Undefined,
                             switch_ports: SwitchPorts | UndefinedType = Undefined,
                             switches: Switches | UndefinedType = Undefined,
                             endpoint_ports: EndpointPorts | UndefinedType = Undefined,
                             descriptions: Descriptions | UndefinedType = Undefined,
                             subinterfaces: Subinterfaces | UndefinedType = Undefined,
                             port_channel: PortChannel | UndefinedType = Undefined,
+                            link_metadata: LinkMetadata | UndefinedType = Undefined,
                             speed: Speed | UndefinedType | None = Undefined,
                             description: str | UndefinedType | None = Undefined,
                             profile: str | UndefinedType | None = Undefined,
@@ -86670,6 +88528,23 @@ class EosDesigns(EosDesignsRootModel):
                             Subclass of AvdModel.
 
                             Args:
+                                link_metadata_rules:
+                                   Override physical link metadata for interfaces selected by switch and port regex patterns.
+                                   Patterns
+                                   must match the full local switch hostname and expanded local interface name.
+                                   An omitted pattern
+                                   matches all values. When both patterns are set, both must match.
+                                   Rules apply only to physical
+                                   interfaces selected by this adapter or network port entry.
+                                   All matching rules are applied in order.
+                                   Later rules override only the metadata fields they define.
+                                   Interfaces without a matching rule retain
+                                   their shared `link_metadata` settings.
+                                   Configure rules directly on adapters or network port entries.
+                                   Rules cannot be configured in port profiles.
+
+                                   Subclass of AvdList with `LinkMetadataRulesItem`
+                                   items.
                                 switch_ports:
                                    List of switch interfaces.
                                    The lists `endpoint_ports`, `switch_ports`, and `switches` must have the
@@ -86721,6 +88596,14 @@ class EosDesigns(EosDesignsRootModel):
                                    Subclass of AvdIndexedList with `SubinterfacesItem` items. Primary key is `number` (`int`).
                                 port_channel:
                                    Used for port-channel adapter.
+
+                                   Subclass of AvdModel.
+                                link_metadata:
+                                   Shared physical link metadata applied to all physical interfaces selected by this entry.
+                                   Unset
+                                   fields are inherited from port profiles. Fields configured on the adapter or network port entry take
+                                   precedence.
+                                   Matching `link_metadata_rules` can override individual fields.
 
                                    Subclass of AvdModel.
                                 speed:
@@ -86870,7 +88753,18 @@ class EosDesigns(EosDesignsRootModel):
 
                 Adapters._item_type = AdaptersItem
 
-                _fields: ClassVar[dict] = {"name": {"type": str}, "type": {"type": str}, "rack": {"type": str}, "adapters": {"type": Adapters}}
+                _fields: ClassVar[dict] = {
+                    "name": {"type": str},
+                    "type": {"type": str},
+                    "site": {"type": str},
+                    "location": {"type": str},
+                    "row": {"type": str},
+                    "rack": {"type": str},
+                    "rack_unit": {"type": str},
+                    "platform": {"type": str},
+                    "serial_number": {"type": str},
+                    "adapters": {"type": Adapters},
+                }
                 name: str
                 """Endpoint name will be used in the switchport description."""
                 type: str | None
@@ -86880,8 +88774,20 @@ class EosDesigns(EosDesignsRootModel):
                 The default value is taken from
                 `connected_endpoints_keys[].type`.
                 """
+                site: str | None
+                """Physical building or data center facility where the endpoint is located."""
+                location: str | None
+                """Room, floor, data hall, or cage within the site where the endpoint is located."""
+                row: str | None
+                """Row within the location where the endpoint is located."""
                 rack: str | None
-                """Rack is used for documentation purposes only."""
+                """Rack within the row where the endpoint is located."""
+                rack_unit: str | None
+                """Rack unit or range of rack units occupied by the endpoint."""
+                platform: str | None
+                """Hardware platform of the endpoint."""
+                serial_number: str | None
+                """Serial number of the endpoint."""
                 adapters: Adapters
                 """
                 A list of adapters, group by adapters leveraging the same port-profile.
@@ -86897,7 +88803,13 @@ class EosDesigns(EosDesignsRootModel):
                         *,
                         name: str | UndefinedType = Undefined,
                         type: str | UndefinedType | None = Undefined,
+                        site: str | UndefinedType | None = Undefined,
+                        location: str | UndefinedType | None = Undefined,
+                        row: str | UndefinedType | None = Undefined,
                         rack: str | UndefinedType | None = Undefined,
+                        rack_unit: str | UndefinedType | None = Undefined,
+                        platform: str | UndefinedType | None = Undefined,
+                        serial_number: str | UndefinedType | None = Undefined,
                         adapters: Adapters | UndefinedType = Undefined,
                     ) -> None:
                         """
@@ -86913,7 +88825,13 @@ class EosDesigns(EosDesignsRootModel):
                                This is used in descriptions and in documentation.
                                The default value is taken from
                                `connected_endpoints_keys[].type`.
-                            rack: Rack is used for documentation purposes only.
+                            site: Physical building or data center facility where the endpoint is located.
+                            location: Room, floor, data hall, or cage within the site where the endpoint is located.
+                            row: Row within the location where the endpoint is located.
+                            rack: Rack within the row where the endpoint is located.
+                            rack_unit: Rack unit or range of rack units occupied by the endpoint.
+                            platform: Hardware platform of the endpoint.
+                            serial_number: Serial number of the endpoint.
                             adapters:
                                A list of adapters, group by adapters leveraging the same port-profile.
 
@@ -86962,6 +88880,73 @@ class EosDesigns(EosDesignsRootModel):
                 class AdaptersItem(AvdModel):
                     """Subclass of AvdModel."""
 
+                    class LinkMetadataRulesItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "switch_pattern": {"type": str},
+                            "switch_port_pattern": {"type": str},
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        switch_pattern: str | None
+                        """
+                        Regular expression matching the full local switch hostname. If omitted, matches all switches
+                        selected by this entry.
+                        """
+                        switch_port_pattern: str | None
+                        """
+                        Regular expression matching the full expanded local interface name. If omitted, matches all
+                        interfaces selected by this entry.
+                        """
+                        transceiver: str | None
+                        """Transceiver on the fabric switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the connected endpoint."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                switch_pattern: str | UndefinedType | None = Undefined,
+                                switch_port_pattern: str | UndefinedType | None = Undefined,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                LinkMetadataRulesItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    switch_pattern:
+                                       Regular expression matching the full local switch hostname. If omitted, matches all switches
+                                       selected by this entry.
+                                    switch_port_pattern:
+                                       Regular expression matching the full expanded local interface name. If omitted, matches all
+                                       interfaces selected by this entry.
+                                    transceiver: Transceiver on the fabric switch.
+                                    peer_transceiver: Transceiver on the connected endpoint.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class LinkMetadataRules(AvdList[LinkMetadataRulesItem]):
+                        """Subclass of AvdList with `LinkMetadataRulesItem` items."""
+
+                    LinkMetadataRules._item_type = LinkMetadataRulesItem
+
                     class SwitchPorts(AvdList[str]):
                         """Subclass of AvdList with `str` items."""
 
@@ -87586,6 +89571,48 @@ class EosDesigns(EosDesignsRootModel):
                                     structured_config:
                                        Custom structured config added under port_channel_interfaces.[name=<interface>] for the EOS Config
                                        schema.
+
+                                """
+
+                    class LinkMetadata(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        transceiver: str | None
+                        """Transceiver on the fabric switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the connected endpoint."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                LinkMetadata.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    transceiver: Transceiver on the fabric switch.
+                                    peer_transceiver: Transceiver on the connected endpoint.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
 
                                 """
 
@@ -88883,12 +90910,14 @@ class EosDesigns(EosDesignsRootModel):
                     CampusLinkType._item_type = str
 
                     _fields: ClassVar[dict] = {
+                        "link_metadata_rules": {"type": LinkMetadataRules},
                         "switch_ports": {"type": SwitchPorts},
                         "switches": {"type": Switches},
                         "endpoint_ports": {"type": EndpointPorts},
                         "descriptions": {"type": Descriptions},
                         "subinterfaces": {"type": Subinterfaces},
                         "port_channel": {"type": PortChannel},
+                        "link_metadata": {"type": LinkMetadata},
                         "speed": {"type": str},
                         "description": {"type": str},
                         "profile": {"type": str},
@@ -88927,6 +90956,25 @@ class EosDesigns(EosDesignsRootModel):
                         "raw_eos_cli": {"type": str},
                         "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
                     }
+                    link_metadata_rules: LinkMetadataRules
+                    """
+                    Override physical link metadata for interfaces selected by switch and port regex patterns.
+                    Patterns
+                    must match the full local switch hostname and expanded local interface name.
+                    An omitted pattern
+                    matches all values. When both patterns are set, both must match.
+                    Rules apply only to physical
+                    interfaces selected by this adapter or network port entry.
+                    All matching rules are applied in order.
+                    Later rules override only the metadata fields they define.
+                    Interfaces without a matching rule retain
+                    their shared `link_metadata` settings.
+                    Configure rules directly on adapters or network port entries.
+                    Rules cannot be configured in port profiles.
+
+                    Subclass of AvdList with `LinkMetadataRulesItem`
+                    items.
+                    """
                     switch_ports: SwitchPorts
                     """
                     List of switch interfaces.
@@ -88989,6 +91037,16 @@ class EosDesigns(EosDesignsRootModel):
                     port_channel: PortChannel
                     """
                     Used for port-channel adapter.
+
+                    Subclass of AvdModel.
+                    """
+                    link_metadata: LinkMetadata
+                    """
+                    Shared physical link metadata applied to all physical interfaces selected by this entry.
+                    Unset
+                    fields are inherited from port profiles. Fields configured on the adapter or network port entry take
+                    precedence.
+                    Matching `link_metadata_rules` can override individual fields.
 
                     Subclass of AvdModel.
                     """
@@ -89190,12 +91248,14 @@ class EosDesigns(EosDesignsRootModel):
                         def __init__(
                             self,
                             *,
+                            link_metadata_rules: LinkMetadataRules | UndefinedType = Undefined,
                             switch_ports: SwitchPorts | UndefinedType = Undefined,
                             switches: Switches | UndefinedType = Undefined,
                             endpoint_ports: EndpointPorts | UndefinedType = Undefined,
                             descriptions: Descriptions | UndefinedType = Undefined,
                             subinterfaces: Subinterfaces | UndefinedType = Undefined,
                             port_channel: PortChannel | UndefinedType = Undefined,
+                            link_metadata: LinkMetadata | UndefinedType = Undefined,
                             speed: Speed | UndefinedType | None = Undefined,
                             description: str | UndefinedType | None = Undefined,
                             profile: str | UndefinedType | None = Undefined,
@@ -89241,6 +91301,23 @@ class EosDesigns(EosDesignsRootModel):
                             Subclass of AvdModel.
 
                             Args:
+                                link_metadata_rules:
+                                   Override physical link metadata for interfaces selected by switch and port regex patterns.
+                                   Patterns
+                                   must match the full local switch hostname and expanded local interface name.
+                                   An omitted pattern
+                                   matches all values. When both patterns are set, both must match.
+                                   Rules apply only to physical
+                                   interfaces selected by this adapter or network port entry.
+                                   All matching rules are applied in order.
+                                   Later rules override only the metadata fields they define.
+                                   Interfaces without a matching rule retain
+                                   their shared `link_metadata` settings.
+                                   Configure rules directly on adapters or network port entries.
+                                   Rules cannot be configured in port profiles.
+
+                                   Subclass of AvdList with `LinkMetadataRulesItem`
+                                   items.
                                 switch_ports:
                                    List of switch interfaces.
                                    The lists `endpoint_ports`, `switch_ports`, and `switches` must have the
@@ -89292,6 +91369,14 @@ class EosDesigns(EosDesignsRootModel):
                                    Subclass of AvdIndexedList with `SubinterfacesItem` items. Primary key is `number` (`int`).
                                 port_channel:
                                    Used for port-channel adapter.
+
+                                   Subclass of AvdModel.
+                                link_metadata:
+                                   Shared physical link metadata applied to all physical interfaces selected by this entry.
+                                   Unset
+                                   fields are inherited from port profiles. Fields configured on the adapter or network port entry take
+                                   precedence.
+                                   Matching `link_metadata_rules` can override individual fields.
 
                                    Subclass of AvdModel.
                                 speed:
@@ -89441,7 +91526,18 @@ class EosDesigns(EosDesignsRootModel):
 
                 Adapters._item_type = AdaptersItem
 
-                _fields: ClassVar[dict] = {"name": {"type": str}, "type": {"type": str}, "rack": {"type": str}, "adapters": {"type": Adapters}}
+                _fields: ClassVar[dict] = {
+                    "name": {"type": str},
+                    "type": {"type": str},
+                    "site": {"type": str},
+                    "location": {"type": str},
+                    "row": {"type": str},
+                    "rack": {"type": str},
+                    "rack_unit": {"type": str},
+                    "platform": {"type": str},
+                    "serial_number": {"type": str},
+                    "adapters": {"type": Adapters},
+                }
                 name: str
                 """Endpoint name will be used in the switchport description."""
                 type: str | None
@@ -89451,8 +91547,20 @@ class EosDesigns(EosDesignsRootModel):
                 The default value is taken from
                 `connected_endpoints_keys[].type`.
                 """
+                site: str | None
+                """Physical building or data center facility where the endpoint is located."""
+                location: str | None
+                """Room, floor, data hall, or cage within the site where the endpoint is located."""
+                row: str | None
+                """Row within the location where the endpoint is located."""
                 rack: str | None
-                """Rack is used for documentation purposes only."""
+                """Rack within the row where the endpoint is located."""
+                rack_unit: str | None
+                """Rack unit or range of rack units occupied by the endpoint."""
+                platform: str | None
+                """Hardware platform of the endpoint."""
+                serial_number: str | None
+                """Serial number of the endpoint."""
                 adapters: Adapters
                 """
                 A list of adapters, group by adapters leveraging the same port-profile.
@@ -89468,7 +91576,13 @@ class EosDesigns(EosDesignsRootModel):
                         *,
                         name: str | UndefinedType = Undefined,
                         type: str | UndefinedType | None = Undefined,
+                        site: str | UndefinedType | None = Undefined,
+                        location: str | UndefinedType | None = Undefined,
+                        row: str | UndefinedType | None = Undefined,
                         rack: str | UndefinedType | None = Undefined,
+                        rack_unit: str | UndefinedType | None = Undefined,
+                        platform: str | UndefinedType | None = Undefined,
+                        serial_number: str | UndefinedType | None = Undefined,
                         adapters: Adapters | UndefinedType = Undefined,
                     ) -> None:
                         """
@@ -89484,7 +91598,13 @@ class EosDesigns(EosDesignsRootModel):
                                This is used in descriptions and in documentation.
                                The default value is taken from
                                `connected_endpoints_keys[].type`.
-                            rack: Rack is used for documentation purposes only.
+                            site: Physical building or data center facility where the endpoint is located.
+                            location: Room, floor, data hall, or cage within the site where the endpoint is located.
+                            row: Row within the location where the endpoint is located.
+                            rack: Rack within the row where the endpoint is located.
+                            rack_unit: Rack unit or range of rack units occupied by the endpoint.
+                            platform: Hardware platform of the endpoint.
+                            serial_number: Serial number of the endpoint.
                             adapters:
                                A list of adapters, group by adapters leveraging the same port-profile.
 
@@ -101283,6 +103403,53 @@ class EosDesigns(EosDesignsRootModel):
 
                     UplinkInterfaces._item_type = str
 
+                    class UplinkInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        transceiver: str | None
+                        """Transceiver on the downstream switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the upstream switch."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                UplinkInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    transceiver: Transceiver on the downstream switch.
+                                    peer_transceiver: Transceiver on the upstream switch.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class UplinkInterfacesMetadata(AvdList[UplinkInterfacesMetadataItem]):
+                        """Subclass of AvdList with `UplinkInterfacesMetadataItem` items."""
+
+                    UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
+
                     class UplinkSwitchInterfaces(AvdList[str]):
                         """Subclass of AvdList with `str` items."""
 
@@ -102227,6 +104394,53 @@ class EosDesigns(EosDesignsRootModel):
                         """Subclass of AvdList with `str` items."""
 
                     MlagInterfaces._item_type = str
+
+                    class MlagInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        transceiver: str | None
+                        """Transceiver on the MLAG primary node."""
+                        peer_transceiver: str | None
+                        """Transceiver on the MLAG secondary node."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                MlagInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    transceiver: Transceiver on the MLAG primary node.
+                                    peer_transceiver: Transceiver on the MLAG secondary node.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class MlagInterfacesMetadata(AvdList[MlagInterfacesMetadataItem]):
+                        """Subclass of AvdList with `MlagInterfacesMetadataItem` items."""
+
+                    MlagInterfacesMetadata._item_type = MlagInterfacesMetadataItem
 
                     MlagInterfacesSpeed: TypeAlias = Literal[
                         "100full",
@@ -104862,7 +107076,11 @@ class EosDesigns(EosDesignsRootModel):
                         "system_mac_address": {"type": str},
                         "custom_system_mac_address": {"type": str},
                         "serial_number": {"type": str},
+                        "site": {"type": str},
+                        "location": {"type": str},
+                        "row": {"type": str},
                         "rack": {"type": str},
+                        "rack_unit": {"type": str},
                         "mgmt_ip": {"type": str},
                         "mgmt_gateway": {"type": str},
                         "ipv6_mgmt_ip": {"type": str},
@@ -104877,6 +107095,7 @@ class EosDesigns(EosDesignsRootModel):
                         "uplink_ipv4_pool": {"type": str},
                         "uplink_ipv6_pool": {"type": str},
                         "uplink_interfaces": {"type": UplinkInterfaces},
+                        "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
                         "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
                         "uplink_switches": {"type": UplinkSwitches},
                         "uplink_interface_speed": {"type": str},
@@ -104928,6 +107147,7 @@ class EosDesigns(EosDesignsRootModel):
                         "mlag_dual_primary_detection": {"type": bool, "default": False},
                         "mlag_ibgp_origin_incomplete": {"type": bool, "default": True},
                         "mlag_interfaces": {"type": MlagInterfaces},
+                        "mlag_interfaces_metadata": {"type": MlagInterfacesMetadata},
                         "mlag_interfaces_speed": {"type": str},
                         "mlag_peer_l3_vlan": {"type": int, "default": 4093},
                         "mlag_peer_l3_ipv4_pool": {"type": str},
@@ -105044,8 +107264,37 @@ class EosDesigns(EosDesignsRootModel):
                     hostvar.
                     If both are set, the setting under node type settings takes precedence.
                     """
+                    site: str | None
+                    """
+                    Physical building or data center facility where the switch is located.
+                    The node configuration value
+                    takes precedence over the global `site` value.
+                    """
+                    location: str | None
+                    """
+                    Room, floor, data hall, or cage within the site where the switch is located.
+                    The node configuration
+                    value takes precedence over the global `location` value.
+                    """
+                    row: str | None
+                    """
+                    Row within the location where the switch is located.
+                    The node configuration value takes precedence
+                    over the global `row` value.
+                    """
                     rack: str | None
-                    """Rack that the switch is located in (only used in snmp_settings location)."""
+                    """
+                    Rack within the row where the switch is located.
+                    The node configuration value takes precedence over
+                    the global `rack` value.
+                    Used for CloudVision topology tags and SNMP location settings when enabled.
+                    """
+                    rack_unit: str | None
+                    """
+                    Rack unit or range of rack units occupied by the switch.
+                    The node configuration value takes
+                    precedence over the global `rack_unit` value.
+                    """
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
@@ -105152,6 +107401,18 @@ class EosDesigns(EosDesignsRootModel):
 
 
                     Subclass of AvdList with `str` items.
+                    """
+                    uplink_interfaces_metadata: UplinkInterfacesMetadata
+                    """
+                    Physical link metadata.
+                    Entries correspond by position to the resolved uplink interfaces, after
+                    expanding ranges and applying interface defaults.
+                    Use an empty dictionary to skip an interface.
+                    If
+                    this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
+                    receive no link metadata.
+
+                    Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
                     """
                     uplink_switch_interfaces: UplinkSwitchInterfaces
                     """
@@ -105507,6 +107768,27 @@ class EosDesigns(EosDesignsRootModel):
 
 
                     Subclass of AvdList with `str` items.
+                    """
+                    mlag_interfaces_metadata: MlagInterfacesMetadata
+                    """
+                    Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
+                    Entries
+                    follow the order of the MLAG primary node's resolved `mlag_interfaces`.
+                    With CloudVision topology,
+                    metadata on the secondary node follows the discovered port connections.
+                    Use an empty dictionary to
+                    skip an interface.
+                    If this list contains fewer entries than the resolved MLAG interfaces, the
+                    remaining interfaces receive no link metadata.
+                    Configure the metadata on the MLAG node group or the
+                    MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+                    The primary
+                    node's resolved metadata is used for both ends of the link.
+                    If metadata is also configured on the
+                    secondary node, it must match the primary node's metadata.
+                    On the MLAG secondary node, `transceiver`
+                    and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
+                    Subclass of AvdList with `MlagInterfacesMetadataItem` items.
                     """
                     mlag_interfaces_speed: MlagInterfacesSpeed | None
                     """Set MLAG interface speed."""
@@ -106019,7 +108301,11 @@ class EosDesigns(EosDesignsRootModel):
                             system_mac_address: str | UndefinedType | None = Undefined,
                             custom_system_mac_address: str | UndefinedType | None = Undefined,
                             serial_number: str | UndefinedType | None = Undefined,
+                            site: str | UndefinedType | None = Undefined,
+                            location: str | UndefinedType | None = Undefined,
+                            row: str | UndefinedType | None = Undefined,
                             rack: str | UndefinedType | None = Undefined,
+                            rack_unit: str | UndefinedType | None = Undefined,
                             mgmt_ip: str | UndefinedType | None = Undefined,
                             mgmt_gateway: str | UndefinedType | None = Undefined,
                             ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -106034,6 +108320,7 @@ class EosDesigns(EosDesignsRootModel):
                             uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                             uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                             uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                            uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                             uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                             uplink_switches: UplinkSwitches | UndefinedType = Undefined,
                             uplink_interface_speed: UplinkInterfaceSpeed | UndefinedType | None = Undefined,
@@ -106085,6 +108372,7 @@ class EosDesigns(EosDesignsRootModel):
                             mlag_dual_primary_detection: bool | UndefinedType = Undefined,
                             mlag_ibgp_origin_incomplete: bool | UndefinedType = Undefined,
                             mlag_interfaces: MlagInterfaces | UndefinedType = Undefined,
+                            mlag_interfaces_metadata: MlagInterfacesMetadata | UndefinedType = Undefined,
                             mlag_interfaces_speed: MlagInterfacesSpeed | UndefinedType | None = Undefined,
                             mlag_peer_l3_vlan: int | UndefinedType = Undefined,
                             mlag_peer_l3_ipv4_pool: str | UndefinedType | None = Undefined,
@@ -106200,7 +108488,27 @@ class EosDesigns(EosDesignsRootModel):
                                    "serial_number" can also be set directly as a
                                    hostvar.
                                    If both are set, the setting under node type settings takes precedence.
-                                rack: Rack that the switch is located in (only used in snmp_settings location).
+                                site:
+                                   Physical building or data center facility where the switch is located.
+                                   The node configuration value
+                                   takes precedence over the global `site` value.
+                                location:
+                                   Room, floor, data hall, or cage within the site where the switch is located.
+                                   The node configuration
+                                   value takes precedence over the global `location` value.
+                                row:
+                                   Row within the location where the switch is located.
+                                   The node configuration value takes precedence
+                                   over the global `row` value.
+                                rack:
+                                   Rack within the row where the switch is located.
+                                   The node configuration value takes precedence over
+                                   the global `rack` value.
+                                   Used for CloudVision topology tags and SNMP location settings when enabled.
+                                rack_unit:
+                                   Rack unit or range of rack units occupied by the switch.
+                                   The node configuration value takes
+                                   precedence over the global `rack_unit` value.
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
                                    When set to 'dhcp' and
@@ -106280,6 +108588,16 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
+                                uplink_interfaces_metadata:
+                                   Physical link metadata.
+                                   Entries correspond by position to the resolved uplink interfaces, after
+                                   expanding ranges and applying interface defaults.
+                                   Use an empty dictionary to skip an interface.
+                                   If
+                                   this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
+                                   receive no link metadata.
+
+                                   Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
                                 uplink_switch_interfaces:
                                    Interfaces located on uplink switches.
 
@@ -106523,6 +108841,25 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
+                                mlag_interfaces_metadata:
+                                   Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
+                                   Entries
+                                   follow the order of the MLAG primary node's resolved `mlag_interfaces`.
+                                   With CloudVision topology,
+                                   metadata on the secondary node follows the discovered port connections.
+                                   Use an empty dictionary to
+                                   skip an interface.
+                                   If this list contains fewer entries than the resolved MLAG interfaces, the
+                                   remaining interfaces receive no link metadata.
+                                   Configure the metadata on the MLAG node group or the
+                                   MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+                                   The primary
+                                   node's resolved metadata is used for both ends of the link.
+                                   If metadata is also configured on the
+                                   secondary node, it must match the primary node's metadata.
+                                   On the MLAG secondary node, `transceiver`
+                                   and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
+                                   Subclass of AvdList with `MlagInterfacesMetadataItem` items.
                                 mlag_interfaces_speed: Set MLAG interface speed.
                                 mlag_peer_l3_vlan:
                                    Underlay L3 peering SVI interface id.
@@ -107166,6 +109503,53 @@ class EosDesigns(EosDesignsRootModel):
                             """Subclass of AvdList with `str` items."""
 
                         UplinkInterfaces._item_type = str
+
+                        class UplinkInterfacesMetadataItem(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            _fields: ClassVar[dict] = {
+                                "transceiver": {"type": str},
+                                "peer_transceiver": {"type": str},
+                                "media": {"type": str},
+                                "cable_path": {"type": str},
+                            }
+                            transceiver: str | None
+                            """Transceiver on the downstream switch."""
+                            peer_transceiver: str | None
+                            """Transceiver on the upstream switch."""
+                            media: str | None
+                            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                            cable_path: str | None
+                            """Identifier of the physical route between the two interfaces."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(
+                                    self,
+                                    *,
+                                    transceiver: str | UndefinedType | None = Undefined,
+                                    peer_transceiver: str | UndefinedType | None = Undefined,
+                                    media: str | UndefinedType | None = Undefined,
+                                    cable_path: str | UndefinedType | None = Undefined,
+                                ) -> None:
+                                    """
+                                    UplinkInterfacesMetadataItem.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        transceiver: Transceiver on the downstream switch.
+                                        peer_transceiver: Transceiver on the upstream switch.
+                                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                        cable_path: Identifier of the physical route between the two interfaces.
+
+                                    """
+
+                        class UplinkInterfacesMetadata(AvdList[UplinkInterfacesMetadataItem]):
+                            """Subclass of AvdList with `UplinkInterfacesMetadataItem` items."""
+
+                        UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
 
                         class UplinkSwitchInterfaces(AvdList[str]):
                             """Subclass of AvdList with `str` items."""
@@ -108111,6 +110495,53 @@ class EosDesigns(EosDesignsRootModel):
                             """Subclass of AvdList with `str` items."""
 
                         MlagInterfaces._item_type = str
+
+                        class MlagInterfacesMetadataItem(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            _fields: ClassVar[dict] = {
+                                "transceiver": {"type": str},
+                                "peer_transceiver": {"type": str},
+                                "media": {"type": str},
+                                "cable_path": {"type": str},
+                            }
+                            transceiver: str | None
+                            """Transceiver on the MLAG primary node."""
+                            peer_transceiver: str | None
+                            """Transceiver on the MLAG secondary node."""
+                            media: str | None
+                            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                            cable_path: str | None
+                            """Identifier of the physical route between the two interfaces."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(
+                                    self,
+                                    *,
+                                    transceiver: str | UndefinedType | None = Undefined,
+                                    peer_transceiver: str | UndefinedType | None = Undefined,
+                                    media: str | UndefinedType | None = Undefined,
+                                    cable_path: str | UndefinedType | None = Undefined,
+                                ) -> None:
+                                    """
+                                    MlagInterfacesMetadataItem.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        transceiver: Transceiver on the MLAG primary node.
+                                        peer_transceiver: Transceiver on the MLAG secondary node.
+                                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                        cable_path: Identifier of the physical route between the two interfaces.
+
+                                    """
+
+                        class MlagInterfacesMetadata(AvdList[MlagInterfacesMetadataItem]):
+                            """Subclass of AvdList with `MlagInterfacesMetadataItem` items."""
+
+                        MlagInterfacesMetadata._item_type = MlagInterfacesMetadataItem
 
                         MlagInterfacesSpeed: TypeAlias = Literal[
                             "100full",
@@ -110757,7 +113188,11 @@ class EosDesigns(EosDesignsRootModel):
                             "system_mac_address": {"type": str},
                             "custom_system_mac_address": {"type": str},
                             "serial_number": {"type": str},
+                            "site": {"type": str},
+                            "location": {"type": str},
+                            "row": {"type": str},
                             "rack": {"type": str},
+                            "rack_unit": {"type": str},
                             "mgmt_ip": {"type": str},
                             "mgmt_gateway": {"type": str},
                             "ipv6_mgmt_ip": {"type": str},
@@ -110772,6 +113207,7 @@ class EosDesigns(EosDesignsRootModel):
                             "uplink_ipv4_pool": {"type": str},
                             "uplink_ipv6_pool": {"type": str},
                             "uplink_interfaces": {"type": UplinkInterfaces},
+                            "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
                             "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
                             "uplink_switches": {"type": UplinkSwitches},
                             "uplink_interface_speed": {"type": str},
@@ -110823,6 +113259,7 @@ class EosDesigns(EosDesignsRootModel):
                             "mlag_dual_primary_detection": {"type": bool, "default": False},
                             "mlag_ibgp_origin_incomplete": {"type": bool, "default": True},
                             "mlag_interfaces": {"type": MlagInterfaces},
+                            "mlag_interfaces_metadata": {"type": MlagInterfacesMetadata},
                             "mlag_interfaces_speed": {"type": str},
                             "mlag_peer_l3_vlan": {"type": int, "default": 4093},
                             "mlag_peer_l3_ipv4_pool": {"type": str},
@@ -110949,8 +113386,37 @@ class EosDesigns(EosDesignsRootModel):
                         hostvar.
                         If both are set, the setting under node type settings takes precedence.
                         """
+                        site: str | None
+                        """
+                        Physical building or data center facility where the switch is located.
+                        The node configuration value
+                        takes precedence over the global `site` value.
+                        """
+                        location: str | None
+                        """
+                        Room, floor, data hall, or cage within the site where the switch is located.
+                        The node configuration
+                        value takes precedence over the global `location` value.
+                        """
+                        row: str | None
+                        """
+                        Row within the location where the switch is located.
+                        The node configuration value takes precedence
+                        over the global `row` value.
+                        """
                         rack: str | None
-                        """Rack that the switch is located in (only used in snmp_settings location)."""
+                        """
+                        Rack within the row where the switch is located.
+                        The node configuration value takes precedence over
+                        the global `rack` value.
+                        Used for CloudVision topology tags and SNMP location settings when enabled.
+                        """
+                        rack_unit: str | None
+                        """
+                        Rack unit or range of rack units occupied by the switch.
+                        The node configuration value takes
+                        precedence over the global `rack_unit` value.
+                        """
                         mgmt_ip: str | None
                         """
                         Node management interface IPv4 address/Mask or 'dhcp'.
@@ -111057,6 +113523,18 @@ class EosDesigns(EosDesignsRootModel):
 
 
                         Subclass of AvdList with `str` items.
+                        """
+                        uplink_interfaces_metadata: UplinkInterfacesMetadata
+                        """
+                        Physical link metadata.
+                        Entries correspond by position to the resolved uplink interfaces, after
+                        expanding ranges and applying interface defaults.
+                        Use an empty dictionary to skip an interface.
+                        If
+                        this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
+                        receive no link metadata.
+
+                        Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
                         """
                         uplink_switch_interfaces: UplinkSwitchInterfaces
                         """
@@ -111412,6 +113890,27 @@ class EosDesigns(EosDesignsRootModel):
 
 
                         Subclass of AvdList with `str` items.
+                        """
+                        mlag_interfaces_metadata: MlagInterfacesMetadata
+                        """
+                        Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
+                        Entries
+                        follow the order of the MLAG primary node's resolved `mlag_interfaces`.
+                        With CloudVision topology,
+                        metadata on the secondary node follows the discovered port connections.
+                        Use an empty dictionary to
+                        skip an interface.
+                        If this list contains fewer entries than the resolved MLAG interfaces, the
+                        remaining interfaces receive no link metadata.
+                        Configure the metadata on the MLAG node group or the
+                        MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+                        The primary
+                        node's resolved metadata is used for both ends of the link.
+                        If metadata is also configured on the
+                        secondary node, it must match the primary node's metadata.
+                        On the MLAG secondary node, `transceiver`
+                        and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
+                        Subclass of AvdList with `MlagInterfacesMetadataItem` items.
                         """
                         mlag_interfaces_speed: MlagInterfacesSpeed | None
                         """Set MLAG interface speed."""
@@ -111926,7 +114425,11 @@ class EosDesigns(EosDesignsRootModel):
                                 system_mac_address: str | UndefinedType | None = Undefined,
                                 custom_system_mac_address: str | UndefinedType | None = Undefined,
                                 serial_number: str | UndefinedType | None = Undefined,
+                                site: str | UndefinedType | None = Undefined,
+                                location: str | UndefinedType | None = Undefined,
+                                row: str | UndefinedType | None = Undefined,
                                 rack: str | UndefinedType | None = Undefined,
+                                rack_unit: str | UndefinedType | None = Undefined,
                                 mgmt_ip: str | UndefinedType | None = Undefined,
                                 mgmt_gateway: str | UndefinedType | None = Undefined,
                                 ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -111941,6 +114444,7 @@ class EosDesigns(EosDesignsRootModel):
                                 uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                                 uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                                 uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                                uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                                 uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                                 uplink_switches: UplinkSwitches | UndefinedType = Undefined,
                                 uplink_interface_speed: UplinkInterfaceSpeed | UndefinedType | None = Undefined,
@@ -111992,6 +114496,7 @@ class EosDesigns(EosDesignsRootModel):
                                 mlag_dual_primary_detection: bool | UndefinedType = Undefined,
                                 mlag_ibgp_origin_incomplete: bool | UndefinedType = Undefined,
                                 mlag_interfaces: MlagInterfaces | UndefinedType = Undefined,
+                                mlag_interfaces_metadata: MlagInterfacesMetadata | UndefinedType = Undefined,
                                 mlag_interfaces_speed: MlagInterfacesSpeed | UndefinedType | None = Undefined,
                                 mlag_peer_l3_vlan: int | UndefinedType = Undefined,
                                 mlag_peer_l3_ipv4_pool: str | UndefinedType | None = Undefined,
@@ -112114,7 +114619,27 @@ class EosDesigns(EosDesignsRootModel):
                                        "serial_number" can also be set directly as a
                                        hostvar.
                                        If both are set, the setting under node type settings takes precedence.
-                                    rack: Rack that the switch is located in (only used in snmp_settings location).
+                                    site:
+                                       Physical building or data center facility where the switch is located.
+                                       The node configuration value
+                                       takes precedence over the global `site` value.
+                                    location:
+                                       Room, floor, data hall, or cage within the site where the switch is located.
+                                       The node configuration
+                                       value takes precedence over the global `location` value.
+                                    row:
+                                       Row within the location where the switch is located.
+                                       The node configuration value takes precedence
+                                       over the global `row` value.
+                                    rack:
+                                       Rack within the row where the switch is located.
+                                       The node configuration value takes precedence over
+                                       the global `rack` value.
+                                       Used for CloudVision topology tags and SNMP location settings when enabled.
+                                    rack_unit:
+                                       Rack unit or range of rack units occupied by the switch.
+                                       The node configuration value takes
+                                       precedence over the global `rack_unit` value.
                                     mgmt_ip:
                                        Node management interface IPv4 address/Mask or 'dhcp'.
                                        When set to 'dhcp' and
@@ -112194,6 +114719,16 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                        Subclass of AvdList with `str` items.
+                                    uplink_interfaces_metadata:
+                                       Physical link metadata.
+                                       Entries correspond by position to the resolved uplink interfaces, after
+                                       expanding ranges and applying interface defaults.
+                                       Use an empty dictionary to skip an interface.
+                                       If
+                                       this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
+                                       receive no link metadata.
+
+                                       Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
                                     uplink_switch_interfaces:
                                        Interfaces located on uplink switches.
 
@@ -112437,6 +114972,25 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                        Subclass of AvdList with `str` items.
+                                    mlag_interfaces_metadata:
+                                       Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
+                                       Entries
+                                       follow the order of the MLAG primary node's resolved `mlag_interfaces`.
+                                       With CloudVision topology,
+                                       metadata on the secondary node follows the discovered port connections.
+                                       Use an empty dictionary to
+                                       skip an interface.
+                                       If this list contains fewer entries than the resolved MLAG interfaces, the
+                                       remaining interfaces receive no link metadata.
+                                       Configure the metadata on the MLAG node group or the
+                                       MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+                                       The primary
+                                       node's resolved metadata is used for both ends of the link.
+                                       If metadata is also configured on the
+                                       secondary node, it must match the primary node's metadata.
+                                       On the MLAG secondary node, `transceiver`
+                                       and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
+                                       Subclass of AvdList with `MlagInterfacesMetadataItem` items.
                                     mlag_interfaces_speed: Set MLAG interface speed.
                                     mlag_peer_l3_vlan:
                                        Underlay L3 peering SVI interface id.
@@ -113005,6 +115559,53 @@ class EosDesigns(EosDesignsRootModel):
                         """Subclass of AvdList with `str` items."""
 
                     UplinkInterfaces._item_type = str
+
+                    class UplinkInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        transceiver: str | None
+                        """Transceiver on the downstream switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the upstream switch."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                UplinkInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    transceiver: Transceiver on the downstream switch.
+                                    peer_transceiver: Transceiver on the upstream switch.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class UplinkInterfacesMetadata(AvdList[UplinkInterfacesMetadataItem]):
+                        """Subclass of AvdList with `UplinkInterfacesMetadataItem` items."""
+
+                    UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
 
                     class UplinkSwitchInterfaces(AvdList[str]):
                         """Subclass of AvdList with `str` items."""
@@ -113950,6 +116551,53 @@ class EosDesigns(EosDesignsRootModel):
                         """Subclass of AvdList with `str` items."""
 
                     MlagInterfaces._item_type = str
+
+                    class MlagInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        transceiver: str | None
+                        """Transceiver on the MLAG primary node."""
+                        peer_transceiver: str | None
+                        """Transceiver on the MLAG secondary node."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                MlagInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    transceiver: Transceiver on the MLAG primary node.
+                                    peer_transceiver: Transceiver on the MLAG secondary node.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class MlagInterfacesMetadata(AvdList[MlagInterfacesMetadataItem]):
+                        """Subclass of AvdList with `MlagInterfacesMetadataItem` items."""
+
+                    MlagInterfacesMetadata._item_type = MlagInterfacesMetadataItem
 
                     MlagInterfacesSpeed: TypeAlias = Literal[
                         "100full",
@@ -116587,7 +119235,11 @@ class EosDesigns(EosDesignsRootModel):
                         "system_mac_address": {"type": str},
                         "custom_system_mac_address": {"type": str},
                         "serial_number": {"type": str},
+                        "site": {"type": str},
+                        "location": {"type": str},
+                        "row": {"type": str},
                         "rack": {"type": str},
+                        "rack_unit": {"type": str},
                         "mgmt_ip": {"type": str},
                         "mgmt_gateway": {"type": str},
                         "ipv6_mgmt_ip": {"type": str},
@@ -116602,6 +119254,7 @@ class EosDesigns(EosDesignsRootModel):
                         "uplink_ipv4_pool": {"type": str},
                         "uplink_ipv6_pool": {"type": str},
                         "uplink_interfaces": {"type": UplinkInterfaces},
+                        "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
                         "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
                         "uplink_switches": {"type": UplinkSwitches},
                         "uplink_interface_speed": {"type": str},
@@ -116653,6 +119306,7 @@ class EosDesigns(EosDesignsRootModel):
                         "mlag_dual_primary_detection": {"type": bool, "default": False},
                         "mlag_ibgp_origin_incomplete": {"type": bool, "default": True},
                         "mlag_interfaces": {"type": MlagInterfaces},
+                        "mlag_interfaces_metadata": {"type": MlagInterfacesMetadata},
                         "mlag_interfaces_speed": {"type": str},
                         "mlag_peer_l3_vlan": {"type": int, "default": 4093},
                         "mlag_peer_l3_ipv4_pool": {"type": str},
@@ -116782,8 +119436,37 @@ class EosDesigns(EosDesignsRootModel):
                     hostvar.
                     If both are set, the setting under node type settings takes precedence.
                     """
+                    site: str | None
+                    """
+                    Physical building or data center facility where the switch is located.
+                    The node configuration value
+                    takes precedence over the global `site` value.
+                    """
+                    location: str | None
+                    """
+                    Room, floor, data hall, or cage within the site where the switch is located.
+                    The node configuration
+                    value takes precedence over the global `location` value.
+                    """
+                    row: str | None
+                    """
+                    Row within the location where the switch is located.
+                    The node configuration value takes precedence
+                    over the global `row` value.
+                    """
                     rack: str | None
-                    """Rack that the switch is located in (only used in snmp_settings location)."""
+                    """
+                    Rack within the row where the switch is located.
+                    The node configuration value takes precedence over
+                    the global `rack` value.
+                    Used for CloudVision topology tags and SNMP location settings when enabled.
+                    """
+                    rack_unit: str | None
+                    """
+                    Rack unit or range of rack units occupied by the switch.
+                    The node configuration value takes
+                    precedence over the global `rack_unit` value.
+                    """
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
@@ -116890,6 +119573,18 @@ class EosDesigns(EosDesignsRootModel):
 
 
                     Subclass of AvdList with `str` items.
+                    """
+                    uplink_interfaces_metadata: UplinkInterfacesMetadata
+                    """
+                    Physical link metadata.
+                    Entries correspond by position to the resolved uplink interfaces, after
+                    expanding ranges and applying interface defaults.
+                    Use an empty dictionary to skip an interface.
+                    If
+                    this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
+                    receive no link metadata.
+
+                    Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
                     """
                     uplink_switch_interfaces: UplinkSwitchInterfaces
                     """
@@ -117245,6 +119940,27 @@ class EosDesigns(EosDesignsRootModel):
 
 
                     Subclass of AvdList with `str` items.
+                    """
+                    mlag_interfaces_metadata: MlagInterfacesMetadata
+                    """
+                    Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
+                    Entries
+                    follow the order of the MLAG primary node's resolved `mlag_interfaces`.
+                    With CloudVision topology,
+                    metadata on the secondary node follows the discovered port connections.
+                    Use an empty dictionary to
+                    skip an interface.
+                    If this list contains fewer entries than the resolved MLAG interfaces, the
+                    remaining interfaces receive no link metadata.
+                    Configure the metadata on the MLAG node group or the
+                    MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+                    The primary
+                    node's resolved metadata is used for both ends of the link.
+                    If metadata is also configured on the
+                    secondary node, it must match the primary node's metadata.
+                    On the MLAG secondary node, `transceiver`
+                    and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
+                    Subclass of AvdList with `MlagInterfacesMetadataItem` items.
                     """
                     mlag_interfaces_speed: MlagInterfacesSpeed | None
                     """Set MLAG interface speed."""
@@ -117759,7 +120475,11 @@ class EosDesigns(EosDesignsRootModel):
                             system_mac_address: str | UndefinedType | None = Undefined,
                             custom_system_mac_address: str | UndefinedType | None = Undefined,
                             serial_number: str | UndefinedType | None = Undefined,
+                            site: str | UndefinedType | None = Undefined,
+                            location: str | UndefinedType | None = Undefined,
+                            row: str | UndefinedType | None = Undefined,
                             rack: str | UndefinedType | None = Undefined,
+                            rack_unit: str | UndefinedType | None = Undefined,
                             mgmt_ip: str | UndefinedType | None = Undefined,
                             mgmt_gateway: str | UndefinedType | None = Undefined,
                             ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -117774,6 +120494,7 @@ class EosDesigns(EosDesignsRootModel):
                             uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                             uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                             uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                            uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                             uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                             uplink_switches: UplinkSwitches | UndefinedType = Undefined,
                             uplink_interface_speed: UplinkInterfaceSpeed | UndefinedType | None = Undefined,
@@ -117825,6 +120546,7 @@ class EosDesigns(EosDesignsRootModel):
                             mlag_dual_primary_detection: bool | UndefinedType = Undefined,
                             mlag_ibgp_origin_incomplete: bool | UndefinedType = Undefined,
                             mlag_interfaces: MlagInterfaces | UndefinedType = Undefined,
+                            mlag_interfaces_metadata: MlagInterfacesMetadata | UndefinedType = Undefined,
                             mlag_interfaces_speed: MlagInterfacesSpeed | UndefinedType | None = Undefined,
                             mlag_peer_l3_vlan: int | UndefinedType = Undefined,
                             mlag_peer_l3_ipv4_pool: str | UndefinedType | None = Undefined,
@@ -117949,7 +120671,27 @@ class EosDesigns(EosDesignsRootModel):
                                    "serial_number" can also be set directly as a
                                    hostvar.
                                    If both are set, the setting under node type settings takes precedence.
-                                rack: Rack that the switch is located in (only used in snmp_settings location).
+                                site:
+                                   Physical building or data center facility where the switch is located.
+                                   The node configuration value
+                                   takes precedence over the global `site` value.
+                                location:
+                                   Room, floor, data hall, or cage within the site where the switch is located.
+                                   The node configuration
+                                   value takes precedence over the global `location` value.
+                                row:
+                                   Row within the location where the switch is located.
+                                   The node configuration value takes precedence
+                                   over the global `row` value.
+                                rack:
+                                   Rack within the row where the switch is located.
+                                   The node configuration value takes precedence over
+                                   the global `rack` value.
+                                   Used for CloudVision topology tags and SNMP location settings when enabled.
+                                rack_unit:
+                                   Rack unit or range of rack units occupied by the switch.
+                                   The node configuration value takes
+                                   precedence over the global `rack_unit` value.
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
                                    When set to 'dhcp' and
@@ -118029,6 +120771,16 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
+                                uplink_interfaces_metadata:
+                                   Physical link metadata.
+                                   Entries correspond by position to the resolved uplink interfaces, after
+                                   expanding ranges and applying interface defaults.
+                                   Use an empty dictionary to skip an interface.
+                                   If
+                                   this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
+                                   receive no link metadata.
+
+                                   Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
                                 uplink_switch_interfaces:
                                    Interfaces located on uplink switches.
 
@@ -118272,6 +121024,25 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
+                                mlag_interfaces_metadata:
+                                   Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
+                                   Entries
+                                   follow the order of the MLAG primary node's resolved `mlag_interfaces`.
+                                   With CloudVision topology,
+                                   metadata on the secondary node follows the discovered port connections.
+                                   Use an empty dictionary to
+                                   skip an interface.
+                                   If this list contains fewer entries than the resolved MLAG interfaces, the
+                                   remaining interfaces receive no link metadata.
+                                   Configure the metadata on the MLAG node group or the
+                                   MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+                                   The primary
+                                   node's resolved metadata is used for both ends of the link.
+                                   If metadata is also configured on the
+                                   secondary node, it must match the primary node's metadata.
+                                   On the MLAG secondary node, `transceiver`
+                                   and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
+                                   Subclass of AvdList with `MlagInterfacesMetadataItem` items.
                                 mlag_interfaces_speed: Set MLAG interface speed.
                                 mlag_peer_l3_vlan:
                                    Underlay L3 peering SVI interface id.
@@ -118915,6 +121686,53 @@ class EosDesigns(EosDesignsRootModel):
                         """Subclass of AvdList with `str` items."""
 
                     UplinkInterfaces._item_type = str
+
+                    class UplinkInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        transceiver: str | None
+                        """Transceiver on the downstream switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the upstream switch."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                UplinkInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    transceiver: Transceiver on the downstream switch.
+                                    peer_transceiver: Transceiver on the upstream switch.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class UplinkInterfacesMetadata(AvdList[UplinkInterfacesMetadataItem]):
+                        """Subclass of AvdList with `UplinkInterfacesMetadataItem` items."""
+
+                    UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
 
                     class UplinkSwitchInterfaces(AvdList[str]):
                         """Subclass of AvdList with `str` items."""
@@ -119860,6 +122678,53 @@ class EosDesigns(EosDesignsRootModel):
                         """Subclass of AvdList with `str` items."""
 
                     MlagInterfaces._item_type = str
+
+                    class MlagInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        transceiver: str | None
+                        """Transceiver on the MLAG primary node."""
+                        peer_transceiver: str | None
+                        """Transceiver on the MLAG secondary node."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                MlagInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    transceiver: Transceiver on the MLAG primary node.
+                                    peer_transceiver: Transceiver on the MLAG secondary node.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class MlagInterfacesMetadata(AvdList[MlagInterfacesMetadataItem]):
+                        """Subclass of AvdList with `MlagInterfacesMetadataItem` items."""
+
+                    MlagInterfacesMetadata._item_type = MlagInterfacesMetadataItem
 
                     MlagInterfacesSpeed: TypeAlias = Literal[
                         "100full",
@@ -122497,7 +125362,11 @@ class EosDesigns(EosDesignsRootModel):
                         "system_mac_address": {"type": str},
                         "custom_system_mac_address": {"type": str},
                         "serial_number": {"type": str},
+                        "site": {"type": str},
+                        "location": {"type": str},
+                        "row": {"type": str},
                         "rack": {"type": str},
+                        "rack_unit": {"type": str},
                         "mgmt_ip": {"type": str},
                         "mgmt_gateway": {"type": str},
                         "ipv6_mgmt_ip": {"type": str},
@@ -122512,6 +125381,7 @@ class EosDesigns(EosDesignsRootModel):
                         "uplink_ipv4_pool": {"type": str},
                         "uplink_ipv6_pool": {"type": str},
                         "uplink_interfaces": {"type": UplinkInterfaces},
+                        "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
                         "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
                         "uplink_switches": {"type": UplinkSwitches},
                         "uplink_interface_speed": {"type": str},
@@ -122563,6 +125433,7 @@ class EosDesigns(EosDesignsRootModel):
                         "mlag_dual_primary_detection": {"type": bool, "default": False},
                         "mlag_ibgp_origin_incomplete": {"type": bool, "default": True},
                         "mlag_interfaces": {"type": MlagInterfaces},
+                        "mlag_interfaces_metadata": {"type": MlagInterfacesMetadata},
                         "mlag_interfaces_speed": {"type": str},
                         "mlag_peer_l3_vlan": {"type": int, "default": 4093},
                         "mlag_peer_l3_ipv4_pool": {"type": str},
@@ -122689,8 +125560,37 @@ class EosDesigns(EosDesignsRootModel):
                     hostvar.
                     If both are set, the setting under node type settings takes precedence.
                     """
+                    site: str | None
+                    """
+                    Physical building or data center facility where the switch is located.
+                    The node configuration value
+                    takes precedence over the global `site` value.
+                    """
+                    location: str | None
+                    """
+                    Room, floor, data hall, or cage within the site where the switch is located.
+                    The node configuration
+                    value takes precedence over the global `location` value.
+                    """
+                    row: str | None
+                    """
+                    Row within the location where the switch is located.
+                    The node configuration value takes precedence
+                    over the global `row` value.
+                    """
                     rack: str | None
-                    """Rack that the switch is located in (only used in snmp_settings location)."""
+                    """
+                    Rack within the row where the switch is located.
+                    The node configuration value takes precedence over
+                    the global `rack` value.
+                    Used for CloudVision topology tags and SNMP location settings when enabled.
+                    """
+                    rack_unit: str | None
+                    """
+                    Rack unit or range of rack units occupied by the switch.
+                    The node configuration value takes
+                    precedence over the global `rack_unit` value.
+                    """
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
@@ -122797,6 +125697,18 @@ class EosDesigns(EosDesignsRootModel):
 
 
                     Subclass of AvdList with `str` items.
+                    """
+                    uplink_interfaces_metadata: UplinkInterfacesMetadata
+                    """
+                    Physical link metadata.
+                    Entries correspond by position to the resolved uplink interfaces, after
+                    expanding ranges and applying interface defaults.
+                    Use an empty dictionary to skip an interface.
+                    If
+                    this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
+                    receive no link metadata.
+
+                    Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
                     """
                     uplink_switch_interfaces: UplinkSwitchInterfaces
                     """
@@ -123152,6 +126064,27 @@ class EosDesigns(EosDesignsRootModel):
 
 
                     Subclass of AvdList with `str` items.
+                    """
+                    mlag_interfaces_metadata: MlagInterfacesMetadata
+                    """
+                    Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
+                    Entries
+                    follow the order of the MLAG primary node's resolved `mlag_interfaces`.
+                    With CloudVision topology,
+                    metadata on the secondary node follows the discovered port connections.
+                    Use an empty dictionary to
+                    skip an interface.
+                    If this list contains fewer entries than the resolved MLAG interfaces, the
+                    remaining interfaces receive no link metadata.
+                    Configure the metadata on the MLAG node group or the
+                    MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+                    The primary
+                    node's resolved metadata is used for both ends of the link.
+                    If metadata is also configured on the
+                    secondary node, it must match the primary node's metadata.
+                    On the MLAG secondary node, `transceiver`
+                    and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
+                    Subclass of AvdList with `MlagInterfacesMetadataItem` items.
                     """
                     mlag_interfaces_speed: MlagInterfacesSpeed | None
                     """Set MLAG interface speed."""
@@ -123666,7 +126599,11 @@ class EosDesigns(EosDesignsRootModel):
                             system_mac_address: str | UndefinedType | None = Undefined,
                             custom_system_mac_address: str | UndefinedType | None = Undefined,
                             serial_number: str | UndefinedType | None = Undefined,
+                            site: str | UndefinedType | None = Undefined,
+                            location: str | UndefinedType | None = Undefined,
+                            row: str | UndefinedType | None = Undefined,
                             rack: str | UndefinedType | None = Undefined,
+                            rack_unit: str | UndefinedType | None = Undefined,
                             mgmt_ip: str | UndefinedType | None = Undefined,
                             mgmt_gateway: str | UndefinedType | None = Undefined,
                             ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -123681,6 +126618,7 @@ class EosDesigns(EosDesignsRootModel):
                             uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                             uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                             uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                            uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                             uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                             uplink_switches: UplinkSwitches | UndefinedType = Undefined,
                             uplink_interface_speed: UplinkInterfaceSpeed | UndefinedType | None = Undefined,
@@ -123732,6 +126670,7 @@ class EosDesigns(EosDesignsRootModel):
                             mlag_dual_primary_detection: bool | UndefinedType = Undefined,
                             mlag_ibgp_origin_incomplete: bool | UndefinedType = Undefined,
                             mlag_interfaces: MlagInterfaces | UndefinedType = Undefined,
+                            mlag_interfaces_metadata: MlagInterfacesMetadata | UndefinedType = Undefined,
                             mlag_interfaces_speed: MlagInterfacesSpeed | UndefinedType | None = Undefined,
                             mlag_peer_l3_vlan: int | UndefinedType = Undefined,
                             mlag_peer_l3_ipv4_pool: str | UndefinedType | None = Undefined,
@@ -123854,7 +126793,27 @@ class EosDesigns(EosDesignsRootModel):
                                    "serial_number" can also be set directly as a
                                    hostvar.
                                    If both are set, the setting under node type settings takes precedence.
-                                rack: Rack that the switch is located in (only used in snmp_settings location).
+                                site:
+                                   Physical building or data center facility where the switch is located.
+                                   The node configuration value
+                                   takes precedence over the global `site` value.
+                                location:
+                                   Room, floor, data hall, or cage within the site where the switch is located.
+                                   The node configuration
+                                   value takes precedence over the global `location` value.
+                                row:
+                                   Row within the location where the switch is located.
+                                   The node configuration value takes precedence
+                                   over the global `row` value.
+                                rack:
+                                   Rack within the row where the switch is located.
+                                   The node configuration value takes precedence over
+                                   the global `rack` value.
+                                   Used for CloudVision topology tags and SNMP location settings when enabled.
+                                rack_unit:
+                                   Rack unit or range of rack units occupied by the switch.
+                                   The node configuration value takes
+                                   precedence over the global `rack_unit` value.
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
                                    When set to 'dhcp' and
@@ -123934,6 +126893,16 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
+                                uplink_interfaces_metadata:
+                                   Physical link metadata.
+                                   Entries correspond by position to the resolved uplink interfaces, after
+                                   expanding ranges and applying interface defaults.
+                                   Use an empty dictionary to skip an interface.
+                                   If
+                                   this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
+                                   receive no link metadata.
+
+                                   Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
                                 uplink_switch_interfaces:
                                    Interfaces located on uplink switches.
 
@@ -124177,6 +127146,25 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
+                                mlag_interfaces_metadata:
+                                   Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
+                                   Entries
+                                   follow the order of the MLAG primary node's resolved `mlag_interfaces`.
+                                   With CloudVision topology,
+                                   metadata on the secondary node follows the discovered port connections.
+                                   Use an empty dictionary to
+                                   skip an interface.
+                                   If this list contains fewer entries than the resolved MLAG interfaces, the
+                                   remaining interfaces receive no link metadata.
+                                   Configure the metadata on the MLAG node group or the
+                                   MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+                                   The primary
+                                   node's resolved metadata is used for both ends of the link.
+                                   If metadata is also configured on the
+                                   secondary node, it must match the primary node's metadata.
+                                   On the MLAG secondary node, `transceiver`
+                                   and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
+                                   Subclass of AvdList with `MlagInterfacesMetadataItem` items.
                                 mlag_interfaces_speed: Set MLAG interface speed.
                                 mlag_peer_l3_vlan:
                                    Underlay L3 peering SVI interface id.
@@ -124757,6 +127745,11 @@ class EosDesigns(EosDesignsRootModel):
         "default_underlay_p2p_ethernet_description": {"type": str, "default": "P2P_{peer}_{peer_interface}{vrf?<_VRF_}"},
         "default_underlay_p2p_port_channel_description": {"type": str, "default": "P2P_{peer}_{peer_interface}"},
         "default_vrf_diag_loopback_description": {"type": str, "default": "DIAG_VRF_{vrf}"},
+        "site": {"type": str},
+        "location": {"type": str},
+        "row": {"type": str},
+        "rack": {"type": str},
+        "rack_unit": {"type": str},
         "device_profile": {"type": str},
         "device_profiles": {"type": DeviceProfiles},
         "devices": {"type": Devices},
@@ -126624,6 +129617,38 @@ class EosDesigns(EosDesignsRootModel):
 
     Default value: `"DIAG_VRF_{vrf}"`
     """
+    site: str | None
+    """
+    Physical building or data center facility where the switch is located.
+    Can also be defined in node
+    configuration. The node configuration value takes precedence when both values are set.
+    """
+    location: str | None
+    """
+    Room, floor, data hall, or cage within the site where the switch is located.
+    Can also be defined in
+    node configuration. The node configuration value takes precedence when both values are set.
+    """
+    row: str | None
+    """
+    Row within the location where the switch is located.
+    Can also be defined in node configuration. The
+    node configuration value takes precedence when both values are set.
+    """
+    rack: str | None
+    """
+    Rack within the row where the switch is located.
+    Can also be defined in node configuration. The node
+    configuration value takes precedence when both values are set.
+    Used for CloudVision topology tags,
+    SNMP location settings, and node ID pool templates that reference `rack`.
+    """
+    rack_unit: str | None
+    """
+    Rack unit or range of rack units occupied by the switch.
+    Can also be defined in node configuration.
+    The node configuration value takes precedence when both values are set.
+    """
     device_profile: str | None
     """
     PREVIEW - This datamodel is still under development and may change or get removed at any time.
@@ -127766,7 +130791,12 @@ class EosDesigns(EosDesignsRootModel):
     Optional profiles to share common settings for connected_endpoints and/or network_ports.
     Keys are
     the same used under endpoints adapters. Keys defined under endpoints adapters take precedence.
-    Subclass of AvdIndexedList with `PortProfilesItem` items. Primary key is `profile` (`str`).
+    Shared `link_metadata` can be configured in profiles. Configure `link_metadata_rules` directly on
+    adapters or network port entries.
+
+
+    Subclass of AvdIndexedList with `PortProfilesItem` items.
+    Primary key is `profile` (`str`).
     """
     ptp_profiles: PtpProfiles
     """
@@ -128349,6 +131379,11 @@ class EosDesigns(EosDesignsRootModel):
             default_underlay_p2p_ethernet_description: str | UndefinedType = Undefined,
             default_underlay_p2p_port_channel_description: str | UndefinedType = Undefined,
             default_vrf_diag_loopback_description: str | UndefinedType = Undefined,
+            site: str | UndefinedType | None = Undefined,
+            location: str | UndefinedType | None = Undefined,
+            row: str | UndefinedType | None = Undefined,
+            rack: str | UndefinedType | None = Undefined,
+            rack_unit: str | UndefinedType | None = Undefined,
             device_profile: str | UndefinedType | None = Undefined,
             device_profiles: DeviceProfiles | UndefinedType = Undefined,
             devices: Devices | UndefinedType = Undefined,
@@ -129033,6 +132068,28 @@ class EosDesigns(EosDesignsRootModel):
                      - `vrf`: The VRF name.
                      - `tenant`: The tenant name.
                    By default the description is templated from the VRF name.
+                site:
+                   Physical building or data center facility where the switch is located.
+                   Can also be defined in node
+                   configuration. The node configuration value takes precedence when both values are set.
+                location:
+                   Room, floor, data hall, or cage within the site where the switch is located.
+                   Can also be defined in
+                   node configuration. The node configuration value takes precedence when both values are set.
+                row:
+                   Row within the location where the switch is located.
+                   Can also be defined in node configuration. The
+                   node configuration value takes precedence when both values are set.
+                rack:
+                   Rack within the row where the switch is located.
+                   Can also be defined in node configuration. The node
+                   configuration value takes precedence when both values are set.
+                   Used for CloudVision topology tags,
+                   SNMP location settings, and node ID pool templates that reference `rack`.
+                rack_unit:
+                   Rack unit or range of rack units occupied by the switch.
+                   Can also be defined in node configuration.
+                   The node configuration value takes precedence when both values are set.
                 device_profile:
                    PREVIEW - This datamodel is still under development and may change or get removed at any time.
                    Inherit settings from a device profile defined under `device_profiles`.
@@ -129876,7 +132933,12 @@ class EosDesigns(EosDesignsRootModel):
                    Optional profiles to share common settings for connected_endpoints and/or network_ports.
                    Keys are
                    the same used under endpoints adapters. Keys defined under endpoints adapters take precedence.
-                   Subclass of AvdIndexedList with `PortProfilesItem` items. Primary key is `profile` (`str`).
+                   Shared `link_metadata` can be configured in profiles. Configure `link_metadata_rules` directly on
+                   adapters or network port entries.
+
+
+                   Subclass of AvdIndexedList with `PortProfilesItem` items.
+                   Primary key is `profile` (`str`).
                 ptp_profiles: Subclass of AvdIndexedList with `PtpProfilesItem` items. Primary key is `profile` (`str`).
                 ptp_settings:
                    Common PTP settings.

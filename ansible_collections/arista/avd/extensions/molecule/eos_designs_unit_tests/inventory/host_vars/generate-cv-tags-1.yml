@@ -1,5 +1,11 @@
 type: spine
 
+site: "Vancouver Campus - Building A"
+location: "Network Room 1"
+row: "A"
+rack: "B01"
+rack_unit: "42"
+
 spine:
   nodes:
     - name: generate-cv-tags-1

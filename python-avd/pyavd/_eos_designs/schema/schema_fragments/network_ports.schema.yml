@@ -13,6 +13,9 @@ keys:
       $ref: "eos_designs#/$defs/adapter_config"
       # These keys will take precedence over $ref
       keys:
+        link_metadata_rules:
+          type: list
+          $ref: "eos_designs#/$defs/link_metadata_rules"
         switches:
           type: list
           description: |

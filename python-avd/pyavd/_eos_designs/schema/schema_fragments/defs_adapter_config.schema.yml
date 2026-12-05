@@ -9,6 +9,13 @@ $defs:
   adapter_config:
     type: dict
     keys:
+      link_metadata:
+        type: dict
+        $ref: "eos_designs#/$defs/link_metadata"
+        description: |-
+          Shared physical link metadata applied to all physical interfaces selected by this entry.
+          Unset fields are inherited from port profiles. Fields configured on the adapter or network port entry take precedence.
+          Matching `link_metadata_rules` can override individual fields.
       speed:
         type: str
         $ref: eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/speed

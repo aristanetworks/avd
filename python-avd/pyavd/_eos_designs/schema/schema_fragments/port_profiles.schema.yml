@@ -12,6 +12,7 @@ keys:
     description: |
       Optional profiles to share common settings for connected_endpoints and/or network_ports.
       Keys are the same used under endpoints adapters. Keys defined under endpoints adapters take precedence.
+      Shared `link_metadata` can be configured in profiles. Configure `link_metadata_rules` directly on adapters or network port entries.
     items:
       type: dict
       $ref: "eos_designs#/$defs/adapter_config"
