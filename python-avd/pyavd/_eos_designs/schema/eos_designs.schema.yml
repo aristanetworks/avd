@@ -14074,6 +14074,7 @@ $defs:
             type: list
             items:
               type: dict
+              $ref: eos_designs#/$defs/link_metadata
               keys:
                 transceiver:
                   type: str
@@ -14081,13 +14082,6 @@ $defs:
                 peer_transceiver:
                   type: str
                   description: Transceiver on the upstream switch.
-                media:
-                  type: str
-                  description: Physical medium used for the link, such as SM, OM4,
-                    or Cat6.
-                cable_path:
-                  type: str
-                  description: Identifier of the physical route between the two interfaces.
           uplink_switch_interfaces:
             documentation_options:
               table: node-type-uplink-configuration
@@ -14964,6 +14958,7 @@ $defs:
             type: list
             items:
               type: dict
+              $ref: eos_designs#/$defs/link_metadata
               keys:
                 transceiver:
                   type: str
@@ -14971,13 +14966,6 @@ $defs:
                 peer_transceiver:
                   type: str
                   description: Transceiver on the MLAG secondary node.
-                media:
-                  type: str
-                  description: Physical medium used for the link, such as SM, OM4,
-                    or Cat6.
-                cable_path:
-                  type: str
-                  description: Identifier of the physical route between the two interfaces.
           mlag_interfaces_speed:
             documentation_options:
               table: node-type-l2-mlag-configuration
