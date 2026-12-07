@@ -39,6 +39,9 @@ default_node_types:
 underlay_ipv6: true
 underlay_ipv6_numbered: true
 
+avd_design_future:
+  fix_custom_router_id_template_pool: true
+
 ip_offset_20: 20
 
 spine:

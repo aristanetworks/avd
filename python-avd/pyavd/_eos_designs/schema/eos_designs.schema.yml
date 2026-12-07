@@ -559,6 +559,18 @@ keys:
 
           When enabled, `address_locking_settings.dhcp_server_interfaces`/`address_locking_settings.auto_dhcp_server_interfaces`
           and `address_locking_settings.local_interface` are mutually exclusive.'
+      fix_custom_router_id_template_pool:
+        type: bool
+        default: false
+        description: 'Available from AVD 6.6.0.
+
+          Fix the pool passed to a custom `node_type_keys[].ip_addressing.router_id`
+          template when using `underlay_ipv6_numbered`.
+
+          When enabled, the template variable `loopback_ipv4_pool` is set to `router_id_pool`,
+          the same pool used by the default
+
+          router ID logic, instead of `loopback_ipv4_pool`.'
       fix_match_ipv6_prefix_list_on_mlag_route_map:
         type: bool
         default: false

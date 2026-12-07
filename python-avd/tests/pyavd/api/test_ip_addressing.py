@@ -26,32 +26,50 @@ def _make_ip_addressing(hostvars: dict) -> AvdIpAddressing:
 
 
 @pytest.mark.parametrize(
-    ("underlay_ipv6_numbered", "node_defaults", "expected_pool"),
+    ("fix_enabled", "underlay_ipv6_numbered", "node_defaults", "expected_pool"),
     [
         pytest.param(
             True,
+            True,
             {"router_id_pool": "10.255.1.0/24"},
             "10.255.1.0/24",
-            id="underlay_ipv6_numbered_router_id_pool_only",
+            id="fix_underlay_ipv6_numbered_router_id_pool_only",
         ),
         pytest.param(
             True,
+            True,
             {"router_id_pool": "10.255.1.0/24", "loopback_ipv4_pool": "10.255.2.0/24"},
             "10.255.1.0/24",
-            id="underlay_ipv6_numbered_prefers_router_id_pool",
+            id="fix_underlay_ipv6_numbered_prefers_router_id_pool",
         ),
         pytest.param(
+            True,
             False,
             {"loopback_ipv4_pool": "10.255.2.0/24"},
             "10.255.2.0/24",
-            id="ipv4_underlay_uses_loopback_ipv4_pool",
+            id="fix_ipv4_underlay_uses_loopback_ipv4_pool",
+        ),
+        pytest.param(
+            False,
+            True,
+            {"router_id_pool": "10.255.1.0/24", "loopback_ipv4_pool": "10.255.2.0/24"},
+            "10.255.2.0/24",
+            id="no_fix_underlay_ipv6_numbered_keeps_loopback_ipv4_pool",
+        ),
+        pytest.param(
+            False,
+            False,
+            {"loopback_ipv4_pool": "10.255.2.0/24"},
+            "10.255.2.0/24",
+            id="no_fix_ipv4_underlay_uses_loopback_ipv4_pool",
         ),
     ],
 )
-def test_router_id_custom_template_pool(underlay_ipv6_numbered: bool, node_defaults: dict, expected_pool: str) -> None:
-    """Verify router_id custom template receives router_id_pool when underlay_ipv6_numbered is enabled."""
+def test_router_id_custom_template_pool(fix_enabled: bool, underlay_ipv6_numbered: bool, node_defaults: dict, expected_pool: str) -> None:
+    """Verify router_id custom template receives router_id_pool with underlay_ipv6_numbered when the future fix is enabled."""
     hostvars = {
         "inventory_hostname": "leaf1",
+        "avd_design_future": {"fix_custom_router_id_template_pool": fix_enabled},
         "type": "l3leaf",
         "underlay_ipv6": underlay_ipv6_numbered,
         "underlay_ipv6_numbered": underlay_ipv6_numbered,

@@ -302,10 +302,12 @@ class AvdIpAddressingProtocol(UtilsMixin, AvdFactsProtocol, Protocol):
         loopback_pool = self._loopback_ipv4_pool if not self.shared_utils.underlay_ipv6_numbered else self._router_id_pool
 
         if template_path := self.shared_utils.node_type_key_data.ip_addressing.router_id:
+            # TODO: AVD 7.0.0 - Always pass loopback_pool and remove avd_design_future.fix_custom_router_id_template_pool.
+            template_pool = loopback_pool if self.inputs.avd_design_future.fix_custom_router_id_template_pool else self._loopback_ipv4_pool
             return self._template(
                 template_path,
                 switch_id=self._id,
-                loopback_ipv4_pool=loopback_pool,
+                loopback_ipv4_pool=template_pool,
                 loopback_ipv4_offset=self._loopback_ipv4_offset,
             )
 
