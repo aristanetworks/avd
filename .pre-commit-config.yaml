@@ -131,7 +131,7 @@ repos:
         additional_dependencies:
           - 'ansible-core>=2.16.0,<2.23.0'
           - 'anta>=1.11.0'
-          - 'coverage[toml]==7.17.5'
+          - 'coverage[toml]==7.18.0'
           - 'deepmerge>=1.1.1'
           - 'gitpython>=3.2.1'
           - 'jinja2>=3.1.6'
@@ -146,7 +146,7 @@ repos:
           - 'setuptools>=82.0.1'
 
   - repo: https://github.com/pycqa/pylint
-    rev: edc8e376ba4affd43bc07571bdf3a90efc281ba7  # frozen: v4.1.4
+    rev: 66f15584d893078464e0d8ceab88db0a8117e8ec  # frozen: v4.1.5
     hooks:
       - id: pylint # Use pylintrc file in repository
         name: Check for Linting errors on Python files outside the Ansible collection.
