@@ -1,0 +1,30 @@
+aaa_root:
+  disabled: true
+config_end: true
+enable_password:
+  disabled: true
+hostname: snmp-location-node
+ip_igmp_snooping:
+  globally_enabled: true
+metadata:
+  is_deployed: true
+  site: Vancouver Campus - Building A
+  location: Network Room 2
+  row: B
+  rack: B01
+  rack_unit: 040-041
+  pod_name: POD1
+  dc_name: DC1
+  fabric_name: EOS_DESIGNS_UNIT_TESTS
+service_routing_protocols_model: multi-agent
+snmp_server:
+  location: EOS_DESIGNS_UNIT_TESTS DC1 POD1 Vancouver Campus - Building A Network Room 2 B B01 040-041 snmp-location-node
+transceiver_qsfp_default_mode_4x10: true
+vlan_internal_order:
+  allocation: ascending
+  range:
+    beginning: 1006
+    ending: 1199
+vrfs:
+- name: MGMT
+  ip_routing: false

@@ -30125,7 +30125,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             "is_deployed": {"type": bool},
             "platform": {"type": str},
             "system_mac_address": {"type": str},
+            "site": {"type": str},
+            "location": {"type": str},
+            "row": {"type": str},
             "rack": {"type": str},
+            "rack_unit": {"type": str},
             "pod_name": {"type": str},
             "dc_name": {"type": str},
             "fabric_name": {"type": str},
@@ -30144,7 +30148,15 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         """Key only used for documentation or validation purposes."""
         platform: str | None
         system_mac_address: str | None
+        site: str | None
+        """Physical building or data center facility where the switch is located."""
+        location: str | None
+        """Room, floor, data hall, or cage within the site where the switch is located."""
+        row: str | None
+        """Row within the location where the switch is located."""
         rack: str | None
+        rack_unit: str | None
+        """Rack unit or range of rack units occupied by the switch."""
         pod_name: str | None
         dc_name: str | None
         fabric_name: str | None
@@ -30227,7 +30239,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 is_deployed: bool | UndefinedType | None = Undefined,
                 platform: str | UndefinedType | None = Undefined,
                 system_mac_address: str | UndefinedType | None = Undefined,
+                site: str | UndefinedType | None = Undefined,
+                location: str | UndefinedType | None = Undefined,
+                row: str | UndefinedType | None = Undefined,
                 rack: str | UndefinedType | None = Undefined,
+                rack_unit: str | UndefinedType | None = Undefined,
                 pod_name: str | UndefinedType | None = Undefined,
                 dc_name: str | UndefinedType | None = Undefined,
                 fabric_name: str | UndefinedType | None = Undefined,
@@ -30252,7 +30268,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     is_deployed: Key only used for documentation or validation purposes.
                     platform: platform
                     system_mac_address: system_mac_address
+                    site: Physical building or data center facility where the switch is located.
+                    location: Room, floor, data hall, or cage within the site where the switch is located.
+                    row: Row within the location where the switch is located.
                     rack: rack
+                    rack_unit: Rack unit or range of rack units occupied by the switch.
                     pod_name: pod_name
                     dc_name: dc_name
                     fabric_name: fabric_name
