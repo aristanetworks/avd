@@ -1,1 +1,0 @@
-pyavd._errors.AristaAvdInvalidInputsError: Missing required field(s) 'type' under `session_settings.access_group` for monitor session 'MISSING-ACCESS-GROUP-FIELDS' after merging `session_settings` for host 'monitor-session-access-group-missing-fields'.
