@@ -310,10 +310,6 @@ ethernet_interfaces:
     peer_type: server
     peer_key: servers
     port_profile: TENANT_B
-    transceiver: Arista SFP-10G-SR
-    peer_transceiver: Arista SFP-10G-SRL
-    media: OM4
-    cable_path: A
 - name: Ethernet11
   description: server01_MTU_PROFILE_MLAG_Eth4
   shutdown: false

@@ -61,36 +61,12 @@ connected_endpoints_keys:
   - key: testing_1
     type: Testing_Type_1
 
-connected_endpoints:
-  - name: "server-link-metadata"
-    type: "server"
-    adapters:
-      - switches: ["connected-endpoints"]
-        switch_ports: ["Ethernet53"]
-        endpoint_ports: ["eth0"]
-        description: "Server link with subinterfaces"
-        link_metadata:
-          transceiver: "Arista SFP-10G-SR"
-          peer_transceiver: "Arista SFP-10G-SRL"
-          media: "OM4"
-          cable_path: "A"
-        subinterfaces:
-          - number: 101
-          - number: 102
-
 testing_1:
   - name: testing
     adapters:
       - endpoint_ports: [Nic1]
         switch_ports: [Ethernet111]
         switches: [connected-endpoints]
-        link_metadata:
-          transceiver: "Arista SFP-10G-SR"
-          peer_transceiver: "Arista SFP-10G-SRL"
-          media: "OM4"
-          cable_path: "A"
-        link_metadata_rules:
-          - cable_path: "B"
         trunk_groups: [TG_NOT_MATCHING_ANY_VLANS]
 
 # This should not impact structured config since `connected_endpoints_keys`
@@ -113,17 +89,6 @@ servers:
       - switches: [connected-endpoints, connected-endpoints]
         switch_ports: [Ethernet1, Ethernet2]
         endpoint_ports: [Endpoint_port1, ENDPOINT_PORT2]
-        link_metadata_rules:
-          - switch_port_pattern: "Ethernet1"
-            transceiver: "Arista SFP-10G-SR"
-            peer_transceiver: "Arista SFP-10G-SRL"
-            media: "OM4"
-            cable_path: "A"
-          - switch_port_pattern: "Ethernet2"
-            transceiver: "Arista SFP-10G-LR"
-            peer_transceiver: "Arista SFP-10G-LRL"
-            media: "SM"
-            cable_path: "B"
         description: "Interface description {interface} {endpoint_type}_{endpoint}{endpoint_port?<_!u}"
         port_channel:
           mode: "active"
@@ -144,9 +109,6 @@ servers:
     adapters:
       - switches: [connected-endpoints]
         switch_ports: [Ethernet4]
-        link_metadata:
-          media: "Cat6"
-          cable_path: "A"
         description: "PHYSICAL_PORT_DESCRIPTION"
         mac_acl_in: acl-on-endpoints
         mac_acl_out: acl-on-endpoints
@@ -155,12 +117,6 @@ servers:
     adapters:
       - switches: [connected-endpoints, connected-endpoints]
         switch_ports: [Ethernet5, Ethernet6]
-        link_metadata_rules:
-          - switch_port_pattern: "Ethernet5"
-            transceiver: "Arista SFP-10G-SR"
-            peer_transceiver: "Arista SFP-10G-SRL"
-            media: "OM4"
-            cable_path: "A"
         port_channel:
           mode: "active"
           description: "PORT_CHANNEL_DESCRIPTION"
@@ -169,11 +125,6 @@ servers:
     adapters:
       - switches: [connected-endpoints, connected-endpoints]
         switch_ports: [Ethernet7, Ethernet8]
-        link_metadata_rules:
-          - switch_port_pattern: "Ethernet8"
-            peer_transceiver: "Arista SFP-10G-LRL"
-            media: "SM"
-            cable_path: "B"
         description: "PHYSICAL_PORT_DESCRIPTION"
         port_channel:
           mode: "active"
@@ -199,17 +150,6 @@ servers:
     adapters:
       - switches: [connected-endpoints, connected-endpoints]
         switch_ports: [Ethernet20, Ethernet21]
-        link_metadata_rules:
-          - switch_port_pattern: "Ethernet20"
-            transceiver: "Arista SFP-10G-SR"
-            peer_transceiver: "Arista SFP-10G-SRL"
-            media: "OM4"
-            cable_path: "A"
-          - switch_port_pattern: "Ethernet21"
-            transceiver: "Arista SFP-10G-LR"
-            peer_transceiver: "Arista SFP-10G-LRL"
-            media: "SM"
-            cable_path: "B"
         port_channel:
           mode: active
           subinterfaces:
@@ -422,8 +362,6 @@ servers:
       - switches: [connected-endpoints]
         switch_ports: [Ethernet52]
         profile: profile2
-        link_metadata:
-          cable_path: "C"
 
 port_profiles:
   - profile: INDIVIDUAL_TRUNK
@@ -474,8 +412,6 @@ port_profiles:
 
   - profile: profile2
     mode: trunk
-    link_metadata:
-      cable_path: "B"
     spanning_tree_portfast: "edge"
     spanning_tree_bpdufilter: true
     spanning_tree_link_type: point-to-point
@@ -494,11 +430,6 @@ port_profiles:
   - profile: profile4
     # Regression test: An empty parent_profile is treated as unset with recursive inheritance enabled.
     parent_profile: ""
-    link_metadata:
-      transceiver: "Arista SFP-10G-SR"
-      peer_transceiver: "Arista SFP-10G-SRL"
-      media: "OM4"
-      cable_path: "A"
     mode: trunk
     native_vlan: 42
     link_tracking:

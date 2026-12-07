@@ -1425,9 +1425,6 @@ keys:
             $ref: eos_designs#/$defs/adapter_config
             type: dict
             keys:
-              link_metadata_rules:
-                type: list
-                $ref: eos_designs#/$defs/link_metadata_rules
               switch_ports:
                 type: list
                 required: true
@@ -5492,9 +5489,6 @@ keys:
       type: dict
       $ref: eos_designs#/$defs/adapter_config
       keys:
-        link_metadata_rules:
-          type: list
-          $ref: eos_designs#/$defs/link_metadata_rules
         switches:
           type: list
           description: 'Regex matching the full hostname of one or more switches.
@@ -10499,9 +10493,6 @@ keys:
       Keys are the same used under endpoints adapters. Keys defined under endpoints
       adapters take precedence.
 
-      Shared `link_metadata` can be configured in profiles. Configure `link_metadata_rules`
-      directly on adapters or network port entries.
-
       '
     items:
       type: dict
@@ -12640,16 +12631,6 @@ $defs:
   adapter_config:
     type: dict
     keys:
-      link_metadata:
-        type: dict
-        $ref: eos_designs#/$defs/link_metadata
-        description: 'Shared physical link metadata applied to all physical interfaces
-          selected by this entry.
-
-          Unset fields are inherited from port profiles. Fields configured on the
-          adapter or network port entry take precedence.
-
-          Matching `link_metadata_rules` can override individual fields.'
       speed:
         type: str
         $ref: eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/speed
@@ -13557,39 +13538,6 @@ $defs:
       peer_transceiver:
         type: str
         description: Transceiver on the MLAG secondary node.
-  link_metadata_rules:
-    type: list
-    description: 'Override physical link metadata for interfaces selected by switch
-      and port regex patterns.
-
-      Patterns must match the full local switch hostname and expanded local interface
-      name.
-
-      An omitted pattern matches all values. When both patterns are set, both must
-      match.
-
-      Rules apply only to physical interfaces selected by this adapter or network
-      port entry.
-
-      All matching rules are applied in order. Later rules override only the metadata
-      fields they define.
-
-      Interfaces without a matching rule retain their shared `link_metadata` settings.
-
-      Configure rules directly on adapters or network port entries. Rules cannot be
-      configured in port profiles.'
-    items:
-      type: dict
-      $ref: eos_designs#/$defs/link_metadata
-      keys:
-        switch_pattern:
-          type: str
-          description: Regular expression matching the full local switch hostname.
-            If omitted, matches all switches selected by this entry.
-        switch_port_pattern:
-          type: str
-          description: Regular expression matching the full expanded local interface
-            name. If omitted, matches all interfaces selected by this entry.
   monitor_sessions:
     type: list
     description: Used to define interfaces as source or destination for monitoring

@@ -177,17 +177,6 @@ servers:
         switch_ports: [Ethernet10, Ethernet10]
         switches: [dc1-leaf2a, dc1-leaf2b]
         profile: TENANT_B
-        link_metadata:
-          transceiver: "Arista SFP-10G-SR"
-          peer_transceiver: "Arista SFP-10G-SRL"
-          media: "OM4"
-          cable_path: "A"
-        link_metadata_rules:
-          - switch_pattern: "dc1-leaf2b"
-            transceiver: "Arista SFP-10G-LR"
-            peer_transceiver: "Arista SFP-10G-LRL"
-            media: "SM"
-            cable_path: "B"
         port_channel:
           endpoint_port_channel: PortChanne1
           mode: active
