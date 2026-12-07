@@ -1,0 +1,105 @@
+---
+type: "l2leaf"
+
+l2leaf:
+  defaults:
+    platform: "vEOS-lab"
+    mlag_interfaces: ["Ethernet3-4"]
+    mlag_peer_ipv4_pool: "10.255.252.0/24"
+    mlag_metadata:
+      transceiver: "Arista SFP-10G-SR"
+      peer_transceiver: "Arista SFP-10G-SRL"
+      media: "OM4"
+    mlag_interfaces_metadata:
+      - name: "Ethernet3"
+        cable_path: "A"
+      - name: "Ethernet4"
+        cable_path: "B"
+  nodes:
+    - name: "mlag-metadata-defaults-inheritance-tests-leaf2"
+      # Empty secondary settings leave the primary's metadata in effect
+      mlag_metadata: {}
+      mlag_interfaces_metadata: []
+  node_groups:
+    - group: "MLAG_METADATA_DEFAULTS_INHERITANCE"
+      nodes:
+        - name: "mlag-metadata-defaults-inheritance-tests-leaf1"
+          id: 1
+          mlag_metadata:
+            transceiver: "Arista SFP-10G-LR"
+            peer_transceiver: "Arista SFP-10G-LRL"
+            media: "SM"
+          mlag_interfaces_metadata:
+            - name: "Ethernet3"
+              cable_path: "C"
+        - name: "mlag-metadata-defaults-inheritance-tests-leaf2"
+          id: 2
+    - group: "MLAG_METADATA_GROUP_INHERITANCE"
+      mlag_metadata:
+        transceiver: "Arista SFP-10G-LR"
+        peer_transceiver: "Arista SFP-10G-LRL"
+        media: "SM"
+      mlag_interfaces_metadata:
+        - name: "Ethernet3"
+          cable_path: "C"
+      nodes:
+        - name: "mlag-metadata-group-inheritance-tests-leaf1"
+          id: 3
+          mlag_metadata:
+            transceiver: "Arista SFP-10G-SRL"
+            peer_transceiver: "Arista SFP-10G-SR"
+            media: "OM4"
+          mlag_interfaces_metadata:
+            - name: "Ethernet3"
+              cable_path: "D"
+        - name: "mlag-metadata-group-inheritance-tests-leaf2"
+          id: 4
+          # Conflicting secondary values (including null) do not affect the primary's metadata
+          mlag_metadata:
+            transceiver: "Arista SFP-10G-LR"
+            peer_transceiver: "Arista SFP-10G-LRL"
+            media: null
+          mlag_interfaces_metadata:
+            - name: "Ethernet3"
+              cable_path: "Z"
+
+device_profiles:
+  - name: "MLAG_METADATA_PARENT"
+    platform: "vEOS-lab"
+    mlag_group: "MLAG_METADATA_PROFILE_INHERITANCE"
+    mlag_interfaces: ["Ethernet3-4"]
+    mlag_peer_ipv4_pool: "10.255.252.0/24"
+    mlag_metadata:
+      transceiver: "Arista SFP-10G-SR"
+      peer_transceiver: "Arista SFP-10G-SRL"
+      media: "OM4"
+    mlag_interfaces_metadata:
+      - name: "Ethernet3"
+        cable_path: "A"
+      - name: "Ethernet4"
+        cable_path: "B"
+  - name: "MLAG_METADATA_CHILD"
+    parent_profile: "MLAG_METADATA_PARENT"
+    mlag_interfaces_metadata:
+      - name: "Ethernet3"
+        cable_path: "E"
+
+devices:
+  - name: "mlag-metadata-profile-inheritance-tests-leaf1"
+    id: 5
+    profile: "MLAG_METADATA_CHILD"
+    mlag_metadata:
+      transceiver: "Arista SFP-10G-LR"
+      peer_transceiver: "Arista SFP-10G-LRL"
+      media: "SM"
+    mlag_interfaces_metadata:
+      - name: "Ethernet3"
+        cable_path: "C"
+  - name: "mlag-metadata-profile-inheritance-tests-leaf2"
+    id: 6
+    profile: "MLAG_METADATA_CHILD"
+    mlag_metadata:
+      media: "OM4"
+    mlag_interfaces_metadata:
+      - name: "Ethernet3"
+        cable_path: "Z"

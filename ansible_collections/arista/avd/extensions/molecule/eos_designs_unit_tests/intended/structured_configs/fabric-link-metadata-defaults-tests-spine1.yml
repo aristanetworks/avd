@@ -1,0 +1,122 @@
+aaa_root:
+  disabled: true
+config_end: true
+enable_password:
+  disabled: true
+ethernet_interfaces:
+- name: Ethernet1
+  description: L2_fabric-link-metadata-defaults-tests-leaf1_Ethernet3
+  shutdown: false
+  metadata:
+    peer: fabric-link-metadata-defaults-tests-leaf1
+    peer_interface: Ethernet3
+    peer_type: l2leaf
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: C
+  switchport:
+    enabled: true
+    mode: trunk
+    trunk:
+      allowed_vlan: none
+- name: Ethernet2
+  description: L2_fabric-link-metadata-defaults-tests-leaf2_Ethernet3
+  shutdown: false
+  metadata:
+    peer: fabric-link-metadata-defaults-tests-leaf2
+    peer_interface: Ethernet3
+    peer_type: l2leaf
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+    cable_path: A
+  switchport:
+    enabled: true
+    mode: trunk
+    trunk:
+      allowed_vlan: none
+- name: Ethernet3
+  description: L2_fabric-link-metadata-defaults-tests-leaf1_Ethernet2
+  shutdown: false
+  metadata:
+    peer: fabric-link-metadata-defaults-tests-leaf1
+    peer_interface: Ethernet2
+    peer_type: l2leaf
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+  switchport:
+    enabled: true
+    mode: trunk
+    trunk:
+      allowed_vlan: none
+- name: Ethernet4
+  description: L2_fabric-link-metadata-defaults-tests-leaf2_Ethernet2
+  shutdown: false
+  metadata:
+    peer: fabric-link-metadata-defaults-tests-leaf2
+    peer_interface: Ethernet2
+    peer_type: l2leaf
+    transceiver: Arista SFP-10G-SR
+    peer_transceiver: Arista SFP-10G-SRL
+    media: OM4
+  switchport:
+    enabled: true
+    mode: trunk
+    trunk:
+      allowed_vlan: none
+hostname: fabric-link-metadata-defaults-tests-spine1
+ip_routing: true
+loopback_interfaces:
+- name: Loopback0
+  description: ROUTER_ID
+  shutdown: false
+  ip_address: 10.254.0.1/32
+metadata:
+  is_deployed: true
+  platform: vEOS-lab
+  fabric_name: EOS_DESIGNS_UNIT_TESTS
+  validate_hardware:
+    enabled: false
+prefix_lists:
+- name: PL-LOOPBACKS-EVPN-OVERLAY
+  sequence_numbers:
+  - sequence: 10
+    action: permit 10.254.0.0/24 eq 32
+route_maps:
+- name: RM-CONN-2-BGP
+  sequence_numbers:
+  - sequence: 10
+    type: permit
+    match:
+    - ip address prefix-list PL-LOOPBACKS-EVPN-OVERLAY
+router_bfd:
+  multihop:
+    interval: 300
+    min_rx: 300
+    multiplier: 3
+router_bgp:
+  as: '65000'
+  router_id: 10.254.0.1
+  maximum_paths:
+    paths: 4
+  bgp:
+    default:
+      ipv4_unicast: false
+  redistribute:
+    connected:
+      enabled: true
+      route_map: RM-CONN-2-BGP
+service_routing_protocols_model: multi-agent
+spanning_tree:
+  mode: none
+transceiver_qsfp_default_mode_4x10: true
+vlan_internal_order:
+  allocation: ascending
+  range:
+    beginning: 1006
+    ending: 1199
+vrfs:
+- name: MGMT
+  ip_routing: false

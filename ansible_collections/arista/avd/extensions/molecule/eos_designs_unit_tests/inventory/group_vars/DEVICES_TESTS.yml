@@ -56,13 +56,13 @@ device_profiles:
     mlag_peer_ipv4_pool: 10.255.1.64/27
     mlag_peer_l3_ipv4_pool: 10.255.1.96/27
     mlag_interfaces: [Ethernet5, Ethernet6]
-    # Both nodes inherit matching metadata, with an extra empty entry on the secondary.
+    # Child profile overrides cable path while inheriting other link properties
     mlag_interfaces_metadata:
-      - transceiver: "Arista SFP-10G-LR"
+      - name: "Ethernet5"
+        transceiver: "Arista SFP-10G-LR"
         peer_transceiver: "Arista SFP-10G-LRL"
         media: "SM"
-        cable_path: "B"
-      - {}
+        cable_path: "A"
     virtual_router_mac_address: 00:1c:73:00:00:99
     spanning_tree_priority: 4096
     spanning_tree_mode: mstp
@@ -92,7 +92,8 @@ device_profiles:
     mlag_peer_l3_ipv4_pool: 10.255.1.96/27
     mlag_interfaces: [Ethernet5, Ethernet6]
     mlag_interfaces_metadata:
-      - transceiver: "Arista SFP-10G-LR"
+      - name: "Ethernet5"
+        transceiver: "Arista SFP-10G-LR"
         peer_transceiver: "Arista SFP-10G-LRL"
         media: "SM"
         cable_path: "B"
@@ -104,6 +105,9 @@ device_profiles:
     parent_profile: L3LEAF_PARENT_PROFILE
     location: "Hall 2"
     rack_unit: "042-043"
+    mlag_interfaces_metadata:
+      - name: "Ethernet5"
+        cable_path: "B"
 
   - name: l3leaf
     type: l3leaf

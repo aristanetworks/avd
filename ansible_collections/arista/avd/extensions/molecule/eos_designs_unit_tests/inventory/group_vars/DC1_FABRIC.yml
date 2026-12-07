@@ -155,12 +155,13 @@ l3leaf:
         - name: dc1-leaf2a
           id: 2
           uplink_interfaces_metadata:
-            - transceiver: "Arista QSFP-100G-SR4"
+            - name: "Ethernet49/1"
+              transceiver: "Arista QSFP-100G-SR4"
               peer_transceiver: "Arista QSFP-100G-XSR4"
               media: "OM4"
               cable_path: "A"
-            - {}
-            - peer_transceiver: "Arista QSFP-100G-SR4"
+            - name: "Ethernet51/1"
+              peer_transceiver: "Arista QSFP-100G-SR4"
           row: "2"
           rack: "rackC"
           rack_unit: "044"
@@ -200,11 +201,13 @@ l3leaf:
       mlag_port_channel_id: 2000
       mlag_domain_id: custom_mlag_domain_id
       mlag_interfaces_metadata:
-        - transceiver: "Arista QSFP-100G-SR4"
+        - name: "Ethernet53/1"
+          transceiver: "Arista QSFP-100G-SR4"
           peer_transceiver: "Arista QSFP-100G-XSR4"
           media: "OM4"
           cable_path: "A"
-        - transceiver: "Arista QSFP-100G-SR4"
+        - name: "Ethernet54/1"
+          transceiver: "Arista QSFP-100G-SR4"
       filter:
         tenants: [Tenant_A, Tenant_B, Tenant_C]
         tags: [opzone, web, app, db, vmotion, nfs, wan, erp3, svc3only]
@@ -421,11 +424,13 @@ l2leaf:
         - name: dc1-l2leaf1a
           id: 8
           uplink_interfaces_metadata:
-            - transceiver: "Arista SFP-10G-SR"
+            - name: "Ethernet1"
+              transceiver: "Arista SFP-10G-SR"
               peer_transceiver: "Arista SFP-10G-SRL"
               media: "OM4"
               cable_path: "B"
-            - transceiver: "Arista SFP-10G-SR"
+            - name: "Ethernet2"
+              transceiver: "Arista SFP-10G-SR"
           mgmt_ip: 192.168.200.112/24
           mac_address: '0c:1d:c0:1d:62:01'
           uplink_switch_interfaces: [Ethernet7, Ethernet7]
@@ -551,7 +556,8 @@ l2leaf:
         - name: dc1-l2leaf8a
           mgmt_ip: 192.168.200.125/24
           uplink_interfaces_metadata:
-            - transceiver: "Arista SFP-10G-LR"
+            - name: "Ethernet1"
+              transceiver: "Arista SFP-10G-LR"
               peer_transceiver: "Arista SFP-10G-LRL"
               media: "SM"
               cable_path: "A"

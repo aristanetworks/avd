@@ -10076,7 +10076,7 @@ class EosDesigns(EosDesignsRootModel):
 
         UplinkInterfaces._item_type = str
 
-        class UplinkInterfacesMetadataItem(AvdModel):
+        class UplinkMetadata(AvdModel):
             """Subclass of AvdModel."""
 
             _fields: ClassVar[dict] = {"transceiver": {"type": str}, "peer_transceiver": {"type": str}, "media": {"type": str}, "cable_path": {"type": str}}
@@ -10100,7 +10100,7 @@ class EosDesigns(EosDesignsRootModel):
                     cable_path: str | UndefinedType | None = Undefined,
                 ) -> None:
                     """
-                    UplinkInterfacesMetadataItem.
+                    UplinkMetadata.
 
 
                     Subclass of AvdModel.
@@ -10113,8 +10113,57 @@ class EosDesigns(EosDesignsRootModel):
 
                     """
 
-        class UplinkInterfacesMetadata(AvdList[UplinkInterfacesMetadataItem]):
-            """Subclass of AvdList with `UplinkInterfacesMetadataItem` items."""
+        class UplinkInterfacesMetadataItem(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {
+                "name": {"type": str},
+                "transceiver": {"type": str},
+                "peer_transceiver": {"type": str},
+                "media": {"type": str},
+                "cable_path": {"type": str},
+            }
+            name: str
+            """Interface name on the downstream switch. Range syntax is not supported."""
+            transceiver: str | None
+            """Transceiver on the downstream switch."""
+            peer_transceiver: str | None
+            """Transceiver on the upstream switch."""
+            media: str | None
+            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+            cable_path: str | None
+            """Identifier of the physical route between the two interfaces."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    name: str | UndefinedType = Undefined,
+                    transceiver: str | UndefinedType | None = Undefined,
+                    peer_transceiver: str | UndefinedType | None = Undefined,
+                    media: str | UndefinedType | None = Undefined,
+                    cable_path: str | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    UplinkInterfacesMetadataItem.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        name: Interface name on the downstream switch. Range syntax is not supported.
+                        transceiver: Transceiver on the downstream switch.
+                        peer_transceiver: Transceiver on the upstream switch.
+                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                        cable_path: Identifier of the physical route between the two interfaces.
+
+                    """
+
+        class UplinkInterfacesMetadata(AvdIndexedList[str, UplinkInterfacesMetadataItem]):
+            """Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+            _primary_key: ClassVar[str] = "name"
 
         UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
 
@@ -11055,7 +11104,7 @@ class EosDesigns(EosDesignsRootModel):
 
         MlagInterfaces._item_type = str
 
-        class MlagInterfacesMetadataItem(AvdModel):
+        class MlagMetadata(AvdModel):
             """Subclass of AvdModel."""
 
             _fields: ClassVar[dict] = {"transceiver": {"type": str}, "peer_transceiver": {"type": str}, "media": {"type": str}, "cable_path": {"type": str}}
@@ -11079,7 +11128,7 @@ class EosDesigns(EosDesignsRootModel):
                     cable_path: str | UndefinedType | None = Undefined,
                 ) -> None:
                     """
-                    MlagInterfacesMetadataItem.
+                    MlagMetadata.
 
 
                     Subclass of AvdModel.
@@ -11092,8 +11141,57 @@ class EosDesigns(EosDesignsRootModel):
 
                     """
 
-        class MlagInterfacesMetadata(AvdList[MlagInterfacesMetadataItem]):
-            """Subclass of AvdList with `MlagInterfacesMetadataItem` items."""
+        class MlagInterfacesMetadataItem(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {
+                "name": {"type": str},
+                "transceiver": {"type": str},
+                "peer_transceiver": {"type": str},
+                "media": {"type": str},
+                "cable_path": {"type": str},
+            }
+            name: str
+            """Interface name on the MLAG primary node. Range syntax is not supported."""
+            transceiver: str | None
+            """Transceiver on the MLAG primary node."""
+            peer_transceiver: str | None
+            """Transceiver on the MLAG secondary node."""
+            media: str | None
+            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+            cable_path: str | None
+            """Identifier of the physical route between the two interfaces."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    name: str | UndefinedType = Undefined,
+                    transceiver: str | UndefinedType | None = Undefined,
+                    peer_transceiver: str | UndefinedType | None = Undefined,
+                    media: str | UndefinedType | None = Undefined,
+                    cable_path: str | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    MlagInterfacesMetadataItem.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        name: Interface name on the MLAG primary node. Range syntax is not supported.
+                        transceiver: Transceiver on the MLAG primary node.
+                        peer_transceiver: Transceiver on the MLAG secondary node.
+                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                        cable_path: Identifier of the physical route between the two interfaces.
+
+                    """
+
+        class MlagInterfacesMetadata(AvdIndexedList[str, MlagInterfacesMetadataItem]):
+            """Subclass of AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+            _primary_key: ClassVar[str] = "name"
 
         MlagInterfacesMetadata._item_type = MlagInterfacesMetadataItem
 
@@ -13747,6 +13845,7 @@ class EosDesigns(EosDesignsRootModel):
             "uplink_ipv4_pool": {"type": str},
             "uplink_ipv6_pool": {"type": str},
             "uplink_interfaces": {"type": UplinkInterfaces},
+            "uplink_metadata": {"type": UplinkMetadata},
             "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
             "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
             "uplink_switches": {"type": UplinkSwitches},
@@ -13799,6 +13898,7 @@ class EosDesigns(EosDesignsRootModel):
             "mlag_dual_primary_detection": {"type": bool, "default": False},
             "mlag_ibgp_origin_incomplete": {"type": bool, "default": True},
             "mlag_interfaces": {"type": MlagInterfaces},
+            "mlag_metadata": {"type": MlagMetadata},
             "mlag_interfaces_metadata": {"type": MlagInterfacesMetadata},
             "mlag_interfaces_speed": {"type": str},
             "mlag_peer_l3_vlan": {"type": int, "default": 4093},
@@ -14079,17 +14179,31 @@ class EosDesigns(EosDesignsRootModel):
 
         Subclass of AvdList with `str` items.
         """
+        uplink_metadata: UplinkMetadata
+        """
+        Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+        The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+        on the upstream switch.
+        Unset fields are inherited from node groups, node type defaults, or device
+        profiles.
+        Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+        Subclass of
+        AvdModel.
+        """
         uplink_interfaces_metadata: UplinkInterfacesMetadata
         """
-        Physical link metadata.
-        Entries correspond by position to the resolved uplink interfaces, after
-        expanding ranges and applying interface defaults.
-        Use an empty dictionary to skip an interface.
-        If
-        this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
-        receive no link metadata.
+        Physical link metadata overrides matched by the downstream interface name.
+        Unset fields are
+        inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+        then from `uplink_metadata`.
+        Interface names refer to the resolved uplink interfaces, including
+        interfaces selected from platform defaults or CloudVision topology.
+        Entries for interfaces that are
+        not resolved uplinks are ignored.
 
-        Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
+        Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+        items. Primary key is `name` (`str`).
         """
         uplink_switch_interfaces: UplinkSwitchInterfaces
         """
@@ -14446,26 +14560,40 @@ class EosDesigns(EosDesignsRootModel):
 
         Subclass of AvdList with `str` items.
         """
+        mlag_metadata: MlagMetadata
+        """
+        Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary
+        node toward the MLAG secondary node.
+        The primary node's resolved metadata is used for both ends of
+        the link.
+        On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media`
+        and `cable_path` values are the same at both ends.
+        Unset fields are inherited from node groups, node
+        type defaults, or device profiles.
+        Per-interface settings in `mlag_interfaces_metadata` take
+        precedence.
+        Configure the metadata on the MLAG node group or the MLAG primary node, directly
+        (`nodes[]` or `devices[]`) or through a device profile.
+        Metadata configured on the MLAG secondary
+        node is ignored.
+
+        Subclass of AvdModel.
+        """
         mlag_interfaces_metadata: MlagInterfacesMetadata
         """
-        Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
-        Entries
-        follow the order of the MLAG primary node's resolved `mlag_interfaces`.
-        With CloudVision topology,
-        metadata on the secondary node follows the discovered port connections.
-        Use an empty dictionary to
-        skip an interface.
-        If this list contains fewer entries than the resolved MLAG interfaces, the
-        remaining interfaces receive no link metadata.
-        Configure the metadata on the MLAG node group or the
-        MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
-        The primary
-        node's resolved metadata is used for both ends of the link.
-        If metadata is also configured on the
-        secondary node, it must match the primary node's metadata.
-        On the MLAG secondary node, `transceiver`
-        and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
-        Subclass of AvdList with `MlagInterfacesMetadataItem` items.
+        Physical link metadata overrides matched by the MLAG primary node's interface name.
+        Unset fields are
+        inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+        then from `mlag_metadata`.
+        The primary node's resolved metadata is used for both ends of the link.
+        Metadata configured on the MLAG secondary node is ignored.
+        With CloudVision topology, each entry
+        also applies to the secondary interface connected to the named primary interface.
+        Entries for
+        interfaces that are not resolved MLAG interfaces on the primary node are ignored.
+
+        Subclass of
+        AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`).
         """
         mlag_interfaces_speed: MlagInterfacesSpeed | None
         """Set MLAG interface speed."""
@@ -15001,6 +15129,7 @@ class EosDesigns(EosDesignsRootModel):
                 uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                 uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                 uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                uplink_metadata: UplinkMetadata | UndefinedType = Undefined,
                 uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                 uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                 uplink_switches: UplinkSwitches | UndefinedType = Undefined,
@@ -15053,6 +15182,7 @@ class EosDesigns(EosDesignsRootModel):
                 mlag_dual_primary_detection: bool | UndefinedType = Undefined,
                 mlag_ibgp_origin_incomplete: bool | UndefinedType = Undefined,
                 mlag_interfaces: MlagInterfaces | UndefinedType = Undefined,
+                mlag_metadata: MlagMetadata | UndefinedType = Undefined,
                 mlag_interfaces_metadata: MlagInterfacesMetadata | UndefinedType = Undefined,
                 mlag_interfaces_speed: MlagInterfacesSpeed | UndefinedType | None = Undefined,
                 mlag_peer_l3_vlan: int | UndefinedType = Undefined,
@@ -15286,16 +15416,28 @@ class EosDesigns(EosDesignsRootModel):
 
 
                        Subclass of AvdList with `str` items.
-                    uplink_interfaces_metadata:
-                       Physical link metadata.
-                       Entries correspond by position to the resolved uplink interfaces, after
-                       expanding ranges and applying interface defaults.
-                       Use an empty dictionary to skip an interface.
-                       If
-                       this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
-                       receive no link metadata.
+                    uplink_metadata:
+                       Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                       The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                       on the upstream switch.
+                       Unset fields are inherited from node groups, node type defaults, or device
+                       profiles.
+                       Per-interface settings in `uplink_interfaces_metadata` take precedence.
 
-                       Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
+                       Subclass of
+                       AvdModel.
+                    uplink_interfaces_metadata:
+                       Physical link metadata overrides matched by the downstream interface name.
+                       Unset fields are
+                       inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                       then from `uplink_metadata`.
+                       Interface names refer to the resolved uplink interfaces, including
+                       interfaces selected from platform defaults or CloudVision topology.
+                       Entries for interfaces that are
+                       not resolved uplinks are ignored.
+
+                       Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                       items. Primary key is `name` (`str`).
                     uplink_switch_interfaces:
                        Interfaces located on uplink switches.
 
@@ -15539,25 +15681,37 @@ class EosDesigns(EosDesignsRootModel):
 
 
                        Subclass of AvdList with `str` items.
+                    mlag_metadata:
+                       Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary
+                       node toward the MLAG secondary node.
+                       The primary node's resolved metadata is used for both ends of
+                       the link.
+                       On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media`
+                       and `cable_path` values are the same at both ends.
+                       Unset fields are inherited from node groups, node
+                       type defaults, or device profiles.
+                       Per-interface settings in `mlag_interfaces_metadata` take
+                       precedence.
+                       Configure the metadata on the MLAG node group or the MLAG primary node, directly
+                       (`nodes[]` or `devices[]`) or through a device profile.
+                       Metadata configured on the MLAG secondary
+                       node is ignored.
+
+                       Subclass of AvdModel.
                     mlag_interfaces_metadata:
-                       Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
-                       Entries
-                       follow the order of the MLAG primary node's resolved `mlag_interfaces`.
-                       With CloudVision topology,
-                       metadata on the secondary node follows the discovered port connections.
-                       Use an empty dictionary to
-                       skip an interface.
-                       If this list contains fewer entries than the resolved MLAG interfaces, the
-                       remaining interfaces receive no link metadata.
-                       Configure the metadata on the MLAG node group or the
-                       MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
-                       The primary
-                       node's resolved metadata is used for both ends of the link.
-                       If metadata is also configured on the
-                       secondary node, it must match the primary node's metadata.
-                       On the MLAG secondary node, `transceiver`
-                       and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
-                       Subclass of AvdList with `MlagInterfacesMetadataItem` items.
+                       Physical link metadata overrides matched by the MLAG primary node's interface name.
+                       Unset fields are
+                       inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                       then from `mlag_metadata`.
+                       The primary node's resolved metadata is used for both ends of the link.
+                       Metadata configured on the MLAG secondary node is ignored.
+                       With CloudVision topology, each entry
+                       also applies to the secondary interface connected to the named primary interface.
+                       Entries for
+                       interfaces that are not resolved MLAG interfaces on the primary node are ignored.
+
+                       Subclass of
+                       AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`).
                     mlag_interfaces_speed: Set MLAG interface speed.
                     mlag_peer_l3_vlan:
                        Underlay L3 peering SVI interface id.
@@ -16198,7 +16352,7 @@ class EosDesigns(EosDesignsRootModel):
 
         UplinkInterfaces._item_type = str
 
-        class UplinkInterfacesMetadataItem(AvdModel):
+        class UplinkMetadata(AvdModel):
             """Subclass of AvdModel."""
 
             _fields: ClassVar[dict] = {"transceiver": {"type": str}, "peer_transceiver": {"type": str}, "media": {"type": str}, "cable_path": {"type": str}}
@@ -16222,7 +16376,7 @@ class EosDesigns(EosDesignsRootModel):
                     cable_path: str | UndefinedType | None = Undefined,
                 ) -> None:
                     """
-                    UplinkInterfacesMetadataItem.
+                    UplinkMetadata.
 
 
                     Subclass of AvdModel.
@@ -16235,8 +16389,57 @@ class EosDesigns(EosDesignsRootModel):
 
                     """
 
-        class UplinkInterfacesMetadata(AvdList[UplinkInterfacesMetadataItem]):
-            """Subclass of AvdList with `UplinkInterfacesMetadataItem` items."""
+        class UplinkInterfacesMetadataItem(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {
+                "name": {"type": str},
+                "transceiver": {"type": str},
+                "peer_transceiver": {"type": str},
+                "media": {"type": str},
+                "cable_path": {"type": str},
+            }
+            name: str
+            """Interface name on the downstream switch. Range syntax is not supported."""
+            transceiver: str | None
+            """Transceiver on the downstream switch."""
+            peer_transceiver: str | None
+            """Transceiver on the upstream switch."""
+            media: str | None
+            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+            cable_path: str | None
+            """Identifier of the physical route between the two interfaces."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    name: str | UndefinedType = Undefined,
+                    transceiver: str | UndefinedType | None = Undefined,
+                    peer_transceiver: str | UndefinedType | None = Undefined,
+                    media: str | UndefinedType | None = Undefined,
+                    cable_path: str | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    UplinkInterfacesMetadataItem.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        name: Interface name on the downstream switch. Range syntax is not supported.
+                        transceiver: Transceiver on the downstream switch.
+                        peer_transceiver: Transceiver on the upstream switch.
+                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                        cable_path: Identifier of the physical route between the two interfaces.
+
+                    """
+
+        class UplinkInterfacesMetadata(AvdIndexedList[str, UplinkInterfacesMetadataItem]):
+            """Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+            _primary_key: ClassVar[str] = "name"
 
         UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
 
@@ -17177,7 +17380,7 @@ class EosDesigns(EosDesignsRootModel):
 
         MlagInterfaces._item_type = str
 
-        class MlagInterfacesMetadataItem(AvdModel):
+        class MlagMetadata(AvdModel):
             """Subclass of AvdModel."""
 
             _fields: ClassVar[dict] = {"transceiver": {"type": str}, "peer_transceiver": {"type": str}, "media": {"type": str}, "cable_path": {"type": str}}
@@ -17201,7 +17404,7 @@ class EosDesigns(EosDesignsRootModel):
                     cable_path: str | UndefinedType | None = Undefined,
                 ) -> None:
                     """
-                    MlagInterfacesMetadataItem.
+                    MlagMetadata.
 
 
                     Subclass of AvdModel.
@@ -17214,8 +17417,57 @@ class EosDesigns(EosDesignsRootModel):
 
                     """
 
-        class MlagInterfacesMetadata(AvdList[MlagInterfacesMetadataItem]):
-            """Subclass of AvdList with `MlagInterfacesMetadataItem` items."""
+        class MlagInterfacesMetadataItem(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {
+                "name": {"type": str},
+                "transceiver": {"type": str},
+                "peer_transceiver": {"type": str},
+                "media": {"type": str},
+                "cable_path": {"type": str},
+            }
+            name: str
+            """Interface name on the MLAG primary node. Range syntax is not supported."""
+            transceiver: str | None
+            """Transceiver on the MLAG primary node."""
+            peer_transceiver: str | None
+            """Transceiver on the MLAG secondary node."""
+            media: str | None
+            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+            cable_path: str | None
+            """Identifier of the physical route between the two interfaces."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    name: str | UndefinedType = Undefined,
+                    transceiver: str | UndefinedType | None = Undefined,
+                    peer_transceiver: str | UndefinedType | None = Undefined,
+                    media: str | UndefinedType | None = Undefined,
+                    cable_path: str | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    MlagInterfacesMetadataItem.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        name: Interface name on the MLAG primary node. Range syntax is not supported.
+                        transceiver: Transceiver on the MLAG primary node.
+                        peer_transceiver: Transceiver on the MLAG secondary node.
+                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                        cable_path: Identifier of the physical route between the two interfaces.
+
+                    """
+
+        class MlagInterfacesMetadata(AvdIndexedList[str, MlagInterfacesMetadataItem]):
+            """Subclass of AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+            _primary_key: ClassVar[str] = "name"
 
         MlagInterfacesMetadata._item_type = MlagInterfacesMetadataItem
 
@@ -19870,6 +20122,7 @@ class EosDesigns(EosDesignsRootModel):
             "uplink_ipv4_pool": {"type": str},
             "uplink_ipv6_pool": {"type": str},
             "uplink_interfaces": {"type": UplinkInterfaces},
+            "uplink_metadata": {"type": UplinkMetadata},
             "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
             "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
             "uplink_switches": {"type": UplinkSwitches},
@@ -19922,6 +20175,7 @@ class EosDesigns(EosDesignsRootModel):
             "mlag_dual_primary_detection": {"type": bool, "default": False},
             "mlag_ibgp_origin_incomplete": {"type": bool, "default": True},
             "mlag_interfaces": {"type": MlagInterfaces},
+            "mlag_metadata": {"type": MlagMetadata},
             "mlag_interfaces_metadata": {"type": MlagInterfacesMetadata},
             "mlag_interfaces_speed": {"type": str},
             "mlag_peer_l3_vlan": {"type": int, "default": 4093},
@@ -20211,17 +20465,31 @@ class EosDesigns(EosDesignsRootModel):
 
         Subclass of AvdList with `str` items.
         """
+        uplink_metadata: UplinkMetadata
+        """
+        Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+        The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+        on the upstream switch.
+        Unset fields are inherited from node groups, node type defaults, or device
+        profiles.
+        Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+        Subclass of
+        AvdModel.
+        """
         uplink_interfaces_metadata: UplinkInterfacesMetadata
         """
-        Physical link metadata.
-        Entries correspond by position to the resolved uplink interfaces, after
-        expanding ranges and applying interface defaults.
-        Use an empty dictionary to skip an interface.
-        If
-        this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
-        receive no link metadata.
+        Physical link metadata overrides matched by the downstream interface name.
+        Unset fields are
+        inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+        then from `uplink_metadata`.
+        Interface names refer to the resolved uplink interfaces, including
+        interfaces selected from platform defaults or CloudVision topology.
+        Entries for interfaces that are
+        not resolved uplinks are ignored.
 
-        Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
+        Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+        items. Primary key is `name` (`str`).
         """
         uplink_switch_interfaces: UplinkSwitchInterfaces
         """
@@ -20578,26 +20846,40 @@ class EosDesigns(EosDesignsRootModel):
 
         Subclass of AvdList with `str` items.
         """
+        mlag_metadata: MlagMetadata
+        """
+        Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary
+        node toward the MLAG secondary node.
+        The primary node's resolved metadata is used for both ends of
+        the link.
+        On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media`
+        and `cable_path` values are the same at both ends.
+        Unset fields are inherited from node groups, node
+        type defaults, or device profiles.
+        Per-interface settings in `mlag_interfaces_metadata` take
+        precedence.
+        Configure the metadata on the MLAG node group or the MLAG primary node, directly
+        (`nodes[]` or `devices[]`) or through a device profile.
+        Metadata configured on the MLAG secondary
+        node is ignored.
+
+        Subclass of AvdModel.
+        """
         mlag_interfaces_metadata: MlagInterfacesMetadata
         """
-        Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
-        Entries
-        follow the order of the MLAG primary node's resolved `mlag_interfaces`.
-        With CloudVision topology,
-        metadata on the secondary node follows the discovered port connections.
-        Use an empty dictionary to
-        skip an interface.
-        If this list contains fewer entries than the resolved MLAG interfaces, the
-        remaining interfaces receive no link metadata.
-        Configure the metadata on the MLAG node group or the
-        MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
-        The primary
-        node's resolved metadata is used for both ends of the link.
-        If metadata is also configured on the
-        secondary node, it must match the primary node's metadata.
-        On the MLAG secondary node, `transceiver`
-        and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
-        Subclass of AvdList with `MlagInterfacesMetadataItem` items.
+        Physical link metadata overrides matched by the MLAG primary node's interface name.
+        Unset fields are
+        inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+        then from `mlag_metadata`.
+        The primary node's resolved metadata is used for both ends of the link.
+        Metadata configured on the MLAG secondary node is ignored.
+        With CloudVision topology, each entry
+        also applies to the secondary interface connected to the named primary interface.
+        Entries for
+        interfaces that are not resolved MLAG interfaces on the primary node are ignored.
+
+        Subclass of
+        AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`).
         """
         mlag_interfaces_speed: MlagInterfacesSpeed | None
         """Set MLAG interface speed."""
@@ -21134,6 +21416,7 @@ class EosDesigns(EosDesignsRootModel):
                 uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                 uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                 uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                uplink_metadata: UplinkMetadata | UndefinedType = Undefined,
                 uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                 uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                 uplink_switches: UplinkSwitches | UndefinedType = Undefined,
@@ -21186,6 +21469,7 @@ class EosDesigns(EosDesignsRootModel):
                 mlag_dual_primary_detection: bool | UndefinedType = Undefined,
                 mlag_ibgp_origin_incomplete: bool | UndefinedType = Undefined,
                 mlag_interfaces: MlagInterfaces | UndefinedType = Undefined,
+                mlag_metadata: MlagMetadata | UndefinedType = Undefined,
                 mlag_interfaces_metadata: MlagInterfacesMetadata | UndefinedType = Undefined,
                 mlag_interfaces_speed: MlagInterfacesSpeed | UndefinedType | None = Undefined,
                 mlag_peer_l3_vlan: int | UndefinedType = Undefined,
@@ -21426,16 +21710,28 @@ class EosDesigns(EosDesignsRootModel):
 
 
                        Subclass of AvdList with `str` items.
-                    uplink_interfaces_metadata:
-                       Physical link metadata.
-                       Entries correspond by position to the resolved uplink interfaces, after
-                       expanding ranges and applying interface defaults.
-                       Use an empty dictionary to skip an interface.
-                       If
-                       this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
-                       receive no link metadata.
+                    uplink_metadata:
+                       Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                       The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                       on the upstream switch.
+                       Unset fields are inherited from node groups, node type defaults, or device
+                       profiles.
+                       Per-interface settings in `uplink_interfaces_metadata` take precedence.
 
-                       Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
+                       Subclass of
+                       AvdModel.
+                    uplink_interfaces_metadata:
+                       Physical link metadata overrides matched by the downstream interface name.
+                       Unset fields are
+                       inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                       then from `uplink_metadata`.
+                       Interface names refer to the resolved uplink interfaces, including
+                       interfaces selected from platform defaults or CloudVision topology.
+                       Entries for interfaces that are
+                       not resolved uplinks are ignored.
+
+                       Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                       items. Primary key is `name` (`str`).
                     uplink_switch_interfaces:
                        Interfaces located on uplink switches.
 
@@ -21679,25 +21975,37 @@ class EosDesigns(EosDesignsRootModel):
 
 
                        Subclass of AvdList with `str` items.
+                    mlag_metadata:
+                       Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary
+                       node toward the MLAG secondary node.
+                       The primary node's resolved metadata is used for both ends of
+                       the link.
+                       On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media`
+                       and `cable_path` values are the same at both ends.
+                       Unset fields are inherited from node groups, node
+                       type defaults, or device profiles.
+                       Per-interface settings in `mlag_interfaces_metadata` take
+                       precedence.
+                       Configure the metadata on the MLAG node group or the MLAG primary node, directly
+                       (`nodes[]` or `devices[]`) or through a device profile.
+                       Metadata configured on the MLAG secondary
+                       node is ignored.
+
+                       Subclass of AvdModel.
                     mlag_interfaces_metadata:
-                       Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
-                       Entries
-                       follow the order of the MLAG primary node's resolved `mlag_interfaces`.
-                       With CloudVision topology,
-                       metadata on the secondary node follows the discovered port connections.
-                       Use an empty dictionary to
-                       skip an interface.
-                       If this list contains fewer entries than the resolved MLAG interfaces, the
-                       remaining interfaces receive no link metadata.
-                       Configure the metadata on the MLAG node group or the
-                       MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
-                       The primary
-                       node's resolved metadata is used for both ends of the link.
-                       If metadata is also configured on the
-                       secondary node, it must match the primary node's metadata.
-                       On the MLAG secondary node, `transceiver`
-                       and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
-                       Subclass of AvdList with `MlagInterfacesMetadataItem` items.
+                       Physical link metadata overrides matched by the MLAG primary node's interface name.
+                       Unset fields are
+                       inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                       then from `mlag_metadata`.
+                       The primary node's resolved metadata is used for both ends of the link.
+                       Metadata configured on the MLAG secondary node is ignored.
+                       With CloudVision topology, each entry
+                       also applies to the secondary interface connected to the named primary interface.
+                       Entries for
+                       interfaces that are not resolved MLAG interfaces on the primary node are ignored.
+
+                       Subclass of
+                       AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`).
                     mlag_interfaces_speed: Set MLAG interface speed.
                     mlag_peer_l3_vlan:
                        Underlay L3 peering SVI interface id.
@@ -61888,7 +62196,7 @@ class EosDesigns(EosDesignsRootModel):
 
                     UplinkInterfaces._item_type = str
 
-                    class UplinkInterfacesMetadataItem(AvdModel):
+                    class UplinkMetadata(AvdModel):
                         """Subclass of AvdModel."""
 
                         _fields: ClassVar[dict] = {
@@ -61917,7 +62225,7 @@ class EosDesigns(EosDesignsRootModel):
                                 cable_path: str | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
-                                UplinkInterfacesMetadataItem.
+                                UplinkMetadata.
 
 
                                 Subclass of AvdModel.
@@ -61930,8 +62238,57 @@ class EosDesigns(EosDesignsRootModel):
 
                                 """
 
-                    class UplinkInterfacesMetadata(AvdList[UplinkInterfacesMetadataItem]):
-                        """Subclass of AvdList with `UplinkInterfacesMetadataItem` items."""
+                    class UplinkInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "name": {"type": str},
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        name: str
+                        """Interface name on the downstream switch. Range syntax is not supported."""
+                        transceiver: str | None
+                        """Transceiver on the downstream switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the upstream switch."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                name: str | UndefinedType = Undefined,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                UplinkInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    name: Interface name on the downstream switch. Range syntax is not supported.
+                                    transceiver: Transceiver on the downstream switch.
+                                    peer_transceiver: Transceiver on the upstream switch.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class UplinkInterfacesMetadata(AvdIndexedList[str, UplinkInterfacesMetadataItem]):
+                        """Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+                        _primary_key: ClassVar[str] = "name"
 
                     UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
 
@@ -62880,7 +63237,7 @@ class EosDesigns(EosDesignsRootModel):
 
                     MlagInterfaces._item_type = str
 
-                    class MlagInterfacesMetadataItem(AvdModel):
+                    class MlagMetadata(AvdModel):
                         """Subclass of AvdModel."""
 
                         _fields: ClassVar[dict] = {
@@ -62909,7 +63266,7 @@ class EosDesigns(EosDesignsRootModel):
                                 cable_path: str | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
-                                MlagInterfacesMetadataItem.
+                                MlagMetadata.
 
 
                                 Subclass of AvdModel.
@@ -62922,8 +63279,57 @@ class EosDesigns(EosDesignsRootModel):
 
                                 """
 
-                    class MlagInterfacesMetadata(AvdList[MlagInterfacesMetadataItem]):
-                        """Subclass of AvdList with `MlagInterfacesMetadataItem` items."""
+                    class MlagInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "name": {"type": str},
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        name: str
+                        """Interface name on the MLAG primary node. Range syntax is not supported."""
+                        transceiver: str | None
+                        """Transceiver on the MLAG primary node."""
+                        peer_transceiver: str | None
+                        """Transceiver on the MLAG secondary node."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                name: str | UndefinedType = Undefined,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                MlagInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    name: Interface name on the MLAG primary node. Range syntax is not supported.
+                                    transceiver: Transceiver on the MLAG primary node.
+                                    peer_transceiver: Transceiver on the MLAG secondary node.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class MlagInterfacesMetadata(AvdIndexedList[str, MlagInterfacesMetadataItem]):
+                        """Subclass of AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+                        _primary_key: ClassVar[str] = "name"
 
                     MlagInterfacesMetadata._item_type = MlagInterfacesMetadataItem
 
@@ -65580,6 +65986,7 @@ class EosDesigns(EosDesignsRootModel):
                         "uplink_ipv4_pool": {"type": str},
                         "uplink_ipv6_pool": {"type": str},
                         "uplink_interfaces": {"type": UplinkInterfaces},
+                        "uplink_metadata": {"type": UplinkMetadata},
                         "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
                         "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
                         "uplink_switches": {"type": UplinkSwitches},
@@ -65632,6 +66039,7 @@ class EosDesigns(EosDesignsRootModel):
                         "mlag_dual_primary_detection": {"type": bool, "default": False},
                         "mlag_ibgp_origin_incomplete": {"type": bool, "default": True},
                         "mlag_interfaces": {"type": MlagInterfaces},
+                        "mlag_metadata": {"type": MlagMetadata},
                         "mlag_interfaces_metadata": {"type": MlagInterfacesMetadata},
                         "mlag_interfaces_speed": {"type": str},
                         "mlag_peer_l3_vlan": {"type": int, "default": 4093},
@@ -65887,17 +66295,31 @@ class EosDesigns(EosDesignsRootModel):
 
                     Subclass of AvdList with `str` items.
                     """
+                    uplink_metadata: UplinkMetadata
+                    """
+                    Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                    The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                    on the upstream switch.
+                    Unset fields are inherited from node groups, node type defaults, or device
+                    profiles.
+                    Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+                    Subclass of
+                    AvdModel.
+                    """
                     uplink_interfaces_metadata: UplinkInterfacesMetadata
                     """
-                    Physical link metadata.
-                    Entries correspond by position to the resolved uplink interfaces, after
-                    expanding ranges and applying interface defaults.
-                    Use an empty dictionary to skip an interface.
-                    If
-                    this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
-                    receive no link metadata.
+                    Physical link metadata overrides matched by the downstream interface name.
+                    Unset fields are
+                    inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                    then from `uplink_metadata`.
+                    Interface names refer to the resolved uplink interfaces, including
+                    interfaces selected from platform defaults or CloudVision topology.
+                    Entries for interfaces that are
+                    not resolved uplinks are ignored.
 
-                    Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
+                    Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                    items. Primary key is `name` (`str`).
                     """
                     uplink_switch_interfaces: UplinkSwitchInterfaces
                     """
@@ -66254,26 +66676,40 @@ class EosDesigns(EosDesignsRootModel):
 
                     Subclass of AvdList with `str` items.
                     """
+                    mlag_metadata: MlagMetadata
+                    """
+                    Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary
+                    node toward the MLAG secondary node.
+                    The primary node's resolved metadata is used for both ends of
+                    the link.
+                    On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media`
+                    and `cable_path` values are the same at both ends.
+                    Unset fields are inherited from node groups, node
+                    type defaults, or device profiles.
+                    Per-interface settings in `mlag_interfaces_metadata` take
+                    precedence.
+                    Configure the metadata on the MLAG node group or the MLAG primary node, directly
+                    (`nodes[]` or `devices[]`) or through a device profile.
+                    Metadata configured on the MLAG secondary
+                    node is ignored.
+
+                    Subclass of AvdModel.
+                    """
                     mlag_interfaces_metadata: MlagInterfacesMetadata
                     """
-                    Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
-                    Entries
-                    follow the order of the MLAG primary node's resolved `mlag_interfaces`.
-                    With CloudVision topology,
-                    metadata on the secondary node follows the discovered port connections.
-                    Use an empty dictionary to
-                    skip an interface.
-                    If this list contains fewer entries than the resolved MLAG interfaces, the
-                    remaining interfaces receive no link metadata.
-                    Configure the metadata on the MLAG node group or the
-                    MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
-                    The primary
-                    node's resolved metadata is used for both ends of the link.
-                    If metadata is also configured on the
-                    secondary node, it must match the primary node's metadata.
-                    On the MLAG secondary node, `transceiver`
-                    and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
-                    Subclass of AvdList with `MlagInterfacesMetadataItem` items.
+                    Physical link metadata overrides matched by the MLAG primary node's interface name.
+                    Unset fields are
+                    inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                    then from `mlag_metadata`.
+                    The primary node's resolved metadata is used for both ends of the link.
+                    Metadata configured on the MLAG secondary node is ignored.
+                    With CloudVision topology, each entry
+                    also applies to the secondary interface connected to the named primary interface.
+                    Entries for
+                    interfaces that are not resolved MLAG interfaces on the primary node are ignored.
+
+                    Subclass of
+                    AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`).
                     """
                     mlag_interfaces_speed: MlagInterfacesSpeed | None
                     """Set MLAG interface speed."""
@@ -66805,6 +67241,7 @@ class EosDesigns(EosDesignsRootModel):
                             uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                             uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                             uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                            uplink_metadata: UplinkMetadata | UndefinedType = Undefined,
                             uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                             uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                             uplink_switches: UplinkSwitches | UndefinedType = Undefined,
@@ -66857,6 +67294,7 @@ class EosDesigns(EosDesignsRootModel):
                             mlag_dual_primary_detection: bool | UndefinedType = Undefined,
                             mlag_ibgp_origin_incomplete: bool | UndefinedType = Undefined,
                             mlag_interfaces: MlagInterfaces | UndefinedType = Undefined,
+                            mlag_metadata: MlagMetadata | UndefinedType = Undefined,
                             mlag_interfaces_metadata: MlagInterfacesMetadata | UndefinedType = Undefined,
                             mlag_interfaces_speed: MlagInterfacesSpeed | UndefinedType | None = Undefined,
                             mlag_peer_l3_vlan: int | UndefinedType = Undefined,
@@ -67073,16 +67511,28 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
-                                uplink_interfaces_metadata:
-                                   Physical link metadata.
-                                   Entries correspond by position to the resolved uplink interfaces, after
-                                   expanding ranges and applying interface defaults.
-                                   Use an empty dictionary to skip an interface.
-                                   If
-                                   this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
-                                   receive no link metadata.
+                                uplink_metadata:
+                                   Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                                   The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                                   on the upstream switch.
+                                   Unset fields are inherited from node groups, node type defaults, or device
+                                   profiles.
+                                   Per-interface settings in `uplink_interfaces_metadata` take precedence.
 
-                                   Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
+                                   Subclass of
+                                   AvdModel.
+                                uplink_interfaces_metadata:
+                                   Physical link metadata overrides matched by the downstream interface name.
+                                   Unset fields are
+                                   inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                                   then from `uplink_metadata`.
+                                   Interface names refer to the resolved uplink interfaces, including
+                                   interfaces selected from platform defaults or CloudVision topology.
+                                   Entries for interfaces that are
+                                   not resolved uplinks are ignored.
+
+                                   Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                                   items. Primary key is `name` (`str`).
                                 uplink_switch_interfaces:
                                    Interfaces located on uplink switches.
 
@@ -67326,25 +67776,37 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
+                                mlag_metadata:
+                                   Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary
+                                   node toward the MLAG secondary node.
+                                   The primary node's resolved metadata is used for both ends of
+                                   the link.
+                                   On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media`
+                                   and `cable_path` values are the same at both ends.
+                                   Unset fields are inherited from node groups, node
+                                   type defaults, or device profiles.
+                                   Per-interface settings in `mlag_interfaces_metadata` take
+                                   precedence.
+                                   Configure the metadata on the MLAG node group or the MLAG primary node, directly
+                                   (`nodes[]` or `devices[]`) or through a device profile.
+                                   Metadata configured on the MLAG secondary
+                                   node is ignored.
+
+                                   Subclass of AvdModel.
                                 mlag_interfaces_metadata:
-                                   Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
-                                   Entries
-                                   follow the order of the MLAG primary node's resolved `mlag_interfaces`.
-                                   With CloudVision topology,
-                                   metadata on the secondary node follows the discovered port connections.
-                                   Use an empty dictionary to
-                                   skip an interface.
-                                   If this list contains fewer entries than the resolved MLAG interfaces, the
-                                   remaining interfaces receive no link metadata.
-                                   Configure the metadata on the MLAG node group or the
-                                   MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
-                                   The primary
-                                   node's resolved metadata is used for both ends of the link.
-                                   If metadata is also configured on the
-                                   secondary node, it must match the primary node's metadata.
-                                   On the MLAG secondary node, `transceiver`
-                                   and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
-                                   Subclass of AvdList with `MlagInterfacesMetadataItem` items.
+                                   Physical link metadata overrides matched by the MLAG primary node's interface name.
+                                   Unset fields are
+                                   inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                                   then from `mlag_metadata`.
+                                   The primary node's resolved metadata is used for both ends of the link.
+                                   Metadata configured on the MLAG secondary node is ignored.
+                                   With CloudVision topology, each entry
+                                   also applies to the secondary interface connected to the named primary interface.
+                                   Entries for
+                                   interfaces that are not resolved MLAG interfaces on the primary node are ignored.
+
+                                   Subclass of
+                                   AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`).
                                 mlag_interfaces_speed: Set MLAG interface speed.
                                 mlag_peer_l3_vlan:
                                    Underlay L3 peering SVI interface id.
@@ -67989,7 +68451,7 @@ class EosDesigns(EosDesignsRootModel):
 
                         UplinkInterfaces._item_type = str
 
-                        class UplinkInterfacesMetadataItem(AvdModel):
+                        class UplinkMetadata(AvdModel):
                             """Subclass of AvdModel."""
 
                             _fields: ClassVar[dict] = {
@@ -68018,7 +68480,7 @@ class EosDesigns(EosDesignsRootModel):
                                     cable_path: str | UndefinedType | None = Undefined,
                                 ) -> None:
                                     """
-                                    UplinkInterfacesMetadataItem.
+                                    UplinkMetadata.
 
 
                                     Subclass of AvdModel.
@@ -68031,8 +68493,57 @@ class EosDesigns(EosDesignsRootModel):
 
                                     """
 
-                        class UplinkInterfacesMetadata(AvdList[UplinkInterfacesMetadataItem]):
-                            """Subclass of AvdList with `UplinkInterfacesMetadataItem` items."""
+                        class UplinkInterfacesMetadataItem(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            _fields: ClassVar[dict] = {
+                                "name": {"type": str},
+                                "transceiver": {"type": str},
+                                "peer_transceiver": {"type": str},
+                                "media": {"type": str},
+                                "cable_path": {"type": str},
+                            }
+                            name: str
+                            """Interface name on the downstream switch. Range syntax is not supported."""
+                            transceiver: str | None
+                            """Transceiver on the downstream switch."""
+                            peer_transceiver: str | None
+                            """Transceiver on the upstream switch."""
+                            media: str | None
+                            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                            cable_path: str | None
+                            """Identifier of the physical route between the two interfaces."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(
+                                    self,
+                                    *,
+                                    name: str | UndefinedType = Undefined,
+                                    transceiver: str | UndefinedType | None = Undefined,
+                                    peer_transceiver: str | UndefinedType | None = Undefined,
+                                    media: str | UndefinedType | None = Undefined,
+                                    cable_path: str | UndefinedType | None = Undefined,
+                                ) -> None:
+                                    """
+                                    UplinkInterfacesMetadataItem.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        name: Interface name on the downstream switch. Range syntax is not supported.
+                                        transceiver: Transceiver on the downstream switch.
+                                        peer_transceiver: Transceiver on the upstream switch.
+                                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                        cable_path: Identifier of the physical route between the two interfaces.
+
+                                    """
+
+                        class UplinkInterfacesMetadata(AvdIndexedList[str, UplinkInterfacesMetadataItem]):
+                            """Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+                            _primary_key: ClassVar[str] = "name"
 
                         UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
 
@@ -68981,7 +69492,7 @@ class EosDesigns(EosDesignsRootModel):
 
                         MlagInterfaces._item_type = str
 
-                        class MlagInterfacesMetadataItem(AvdModel):
+                        class MlagMetadata(AvdModel):
                             """Subclass of AvdModel."""
 
                             _fields: ClassVar[dict] = {
@@ -69010,7 +69521,7 @@ class EosDesigns(EosDesignsRootModel):
                                     cable_path: str | UndefinedType | None = Undefined,
                                 ) -> None:
                                     """
-                                    MlagInterfacesMetadataItem.
+                                    MlagMetadata.
 
 
                                     Subclass of AvdModel.
@@ -69023,8 +69534,57 @@ class EosDesigns(EosDesignsRootModel):
 
                                     """
 
-                        class MlagInterfacesMetadata(AvdList[MlagInterfacesMetadataItem]):
-                            """Subclass of AvdList with `MlagInterfacesMetadataItem` items."""
+                        class MlagInterfacesMetadataItem(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            _fields: ClassVar[dict] = {
+                                "name": {"type": str},
+                                "transceiver": {"type": str},
+                                "peer_transceiver": {"type": str},
+                                "media": {"type": str},
+                                "cable_path": {"type": str},
+                            }
+                            name: str
+                            """Interface name on the MLAG primary node. Range syntax is not supported."""
+                            transceiver: str | None
+                            """Transceiver on the MLAG primary node."""
+                            peer_transceiver: str | None
+                            """Transceiver on the MLAG secondary node."""
+                            media: str | None
+                            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                            cable_path: str | None
+                            """Identifier of the physical route between the two interfaces."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(
+                                    self,
+                                    *,
+                                    name: str | UndefinedType = Undefined,
+                                    transceiver: str | UndefinedType | None = Undefined,
+                                    peer_transceiver: str | UndefinedType | None = Undefined,
+                                    media: str | UndefinedType | None = Undefined,
+                                    cable_path: str | UndefinedType | None = Undefined,
+                                ) -> None:
+                                    """
+                                    MlagInterfacesMetadataItem.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        name: Interface name on the MLAG primary node. Range syntax is not supported.
+                                        transceiver: Transceiver on the MLAG primary node.
+                                        peer_transceiver: Transceiver on the MLAG secondary node.
+                                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                        cable_path: Identifier of the physical route between the two interfaces.
+
+                                    """
+
+                        class MlagInterfacesMetadata(AvdIndexedList[str, MlagInterfacesMetadataItem]):
+                            """Subclass of AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+                            _primary_key: ClassVar[str] = "name"
 
                         MlagInterfacesMetadata._item_type = MlagInterfacesMetadataItem
 
@@ -71692,6 +72252,7 @@ class EosDesigns(EosDesignsRootModel):
                             "uplink_ipv4_pool": {"type": str},
                             "uplink_ipv6_pool": {"type": str},
                             "uplink_interfaces": {"type": UplinkInterfaces},
+                            "uplink_metadata": {"type": UplinkMetadata},
                             "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
                             "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
                             "uplink_switches": {"type": UplinkSwitches},
@@ -71744,6 +72305,7 @@ class EosDesigns(EosDesignsRootModel):
                             "mlag_dual_primary_detection": {"type": bool, "default": False},
                             "mlag_ibgp_origin_incomplete": {"type": bool, "default": True},
                             "mlag_interfaces": {"type": MlagInterfaces},
+                            "mlag_metadata": {"type": MlagMetadata},
                             "mlag_interfaces_metadata": {"type": MlagInterfacesMetadata},
                             "mlag_interfaces_speed": {"type": str},
                             "mlag_peer_l3_vlan": {"type": int, "default": 4093},
@@ -72009,17 +72571,31 @@ class EosDesigns(EosDesignsRootModel):
 
                         Subclass of AvdList with `str` items.
                         """
+                        uplink_metadata: UplinkMetadata
+                        """
+                        Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                        The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                        on the upstream switch.
+                        Unset fields are inherited from node groups, node type defaults, or device
+                        profiles.
+                        Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+                        Subclass of
+                        AvdModel.
+                        """
                         uplink_interfaces_metadata: UplinkInterfacesMetadata
                         """
-                        Physical link metadata.
-                        Entries correspond by position to the resolved uplink interfaces, after
-                        expanding ranges and applying interface defaults.
-                        Use an empty dictionary to skip an interface.
-                        If
-                        this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
-                        receive no link metadata.
+                        Physical link metadata overrides matched by the downstream interface name.
+                        Unset fields are
+                        inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                        then from `uplink_metadata`.
+                        Interface names refer to the resolved uplink interfaces, including
+                        interfaces selected from platform defaults or CloudVision topology.
+                        Entries for interfaces that are
+                        not resolved uplinks are ignored.
 
-                        Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
+                        Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                        items. Primary key is `name` (`str`).
                         """
                         uplink_switch_interfaces: UplinkSwitchInterfaces
                         """
@@ -72376,26 +72952,40 @@ class EosDesigns(EosDesignsRootModel):
 
                         Subclass of AvdList with `str` items.
                         """
+                        mlag_metadata: MlagMetadata
+                        """
+                        Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary
+                        node toward the MLAG secondary node.
+                        The primary node's resolved metadata is used for both ends of
+                        the link.
+                        On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media`
+                        and `cable_path` values are the same at both ends.
+                        Unset fields are inherited from node groups, node
+                        type defaults, or device profiles.
+                        Per-interface settings in `mlag_interfaces_metadata` take
+                        precedence.
+                        Configure the metadata on the MLAG node group or the MLAG primary node, directly
+                        (`nodes[]` or `devices[]`) or through a device profile.
+                        Metadata configured on the MLAG secondary
+                        node is ignored.
+
+                        Subclass of AvdModel.
+                        """
                         mlag_interfaces_metadata: MlagInterfacesMetadata
                         """
-                        Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
-                        Entries
-                        follow the order of the MLAG primary node's resolved `mlag_interfaces`.
-                        With CloudVision topology,
-                        metadata on the secondary node follows the discovered port connections.
-                        Use an empty dictionary to
-                        skip an interface.
-                        If this list contains fewer entries than the resolved MLAG interfaces, the
-                        remaining interfaces receive no link metadata.
-                        Configure the metadata on the MLAG node group or the
-                        MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
-                        The primary
-                        node's resolved metadata is used for both ends of the link.
-                        If metadata is also configured on the
-                        secondary node, it must match the primary node's metadata.
-                        On the MLAG secondary node, `transceiver`
-                        and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
-                        Subclass of AvdList with `MlagInterfacesMetadataItem` items.
+                        Physical link metadata overrides matched by the MLAG primary node's interface name.
+                        Unset fields are
+                        inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                        then from `mlag_metadata`.
+                        The primary node's resolved metadata is used for both ends of the link.
+                        Metadata configured on the MLAG secondary node is ignored.
+                        With CloudVision topology, each entry
+                        also applies to the secondary interface connected to the named primary interface.
+                        Entries for
+                        interfaces that are not resolved MLAG interfaces on the primary node are ignored.
+
+                        Subclass of
+                        AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`).
                         """
                         mlag_interfaces_speed: MlagInterfacesSpeed | None
                         """Set MLAG interface speed."""
@@ -72929,6 +73519,7 @@ class EosDesigns(EosDesignsRootModel):
                                 uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                                 uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                                 uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                                uplink_metadata: UplinkMetadata | UndefinedType = Undefined,
                                 uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                                 uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                                 uplink_switches: UplinkSwitches | UndefinedType = Undefined,
@@ -72981,6 +73572,7 @@ class EosDesigns(EosDesignsRootModel):
                                 mlag_dual_primary_detection: bool | UndefinedType = Undefined,
                                 mlag_ibgp_origin_incomplete: bool | UndefinedType = Undefined,
                                 mlag_interfaces: MlagInterfaces | UndefinedType = Undefined,
+                                mlag_metadata: MlagMetadata | UndefinedType = Undefined,
                                 mlag_interfaces_metadata: MlagInterfacesMetadata | UndefinedType = Undefined,
                                 mlag_interfaces_speed: MlagInterfacesSpeed | UndefinedType | None = Undefined,
                                 mlag_peer_l3_vlan: int | UndefinedType = Undefined,
@@ -73204,16 +73796,28 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                        Subclass of AvdList with `str` items.
-                                    uplink_interfaces_metadata:
-                                       Physical link metadata.
-                                       Entries correspond by position to the resolved uplink interfaces, after
-                                       expanding ranges and applying interface defaults.
-                                       Use an empty dictionary to skip an interface.
-                                       If
-                                       this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
-                                       receive no link metadata.
+                                    uplink_metadata:
+                                       Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                                       The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                                       on the upstream switch.
+                                       Unset fields are inherited from node groups, node type defaults, or device
+                                       profiles.
+                                       Per-interface settings in `uplink_interfaces_metadata` take precedence.
 
-                                       Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
+                                       Subclass of
+                                       AvdModel.
+                                    uplink_interfaces_metadata:
+                                       Physical link metadata overrides matched by the downstream interface name.
+                                       Unset fields are
+                                       inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                                       then from `uplink_metadata`.
+                                       Interface names refer to the resolved uplink interfaces, including
+                                       interfaces selected from platform defaults or CloudVision topology.
+                                       Entries for interfaces that are
+                                       not resolved uplinks are ignored.
+
+                                       Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                                       items. Primary key is `name` (`str`).
                                     uplink_switch_interfaces:
                                        Interfaces located on uplink switches.
 
@@ -73457,25 +74061,37 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                        Subclass of AvdList with `str` items.
+                                    mlag_metadata:
+                                       Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary
+                                       node toward the MLAG secondary node.
+                                       The primary node's resolved metadata is used for both ends of
+                                       the link.
+                                       On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media`
+                                       and `cable_path` values are the same at both ends.
+                                       Unset fields are inherited from node groups, node
+                                       type defaults, or device profiles.
+                                       Per-interface settings in `mlag_interfaces_metadata` take
+                                       precedence.
+                                       Configure the metadata on the MLAG node group or the MLAG primary node, directly
+                                       (`nodes[]` or `devices[]`) or through a device profile.
+                                       Metadata configured on the MLAG secondary
+                                       node is ignored.
+
+                                       Subclass of AvdModel.
                                     mlag_interfaces_metadata:
-                                       Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
-                                       Entries
-                                       follow the order of the MLAG primary node's resolved `mlag_interfaces`.
-                                       With CloudVision topology,
-                                       metadata on the secondary node follows the discovered port connections.
-                                       Use an empty dictionary to
-                                       skip an interface.
-                                       If this list contains fewer entries than the resolved MLAG interfaces, the
-                                       remaining interfaces receive no link metadata.
-                                       Configure the metadata on the MLAG node group or the
-                                       MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
-                                       The primary
-                                       node's resolved metadata is used for both ends of the link.
-                                       If metadata is also configured on the
-                                       secondary node, it must match the primary node's metadata.
-                                       On the MLAG secondary node, `transceiver`
-                                       and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
-                                       Subclass of AvdList with `MlagInterfacesMetadataItem` items.
+                                       Physical link metadata overrides matched by the MLAG primary node's interface name.
+                                       Unset fields are
+                                       inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                                       then from `mlag_metadata`.
+                                       The primary node's resolved metadata is used for both ends of the link.
+                                       Metadata configured on the MLAG secondary node is ignored.
+                                       With CloudVision topology, each entry
+                                       also applies to the secondary interface connected to the named primary interface.
+                                       Entries for
+                                       interfaces that are not resolved MLAG interfaces on the primary node are ignored.
+
+                                       Subclass of
+                                       AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`).
                                     mlag_interfaces_speed: Set MLAG interface speed.
                                     mlag_peer_l3_vlan:
                                        Underlay L3 peering SVI interface id.
@@ -74045,7 +74661,7 @@ class EosDesigns(EosDesignsRootModel):
 
                     UplinkInterfaces._item_type = str
 
-                    class UplinkInterfacesMetadataItem(AvdModel):
+                    class UplinkMetadata(AvdModel):
                         """Subclass of AvdModel."""
 
                         _fields: ClassVar[dict] = {
@@ -74074,7 +74690,7 @@ class EosDesigns(EosDesignsRootModel):
                                 cable_path: str | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
-                                UplinkInterfacesMetadataItem.
+                                UplinkMetadata.
 
 
                                 Subclass of AvdModel.
@@ -74087,8 +74703,57 @@ class EosDesigns(EosDesignsRootModel):
 
                                 """
 
-                    class UplinkInterfacesMetadata(AvdList[UplinkInterfacesMetadataItem]):
-                        """Subclass of AvdList with `UplinkInterfacesMetadataItem` items."""
+                    class UplinkInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "name": {"type": str},
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        name: str
+                        """Interface name on the downstream switch. Range syntax is not supported."""
+                        transceiver: str | None
+                        """Transceiver on the downstream switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the upstream switch."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                name: str | UndefinedType = Undefined,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                UplinkInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    name: Interface name on the downstream switch. Range syntax is not supported.
+                                    transceiver: Transceiver on the downstream switch.
+                                    peer_transceiver: Transceiver on the upstream switch.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class UplinkInterfacesMetadata(AvdIndexedList[str, UplinkInterfacesMetadataItem]):
+                        """Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+                        _primary_key: ClassVar[str] = "name"
 
                     UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
 
@@ -75037,7 +75702,7 @@ class EosDesigns(EosDesignsRootModel):
 
                     MlagInterfaces._item_type = str
 
-                    class MlagInterfacesMetadataItem(AvdModel):
+                    class MlagMetadata(AvdModel):
                         """Subclass of AvdModel."""
 
                         _fields: ClassVar[dict] = {
@@ -75066,7 +75731,7 @@ class EosDesigns(EosDesignsRootModel):
                                 cable_path: str | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
-                                MlagInterfacesMetadataItem.
+                                MlagMetadata.
 
 
                                 Subclass of AvdModel.
@@ -75079,8 +75744,57 @@ class EosDesigns(EosDesignsRootModel):
 
                                 """
 
-                    class MlagInterfacesMetadata(AvdList[MlagInterfacesMetadataItem]):
-                        """Subclass of AvdList with `MlagInterfacesMetadataItem` items."""
+                    class MlagInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "name": {"type": str},
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        name: str
+                        """Interface name on the MLAG primary node. Range syntax is not supported."""
+                        transceiver: str | None
+                        """Transceiver on the MLAG primary node."""
+                        peer_transceiver: str | None
+                        """Transceiver on the MLAG secondary node."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                name: str | UndefinedType = Undefined,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                MlagInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    name: Interface name on the MLAG primary node. Range syntax is not supported.
+                                    transceiver: Transceiver on the MLAG primary node.
+                                    peer_transceiver: Transceiver on the MLAG secondary node.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class MlagInterfacesMetadata(AvdIndexedList[str, MlagInterfacesMetadataItem]):
+                        """Subclass of AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+                        _primary_key: ClassVar[str] = "name"
 
                     MlagInterfacesMetadata._item_type = MlagInterfacesMetadataItem
 
@@ -77739,6 +78453,7 @@ class EosDesigns(EosDesignsRootModel):
                         "uplink_ipv4_pool": {"type": str},
                         "uplink_ipv6_pool": {"type": str},
                         "uplink_interfaces": {"type": UplinkInterfaces},
+                        "uplink_metadata": {"type": UplinkMetadata},
                         "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
                         "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
                         "uplink_switches": {"type": UplinkSwitches},
@@ -77791,6 +78506,7 @@ class EosDesigns(EosDesignsRootModel):
                         "mlag_dual_primary_detection": {"type": bool, "default": False},
                         "mlag_ibgp_origin_incomplete": {"type": bool, "default": True},
                         "mlag_interfaces": {"type": MlagInterfaces},
+                        "mlag_metadata": {"type": MlagMetadata},
                         "mlag_interfaces_metadata": {"type": MlagInterfacesMetadata},
                         "mlag_interfaces_speed": {"type": str},
                         "mlag_peer_l3_vlan": {"type": int, "default": 4093},
@@ -78059,17 +78775,31 @@ class EosDesigns(EosDesignsRootModel):
 
                     Subclass of AvdList with `str` items.
                     """
+                    uplink_metadata: UplinkMetadata
+                    """
+                    Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                    The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                    on the upstream switch.
+                    Unset fields are inherited from node groups, node type defaults, or device
+                    profiles.
+                    Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+                    Subclass of
+                    AvdModel.
+                    """
                     uplink_interfaces_metadata: UplinkInterfacesMetadata
                     """
-                    Physical link metadata.
-                    Entries correspond by position to the resolved uplink interfaces, after
-                    expanding ranges and applying interface defaults.
-                    Use an empty dictionary to skip an interface.
-                    If
-                    this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
-                    receive no link metadata.
+                    Physical link metadata overrides matched by the downstream interface name.
+                    Unset fields are
+                    inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                    then from `uplink_metadata`.
+                    Interface names refer to the resolved uplink interfaces, including
+                    interfaces selected from platform defaults or CloudVision topology.
+                    Entries for interfaces that are
+                    not resolved uplinks are ignored.
 
-                    Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
+                    Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                    items. Primary key is `name` (`str`).
                     """
                     uplink_switch_interfaces: UplinkSwitchInterfaces
                     """
@@ -78426,26 +79156,40 @@ class EosDesigns(EosDesignsRootModel):
 
                     Subclass of AvdList with `str` items.
                     """
+                    mlag_metadata: MlagMetadata
+                    """
+                    Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary
+                    node toward the MLAG secondary node.
+                    The primary node's resolved metadata is used for both ends of
+                    the link.
+                    On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media`
+                    and `cable_path` values are the same at both ends.
+                    Unset fields are inherited from node groups, node
+                    type defaults, or device profiles.
+                    Per-interface settings in `mlag_interfaces_metadata` take
+                    precedence.
+                    Configure the metadata on the MLAG node group or the MLAG primary node, directly
+                    (`nodes[]` or `devices[]`) or through a device profile.
+                    Metadata configured on the MLAG secondary
+                    node is ignored.
+
+                    Subclass of AvdModel.
+                    """
                     mlag_interfaces_metadata: MlagInterfacesMetadata
                     """
-                    Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
-                    Entries
-                    follow the order of the MLAG primary node's resolved `mlag_interfaces`.
-                    With CloudVision topology,
-                    metadata on the secondary node follows the discovered port connections.
-                    Use an empty dictionary to
-                    skip an interface.
-                    If this list contains fewer entries than the resolved MLAG interfaces, the
-                    remaining interfaces receive no link metadata.
-                    Configure the metadata on the MLAG node group or the
-                    MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
-                    The primary
-                    node's resolved metadata is used for both ends of the link.
-                    If metadata is also configured on the
-                    secondary node, it must match the primary node's metadata.
-                    On the MLAG secondary node, `transceiver`
-                    and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
-                    Subclass of AvdList with `MlagInterfacesMetadataItem` items.
+                    Physical link metadata overrides matched by the MLAG primary node's interface name.
+                    Unset fields are
+                    inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                    then from `mlag_metadata`.
+                    The primary node's resolved metadata is used for both ends of the link.
+                    Metadata configured on the MLAG secondary node is ignored.
+                    With CloudVision topology, each entry
+                    also applies to the secondary interface connected to the named primary interface.
+                    Entries for
+                    interfaces that are not resolved MLAG interfaces on the primary node are ignored.
+
+                    Subclass of
+                    AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`).
                     """
                     mlag_interfaces_speed: MlagInterfacesSpeed | None
                     """Set MLAG interface speed."""
@@ -78979,6 +79723,7 @@ class EosDesigns(EosDesignsRootModel):
                             uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                             uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                             uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                            uplink_metadata: UplinkMetadata | UndefinedType = Undefined,
                             uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                             uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                             uplink_switches: UplinkSwitches | UndefinedType = Undefined,
@@ -79031,6 +79776,7 @@ class EosDesigns(EosDesignsRootModel):
                             mlag_dual_primary_detection: bool | UndefinedType = Undefined,
                             mlag_ibgp_origin_incomplete: bool | UndefinedType = Undefined,
                             mlag_interfaces: MlagInterfaces | UndefinedType = Undefined,
+                            mlag_metadata: MlagMetadata | UndefinedType = Undefined,
                             mlag_interfaces_metadata: MlagInterfacesMetadata | UndefinedType = Undefined,
                             mlag_interfaces_speed: MlagInterfacesSpeed | UndefinedType | None = Undefined,
                             mlag_peer_l3_vlan: int | UndefinedType = Undefined,
@@ -79256,16 +80002,28 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
-                                uplink_interfaces_metadata:
-                                   Physical link metadata.
-                                   Entries correspond by position to the resolved uplink interfaces, after
-                                   expanding ranges and applying interface defaults.
-                                   Use an empty dictionary to skip an interface.
-                                   If
-                                   this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
-                                   receive no link metadata.
+                                uplink_metadata:
+                                   Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                                   The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                                   on the upstream switch.
+                                   Unset fields are inherited from node groups, node type defaults, or device
+                                   profiles.
+                                   Per-interface settings in `uplink_interfaces_metadata` take precedence.
 
-                                   Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
+                                   Subclass of
+                                   AvdModel.
+                                uplink_interfaces_metadata:
+                                   Physical link metadata overrides matched by the downstream interface name.
+                                   Unset fields are
+                                   inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                                   then from `uplink_metadata`.
+                                   Interface names refer to the resolved uplink interfaces, including
+                                   interfaces selected from platform defaults or CloudVision topology.
+                                   Entries for interfaces that are
+                                   not resolved uplinks are ignored.
+
+                                   Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                                   items. Primary key is `name` (`str`).
                                 uplink_switch_interfaces:
                                    Interfaces located on uplink switches.
 
@@ -79509,25 +80267,37 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
+                                mlag_metadata:
+                                   Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary
+                                   node toward the MLAG secondary node.
+                                   The primary node's resolved metadata is used for both ends of
+                                   the link.
+                                   On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media`
+                                   and `cable_path` values are the same at both ends.
+                                   Unset fields are inherited from node groups, node
+                                   type defaults, or device profiles.
+                                   Per-interface settings in `mlag_interfaces_metadata` take
+                                   precedence.
+                                   Configure the metadata on the MLAG node group or the MLAG primary node, directly
+                                   (`nodes[]` or `devices[]`) or through a device profile.
+                                   Metadata configured on the MLAG secondary
+                                   node is ignored.
+
+                                   Subclass of AvdModel.
                                 mlag_interfaces_metadata:
-                                   Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
-                                   Entries
-                                   follow the order of the MLAG primary node's resolved `mlag_interfaces`.
-                                   With CloudVision topology,
-                                   metadata on the secondary node follows the discovered port connections.
-                                   Use an empty dictionary to
-                                   skip an interface.
-                                   If this list contains fewer entries than the resolved MLAG interfaces, the
-                                   remaining interfaces receive no link metadata.
-                                   Configure the metadata on the MLAG node group or the
-                                   MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
-                                   The primary
-                                   node's resolved metadata is used for both ends of the link.
-                                   If metadata is also configured on the
-                                   secondary node, it must match the primary node's metadata.
-                                   On the MLAG secondary node, `transceiver`
-                                   and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
-                                   Subclass of AvdList with `MlagInterfacesMetadataItem` items.
+                                   Physical link metadata overrides matched by the MLAG primary node's interface name.
+                                   Unset fields are
+                                   inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                                   then from `mlag_metadata`.
+                                   The primary node's resolved metadata is used for both ends of the link.
+                                   Metadata configured on the MLAG secondary node is ignored.
+                                   With CloudVision topology, each entry
+                                   also applies to the secondary interface connected to the named primary interface.
+                                   Entries for
+                                   interfaces that are not resolved MLAG interfaces on the primary node are ignored.
+
+                                   Subclass of
+                                   AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`).
                                 mlag_interfaces_speed: Set MLAG interface speed.
                                 mlag_peer_l3_vlan:
                                    Underlay L3 peering SVI interface id.
@@ -80172,7 +80942,7 @@ class EosDesigns(EosDesignsRootModel):
 
                     UplinkInterfaces._item_type = str
 
-                    class UplinkInterfacesMetadataItem(AvdModel):
+                    class UplinkMetadata(AvdModel):
                         """Subclass of AvdModel."""
 
                         _fields: ClassVar[dict] = {
@@ -80201,7 +80971,7 @@ class EosDesigns(EosDesignsRootModel):
                                 cable_path: str | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
-                                UplinkInterfacesMetadataItem.
+                                UplinkMetadata.
 
 
                                 Subclass of AvdModel.
@@ -80214,8 +80984,57 @@ class EosDesigns(EosDesignsRootModel):
 
                                 """
 
-                    class UplinkInterfacesMetadata(AvdList[UplinkInterfacesMetadataItem]):
-                        """Subclass of AvdList with `UplinkInterfacesMetadataItem` items."""
+                    class UplinkInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "name": {"type": str},
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        name: str
+                        """Interface name on the downstream switch. Range syntax is not supported."""
+                        transceiver: str | None
+                        """Transceiver on the downstream switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the upstream switch."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                name: str | UndefinedType = Undefined,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                UplinkInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    name: Interface name on the downstream switch. Range syntax is not supported.
+                                    transceiver: Transceiver on the downstream switch.
+                                    peer_transceiver: Transceiver on the upstream switch.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class UplinkInterfacesMetadata(AvdIndexedList[str, UplinkInterfacesMetadataItem]):
+                        """Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+                        _primary_key: ClassVar[str] = "name"
 
                     UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
 
@@ -81164,7 +81983,7 @@ class EosDesigns(EosDesignsRootModel):
 
                     MlagInterfaces._item_type = str
 
-                    class MlagInterfacesMetadataItem(AvdModel):
+                    class MlagMetadata(AvdModel):
                         """Subclass of AvdModel."""
 
                         _fields: ClassVar[dict] = {
@@ -81193,7 +82012,7 @@ class EosDesigns(EosDesignsRootModel):
                                 cable_path: str | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
-                                MlagInterfacesMetadataItem.
+                                MlagMetadata.
 
 
                                 Subclass of AvdModel.
@@ -81206,8 +82025,57 @@ class EosDesigns(EosDesignsRootModel):
 
                                 """
 
-                    class MlagInterfacesMetadata(AvdList[MlagInterfacesMetadataItem]):
-                        """Subclass of AvdList with `MlagInterfacesMetadataItem` items."""
+                    class MlagInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "name": {"type": str},
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        name: str
+                        """Interface name on the MLAG primary node. Range syntax is not supported."""
+                        transceiver: str | None
+                        """Transceiver on the MLAG primary node."""
+                        peer_transceiver: str | None
+                        """Transceiver on the MLAG secondary node."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                name: str | UndefinedType = Undefined,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                MlagInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    name: Interface name on the MLAG primary node. Range syntax is not supported.
+                                    transceiver: Transceiver on the MLAG primary node.
+                                    peer_transceiver: Transceiver on the MLAG secondary node.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class MlagInterfacesMetadata(AvdIndexedList[str, MlagInterfacesMetadataItem]):
+                        """Subclass of AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+                        _primary_key: ClassVar[str] = "name"
 
                     MlagInterfacesMetadata._item_type = MlagInterfacesMetadataItem
 
@@ -83866,6 +84734,7 @@ class EosDesigns(EosDesignsRootModel):
                         "uplink_ipv4_pool": {"type": str},
                         "uplink_ipv6_pool": {"type": str},
                         "uplink_interfaces": {"type": UplinkInterfaces},
+                        "uplink_metadata": {"type": UplinkMetadata},
                         "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
                         "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
                         "uplink_switches": {"type": UplinkSwitches},
@@ -83918,6 +84787,7 @@ class EosDesigns(EosDesignsRootModel):
                         "mlag_dual_primary_detection": {"type": bool, "default": False},
                         "mlag_ibgp_origin_incomplete": {"type": bool, "default": True},
                         "mlag_interfaces": {"type": MlagInterfaces},
+                        "mlag_metadata": {"type": MlagMetadata},
                         "mlag_interfaces_metadata": {"type": MlagInterfacesMetadata},
                         "mlag_interfaces_speed": {"type": str},
                         "mlag_peer_l3_vlan": {"type": int, "default": 4093},
@@ -84183,17 +85053,31 @@ class EosDesigns(EosDesignsRootModel):
 
                     Subclass of AvdList with `str` items.
                     """
+                    uplink_metadata: UplinkMetadata
+                    """
+                    Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                    The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                    on the upstream switch.
+                    Unset fields are inherited from node groups, node type defaults, or device
+                    profiles.
+                    Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+                    Subclass of
+                    AvdModel.
+                    """
                     uplink_interfaces_metadata: UplinkInterfacesMetadata
                     """
-                    Physical link metadata.
-                    Entries correspond by position to the resolved uplink interfaces, after
-                    expanding ranges and applying interface defaults.
-                    Use an empty dictionary to skip an interface.
-                    If
-                    this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
-                    receive no link metadata.
+                    Physical link metadata overrides matched by the downstream interface name.
+                    Unset fields are
+                    inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                    then from `uplink_metadata`.
+                    Interface names refer to the resolved uplink interfaces, including
+                    interfaces selected from platform defaults or CloudVision topology.
+                    Entries for interfaces that are
+                    not resolved uplinks are ignored.
 
-                    Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
+                    Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                    items. Primary key is `name` (`str`).
                     """
                     uplink_switch_interfaces: UplinkSwitchInterfaces
                     """
@@ -84550,26 +85434,40 @@ class EosDesigns(EosDesignsRootModel):
 
                     Subclass of AvdList with `str` items.
                     """
+                    mlag_metadata: MlagMetadata
+                    """
+                    Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary
+                    node toward the MLAG secondary node.
+                    The primary node's resolved metadata is used for both ends of
+                    the link.
+                    On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media`
+                    and `cable_path` values are the same at both ends.
+                    Unset fields are inherited from node groups, node
+                    type defaults, or device profiles.
+                    Per-interface settings in `mlag_interfaces_metadata` take
+                    precedence.
+                    Configure the metadata on the MLAG node group or the MLAG primary node, directly
+                    (`nodes[]` or `devices[]`) or through a device profile.
+                    Metadata configured on the MLAG secondary
+                    node is ignored.
+
+                    Subclass of AvdModel.
+                    """
                     mlag_interfaces_metadata: MlagInterfacesMetadata
                     """
-                    Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
-                    Entries
-                    follow the order of the MLAG primary node's resolved `mlag_interfaces`.
-                    With CloudVision topology,
-                    metadata on the secondary node follows the discovered port connections.
-                    Use an empty dictionary to
-                    skip an interface.
-                    If this list contains fewer entries than the resolved MLAG interfaces, the
-                    remaining interfaces receive no link metadata.
-                    Configure the metadata on the MLAG node group or the
-                    MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
-                    The primary
-                    node's resolved metadata is used for both ends of the link.
-                    If metadata is also configured on the
-                    secondary node, it must match the primary node's metadata.
-                    On the MLAG secondary node, `transceiver`
-                    and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
-                    Subclass of AvdList with `MlagInterfacesMetadataItem` items.
+                    Physical link metadata overrides matched by the MLAG primary node's interface name.
+                    Unset fields are
+                    inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                    then from `mlag_metadata`.
+                    The primary node's resolved metadata is used for both ends of the link.
+                    Metadata configured on the MLAG secondary node is ignored.
+                    With CloudVision topology, each entry
+                    also applies to the secondary interface connected to the named primary interface.
+                    Entries for
+                    interfaces that are not resolved MLAG interfaces on the primary node are ignored.
+
+                    Subclass of
+                    AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`).
                     """
                     mlag_interfaces_speed: MlagInterfacesSpeed | None
                     """Set MLAG interface speed."""
@@ -85103,6 +86001,7 @@ class EosDesigns(EosDesignsRootModel):
                             uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                             uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                             uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                            uplink_metadata: UplinkMetadata | UndefinedType = Undefined,
                             uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                             uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                             uplink_switches: UplinkSwitches | UndefinedType = Undefined,
@@ -85155,6 +86054,7 @@ class EosDesigns(EosDesignsRootModel):
                             mlag_dual_primary_detection: bool | UndefinedType = Undefined,
                             mlag_ibgp_origin_incomplete: bool | UndefinedType = Undefined,
                             mlag_interfaces: MlagInterfaces | UndefinedType = Undefined,
+                            mlag_metadata: MlagMetadata | UndefinedType = Undefined,
                             mlag_interfaces_metadata: MlagInterfacesMetadata | UndefinedType = Undefined,
                             mlag_interfaces_speed: MlagInterfacesSpeed | UndefinedType | None = Undefined,
                             mlag_peer_l3_vlan: int | UndefinedType = Undefined,
@@ -85378,16 +86278,28 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
-                                uplink_interfaces_metadata:
-                                   Physical link metadata.
-                                   Entries correspond by position to the resolved uplink interfaces, after
-                                   expanding ranges and applying interface defaults.
-                                   Use an empty dictionary to skip an interface.
-                                   If
-                                   this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
-                                   receive no link metadata.
+                                uplink_metadata:
+                                   Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                                   The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                                   on the upstream switch.
+                                   Unset fields are inherited from node groups, node type defaults, or device
+                                   profiles.
+                                   Per-interface settings in `uplink_interfaces_metadata` take precedence.
 
-                                   Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
+                                   Subclass of
+                                   AvdModel.
+                                uplink_interfaces_metadata:
+                                   Physical link metadata overrides matched by the downstream interface name.
+                                   Unset fields are
+                                   inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                                   then from `uplink_metadata`.
+                                   Interface names refer to the resolved uplink interfaces, including
+                                   interfaces selected from platform defaults or CloudVision topology.
+                                   Entries for interfaces that are
+                                   not resolved uplinks are ignored.
+
+                                   Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                                   items. Primary key is `name` (`str`).
                                 uplink_switch_interfaces:
                                    Interfaces located on uplink switches.
 
@@ -85631,25 +86543,37 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
+                                mlag_metadata:
+                                   Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary
+                                   node toward the MLAG secondary node.
+                                   The primary node's resolved metadata is used for both ends of
+                                   the link.
+                                   On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media`
+                                   and `cable_path` values are the same at both ends.
+                                   Unset fields are inherited from node groups, node
+                                   type defaults, or device profiles.
+                                   Per-interface settings in `mlag_interfaces_metadata` take
+                                   precedence.
+                                   Configure the metadata on the MLAG node group or the MLAG primary node, directly
+                                   (`nodes[]` or `devices[]`) or through a device profile.
+                                   Metadata configured on the MLAG secondary
+                                   node is ignored.
+
+                                   Subclass of AvdModel.
                                 mlag_interfaces_metadata:
-                                   Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
-                                   Entries
-                                   follow the order of the MLAG primary node's resolved `mlag_interfaces`.
-                                   With CloudVision topology,
-                                   metadata on the secondary node follows the discovered port connections.
-                                   Use an empty dictionary to
-                                   skip an interface.
-                                   If this list contains fewer entries than the resolved MLAG interfaces, the
-                                   remaining interfaces receive no link metadata.
-                                   Configure the metadata on the MLAG node group or the
-                                   MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
-                                   The primary
-                                   node's resolved metadata is used for both ends of the link.
-                                   If metadata is also configured on the
-                                   secondary node, it must match the primary node's metadata.
-                                   On the MLAG secondary node, `transceiver`
-                                   and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
-                                   Subclass of AvdList with `MlagInterfacesMetadataItem` items.
+                                   Physical link metadata overrides matched by the MLAG primary node's interface name.
+                                   Unset fields are
+                                   inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                                   then from `mlag_metadata`.
+                                   The primary node's resolved metadata is used for both ends of the link.
+                                   Metadata configured on the MLAG secondary node is ignored.
+                                   With CloudVision topology, each entry
+                                   also applies to the secondary interface connected to the named primary interface.
+                                   Entries for
+                                   interfaces that are not resolved MLAG interfaces on the primary node are ignored.
+
+                                   Subclass of
+                                   AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`).
                                 mlag_interfaces_speed: Set MLAG interface speed.
                                 mlag_peer_l3_vlan:
                                    Underlay L3 peering SVI interface id.
@@ -103403,7 +104327,7 @@ class EosDesigns(EosDesignsRootModel):
 
                     UplinkInterfaces._item_type = str
 
-                    class UplinkInterfacesMetadataItem(AvdModel):
+                    class UplinkMetadata(AvdModel):
                         """Subclass of AvdModel."""
 
                         _fields: ClassVar[dict] = {
@@ -103432,7 +104356,7 @@ class EosDesigns(EosDesignsRootModel):
                                 cable_path: str | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
-                                UplinkInterfacesMetadataItem.
+                                UplinkMetadata.
 
 
                                 Subclass of AvdModel.
@@ -103445,8 +104369,57 @@ class EosDesigns(EosDesignsRootModel):
 
                                 """
 
-                    class UplinkInterfacesMetadata(AvdList[UplinkInterfacesMetadataItem]):
-                        """Subclass of AvdList with `UplinkInterfacesMetadataItem` items."""
+                    class UplinkInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "name": {"type": str},
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        name: str
+                        """Interface name on the downstream switch. Range syntax is not supported."""
+                        transceiver: str | None
+                        """Transceiver on the downstream switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the upstream switch."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                name: str | UndefinedType = Undefined,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                UplinkInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    name: Interface name on the downstream switch. Range syntax is not supported.
+                                    transceiver: Transceiver on the downstream switch.
+                                    peer_transceiver: Transceiver on the upstream switch.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class UplinkInterfacesMetadata(AvdIndexedList[str, UplinkInterfacesMetadataItem]):
+                        """Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+                        _primary_key: ClassVar[str] = "name"
 
                     UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
 
@@ -104395,7 +105368,7 @@ class EosDesigns(EosDesignsRootModel):
 
                     MlagInterfaces._item_type = str
 
-                    class MlagInterfacesMetadataItem(AvdModel):
+                    class MlagMetadata(AvdModel):
                         """Subclass of AvdModel."""
 
                         _fields: ClassVar[dict] = {
@@ -104424,7 +105397,7 @@ class EosDesigns(EosDesignsRootModel):
                                 cable_path: str | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
-                                MlagInterfacesMetadataItem.
+                                MlagMetadata.
 
 
                                 Subclass of AvdModel.
@@ -104437,8 +105410,57 @@ class EosDesigns(EosDesignsRootModel):
 
                                 """
 
-                    class MlagInterfacesMetadata(AvdList[MlagInterfacesMetadataItem]):
-                        """Subclass of AvdList with `MlagInterfacesMetadataItem` items."""
+                    class MlagInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "name": {"type": str},
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        name: str
+                        """Interface name on the MLAG primary node. Range syntax is not supported."""
+                        transceiver: str | None
+                        """Transceiver on the MLAG primary node."""
+                        peer_transceiver: str | None
+                        """Transceiver on the MLAG secondary node."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                name: str | UndefinedType = Undefined,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                MlagInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    name: Interface name on the MLAG primary node. Range syntax is not supported.
+                                    transceiver: Transceiver on the MLAG primary node.
+                                    peer_transceiver: Transceiver on the MLAG secondary node.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class MlagInterfacesMetadata(AvdIndexedList[str, MlagInterfacesMetadataItem]):
+                        """Subclass of AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+                        _primary_key: ClassVar[str] = "name"
 
                     MlagInterfacesMetadata._item_type = MlagInterfacesMetadataItem
 
@@ -107095,6 +108117,7 @@ class EosDesigns(EosDesignsRootModel):
                         "uplink_ipv4_pool": {"type": str},
                         "uplink_ipv6_pool": {"type": str},
                         "uplink_interfaces": {"type": UplinkInterfaces},
+                        "uplink_metadata": {"type": UplinkMetadata},
                         "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
                         "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
                         "uplink_switches": {"type": UplinkSwitches},
@@ -107147,6 +108170,7 @@ class EosDesigns(EosDesignsRootModel):
                         "mlag_dual_primary_detection": {"type": bool, "default": False},
                         "mlag_ibgp_origin_incomplete": {"type": bool, "default": True},
                         "mlag_interfaces": {"type": MlagInterfaces},
+                        "mlag_metadata": {"type": MlagMetadata},
                         "mlag_interfaces_metadata": {"type": MlagInterfacesMetadata},
                         "mlag_interfaces_speed": {"type": str},
                         "mlag_peer_l3_vlan": {"type": int, "default": 4093},
@@ -107402,17 +108426,31 @@ class EosDesigns(EosDesignsRootModel):
 
                     Subclass of AvdList with `str` items.
                     """
+                    uplink_metadata: UplinkMetadata
+                    """
+                    Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                    The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                    on the upstream switch.
+                    Unset fields are inherited from node groups, node type defaults, or device
+                    profiles.
+                    Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+                    Subclass of
+                    AvdModel.
+                    """
                     uplink_interfaces_metadata: UplinkInterfacesMetadata
                     """
-                    Physical link metadata.
-                    Entries correspond by position to the resolved uplink interfaces, after
-                    expanding ranges and applying interface defaults.
-                    Use an empty dictionary to skip an interface.
-                    If
-                    this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
-                    receive no link metadata.
+                    Physical link metadata overrides matched by the downstream interface name.
+                    Unset fields are
+                    inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                    then from `uplink_metadata`.
+                    Interface names refer to the resolved uplink interfaces, including
+                    interfaces selected from platform defaults or CloudVision topology.
+                    Entries for interfaces that are
+                    not resolved uplinks are ignored.
 
-                    Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
+                    Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                    items. Primary key is `name` (`str`).
                     """
                     uplink_switch_interfaces: UplinkSwitchInterfaces
                     """
@@ -107769,26 +108807,40 @@ class EosDesigns(EosDesignsRootModel):
 
                     Subclass of AvdList with `str` items.
                     """
+                    mlag_metadata: MlagMetadata
+                    """
+                    Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary
+                    node toward the MLAG secondary node.
+                    The primary node's resolved metadata is used for both ends of
+                    the link.
+                    On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media`
+                    and `cable_path` values are the same at both ends.
+                    Unset fields are inherited from node groups, node
+                    type defaults, or device profiles.
+                    Per-interface settings in `mlag_interfaces_metadata` take
+                    precedence.
+                    Configure the metadata on the MLAG node group or the MLAG primary node, directly
+                    (`nodes[]` or `devices[]`) or through a device profile.
+                    Metadata configured on the MLAG secondary
+                    node is ignored.
+
+                    Subclass of AvdModel.
+                    """
                     mlag_interfaces_metadata: MlagInterfacesMetadata
                     """
-                    Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
-                    Entries
-                    follow the order of the MLAG primary node's resolved `mlag_interfaces`.
-                    With CloudVision topology,
-                    metadata on the secondary node follows the discovered port connections.
-                    Use an empty dictionary to
-                    skip an interface.
-                    If this list contains fewer entries than the resolved MLAG interfaces, the
-                    remaining interfaces receive no link metadata.
-                    Configure the metadata on the MLAG node group or the
-                    MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
-                    The primary
-                    node's resolved metadata is used for both ends of the link.
-                    If metadata is also configured on the
-                    secondary node, it must match the primary node's metadata.
-                    On the MLAG secondary node, `transceiver`
-                    and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
-                    Subclass of AvdList with `MlagInterfacesMetadataItem` items.
+                    Physical link metadata overrides matched by the MLAG primary node's interface name.
+                    Unset fields are
+                    inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                    then from `mlag_metadata`.
+                    The primary node's resolved metadata is used for both ends of the link.
+                    Metadata configured on the MLAG secondary node is ignored.
+                    With CloudVision topology, each entry
+                    also applies to the secondary interface connected to the named primary interface.
+                    Entries for
+                    interfaces that are not resolved MLAG interfaces on the primary node are ignored.
+
+                    Subclass of
+                    AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`).
                     """
                     mlag_interfaces_speed: MlagInterfacesSpeed | None
                     """Set MLAG interface speed."""
@@ -108320,6 +109372,7 @@ class EosDesigns(EosDesignsRootModel):
                             uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                             uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                             uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                            uplink_metadata: UplinkMetadata | UndefinedType = Undefined,
                             uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                             uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                             uplink_switches: UplinkSwitches | UndefinedType = Undefined,
@@ -108372,6 +109425,7 @@ class EosDesigns(EosDesignsRootModel):
                             mlag_dual_primary_detection: bool | UndefinedType = Undefined,
                             mlag_ibgp_origin_incomplete: bool | UndefinedType = Undefined,
                             mlag_interfaces: MlagInterfaces | UndefinedType = Undefined,
+                            mlag_metadata: MlagMetadata | UndefinedType = Undefined,
                             mlag_interfaces_metadata: MlagInterfacesMetadata | UndefinedType = Undefined,
                             mlag_interfaces_speed: MlagInterfacesSpeed | UndefinedType | None = Undefined,
                             mlag_peer_l3_vlan: int | UndefinedType = Undefined,
@@ -108588,16 +109642,28 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
-                                uplink_interfaces_metadata:
-                                   Physical link metadata.
-                                   Entries correspond by position to the resolved uplink interfaces, after
-                                   expanding ranges and applying interface defaults.
-                                   Use an empty dictionary to skip an interface.
-                                   If
-                                   this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
-                                   receive no link metadata.
+                                uplink_metadata:
+                                   Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                                   The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                                   on the upstream switch.
+                                   Unset fields are inherited from node groups, node type defaults, or device
+                                   profiles.
+                                   Per-interface settings in `uplink_interfaces_metadata` take precedence.
 
-                                   Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
+                                   Subclass of
+                                   AvdModel.
+                                uplink_interfaces_metadata:
+                                   Physical link metadata overrides matched by the downstream interface name.
+                                   Unset fields are
+                                   inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                                   then from `uplink_metadata`.
+                                   Interface names refer to the resolved uplink interfaces, including
+                                   interfaces selected from platform defaults or CloudVision topology.
+                                   Entries for interfaces that are
+                                   not resolved uplinks are ignored.
+
+                                   Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                                   items. Primary key is `name` (`str`).
                                 uplink_switch_interfaces:
                                    Interfaces located on uplink switches.
 
@@ -108841,25 +109907,37 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
+                                mlag_metadata:
+                                   Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary
+                                   node toward the MLAG secondary node.
+                                   The primary node's resolved metadata is used for both ends of
+                                   the link.
+                                   On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media`
+                                   and `cable_path` values are the same at both ends.
+                                   Unset fields are inherited from node groups, node
+                                   type defaults, or device profiles.
+                                   Per-interface settings in `mlag_interfaces_metadata` take
+                                   precedence.
+                                   Configure the metadata on the MLAG node group or the MLAG primary node, directly
+                                   (`nodes[]` or `devices[]`) or through a device profile.
+                                   Metadata configured on the MLAG secondary
+                                   node is ignored.
+
+                                   Subclass of AvdModel.
                                 mlag_interfaces_metadata:
-                                   Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
-                                   Entries
-                                   follow the order of the MLAG primary node's resolved `mlag_interfaces`.
-                                   With CloudVision topology,
-                                   metadata on the secondary node follows the discovered port connections.
-                                   Use an empty dictionary to
-                                   skip an interface.
-                                   If this list contains fewer entries than the resolved MLAG interfaces, the
-                                   remaining interfaces receive no link metadata.
-                                   Configure the metadata on the MLAG node group or the
-                                   MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
-                                   The primary
-                                   node's resolved metadata is used for both ends of the link.
-                                   If metadata is also configured on the
-                                   secondary node, it must match the primary node's metadata.
-                                   On the MLAG secondary node, `transceiver`
-                                   and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
-                                   Subclass of AvdList with `MlagInterfacesMetadataItem` items.
+                                   Physical link metadata overrides matched by the MLAG primary node's interface name.
+                                   Unset fields are
+                                   inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                                   then from `mlag_metadata`.
+                                   The primary node's resolved metadata is used for both ends of the link.
+                                   Metadata configured on the MLAG secondary node is ignored.
+                                   With CloudVision topology, each entry
+                                   also applies to the secondary interface connected to the named primary interface.
+                                   Entries for
+                                   interfaces that are not resolved MLAG interfaces on the primary node are ignored.
+
+                                   Subclass of
+                                   AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`).
                                 mlag_interfaces_speed: Set MLAG interface speed.
                                 mlag_peer_l3_vlan:
                                    Underlay L3 peering SVI interface id.
@@ -109504,7 +110582,7 @@ class EosDesigns(EosDesignsRootModel):
 
                         UplinkInterfaces._item_type = str
 
-                        class UplinkInterfacesMetadataItem(AvdModel):
+                        class UplinkMetadata(AvdModel):
                             """Subclass of AvdModel."""
 
                             _fields: ClassVar[dict] = {
@@ -109533,7 +110611,7 @@ class EosDesigns(EosDesignsRootModel):
                                     cable_path: str | UndefinedType | None = Undefined,
                                 ) -> None:
                                     """
-                                    UplinkInterfacesMetadataItem.
+                                    UplinkMetadata.
 
 
                                     Subclass of AvdModel.
@@ -109546,8 +110624,57 @@ class EosDesigns(EosDesignsRootModel):
 
                                     """
 
-                        class UplinkInterfacesMetadata(AvdList[UplinkInterfacesMetadataItem]):
-                            """Subclass of AvdList with `UplinkInterfacesMetadataItem` items."""
+                        class UplinkInterfacesMetadataItem(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            _fields: ClassVar[dict] = {
+                                "name": {"type": str},
+                                "transceiver": {"type": str},
+                                "peer_transceiver": {"type": str},
+                                "media": {"type": str},
+                                "cable_path": {"type": str},
+                            }
+                            name: str
+                            """Interface name on the downstream switch. Range syntax is not supported."""
+                            transceiver: str | None
+                            """Transceiver on the downstream switch."""
+                            peer_transceiver: str | None
+                            """Transceiver on the upstream switch."""
+                            media: str | None
+                            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                            cable_path: str | None
+                            """Identifier of the physical route between the two interfaces."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(
+                                    self,
+                                    *,
+                                    name: str | UndefinedType = Undefined,
+                                    transceiver: str | UndefinedType | None = Undefined,
+                                    peer_transceiver: str | UndefinedType | None = Undefined,
+                                    media: str | UndefinedType | None = Undefined,
+                                    cable_path: str | UndefinedType | None = Undefined,
+                                ) -> None:
+                                    """
+                                    UplinkInterfacesMetadataItem.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        name: Interface name on the downstream switch. Range syntax is not supported.
+                                        transceiver: Transceiver on the downstream switch.
+                                        peer_transceiver: Transceiver on the upstream switch.
+                                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                        cable_path: Identifier of the physical route between the two interfaces.
+
+                                    """
+
+                        class UplinkInterfacesMetadata(AvdIndexedList[str, UplinkInterfacesMetadataItem]):
+                            """Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+                            _primary_key: ClassVar[str] = "name"
 
                         UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
 
@@ -110496,7 +111623,7 @@ class EosDesigns(EosDesignsRootModel):
 
                         MlagInterfaces._item_type = str
 
-                        class MlagInterfacesMetadataItem(AvdModel):
+                        class MlagMetadata(AvdModel):
                             """Subclass of AvdModel."""
 
                             _fields: ClassVar[dict] = {
@@ -110525,7 +111652,7 @@ class EosDesigns(EosDesignsRootModel):
                                     cable_path: str | UndefinedType | None = Undefined,
                                 ) -> None:
                                     """
-                                    MlagInterfacesMetadataItem.
+                                    MlagMetadata.
 
 
                                     Subclass of AvdModel.
@@ -110538,8 +111665,57 @@ class EosDesigns(EosDesignsRootModel):
 
                                     """
 
-                        class MlagInterfacesMetadata(AvdList[MlagInterfacesMetadataItem]):
-                            """Subclass of AvdList with `MlagInterfacesMetadataItem` items."""
+                        class MlagInterfacesMetadataItem(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            _fields: ClassVar[dict] = {
+                                "name": {"type": str},
+                                "transceiver": {"type": str},
+                                "peer_transceiver": {"type": str},
+                                "media": {"type": str},
+                                "cable_path": {"type": str},
+                            }
+                            name: str
+                            """Interface name on the MLAG primary node. Range syntax is not supported."""
+                            transceiver: str | None
+                            """Transceiver on the MLAG primary node."""
+                            peer_transceiver: str | None
+                            """Transceiver on the MLAG secondary node."""
+                            media: str | None
+                            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                            cable_path: str | None
+                            """Identifier of the physical route between the two interfaces."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(
+                                    self,
+                                    *,
+                                    name: str | UndefinedType = Undefined,
+                                    transceiver: str | UndefinedType | None = Undefined,
+                                    peer_transceiver: str | UndefinedType | None = Undefined,
+                                    media: str | UndefinedType | None = Undefined,
+                                    cable_path: str | UndefinedType | None = Undefined,
+                                ) -> None:
+                                    """
+                                    MlagInterfacesMetadataItem.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        name: Interface name on the MLAG primary node. Range syntax is not supported.
+                                        transceiver: Transceiver on the MLAG primary node.
+                                        peer_transceiver: Transceiver on the MLAG secondary node.
+                                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                        cable_path: Identifier of the physical route between the two interfaces.
+
+                                    """
+
+                        class MlagInterfacesMetadata(AvdIndexedList[str, MlagInterfacesMetadataItem]):
+                            """Subclass of AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+                            _primary_key: ClassVar[str] = "name"
 
                         MlagInterfacesMetadata._item_type = MlagInterfacesMetadataItem
 
@@ -113207,6 +114383,7 @@ class EosDesigns(EosDesignsRootModel):
                             "uplink_ipv4_pool": {"type": str},
                             "uplink_ipv6_pool": {"type": str},
                             "uplink_interfaces": {"type": UplinkInterfaces},
+                            "uplink_metadata": {"type": UplinkMetadata},
                             "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
                             "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
                             "uplink_switches": {"type": UplinkSwitches},
@@ -113259,6 +114436,7 @@ class EosDesigns(EosDesignsRootModel):
                             "mlag_dual_primary_detection": {"type": bool, "default": False},
                             "mlag_ibgp_origin_incomplete": {"type": bool, "default": True},
                             "mlag_interfaces": {"type": MlagInterfaces},
+                            "mlag_metadata": {"type": MlagMetadata},
                             "mlag_interfaces_metadata": {"type": MlagInterfacesMetadata},
                             "mlag_interfaces_speed": {"type": str},
                             "mlag_peer_l3_vlan": {"type": int, "default": 4093},
@@ -113524,17 +114702,31 @@ class EosDesigns(EosDesignsRootModel):
 
                         Subclass of AvdList with `str` items.
                         """
+                        uplink_metadata: UplinkMetadata
+                        """
+                        Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                        The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                        on the upstream switch.
+                        Unset fields are inherited from node groups, node type defaults, or device
+                        profiles.
+                        Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+                        Subclass of
+                        AvdModel.
+                        """
                         uplink_interfaces_metadata: UplinkInterfacesMetadata
                         """
-                        Physical link metadata.
-                        Entries correspond by position to the resolved uplink interfaces, after
-                        expanding ranges and applying interface defaults.
-                        Use an empty dictionary to skip an interface.
-                        If
-                        this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
-                        receive no link metadata.
+                        Physical link metadata overrides matched by the downstream interface name.
+                        Unset fields are
+                        inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                        then from `uplink_metadata`.
+                        Interface names refer to the resolved uplink interfaces, including
+                        interfaces selected from platform defaults or CloudVision topology.
+                        Entries for interfaces that are
+                        not resolved uplinks are ignored.
 
-                        Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
+                        Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                        items. Primary key is `name` (`str`).
                         """
                         uplink_switch_interfaces: UplinkSwitchInterfaces
                         """
@@ -113891,26 +115083,40 @@ class EosDesigns(EosDesignsRootModel):
 
                         Subclass of AvdList with `str` items.
                         """
+                        mlag_metadata: MlagMetadata
+                        """
+                        Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary
+                        node toward the MLAG secondary node.
+                        The primary node's resolved metadata is used for both ends of
+                        the link.
+                        On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media`
+                        and `cable_path` values are the same at both ends.
+                        Unset fields are inherited from node groups, node
+                        type defaults, or device profiles.
+                        Per-interface settings in `mlag_interfaces_metadata` take
+                        precedence.
+                        Configure the metadata on the MLAG node group or the MLAG primary node, directly
+                        (`nodes[]` or `devices[]`) or through a device profile.
+                        Metadata configured on the MLAG secondary
+                        node is ignored.
+
+                        Subclass of AvdModel.
+                        """
                         mlag_interfaces_metadata: MlagInterfacesMetadata
                         """
-                        Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
-                        Entries
-                        follow the order of the MLAG primary node's resolved `mlag_interfaces`.
-                        With CloudVision topology,
-                        metadata on the secondary node follows the discovered port connections.
-                        Use an empty dictionary to
-                        skip an interface.
-                        If this list contains fewer entries than the resolved MLAG interfaces, the
-                        remaining interfaces receive no link metadata.
-                        Configure the metadata on the MLAG node group or the
-                        MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
-                        The primary
-                        node's resolved metadata is used for both ends of the link.
-                        If metadata is also configured on the
-                        secondary node, it must match the primary node's metadata.
-                        On the MLAG secondary node, `transceiver`
-                        and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
-                        Subclass of AvdList with `MlagInterfacesMetadataItem` items.
+                        Physical link metadata overrides matched by the MLAG primary node's interface name.
+                        Unset fields are
+                        inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                        then from `mlag_metadata`.
+                        The primary node's resolved metadata is used for both ends of the link.
+                        Metadata configured on the MLAG secondary node is ignored.
+                        With CloudVision topology, each entry
+                        also applies to the secondary interface connected to the named primary interface.
+                        Entries for
+                        interfaces that are not resolved MLAG interfaces on the primary node are ignored.
+
+                        Subclass of
+                        AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`).
                         """
                         mlag_interfaces_speed: MlagInterfacesSpeed | None
                         """Set MLAG interface speed."""
@@ -114444,6 +115650,7 @@ class EosDesigns(EosDesignsRootModel):
                                 uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                                 uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                                 uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                                uplink_metadata: UplinkMetadata | UndefinedType = Undefined,
                                 uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                                 uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                                 uplink_switches: UplinkSwitches | UndefinedType = Undefined,
@@ -114496,6 +115703,7 @@ class EosDesigns(EosDesignsRootModel):
                                 mlag_dual_primary_detection: bool | UndefinedType = Undefined,
                                 mlag_ibgp_origin_incomplete: bool | UndefinedType = Undefined,
                                 mlag_interfaces: MlagInterfaces | UndefinedType = Undefined,
+                                mlag_metadata: MlagMetadata | UndefinedType = Undefined,
                                 mlag_interfaces_metadata: MlagInterfacesMetadata | UndefinedType = Undefined,
                                 mlag_interfaces_speed: MlagInterfacesSpeed | UndefinedType | None = Undefined,
                                 mlag_peer_l3_vlan: int | UndefinedType = Undefined,
@@ -114719,16 +115927,28 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                        Subclass of AvdList with `str` items.
-                                    uplink_interfaces_metadata:
-                                       Physical link metadata.
-                                       Entries correspond by position to the resolved uplink interfaces, after
-                                       expanding ranges and applying interface defaults.
-                                       Use an empty dictionary to skip an interface.
-                                       If
-                                       this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
-                                       receive no link metadata.
+                                    uplink_metadata:
+                                       Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                                       The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                                       on the upstream switch.
+                                       Unset fields are inherited from node groups, node type defaults, or device
+                                       profiles.
+                                       Per-interface settings in `uplink_interfaces_metadata` take precedence.
 
-                                       Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
+                                       Subclass of
+                                       AvdModel.
+                                    uplink_interfaces_metadata:
+                                       Physical link metadata overrides matched by the downstream interface name.
+                                       Unset fields are
+                                       inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                                       then from `uplink_metadata`.
+                                       Interface names refer to the resolved uplink interfaces, including
+                                       interfaces selected from platform defaults or CloudVision topology.
+                                       Entries for interfaces that are
+                                       not resolved uplinks are ignored.
+
+                                       Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                                       items. Primary key is `name` (`str`).
                                     uplink_switch_interfaces:
                                        Interfaces located on uplink switches.
 
@@ -114972,25 +116192,37 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                        Subclass of AvdList with `str` items.
+                                    mlag_metadata:
+                                       Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary
+                                       node toward the MLAG secondary node.
+                                       The primary node's resolved metadata is used for both ends of
+                                       the link.
+                                       On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media`
+                                       and `cable_path` values are the same at both ends.
+                                       Unset fields are inherited from node groups, node
+                                       type defaults, or device profiles.
+                                       Per-interface settings in `mlag_interfaces_metadata` take
+                                       precedence.
+                                       Configure the metadata on the MLAG node group or the MLAG primary node, directly
+                                       (`nodes[]` or `devices[]`) or through a device profile.
+                                       Metadata configured on the MLAG secondary
+                                       node is ignored.
+
+                                       Subclass of AvdModel.
                                     mlag_interfaces_metadata:
-                                       Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
-                                       Entries
-                                       follow the order of the MLAG primary node's resolved `mlag_interfaces`.
-                                       With CloudVision topology,
-                                       metadata on the secondary node follows the discovered port connections.
-                                       Use an empty dictionary to
-                                       skip an interface.
-                                       If this list contains fewer entries than the resolved MLAG interfaces, the
-                                       remaining interfaces receive no link metadata.
-                                       Configure the metadata on the MLAG node group or the
-                                       MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
-                                       The primary
-                                       node's resolved metadata is used for both ends of the link.
-                                       If metadata is also configured on the
-                                       secondary node, it must match the primary node's metadata.
-                                       On the MLAG secondary node, `transceiver`
-                                       and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
-                                       Subclass of AvdList with `MlagInterfacesMetadataItem` items.
+                                       Physical link metadata overrides matched by the MLAG primary node's interface name.
+                                       Unset fields are
+                                       inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                                       then from `mlag_metadata`.
+                                       The primary node's resolved metadata is used for both ends of the link.
+                                       Metadata configured on the MLAG secondary node is ignored.
+                                       With CloudVision topology, each entry
+                                       also applies to the secondary interface connected to the named primary interface.
+                                       Entries for
+                                       interfaces that are not resolved MLAG interfaces on the primary node are ignored.
+
+                                       Subclass of
+                                       AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`).
                                     mlag_interfaces_speed: Set MLAG interface speed.
                                     mlag_peer_l3_vlan:
                                        Underlay L3 peering SVI interface id.
@@ -115560,7 +116792,7 @@ class EosDesigns(EosDesignsRootModel):
 
                     UplinkInterfaces._item_type = str
 
-                    class UplinkInterfacesMetadataItem(AvdModel):
+                    class UplinkMetadata(AvdModel):
                         """Subclass of AvdModel."""
 
                         _fields: ClassVar[dict] = {
@@ -115589,7 +116821,7 @@ class EosDesigns(EosDesignsRootModel):
                                 cable_path: str | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
-                                UplinkInterfacesMetadataItem.
+                                UplinkMetadata.
 
 
                                 Subclass of AvdModel.
@@ -115602,8 +116834,57 @@ class EosDesigns(EosDesignsRootModel):
 
                                 """
 
-                    class UplinkInterfacesMetadata(AvdList[UplinkInterfacesMetadataItem]):
-                        """Subclass of AvdList with `UplinkInterfacesMetadataItem` items."""
+                    class UplinkInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "name": {"type": str},
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        name: str
+                        """Interface name on the downstream switch. Range syntax is not supported."""
+                        transceiver: str | None
+                        """Transceiver on the downstream switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the upstream switch."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                name: str | UndefinedType = Undefined,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                UplinkInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    name: Interface name on the downstream switch. Range syntax is not supported.
+                                    transceiver: Transceiver on the downstream switch.
+                                    peer_transceiver: Transceiver on the upstream switch.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class UplinkInterfacesMetadata(AvdIndexedList[str, UplinkInterfacesMetadataItem]):
+                        """Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+                        _primary_key: ClassVar[str] = "name"
 
                     UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
 
@@ -116552,7 +117833,7 @@ class EosDesigns(EosDesignsRootModel):
 
                     MlagInterfaces._item_type = str
 
-                    class MlagInterfacesMetadataItem(AvdModel):
+                    class MlagMetadata(AvdModel):
                         """Subclass of AvdModel."""
 
                         _fields: ClassVar[dict] = {
@@ -116581,7 +117862,7 @@ class EosDesigns(EosDesignsRootModel):
                                 cable_path: str | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
-                                MlagInterfacesMetadataItem.
+                                MlagMetadata.
 
 
                                 Subclass of AvdModel.
@@ -116594,8 +117875,57 @@ class EosDesigns(EosDesignsRootModel):
 
                                 """
 
-                    class MlagInterfacesMetadata(AvdList[MlagInterfacesMetadataItem]):
-                        """Subclass of AvdList with `MlagInterfacesMetadataItem` items."""
+                    class MlagInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "name": {"type": str},
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        name: str
+                        """Interface name on the MLAG primary node. Range syntax is not supported."""
+                        transceiver: str | None
+                        """Transceiver on the MLAG primary node."""
+                        peer_transceiver: str | None
+                        """Transceiver on the MLAG secondary node."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                name: str | UndefinedType = Undefined,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                MlagInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    name: Interface name on the MLAG primary node. Range syntax is not supported.
+                                    transceiver: Transceiver on the MLAG primary node.
+                                    peer_transceiver: Transceiver on the MLAG secondary node.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class MlagInterfacesMetadata(AvdIndexedList[str, MlagInterfacesMetadataItem]):
+                        """Subclass of AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+                        _primary_key: ClassVar[str] = "name"
 
                     MlagInterfacesMetadata._item_type = MlagInterfacesMetadataItem
 
@@ -119254,6 +120584,7 @@ class EosDesigns(EosDesignsRootModel):
                         "uplink_ipv4_pool": {"type": str},
                         "uplink_ipv6_pool": {"type": str},
                         "uplink_interfaces": {"type": UplinkInterfaces},
+                        "uplink_metadata": {"type": UplinkMetadata},
                         "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
                         "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
                         "uplink_switches": {"type": UplinkSwitches},
@@ -119306,6 +120637,7 @@ class EosDesigns(EosDesignsRootModel):
                         "mlag_dual_primary_detection": {"type": bool, "default": False},
                         "mlag_ibgp_origin_incomplete": {"type": bool, "default": True},
                         "mlag_interfaces": {"type": MlagInterfaces},
+                        "mlag_metadata": {"type": MlagMetadata},
                         "mlag_interfaces_metadata": {"type": MlagInterfacesMetadata},
                         "mlag_interfaces_speed": {"type": str},
                         "mlag_peer_l3_vlan": {"type": int, "default": 4093},
@@ -119574,17 +120906,31 @@ class EosDesigns(EosDesignsRootModel):
 
                     Subclass of AvdList with `str` items.
                     """
+                    uplink_metadata: UplinkMetadata
+                    """
+                    Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                    The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                    on the upstream switch.
+                    Unset fields are inherited from node groups, node type defaults, or device
+                    profiles.
+                    Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+                    Subclass of
+                    AvdModel.
+                    """
                     uplink_interfaces_metadata: UplinkInterfacesMetadata
                     """
-                    Physical link metadata.
-                    Entries correspond by position to the resolved uplink interfaces, after
-                    expanding ranges and applying interface defaults.
-                    Use an empty dictionary to skip an interface.
-                    If
-                    this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
-                    receive no link metadata.
+                    Physical link metadata overrides matched by the downstream interface name.
+                    Unset fields are
+                    inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                    then from `uplink_metadata`.
+                    Interface names refer to the resolved uplink interfaces, including
+                    interfaces selected from platform defaults or CloudVision topology.
+                    Entries for interfaces that are
+                    not resolved uplinks are ignored.
 
-                    Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
+                    Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                    items. Primary key is `name` (`str`).
                     """
                     uplink_switch_interfaces: UplinkSwitchInterfaces
                     """
@@ -119941,26 +121287,40 @@ class EosDesigns(EosDesignsRootModel):
 
                     Subclass of AvdList with `str` items.
                     """
+                    mlag_metadata: MlagMetadata
+                    """
+                    Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary
+                    node toward the MLAG secondary node.
+                    The primary node's resolved metadata is used for both ends of
+                    the link.
+                    On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media`
+                    and `cable_path` values are the same at both ends.
+                    Unset fields are inherited from node groups, node
+                    type defaults, or device profiles.
+                    Per-interface settings in `mlag_interfaces_metadata` take
+                    precedence.
+                    Configure the metadata on the MLAG node group or the MLAG primary node, directly
+                    (`nodes[]` or `devices[]`) or through a device profile.
+                    Metadata configured on the MLAG secondary
+                    node is ignored.
+
+                    Subclass of AvdModel.
+                    """
                     mlag_interfaces_metadata: MlagInterfacesMetadata
                     """
-                    Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
-                    Entries
-                    follow the order of the MLAG primary node's resolved `mlag_interfaces`.
-                    With CloudVision topology,
-                    metadata on the secondary node follows the discovered port connections.
-                    Use an empty dictionary to
-                    skip an interface.
-                    If this list contains fewer entries than the resolved MLAG interfaces, the
-                    remaining interfaces receive no link metadata.
-                    Configure the metadata on the MLAG node group or the
-                    MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
-                    The primary
-                    node's resolved metadata is used for both ends of the link.
-                    If metadata is also configured on the
-                    secondary node, it must match the primary node's metadata.
-                    On the MLAG secondary node, `transceiver`
-                    and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
-                    Subclass of AvdList with `MlagInterfacesMetadataItem` items.
+                    Physical link metadata overrides matched by the MLAG primary node's interface name.
+                    Unset fields are
+                    inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                    then from `mlag_metadata`.
+                    The primary node's resolved metadata is used for both ends of the link.
+                    Metadata configured on the MLAG secondary node is ignored.
+                    With CloudVision topology, each entry
+                    also applies to the secondary interface connected to the named primary interface.
+                    Entries for
+                    interfaces that are not resolved MLAG interfaces on the primary node are ignored.
+
+                    Subclass of
+                    AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`).
                     """
                     mlag_interfaces_speed: MlagInterfacesSpeed | None
                     """Set MLAG interface speed."""
@@ -120494,6 +121854,7 @@ class EosDesigns(EosDesignsRootModel):
                             uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                             uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                             uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                            uplink_metadata: UplinkMetadata | UndefinedType = Undefined,
                             uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                             uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                             uplink_switches: UplinkSwitches | UndefinedType = Undefined,
@@ -120546,6 +121907,7 @@ class EosDesigns(EosDesignsRootModel):
                             mlag_dual_primary_detection: bool | UndefinedType = Undefined,
                             mlag_ibgp_origin_incomplete: bool | UndefinedType = Undefined,
                             mlag_interfaces: MlagInterfaces | UndefinedType = Undefined,
+                            mlag_metadata: MlagMetadata | UndefinedType = Undefined,
                             mlag_interfaces_metadata: MlagInterfacesMetadata | UndefinedType = Undefined,
                             mlag_interfaces_speed: MlagInterfacesSpeed | UndefinedType | None = Undefined,
                             mlag_peer_l3_vlan: int | UndefinedType = Undefined,
@@ -120771,16 +122133,28 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
-                                uplink_interfaces_metadata:
-                                   Physical link metadata.
-                                   Entries correspond by position to the resolved uplink interfaces, after
-                                   expanding ranges and applying interface defaults.
-                                   Use an empty dictionary to skip an interface.
-                                   If
-                                   this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
-                                   receive no link metadata.
+                                uplink_metadata:
+                                   Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                                   The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                                   on the upstream switch.
+                                   Unset fields are inherited from node groups, node type defaults, or device
+                                   profiles.
+                                   Per-interface settings in `uplink_interfaces_metadata` take precedence.
 
-                                   Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
+                                   Subclass of
+                                   AvdModel.
+                                uplink_interfaces_metadata:
+                                   Physical link metadata overrides matched by the downstream interface name.
+                                   Unset fields are
+                                   inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                                   then from `uplink_metadata`.
+                                   Interface names refer to the resolved uplink interfaces, including
+                                   interfaces selected from platform defaults or CloudVision topology.
+                                   Entries for interfaces that are
+                                   not resolved uplinks are ignored.
+
+                                   Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                                   items. Primary key is `name` (`str`).
                                 uplink_switch_interfaces:
                                    Interfaces located on uplink switches.
 
@@ -121024,25 +122398,37 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
+                                mlag_metadata:
+                                   Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary
+                                   node toward the MLAG secondary node.
+                                   The primary node's resolved metadata is used for both ends of
+                                   the link.
+                                   On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media`
+                                   and `cable_path` values are the same at both ends.
+                                   Unset fields are inherited from node groups, node
+                                   type defaults, or device profiles.
+                                   Per-interface settings in `mlag_interfaces_metadata` take
+                                   precedence.
+                                   Configure the metadata on the MLAG node group or the MLAG primary node, directly
+                                   (`nodes[]` or `devices[]`) or through a device profile.
+                                   Metadata configured on the MLAG secondary
+                                   node is ignored.
+
+                                   Subclass of AvdModel.
                                 mlag_interfaces_metadata:
-                                   Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
-                                   Entries
-                                   follow the order of the MLAG primary node's resolved `mlag_interfaces`.
-                                   With CloudVision topology,
-                                   metadata on the secondary node follows the discovered port connections.
-                                   Use an empty dictionary to
-                                   skip an interface.
-                                   If this list contains fewer entries than the resolved MLAG interfaces, the
-                                   remaining interfaces receive no link metadata.
-                                   Configure the metadata on the MLAG node group or the
-                                   MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
-                                   The primary
-                                   node's resolved metadata is used for both ends of the link.
-                                   If metadata is also configured on the
-                                   secondary node, it must match the primary node's metadata.
-                                   On the MLAG secondary node, `transceiver`
-                                   and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
-                                   Subclass of AvdList with `MlagInterfacesMetadataItem` items.
+                                   Physical link metadata overrides matched by the MLAG primary node's interface name.
+                                   Unset fields are
+                                   inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                                   then from `mlag_metadata`.
+                                   The primary node's resolved metadata is used for both ends of the link.
+                                   Metadata configured on the MLAG secondary node is ignored.
+                                   With CloudVision topology, each entry
+                                   also applies to the secondary interface connected to the named primary interface.
+                                   Entries for
+                                   interfaces that are not resolved MLAG interfaces on the primary node are ignored.
+
+                                   Subclass of
+                                   AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`).
                                 mlag_interfaces_speed: Set MLAG interface speed.
                                 mlag_peer_l3_vlan:
                                    Underlay L3 peering SVI interface id.
@@ -121687,7 +123073,7 @@ class EosDesigns(EosDesignsRootModel):
 
                     UplinkInterfaces._item_type = str
 
-                    class UplinkInterfacesMetadataItem(AvdModel):
+                    class UplinkMetadata(AvdModel):
                         """Subclass of AvdModel."""
 
                         _fields: ClassVar[dict] = {
@@ -121716,7 +123102,7 @@ class EosDesigns(EosDesignsRootModel):
                                 cable_path: str | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
-                                UplinkInterfacesMetadataItem.
+                                UplinkMetadata.
 
 
                                 Subclass of AvdModel.
@@ -121729,8 +123115,57 @@ class EosDesigns(EosDesignsRootModel):
 
                                 """
 
-                    class UplinkInterfacesMetadata(AvdList[UplinkInterfacesMetadataItem]):
-                        """Subclass of AvdList with `UplinkInterfacesMetadataItem` items."""
+                    class UplinkInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "name": {"type": str},
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        name: str
+                        """Interface name on the downstream switch. Range syntax is not supported."""
+                        transceiver: str | None
+                        """Transceiver on the downstream switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the upstream switch."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                name: str | UndefinedType = Undefined,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                UplinkInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    name: Interface name on the downstream switch. Range syntax is not supported.
+                                    transceiver: Transceiver on the downstream switch.
+                                    peer_transceiver: Transceiver on the upstream switch.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class UplinkInterfacesMetadata(AvdIndexedList[str, UplinkInterfacesMetadataItem]):
+                        """Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+                        _primary_key: ClassVar[str] = "name"
 
                     UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
 
@@ -122679,7 +124114,7 @@ class EosDesigns(EosDesignsRootModel):
 
                     MlagInterfaces._item_type = str
 
-                    class MlagInterfacesMetadataItem(AvdModel):
+                    class MlagMetadata(AvdModel):
                         """Subclass of AvdModel."""
 
                         _fields: ClassVar[dict] = {
@@ -122708,7 +124143,7 @@ class EosDesigns(EosDesignsRootModel):
                                 cable_path: str | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
-                                MlagInterfacesMetadataItem.
+                                MlagMetadata.
 
 
                                 Subclass of AvdModel.
@@ -122721,8 +124156,57 @@ class EosDesigns(EosDesignsRootModel):
 
                                 """
 
-                    class MlagInterfacesMetadata(AvdList[MlagInterfacesMetadataItem]):
-                        """Subclass of AvdList with `MlagInterfacesMetadataItem` items."""
+                    class MlagInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "name": {"type": str},
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        name: str
+                        """Interface name on the MLAG primary node. Range syntax is not supported."""
+                        transceiver: str | None
+                        """Transceiver on the MLAG primary node."""
+                        peer_transceiver: str | None
+                        """Transceiver on the MLAG secondary node."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                name: str | UndefinedType = Undefined,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                MlagInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    name: Interface name on the MLAG primary node. Range syntax is not supported.
+                                    transceiver: Transceiver on the MLAG primary node.
+                                    peer_transceiver: Transceiver on the MLAG secondary node.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class MlagInterfacesMetadata(AvdIndexedList[str, MlagInterfacesMetadataItem]):
+                        """Subclass of AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+                        _primary_key: ClassVar[str] = "name"
 
                     MlagInterfacesMetadata._item_type = MlagInterfacesMetadataItem
 
@@ -125381,6 +126865,7 @@ class EosDesigns(EosDesignsRootModel):
                         "uplink_ipv4_pool": {"type": str},
                         "uplink_ipv6_pool": {"type": str},
                         "uplink_interfaces": {"type": UplinkInterfaces},
+                        "uplink_metadata": {"type": UplinkMetadata},
                         "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
                         "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
                         "uplink_switches": {"type": UplinkSwitches},
@@ -125433,6 +126918,7 @@ class EosDesigns(EosDesignsRootModel):
                         "mlag_dual_primary_detection": {"type": bool, "default": False},
                         "mlag_ibgp_origin_incomplete": {"type": bool, "default": True},
                         "mlag_interfaces": {"type": MlagInterfaces},
+                        "mlag_metadata": {"type": MlagMetadata},
                         "mlag_interfaces_metadata": {"type": MlagInterfacesMetadata},
                         "mlag_interfaces_speed": {"type": str},
                         "mlag_peer_l3_vlan": {"type": int, "default": 4093},
@@ -125698,17 +127184,31 @@ class EosDesigns(EosDesignsRootModel):
 
                     Subclass of AvdList with `str` items.
                     """
+                    uplink_metadata: UplinkMetadata
+                    """
+                    Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                    The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                    on the upstream switch.
+                    Unset fields are inherited from node groups, node type defaults, or device
+                    profiles.
+                    Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+                    Subclass of
+                    AvdModel.
+                    """
                     uplink_interfaces_metadata: UplinkInterfacesMetadata
                     """
-                    Physical link metadata.
-                    Entries correspond by position to the resolved uplink interfaces, after
-                    expanding ranges and applying interface defaults.
-                    Use an empty dictionary to skip an interface.
-                    If
-                    this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
-                    receive no link metadata.
+                    Physical link metadata overrides matched by the downstream interface name.
+                    Unset fields are
+                    inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                    then from `uplink_metadata`.
+                    Interface names refer to the resolved uplink interfaces, including
+                    interfaces selected from platform defaults or CloudVision topology.
+                    Entries for interfaces that are
+                    not resolved uplinks are ignored.
 
-                    Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
+                    Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                    items. Primary key is `name` (`str`).
                     """
                     uplink_switch_interfaces: UplinkSwitchInterfaces
                     """
@@ -126065,26 +127565,40 @@ class EosDesigns(EosDesignsRootModel):
 
                     Subclass of AvdList with `str` items.
                     """
+                    mlag_metadata: MlagMetadata
+                    """
+                    Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary
+                    node toward the MLAG secondary node.
+                    The primary node's resolved metadata is used for both ends of
+                    the link.
+                    On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media`
+                    and `cable_path` values are the same at both ends.
+                    Unset fields are inherited from node groups, node
+                    type defaults, or device profiles.
+                    Per-interface settings in `mlag_interfaces_metadata` take
+                    precedence.
+                    Configure the metadata on the MLAG node group or the MLAG primary node, directly
+                    (`nodes[]` or `devices[]`) or through a device profile.
+                    Metadata configured on the MLAG secondary
+                    node is ignored.
+
+                    Subclass of AvdModel.
+                    """
                     mlag_interfaces_metadata: MlagInterfacesMetadata
                     """
-                    Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
-                    Entries
-                    follow the order of the MLAG primary node's resolved `mlag_interfaces`.
-                    With CloudVision topology,
-                    metadata on the secondary node follows the discovered port connections.
-                    Use an empty dictionary to
-                    skip an interface.
-                    If this list contains fewer entries than the resolved MLAG interfaces, the
-                    remaining interfaces receive no link metadata.
-                    Configure the metadata on the MLAG node group or the
-                    MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
-                    The primary
-                    node's resolved metadata is used for both ends of the link.
-                    If metadata is also configured on the
-                    secondary node, it must match the primary node's metadata.
-                    On the MLAG secondary node, `transceiver`
-                    and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
-                    Subclass of AvdList with `MlagInterfacesMetadataItem` items.
+                    Physical link metadata overrides matched by the MLAG primary node's interface name.
+                    Unset fields are
+                    inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                    then from `mlag_metadata`.
+                    The primary node's resolved metadata is used for both ends of the link.
+                    Metadata configured on the MLAG secondary node is ignored.
+                    With CloudVision topology, each entry
+                    also applies to the secondary interface connected to the named primary interface.
+                    Entries for
+                    interfaces that are not resolved MLAG interfaces on the primary node are ignored.
+
+                    Subclass of
+                    AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`).
                     """
                     mlag_interfaces_speed: MlagInterfacesSpeed | None
                     """Set MLAG interface speed."""
@@ -126618,6 +128132,7 @@ class EosDesigns(EosDesignsRootModel):
                             uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                             uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                             uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                            uplink_metadata: UplinkMetadata | UndefinedType = Undefined,
                             uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                             uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                             uplink_switches: UplinkSwitches | UndefinedType = Undefined,
@@ -126670,6 +128185,7 @@ class EosDesigns(EosDesignsRootModel):
                             mlag_dual_primary_detection: bool | UndefinedType = Undefined,
                             mlag_ibgp_origin_incomplete: bool | UndefinedType = Undefined,
                             mlag_interfaces: MlagInterfaces | UndefinedType = Undefined,
+                            mlag_metadata: MlagMetadata | UndefinedType = Undefined,
                             mlag_interfaces_metadata: MlagInterfacesMetadata | UndefinedType = Undefined,
                             mlag_interfaces_speed: MlagInterfacesSpeed | UndefinedType | None = Undefined,
                             mlag_peer_l3_vlan: int | UndefinedType = Undefined,
@@ -126893,16 +128409,28 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
-                                uplink_interfaces_metadata:
-                                   Physical link metadata.
-                                   Entries correspond by position to the resolved uplink interfaces, after
-                                   expanding ranges and applying interface defaults.
-                                   Use an empty dictionary to skip an interface.
-                                   If
-                                   this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces
-                                   receive no link metadata.
+                                uplink_metadata:
+                                   Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                                   The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                                   on the upstream switch.
+                                   Unset fields are inherited from node groups, node type defaults, or device
+                                   profiles.
+                                   Per-interface settings in `uplink_interfaces_metadata` take precedence.
 
-                                   Subclass of AvdList with `UplinkInterfacesMetadataItem` items.
+                                   Subclass of
+                                   AvdModel.
+                                uplink_interfaces_metadata:
+                                   Physical link metadata overrides matched by the downstream interface name.
+                                   Unset fields are
+                                   inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                                   then from `uplink_metadata`.
+                                   Interface names refer to the resolved uplink interfaces, including
+                                   interfaces selected from platform defaults or CloudVision topology.
+                                   Entries for interfaces that are
+                                   not resolved uplinks are ignored.
+
+                                   Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                                   items. Primary key is `name` (`str`).
                                 uplink_switch_interfaces:
                                    Interfaces located on uplink switches.
 
@@ -127146,25 +128674,37 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
+                                mlag_metadata:
+                                   Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary
+                                   node toward the MLAG secondary node.
+                                   The primary node's resolved metadata is used for both ends of
+                                   the link.
+                                   On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media`
+                                   and `cable_path` values are the same at both ends.
+                                   Unset fields are inherited from node groups, node
+                                   type defaults, or device profiles.
+                                   Per-interface settings in `mlag_interfaces_metadata` take
+                                   precedence.
+                                   Configure the metadata on the MLAG node group or the MLAG primary node, directly
+                                   (`nodes[]` or `devices[]`) or through a device profile.
+                                   Metadata configured on the MLAG secondary
+                                   node is ignored.
+
+                                   Subclass of AvdModel.
                                 mlag_interfaces_metadata:
-                                   Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
-                                   Entries
-                                   follow the order of the MLAG primary node's resolved `mlag_interfaces`.
-                                   With CloudVision topology,
-                                   metadata on the secondary node follows the discovered port connections.
-                                   Use an empty dictionary to
-                                   skip an interface.
-                                   If this list contains fewer entries than the resolved MLAG interfaces, the
-                                   remaining interfaces receive no link metadata.
-                                   Configure the metadata on the MLAG node group or the
-                                   MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
-                                   The primary
-                                   node's resolved metadata is used for both ends of the link.
-                                   If metadata is also configured on the
-                                   secondary node, it must match the primary node's metadata.
-                                   On the MLAG secondary node, `transceiver`
-                                   and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
-                                   Subclass of AvdList with `MlagInterfacesMetadataItem` items.
+                                   Physical link metadata overrides matched by the MLAG primary node's interface name.
+                                   Unset fields are
+                                   inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                                   then from `mlag_metadata`.
+                                   The primary node's resolved metadata is used for both ends of the link.
+                                   Metadata configured on the MLAG secondary node is ignored.
+                                   With CloudVision topology, each entry
+                                   also applies to the secondary interface connected to the named primary interface.
+                                   Entries for
+                                   interfaces that are not resolved MLAG interfaces on the primary node are ignored.
+
+                                   Subclass of
+                                   AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`).
                                 mlag_interfaces_speed: Set MLAG interface speed.
                                 mlag_peer_l3_vlan:
                                    Underlay L3 peering SVI interface id.

@@ -71,7 +71,8 @@ l3leaf:
     - name: uplink-p2p-vrfs-tests-leaf1
       id: 3
       uplink_interfaces_metadata:
-        - transceiver: "Arista SFP-10G-LR"
+        - name: "Ethernet1"
+          transceiver: "Arista SFP-10G-LR"
           peer_transceiver: "Arista SFP-10G-LRL"
           media: "SM"
           cable_path: "B"

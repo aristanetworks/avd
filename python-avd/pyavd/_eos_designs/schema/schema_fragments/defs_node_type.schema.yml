@@ -277,25 +277,33 @@ $defs:
             items:
               type: str
               pattern: "Ethernet.*"
+          uplink_metadata:
+            documentation_options:
+              table: node-type-uplink-configuration
+            description: |-
+              Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+              The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped on the upstream switch.
+              Unset fields are inherited from node groups, node type defaults, or device profiles.
+              Per-interface settings in `uplink_interfaces_metadata` take precedence.
+            type: dict
+            $ref: "eos_designs#/$defs/uplink_metadata"
           uplink_interfaces_metadata:
             documentation_options:
               table: node-type-uplink-configuration
             description: |-
-              Physical link metadata.
-              Entries correspond by position to the resolved uplink interfaces, after expanding ranges and applying interface defaults.
-              Use an empty dictionary to skip an interface.
-              If this list contains fewer entries than the resolved uplink interfaces, the remaining interfaces receive no link metadata.
+              Physical link metadata overrides matched by the downstream interface name.
+              Unset fields are inherited from the matching interface entry in node groups, node type defaults, or device profiles, then from `uplink_metadata`.
+              Interface names refer to the resolved uplink interfaces, including interfaces selected from platform defaults or CloudVision topology.
+              Entries for interfaces that are not resolved uplinks are ignored.
             type: list
+            primary_key: name
             items:
               type: dict
-              $ref: "eos_designs#/$defs/link_metadata"
+              $ref: "eos_designs#/$defs/uplink_metadata"
               keys:
-                transceiver:
+                name:
                   type: str
-                  description: Transceiver on the downstream switch.
-                peer_transceiver:
-                  type: str
-                  description: Transceiver on the upstream switch.
+                  description: Interface name on the downstream switch. Range syntax is not supported.
           uplink_switch_interfaces:
             documentation_options:
               table: node-type-uplink-configuration
@@ -994,30 +1002,38 @@ $defs:
             type: list
             items:
               type: str
+          mlag_metadata:
+            documentation_options:
+              table: node-type-l2-mlag-configuration
+            description: |-
+              Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary node toward the MLAG secondary node.
+              The primary node's resolved metadata is used for both ends of the link.
+              On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
+              Unset fields are inherited from node groups, node type defaults, or device profiles.
+              Per-interface settings in `mlag_interfaces_metadata` take precedence.
+              Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+              Metadata configured on the MLAG secondary node is ignored.
+            type: dict
+            $ref: "eos_designs#/$defs/mlag_metadata"
           mlag_interfaces_metadata:
             documentation_options:
               table: node-type-l2-mlag-configuration
             description: |-
-              Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
-              Entries follow the order of the MLAG primary node's resolved `mlag_interfaces`.
-              With CloudVision topology, metadata on the secondary node follows the discovered port connections.
-              Use an empty dictionary to skip an interface.
-              If this list contains fewer entries than the resolved MLAG interfaces, the remaining interfaces receive no link metadata.
-              Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+              Physical link metadata overrides matched by the MLAG primary node's interface name.
+              Unset fields are inherited from the matching interface entry in node groups, node type defaults, or device profiles, then from `mlag_metadata`.
               The primary node's resolved metadata is used for both ends of the link.
-              If metadata is also configured on the secondary node, it must match the primary node's metadata.
-              On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
+              Metadata configured on the MLAG secondary node is ignored.
+              With CloudVision topology, each entry also applies to the secondary interface connected to the named primary interface.
+              Entries for interfaces that are not resolved MLAG interfaces on the primary node are ignored.
             type: list
+            primary_key: name
             items:
               type: dict
-              $ref: "eos_designs#/$defs/link_metadata"
+              $ref: "eos_designs#/$defs/mlag_metadata"
               keys:
-                transceiver:
+                name:
                   type: str
-                  description: Transceiver on the MLAG primary node.
-                peer_transceiver:
-                  type: str
-                  description: Transceiver on the MLAG secondary node.
+                  description: Interface name on the MLAG primary node. Range syntax is not supported.
           mlag_interfaces_speed:
             documentation_options:
               table: node-type-l2-mlag-configuration

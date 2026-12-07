@@ -21,6 +21,26 @@ $defs:
       cable_path:
         type: str
         description: Identifier of the physical route between the two interfaces.
+  uplink_metadata:
+    type: dict
+    $ref: "eos_designs#/$defs/link_metadata"
+    keys:
+      transceiver:
+        type: str
+        description: Transceiver on the downstream switch.
+      peer_transceiver:
+        type: str
+        description: Transceiver on the upstream switch.
+  mlag_metadata:
+    type: dict
+    $ref: "eos_designs#/$defs/link_metadata"
+    keys:
+      transceiver:
+        type: str
+        description: Transceiver on the MLAG primary node.
+      peer_transceiver:
+        type: str
+        description: Transceiver on the MLAG secondary node.
   link_metadata_rules:
     type: list
     description: |-

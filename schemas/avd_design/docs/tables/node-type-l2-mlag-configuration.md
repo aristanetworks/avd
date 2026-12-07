@@ -17,8 +17,14 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_ibgp_origin_incomplete</samp>](## "<node_type_keys.key>.defaults.mlag_ibgp_origin_incomplete") | Boolean |  | `True` |  | Set origin of routes received from MLAG iBGP peer to incomplete.<br>The purpose is to optimize routing for leaf loopbacks from spine perspective and<br>avoid suboptimal routing via peerlink for control plane traffic.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces</samp>](## "<node_type_keys.key>.defaults.mlag_interfaces") | List, items: String |  |  |  | Each list item supports range syntax that can be expanded into a list of interfaces.<br>Required when MLAG leafs are present in the topology.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "<node_type_keys.key>.defaults.mlag_interfaces.[]") | String |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces_metadata</samp>](## "<node_type_keys.key>.defaults.mlag_interfaces_metadata") | List, items: Dictionary |  |  |  | Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.<br>Entries follow the order of the MLAG primary node's resolved `mlag_interfaces`.<br>With CloudVision topology, metadata on the secondary node follows the discovered port connections.<br>Use an empty dictionary to skip an interface.<br>If this list contains fewer entries than the resolved MLAG interfaces, the remaining interfaces receive no link metadata.<br>Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.<br>The primary node's resolved metadata is used for both ends of the link.<br>If metadata is also configured on the secondary node, it must match the primary node's metadata.<br>On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;transceiver</samp>](## "<node_type_keys.key>.defaults.mlag_interfaces_metadata.[].transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_metadata</samp>](## "<node_type_keys.key>.defaults.mlag_metadata") | Dictionary |  |  |  | Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary node toward the MLAG secondary node.<br>The primary node's resolved metadata is used for both ends of the link.<br>On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.<br>Unset fields are inherited from node groups, node type defaults, or device profiles.<br>Per-interface settings in `mlag_interfaces_metadata` take precedence.<br>Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.<br>Metadata configured on the MLAG secondary node is ignored. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "<node_type_keys.key>.defaults.mlag_metadata.transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "<node_type_keys.key>.defaults.mlag_metadata.peer_transceiver") | String |  |  |  | Transceiver on the MLAG secondary node. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "<node_type_keys.key>.defaults.mlag_metadata.media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "<node_type_keys.key>.defaults.mlag_metadata.cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces_metadata</samp>](## "<node_type_keys.key>.defaults.mlag_interfaces_metadata") | List, items: Dictionary |  |  |  | Physical link metadata overrides matched by the MLAG primary node's interface name.<br>Unset fields are inherited from the matching interface entry in node groups, node type defaults, or device profiles, then from `mlag_metadata`.<br>The primary node's resolved metadata is used for both ends of the link.<br>Metadata configured on the MLAG secondary node is ignored.<br>With CloudVision topology, each entry also applies to the secondary interface connected to the named primary interface.<br>Entries for interfaces that are not resolved MLAG interfaces on the primary node are ignored. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;name</samp>](## "<node_type_keys.key>.defaults.mlag_interfaces_metadata.[].name") | String | Required, Unique |  |  | Interface name on the MLAG primary node. Range syntax is not supported. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "<node_type_keys.key>.defaults.mlag_interfaces_metadata.[].transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "<node_type_keys.key>.defaults.mlag_interfaces_metadata.[].peer_transceiver") | String |  |  |  | Transceiver on the MLAG secondary node. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "<node_type_keys.key>.defaults.mlag_interfaces_metadata.[].media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "<node_type_keys.key>.defaults.mlag_interfaces_metadata.[].cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
@@ -53,8 +59,14 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_ibgp_origin_incomplete</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_ibgp_origin_incomplete") | Boolean |  | `True` |  | Set origin of routes received from MLAG iBGP peer to incomplete.<br>The purpose is to optimize routing for leaf loopbacks from spine perspective and<br>avoid suboptimal routing via peerlink for control plane traffic.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_interfaces") | List, items: String |  |  |  | Each list item supports range syntax that can be expanded into a list of interfaces.<br>Required when MLAG leafs are present in the topology.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_interfaces.[]") | String |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces_metadata</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_interfaces_metadata") | List, items: Dictionary |  |  |  | Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.<br>Entries follow the order of the MLAG primary node's resolved `mlag_interfaces`.<br>With CloudVision topology, metadata on the secondary node follows the discovered port connections.<br>Use an empty dictionary to skip an interface.<br>If this list contains fewer entries than the resolved MLAG interfaces, the remaining interfaces receive no link metadata.<br>Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.<br>The primary node's resolved metadata is used for both ends of the link.<br>If metadata is also configured on the secondary node, it must match the primary node's metadata.<br>On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;transceiver</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_interfaces_metadata.[].transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_metadata</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_metadata") | Dictionary |  |  |  | Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary node toward the MLAG secondary node.<br>The primary node's resolved metadata is used for both ends of the link.<br>On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.<br>Unset fields are inherited from node groups, node type defaults, or device profiles.<br>Per-interface settings in `mlag_interfaces_metadata` take precedence.<br>Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.<br>Metadata configured on the MLAG secondary node is ignored. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_metadata.transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_metadata.peer_transceiver") | String |  |  |  | Transceiver on the MLAG secondary node. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_metadata.media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_metadata.cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces_metadata</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_interfaces_metadata") | List, items: Dictionary |  |  |  | Physical link metadata overrides matched by the MLAG primary node's interface name.<br>Unset fields are inherited from the matching interface entry in node groups, node type defaults, or device profiles, then from `mlag_metadata`.<br>The primary node's resolved metadata is used for both ends of the link.<br>Metadata configured on the MLAG secondary node is ignored.<br>With CloudVision topology, each entry also applies to the secondary interface connected to the named primary interface.<br>Entries for interfaces that are not resolved MLAG interfaces on the primary node are ignored. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;name</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_interfaces_metadata.[].name") | String | Required, Unique |  |  | Interface name on the MLAG primary node. Range syntax is not supported. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_interfaces_metadata.[].transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_interfaces_metadata.[].peer_transceiver") | String |  |  |  | Transceiver on the MLAG secondary node. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_interfaces_metadata.[].media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_interfaces_metadata.[].cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
@@ -85,8 +97,14 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_ibgp_origin_incomplete</samp>](## "<node_type_keys.key>.node_groups.[].mlag_ibgp_origin_incomplete") | Boolean |  | `True` |  | Set origin of routes received from MLAG iBGP peer to incomplete.<br>The purpose is to optimize routing for leaf loopbacks from spine perspective and<br>avoid suboptimal routing via peerlink for control plane traffic.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces</samp>](## "<node_type_keys.key>.node_groups.[].mlag_interfaces") | List, items: String |  |  |  | Each list item supports range syntax that can be expanded into a list of interfaces.<br>Required when MLAG leafs are present in the topology.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "<node_type_keys.key>.node_groups.[].mlag_interfaces.[]") | String |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces_metadata</samp>](## "<node_type_keys.key>.node_groups.[].mlag_interfaces_metadata") | List, items: Dictionary |  |  |  | Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.<br>Entries follow the order of the MLAG primary node's resolved `mlag_interfaces`.<br>With CloudVision topology, metadata on the secondary node follows the discovered port connections.<br>Use an empty dictionary to skip an interface.<br>If this list contains fewer entries than the resolved MLAG interfaces, the remaining interfaces receive no link metadata.<br>Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.<br>The primary node's resolved metadata is used for both ends of the link.<br>If metadata is also configured on the secondary node, it must match the primary node's metadata.<br>On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;transceiver</samp>](## "<node_type_keys.key>.node_groups.[].mlag_interfaces_metadata.[].transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_metadata</samp>](## "<node_type_keys.key>.node_groups.[].mlag_metadata") | Dictionary |  |  |  | Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary node toward the MLAG secondary node.<br>The primary node's resolved metadata is used for both ends of the link.<br>On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.<br>Unset fields are inherited from node groups, node type defaults, or device profiles.<br>Per-interface settings in `mlag_interfaces_metadata` take precedence.<br>Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.<br>Metadata configured on the MLAG secondary node is ignored. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "<node_type_keys.key>.node_groups.[].mlag_metadata.transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "<node_type_keys.key>.node_groups.[].mlag_metadata.peer_transceiver") | String |  |  |  | Transceiver on the MLAG secondary node. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "<node_type_keys.key>.node_groups.[].mlag_metadata.media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "<node_type_keys.key>.node_groups.[].mlag_metadata.cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces_metadata</samp>](## "<node_type_keys.key>.node_groups.[].mlag_interfaces_metadata") | List, items: Dictionary |  |  |  | Physical link metadata overrides matched by the MLAG primary node's interface name.<br>Unset fields are inherited from the matching interface entry in node groups, node type defaults, or device profiles, then from `mlag_metadata`.<br>The primary node's resolved metadata is used for both ends of the link.<br>Metadata configured on the MLAG secondary node is ignored.<br>With CloudVision topology, each entry also applies to the secondary interface connected to the named primary interface.<br>Entries for interfaces that are not resolved MLAG interfaces on the primary node are ignored. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;name</samp>](## "<node_type_keys.key>.node_groups.[].mlag_interfaces_metadata.[].name") | String | Required, Unique |  |  | Interface name on the MLAG primary node. Range syntax is not supported. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "<node_type_keys.key>.node_groups.[].mlag_interfaces_metadata.[].transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "<node_type_keys.key>.node_groups.[].mlag_interfaces_metadata.[].peer_transceiver") | String |  |  |  | Transceiver on the MLAG secondary node. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "<node_type_keys.key>.node_groups.[].mlag_interfaces_metadata.[].media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "<node_type_keys.key>.node_groups.[].mlag_interfaces_metadata.[].cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
@@ -119,8 +137,14 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_ibgp_origin_incomplete</samp>](## "<node_type_keys.key>.nodes.[].mlag_ibgp_origin_incomplete") | Boolean |  | `True` |  | Set origin of routes received from MLAG iBGP peer to incomplete.<br>The purpose is to optimize routing for leaf loopbacks from spine perspective and<br>avoid suboptimal routing via peerlink for control plane traffic.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces</samp>](## "<node_type_keys.key>.nodes.[].mlag_interfaces") | List, items: String |  |  |  | Each list item supports range syntax that can be expanded into a list of interfaces.<br>Required when MLAG leafs are present in the topology.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "<node_type_keys.key>.nodes.[].mlag_interfaces.[]") | String |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces_metadata</samp>](## "<node_type_keys.key>.nodes.[].mlag_interfaces_metadata") | List, items: Dictionary |  |  |  | Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.<br>Entries follow the order of the MLAG primary node's resolved `mlag_interfaces`.<br>With CloudVision topology, metadata on the secondary node follows the discovered port connections.<br>Use an empty dictionary to skip an interface.<br>If this list contains fewer entries than the resolved MLAG interfaces, the remaining interfaces receive no link metadata.<br>Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.<br>The primary node's resolved metadata is used for both ends of the link.<br>If metadata is also configured on the secondary node, it must match the primary node's metadata.<br>On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;transceiver</samp>](## "<node_type_keys.key>.nodes.[].mlag_interfaces_metadata.[].transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_metadata</samp>](## "<node_type_keys.key>.nodes.[].mlag_metadata") | Dictionary |  |  |  | Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary node toward the MLAG secondary node.<br>The primary node's resolved metadata is used for both ends of the link.<br>On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.<br>Unset fields are inherited from node groups, node type defaults, or device profiles.<br>Per-interface settings in `mlag_interfaces_metadata` take precedence.<br>Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.<br>Metadata configured on the MLAG secondary node is ignored. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "<node_type_keys.key>.nodes.[].mlag_metadata.transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "<node_type_keys.key>.nodes.[].mlag_metadata.peer_transceiver") | String |  |  |  | Transceiver on the MLAG secondary node. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "<node_type_keys.key>.nodes.[].mlag_metadata.media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "<node_type_keys.key>.nodes.[].mlag_metadata.cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces_metadata</samp>](## "<node_type_keys.key>.nodes.[].mlag_interfaces_metadata") | List, items: Dictionary |  |  |  | Physical link metadata overrides matched by the MLAG primary node's interface name.<br>Unset fields are inherited from the matching interface entry in node groups, node type defaults, or device profiles, then from `mlag_metadata`.<br>The primary node's resolved metadata is used for both ends of the link.<br>Metadata configured on the MLAG secondary node is ignored.<br>With CloudVision topology, each entry also applies to the secondary interface connected to the named primary interface.<br>Entries for interfaces that are not resolved MLAG interfaces on the primary node are ignored. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;name</samp>](## "<node_type_keys.key>.nodes.[].mlag_interfaces_metadata.[].name") | String | Required, Unique |  |  | Interface name on the MLAG primary node. Range syntax is not supported. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "<node_type_keys.key>.nodes.[].mlag_interfaces_metadata.[].transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "<node_type_keys.key>.nodes.[].mlag_interfaces_metadata.[].peer_transceiver") | String |  |  |  | Transceiver on the MLAG secondary node. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "<node_type_keys.key>.nodes.[].mlag_interfaces_metadata.[].media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "<node_type_keys.key>.nodes.[].mlag_interfaces_metadata.[].cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
@@ -153,8 +177,14 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_ibgp_origin_incomplete</samp>](## "device_profiles.[].mlag_ibgp_origin_incomplete") | Boolean |  | `True` |  | Set origin of routes received from MLAG iBGP peer to incomplete.<br>The purpose is to optimize routing for leaf loopbacks from spine perspective and<br>avoid suboptimal routing via peerlink for control plane traffic.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces</samp>](## "device_profiles.[].mlag_interfaces") | List, items: String |  |  |  | Each list item supports range syntax that can be expanded into a list of interfaces.<br>Required when MLAG leafs are present in the topology.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "device_profiles.[].mlag_interfaces.[]") | String |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces_metadata</samp>](## "device_profiles.[].mlag_interfaces_metadata") | List, items: Dictionary |  |  |  | Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.<br>Entries follow the order of the MLAG primary node's resolved `mlag_interfaces`.<br>With CloudVision topology, metadata on the secondary node follows the discovered port connections.<br>Use an empty dictionary to skip an interface.<br>If this list contains fewer entries than the resolved MLAG interfaces, the remaining interfaces receive no link metadata.<br>Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.<br>The primary node's resolved metadata is used for both ends of the link.<br>If metadata is also configured on the secondary node, it must match the primary node's metadata.<br>On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;transceiver</samp>](## "device_profiles.[].mlag_interfaces_metadata.[].transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_metadata</samp>](## "device_profiles.[].mlag_metadata") | Dictionary |  |  |  | Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary node toward the MLAG secondary node.<br>The primary node's resolved metadata is used for both ends of the link.<br>On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.<br>Unset fields are inherited from node groups, node type defaults, or device profiles.<br>Per-interface settings in `mlag_interfaces_metadata` take precedence.<br>Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.<br>Metadata configured on the MLAG secondary node is ignored. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "device_profiles.[].mlag_metadata.transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "device_profiles.[].mlag_metadata.peer_transceiver") | String |  |  |  | Transceiver on the MLAG secondary node. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "device_profiles.[].mlag_metadata.media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "device_profiles.[].mlag_metadata.cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces_metadata</samp>](## "device_profiles.[].mlag_interfaces_metadata") | List, items: Dictionary |  |  |  | Physical link metadata overrides matched by the MLAG primary node's interface name.<br>Unset fields are inherited from the matching interface entry in node groups, node type defaults, or device profiles, then from `mlag_metadata`.<br>The primary node's resolved metadata is used for both ends of the link.<br>Metadata configured on the MLAG secondary node is ignored.<br>With CloudVision topology, each entry also applies to the secondary interface connected to the named primary interface.<br>Entries for interfaces that are not resolved MLAG interfaces on the primary node are ignored. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;name</samp>](## "device_profiles.[].mlag_interfaces_metadata.[].name") | String | Required, Unique |  |  | Interface name on the MLAG primary node. Range syntax is not supported. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "device_profiles.[].mlag_interfaces_metadata.[].transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "device_profiles.[].mlag_interfaces_metadata.[].peer_transceiver") | String |  |  |  | Transceiver on the MLAG secondary node. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "device_profiles.[].mlag_interfaces_metadata.[].media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "device_profiles.[].mlag_interfaces_metadata.[].cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
@@ -187,8 +217,14 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_ibgp_origin_incomplete</samp>](## "devices.[].mlag_ibgp_origin_incomplete") | Boolean |  | `True` |  | Set origin of routes received from MLAG iBGP peer to incomplete.<br>The purpose is to optimize routing for leaf loopbacks from spine perspective and<br>avoid suboptimal routing via peerlink for control plane traffic.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces</samp>](## "devices.[].mlag_interfaces") | List, items: String |  |  |  | Each list item supports range syntax that can be expanded into a list of interfaces.<br>Required when MLAG leafs are present in the topology.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "devices.[].mlag_interfaces.[]") | String |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces_metadata</samp>](## "devices.[].mlag_interfaces_metadata") | List, items: Dictionary |  |  |  | Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.<br>Entries follow the order of the MLAG primary node's resolved `mlag_interfaces`.<br>With CloudVision topology, metadata on the secondary node follows the discovered port connections.<br>Use an empty dictionary to skip an interface.<br>If this list contains fewer entries than the resolved MLAG interfaces, the remaining interfaces receive no link metadata.<br>Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.<br>The primary node's resolved metadata is used for both ends of the link.<br>If metadata is also configured on the secondary node, it must match the primary node's metadata.<br>On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;transceiver</samp>](## "devices.[].mlag_interfaces_metadata.[].transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_metadata</samp>](## "devices.[].mlag_metadata") | Dictionary |  |  |  | Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary node toward the MLAG secondary node.<br>The primary node's resolved metadata is used for both ends of the link.<br>On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.<br>Unset fields are inherited from node groups, node type defaults, or device profiles.<br>Per-interface settings in `mlag_interfaces_metadata` take precedence.<br>Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.<br>Metadata configured on the MLAG secondary node is ignored. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "devices.[].mlag_metadata.transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "devices.[].mlag_metadata.peer_transceiver") | String |  |  |  | Transceiver on the MLAG secondary node. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "devices.[].mlag_metadata.media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "devices.[].mlag_metadata.cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces_metadata</samp>](## "devices.[].mlag_interfaces_metadata") | List, items: Dictionary |  |  |  | Physical link metadata overrides matched by the MLAG primary node's interface name.<br>Unset fields are inherited from the matching interface entry in node groups, node type defaults, or device profiles, then from `mlag_metadata`.<br>The primary node's resolved metadata is used for both ends of the link.<br>Metadata configured on the MLAG secondary node is ignored.<br>With CloudVision topology, each entry also applies to the secondary interface connected to the named primary interface.<br>Entries for interfaces that are not resolved MLAG interfaces on the primary node are ignored. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;name</samp>](## "devices.[].mlag_interfaces_metadata.[].name") | String | Required, Unique |  |  | Interface name on the MLAG primary node. Range syntax is not supported. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "devices.[].mlag_interfaces_metadata.[].transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "devices.[].mlag_interfaces_metadata.[].peer_transceiver") | String |  |  |  | Transceiver on the MLAG secondary node. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "devices.[].mlag_interfaces_metadata.[].media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "devices.[].mlag_interfaces_metadata.[].cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
@@ -254,19 +290,40 @@
         mlag_interfaces:
           - <str>
 
-        # Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
-        # Entries follow the order of the MLAG primary node's resolved `mlag_interfaces`.
-        # With CloudVision topology, metadata on the secondary node follows the discovered port connections.
-        # Use an empty dictionary to skip an interface.
-        # If this list contains fewer entries than the resolved MLAG interfaces, the remaining interfaces receive no link metadata.
-        # Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+        # Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary node toward the MLAG secondary node.
         # The primary node's resolved metadata is used for both ends of the link.
-        # If metadata is also configured on the secondary node, it must match the primary node's metadata.
         # On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
+        # Unset fields are inherited from node groups, node type defaults, or device profiles.
+        # Per-interface settings in `mlag_interfaces_metadata` take precedence.
+        # Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+        # Metadata configured on the MLAG secondary node is ignored.
+        mlag_metadata:
+
+          # Transceiver on the MLAG primary node.
+          transceiver: <str>
+
+          # Transceiver on the MLAG secondary node.
+          peer_transceiver: <str>
+
+          # Physical medium used for the link, such as SM, OM4, or Cat6.
+          media: <str>
+
+          # Identifier of the physical route between the two interfaces.
+          cable_path: <str>
+
+        # Physical link metadata overrides matched by the MLAG primary node's interface name.
+        # Unset fields are inherited from the matching interface entry in node groups, node type defaults, or device profiles, then from `mlag_metadata`.
+        # The primary node's resolved metadata is used for both ends of the link.
+        # Metadata configured on the MLAG secondary node is ignored.
+        # With CloudVision topology, each entry also applies to the secondary interface connected to the named primary interface.
+        # Entries for interfaces that are not resolved MLAG interfaces on the primary node are ignored.
         mlag_interfaces_metadata:
 
+            # Interface name on the MLAG primary node. Range syntax is not supported.
+          - name: <str; required; unique>
+
             # Transceiver on the MLAG primary node.
-          - transceiver: <str>
+            transceiver: <str>
 
             # Transceiver on the MLAG secondary node.
             peer_transceiver: <str>
@@ -397,19 +454,40 @@
               mlag_interfaces:
                 - <str>
 
-              # Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
-              # Entries follow the order of the MLAG primary node's resolved `mlag_interfaces`.
-              # With CloudVision topology, metadata on the secondary node follows the discovered port connections.
-              # Use an empty dictionary to skip an interface.
-              # If this list contains fewer entries than the resolved MLAG interfaces, the remaining interfaces receive no link metadata.
-              # Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+              # Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary node toward the MLAG secondary node.
               # The primary node's resolved metadata is used for both ends of the link.
-              # If metadata is also configured on the secondary node, it must match the primary node's metadata.
               # On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
+              # Unset fields are inherited from node groups, node type defaults, or device profiles.
+              # Per-interface settings in `mlag_interfaces_metadata` take precedence.
+              # Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+              # Metadata configured on the MLAG secondary node is ignored.
+              mlag_metadata:
+
+                # Transceiver on the MLAG primary node.
+                transceiver: <str>
+
+                # Transceiver on the MLAG secondary node.
+                peer_transceiver: <str>
+
+                # Physical medium used for the link, such as SM, OM4, or Cat6.
+                media: <str>
+
+                # Identifier of the physical route between the two interfaces.
+                cable_path: <str>
+
+              # Physical link metadata overrides matched by the MLAG primary node's interface name.
+              # Unset fields are inherited from the matching interface entry in node groups, node type defaults, or device profiles, then from `mlag_metadata`.
+              # The primary node's resolved metadata is used for both ends of the link.
+              # Metadata configured on the MLAG secondary node is ignored.
+              # With CloudVision topology, each entry also applies to the secondary interface connected to the named primary interface.
+              # Entries for interfaces that are not resolved MLAG interfaces on the primary node are ignored.
               mlag_interfaces_metadata:
 
+                  # Interface name on the MLAG primary node. Range syntax is not supported.
+                - name: <str; required; unique>
+
                   # Transceiver on the MLAG primary node.
-                - transceiver: <str>
+                  transceiver: <str>
 
                   # Transceiver on the MLAG secondary node.
                   peer_transceiver: <str>
@@ -527,19 +605,40 @@
           mlag_interfaces:
             - <str>
 
-          # Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
-          # Entries follow the order of the MLAG primary node's resolved `mlag_interfaces`.
-          # With CloudVision topology, metadata on the secondary node follows the discovered port connections.
-          # Use an empty dictionary to skip an interface.
-          # If this list contains fewer entries than the resolved MLAG interfaces, the remaining interfaces receive no link metadata.
-          # Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+          # Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary node toward the MLAG secondary node.
           # The primary node's resolved metadata is used for both ends of the link.
-          # If metadata is also configured on the secondary node, it must match the primary node's metadata.
           # On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
+          # Unset fields are inherited from node groups, node type defaults, or device profiles.
+          # Per-interface settings in `mlag_interfaces_metadata` take precedence.
+          # Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+          # Metadata configured on the MLAG secondary node is ignored.
+          mlag_metadata:
+
+            # Transceiver on the MLAG primary node.
+            transceiver: <str>
+
+            # Transceiver on the MLAG secondary node.
+            peer_transceiver: <str>
+
+            # Physical medium used for the link, such as SM, OM4, or Cat6.
+            media: <str>
+
+            # Identifier of the physical route between the two interfaces.
+            cable_path: <str>
+
+          # Physical link metadata overrides matched by the MLAG primary node's interface name.
+          # Unset fields are inherited from the matching interface entry in node groups, node type defaults, or device profiles, then from `mlag_metadata`.
+          # The primary node's resolved metadata is used for both ends of the link.
+          # Metadata configured on the MLAG secondary node is ignored.
+          # With CloudVision topology, each entry also applies to the secondary interface connected to the named primary interface.
+          # Entries for interfaces that are not resolved MLAG interfaces on the primary node are ignored.
           mlag_interfaces_metadata:
 
+              # Interface name on the MLAG primary node. Range syntax is not supported.
+            - name: <str; required; unique>
+
               # Transceiver on the MLAG primary node.
-            - transceiver: <str>
+              transceiver: <str>
 
               # Transceiver on the MLAG secondary node.
               peer_transceiver: <str>
@@ -663,19 +762,40 @@
           mlag_interfaces:
             - <str>
 
-          # Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
-          # Entries follow the order of the MLAG primary node's resolved `mlag_interfaces`.
-          # With CloudVision topology, metadata on the secondary node follows the discovered port connections.
-          # Use an empty dictionary to skip an interface.
-          # If this list contains fewer entries than the resolved MLAG interfaces, the remaining interfaces receive no link metadata.
-          # Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+          # Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary node toward the MLAG secondary node.
           # The primary node's resolved metadata is used for both ends of the link.
-          # If metadata is also configured on the secondary node, it must match the primary node's metadata.
           # On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
+          # Unset fields are inherited from node groups, node type defaults, or device profiles.
+          # Per-interface settings in `mlag_interfaces_metadata` take precedence.
+          # Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+          # Metadata configured on the MLAG secondary node is ignored.
+          mlag_metadata:
+
+            # Transceiver on the MLAG primary node.
+            transceiver: <str>
+
+            # Transceiver on the MLAG secondary node.
+            peer_transceiver: <str>
+
+            # Physical medium used for the link, such as SM, OM4, or Cat6.
+            media: <str>
+
+            # Identifier of the physical route between the two interfaces.
+            cable_path: <str>
+
+          # Physical link metadata overrides matched by the MLAG primary node's interface name.
+          # Unset fields are inherited from the matching interface entry in node groups, node type defaults, or device profiles, then from `mlag_metadata`.
+          # The primary node's resolved metadata is used for both ends of the link.
+          # Metadata configured on the MLAG secondary node is ignored.
+          # With CloudVision topology, each entry also applies to the secondary interface connected to the named primary interface.
+          # Entries for interfaces that are not resolved MLAG interfaces on the primary node are ignored.
           mlag_interfaces_metadata:
 
+              # Interface name on the MLAG primary node. Range syntax is not supported.
+            - name: <str; required; unique>
+
               # Transceiver on the MLAG primary node.
-            - transceiver: <str>
+              transceiver: <str>
 
               # Transceiver on the MLAG secondary node.
               peer_transceiver: <str>
@@ -799,19 +919,40 @@
         mlag_interfaces:
           - <str>
 
-        # Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
-        # Entries follow the order of the MLAG primary node's resolved `mlag_interfaces`.
-        # With CloudVision topology, metadata on the secondary node follows the discovered port connections.
-        # Use an empty dictionary to skip an interface.
-        # If this list contains fewer entries than the resolved MLAG interfaces, the remaining interfaces receive no link metadata.
-        # Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+        # Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary node toward the MLAG secondary node.
         # The primary node's resolved metadata is used for both ends of the link.
-        # If metadata is also configured on the secondary node, it must match the primary node's metadata.
         # On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
+        # Unset fields are inherited from node groups, node type defaults, or device profiles.
+        # Per-interface settings in `mlag_interfaces_metadata` take precedence.
+        # Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+        # Metadata configured on the MLAG secondary node is ignored.
+        mlag_metadata:
+
+          # Transceiver on the MLAG primary node.
+          transceiver: <str>
+
+          # Transceiver on the MLAG secondary node.
+          peer_transceiver: <str>
+
+          # Physical medium used for the link, such as SM, OM4, or Cat6.
+          media: <str>
+
+          # Identifier of the physical route between the two interfaces.
+          cable_path: <str>
+
+        # Physical link metadata overrides matched by the MLAG primary node's interface name.
+        # Unset fields are inherited from the matching interface entry in node groups, node type defaults, or device profiles, then from `mlag_metadata`.
+        # The primary node's resolved metadata is used for both ends of the link.
+        # Metadata configured on the MLAG secondary node is ignored.
+        # With CloudVision topology, each entry also applies to the secondary interface connected to the named primary interface.
+        # Entries for interfaces that are not resolved MLAG interfaces on the primary node are ignored.
         mlag_interfaces_metadata:
 
+            # Interface name on the MLAG primary node. Range syntax is not supported.
+          - name: <str; required; unique>
+
             # Transceiver on the MLAG primary node.
-          - transceiver: <str>
+            transceiver: <str>
 
             # Transceiver on the MLAG secondary node.
             peer_transceiver: <str>
@@ -935,19 +1076,40 @@
         mlag_interfaces:
           - <str>
 
-        # Physical link metadata defined from the MLAG primary node toward the MLAG secondary node.
-        # Entries follow the order of the MLAG primary node's resolved `mlag_interfaces`.
-        # With CloudVision topology, metadata on the secondary node follows the discovered port connections.
-        # Use an empty dictionary to skip an interface.
-        # If this list contains fewer entries than the resolved MLAG interfaces, the remaining interfaces receive no link metadata.
-        # Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+        # Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary node toward the MLAG secondary node.
         # The primary node's resolved metadata is used for both ends of the link.
-        # If metadata is also configured on the secondary node, it must match the primary node's metadata.
         # On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
+        # Unset fields are inherited from node groups, node type defaults, or device profiles.
+        # Per-interface settings in `mlag_interfaces_metadata` take precedence.
+        # Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
+        # Metadata configured on the MLAG secondary node is ignored.
+        mlag_metadata:
+
+          # Transceiver on the MLAG primary node.
+          transceiver: <str>
+
+          # Transceiver on the MLAG secondary node.
+          peer_transceiver: <str>
+
+          # Physical medium used for the link, such as SM, OM4, or Cat6.
+          media: <str>
+
+          # Identifier of the physical route between the two interfaces.
+          cable_path: <str>
+
+        # Physical link metadata overrides matched by the MLAG primary node's interface name.
+        # Unset fields are inherited from the matching interface entry in node groups, node type defaults, or device profiles, then from `mlag_metadata`.
+        # The primary node's resolved metadata is used for both ends of the link.
+        # Metadata configured on the MLAG secondary node is ignored.
+        # With CloudVision topology, each entry also applies to the secondary interface connected to the named primary interface.
+        # Entries for interfaces that are not resolved MLAG interfaces on the primary node are ignored.
         mlag_interfaces_metadata:
 
+            # Interface name on the MLAG primary node. Range syntax is not supported.
+          - name: <str; required; unique>
+
             # Transceiver on the MLAG primary node.
-          - transceiver: <str>
+            transceiver: <str>
 
             # Transceiver on the MLAG secondary node.
             peer_transceiver: <str>

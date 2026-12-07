@@ -162,14 +162,14 @@ class EosDesignsFactsProtocol(Protocol):
         """Subclass of AvdModel."""
 
         _fields: ClassVar[dict] = {
-            "index": {"type": int},
+            "name": {"type": str},
             "transceiver": {"type": str},
             "peer_transceiver": {"type": str},
             "media": {"type": str},
             "cable_path": {"type": str},
         }
-        index: int
-        """Zero-based position in the MLAG primary node's resolved interface list."""
+        name: str
+        """Interface name on the MLAG primary node. Range syntax is not supported."""
         transceiver: str | None
         """Transceiver on the MLAG primary node."""
         peer_transceiver: str | None
@@ -184,7 +184,7 @@ class EosDesignsFactsProtocol(Protocol):
             def __init__(
                 self,
                 *,
-                index: int | UndefinedType = Undefined,
+                name: str | UndefinedType = Undefined,
                 transceiver: str | UndefinedType | None = Undefined,
                 peer_transceiver: str | UndefinedType | None = Undefined,
                 media: str | UndefinedType | None = Undefined,
@@ -197,7 +197,7 @@ class EosDesignsFactsProtocol(Protocol):
                 Subclass of AvdModel.
 
                 Args:
-                    index: Zero-based position in the MLAG primary node's resolved interface list.
+                    name: Interface name on the MLAG primary node. Range syntax is not supported.
                     transceiver: Transceiver on the MLAG primary node.
                     peer_transceiver: Transceiver on the MLAG secondary node.
                     media: Physical medium used for the link, such as SM, OM4, or Cat6.
@@ -205,10 +205,10 @@ class EosDesignsFactsProtocol(Protocol):
 
                 """
 
-    class MlagInterfacesMetadata(AvdIndexedList[int, MlagInterfacesMetadataItem]):
-        """Subclass of AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `index` (`int`)."""
+    class MlagInterfacesMetadata(AvdIndexedList[str, MlagInterfacesMetadataItem]):
+        """Subclass of AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
 
-        _primary_key: ClassVar[str] = "index"
+        _primary_key: ClassVar[str] = "name"
 
     MlagInterfacesMetadata._item_type = MlagInterfacesMetadataItem
 
@@ -1295,7 +1295,7 @@ class EosDesignsFactsProtocol(Protocol):
     Physical link metadata published by the MLAG primary node for both MLAG nodes.
 
     Subclass of
-    AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `index` (`int`).
+    AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`).
     """
     mlag_ip: str | None
     mlag_l3_ip: str | None
@@ -1531,7 +1531,7 @@ class EosDesignsFactsProtocol(Protocol):
                    Physical link metadata published by the MLAG primary node for both MLAG nodes.
 
                    Subclass of
-                   AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `index` (`int`).
+                   AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`).
                 mlag_ip: mlag_ip
                 mlag_l3_ip: mlag_l3_ip
                 mlag_switch_ids:

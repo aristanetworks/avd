@@ -36,6 +36,7 @@ l2leaf:
         - name: "missing-cv-topology-mlag-peer-interface-leaf1"
           id: 1
           mlag_interfaces_metadata:
-            - cable_path: "A"
+            - name: "Ethernet7"
+              cable_path: "A"
         - name: "missing-cv-topology-mlag-peer-interface-leaf2"
           id: 2

@@ -218,6 +218,7 @@ class AvdStructuredConfigMlag(StructuredConfigGenerator):
     def ethernet_interfaces(self) -> None:
         """Set list of Ethernet Interfaces used for MLAG Peer Link."""
         is_primary = self.shared_utils.mlag_role == "primary"
+        # mlag_interfaces_metadata resolved on the primary MLAG node
         mlag_interfaces_metadata = (
             self.shared_utils.switch_facts.mlag_interfaces_metadata if is_primary else self.shared_utils.mlag_peer_facts.mlag_interfaces_metadata
         )
@@ -244,20 +245,25 @@ class AvdStructuredConfigMlag(StructuredConfigGenerator):
                 # Use the topology neighbor since local and peer ports are sorted separately.
                 mlag_peer_interface = cast("str", cv_topology.interfaces[mlag_interface].neighbor_interface)
             ethernet_interface.metadata._update(peer_interface=mlag_peer_interface, peer=self.shared_utils.mlag_peer, peer_type="mlag_peer")
-            metadata_index = index
-            if mlag_interfaces_metadata and not is_primary and self.shared_utils.cv_topology_config.mlag_interfaces:
-                try:
-                    metadata_index = list(self.shared_utils.mlag_peer_facts.mlag_interfaces).index(mlag_peer_interface)
-                except ValueError as err:
-                    msg = (
-                        f"'cv_topology' for MLAG interface '{mlag_interface}' on node '{self.shared_utils.hostname}' "
-                        f"references peer interface '{mlag_peer_interface}' on MLAG primary node '{self.shared_utils.mlag_peer}', "
-                        "but that interface is not in the primary node's resolved MLAG interfaces. "
-                        "Check the CloudVision topology data for both nodes."
-                    )
-                    raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname) from err
-            if metadata_index in mlag_interfaces_metadata:
-                mlag_metadata = mlag_interfaces_metadata[metadata_index]
+            # Identify port matching this link on the primary MLAG node
+            primary_interface = mlag_interface if is_primary else mlag_peer_interface
+            if (
+                mlag_interfaces_metadata
+                and not is_primary
+                # Identifier of the remote port name coming from topology data
+                and self.shared_utils.cv_topology_config.mlag_interfaces
+                # Discovered primary port is absent from the primary's resolved MLAG interfaces
+                and primary_interface not in self.shared_utils.mlag_peer_facts.mlag_interfaces
+            ):
+                msg = (
+                    f"'cv_topology' for MLAG interface '{mlag_interface}' on node '{self.shared_utils.hostname}' "
+                    f"references peer interface '{mlag_peer_interface}' on MLAG primary node '{self.shared_utils.mlag_peer}', "
+                    "but that interface is not in the primary node's resolved MLAG interfaces. "
+                    "Check the CloudVision topology data for both nodes."
+                )
+                raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+            if primary_interface in mlag_interfaces_metadata:
+                mlag_metadata = mlag_interfaces_metadata[primary_interface]
                 ethernet_interface.metadata._update(
                     transceiver=mlag_metadata.transceiver if is_primary else mlag_metadata.peer_transceiver,
                     peer_transceiver=mlag_metadata.peer_transceiver if is_primary else mlag_metadata.transceiver,

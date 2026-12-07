@@ -675,13 +675,35 @@ schemas/avd_design/docs/tables/node-type-inband-management-configuration.md
 Connectivity is defined from the child's device perspective.
 Source uplink interfaces and parent interfaces are defined on the child.
 
-Physical link properties can be set with `uplink_interfaces_metadata` on the child.
-Entries correspond to the resolved uplink interfaces after range expansion or platform default selection.
-Use an empty dictionary to skip an interface. Missing trailing entries leave metadata unset.
+Set shared physical link properties with `uplink_metadata` on the child.
+Use `uplink_interfaces_metadata` for overrides matched by the child's interface name.
+Shared settings inherit field by field. Per-interface entries inherit by `name`, with more specific settings taking precedence.
+Each interface inherits any remaining unset fields from `uplink_metadata`.
+Matching uses the resolved interface names, including interfaces selected from platform defaults or CloudVision topology.
+Entries for interfaces that are not resolved uplinks are ignored.
 The properties are exposed under `ethernet_interfaces[].metadata` on both switches.
 On the child, `transceiver` identifies the local transceiver and `peer_transceiver` identifies the parent's transceiver.
 On the parent, these two values are swapped. The `media` and `cable_path` values are the same at both ends.
 These properties apply to physical Ethernet interfaces, including port-channel members and parents of subinterfaces.
+
+```yaml
+l3leaf:
+  defaults:
+    uplink_metadata:
+      transceiver: "Arista SFP-10G-SR"
+      peer_transceiver: "Arista SFP-10G-SRL"
+      media: "OM4"
+    uplink_interfaces_metadata:
+      - name: "Ethernet49"
+        cable_path: "A"
+      - name: "Ethernet50"
+        cable_path: "B"
+  nodes:
+    - name: "leaf1"
+      uplink_interfaces_metadata:
+        - name: "Ethernet49"
+          cable_path: "C"
+```
 
 !!! tip
     Leverage [`default_interfaces`](#default-interface-settings) data model to auto define uplink and downlink interfaces based on the node id.
@@ -692,16 +714,38 @@ schemas/avd_design/docs/tables/node-type-uplink-configuration.md
 
 ### Node type L2 and MLAG configuration
 
-Configure `mlag_interfaces_metadata` on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
-The primary node's resolved metadata is used for both ends of the link.
-If metadata is also configured on the secondary node, it must match the primary node's metadata.
-Entries follow the order of the MLAG primary node's resolved `mlag_interfaces`.
-With CloudVision topology, metadata on the secondary node follows the discovered port connections.
-Use an empty dictionary to skip an interface.
-If the list contains fewer entries than the resolved MLAG interfaces, the remaining interfaces receive no link metadata.
+Configure shared `mlag_metadata` and per-interface `mlag_interfaces_metadata` on the MLAG node group or the MLAG primary node,
+directly (`nodes[]` or `devices[]`) or through a device profile.
+The primary node's resolved configuration, including inherited defaults, node-group settings, and device profiles, supplies metadata for both ends of each link.
+Metadata configured on the MLAG secondary node is ignored.
+Per-interface entries match the MLAG primary node's interface names.
+Shared settings inherit field by field. Per-interface entries inherit by `name`, with more specific settings taking precedence.
+Each interface inherits any remaining unset fields from `mlag_metadata`.
+With CloudVision topology, each entry also applies to the secondary interface connected to the named primary interface.
+Entries for interfaces that are not resolved MLAG interfaces on the primary node are ignored.
 The properties are exposed under `ethernet_interfaces[].metadata` on the physical MLAG member interfaces.
 In the inputs, `transceiver` identifies the MLAG primary node's transceiver and `peer_transceiver` identifies the MLAG secondary node's transceiver.
 On the MLAG secondary node, these two values are swapped. The `media` and `cable_path` values are the same at both ends.
+
+```yaml
+l3leaf:
+  node_groups:
+    - group: "MLAG_PAIR"
+      mlag_metadata:
+        transceiver: "Arista SFP-10G-SR"
+        peer_transceiver: "Arista SFP-10G-SRL"
+        media: "OM4"
+      mlag_interfaces_metadata:
+        - name: "Ethernet3"
+          cable_path: "A"
+        - name: "Ethernet4"
+          cable_path: "B"
+      nodes:
+        - name: "leaf1"
+          mlag_interfaces: ["Ethernet3-4"]
+        - name: "leaf2"
+          mlag_interfaces: ["Ethernet7-8"]
+```
 
 !!! tip
     Alternate addressing schemes are available at [`fabric_ip_addressing`](#fabric-ip-addressing).
