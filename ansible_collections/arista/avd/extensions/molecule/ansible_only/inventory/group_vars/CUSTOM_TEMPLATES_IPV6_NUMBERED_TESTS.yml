@@ -12,7 +12,7 @@ node_type_keys:
       l3: true
     vtep: true
     ip_addressing:
-      router_id: 'custom_templates/ip_addressing/router-id.j2'
+      router_id: 'custom_templates/ip_addressing/router-id-ipv4-pool.j2'
 
 underlay_routing_protocol: ebgp
 overlay_routing_protocol: ebgp
@@ -38,9 +38,6 @@ default_node_types:
 
 underlay_ipv6: true
 underlay_ipv6_numbered: true
-
-avd_design_future:
-  fix_custom_router_id_template_pool: true
 
 ip_offset_20: 20
 

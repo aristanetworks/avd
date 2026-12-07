@@ -1907,7 +1907,6 @@ class EosDesigns(EosDesignsRootModel):
             "configure_management_eapi_ipv4_acl_from_catalog": {"type": bool, "default": False},
             "consistent_uplink_vlans": {"type": bool, "default": False},
             "fix_address_locking_dhcp_server_interfaces": {"type": bool, "default": False},
-            "fix_custom_router_id_template_pool": {"type": bool, "default": False},
             "fix_match_ipv6_prefix_list_on_mlag_route_map": {"type": bool, "default": False},
             "fix_mlag_ibgp_peering_ipv6_pool": {"type": bool, "default": False},
             "fix_mlag_ibgp_peering_vrfs_address_families": {"type": bool, "default": False},
@@ -1993,18 +1992,6 @@ class EosDesigns(EosDesignsRootModel):
         When enabled, `address_locking_settings.dhcp
         _server_interfaces`/`address_locking_settings.auto_dhcp_server_interfaces` and
         `address_locking_settings.local_interface` are mutually exclusive.
-
-        Default value: `False`
-        """
-        fix_custom_router_id_template_pool: bool
-        """
-        Available from AVD 6.6.0.
-        Fix the pool passed to a custom `node_type_keys[].ip_addressing.router_id`
-        template when using `underlay_ipv6_numbered`.
-        When enabled, the template variable
-        `loopback_ipv4_pool` is set to `router_id_pool`, the same pool used by the default
-        router ID logic,
-        instead of `loopback_ipv4_pool`.
 
         Default value: `False`
         """
@@ -2188,7 +2175,6 @@ class EosDesigns(EosDesignsRootModel):
                 configure_management_eapi_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
                 consistent_uplink_vlans: bool | UndefinedType = Undefined,
                 fix_address_locking_dhcp_server_interfaces: bool | UndefinedType = Undefined,
-                fix_custom_router_id_template_pool: bool | UndefinedType = Undefined,
                 fix_match_ipv6_prefix_list_on_mlag_route_map: bool | UndefinedType = Undefined,
                 fix_mlag_ibgp_peering_ipv6_pool: bool | UndefinedType = Undefined,
                 fix_mlag_ibgp_peering_vrfs_address_families: bool | UndefinedType = Undefined,
@@ -2252,14 +2238,6 @@ class EosDesigns(EosDesignsRootModel):
                        When enabled, `address_locking_settings.dhcp
                        _server_interfaces`/`address_locking_settings.auto_dhcp_server_interfaces` and
                        `address_locking_settings.local_interface` are mutually exclusive.
-                    fix_custom_router_id_template_pool:
-                       Available from AVD 6.6.0.
-                       Fix the pool passed to a custom `node_type_keys[].ip_addressing.router_id`
-                       template when using `underlay_ipv6_numbered`.
-                       When enabled, the template variable
-                       `loopback_ipv4_pool` is set to `router_id_pool`, the same pool used by the default
-                       router ID logic,
-                       instead of `loopback_ipv4_pool`.
                     fix_match_ipv6_prefix_list_on_mlag_route_map:
                        Available from AVD 6.4.0.
                        Fix to properly configure the `RM-CONN-2-BGP-VRFS` route-map with `match

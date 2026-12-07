@@ -26,50 +26,37 @@ def _make_ip_addressing(hostvars: dict) -> AvdIpAddressing:
 
 
 @pytest.mark.parametrize(
-    ("fix_enabled", "underlay_ipv6_numbered", "node_defaults", "expected_pool"),
+    ("underlay_ipv6_numbered", "node_defaults", "expected_loopback_ipv4_pool", "expected_router_id_ipv4_pool"),
     [
         pytest.param(
             True,
-            True,
             {"router_id_pool": "10.255.1.0/24"},
+            None,
             "10.255.1.0/24",
-            id="fix_underlay_ipv6_numbered_router_id_pool_only",
+            id="underlay_ipv6_numbered_router_id_pool_only",
         ),
         pytest.param(
-            True,
-            True,
-            {"router_id_pool": "10.255.1.0/24", "loopback_ipv4_pool": "10.255.2.0/24"},
-            "10.255.1.0/24",
-            id="fix_underlay_ipv6_numbered_prefers_router_id_pool",
-        ),
-        pytest.param(
-            True,
-            False,
-            {"loopback_ipv4_pool": "10.255.2.0/24"},
-            "10.255.2.0/24",
-            id="fix_ipv4_underlay_uses_loopback_ipv4_pool",
-        ),
-        pytest.param(
-            False,
             True,
             {"router_id_pool": "10.255.1.0/24", "loopback_ipv4_pool": "10.255.2.0/24"},
             "10.255.2.0/24",
-            id="no_fix_underlay_ipv6_numbered_keeps_loopback_ipv4_pool",
+            "10.255.1.0/24",
+            id="underlay_ipv6_numbered_prefers_router_id_pool",
         ),
         pytest.param(
             False,
-            False,
             {"loopback_ipv4_pool": "10.255.2.0/24"},
             "10.255.2.0/24",
-            id="no_fix_ipv4_underlay_uses_loopback_ipv4_pool",
+            "10.255.2.0/24",
+            id="ipv4_underlay_uses_loopback_ipv4_pool",
         ),
     ],
 )
-def test_router_id_custom_template_pool(fix_enabled: bool, underlay_ipv6_numbered: bool, node_defaults: dict, expected_pool: str) -> None:
-    """Verify router_id custom template receives router_id_pool with underlay_ipv6_numbered when the future fix is enabled."""
+def test_router_id_custom_template_pool(
+    underlay_ipv6_numbered: bool, node_defaults: dict, expected_loopback_ipv4_pool: str | None, expected_router_id_ipv4_pool: str
+) -> None:
+    """Verify router_id custom template receives the resolved router ID pool as router_id_ipv4_pool, and loopback_ipv4_pool unchanged."""
     hostvars = {
         "inventory_hostname": "leaf1",
-        "avd_design_future": {"fix_custom_router_id_template_pool": fix_enabled},
         "type": "l3leaf",
         "underlay_ipv6": underlay_ipv6_numbered,
         "underlay_ipv6_numbered": underlay_ipv6_numbered,
@@ -102,6 +89,7 @@ def test_router_id_custom_template_pool(fix_enabled: bool, underlay_ipv6_numbere
     mock_template.assert_called_once_with(
         "custom_templates/ip_addressing/router-id.j2",
         switch_id=1,
-        loopback_ipv4_pool=expected_pool,
+        loopback_ipv4_pool=expected_loopback_ipv4_pool,
+        router_id_ipv4_pool=expected_router_id_ipv4_pool,
         loopback_ipv4_offset=0,
     )
