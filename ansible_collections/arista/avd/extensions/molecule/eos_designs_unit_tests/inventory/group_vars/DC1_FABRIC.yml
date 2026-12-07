@@ -143,11 +143,7 @@ l3leaf:
           vtep_loopback_ipv4_address: 192.168.43.43
     - group: DC1_LEAF2
       bgp_as: 65102
-      site: "Vancouver Campus - Building A"
-      location: "Hall 1"
-      row: "1"
-      rack: rackD
-      rack_unit: "042-043"
+      rack: "rackD"
       mlag: false
       # Test for multiple parallel uplinks
       uplink_switches: ['dc1-spine1', 'dc1-spine2', 'dc1-spine2', 'dc1-spine1', 'dc1-spine3', 'dc1-spine4', 'dc1-spine4', 'dc1-spine3']
@@ -162,9 +158,7 @@ l3leaf:
               cable_path: "A"
             - name: "Ethernet51/1"
               peer_transceiver: "Arista QSFP-100G-SR4"
-          row: "2"
           rack: "rackC"
-          rack_unit: "044"
           mgmt_ip: 192.168.200.106/24
           mac_address: '0c:1d:c0:1d:62:01'
           ptp:

@@ -22,11 +22,7 @@ loopback_interfaces:
   ip_address: 10.10.255.1/32
 metadata:
   is_deployed: true
-  site: Vancouver Campus - Building A
-  location: Network Room 1
-  row: A
   rack: ABC567
-  rack_unit: '42'
   pod_name: POD1
   dc_name: DC23
   fabric_name: EOS_DESIGNS_UNIT_TESTS

@@ -114,11 +114,7 @@ management_interfaces:
 metadata:
   is_deployed: true
   platform: vEOS-LAB
-  site: Burnaby Operations Centre
-  location: Network Room 1
-  row: C
   rack: rackE
-  rack_unit: '38'
   fabric_name: EOS_DESIGNS_UNIT_TESTS
 mlag_configuration:
   domain_id: DC1_L2LEAF1

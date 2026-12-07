@@ -13856,11 +13856,7 @@ class EosDesigns(EosDesignsRootModel):
             "system_mac_address": {"type": str},
             "custom_system_mac_address": {"type": str},
             "serial_number": {"type": str},
-            "site": {"type": str},
-            "location": {"type": str},
-            "row": {"type": str},
             "rack": {"type": str},
-            "rack_unit": {"type": str},
             "mgmt_ip": {"type": str},
             "mgmt_gateway": {"type": str},
             "ipv6_mgmt_ip": {"type": str},
@@ -14071,37 +14067,8 @@ class EosDesigns(EosDesignsRootModel):
         hostvar.
         If both are set, the setting under node type settings takes precedence.
         """
-        site: str | None
-        """
-        Physical building or data center facility where the switch is located.
-        The node configuration value
-        takes precedence over the global `site` value.
-        """
-        location: str | None
-        """
-        Room, floor, data hall, or cage within the site where the switch is located.
-        The node configuration
-        value takes precedence over the global `location` value.
-        """
-        row: str | None
-        """
-        Row within the location where the switch is located.
-        The node configuration value takes precedence
-        over the global `row` value.
-        """
         rack: str | None
-        """
-        Rack within the row where the switch is located.
-        The node configuration value takes precedence over
-        the global `rack` value.
-        Used for CloudVision topology tags and SNMP location settings when enabled.
-        """
-        rack_unit: str | None
-        """
-        Rack unit or range of rack units occupied by the switch.
-        The node configuration value takes
-        precedence over the global `rack_unit` value.
-        """
+        """Rack that the switch is located in (only used in snmp_settings location)."""
         mgmt_ip: str | None
         """
         Node management interface IPv4 address/Mask or 'dhcp'.
@@ -15140,11 +15107,7 @@ class EosDesigns(EosDesignsRootModel):
                 system_mac_address: str | UndefinedType | None = Undefined,
                 custom_system_mac_address: str | UndefinedType | None = Undefined,
                 serial_number: str | UndefinedType | None = Undefined,
-                site: str | UndefinedType | None = Undefined,
-                location: str | UndefinedType | None = Undefined,
-                row: str | UndefinedType | None = Undefined,
                 rack: str | UndefinedType | None = Undefined,
-                rack_unit: str | UndefinedType | None = Undefined,
                 mgmt_ip: str | UndefinedType | None = Undefined,
                 mgmt_gateway: str | UndefinedType | None = Undefined,
                 ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -15346,27 +15309,7 @@ class EosDesigns(EosDesignsRootModel):
                        "serial_number" can also be set directly as a
                        hostvar.
                        If both are set, the setting under node type settings takes precedence.
-                    site:
-                       Physical building or data center facility where the switch is located.
-                       The node configuration value
-                       takes precedence over the global `site` value.
-                    location:
-                       Room, floor, data hall, or cage within the site where the switch is located.
-                       The node configuration
-                       value takes precedence over the global `location` value.
-                    row:
-                       Row within the location where the switch is located.
-                       The node configuration value takes precedence
-                       over the global `row` value.
-                    rack:
-                       Rack within the row where the switch is located.
-                       The node configuration value takes precedence over
-                       the global `rack` value.
-                       Used for CloudVision topology tags and SNMP location settings when enabled.
-                    rack_unit:
-                       Rack unit or range of rack units occupied by the switch.
-                       The node configuration value takes
-                       precedence over the global `rack_unit` value.
+                    rack: Rack that the switch is located in (only used in snmp_settings location).
                     mgmt_ip:
                        Node management interface IPv4 address/Mask or 'dhcp'.
                        When set to 'dhcp' and
@@ -20133,11 +20076,7 @@ class EosDesigns(EosDesignsRootModel):
             "system_mac_address": {"type": str},
             "custom_system_mac_address": {"type": str},
             "serial_number": {"type": str},
-            "site": {"type": str},
-            "location": {"type": str},
-            "row": {"type": str},
             "rack": {"type": str},
-            "rack_unit": {"type": str},
             "mgmt_ip": {"type": str},
             "mgmt_gateway": {"type": str},
             "ipv6_mgmt_ip": {"type": str},
@@ -20357,37 +20296,8 @@ class EosDesigns(EosDesignsRootModel):
         hostvar.
         If both are set, the setting under node type settings takes precedence.
         """
-        site: str | None
-        """
-        Physical building or data center facility where the switch is located.
-        The node configuration value
-        takes precedence over the global `site` value.
-        """
-        location: str | None
-        """
-        Room, floor, data hall, or cage within the site where the switch is located.
-        The node configuration
-        value takes precedence over the global `location` value.
-        """
-        row: str | None
-        """
-        Row within the location where the switch is located.
-        The node configuration value takes precedence
-        over the global `row` value.
-        """
         rack: str | None
-        """
-        Rack within the row where the switch is located.
-        The node configuration value takes precedence over
-        the global `rack` value.
-        Used for CloudVision topology tags and SNMP location settings when enabled.
-        """
-        rack_unit: str | None
-        """
-        Rack unit or range of rack units occupied by the switch.
-        The node configuration value takes
-        precedence over the global `rack_unit` value.
-        """
+        """Rack that the switch is located in (only used in snmp_settings location)."""
         mgmt_ip: str | None
         """
         Node management interface IPv4 address/Mask or 'dhcp'.
@@ -21427,11 +21337,7 @@ class EosDesigns(EosDesignsRootModel):
                 system_mac_address: str | UndefinedType | None = Undefined,
                 custom_system_mac_address: str | UndefinedType | None = Undefined,
                 serial_number: str | UndefinedType | None = Undefined,
-                site: str | UndefinedType | None = Undefined,
-                location: str | UndefinedType | None = Undefined,
-                row: str | UndefinedType | None = Undefined,
                 rack: str | UndefinedType | None = Undefined,
-                rack_unit: str | UndefinedType | None = Undefined,
                 mgmt_ip: str | UndefinedType | None = Undefined,
                 mgmt_gateway: str | UndefinedType | None = Undefined,
                 ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -21640,27 +21546,7 @@ class EosDesigns(EosDesignsRootModel):
                        "serial_number" can also be set directly as a
                        hostvar.
                        If both are set, the setting under node type settings takes precedence.
-                    site:
-                       Physical building or data center facility where the switch is located.
-                       The node configuration value
-                       takes precedence over the global `site` value.
-                    location:
-                       Room, floor, data hall, or cage within the site where the switch is located.
-                       The node configuration
-                       value takes precedence over the global `location` value.
-                    row:
-                       Row within the location where the switch is located.
-                       The node configuration value takes precedence
-                       over the global `row` value.
-                    rack:
-                       Rack within the row where the switch is located.
-                       The node configuration value takes precedence over
-                       the global `rack` value.
-                       Used for CloudVision topology tags and SNMP location settings when enabled.
-                    rack_unit:
-                       Rack unit or range of rack units occupied by the switch.
-                       The node configuration value takes
-                       precedence over the global `rack_unit` value.
+                    rack: Rack that the switch is located in (only used in snmp_settings location).
                     mgmt_ip:
                        Node management interface IPv4 address/Mask or 'dhcp'.
                        When set to 'dhcp' and
@@ -55825,18 +55711,9 @@ class EosDesigns(EosDesignsRootModel):
           - dc_name: The name of the data center associated with the fabric.
           -
         pod_name: The pod or cluster grouping within the data center.
-          - site: Physical building or data
-        center facility where the switch is located.
-          - location: Room, floor, data hall, or cage within
-        the site where the switch is located.
-          - row: Row within the location where the switch is located.
-        - rack: Physical rack location of switch.
-          - rack_unit: Rack unit or range of rack units occupied
-        by the switch.
+          - rack: Physical rack location of
+        switch.
           - hostname: Hostname used in inventory.
-        The `site`, `location`, `row`, `rack`, and
-        `rack_unit` values use the resolved node configuration, falling back to the corresponding top-level
-        variables.
 
         Default value: `"{fabric_name} {dc_name?> }{pod_name?> }{rack?> }{hostname}"`
         """
@@ -55959,18 +55836,9 @@ class EosDesigns(EosDesignsRootModel):
                          - dc_name: The name of the data center associated with the fabric.
                          -
                        pod_name: The pod or cluster grouping within the data center.
-                         - site: Physical building or data
-                       center facility where the switch is located.
-                         - location: Room, floor, data hall, or cage within
-                       the site where the switch is located.
-                         - row: Row within the location where the switch is located.
-                       - rack: Physical rack location of switch.
-                         - rack_unit: Rack unit or range of rack units occupied
-                       by the switch.
+                         - rack: Physical rack location of
+                       switch.
                          - hostname: Hostname used in inventory.
-                       The `site`, `location`, `row`, `rack`, and
-                       `rack_unit` values use the resolved node configuration, falling back to the corresponding top-level
-                       variables.
                     vrfs: Subclass of AvdIndexedList with `VrfsItem` items. Primary key is `name` (`str`).
                     compute_local_engineid: Generate a local engineId for SNMP using the 'compute_local_engineid_source' method.
                     compute_local_engineid_source:
@@ -66050,11 +65918,7 @@ class EosDesigns(EosDesignsRootModel):
                         "system_mac_address": {"type": str},
                         "custom_system_mac_address": {"type": str},
                         "serial_number": {"type": str},
-                        "site": {"type": str},
-                        "location": {"type": str},
-                        "row": {"type": str},
                         "rack": {"type": str},
-                        "rack_unit": {"type": str},
                         "mgmt_ip": {"type": str},
                         "mgmt_gateway": {"type": str},
                         "ipv6_mgmt_ip": {"type": str},
@@ -66240,37 +66104,8 @@ class EosDesigns(EosDesignsRootModel):
                     hostvar.
                     If both are set, the setting under node type settings takes precedence.
                     """
-                    site: str | None
-                    """
-                    Physical building or data center facility where the switch is located.
-                    The node configuration value
-                    takes precedence over the global `site` value.
-                    """
-                    location: str | None
-                    """
-                    Room, floor, data hall, or cage within the site where the switch is located.
-                    The node configuration
-                    value takes precedence over the global `location` value.
-                    """
-                    row: str | None
-                    """
-                    Row within the location where the switch is located.
-                    The node configuration value takes precedence
-                    over the global `row` value.
-                    """
                     rack: str | None
-                    """
-                    Rack within the row where the switch is located.
-                    The node configuration value takes precedence over
-                    the global `rack` value.
-                    Used for CloudVision topology tags and SNMP location settings when enabled.
-                    """
-                    rack_unit: str | None
-                    """
-                    Rack unit or range of rack units occupied by the switch.
-                    The node configuration value takes
-                    precedence over the global `rack_unit` value.
-                    """
+                    """Rack that the switch is located in (only used in snmp_settings location)."""
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
@@ -67305,11 +67140,7 @@ class EosDesigns(EosDesignsRootModel):
                             system_mac_address: str | UndefinedType | None = Undefined,
                             custom_system_mac_address: str | UndefinedType | None = Undefined,
                             serial_number: str | UndefinedType | None = Undefined,
-                            site: str | UndefinedType | None = Undefined,
-                            location: str | UndefinedType | None = Undefined,
-                            row: str | UndefinedType | None = Undefined,
                             rack: str | UndefinedType | None = Undefined,
-                            rack_unit: str | UndefinedType | None = Undefined,
                             mgmt_ip: str | UndefinedType | None = Undefined,
                             mgmt_gateway: str | UndefinedType | None = Undefined,
                             ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -67494,27 +67325,7 @@ class EosDesigns(EosDesignsRootModel):
                                    "serial_number" can also be set directly as a
                                    hostvar.
                                    If both are set, the setting under node type settings takes precedence.
-                                site:
-                                   Physical building or data center facility where the switch is located.
-                                   The node configuration value
-                                   takes precedence over the global `site` value.
-                                location:
-                                   Room, floor, data hall, or cage within the site where the switch is located.
-                                   The node configuration
-                                   value takes precedence over the global `location` value.
-                                row:
-                                   Row within the location where the switch is located.
-                                   The node configuration value takes precedence
-                                   over the global `row` value.
-                                rack:
-                                   Rack within the row where the switch is located.
-                                   The node configuration value takes precedence over
-                                   the global `rack` value.
-                                   Used for CloudVision topology tags and SNMP location settings when enabled.
-                                rack_unit:
-                                   Rack unit or range of rack units occupied by the switch.
-                                   The node configuration value takes
-                                   precedence over the global `rack_unit` value.
+                                rack: Rack that the switch is located in (only used in snmp_settings location).
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
                                    When set to 'dhcp' and
@@ -72316,11 +72127,7 @@ class EosDesigns(EosDesignsRootModel):
                             "system_mac_address": {"type": str},
                             "custom_system_mac_address": {"type": str},
                             "serial_number": {"type": str},
-                            "site": {"type": str},
-                            "location": {"type": str},
-                            "row": {"type": str},
                             "rack": {"type": str},
-                            "rack_unit": {"type": str},
                             "mgmt_ip": {"type": str},
                             "mgmt_gateway": {"type": str},
                             "ipv6_mgmt_ip": {"type": str},
@@ -72516,37 +72323,8 @@ class EosDesigns(EosDesignsRootModel):
                         hostvar.
                         If both are set, the setting under node type settings takes precedence.
                         """
-                        site: str | None
-                        """
-                        Physical building or data center facility where the switch is located.
-                        The node configuration value
-                        takes precedence over the global `site` value.
-                        """
-                        location: str | None
-                        """
-                        Room, floor, data hall, or cage within the site where the switch is located.
-                        The node configuration
-                        value takes precedence over the global `location` value.
-                        """
-                        row: str | None
-                        """
-                        Row within the location where the switch is located.
-                        The node configuration value takes precedence
-                        over the global `row` value.
-                        """
                         rack: str | None
-                        """
-                        Rack within the row where the switch is located.
-                        The node configuration value takes precedence over
-                        the global `rack` value.
-                        Used for CloudVision topology tags and SNMP location settings when enabled.
-                        """
-                        rack_unit: str | None
-                        """
-                        Rack unit or range of rack units occupied by the switch.
-                        The node configuration value takes
-                        precedence over the global `rack_unit` value.
-                        """
+                        """Rack that the switch is located in (only used in snmp_settings location)."""
                         mgmt_ip: str | None
                         """
                         Node management interface IPv4 address/Mask or 'dhcp'.
@@ -73583,11 +73361,7 @@ class EosDesigns(EosDesignsRootModel):
                                 system_mac_address: str | UndefinedType | None = Undefined,
                                 custom_system_mac_address: str | UndefinedType | None = Undefined,
                                 serial_number: str | UndefinedType | None = Undefined,
-                                site: str | UndefinedType | None = Undefined,
-                                location: str | UndefinedType | None = Undefined,
-                                row: str | UndefinedType | None = Undefined,
                                 rack: str | UndefinedType | None = Undefined,
-                                rack_unit: str | UndefinedType | None = Undefined,
                                 mgmt_ip: str | UndefinedType | None = Undefined,
                                 mgmt_gateway: str | UndefinedType | None = Undefined,
                                 ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -73779,27 +73553,7 @@ class EosDesigns(EosDesignsRootModel):
                                        "serial_number" can also be set directly as a
                                        hostvar.
                                        If both are set, the setting under node type settings takes precedence.
-                                    site:
-                                       Physical building or data center facility where the switch is located.
-                                       The node configuration value
-                                       takes precedence over the global `site` value.
-                                    location:
-                                       Room, floor, data hall, or cage within the site where the switch is located.
-                                       The node configuration
-                                       value takes precedence over the global `location` value.
-                                    row:
-                                       Row within the location where the switch is located.
-                                       The node configuration value takes precedence
-                                       over the global `row` value.
-                                    rack:
-                                       Rack within the row where the switch is located.
-                                       The node configuration value takes precedence over
-                                       the global `rack` value.
-                                       Used for CloudVision topology tags and SNMP location settings when enabled.
-                                    rack_unit:
-                                       Rack unit or range of rack units occupied by the switch.
-                                       The node configuration value takes
-                                       precedence over the global `rack_unit` value.
+                                    rack: Rack that the switch is located in (only used in snmp_settings location).
                                     mgmt_ip:
                                        Node management interface IPv4 address/Mask or 'dhcp'.
                                        When set to 'dhcp' and
@@ -78517,11 +78271,7 @@ class EosDesigns(EosDesignsRootModel):
                         "system_mac_address": {"type": str},
                         "custom_system_mac_address": {"type": str},
                         "serial_number": {"type": str},
-                        "site": {"type": str},
-                        "location": {"type": str},
-                        "row": {"type": str},
                         "rack": {"type": str},
-                        "rack_unit": {"type": str},
                         "mgmt_ip": {"type": str},
                         "mgmt_gateway": {"type": str},
                         "ipv6_mgmt_ip": {"type": str},
@@ -78720,37 +78470,8 @@ class EosDesigns(EosDesignsRootModel):
                     hostvar.
                     If both are set, the setting under node type settings takes precedence.
                     """
-                    site: str | None
-                    """
-                    Physical building or data center facility where the switch is located.
-                    The node configuration value
-                    takes precedence over the global `site` value.
-                    """
-                    location: str | None
-                    """
-                    Room, floor, data hall, or cage within the site where the switch is located.
-                    The node configuration
-                    value takes precedence over the global `location` value.
-                    """
-                    row: str | None
-                    """
-                    Row within the location where the switch is located.
-                    The node configuration value takes precedence
-                    over the global `row` value.
-                    """
                     rack: str | None
-                    """
-                    Rack within the row where the switch is located.
-                    The node configuration value takes precedence over
-                    the global `rack` value.
-                    Used for CloudVision topology tags and SNMP location settings when enabled.
-                    """
-                    rack_unit: str | None
-                    """
-                    Rack unit or range of rack units occupied by the switch.
-                    The node configuration value takes
-                    precedence over the global `rack_unit` value.
-                    """
+                    """Rack that the switch is located in (only used in snmp_settings location)."""
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
@@ -79787,11 +79508,7 @@ class EosDesigns(EosDesignsRootModel):
                             system_mac_address: str | UndefinedType | None = Undefined,
                             custom_system_mac_address: str | UndefinedType | None = Undefined,
                             serial_number: str | UndefinedType | None = Undefined,
-                            site: str | UndefinedType | None = Undefined,
-                            location: str | UndefinedType | None = Undefined,
-                            row: str | UndefinedType | None = Undefined,
                             rack: str | UndefinedType | None = Undefined,
-                            rack_unit: str | UndefinedType | None = Undefined,
                             mgmt_ip: str | UndefinedType | None = Undefined,
                             mgmt_gateway: str | UndefinedType | None = Undefined,
                             ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -79985,27 +79702,7 @@ class EosDesigns(EosDesignsRootModel):
                                    "serial_number" can also be set directly as a
                                    hostvar.
                                    If both are set, the setting under node type settings takes precedence.
-                                site:
-                                   Physical building or data center facility where the switch is located.
-                                   The node configuration value
-                                   takes precedence over the global `site` value.
-                                location:
-                                   Room, floor, data hall, or cage within the site where the switch is located.
-                                   The node configuration
-                                   value takes precedence over the global `location` value.
-                                row:
-                                   Row within the location where the switch is located.
-                                   The node configuration value takes precedence
-                                   over the global `row` value.
-                                rack:
-                                   Rack within the row where the switch is located.
-                                   The node configuration value takes precedence over
-                                   the global `rack` value.
-                                   Used for CloudVision topology tags and SNMP location settings when enabled.
-                                rack_unit:
-                                   Rack unit or range of rack units occupied by the switch.
-                                   The node configuration value takes
-                                   precedence over the global `rack_unit` value.
+                                rack: Rack that the switch is located in (only used in snmp_settings location).
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
                                    When set to 'dhcp' and
@@ -84798,11 +84495,7 @@ class EosDesigns(EosDesignsRootModel):
                         "system_mac_address": {"type": str},
                         "custom_system_mac_address": {"type": str},
                         "serial_number": {"type": str},
-                        "site": {"type": str},
-                        "location": {"type": str},
-                        "row": {"type": str},
                         "rack": {"type": str},
-                        "rack_unit": {"type": str},
                         "mgmt_ip": {"type": str},
                         "mgmt_gateway": {"type": str},
                         "ipv6_mgmt_ip": {"type": str},
@@ -84998,37 +84691,8 @@ class EosDesigns(EosDesignsRootModel):
                     hostvar.
                     If both are set, the setting under node type settings takes precedence.
                     """
-                    site: str | None
-                    """
-                    Physical building or data center facility where the switch is located.
-                    The node configuration value
-                    takes precedence over the global `site` value.
-                    """
-                    location: str | None
-                    """
-                    Room, floor, data hall, or cage within the site where the switch is located.
-                    The node configuration
-                    value takes precedence over the global `location` value.
-                    """
-                    row: str | None
-                    """
-                    Row within the location where the switch is located.
-                    The node configuration value takes precedence
-                    over the global `row` value.
-                    """
                     rack: str | None
-                    """
-                    Rack within the row where the switch is located.
-                    The node configuration value takes precedence over
-                    the global `rack` value.
-                    Used for CloudVision topology tags and SNMP location settings when enabled.
-                    """
-                    rack_unit: str | None
-                    """
-                    Rack unit or range of rack units occupied by the switch.
-                    The node configuration value takes
-                    precedence over the global `rack_unit` value.
-                    """
+                    """Rack that the switch is located in (only used in snmp_settings location)."""
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
@@ -86065,11 +85729,7 @@ class EosDesigns(EosDesignsRootModel):
                             system_mac_address: str | UndefinedType | None = Undefined,
                             custom_system_mac_address: str | UndefinedType | None = Undefined,
                             serial_number: str | UndefinedType | None = Undefined,
-                            site: str | UndefinedType | None = Undefined,
-                            location: str | UndefinedType | None = Undefined,
-                            row: str | UndefinedType | None = Undefined,
                             rack: str | UndefinedType | None = Undefined,
-                            rack_unit: str | UndefinedType | None = Undefined,
                             mgmt_ip: str | UndefinedType | None = Undefined,
                             mgmt_gateway: str | UndefinedType | None = Undefined,
                             ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -86261,27 +85921,7 @@ class EosDesigns(EosDesignsRootModel):
                                    "serial_number" can also be set directly as a
                                    hostvar.
                                    If both are set, the setting under node type settings takes precedence.
-                                site:
-                                   Physical building or data center facility where the switch is located.
-                                   The node configuration value
-                                   takes precedence over the global `site` value.
-                                location:
-                                   Room, floor, data hall, or cage within the site where the switch is located.
-                                   The node configuration
-                                   value takes precedence over the global `location` value.
-                                row:
-                                   Row within the location where the switch is located.
-                                   The node configuration value takes precedence
-                                   over the global `row` value.
-                                rack:
-                                   Rack within the row where the switch is located.
-                                   The node configuration value takes precedence over
-                                   the global `rack` value.
-                                   Used for CloudVision topology tags and SNMP location settings when enabled.
-                                rack_unit:
-                                   Rack unit or range of rack units occupied by the switch.
-                                   The node configuration value takes
-                                   precedence over the global `rack_unit` value.
+                                rack: Rack that the switch is located in (only used in snmp_settings location).
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
                                    When set to 'dhcp' and
@@ -108217,11 +107857,7 @@ class EosDesigns(EosDesignsRootModel):
                         "system_mac_address": {"type": str},
                         "custom_system_mac_address": {"type": str},
                         "serial_number": {"type": str},
-                        "site": {"type": str},
-                        "location": {"type": str},
-                        "row": {"type": str},
                         "rack": {"type": str},
-                        "rack_unit": {"type": str},
                         "mgmt_ip": {"type": str},
                         "mgmt_gateway": {"type": str},
                         "ipv6_mgmt_ip": {"type": str},
@@ -108407,37 +108043,8 @@ class EosDesigns(EosDesignsRootModel):
                     hostvar.
                     If both are set, the setting under node type settings takes precedence.
                     """
-                    site: str | None
-                    """
-                    Physical building or data center facility where the switch is located.
-                    The node configuration value
-                    takes precedence over the global `site` value.
-                    """
-                    location: str | None
-                    """
-                    Room, floor, data hall, or cage within the site where the switch is located.
-                    The node configuration
-                    value takes precedence over the global `location` value.
-                    """
-                    row: str | None
-                    """
-                    Row within the location where the switch is located.
-                    The node configuration value takes precedence
-                    over the global `row` value.
-                    """
                     rack: str | None
-                    """
-                    Rack within the row where the switch is located.
-                    The node configuration value takes precedence over
-                    the global `rack` value.
-                    Used for CloudVision topology tags and SNMP location settings when enabled.
-                    """
-                    rack_unit: str | None
-                    """
-                    Rack unit or range of rack units occupied by the switch.
-                    The node configuration value takes
-                    precedence over the global `rack_unit` value.
-                    """
+                    """Rack that the switch is located in (only used in snmp_settings location)."""
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
@@ -109472,11 +109079,7 @@ class EosDesigns(EosDesignsRootModel):
                             system_mac_address: str | UndefinedType | None = Undefined,
                             custom_system_mac_address: str | UndefinedType | None = Undefined,
                             serial_number: str | UndefinedType | None = Undefined,
-                            site: str | UndefinedType | None = Undefined,
-                            location: str | UndefinedType | None = Undefined,
-                            row: str | UndefinedType | None = Undefined,
                             rack: str | UndefinedType | None = Undefined,
-                            rack_unit: str | UndefinedType | None = Undefined,
                             mgmt_ip: str | UndefinedType | None = Undefined,
                             mgmt_gateway: str | UndefinedType | None = Undefined,
                             ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -109661,27 +109264,7 @@ class EosDesigns(EosDesignsRootModel):
                                    "serial_number" can also be set directly as a
                                    hostvar.
                                    If both are set, the setting under node type settings takes precedence.
-                                site:
-                                   Physical building or data center facility where the switch is located.
-                                   The node configuration value
-                                   takes precedence over the global `site` value.
-                                location:
-                                   Room, floor, data hall, or cage within the site where the switch is located.
-                                   The node configuration
-                                   value takes precedence over the global `location` value.
-                                row:
-                                   Row within the location where the switch is located.
-                                   The node configuration value takes precedence
-                                   over the global `row` value.
-                                rack:
-                                   Rack within the row where the switch is located.
-                                   The node configuration value takes precedence over
-                                   the global `rack` value.
-                                   Used for CloudVision topology tags and SNMP location settings when enabled.
-                                rack_unit:
-                                   Rack unit or range of rack units occupied by the switch.
-                                   The node configuration value takes
-                                   precedence over the global `rack_unit` value.
+                                rack: Rack that the switch is located in (only used in snmp_settings location).
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
                                    When set to 'dhcp' and
@@ -114483,11 +114066,7 @@ class EosDesigns(EosDesignsRootModel):
                             "system_mac_address": {"type": str},
                             "custom_system_mac_address": {"type": str},
                             "serial_number": {"type": str},
-                            "site": {"type": str},
-                            "location": {"type": str},
-                            "row": {"type": str},
                             "rack": {"type": str},
-                            "rack_unit": {"type": str},
                             "mgmt_ip": {"type": str},
                             "mgmt_gateway": {"type": str},
                             "ipv6_mgmt_ip": {"type": str},
@@ -114683,37 +114262,8 @@ class EosDesigns(EosDesignsRootModel):
                         hostvar.
                         If both are set, the setting under node type settings takes precedence.
                         """
-                        site: str | None
-                        """
-                        Physical building or data center facility where the switch is located.
-                        The node configuration value
-                        takes precedence over the global `site` value.
-                        """
-                        location: str | None
-                        """
-                        Room, floor, data hall, or cage within the site where the switch is located.
-                        The node configuration
-                        value takes precedence over the global `location` value.
-                        """
-                        row: str | None
-                        """
-                        Row within the location where the switch is located.
-                        The node configuration value takes precedence
-                        over the global `row` value.
-                        """
                         rack: str | None
-                        """
-                        Rack within the row where the switch is located.
-                        The node configuration value takes precedence over
-                        the global `rack` value.
-                        Used for CloudVision topology tags and SNMP location settings when enabled.
-                        """
-                        rack_unit: str | None
-                        """
-                        Rack unit or range of rack units occupied by the switch.
-                        The node configuration value takes
-                        precedence over the global `rack_unit` value.
-                        """
+                        """Rack that the switch is located in (only used in snmp_settings location)."""
                         mgmt_ip: str | None
                         """
                         Node management interface IPv4 address/Mask or 'dhcp'.
@@ -115750,11 +115300,7 @@ class EosDesigns(EosDesignsRootModel):
                                 system_mac_address: str | UndefinedType | None = Undefined,
                                 custom_system_mac_address: str | UndefinedType | None = Undefined,
                                 serial_number: str | UndefinedType | None = Undefined,
-                                site: str | UndefinedType | None = Undefined,
-                                location: str | UndefinedType | None = Undefined,
-                                row: str | UndefinedType | None = Undefined,
                                 rack: str | UndefinedType | None = Undefined,
-                                rack_unit: str | UndefinedType | None = Undefined,
                                 mgmt_ip: str | UndefinedType | None = Undefined,
                                 mgmt_gateway: str | UndefinedType | None = Undefined,
                                 ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -115946,27 +115492,7 @@ class EosDesigns(EosDesignsRootModel):
                                        "serial_number" can also be set directly as a
                                        hostvar.
                                        If both are set, the setting under node type settings takes precedence.
-                                    site:
-                                       Physical building or data center facility where the switch is located.
-                                       The node configuration value
-                                       takes precedence over the global `site` value.
-                                    location:
-                                       Room, floor, data hall, or cage within the site where the switch is located.
-                                       The node configuration
-                                       value takes precedence over the global `location` value.
-                                    row:
-                                       Row within the location where the switch is located.
-                                       The node configuration value takes precedence
-                                       over the global `row` value.
-                                    rack:
-                                       Rack within the row where the switch is located.
-                                       The node configuration value takes precedence over
-                                       the global `rack` value.
-                                       Used for CloudVision topology tags and SNMP location settings when enabled.
-                                    rack_unit:
-                                       Rack unit or range of rack units occupied by the switch.
-                                       The node configuration value takes
-                                       precedence over the global `rack_unit` value.
+                                    rack: Rack that the switch is located in (only used in snmp_settings location).
                                     mgmt_ip:
                                        Node management interface IPv4 address/Mask or 'dhcp'.
                                        When set to 'dhcp' and
@@ -120684,11 +120210,7 @@ class EosDesigns(EosDesignsRootModel):
                         "system_mac_address": {"type": str},
                         "custom_system_mac_address": {"type": str},
                         "serial_number": {"type": str},
-                        "site": {"type": str},
-                        "location": {"type": str},
-                        "row": {"type": str},
                         "rack": {"type": str},
-                        "rack_unit": {"type": str},
                         "mgmt_ip": {"type": str},
                         "mgmt_gateway": {"type": str},
                         "ipv6_mgmt_ip": {"type": str},
@@ -120887,37 +120409,8 @@ class EosDesigns(EosDesignsRootModel):
                     hostvar.
                     If both are set, the setting under node type settings takes precedence.
                     """
-                    site: str | None
-                    """
-                    Physical building or data center facility where the switch is located.
-                    The node configuration value
-                    takes precedence over the global `site` value.
-                    """
-                    location: str | None
-                    """
-                    Room, floor, data hall, or cage within the site where the switch is located.
-                    The node configuration
-                    value takes precedence over the global `location` value.
-                    """
-                    row: str | None
-                    """
-                    Row within the location where the switch is located.
-                    The node configuration value takes precedence
-                    over the global `row` value.
-                    """
                     rack: str | None
-                    """
-                    Rack within the row where the switch is located.
-                    The node configuration value takes precedence over
-                    the global `rack` value.
-                    Used for CloudVision topology tags and SNMP location settings when enabled.
-                    """
-                    rack_unit: str | None
-                    """
-                    Rack unit or range of rack units occupied by the switch.
-                    The node configuration value takes
-                    precedence over the global `rack_unit` value.
-                    """
+                    """Rack that the switch is located in (only used in snmp_settings location)."""
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
@@ -121954,11 +121447,7 @@ class EosDesigns(EosDesignsRootModel):
                             system_mac_address: str | UndefinedType | None = Undefined,
                             custom_system_mac_address: str | UndefinedType | None = Undefined,
                             serial_number: str | UndefinedType | None = Undefined,
-                            site: str | UndefinedType | None = Undefined,
-                            location: str | UndefinedType | None = Undefined,
-                            row: str | UndefinedType | None = Undefined,
                             rack: str | UndefinedType | None = Undefined,
-                            rack_unit: str | UndefinedType | None = Undefined,
                             mgmt_ip: str | UndefinedType | None = Undefined,
                             mgmt_gateway: str | UndefinedType | None = Undefined,
                             ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -122152,27 +121641,7 @@ class EosDesigns(EosDesignsRootModel):
                                    "serial_number" can also be set directly as a
                                    hostvar.
                                    If both are set, the setting under node type settings takes precedence.
-                                site:
-                                   Physical building or data center facility where the switch is located.
-                                   The node configuration value
-                                   takes precedence over the global `site` value.
-                                location:
-                                   Room, floor, data hall, or cage within the site where the switch is located.
-                                   The node configuration
-                                   value takes precedence over the global `location` value.
-                                row:
-                                   Row within the location where the switch is located.
-                                   The node configuration value takes precedence
-                                   over the global `row` value.
-                                rack:
-                                   Rack within the row where the switch is located.
-                                   The node configuration value takes precedence over
-                                   the global `rack` value.
-                                   Used for CloudVision topology tags and SNMP location settings when enabled.
-                                rack_unit:
-                                   Rack unit or range of rack units occupied by the switch.
-                                   The node configuration value takes
-                                   precedence over the global `rack_unit` value.
+                                rack: Rack that the switch is located in (only used in snmp_settings location).
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
                                    When set to 'dhcp' and
@@ -126965,11 +126434,7 @@ class EosDesigns(EosDesignsRootModel):
                         "system_mac_address": {"type": str},
                         "custom_system_mac_address": {"type": str},
                         "serial_number": {"type": str},
-                        "site": {"type": str},
-                        "location": {"type": str},
-                        "row": {"type": str},
                         "rack": {"type": str},
-                        "rack_unit": {"type": str},
                         "mgmt_ip": {"type": str},
                         "mgmt_gateway": {"type": str},
                         "ipv6_mgmt_ip": {"type": str},
@@ -127165,37 +126630,8 @@ class EosDesigns(EosDesignsRootModel):
                     hostvar.
                     If both are set, the setting under node type settings takes precedence.
                     """
-                    site: str | None
-                    """
-                    Physical building or data center facility where the switch is located.
-                    The node configuration value
-                    takes precedence over the global `site` value.
-                    """
-                    location: str | None
-                    """
-                    Room, floor, data hall, or cage within the site where the switch is located.
-                    The node configuration
-                    value takes precedence over the global `location` value.
-                    """
-                    row: str | None
-                    """
-                    Row within the location where the switch is located.
-                    The node configuration value takes precedence
-                    over the global `row` value.
-                    """
                     rack: str | None
-                    """
-                    Rack within the row where the switch is located.
-                    The node configuration value takes precedence over
-                    the global `rack` value.
-                    Used for CloudVision topology tags and SNMP location settings when enabled.
-                    """
-                    rack_unit: str | None
-                    """
-                    Rack unit or range of rack units occupied by the switch.
-                    The node configuration value takes
-                    precedence over the global `rack_unit` value.
-                    """
+                    """Rack that the switch is located in (only used in snmp_settings location)."""
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
@@ -128232,11 +127668,7 @@ class EosDesigns(EosDesignsRootModel):
                             system_mac_address: str | UndefinedType | None = Undefined,
                             custom_system_mac_address: str | UndefinedType | None = Undefined,
                             serial_number: str | UndefinedType | None = Undefined,
-                            site: str | UndefinedType | None = Undefined,
-                            location: str | UndefinedType | None = Undefined,
-                            row: str | UndefinedType | None = Undefined,
                             rack: str | UndefinedType | None = Undefined,
-                            rack_unit: str | UndefinedType | None = Undefined,
                             mgmt_ip: str | UndefinedType | None = Undefined,
                             mgmt_gateway: str | UndefinedType | None = Undefined,
                             ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -128428,27 +127860,7 @@ class EosDesigns(EosDesignsRootModel):
                                    "serial_number" can also be set directly as a
                                    hostvar.
                                    If both are set, the setting under node type settings takes precedence.
-                                site:
-                                   Physical building or data center facility where the switch is located.
-                                   The node configuration value
-                                   takes precedence over the global `site` value.
-                                location:
-                                   Room, floor, data hall, or cage within the site where the switch is located.
-                                   The node configuration
-                                   value takes precedence over the global `location` value.
-                                row:
-                                   Row within the location where the switch is located.
-                                   The node configuration value takes precedence
-                                   over the global `row` value.
-                                rack:
-                                   Rack within the row where the switch is located.
-                                   The node configuration value takes precedence over
-                                   the global `rack` value.
-                                   Used for CloudVision topology tags and SNMP location settings when enabled.
-                                rack_unit:
-                                   Rack unit or range of rack units occupied by the switch.
-                                   The node configuration value takes
-                                   precedence over the global `rack_unit` value.
+                                rack: Rack that the switch is located in (only used in snmp_settings location).
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
                                    When set to 'dhcp' and
@@ -129404,11 +128816,6 @@ class EosDesigns(EosDesignsRootModel):
         "default_underlay_p2p_ethernet_description": {"type": str, "default": "P2P_{peer}_{peer_interface}{vrf?<_VRF_}"},
         "default_underlay_p2p_port_channel_description": {"type": str, "default": "P2P_{peer}_{peer_interface}"},
         "default_vrf_diag_loopback_description": {"type": str, "default": "DIAG_VRF_{vrf}"},
-        "site": {"type": str},
-        "location": {"type": str},
-        "row": {"type": str},
-        "rack": {"type": str},
-        "rack_unit": {"type": str},
         "device_profile": {"type": str},
         "device_profiles": {"type": DeviceProfiles},
         "devices": {"type": Devices},
@@ -131276,38 +130683,6 @@ class EosDesigns(EosDesignsRootModel):
 
     Default value: `"DIAG_VRF_{vrf}"`
     """
-    site: str | None
-    """
-    Physical building or data center facility where the switch is located.
-    Can also be defined in node
-    configuration. The node configuration value takes precedence when both values are set.
-    """
-    location: str | None
-    """
-    Room, floor, data hall, or cage within the site where the switch is located.
-    Can also be defined in
-    node configuration. The node configuration value takes precedence when both values are set.
-    """
-    row: str | None
-    """
-    Row within the location where the switch is located.
-    Can also be defined in node configuration. The
-    node configuration value takes precedence when both values are set.
-    """
-    rack: str | None
-    """
-    Rack within the row where the switch is located.
-    Can also be defined in node configuration. The node
-    configuration value takes precedence when both values are set.
-    Used for CloudVision topology tags,
-    SNMP location settings, and node ID pool templates that reference `rack`.
-    """
-    rack_unit: str | None
-    """
-    Rack unit or range of rack units occupied by the switch.
-    Can also be defined in node configuration.
-    The node configuration value takes precedence when both values are set.
-    """
     device_profile: str | None
     """
     PREVIEW - This datamodel is still under development and may change or get removed at any time.
@@ -133044,11 +132419,6 @@ class EosDesigns(EosDesignsRootModel):
             default_underlay_p2p_ethernet_description: str | UndefinedType = Undefined,
             default_underlay_p2p_port_channel_description: str | UndefinedType = Undefined,
             default_vrf_diag_loopback_description: str | UndefinedType = Undefined,
-            site: str | UndefinedType | None = Undefined,
-            location: str | UndefinedType | None = Undefined,
-            row: str | UndefinedType | None = Undefined,
-            rack: str | UndefinedType | None = Undefined,
-            rack_unit: str | UndefinedType | None = Undefined,
             device_profile: str | UndefinedType | None = Undefined,
             device_profiles: DeviceProfiles | UndefinedType = Undefined,
             devices: Devices | UndefinedType = Undefined,
@@ -133733,28 +133103,6 @@ class EosDesigns(EosDesignsRootModel):
                      - `vrf`: The VRF name.
                      - `tenant`: The tenant name.
                    By default the description is templated from the VRF name.
-                site:
-                   Physical building or data center facility where the switch is located.
-                   Can also be defined in node
-                   configuration. The node configuration value takes precedence when both values are set.
-                location:
-                   Room, floor, data hall, or cage within the site where the switch is located.
-                   Can also be defined in
-                   node configuration. The node configuration value takes precedence when both values are set.
-                row:
-                   Row within the location where the switch is located.
-                   Can also be defined in node configuration. The
-                   node configuration value takes precedence when both values are set.
-                rack:
-                   Rack within the row where the switch is located.
-                   Can also be defined in node configuration. The node
-                   configuration value takes precedence when both values are set.
-                   Used for CloudVision topology tags,
-                   SNMP location settings, and node ID pool templates that reference `rack`.
-                rack_unit:
-                   Rack unit or range of rack units occupied by the switch.
-                   Can also be defined in node configuration.
-                   The node configuration value takes precedence when both values are set.
                 device_profile:
                    PREVIEW - This datamodel is still under development and may change or get removed at any time.
                    Inherit settings from a device profile defined under `device_profiles`.

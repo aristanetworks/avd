@@ -1,14 +1,5 @@
 type: spine
 
-site: "Burnaby Operations Centre"
-location: "Network Room 2"
-row: "B"
-rack: "B02"
-rack_unit: "040-041"
-
-snmp_settings:
-  location: true
-
 spine:
   nodes:
     - name: generate-cv-tags-2

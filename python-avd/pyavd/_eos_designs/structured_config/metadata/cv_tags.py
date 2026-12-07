@@ -86,7 +86,7 @@ class CvTagsMixin(Protocol):
             ("topology_hint_fabric", self.shared_utils.fabric_name),
             ("topology_hint_pod", self.inputs.pod_name),
             ("topology_hint_type", self.shared_utils.hint_type),
-            ("topology_hint_rack", default(self.shared_utils.rack, self.shared_utils.group)),
+            ("topology_hint_rack", default(self.shared_utils.node_config.rack, self.shared_utils.group)),
         ]:
             tag = self._tag_dict(name, value)
             if tag:

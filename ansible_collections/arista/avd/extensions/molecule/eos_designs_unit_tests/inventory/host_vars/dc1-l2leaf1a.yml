@@ -1,10 +1,4 @@
 ---
-site: "Burnaby Operations Centre"
-location: "Network Room 1"
-row: "C"
-rack: "C03"
-rack_unit: "38"
-
 # Test that having underlay_ipv6 will not require
 # loopback_ipv6_pool for devices that are not underlay_router
 underlay_ipv6: true

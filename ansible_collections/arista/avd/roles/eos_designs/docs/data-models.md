@@ -622,48 +622,6 @@ Define your nodes, id, management and common configuration elements.
 schemas/avd_design/docs/tables/node-type-common-configuration.md
 --8<--
 
-### Node type location
-
-Define the physical location of a switch using `site`, `location`, `row`, `rack`, and `rack_unit` under its node configuration or as top-level variables.
-Values in the resolved node configuration take precedence over top-level variables.
-This includes values inherited from node groups, node type defaults, or device profiles.
-Top-level variables provide defaults for any remaining unset fields and can be assigned through Ansible group or host variables.
-These values are included under `metadata` in the structured configuration.
-
-Set `site` to record an additional physical facility or building identity, such as `Vancouver Campus - Building A` or `Burnaby Operations Centre`.
-The `site` value is independent of `dc_name`.
-
-The location fields can be referenced in `snmp_settings.location_template` when `snmp_settings.location` is enabled.
-Use a string for `rack_unit` to describe a single rack unit or a range, such as `"42-43"`.
-The resolved `rack` is also used for CloudVision topology tags, SNMP location settings, and node ID pool templates that reference `rack`.
-
-```yaml
-site: "Burnaby Operations Centre"
-location: "Network Room 1"
-
-l3leaf:
-  nodes:
-    - name: "leaf1"
-      rack: "A03"
-      rack_unit: "42"
-    - name: "leaf2"
-      location: "Network Room 2"
-      rack: "B01"
-      rack_unit: "40"
-```
-
-Top-level location defaults:
-
---8<--
-schemas/avd_design/docs/tables/device-location.md
---8<--
-
-Node configuration overrides:
-
---8<--
-schemas/avd_design/docs/tables/node-type-location.md
---8<--
-
 ### Node type inband management
 
 --8<--
