@@ -11361,6 +11361,9 @@ keys:
       idle_timeout:
         type: int
         $ref: eos_cli_config_gen#/keys/management_ssh/keys/idle_timeout
+      login_timeout:
+        type: int
+        $ref: eos_cli_config_gen#/keys/management_ssh/keys/login_timeout
       client_vrfs:
         type: list
         primary_key: name
