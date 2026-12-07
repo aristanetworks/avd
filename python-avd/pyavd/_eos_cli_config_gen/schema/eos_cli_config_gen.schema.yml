@@ -17299,6 +17299,8 @@ keys:
                           required: true
                         originate:
                           type: bool
+                next_hop_self:
+                  type: bool
                 maximum_advertised_routes:
                   type: int
                   description: Maximum number of advertised routes (0 means unlimited).
@@ -18431,6 +18433,8 @@ keys:
                 maximum_accepted_routes:
                   type: dict
                   $ref: eos_cli_config_gen#/$defs/maximum_accepted_routes
+                next_hop_self:
+                  type: bool
           neighbors:
             type: list
             primary_key: ip_address

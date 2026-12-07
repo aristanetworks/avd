@@ -50412,6 +50412,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     "prefix_list_out": {"type": str},
                     "additional_paths": {"type": AdditionalPaths},
                     "next_hop": {"type": NextHop},
+                    "next_hop_self": {"type": bool},
                     "maximum_advertised_routes": {"type": int},
                     "maximum_advertised_routes_warning_limit": {"type": str},
                     "maximum_accepted_routes": {"type": MaximumAcceptedRoutes},
@@ -50447,6 +50448,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 """Subclass of AvdModel."""
                 next_hop: NextHop
                 """Subclass of AvdModel."""
+                next_hop_self: bool | None
                 maximum_advertised_routes: int | None
                 """Maximum number of advertised routes (0 means unlimited)."""
                 maximum_advertised_routes_warning_limit: str | None
@@ -50476,6 +50478,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         prefix_list_out: str | UndefinedType | None = Undefined,
                         additional_paths: AdditionalPaths | UndefinedType = Undefined,
                         next_hop: NextHop | UndefinedType = Undefined,
+                        next_hop_self: bool | UndefinedType | None = Undefined,
                         maximum_advertised_routes: int | UndefinedType | None = Undefined,
                         maximum_advertised_routes_warning_limit: str | UndefinedType | None = Undefined,
                         maximum_accepted_routes: MaximumAcceptedRoutes | UndefinedType = Undefined,
@@ -50504,6 +50507,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             prefix_list_out: Outbound prefix-list name.
                             additional_paths: Subclass of AvdModel.
                             next_hop: Subclass of AvdModel.
+                            next_hop_self: next_hop_self
                             maximum_advertised_routes: Maximum number of advertised routes (0 means unlimited).
                             maximum_advertised_routes_warning_limit:
                                Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means
@@ -54034,6 +54038,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     "maximum_advertised_routes": {"type": int},
                     "maximum_advertised_routes_warning_limit": {"type": str},
                     "maximum_accepted_routes": {"type": MaximumAcceptedRoutes},
+                    "next_hop_self": {"type": bool},
                 }
                 name: str
                 """Peer-group name."""
@@ -54074,6 +54079,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 """
                 maximum_accepted_routes: MaximumAcceptedRoutes
                 """Subclass of AvdModel."""
+                next_hop_self: bool | None
 
                 if TYPE_CHECKING:
 
@@ -54095,6 +54101,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         maximum_advertised_routes: int | UndefinedType | None = Undefined,
                         maximum_advertised_routes_warning_limit: str | UndefinedType | None = Undefined,
                         maximum_accepted_routes: MaximumAcceptedRoutes | UndefinedType = Undefined,
+                        next_hop_self: bool | UndefinedType | None = Undefined,
                     ) -> None:
                         """
                         PeerGroupsItem.
@@ -54125,6 +54132,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                                never warn) or
                                Percentage of maximum number of routes at which to warn ("<1-100> percent").
                             maximum_accepted_routes: Subclass of AvdModel.
+                            next_hop_self: next_hop_self
 
                         """
 
