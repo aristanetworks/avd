@@ -511,9 +511,6 @@ class MiscMixin(Protocol):
         ipv6_prefix_lists = EosCliConfigGen.Ipv6PrefixLists()
         route_maps = EosCliConfigGen.RouteMaps()
 
-        if not self.underlay_router:
-            return neighbors, prefix_lists, ipv6_prefix_lists, route_maps
-
         for interface in self.l3_interfaces:
             has_bgp = bool(interface.bgp and (interface.peer_ip or interface.peer_ipv6))
             description = (

@@ -8,6 +8,7 @@ from ipaddress import collapse_addresses
 from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
+from pyavd._errors import AristaAvdInvalidInputsError
 from pyavd._utils.get_ip_from_pool import get_ipv4_networks_from_pool, get_ipv6_networks_from_pool
 from pyavd._utils.run_once import run_once_method
 
@@ -73,8 +74,11 @@ class PrefixListsMixin(Protocol):
             for index, network in enumerate(collapse_addresses(get_ipv4_networks_from_pool(pool)), start=1):
                 sequence_numbers.append_new(sequence=index * 10, action=f"permit {network} eq 32")
 
+        elif router_id := self.shared_utils.router_id:
+            sequence_numbers.append_new(sequence=10, action=f"permit {router_id}/32")
         else:
-            sequence_numbers.append_new(sequence=10, action=f"permit {self.shared_utils.router_id}/32")
+            msg = "Cannot build 'PL-LOOPBACKS-EVPN-OVERLAY': 'loopback_ipv4_pool' is required because no effective router ID is available."
+            raise AristaAvdInvalidInputsError(msg)
 
         if self.shared_utils.overlay_vtep and self.shared_utils.vtep_loopback.lower() != "loopback0" and not self.shared_utils.is_wan_router:
             for index, network in enumerate(
