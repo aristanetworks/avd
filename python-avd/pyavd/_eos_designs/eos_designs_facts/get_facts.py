@@ -9,6 +9,7 @@ from pyavd._eos_designs.eos_designs_facts.generator import EosDesignsFactsGenera
 from pyavd._eos_designs.shared_utils import SharedUtils
 from pyavd._eos_designs.shared_utils.future_settings import resolve_design_future_flags
 from pyavd._errors import AristaAvdError, AristaAvdHostError
+from pyavd.api.pool_manager import PoolManagerRegistrationProtocol
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, MutableMapping
@@ -72,7 +73,7 @@ def get_facts(
     for generator in peer_facts_generators.values():
         generator.update_mlag_groups()
 
-    if pool_manager is not None:
+    if isinstance(pool_manager, PoolManagerRegistrationProtocol):
         _prepare_pools(peer_facts_generators.values(), pool_manager)
 
     for generator in peer_facts_generators.values():
@@ -94,17 +95,18 @@ def get_facts(
     return all_facts
 
 
-def _prepare_pools(generators: Iterable[EosDesignsFactsGenerator], pool_manager: PoolManager) -> None:
-    """Collect explicit allocation requests for all pool types in one device pass, then reconcile them before generating facts."""
+def _prepare_pools(generators: Iterable[EosDesignsFactsGenerator], pool_manager: PoolManagerRegistrationProtocol) -> None:
+    """Register all explicit and automatic requests, then resolve them before generating facts."""
+    pool_manager.begin_registration()
     try:
         for generator in generators:
             shared_utils = generator.shared_utils
-            if shared_utils.inputs.fabric_numbering.node_id.algorithm == "pool_manager" and (node_id := shared_utils.node_config.id) is not None:
-                pool_manager.prepare_assignment(pool_type="node_id_pools", shared_utils=shared_utils, requested_value=node_id)
+            if shared_utils.inputs.fabric_numbering.node_id.algorithm == "pool_manager":
+                pool_manager.register_assignment(pool_type="node_id_pools", shared_utils=shared_utils, requested_value=shared_utils.node_config.id)
 
-        pool_manager.apply_prepared_assignments()
+        pool_manager.resolve_assignments()
     finally:
-        pool_manager.discard_prepared_assignments()
+        pool_manager.discard_registration()
 
 
 def _create_generator_instance(

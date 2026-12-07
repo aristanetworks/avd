@@ -34,9 +34,14 @@ def get_avd_facts(
             Raw hostvars exposed to custom python logic for each device.
             This is optional and only needed if custom python modules are used for descriptions or IP addressing.
         pool_manager:
-            PREVIEW: Optional instance of pyavd.avd.PoolManager or subclass hereof,
-            implementing ".get_assignment(pool_type: PoolType, shared_utils: SharedUtils)".
+            PREVIEW: Optional instance of pyavd.api.pool_manager.PoolManager or subclass hereof,
+            implementing ".get_assignment(pool_type, shared_utils, requested_value=None)".
             Used for dynamic ID allocations using the "pool_manager" feature.
+
+            RegisteringPoolManager resolves explicit and automatic requests before facts and immediately
+            reuses allocations belonging to removed devices. Each call must include all devices for its
+            loaded pool files. Other PoolManager implementations retain on-demand allocation and cleanup
+            at save time; they do not need to implement the optional PoolManagerRegistrationProtocol.
         digital_twin:
             PREVIEW: Optional flag to enable digital-twin mode.
 
