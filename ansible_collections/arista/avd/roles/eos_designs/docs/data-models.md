@@ -401,7 +401,7 @@ router_id:
 
 - `{{ switch_id }}`
 - `{{ loopback_ipv4_pool }}`
-- `{{ router_id_ipv4_pool }}` (the pool AVD uses for the router ID: `router_id_pool` when `underlay_ipv6_numbered` is enabled, otherwise `loopback_ipv4_pool`)
+- `{{ router_id_pool }}`
 - `{{ loopback_ipv4_offset }}`
 - All group/hostvars
 

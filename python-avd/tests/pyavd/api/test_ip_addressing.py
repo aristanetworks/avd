@@ -26,7 +26,7 @@ def _make_ip_addressing(hostvars: dict) -> AvdIpAddressing:
 
 
 @pytest.mark.parametrize(
-    ("underlay_ipv6_numbered", "node_defaults", "expected_loopback_ipv4_pool", "expected_router_id_ipv4_pool"),
+    ("underlay_ipv6_numbered", "node_defaults", "expected_loopback_ipv4_pool", "expected_router_id_pool"),
     [
         pytest.param(
             True,
@@ -40,21 +40,28 @@ def _make_ip_addressing(hostvars: dict) -> AvdIpAddressing:
             {"router_id_pool": "10.255.1.0/24", "loopback_ipv4_pool": "10.255.2.0/24"},
             "10.255.2.0/24",
             "10.255.1.0/24",
-            id="underlay_ipv6_numbered_prefers_router_id_pool",
+            id="underlay_ipv6_numbered_both_pools",
         ),
         pytest.param(
             False,
             {"loopback_ipv4_pool": "10.255.2.0/24"},
             "10.255.2.0/24",
+            None,
+            id="ipv4_underlay_loopback_ipv4_pool_only",
+        ),
+        pytest.param(
+            False,
+            {"router_id_pool": "10.255.1.0/24", "loopback_ipv4_pool": "10.255.2.0/24"},
             "10.255.2.0/24",
-            id="ipv4_underlay_uses_loopback_ipv4_pool",
+            "10.255.1.0/24",
+            id="ipv4_underlay_both_pools",
         ),
     ],
 )
 def test_router_id_custom_template_pool(
-    underlay_ipv6_numbered: bool, node_defaults: dict, expected_loopback_ipv4_pool: str | None, expected_router_id_ipv4_pool: str
+    underlay_ipv6_numbered: bool, node_defaults: dict, expected_loopback_ipv4_pool: str | None, expected_router_id_pool: str | None
 ) -> None:
-    """Verify router_id custom template receives the resolved router ID pool as router_id_ipv4_pool, and loopback_ipv4_pool unchanged."""
+    """Verify router_id custom template receives raw loopback_ipv4_pool and router_id_pool values."""
     hostvars = {
         "inventory_hostname": "leaf1",
         "type": "l3leaf",
@@ -90,6 +97,6 @@ def test_router_id_custom_template_pool(
         "custom_templates/ip_addressing/router-id.j2",
         switch_id=1,
         loopback_ipv4_pool=expected_loopback_ipv4_pool,
-        router_id_ipv4_pool=expected_router_id_ipv4_pool,
+        router_id_pool=expected_router_id_pool,
         loopback_ipv4_offset=0,
     )

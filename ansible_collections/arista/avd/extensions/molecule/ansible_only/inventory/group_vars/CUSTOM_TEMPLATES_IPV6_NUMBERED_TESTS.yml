@@ -12,7 +12,7 @@ node_type_keys:
       l3: true
     vtep: true
     ip_addressing:
-      router_id: 'custom_templates/ip_addressing/router-id-ipv4-pool.j2'
+      router_id: 'custom_templates/ip_addressing/router-id-pool.j2'
 
 underlay_routing_protocol: ebgp
 overlay_routing_protocol: ebgp
