@@ -17,6 +17,7 @@ repos:
         exclude: >-
           (?x)
           (ansible_collections/arista/avd/extensions/molecule
+          |(^|/)uv\.lock$
           |pickle$
           |^python-avd/pyavd/_schema/schemas\.rkyv$
           |python-avd/pyavd/_(eos_cli_config_gen|eos_designs)/schema/__init__.py
@@ -183,6 +184,7 @@ repos:
       - id: codespell
         name: Check for common misspellings in text files.
         args: [--config, .codespellrc]
+        exclude: (^|/)uv\.lock$
 
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
     rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8  # frozen: v1.33.1

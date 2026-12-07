@@ -1,3 +1,9 @@
+# Give root dependency groups a project identity for tool.uv.conflicts.
+[project]
+name = "avd-dev"
+version = "0"
+requires-python = ">=3.11"
+
 [dependency-groups]
 # pyavd minimal requirements when running from source
 dev = [
@@ -81,6 +87,7 @@ benchmark = [
 ]
 
 [tool.uv]
+package = false
 required-version = ">=0.9.17"
 conflicts = [
     [{group = "molecule"}, {group = "molecule-legacy"}],
