@@ -3,6 +3,7 @@
 # that can be found in the LICENSE file.
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import os
@@ -10,7 +11,7 @@ import re
 import sys
 from datetime import UTC, datetime
 from types import SimpleNamespace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 from unittest.mock import MagicMock, mock_open, patch
 
 import pytest
@@ -31,6 +32,7 @@ from ansible_collections.arista.avd.plugins.action.anta_workflow import (
     setup_anta_debug_mode,
     update_ansible_result,
 )
+from pyavd._anta.lib import AntaCatalog, AntaInventory, AntaTest, AntaTestDefinition, AsyncEOSDevice, ResultManager
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -248,6 +250,99 @@ def test_run_anta_logs_info_for_start_and_completion(
         run_anta(["leaf1", "leaf2"])
     assert f"Starting ANTA {expected_run_mode} for devices: leaf1, leaf2" in caplog.messages
     assert f"ANTA {expected_run_mode} completed for devices: leaf1, leaf2" in caplog.messages
+
+
+@pytest.mark.parametrize(
+    "dry_run",
+    [
+        pytest.param(False, id="normal_run"),
+        pytest.param(True, id="dry_run"),
+    ],
+)
+@pytest.mark.parametrize(
+    ("tags", "expected_tags"),
+    [
+        pytest.param([], None, id="no_tags"),
+        pytest.param(["leaf", "spine"], {"leaf", "spine"}, id="with_tags"),
+    ],
+)
+def test_run_anta_passes_arguments_to_runner(
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    dry_run: bool,
+    tags: list[str],
+    expected_tags: set[str] | None,
+) -> None:
+    """The new runner receives the AVD objects, filters, and run options."""
+    monkeypatch.setattr(anta_module, "PLUGIN_ARGS", {"runner": {"dry_run": dry_run, "tags": tags}})
+    result_manager, inventory, catalog = object(), object(), object()
+    runner_result = object()
+    runner = MagicMock()
+    runner.run.return_value = runner_result
+    with (
+        patch(f"{MODULE_PATH}.build_anta_runner_objects", return_value=(result_manager, inventory, catalog)) as build_objects,
+        # `run` is mocked below, so use a synchronous stub for the async runner to avoid creating an unawaited coroutine.
+        patch(f"{MODULE_PATH}.AntaRunner", return_value=runner) as anta_runner,
+        patch(f"{MODULE_PATH}.run") as run_async,
+    ):
+        result = run_anta(["leaf1", "leaf2"])
+
+    build_objects.assert_called_once_with(["leaf1", "leaf2"])
+    anta_runner.assert_called_once_with()
+    runner.run.assert_called_once_with(
+        inventory=inventory,
+        catalog=catalog,
+        result_manager=result_manager,
+        filters=anta_module.AntaRunFilters(tags=expected_tags),
+        dry_run=dry_run,
+        disconnect=True,
+    )
+    run_async.assert_called_once_with(runner_result)
+    assert result is result_manager
+
+
+def test_run_anta_filters_inventory_by_tags_with_anta_runner(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The real ANTA runner excludes untagged devices from its selected inventory."""
+    monkeypatch.setattr(anta_module, "PLUGIN_ARGS", {"runner": {"dry_run": True, "tags": ["leaf"]}})
+
+    class TaggedNoopTest(AntaTest):
+        """A no-op test used to drive the runner through inventory and test selection in dry-run mode."""
+
+        categories: ClassVar[list[str]] = ["unit"]
+        commands: ClassVar[list[Any]] = []
+
+        @AntaTest.anta_test
+        def test(self) -> None:
+            self.result.is_success()
+
+    inventory = AntaInventory()
+    inventory.add_device(
+        AsyncEOSDevice(name="leaf1", host="127.0.0.1", username="test", password="", tags={"leaf"}, disable_cache=True),
+    )
+    inventory.add_device(
+        AsyncEOSDevice(name="spine1", host="127.0.0.2", username="test", password="", tags={"spine"}, disable_cache=True),
+    )
+    run_contexts = []
+    result_manager = ResultManager()
+    catalog = AntaCatalog(tests=[AntaTestDefinition(test=TaggedNoopTest, inputs={"filters": {"tags": {"leaf"}}})])
+
+    def run_async(awaitable: Any) -> Any:
+        """Run ANTA's dry-run coroutine and retain its context for assertions."""
+        run_context = asyncio.run(awaitable)
+        run_contexts.append(run_context)
+        return run_context
+
+    with (
+        patch(f"{MODULE_PATH}.build_anta_runner_objects", return_value=(result_manager, inventory, catalog)),
+        patch(f"{MODULE_PATH}.run", side_effect=run_async),
+    ):
+        run_anta(["leaf1", "spine1"])
+
+    assert len(run_contexts) == 1
+    assert set(run_contexts[0].inventory) == {"leaf1", "spine1"}
+    assert set(run_contexts[0].selected_inventory) == {"leaf1"}
+    assert run_contexts[0].devices_filtered_at_setup == ["spine1"]
+    assert [result.name for result in result_manager.results] == ["leaf1"]
 
 
 def test_build_reports_logs_warning_when_all_results_hidden_by_filters(caplog: pytest.LogCaptureFixture) -> None:
@@ -575,7 +670,7 @@ def test_worker_log_controls_final_anta_result(action_module: Callable[..., Acti
         "report": {"sorting": {"sort_fields": ["device"], "status_priority": ["success"]}},
     }
 
-    async def successful_runner(result_manager: Any, *_args: Any, **_kwargs: Any) -> None:
+    async def successful_runner(*, result_manager: Any, **_kwargs: Any) -> None:
         """Stub network execution, but emit a log and a successful ANTA result in the worker."""
         assert os.getpid() != parent_pid
         result_manager.add(anta_module.TestResult(name="leaf1", test="ExampleTest", categories=[], description="Example test", result="success"))

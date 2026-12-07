@@ -325,7 +325,7 @@ def run_anta(devices: list[str]) -> ResultManager:
         # Run ANTA
         joined_devices = ", ".join(devices)
         LOGGER.info("Starting ANTA %s for devices: %s", run_mode, joined_devices)
-        filters = AntaRunFilters(devices=None, tests=None, tags=tags, established_only=True)
+        filters = AntaRunFilters(tags=tags)
         runner = AntaRunner()
         run(
             runner.run(
@@ -334,7 +334,7 @@ def run_anta(devices: list[str]) -> ResultManager:
                 result_manager=result_manager,
                 filters=filters,
                 dry_run=dry_run,
-                disconnect=False,
+                disconnect=True,
             )
         )
 
