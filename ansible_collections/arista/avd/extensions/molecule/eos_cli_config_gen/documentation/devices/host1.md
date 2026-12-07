@@ -297,6 +297,9 @@ Serial Number: DEADBEEFC0FFEW
   - [IP Hardware FIB Configuration](#ip-hardware-fib-configuration)
 - [Errdisable](#errdisable)
   - [Errdisable Summary](#errdisable-summary)
+- [EAPoL](#eapol)
+  - [EAPoL Summary](#eapol-summary)
+  - [EAPoL Device Configuration](#eapol-device-configuration)
 - [MACsec](#macsec)
   - [MACsec Summary](#macsec-summary)
   - [MACsec Device Configuration](#macsec-device-configuration)
@@ -14854,6 +14857,19 @@ errdisable recovery cause dot1x interval 500
 errdisable recovery interval 300
 ```
 
+## EAPoL
+
+### EAPoL Summary
+
+Receiving EAPoL frames addressed to the physical interface MAC address is enabled globally.
+
+### EAPoL Device Configuration
+
+```eos
+!
+eapol mac destination rx physical
+```
+
 ## MACsec
 
 ### MACsec Summary
@@ -14871,6 +14887,12 @@ FIPS restrictions enabled.
 | Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window |
 | ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ |
 | aes128-gcm | 100 | 30 | True | allow | - | - |
+
+###### EAPoL
+
+| Receive Physical MAC Only | Transmit Destination MAC Address |
+| ------------------------- | -------------------------------- |
+| True | 001c.7300.0001 |
 
 ###### Keys
 
@@ -14908,11 +14930,31 @@ FIPS restrictions enabled.
 | ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ |
 | aes256-gcm-xpn | - | - | - | drop | - | 20000 |
 
+###### EAPoL
+
+| Receive Physical MAC Only | Transmit Destination MAC Address |
+| ------------------------- | -------------------------------- |
+| False | 001c.7300.0003 |
+
 ###### Keys
 
 | Key ID | Fallback |
 | ------ | -------- |
 | ab | False |
+
+##### Profile A4
+
+###### Settings
+
+| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window |
+| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ |
+| - | - | - | - | - | - | - |
+
+###### EAPoL
+
+| Receive Physical MAC Only | Transmit Destination MAC Address |
+| ------------------------- | -------------------------------- |
+| True | - |
 
 ### MACsec Device Configuration
 
@@ -14924,6 +14966,8 @@ mac security
    !
    profile A1
       cipher aes128-gcm
+      eapol mac destination rx physical only
+      eapol mac destination tx 001c.7300.0001
       key 1234a 7 <removed>
       key 1234c 7 <removed> fallback
       mka key-server priority 100
@@ -14940,9 +14984,13 @@ mac security
    !
    profile A3
       cipher aes256-gcm-xpn
+      eapol mac destination tx 001c.7300.0003
       key ab 7 <removed>
       traffic unprotected drop
       replay protection window 20000
+   !
+   profile A4
+      eapol mac destination rx physical only
 ```
 
 ### Traffic Policies information

@@ -1,0 +1,17 @@
+# Copyright (c) 2026 Arista Networks, Inc.
+# Use of this source code is governed by the Apache License 2.0
+# that can be found in the LICENSE file.
+# yaml-language-server: $schema=../../../_schema/avd_meta_schema.json
+# Line above is used by RedHat's YAML Schema vscode extension
+# Use Ctrl + Space to get suggestions for every field. Autocomplete will pop up after typing 2 letters.
+type: dict
+keys:
+  eapol:
+    type: dict
+    display_name: EAPoL
+    keys:
+      mac_destination_rx_physical:
+        type: bool
+        description: |
+          Enable receiving EAPoL frames addressed to the physical interface MAC address.
+          Configure the profile receive setting separately with `mac_security.profiles[].eapol.mac_destination_rx_physical_only`.

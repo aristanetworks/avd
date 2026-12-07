@@ -19,6 +19,12 @@ mac security
 {%         if profile.cipher is arista.avd.defined %}
       cipher {{ profile.cipher }}
 {%         endif %}
+{%         if profile.eapol.mac_destination_rx_physical_only is arista.avd.defined(true) %}
+      eapol mac destination rx physical only
+{%         endif %}
+{%         if profile.eapol.mac_destination_tx is arista.avd.defined %}
+      eapol mac destination tx {{ profile.eapol.mac_destination_tx }}
+{%         endif %}
 {%         for connection_key in profile.connection_keys | arista.avd.natural_sort(sort_key='id') %}
 {%             set key_cli = "key " ~ connection_key.id ~ " 7 " ~ connection_key.encrypted_key | arista.avd.hide_passwords(hide_passwords) %}
 {%             if connection_key.fallback is arista.avd.defined(true) %}

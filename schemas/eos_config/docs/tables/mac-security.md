@@ -15,6 +15,9 @@
     | [<samp>&nbsp;&nbsp;profiles</samp>](## "mac_security.profiles") | List, items: Dictionary |  |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;name</samp>](## "mac_security.profiles.[].name") | String | Required, Unique |  |  | Profile-Name. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cipher</samp>](## "mac_security.profiles.[].cipher") | String |  |  | Valid Values:<br>- <code>aes128-gcm</code><br>- <code>aes128-gcm-xpn</code><br>- <code>aes256-gcm</code><br>- <code>aes256-gcm-xpn</code> |  |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;eapol</samp>](## "mac_security.profiles.[].eapol") | Dictionary |  |  |  |  |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mac_destination_rx_physical_only</samp>](## "mac_security.profiles.[].eapol.mac_destination_rx_physical_only") | Boolean |  |  |  | Only receive EAPoL frames addressed to the physical interface MAC address.<br>Configure the global receive setting separately with `eapol.mac_destination_rx_physical`.<br> |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mac_destination_tx</samp>](## "mac_security.profiles.[].eapol.mac_destination_tx") | String |  |  | Format: mac | Destination MAC address for transmitted EAPoL frames. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;connection_keys</samp>](## "mac_security.profiles.[].connection_keys") | List, items: Dictionary |  |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;id</samp>](## "mac_security.profiles.[].connection_keys.[].id") | String | Required, Unique |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;encrypted_key</samp>](## "mac_security.profiles.[].connection_keys.[].encrypted_key") | String | Required |  |  |  |
@@ -49,6 +52,14 @@
           # Profile-Name.
         - name: <str; required; unique>
           cipher: <str; "aes128-gcm" | "aes128-gcm-xpn" | "aes256-gcm" | "aes256-gcm-xpn">
+          eapol:
+
+            # Only receive EAPoL frames addressed to the physical interface MAC address.
+            # Configure the global receive setting separately with `eapol.mac_destination_rx_physical`.
+            mac_destination_rx_physical_only: <bool>
+
+            # Destination MAC address for transmitted EAPoL frames.
+            mac_destination_tx: <str>
           connection_keys:
             - id: <str; required; unique>
               encrypted_key: <str; required>

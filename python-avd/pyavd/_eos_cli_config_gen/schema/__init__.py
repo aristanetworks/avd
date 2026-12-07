@@ -6601,6 +6601,34 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
     DynamicPrefixLists._item_type = DynamicPrefixListsItem
 
+    class Eapol(AvdModel):
+        """Subclass of AvdModel."""
+
+        _fields: ClassVar[dict] = {"mac_destination_rx_physical": {"type": bool}}
+        mac_destination_rx_physical: bool | None
+        """
+        Enable receiving EAPoL frames addressed to the physical interface MAC address.
+        Configure the profile
+        receive setting separately with `mac_security.profiles[].eapol.mac_destination_rx_physical_only`.
+        """
+
+        if TYPE_CHECKING:
+
+            def __init__(self, *, mac_destination_rx_physical: bool | UndefinedType | None = Undefined) -> None:
+                """
+                Eapol.
+
+
+                Subclass of AvdModel.
+
+                Args:
+                    mac_destination_rx_physical:
+                       Enable receiving EAPoL frames addressed to the physical interface MAC address.
+                       Configure the profile
+                       receive setting separately with `mac_security.profiles[].eapol.mac_destination_rx_physical_only`.
+
+                """
+
     class EnablePassword(AvdModel):
         """Subclass of AvdModel."""
 
@@ -24067,6 +24095,42 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
             Cipher: TypeAlias = Literal["aes128-gcm", "aes128-gcm-xpn", "aes256-gcm", "aes256-gcm-xpn"]
 
+            class Eapol(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"mac_destination_rx_physical_only": {"type": bool}, "mac_destination_tx": {"type": str}}
+                mac_destination_rx_physical_only: bool | None
+                """
+                Only receive EAPoL frames addressed to the physical interface MAC address.
+                Configure the global
+                receive setting separately with `eapol.mac_destination_rx_physical`.
+                """
+                mac_destination_tx: str | None
+                """Destination MAC address for transmitted EAPoL frames."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        mac_destination_rx_physical_only: bool | UndefinedType | None = Undefined,
+                        mac_destination_tx: str | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        Eapol.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            mac_destination_rx_physical_only:
+                               Only receive EAPoL frames addressed to the physical interface MAC address.
+                               Configure the global
+                               receive setting separately with `eapol.mac_destination_rx_physical`.
+                            mac_destination_tx: Destination MAC address for transmitted EAPoL frames.
+
+                        """
+
             class ConnectionKeysItem(AvdModel):
                 """Subclass of AvdModel."""
 
@@ -24268,6 +24332,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             _fields: ClassVar[dict] = {
                 "name": {"type": str},
                 "cipher": {"type": str},
+                "eapol": {"type": Eapol},
                 "connection_keys": {"type": ConnectionKeys},
                 "mka": {"type": Mka},
                 "sci": {"type": bool},
@@ -24278,6 +24343,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             name: str
             """Profile-Name."""
             cipher: Cipher | None
+            eapol: Eapol
+            """Subclass of AvdModel."""
             connection_keys: ConnectionKeys
             """Subclass of AvdIndexedList with `ConnectionKeysItem` items. Primary key is `id` (`str`)."""
             mka: Mka
@@ -24297,6 +24364,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     *,
                     name: str | UndefinedType = Undefined,
                     cipher: Cipher | UndefinedType | None = Undefined,
+                    eapol: Eapol | UndefinedType = Undefined,
                     connection_keys: ConnectionKeys | UndefinedType = Undefined,
                     mka: Mka | UndefinedType = Undefined,
                     sci: bool | UndefinedType | None = Undefined,
@@ -24313,6 +24381,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     Args:
                         name: Profile-Name.
                         cipher: cipher
+                        eapol: Subclass of AvdModel.
                         connection_keys: Subclass of AvdIndexedList with `ConnectionKeysItem` items. Primary key is `id` (`str`).
                         mka: Subclass of AvdModel.
                         sci: sci
@@ -82892,6 +82961,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         "dot1x": {"type": Dot1x},
         "dps_interfaces": {"type": DpsInterfaces},
         "dynamic_prefix_lists": {"type": DynamicPrefixLists},
+        "eapol": {"type": Eapol},
         "enable_password": {"type": EnablePassword},
         "environment_fan_speed": {"type": EnvironmentFanSpeed},
         "eos_cli": {"type": str},
@@ -83237,6 +83307,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
     """Subclass of AvdIndexedList with `DpsInterfacesItem` items. Primary key is `name` (`str`)."""
     dynamic_prefix_lists: DynamicPrefixLists
     """Subclass of AvdIndexedList with `DynamicPrefixListsItem` items. Primary key is `name` (`str`)."""
+    eapol: Eapol
+    """Subclass of AvdModel."""
     enable_password: EnablePassword
     """Subclass of AvdModel."""
     environment_fan_speed: EnvironmentFanSpeed
@@ -83780,6 +83852,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             dot1x: Dot1x | UndefinedType = Undefined,
             dps_interfaces: DpsInterfaces | UndefinedType = Undefined,
             dynamic_prefix_lists: DynamicPrefixLists | UndefinedType = Undefined,
+            eapol: Eapol | UndefinedType = Undefined,
             enable_password: EnablePassword | UndefinedType = Undefined,
             environment_fan_speed: EnvironmentFanSpeed | UndefinedType = Undefined,
             eos_cli: str | UndefinedType | None = Undefined,
@@ -84079,6 +84152,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 dot1x: Subclass of AvdModel.
                 dps_interfaces: Subclass of AvdIndexedList with `DpsInterfacesItem` items. Primary key is `name` (`str`).
                 dynamic_prefix_lists: Subclass of AvdIndexedList with `DynamicPrefixListsItem` items. Primary key is `name` (`str`).
+                eapol: Subclass of AvdModel.
                 enable_password: Subclass of AvdModel.
                 environment_fan_speed:
                    Environment fan-speed settings.
