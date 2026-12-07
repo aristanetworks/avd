@@ -58,15 +58,8 @@ ethernet_interfaces:
     mode: active
   metadata:
     peer: OLD_SW-1/2
-    peer_site: Burnaby Operations Centre
-    peer_location: Network Room 2
-    peer_row: A
-    peer_rack: A03
-    peer_rack_unit: '42'
     peer_interface: Endpoint_port1
     peer_type: custom_server
-    peer_platform: Generic 1U Server
-    peer_serial_number: SRV00009012
     peer_key: servers
     transceiver: Arista SFP-10G-SR
     peer_transceiver: Arista SFP-10G-SRL
@@ -80,15 +73,8 @@ ethernet_interfaces:
     mode: active
   metadata:
     peer: OLD_SW-1/2
-    peer_site: Burnaby Operations Centre
-    peer_location: Network Room 2
-    peer_row: A
-    peer_rack: A03
-    peer_rack_unit: '42'
     peer_interface: ENDPOINT_PORT2
     peer_type: custom_server
-    peer_platform: Generic 1U Server
-    peer_serial_number: SRV00009012
     peer_key: servers
     transceiver: Arista SFP-10G-LR
     peer_transceiver: Arista SFP-10G-LRL
@@ -204,14 +190,7 @@ ethernet_interfaces:
     mode: active
   metadata:
     peer: OLD_SW-1/9
-    peer_site: Vancouver Campus - Building A
-    peer_location: Network Room 1
-    peer_row: A
-    peer_rack: A04
-    peer_rack_unit: '38'
     peer_type: custom_server
-    peer_platform: Generic 1U Server
-    peer_serial_number: SRV00009019
     peer_key: servers
     transceiver: Arista SFP-10G-SR
     peer_transceiver: Arista SFP-10G-SRL
@@ -225,14 +204,7 @@ ethernet_interfaces:
     mode: active
   metadata:
     peer: OLD_SW-1/9
-    peer_site: Vancouver Campus - Building A
-    peer_location: Network Room 1
-    peer_row: A
-    peer_rack: A04
-    peer_rack_unit: '38'
     peer_type: custom_server
-    peer_platform: Generic 1U Server
-    peer_serial_number: SRV00009019
     peer_key: servers
     transceiver: Arista SFP-10G-LR
     peer_transceiver: Arista SFP-10G-LRL
@@ -878,7 +850,6 @@ ethernet_interfaces:
   shutdown: false
   metadata:
     peer: testing
-    peer_site: Vancouver Campus - Building A
     peer_interface: Nic1
     peer_type: Testing_Type_1
     peer_key: testing_1

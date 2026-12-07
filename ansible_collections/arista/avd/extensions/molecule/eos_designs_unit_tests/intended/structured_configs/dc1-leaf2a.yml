@@ -306,15 +306,8 @@ ethernet_interfaces:
     mode: active
   metadata:
     peer: server01_MLAG
-    peer_site: Vancouver Campus - Building A
-    peer_location: Hall 1
-    peer_row: B
-    peer_rack: RackB
-    peer_rack_unit: 12-13
     peer_interface: Eth2
     peer_type: server
-    peer_platform: Generic 2U Server
-    peer_serial_number: SRV00001234
     peer_key: servers
     port_profile: TENANT_B
     transceiver: Arista SFP-10G-SR
@@ -329,7 +322,6 @@ ethernet_interfaces:
     mode: active
   metadata:
     peer: server01_MTU_PROFILE_MLAG
-    peer_rack: RackB
     peer_interface: Eth4
     peer_type: server
     peer_key: servers
@@ -342,7 +334,6 @@ ethernet_interfaces:
     mode: active
   metadata:
     peer: server01_MTU_ADAPTOR_MLAG
-    peer_rack: RackB
     peer_interface: Eth6
     peer_type: server
     peer_key: servers
@@ -354,7 +345,6 @@ ethernet_interfaces:
     mode: active
   metadata:
     peer: FIREWALL01
-    peer_rack: RackB
     peer_interface: E0
     peer_type: firewall
     peer_key: firewalls
@@ -364,7 +354,6 @@ ethernet_interfaces:
   shutdown: false
   metadata:
     peer: ROUTER01
-    peer_rack: RackB
     peer_interface: Eth0
     peer_type: router
     peer_key: routers

@@ -1556,12 +1556,6 @@ Link metadata rules cannot be configured in port profiles.
   - `cameras`
   - `generic_devices`
 
-Endpoint identity fields `site`, `location`, `row`, `rack`, `rack_unit`, `platform`, and `serial_number` are copied to
-`ethernet_interfaces[].metadata` as `peer_site`, `peer_location`, `peer_row`, `peer_rack`, `peer_rack_unit`, `peer_platform`, and
-`peer_serial_number` on each connected switch port, including port-channel members. The endpoint `name` is exposed as `metadata.peer`.
-These identity fields apply to physical Ethernet interfaces. Logical port-channel interfaces and subinterfaces do not receive them.
-These fields are optional. Unset fields are omitted, with no fallback to the fabric switch's identity.
-
 Physical link properties can be set with `adapters[].links_metadata`, directly or through a port profile.
 Entries follow the order of `switches` and `switch_ports` on the adapter.
 The `transceiver` identifies the fabric switch's transceiver and `peer_transceiver` identifies the endpoint's transceiver.

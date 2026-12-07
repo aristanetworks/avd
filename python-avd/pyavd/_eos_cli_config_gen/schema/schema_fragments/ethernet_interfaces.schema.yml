@@ -1271,47 +1271,12 @@ keys:
             peer:
               type: str
               description: Key only used for documentation or validation purposes.
-            peer_site:
-              type: str
-              description: |-
-                Physical building or data center facility where the peer is located.
-                Key only used for documentation purposes. Automatically populated by `eos_designs` for connected endpoints when the corresponding attributes are configured.
-            peer_location:
-              type: str
-              description: |-
-                Room, floor, data hall, or cage within the site where the peer is located.
-                Key only used for documentation purposes. Automatically populated by `eos_designs` for connected endpoints when the corresponding attributes are configured.
-            peer_row:
-              type: str
-              description: |-
-                Row within the location where the peer is located.
-                Key only used for documentation purposes. Automatically populated by `eos_designs` for connected endpoints when the corresponding attributes are configured.
-            peer_rack:
-              type: str
-              description: |-
-                Rack within the row where the peer is located.
-                Key only used for documentation purposes. Automatically populated by `eos_designs` for connected endpoints when the corresponding attributes are configured.
-            peer_rack_unit:
-              type: str
-              description: |-
-                Rack unit or range of rack units occupied by the peer.
-                Key only used for documentation purposes. Automatically populated by `eos_designs` for connected endpoints when the corresponding attributes are configured.
             peer_interface:
               type: str
               description: Key only used for documentation or validation purposes.
             peer_type:
               type: str
               description: Key only used for documentation or validation purposes.
-            peer_platform:
-              type: str
-              description: |-
-                Hardware platform of the peer.
-                Key only used for documentation purposes. Automatically populated by `eos_designs` for connected endpoints when the corresponding attributes are configured.
-            peer_serial_number:
-              type: str
-              description: |-
-                Serial number of the peer.
-                Key only used for documentation purposes. Automatically populated by `eos_designs` for connected endpoints when the corresponding attributes are configured.
             peer_key:
               type: str
               description: Key only used for documentation or validation purposes.

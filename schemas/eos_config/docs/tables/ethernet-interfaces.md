@@ -480,15 +480,8 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;version</samp>](## "ethernet_interfaces.[].ip_igmp_host_proxy.version") | Integer |  |  | Min: 1<br>Max: 3 | IGMP version on IGMP host-proxy interface. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;metadata</samp>](## "ethernet_interfaces.[].metadata") | Dictionary |  |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer</samp>](## "ethernet_interfaces.[].metadata.peer") | String |  |  |  | Key only used for documentation or validation purposes. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_site</samp>](## "ethernet_interfaces.[].metadata.peer_site") | String |  |  |  | Physical building or data center facility where the peer is located.<br>Key only used for documentation purposes. Automatically populated by `eos_designs` for connected endpoints when the corresponding attributes are configured. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_location</samp>](## "ethernet_interfaces.[].metadata.peer_location") | String |  |  |  | Room, floor, data hall, or cage within the site where the peer is located.<br>Key only used for documentation purposes. Automatically populated by `eos_designs` for connected endpoints when the corresponding attributes are configured. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_row</samp>](## "ethernet_interfaces.[].metadata.peer_row") | String |  |  |  | Row within the location where the peer is located.<br>Key only used for documentation purposes. Automatically populated by `eos_designs` for connected endpoints when the corresponding attributes are configured. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_rack</samp>](## "ethernet_interfaces.[].metadata.peer_rack") | String |  |  |  | Rack within the row where the peer is located.<br>Key only used for documentation purposes. Automatically populated by `eos_designs` for connected endpoints when the corresponding attributes are configured. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_rack_unit</samp>](## "ethernet_interfaces.[].metadata.peer_rack_unit") | String |  |  |  | Rack unit or range of rack units occupied by the peer.<br>Key only used for documentation purposes. Automatically populated by `eos_designs` for connected endpoints when the corresponding attributes are configured. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_interface</samp>](## "ethernet_interfaces.[].metadata.peer_interface") | String |  |  |  | Key only used for documentation or validation purposes. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_type</samp>](## "ethernet_interfaces.[].metadata.peer_type") | String |  |  |  | Key only used for documentation or validation purposes. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_platform</samp>](## "ethernet_interfaces.[].metadata.peer_platform") | String |  |  |  | Hardware platform of the peer.<br>Key only used for documentation purposes. Automatically populated by `eos_designs` for connected endpoints when the corresponding attributes are configured. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_serial_number</samp>](## "ethernet_interfaces.[].metadata.peer_serial_number") | String |  |  |  | Serial number of the peer.<br>Key only used for documentation purposes. Automatically populated by `eos_designs` for connected endpoints when the corresponding attributes are configured. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_key</samp>](## "ethernet_interfaces.[].metadata.peer_key") | String |  |  |  | Key only used for documentation or validation purposes. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;port_profile</samp>](## "ethernet_interfaces.[].metadata.port_profile") | String |  |  |  | Key only used for documentation or validation purposes. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;validate_state</samp>](## "ethernet_interfaces.[].metadata.validate_state") | Boolean |  |  |  | Set to false to disable interface state and LLDP topology validation performed by the `anta_runner` role. |
@@ -1685,39 +1678,11 @@
           # Key only used for documentation or validation purposes.
           peer: <str>
 
-          # Physical building or data center facility where the peer is located.
-          # Key only used for documentation purposes. Automatically populated by `eos_designs` for connected endpoints when the corresponding attributes are configured.
-          peer_site: <str>
-
-          # Room, floor, data hall, or cage within the site where the peer is located.
-          # Key only used for documentation purposes. Automatically populated by `eos_designs` for connected endpoints when the corresponding attributes are configured.
-          peer_location: <str>
-
-          # Row within the location where the peer is located.
-          # Key only used for documentation purposes. Automatically populated by `eos_designs` for connected endpoints when the corresponding attributes are configured.
-          peer_row: <str>
-
-          # Rack within the row where the peer is located.
-          # Key only used for documentation purposes. Automatically populated by `eos_designs` for connected endpoints when the corresponding attributes are configured.
-          peer_rack: <str>
-
-          # Rack unit or range of rack units occupied by the peer.
-          # Key only used for documentation purposes. Automatically populated by `eos_designs` for connected endpoints when the corresponding attributes are configured.
-          peer_rack_unit: <str>
-
           # Key only used for documentation or validation purposes.
           peer_interface: <str>
 
           # Key only used for documentation or validation purposes.
           peer_type: <str>
-
-          # Hardware platform of the peer.
-          # Key only used for documentation purposes. Automatically populated by `eos_designs` for connected endpoints when the corresponding attributes are configured.
-          peer_platform: <str>
-
-          # Serial number of the peer.
-          # Key only used for documentation purposes. Automatically populated by `eos_designs` for connected endpoints when the corresponding attributes are configured.
-          peer_serial_number: <str>
 
           # Key only used for documentation or validation purposes.
           peer_key: <str>

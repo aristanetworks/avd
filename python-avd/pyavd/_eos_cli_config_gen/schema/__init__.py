@@ -12890,15 +12890,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
             _fields: ClassVar[dict] = {
                 "peer": {"type": str},
-                "peer_site": {"type": str},
-                "peer_location": {"type": str},
-                "peer_row": {"type": str},
-                "peer_rack": {"type": str},
-                "peer_rack_unit": {"type": str},
                 "peer_interface": {"type": str},
                 "peer_type": {"type": str},
-                "peer_platform": {"type": str},
-                "peer_serial_number": {"type": str},
                 "peer_key": {"type": str},
                 "port_profile": {"type": str},
                 "validate_state": {"type": bool},
@@ -12910,57 +12903,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             }
             peer: str | None
             """Key only used for documentation or validation purposes."""
-            peer_site: str | None
-            """
-            Physical building or data center facility where the peer is located.
-            Key only used for documentation
-            purposes. Automatically populated by `eos_designs` for connected endpoints when the corresponding
-            attributes are configured.
-            """
-            peer_location: str | None
-            """
-            Room, floor, data hall, or cage within the site where the peer is located.
-            Key only used for
-            documentation purposes. Automatically populated by `eos_designs` for connected endpoints when the
-            corresponding attributes are configured.
-            """
-            peer_row: str | None
-            """
-            Row within the location where the peer is located.
-            Key only used for documentation purposes.
-            Automatically populated by `eos_designs` for connected endpoints when the corresponding attributes
-            are configured.
-            """
-            peer_rack: str | None
-            """
-            Rack within the row where the peer is located.
-            Key only used for documentation purposes.
-            Automatically populated by `eos_designs` for connected endpoints when the corresponding attributes
-            are configured.
-            """
-            peer_rack_unit: str | None
-            """
-            Rack unit or range of rack units occupied by the peer.
-            Key only used for documentation purposes.
-            Automatically populated by `eos_designs` for connected endpoints when the corresponding attributes
-            are configured.
-            """
             peer_interface: str | None
             """Key only used for documentation or validation purposes."""
             peer_type: str | None
             """Key only used for documentation or validation purposes."""
-            peer_platform: str | None
-            """
-            Hardware platform of the peer.
-            Key only used for documentation purposes. Automatically populated by
-            `eos_designs` for connected endpoints when the corresponding attributes are configured.
-            """
-            peer_serial_number: str | None
-            """
-            Serial number of the peer.
-            Key only used for documentation purposes. Automatically populated by
-            `eos_designs` for connected endpoints when the corresponding attributes are configured.
-            """
             peer_key: str | None
             """Key only used for documentation or validation purposes."""
             port_profile: str | None
@@ -12997,15 +12943,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     self,
                     *,
                     peer: str | UndefinedType | None = Undefined,
-                    peer_site: str | UndefinedType | None = Undefined,
-                    peer_location: str | UndefinedType | None = Undefined,
-                    peer_row: str | UndefinedType | None = Undefined,
-                    peer_rack: str | UndefinedType | None = Undefined,
-                    peer_rack_unit: str | UndefinedType | None = Undefined,
                     peer_interface: str | UndefinedType | None = Undefined,
                     peer_type: str | UndefinedType | None = Undefined,
-                    peer_platform: str | UndefinedType | None = Undefined,
-                    peer_serial_number: str | UndefinedType | None = Undefined,
                     peer_key: str | UndefinedType | None = Undefined,
                     port_profile: str | UndefinedType | None = Undefined,
                     validate_state: bool | UndefinedType | None = Undefined,
@@ -13023,41 +12962,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                     Args:
                         peer: Key only used for documentation or validation purposes.
-                        peer_site:
-                           Physical building or data center facility where the peer is located.
-                           Key only used for documentation
-                           purposes. Automatically populated by `eos_designs` for connected endpoints when the corresponding
-                           attributes are configured.
-                        peer_location:
-                           Room, floor, data hall, or cage within the site where the peer is located.
-                           Key only used for
-                           documentation purposes. Automatically populated by `eos_designs` for connected endpoints when the
-                           corresponding attributes are configured.
-                        peer_row:
-                           Row within the location where the peer is located.
-                           Key only used for documentation purposes.
-                           Automatically populated by `eos_designs` for connected endpoints when the corresponding attributes
-                           are configured.
-                        peer_rack:
-                           Rack within the row where the peer is located.
-                           Key only used for documentation purposes.
-                           Automatically populated by `eos_designs` for connected endpoints when the corresponding attributes
-                           are configured.
-                        peer_rack_unit:
-                           Rack unit or range of rack units occupied by the peer.
-                           Key only used for documentation purposes.
-                           Automatically populated by `eos_designs` for connected endpoints when the corresponding attributes
-                           are configured.
                         peer_interface: Key only used for documentation or validation purposes.
                         peer_type: Key only used for documentation or validation purposes.
-                        peer_platform:
-                           Hardware platform of the peer.
-                           Key only used for documentation purposes. Automatically populated by
-                           `eos_designs` for connected endpoints when the corresponding attributes are configured.
-                        peer_serial_number:
-                           Serial number of the peer.
-                           Key only used for documentation purposes. Automatically populated by
-                           `eos_designs` for connected endpoints when the corresponding attributes are configured.
                         peer_key: Key only used for documentation or validation purposes.
                         port_profile: Key only used for documentation or validation purposes.
                         validate_state:

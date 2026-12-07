@@ -100,7 +100,6 @@ ethernet_interfaces:
     mode: active
   metadata:
     peer: server01_MLAG
-    peer_rack: RackB
     peer_interface: Eth2
     peer_type: server
     peer_key: servers
@@ -113,7 +112,6 @@ ethernet_interfaces:
     mode: active
   metadata:
     peer: server01_MTU_PROFILE_MLAG
-    peer_rack: RackB
     peer_interface: Eth4
     peer_type: server
     peer_key: servers
@@ -126,7 +124,6 @@ ethernet_interfaces:
     mode: active
   metadata:
     peer: server01_MTU_ADAPTOR_MLAG
-    peer_rack: RackB
     peer_interface: Eth6
     peer_type: server
     peer_key: servers
@@ -138,7 +135,6 @@ ethernet_interfaces:
     mode: active
   metadata:
     peer: server01_MTU_ADAPTOR_MLAG
-    peer_rack: RackB
     peer_interface: Eth8
     peer_type: server
     peer_key: servers
@@ -150,7 +146,6 @@ ethernet_interfaces:
     mode: active
   metadata:
     peer: FIREWALL01
-    peer_rack: RackB
     peer_interface: E0
     peer_type: firewall
     peer_key: firewalls
@@ -160,7 +155,6 @@ ethernet_interfaces:
   shutdown: false
   metadata:
     peer: ROUTER01
-    peer_rack: RackB
     peer_interface: Eth0
     peer_type: router
     peer_key: routers

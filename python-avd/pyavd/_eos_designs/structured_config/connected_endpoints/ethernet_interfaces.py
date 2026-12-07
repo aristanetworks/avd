@@ -274,15 +274,8 @@ class EthernetInterfacesMixin(Protocol):
             eos_cli=adapter.raw_eos_cli,
             metadata=EosCliConfigGen.EthernetInterfacesItem.Metadata(
                 peer=peer,
-                peer_site=connected_endpoint.site,
-                peer_location=connected_endpoint.location,
-                peer_row=connected_endpoint.row,
-                peer_rack=connected_endpoint.rack,
-                peer_rack_unit=connected_endpoint.rack_unit,
                 peer_interface=peer_interface,
                 peer_type=connected_endpoint.type,
-                peer_platform=connected_endpoint.platform,
-                peer_serial_number=connected_endpoint.serial_number,
                 port_profile=adapter.profile,
                 peer_key=connected_endpoint._internal_data.context,
                 # TODO: Make logic conditional once functionality allows to include (some) connected endpoints into the ACT topology definition file

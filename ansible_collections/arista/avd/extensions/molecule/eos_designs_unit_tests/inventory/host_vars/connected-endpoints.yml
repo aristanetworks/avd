@@ -80,7 +80,6 @@ connected_endpoints:
 
 testing_1:
   - name: testing
-    site: "Vancouver Campus - Building A"
     adapters:
       - endpoint_ports: [Nic1]
         switch_ports: [Ethernet111]
@@ -110,13 +109,6 @@ firewalls:
 servers:
   # port-channel provide physical and port-channel descriptions as templates with all fields
   - name: OLD_SW-1/2
-    site: "Burnaby Operations Centre"
-    location: "Network Room 2"
-    row: "A"
-    rack: "A03"
-    rack_unit: "42"
-    platform: "Generic 1U Server"
-    serial_number: "SRV00009012"
     adapters:
       - switches: [connected-endpoints, connected-endpoints]
         switch_ports: [Ethernet1, Ethernet2]
@@ -204,13 +196,6 @@ servers:
         endpoint_ports: [Endpoint_port4]
         mode: trunk
   - name: OLD_SW-1/9
-    site: "Vancouver Campus - Building A"
-    location: "Network Room 1"
-    row: "A"
-    rack: "A04"
-    rack_unit: "38"
-    platform: "Generic 1U Server"
-    serial_number: "SRV00009019"
     adapters:
       - switches: [connected-endpoints, connected-endpoints]
         switch_ports: [Ethernet20, Ethernet21]
