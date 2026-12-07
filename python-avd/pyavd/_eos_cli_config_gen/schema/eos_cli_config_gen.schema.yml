@@ -4344,8 +4344,8 @@ keys:
                       keys:
                         traffic_allow_access_list:
                           type: str
-                          description: Name of standard access-list to apply when
-                            AAA times out.
+                          description: Name of IPv4 access-list to apply when AAA
+                            times out.
                     phone_action:
                       type: dict
                       $ref: eos_cli_config_gen#/keys/dot1x/keys/aaa/keys/unresponsive/keys/phone_action
