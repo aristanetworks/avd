@@ -30,13 +30,13 @@ if TYPE_CHECKING:  # pragma: no cover
     from ansible.template import Templar
 
     from pyavd._eos_designs.eos_designs_facts.get_facts import get_facts
-    from pyavd.api.pool_manager import PoolManager
+    from pyavd.api.pool_manager import PoolManager, RegisteringPoolManager
     from pyavd.api.schemas import AVDDesign
     from pyavd.j2filters import natural_sort
 
 try:
     from pyavd._eos_designs.eos_designs_facts.get_facts import get_facts
-    from pyavd.api.pool_manager import PoolManager
+    from pyavd.api.pool_manager import PoolManager, RegisteringPoolManager
     from pyavd.api.schemas import AVDDesign
     from pyavd.j2filters import natural_sort
 
@@ -106,7 +106,7 @@ class ActionModule(AVDActionPlugin):
         templar = get_templar(self, task_vars)
 
         self.logger.debug("Rendering eos_designs facts...")
-        pool_manager = PoolManager(Path(output_dir))
+        pool_manager = RegisteringPoolManager(Path(output_dir))
 
         avd_switch_facts = self.render_facts(all_inputs=all_inputs, all_hostvars=all_hostvars, pool_manager=pool_manager, templar=templar)
         self.logger.debug("Rendering eos_designs facts [done].")

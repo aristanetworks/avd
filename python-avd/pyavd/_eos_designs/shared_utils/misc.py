@@ -13,7 +13,7 @@ from pyavd._errors import AristaAvdError, AristaAvdInvalidInputsError, AristaAvd
 from pyavd._utils.default import default
 from pyavd._utils.password_utils.password import simple_7_encrypt
 from pyavd.api.interface_descriptions import InterfaceDescriptionData
-from pyavd.api.pool_manager import PoolManager
+from pyavd.api.pool_manager import PoolManager, PoolManagerRegistrationProtocol
 from pyavd.j2filters import range_expand
 
 if TYPE_CHECKING:
@@ -50,8 +50,8 @@ class MiscMixin(Protocol):
             Use 'id' from EosDesignsFacts or None
 
         If running under eos_designs_facts and pool manager is activated:
-            Use 'self.node_config.id' if set, since explicit IDs have already been reserved
-            and validated during pool preparation. Otherwise obtain a dynamic ID from the pool manager.
+            After registration, use explicit IDs directly and retrieve resolved dynamic assignments.
+            Without registration, request the configured ID and check that the pool manager honors it.
 
         If running under eos_designs_facts and pool manager is _not_ activated:
             Use 'self.node_config.id' which is the ID defined in the node type config or None.
@@ -68,10 +68,27 @@ class MiscMixin(Protocol):
                 msg = "'fabric_numbering.id.algorithm' is set to 'pool_manager' but no PoolManager instance is available."
                 raise AristaAvdError(msg)
 
-            if (node_id := self.node_config.id) is not None:
+            node_id = self.node_config.id
+            if isinstance(self.pool_manager, PoolManagerRegistrationProtocol) and self.pool_manager.registration_complete and node_id is not None:
                 return node_id
 
-            return self.pool_manager.get_assignment(pool_type="node_id_pools", shared_utils=self)
+            id_from_pool = self.pool_manager.get_assignment(pool_type="node_id_pools", shared_utils=self, requested_value=node_id)
+            if node_id is not None and node_id != id_from_pool:
+                pool = self.pool_manager.get_pool(pool_type="node_id_pools", shared_utils=self)
+                msg = (
+                    "When 'fabric_numbering.node_id.algorithm' is set to 'pool_manager', "
+                    "any explicitly configured 'id' is reserved in the pool to prevent duplicate allocations."
+                )
+                if (assignment := pool.get_assignment_by_value(node_id)) is None:
+                    msg += f" The given 'id: {node_id}' is not a valid Node ID for the Pool Manager."
+                else:
+                    msg += f" The given 'id: {node_id}' is already assigned to '{assignment.key.removeprefix('hostname=')}'."
+                msg += (
+                    f" The 'id' setting must either be removed or changed. If you prefer to keep the 'id' setting, the next available value is {id_from_pool}."
+                )
+                raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+
+            return id_from_pool
 
         # Pool manager is not activated. Return 'id' from node settings or None.
         return self.node_config.id

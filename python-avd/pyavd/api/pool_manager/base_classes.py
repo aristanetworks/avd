@@ -15,7 +15,7 @@ from pyavd.j2filters import natural_sort
 from ._errors import InvalidPoolValueError, PoolAssignmentConflictError
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Collection, Mapping
     from pathlib import Path
     from typing import Any
 
@@ -55,11 +55,11 @@ class Pool(Generic[T_ValueType]):
     def _is_value_available(self, value: T_ValueType) -> bool:
         return self._is_value_valid(value) and all(assignment.value != value for assignment in self.assignments.values())
 
-    def _next_available(self) -> T_ValueType:
+    def _next_available(self, occupied_values: Collection[T_ValueType] | None = None) -> T_ValueType:
         if self.collection.value_type is int:
             collection = cast("PoolCollection[int]", self.collection)
             assignments = cast("dict[str, PoolAssignment[int]]", self.assignments)
-            existing_ids = {assignment.value for assignment in assignments.values()}
+            existing_ids = {assignment.value for assignment in assignments.values()} if occupied_values is None else cast("Collection[int]", occupied_values)
             # Create a filterfalse generator from a range starting from the min_value, excluding the values that are already assigned.
             # Nothing will be iterated at this point, but the next(iter()) below will ask the generator for the first item.
             available_ids = filterfalse(
@@ -78,24 +78,28 @@ class Pool(Generic[T_ValueType]):
         msg = f"Currently we only support pools of Integers. Got {self.collection.value_type}."
         raise NotImplementedError(msg)
 
-    def prepare_assignments(self, requested_assignments: Mapping[str, T_ValueType]) -> dict[str, PoolAssignment[T_ValueType]]:
+    def prepare_assignments(self, requested_assignments: Mapping[str, T_ValueType | None]) -> dict[str, PoolAssignment[T_ValueType]]:
         """
-        Build assignments with explicit requests reserved, without modifying the pool.
+        Resolve a complete set of explicit and automatic requests without modifying the pool.
 
-        Retain requests matching existing assignments without revalidating them.
-        Release the previous assignments of all changed requests together to allow swaps and cycles.
-        All other assignments are retained, including stale entries until they are pruned when saving.
-        New and changed requests are validated against the retained assignments and each other.
+        None requests an automatic allocation. Retain existing automatic and matching explicit assignments
+        without revalidating them. Omitted keys and changed explicit assignments release their old values.
+        Reserve new explicit values together before allocating automatic misses.
         """
-        changed_requests = {key: value for key, value in requested_assignments.items() if key not in self.assignments or self.assignments[key].value != value}
-        if not changed_requests:
-            # Preserve identity: PoolManager uses it to detect whether assignments changed.
+        assignments = {
+            key: existing
+            for key, value in requested_assignments.items()
+            if (existing := self.assignments.get(key)) is not None and (value is None or existing.value == value)
+        }
+        if len(assignments) == len(self.assignments) == len(requested_assignments):
+            # Preserve identity: RegisteringPoolManager uses it to detect whether assignments changed.
             return self.assignments
 
-        assignments = {key: assignment for key, assignment in self.assignments.items() if key not in changed_requests}
         assigned_values = {assignment.value: assignment.key for assignment in assignments.values()}
 
-        for key, value in changed_requests.items():
+        for key, value in requested_assignments.items():
+            if value is None or key in assignments:
+                continue
             if not self._is_value_valid(value):
                 raise InvalidPoolValueError(key, value, self.pool_key)
 
@@ -104,6 +108,12 @@ class Pool(Generic[T_ValueType]):
 
             assignments[key] = self.collection.assignment_cls(key=key, value=value)
             assigned_values[value] = key
+
+        for key in requested_assignments:
+            if key not in assignments:
+                value = self._next_available(assigned_values)
+                assignments[key] = self.collection.assignment_cls(key=key, value=value)
+                assigned_values[value] = key
 
         return assignments
 
@@ -130,6 +140,10 @@ class Pool(Generic[T_ValueType]):
             self.assignments[key].accessed = True
 
         return self.assignments[key]
+
+    def get_assignment_by_value(self, value: T_ValueType) -> PoolAssignment[T_ValueType] | None:
+        """Returns the assignment with the given value if found in the pool."""
+        return next((assignment for assignment in self.assignments.values() if assignment.value == value), None)
 
     def _remove_stale_assignments(self) -> None:
         """
@@ -298,28 +312,33 @@ class PoolCollection(ABC, Generic[T_ValueType]):
 
     def __remove_stale_assignments(self) -> None:
         """Remove stale assignments from all pools in the collection and remove empty pools afterwards."""
-        len_before = len(self._pools)
-        non_empty_pools: dict[str, Pool] = {}
-        for pool_key, pool in self._pools.items():
+        for pool in self._pools.values():
             pool._remove_stale_assignments()
-            if pool.assignments:
-                non_empty_pools[pool_key] = pool
-        self._pools = non_empty_pools
+        self.__remove_empty_pools()
+
+    def __remove_empty_pools(self) -> None:
+        """Remove pool containers without assignments."""
+        len_before = len(self._pools)
+        self._pools = {key: pool for key, pool in self._pools.items() if pool.assignments}
         self.changed = self.changed or len_before != len(self._pools)
 
     def as_dict(self) -> dict[str, dict[str, T_ValueType]]:
         """Returns a dicts representing the pools."""
         return {pool_key: self._pools[pool_key].assignments_as_dict() for pool_key in natural_sort(self._pools)}
 
-    def save_updates(self, dumper_cls: type = CSafeDumper) -> bool:
+    def save_updates(self, dumper_cls: type = CSafeDumper, *, prune_stale_assignments: bool = True) -> bool:
         """
         Save data if anything changed. Returns a boolean telling if anything was changed.
 
-        Calls self._remove_stale_assignments first to ensure we save the cleaned data.
+        Prune unaccessed assignments by default. Registering managers have already resolved membership
+        and disable this step. Empty pool containers are always removed.
 
         Data is sorted to ensure a consistent layout.
         """
-        self.__remove_stale_assignments()
+        if prune_stale_assignments:
+            self.__remove_stale_assignments()
+        else:
+            self.__remove_empty_pools()
         if not self.changed:
             return False
 
@@ -337,9 +356,9 @@ class PoolCollection(ABC, Generic[T_ValueType]):
         self.changed = False
         return True
 
-    @abstractmethod
     def _assignment_error(self, error: InvalidPoolValueError | PoolAssignmentConflictError) -> AristaAvdInvalidInputsError:
-        """Translate a reservation failure into an input error with user-facing text and host context."""
+        """Override to translate registration failures into input errors with user-facing text and host context."""
+        raise error
 
     @staticmethod
     @abstractmethod

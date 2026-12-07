@@ -17,7 +17,7 @@ from yaml import CSafeLoader, load
 from pyavd._eos_designs.eos_designs_facts.get_facts import get_facts
 from pyavd._eos_designs.schema import EosDesigns
 from pyavd._utils.get import get
-from pyavd.api.pool_manager import PoolManager
+from pyavd.api.pool_manager import PoolManager, RegisteringPoolManager
 from pyavd.j2filters import natural_sort
 
 if TYPE_CHECKING:
@@ -155,7 +155,7 @@ class MoleculeScenario:
                 # Ignore members of the group IGNORE_IN_PYTEST from Molecule scenarios.
                 continue
             self.hosts.append(MoleculeHost(name=hostname, ansible_host=host, scenario=self))
-        self.pool_manager = PoolManager(self.path / "intended")
+        self.pool_manager = RegisteringPoolManager(self.path / "intended")
 
         self.extra_python_paths = []
         if (extra_python_paths_file := self.path / "extra_python_paths").exists():
