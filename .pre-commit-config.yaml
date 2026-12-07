@@ -196,7 +196,7 @@ repos:
         args: [".github"]
 
   - repo: https://github.com/pdm-project/pdm
-    rev: 2c33691a1b87dbe05190df69971c8053da32ac3f  # frozen: 2.29.7
+    rev: 13e42d73b045aa5d996cdfb442d0bd0cfd0c7344  # frozen: 2.29.8
     hooks:
       - id: pdm-export
         name: Extract requirements from pyavd/pyproject.toml to requirements.txt
