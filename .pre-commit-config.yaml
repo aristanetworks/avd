@@ -128,12 +128,9 @@ repos:
         # TODO: One day when we can have recent enough pip version
         # use --group dev or some othergroup to avoid maintaining this here
         # as well.
+        # Use patched 2.18 on Python 3.11 and patched 2.21 or newer on later Python versions.
         additional_dependencies:
-          - >-
-            ansible-core>=2.16.19,<2.23.0,!=2.17.*,!=2.19.*,
-            !=2.18.0.*,!=2.18.1.*,!=2.18.2.*,!=2.18.3.*,!=2.18.4.*,!=2.18.5.*,!=2.18.6.*,!=2.18.7.*,!=2.18.8.*,
-            !=2.18.9.*,!=2.18.10.*,!=2.18.11.*,!=2.18.12.*,!=2.18.13.*,!=2.18.14.*,!=2.18.15.*,!=2.18.16.*,!=2.18.17.*,
-            !=2.20.0.*,!=2.20.1.*,!=2.20.2.*,!=2.20.3.*,!=2.20.4.*,!=2.20.5.*,!=2.20.6.*,!=2.21.0.*
+          - 'ansible-core>=2.18.18,<2.23.0,!=2.19.*,!=2.20.*,!=2.21.0.*'
           - 'anta>=1.11.0'
           - 'coverage[toml]==7.18.0'
           - 'deepmerge>=1.1.1'
@@ -224,13 +221,9 @@ repos:
         language: python
         files: ^(ansible_collections/arista/avd/|tools/generate_collection_files\.py$)
         pass_filenames: false
-        # Let pip select a supported Ansible release compatible with the hook's Python.
+        # Use the same Ansible releases as the Pyright hook.
         additional_dependencies:
-          - >-
-            ansible-core>=2.16.19,<2.23.0,!=2.17.*,!=2.19.*,
-            !=2.18.0.*,!=2.18.1.*,!=2.18.2.*,!=2.18.3.*,!=2.18.4.*,!=2.18.5.*,!=2.18.6.*,!=2.18.7.*,!=2.18.8.*,
-            !=2.18.9.*,!=2.18.10.*,!=2.18.11.*,!=2.18.12.*,!=2.18.13.*,!=2.18.14.*,!=2.18.15.*,!=2.18.16.*,!=2.18.17.*,
-            !=2.20.0.*,!=2.20.1.*,!=2.20.2.*,!=2.20.3.*,!=2.20.4.*,!=2.20.5.*,!=2.20.6.*,!=2.21.0.*
+          - 'ansible-core>=2.18.18,<2.23.0,!=2.19.*,!=2.20.*,!=2.21.0.*'
 
       - id: docs-plugin-modules
         name: Build documentation for collection modules and action plugins.
