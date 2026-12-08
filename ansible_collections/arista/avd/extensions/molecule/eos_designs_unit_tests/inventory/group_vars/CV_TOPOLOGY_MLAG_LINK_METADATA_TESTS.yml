@@ -38,24 +38,6 @@ cv_topology:
       - name: "Ethernet4"
         neighbor: "cv-topology-mlag-link-metadata-tests-leaf1"
         neighbor_interface: "Ethernet7"
-  - hostname: "cv-topology-mlag-without-metadata-tests-leaf1"
-    platform: "vEOS-lab"
-    interfaces:
-      - name: "Ethernet7"
-        neighbor: "cv-topology-mlag-without-metadata-tests-leaf2"
-        neighbor_interface: "Ethernet4"
-      - name: "Ethernet8"
-        neighbor: "cv-topology-mlag-without-metadata-tests-leaf2"
-        neighbor_interface: "Ethernet3"
-  - hostname: "cv-topology-mlag-without-metadata-tests-leaf2"
-    platform: "vEOS-lab"
-    interfaces:
-      - name: "Ethernet3"
-        neighbor: "cv-topology-mlag-without-metadata-tests-leaf1"
-        neighbor_interface: "Ethernet8"
-      - name: "Ethernet4"
-        neighbor: "cv-topology-mlag-without-metadata-tests-leaf1"
-        neighbor_interface: "Ethernet7"
 
 l2leaf:
   defaults:
@@ -78,10 +60,4 @@ l2leaf:
         - name: "cv-topology-mlag-link-metadata-tests-leaf1"
           id: 1
         - name: "cv-topology-mlag-link-metadata-tests-leaf2"
-          id: 2
-    - group: "CV_TOPOLOGY_MLAG_WITHOUT_METADATA_TESTS"
-      nodes:
-        - name: "cv-topology-mlag-without-metadata-tests-leaf1"
-          id: 1
-        - name: "cv-topology-mlag-without-metadata-tests-leaf2"
           id: 2
