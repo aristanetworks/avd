@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from itertools import filterfalse
+from itertools import count, filterfalse
 from typing import TYPE_CHECKING, Generic, TypeVar, cast
 
 from yaml import CSafeDumper, CSafeLoader, dump, load
@@ -15,7 +15,7 @@ from pyavd.j2filters import natural_sort
 from ._errors import InvalidPoolValueError, PoolAssignmentConflictError
 
 if TYPE_CHECKING:
-    from collections.abc import Collection, Mapping
+    from collections.abc import Collection, Iterator, Mapping
     from pathlib import Path
     from typing import Any
 
@@ -56,24 +56,29 @@ class Pool(Generic[T_ValueType]):
         return self._is_value_valid(value) and all(assignment.value != value for assignment in self.assignments.values())
 
     def _next_available(self, occupied_values: Collection[T_ValueType] | None = None) -> T_ValueType:
+        """
+        Get the next available item.
+
+        Start a fresh iterator on each call to reflect changes in occupied values.
+        During registration, RegisteringPoolManager.resolve_assignments() instead
+        calls prepare_assignments(), which shares one iterator across automatic requests.
+        """
+        return next(self._next_available_iter(occupied_values))
+
+    def _next_available_iter(self, occupied_values: Collection[T_ValueType] | None = None) -> Iterator[T_ValueType]:
+        """Yield available values in ascending order, raising ValueError when the pool is exhausted."""
         if self.collection.value_type is int:
             collection = cast("PoolCollection[int]", self.collection)
             assignments = cast("dict[str, PoolAssignment[int]]", self.assignments)
             existing_ids = {assignment.value for assignment in assignments.values()} if occupied_values is None else cast("Collection[int]", occupied_values)
-            # Create a filterfalse generator from a range starting from the min_value, excluding the values that are already assigned.
-            # Nothing will be iterated at this point, but the next(iter()) below will ask the generator for the first item.
-            available_ids = filterfalse(
-                existing_ids.__contains__,
-                range(collection.min_value, collection.min_value + len(existing_ids) + 2),
-            )
-            next_available = next(iter(available_ids))
-            if collection.max_value is not None and next_available > collection.max_value:
-                msg = (
-                    f"No available values found within '{self.collection.pools_key}' with key '{self.pool_key}' "
-                    f"and range {collection.min_value}-{collection.max_value}."
-                )
-                raise ValueError(msg)
-            return cast("T_ValueType", next_available)
+            for next_available in filterfalse(existing_ids.__contains__, count(collection.min_value)):
+                if collection.max_value is not None and next_available > collection.max_value:
+                    msg = (
+                        f"No available values found within '{self.collection.pools_key}' with key '{self.pool_key}' "
+                        f"and range {collection.min_value}-{collection.max_value}."
+                    )
+                    raise ValueError(msg)
+                yield cast("T_ValueType", next_available)
 
         msg = f"Currently we only support pools of Integers. Got {self.collection.value_type}."
         raise NotImplementedError(msg)
@@ -109,11 +114,12 @@ class Pool(Generic[T_ValueType]):
             assignments[key] = self.collection.assignment_cls(key=key, value=value)
             assigned_values[value] = key
 
+        # Explicit values are reserved above, so one forward scan can serve all automatic requests.
+        available_values = self._next_available_iter(assigned_values)
         for key in requested_assignments:
             if key not in assignments:
-                value = self._next_available(assigned_values)
+                value = next(available_values)
                 assignments[key] = self.collection.assignment_cls(key=key, value=value)
-                assigned_values[value] = key
 
         return assignments
 
@@ -143,7 +149,10 @@ class Pool(Generic[T_ValueType]):
 
     def get_assignment_by_value(self, value: T_ValueType) -> PoolAssignment[T_ValueType] | None:
         """Returns the assignment with the given value if found in the pool."""
-        return next((assignment for assignment in self.assignments.values() if assignment.value == value), None)
+        return next(
+            (assignment for assignment in self.assignments.values() if assignment.value == value),
+            None,
+        )
 
     def _remove_stale_assignments(self) -> None:
         """
