@@ -17,6 +17,7 @@ repos:
         exclude: >-
           (?x)
           (ansible_collections/arista/avd/extensions/molecule
+          |(^|/)uv\.lock$
           |pickle$
           |^python-avd/pyavd/_schema/schemas\.rkyv$
           |python-avd/pyavd/_(eos_cli_config_gen|eos_designs)/schema/__init__.py
@@ -130,7 +131,7 @@ repos:
         additional_dependencies:
           - 'ansible-core>=2.16.0,<2.23.0'
           - 'anta>=1.11.0'
-          - 'coverage[toml]==7.17.5'
+          - 'coverage[toml]==7.18.0'
           - 'deepmerge>=1.1.1'
           - 'gitpython>=3.2.1'
           - 'jinja2>=3.1.6'
@@ -145,7 +146,7 @@ repos:
           - 'setuptools>=82.0.1'
 
   - repo: https://github.com/pycqa/pylint
-    rev: edc8e376ba4affd43bc07571bdf3a90efc281ba7  # frozen: v4.1.4
+    rev: 66f15584d893078464e0d8ceab88db0a8117e8ec  # frozen: v4.1.5
     hooks:
       - id: pylint # Use pylintrc file in repository
         name: Check for Linting errors on Python files outside the Ansible collection.
@@ -183,6 +184,7 @@ repos:
       - id: codespell
         name: Check for common misspellings in text files.
         args: [--config, .codespellrc]
+        exclude: (^|/)uv\.lock$
 
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
     rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8  # frozen: v1.33.1
@@ -194,7 +196,7 @@ repos:
         args: [".github"]
 
   - repo: https://github.com/pdm-project/pdm
-    rev: 2c33691a1b87dbe05190df69971c8053da32ac3f  # frozen: 2.29.7
+    rev: 13e42d73b045aa5d996cdfb442d0bd0cfd0c7344  # frozen: 2.29.8
     hooks:
       - id: pdm-export
         name: Extract requirements from pyavd/pyproject.toml to requirements.txt
