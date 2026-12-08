@@ -21487,9 +21487,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                         _fields: ClassVar[dict] = {"enabled": {"type": bool}, "route_map": {"type": str}, "include_leaked": {"type": bool}}
                         enabled: bool
+                        """Redistribute OSPFv3 leaked routes learned from external sources."""
                         route_map: str | None
                         include_leaked: bool | None
-                        """Include leaked routes while redistributing."""
+                        """This key is not used."""
 
                         if TYPE_CHECKING:
 
@@ -21507,9 +21508,9 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                                 Subclass of AvdModel.
 
                                 Args:
-                                    enabled: enabled
+                                    enabled: Redistribute OSPFv3 leaked routes learned from external sources.
                                     route_map: route_map
-                                    include_leaked: Include leaked routes while redistributing.
+                                    include_leaked: This key is not used.
 
                                 """
 
@@ -21518,6 +21519,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                         _fields: ClassVar[dict] = {"enabled": {"type": bool}, "route_map": {"type": str}}
                         enabled: bool
+                        """
+                        Redistribute OSPFv3 leaked routes learned from internal sources.
+                        Mutually exclusive with
+                        `ospfv3.enabled`.
+                        If both are set to `true`, `ospfv3.enabled` takes precedence.
+                        """
                         route_map: str | None
 
                         if TYPE_CHECKING:
@@ -21530,7 +21537,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                                 Subclass of AvdModel.
 
                                 Args:
-                                    enabled: enabled
+                                    enabled:
+                                       Redistribute OSPFv3 leaked routes learned from internal sources.
+                                       Mutually exclusive with
+                                       `ospfv3.enabled`.
+                                       If both are set to `true`, `ospfv3.enabled` takes precedence.
                                     route_map: route_map
 
                                 """
@@ -21540,6 +21551,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                         _fields: ClassVar[dict] = {"enabled": {"type": bool}, "route_map": {"type": str}}
                         enabled: bool
+                        """Redistribute OSPFv3 leaked routes learned from external NSSA sources."""
                         route_map: str | None
 
                         if TYPE_CHECKING:
@@ -21552,7 +21564,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                                 Subclass of AvdModel.
 
                                 Args:
-                                    enabled: enabled
+                                    enabled: Redistribute OSPFv3 leaked routes learned from external NSSA sources.
                                     route_map: route_map
 
                                 """
@@ -21565,25 +21577,18 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         "route_map": {"type": str},
                     }
                     enabled: bool | None
-                    """Redistribute OSPFv3 routes."""
+                    """
+                    Redistribute all OSPFv3 leaked routes.
+                    Mutually exclusive with `match_internal.enabled`.
+                    If both are
+                    set to `true`, `ospfv3.enabled` takes precedence.
+                    """
                     match_external: MatchExternal
-                    """
-                    Redistribute OSPFv3 routes learned from external sources.
-
-                    Subclass of AvdModel.
-                    """
+                    """Subclass of AvdModel."""
                     match_internal: MatchInternal
-                    """
-                    Redistribute OSPFv3 routes learned from internal sources.
-
-                    Subclass of AvdModel.
-                    """
+                    """Subclass of AvdModel."""
                     match_nssa_external: MatchNssaExternal
-                    """
-                    Redistribute OSPFv3 routes learned from external NSSA sources.
-
-                    Subclass of AvdModel.
-                    """
+                    """Subclass of AvdModel."""
                     route_map: str | None
 
                     if TYPE_CHECKING:
@@ -21604,19 +21609,14 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             Subclass of AvdModel.
 
                             Args:
-                                enabled: Redistribute OSPFv3 routes.
-                                match_external:
-                                   Redistribute OSPFv3 routes learned from external sources.
-
-                                   Subclass of AvdModel.
-                                match_internal:
-                                   Redistribute OSPFv3 routes learned from internal sources.
-
-                                   Subclass of AvdModel.
-                                match_nssa_external:
-                                   Redistribute OSPFv3 routes learned from external NSSA sources.
-
-                                   Subclass of AvdModel.
+                                enabled:
+                                   Redistribute all OSPFv3 leaked routes.
+                                   Mutually exclusive with `match_internal.enabled`.
+                                   If both are
+                                   set to `true`, `ospfv3.enabled` takes precedence.
+                                match_external: Subclass of AvdModel.
+                                match_internal: Subclass of AvdModel.
+                                match_nssa_external: Subclass of AvdModel.
                                 route_map: route_map
 
                             """
@@ -28270,6 +28270,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             "ip_access_group_in": {"type": str},
             "ipv6_access_group_in": {"type": str},
             "idle_timeout": {"type": int},
+            "login_timeout": {"type": int},
             "cipher": {"type": Cipher},
             "key_exchange": {"type": KeyExchange},
             "mac": {"type": Mac},
@@ -28289,6 +28290,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         """IPv6 standard or extended ACL Name."""
         idle_timeout: int | None
         """Idle timeout in minutes."""
+        login_timeout: int | None
+        """
+        Time in seconds allowed for a user to complete the SSH login before the connection is closed.
+        `0`
+        disables the login timeout and renders `no login timeout`.
+        """
         cipher: Cipher
         """
         Cryptographic ciphers for SSH to use.
@@ -28331,6 +28338,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 ip_access_group_in: str | UndefinedType | None = Undefined,
                 ipv6_access_group_in: str | UndefinedType | None = Undefined,
                 idle_timeout: int | UndefinedType | None = Undefined,
+                login_timeout: int | UndefinedType | None = Undefined,
                 cipher: Cipher | UndefinedType = Undefined,
                 key_exchange: KeyExchange | UndefinedType = Undefined,
                 mac: Mac | UndefinedType = Undefined,
@@ -28353,6 +28361,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     ip_access_group_in: IPv4 standard or extended ACL Name.
                     ipv6_access_group_in: IPv6 standard or extended ACL Name.
                     idle_timeout: Idle timeout in minutes.
+                    login_timeout:
+                       Time in seconds allowed for a user to complete the SSH login before the connection is closed.
+                       `0`
+                       disables the login timeout and renders `no login timeout`.
                     cipher:
                        Cryptographic ciphers for SSH to use.
 

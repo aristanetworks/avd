@@ -941,6 +941,7 @@ def build_validate_and_render_for_one_device(
     """
     if config.avd_design:
         from pyavd import validate_structured_config
+        from pyavd._errors import AristaAvdWarning
 
         device_avd_validated_inputs = typing.cast("AVDDesign", device_avd_validated_inputs)
 
@@ -959,6 +960,22 @@ def build_validate_and_render_for_one_device(
             dump_exception(e, config, "structured_config", device)
             return False
         finally:
+            avd_warnings = []
+            for warning in captured_warnings:
+                if issubclass(warning.category, AristaAvdWarning):
+                    avd_warnings.append(warning)
+                else:
+                    warnings.showwarning(
+                        warning.message,
+                        warning.category,
+                        warning.filename,
+                        warning.lineno,
+                        file=warning.file,
+                        line=warning.line,
+                    )
+
+            if avd_warnings:
+                dump_warnings(avd_warnings, config, "structured_config", device)
             # Free device_avd_validated_inputs - no longer needed after structured config is built
             del device_avd_validated_inputs
 
@@ -1088,6 +1105,13 @@ def dump_future_behavior_warnings(captured_warnings: list[warnings.WarningMessag
         for warning in future_behavior_warnings
     ]
     error_dir.joinpath(f"{stage}_future_behavior_warnings.txt").write_text("\n".join(err_lines) + "\n")
+def dump_warnings(warning_messages: list[warnings.WarningMessage], config: FabricConfig, stage: str, device: str) -> None:
+    """Dump AVD warning messages emitted during a build stage."""
+    error_dir = config.full_error_dir.joinpath(config.fabric_name)
+    error_dir = error_dir.joinpath(device) if device else error_dir
+    error_dir.mkdir(parents=True, exist_ok=True)
+    warning_lines = [str(warning.message) for warning in warning_messages]
+    error_dir.joinpath(f"{stage}_warnings.txt").write_text("\n".join(warning_lines), encoding="utf-8")
 
 
 def dump_violations(violations: list[pyavd_utils.validation.Violation], config: FabricConfig, stage: str, device: str) -> None:
