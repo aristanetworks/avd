@@ -1921,6 +1921,7 @@ class EosDesigns(EosDesignsRootModel):
             "remove_redundant_ipv4_unicast_for_peer_groups": {"type": bool, "default": False},
             "sort_snmp_acls_and_local_interfaces_by_vrf": {"type": bool, "default": False},
             "only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used": {"type": bool, "default": False},
+            "configure_monitor_session_ipv4_acl_from_catalog": {"type": bool, "default": False},
             "configure_ssh_settings_vrfs_ipv4_acl_from_catalog": {"type": bool, "default": False},
         }
         accept_dhcp_default_route_for_mgmt_ip_dhcp: bool
@@ -2149,6 +2150,16 @@ class EosDesigns(EosDesignsRootModel):
 
         Default value: `False`
         """
+        configure_monitor_session_ipv4_acl_from_catalog: bool
+        """
+        Available from AVD 6.6.0.
+        When enabled, raise an error if a monitor-session access group of type
+        `ip` references an ACL missing from `ipv4_acls`.
+        Configure the referenced ACL definition from
+        `ipv4_acls` for access groups of type `ip`.
+
+        Default value: `False`
+        """
         configure_ssh_settings_vrfs_ipv4_acl_from_catalog: bool
         """
         Available from AVD 6.6.0.
@@ -2189,6 +2200,7 @@ class EosDesigns(EosDesignsRootModel):
                 remove_redundant_ipv4_unicast_for_peer_groups: bool | UndefinedType = Undefined,
                 sort_snmp_acls_and_local_interfaces_by_vrf: bool | UndefinedType = Undefined,
                 only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used: bool | UndefinedType = Undefined,
+                configure_monitor_session_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
                 configure_ssh_settings_vrfs_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
             ) -> None:
                 """
@@ -2336,6 +2348,12 @@ class EosDesigns(EosDesignsRootModel):
                        VRF.
                        - AVD renders OOB IPv4 static routes only when `mgmt_ip` is configured (and other existing
                        route prerequisites are met).
+                    configure_monitor_session_ipv4_acl_from_catalog:
+                       Available from AVD 6.6.0.
+                       When enabled, raise an error if a monitor-session access group of type
+                       `ip` references an ACL missing from `ipv4_acls`.
+                       Configure the referenced ACL definition from
+                       `ipv4_acls` for access groups of type `ip`.
                     configure_ssh_settings_vrfs_ipv4_acl_from_catalog:
                        Available from AVD 6.6.0.
                        Configure ACLs referenced by `ssh_settings.vrfs[].ipv4_acl` from
@@ -4811,6 +4829,10 @@ class EosDesigns(EosDesignsRootModel):
                         Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                         _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}, "priority": {"type": int}}
                         type: Type | None
+                        """
+                        When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                        of type `ip` configure the referenced ACL from `ipv4_acls`.
+                        """
                         name: str | None
                         """ACL name."""
                         priority: int | None
@@ -4831,7 +4853,9 @@ class EosDesigns(EosDesignsRootModel):
                                 Subclass of AvdModel.
 
                                 Args:
-                                    type: type
+                                    type:
+                                       When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                       of type `ip` configure the referenced ACL from `ipv4_acls`.
                                     name: ACL name.
                                     priority: priority
 
@@ -4875,6 +4899,10 @@ class EosDesigns(EosDesignsRootModel):
                         Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                         _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}}
                         type: Type | None
+                        """
+                        When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                        of type `ip` configure the referenced ACL from `ipv4_acls`.
+                        """
                         name: str | None
                         """ACL name."""
 
@@ -4888,7 +4916,9 @@ class EosDesigns(EosDesignsRootModel):
                                 Subclass of AvdModel.
 
                                 Args:
-                                    type: type
+                                    type:
+                                       When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                       of type `ip` configure the referenced ACL from `ipv4_acls`.
                                     name: ACL name.
 
                                 """
@@ -32142,6 +32172,10 @@ class EosDesigns(EosDesignsRootModel):
                     Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                     _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}, "priority": {"type": int}}
                     type: Type | None
+                    """
+                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                    """
                     name: str | None
                     """ACL name."""
                     priority: int | None
@@ -32162,7 +32196,9 @@ class EosDesigns(EosDesignsRootModel):
                             Subclass of AvdModel.
 
                             Args:
-                                type: type
+                                type:
+                                   When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                   of type `ip` configure the referenced ACL from `ipv4_acls`.
                                 name: ACL name.
                                 priority: priority
 
@@ -32206,6 +32242,10 @@ class EosDesigns(EosDesignsRootModel):
                     Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                     _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}}
                     type: Type | None
+                    """
+                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                    """
                     name: str | None
                     """ACL name."""
 
@@ -32219,7 +32259,9 @@ class EosDesigns(EosDesignsRootModel):
                             Subclass of AvdModel.
 
                             Args:
-                                type: type
+                                type:
+                                   When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                   of type `ip` configure the referenced ACL from `ipv4_acls`.
                                 name: ACL name.
 
                             """
@@ -39288,6 +39330,10 @@ class EosDesigns(EosDesignsRootModel):
                             Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                             _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}, "priority": {"type": int}}
                             type: Type | None
+                            """
+                            When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                            of type `ip` configure the referenced ACL from `ipv4_acls`.
+                            """
                             name: str | None
                             """ACL name."""
                             priority: int | None
@@ -39308,7 +39354,9 @@ class EosDesigns(EosDesignsRootModel):
                                     Subclass of AvdModel.
 
                                     Args:
-                                        type: type
+                                        type:
+                                           When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                           of type `ip` configure the referenced ACL from `ipv4_acls`.
                                         name: ACL name.
                                         priority: priority
 
@@ -39352,6 +39400,10 @@ class EosDesigns(EosDesignsRootModel):
                             Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                             _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}}
                             type: Type | None
+                            """
+                            When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                            of type `ip` configure the referenced ACL from `ipv4_acls`.
+                            """
                             name: str | None
                             """ACL name."""
 
@@ -39365,7 +39417,9 @@ class EosDesigns(EosDesignsRootModel):
                                     Subclass of AvdModel.
 
                                     Args:
-                                        type: type
+                                        type:
+                                           When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                           of type `ip` configure the referenced ACL from `ipv4_acls`.
                                         name: ACL name.
 
                                     """
@@ -51947,6 +52001,10 @@ class EosDesigns(EosDesignsRootModel):
                     Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                     _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}, "priority": {"type": int}}
                     type: Type | None
+                    """
+                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                    """
                     name: str | None
                     """ACL name."""
                     priority: int | None
@@ -51967,7 +52025,9 @@ class EosDesigns(EosDesignsRootModel):
                             Subclass of AvdModel.
 
                             Args:
-                                type: type
+                                type:
+                                   When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                   of type `ip` configure the referenced ACL from `ipv4_acls`.
                                 name: ACL name.
                                 priority: priority
 
@@ -52011,6 +52071,10 @@ class EosDesigns(EosDesignsRootModel):
                     Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                     _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}}
                     type: Type | None
+                    """
+                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                    """
                     name: str | None
                     """ACL name."""
 
@@ -52024,7 +52088,9 @@ class EosDesigns(EosDesignsRootModel):
                             Subclass of AvdModel.
 
                             Args:
-                                type: type
+                                type:
+                                   When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                   of type `ip` configure the referenced ACL from `ipv4_acls`.
                                 name: ACL name.
 
                             """
@@ -54733,7 +54799,13 @@ class EosDesigns(EosDesignsRootModel):
 
         ClientVrfs._item_type = ClientVrfsItem
 
-        _fields: ClassVar[dict] = {"enabled": {"type": bool}, "vrfs": {"type": Vrfs}, "idle_timeout": {"type": int}, "client_vrfs": {"type": ClientVrfs}}
+        _fields: ClassVar[dict] = {
+            "enabled": {"type": bool},
+            "vrfs": {"type": Vrfs},
+            "idle_timeout": {"type": int},
+            "login_timeout": {"type": int},
+            "client_vrfs": {"type": ClientVrfs},
+        }
         enabled: bool | None
         """
         Explicitly enable or disable management ssh for all VRFs. By default EOS enables management ssh for
@@ -54743,6 +54815,12 @@ class EosDesigns(EosDesignsRootModel):
         """Subclass of AvdIndexedList with `VrfsItem` items. Primary key is `name` (`str`)."""
         idle_timeout: int | None
         """Idle timeout in minutes."""
+        login_timeout: int | None
+        """
+        Time in seconds allowed for a user to complete the SSH login before the connection is closed.
+        `0`
+        disables the login timeout and renders `no login timeout`.
+        """
         client_vrfs: ClientVrfs
         """Subclass of AvdIndexedList with `ClientVrfsItem` items. Primary key is `name` (`str`)."""
 
@@ -54754,6 +54832,7 @@ class EosDesigns(EosDesignsRootModel):
                 enabled: bool | UndefinedType | None = Undefined,
                 vrfs: Vrfs | UndefinedType = Undefined,
                 idle_timeout: int | UndefinedType | None = Undefined,
+                login_timeout: int | UndefinedType | None = Undefined,
                 client_vrfs: ClientVrfs | UndefinedType = Undefined,
             ) -> None:
                 """
@@ -54768,6 +54847,10 @@ class EosDesigns(EosDesignsRootModel):
                        all VRFs.
                     vrfs: Subclass of AvdIndexedList with `VrfsItem` items. Primary key is `name` (`str`).
                     idle_timeout: Idle timeout in minutes.
+                    login_timeout:
+                       Time in seconds allowed for a user to complete the SSH login before the connection is closed.
+                       `0`
+                       disables the login timeout and renders `no login timeout`.
                     client_vrfs: Subclass of AvdIndexedList with `ClientVrfsItem` items. Primary key is `name` (`str`).
 
                 """
@@ -85313,6 +85396,10 @@ class EosDesigns(EosDesignsRootModel):
                                 Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                                 _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}, "priority": {"type": int}}
                                 type: Type | None
+                                """
+                                When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                """
                                 name: str | None
                                 """ACL name."""
                                 priority: int | None
@@ -85333,7 +85420,9 @@ class EosDesigns(EosDesignsRootModel):
                                         Subclass of AvdModel.
 
                                         Args:
-                                            type: type
+                                            type:
+                                               When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                               of type `ip` configure the referenced ACL from `ipv4_acls`.
                                             name: ACL name.
                                             priority: priority
 
@@ -85377,6 +85466,10 @@ class EosDesigns(EosDesignsRootModel):
                                 Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                                 _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}}
                                 type: Type | None
+                                """
+                                When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                """
                                 name: str | None
                                 """ACL name."""
 
@@ -85390,7 +85483,9 @@ class EosDesigns(EosDesignsRootModel):
                                         Subclass of AvdModel.
 
                                         Args:
-                                            type: type
+                                            type:
+                                               When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                               of type `ip` configure the referenced ACL from `ipv4_acls`.
                                             name: ACL name.
 
                                         """
@@ -87717,6 +87812,10 @@ class EosDesigns(EosDesignsRootModel):
                                 Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                                 _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}, "priority": {"type": int}}
                                 type: Type | None
+                                """
+                                When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                """
                                 name: str | None
                                 """ACL name."""
                                 priority: int | None
@@ -87737,7 +87836,9 @@ class EosDesigns(EosDesignsRootModel):
                                         Subclass of AvdModel.
 
                                         Args:
-                                            type: type
+                                            type:
+                                               When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                               of type `ip` configure the referenced ACL from `ipv4_acls`.
                                             name: ACL name.
                                             priority: priority
 
@@ -87781,6 +87882,10 @@ class EosDesigns(EosDesignsRootModel):
                                 Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                                 _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}}
                                 type: Type | None
+                                """
+                                When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                """
                                 name: str | None
                                 """ACL name."""
 
@@ -87794,7 +87899,9 @@ class EosDesigns(EosDesignsRootModel):
                                         Subclass of AvdModel.
 
                                         Args:
-                                            type: type
+                                            type:
+                                               When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                               of type `ip` configure the referenced ACL from `ipv4_acls`.
                                             name: ACL name.
 
                                         """
@@ -94710,6 +94817,10 @@ class EosDesigns(EosDesignsRootModel):
                                     Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                                     _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}, "priority": {"type": int}}
                                     type: Type | None
+                                    """
+                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                    """
                                     name: str | None
                                     """ACL name."""
                                     priority: int | None
@@ -94730,7 +94841,9 @@ class EosDesigns(EosDesignsRootModel):
                                             Subclass of AvdModel.
 
                                             Args:
-                                                type: type
+                                                type:
+                                                   When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                                   of type `ip` configure the referenced ACL from `ipv4_acls`.
                                                 name: ACL name.
                                                 priority: priority
 
@@ -94774,6 +94887,10 @@ class EosDesigns(EosDesignsRootModel):
                                     Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                                     _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}}
                                     type: Type | None
+                                    """
+                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                    """
                                     name: str | None
                                     """ACL name."""
 
@@ -94789,7 +94906,9 @@ class EosDesigns(EosDesignsRootModel):
                                             Subclass of AvdModel.
 
                                             Args:
-                                                type: type
+                                                type:
+                                                   When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                                   of type `ip` configure the referenced ACL from `ipv4_acls`.
                                                 name: ACL name.
 
                                             """
@@ -126184,36 +126303,42 @@ class EosDesigns(EosDesignsRootModel):
     `avd_design_future.configure_ssh_settings_vrfs_ipv4_acl_from_catalog` is enabled.
     Field substitution
     is not supported for `ssh_settings` references.
+    Monitor sessions can also reference these access-
+    lists via `source_settings.access_group` or `session_settings.access_group` when
+    `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled and the access-group
+    `type` is `ip`.
+    Field substitution is not supported for `monitor_sessions` references.
 
-    The substitution is useful when assigning the same
-    access-list on multiple interfaces where certain fields require unique values.
-    When using
-    substitution, the interface name will be appended to the ACL name.
+    The
+    substitution is useful when assigning the same access-list on multiple interfaces where certain
+    fields require unique values.
+    When using substitution, the interface name will be appended to the
+    ACL name.
 
-    The "interface_ip" substitution
-    field is resolved per interface type:
-    - For SVIs: resolved from `ip_address`. If not set,
-    `ip_address_virtual` is used as a fallback.
-    - For network services L3 interfaces: resolved from the
-    node's entry in `ip_addresses`.
-    - For network services L3 port-channels: resolved from `ip_address`.
-    - For node type L3 interfaces and L3 port-channels: resolved from `ip_address`. If set to "dhcp" and
-    `dhcp_ip` is set for the interface, `dhcp_ip` is used.
-    If the required field is not set, the
-    substitution will fail with an error.
-
-    The "peer_ip" substitution field is resolved per interface
-    type:
-    - For SVIs: not supported. Substitution will fail with an error if used.
+    The "interface_ip" substitution field is resolved per interface type:
+    - For SVIs:
+    resolved from `ip_address`. If not set, `ip_address_virtual` is used as a fallback.
     - For network
-    services L3 interfaces and L3 port-channels: not supported. Substitution will fail with an error if
+    services L3 interfaces: resolved from the node's entry in `ip_addresses`.
+    - For network services L3
+    port-channels: resolved from `ip_address`.
+    - For node type L3 interfaces and L3 port-channels:
+    resolved from `ip_address`. If set to "dhcp" and `dhcp_ip` is set for the interface, `dhcp_ip` is
     used.
-    - For node type L3 interfaces and L3 port-channels: resolved from `peer_ip`.
-    If `peer_ip` is
-    not set on the interface, the substitution will fail with an error.
+    If the required field is not set, the substitution will fail with an error.
 
-    Subclass of AvdIndexedList with
-    `Ipv4AclsItem` items. Primary key is `name` (`str`).
+    The "peer_ip"
+    substitution field is resolved per interface type:
+    - For SVIs: not supported. Substitution will fail
+    with an error if used.
+    - For network services L3 interfaces and L3 port-channels: not supported.
+    Substitution will fail with an error if used.
+    - For node type L3 interfaces and L3 port-channels:
+    resolved from `peer_ip`.
+    If `peer_ip` is not set on the interface, the substitution will fail with
+    an error.
+
+    Subclass of AvdIndexedList with `Ipv4AclsItem` items. Primary key is `name` (`str`).
     """
     ipv4_prefix_list_catalog: Ipv4PrefixListCatalog
     """
@@ -128485,36 +128610,42 @@ class EosDesigns(EosDesignsRootModel):
                    `avd_design_future.configure_ssh_settings_vrfs_ipv4_acl_from_catalog` is enabled.
                    Field substitution
                    is not supported for `ssh_settings` references.
+                   Monitor sessions can also reference these access-
+                   lists via `source_settings.access_group` or `session_settings.access_group` when
+                   `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled and the access-group
+                   `type` is `ip`.
+                   Field substitution is not supported for `monitor_sessions` references.
 
-                   The substitution is useful when assigning the same
-                   access-list on multiple interfaces where certain fields require unique values.
-                   When using
-                   substitution, the interface name will be appended to the ACL name.
+                   The
+                   substitution is useful when assigning the same access-list on multiple interfaces where certain
+                   fields require unique values.
+                   When using substitution, the interface name will be appended to the
+                   ACL name.
 
-                   The "interface_ip" substitution
-                   field is resolved per interface type:
-                   - For SVIs: resolved from `ip_address`. If not set,
-                   `ip_address_virtual` is used as a fallback.
-                   - For network services L3 interfaces: resolved from the
-                   node's entry in `ip_addresses`.
-                   - For network services L3 port-channels: resolved from `ip_address`.
-                   - For node type L3 interfaces and L3 port-channels: resolved from `ip_address`. If set to "dhcp" and
-                   `dhcp_ip` is set for the interface, `dhcp_ip` is used.
-                   If the required field is not set, the
-                   substitution will fail with an error.
-
-                   The "peer_ip" substitution field is resolved per interface
-                   type:
-                   - For SVIs: not supported. Substitution will fail with an error if used.
+                   The "interface_ip" substitution field is resolved per interface type:
+                   - For SVIs:
+                   resolved from `ip_address`. If not set, `ip_address_virtual` is used as a fallback.
                    - For network
-                   services L3 interfaces and L3 port-channels: not supported. Substitution will fail with an error if
+                   services L3 interfaces: resolved from the node's entry in `ip_addresses`.
+                   - For network services L3
+                   port-channels: resolved from `ip_address`.
+                   - For node type L3 interfaces and L3 port-channels:
+                   resolved from `ip_address`. If set to "dhcp" and `dhcp_ip` is set for the interface, `dhcp_ip` is
                    used.
-                   - For node type L3 interfaces and L3 port-channels: resolved from `peer_ip`.
-                   If `peer_ip` is
-                   not set on the interface, the substitution will fail with an error.
+                   If the required field is not set, the substitution will fail with an error.
 
-                   Subclass of AvdIndexedList with
-                   `Ipv4AclsItem` items. Primary key is `name` (`str`).
+                   The "peer_ip"
+                   substitution field is resolved per interface type:
+                   - For SVIs: not supported. Substitution will fail
+                   with an error if used.
+                   - For network services L3 interfaces and L3 port-channels: not supported.
+                   Substitution will fail with an error if used.
+                   - For node type L3 interfaces and L3 port-channels:
+                   resolved from `peer_ip`.
+                   If `peer_ip` is not set on the interface, the substitution will fail with
+                   an error.
+
+                   Subclass of AvdIndexedList with `Ipv4AclsItem` items. Primary key is `name` (`str`).
                 ipv4_prefix_list_catalog:
                    IPv4 prefix-list catalog.
                    Note: Entries defined in `ipv4_prefix_list_catalog` are only rendered in

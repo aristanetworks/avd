@@ -28270,6 +28270,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             "ip_access_group_in": {"type": str},
             "ipv6_access_group_in": {"type": str},
             "idle_timeout": {"type": int},
+            "login_timeout": {"type": int},
             "cipher": {"type": Cipher},
             "key_exchange": {"type": KeyExchange},
             "mac": {"type": Mac},
@@ -28289,6 +28290,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         """IPv6 standard or extended ACL Name."""
         idle_timeout: int | None
         """Idle timeout in minutes."""
+        login_timeout: int | None
+        """
+        Time in seconds allowed for a user to complete the SSH login before the connection is closed.
+        `0`
+        disables the login timeout and renders `no login timeout`.
+        """
         cipher: Cipher
         """
         Cryptographic ciphers for SSH to use.
@@ -28331,6 +28338,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 ip_access_group_in: str | UndefinedType | None = Undefined,
                 ipv6_access_group_in: str | UndefinedType | None = Undefined,
                 idle_timeout: int | UndefinedType | None = Undefined,
+                login_timeout: int | UndefinedType | None = Undefined,
                 cipher: Cipher | UndefinedType = Undefined,
                 key_exchange: KeyExchange | UndefinedType = Undefined,
                 mac: Mac | UndefinedType = Undefined,
@@ -28353,6 +28361,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     ip_access_group_in: IPv4 standard or extended ACL Name.
                     ipv6_access_group_in: IPv6 standard or extended ACL Name.
                     idle_timeout: Idle timeout in minutes.
+                    login_timeout:
+                       Time in seconds allowed for a user to complete the SSH login before the connection is closed.
+                       `0`
+                       disables the login timeout and renders `no login timeout`.
                     cipher:
                        Cryptographic ciphers for SSH to use.
 
