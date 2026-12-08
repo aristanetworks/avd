@@ -1922,6 +1922,7 @@ class EosDesigns(EosDesignsRootModel):
             "sort_snmp_acls_and_local_interfaces_by_vrf": {"type": bool, "default": False},
             "only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used": {"type": bool, "default": False},
             "configure_monitor_session_ipv4_acl_from_catalog": {"type": bool, "default": False},
+            "configure_monitor_session_mac_acl_from_catalog": {"type": bool, "default": False},
             "configure_ssh_settings_vrfs_ipv4_acl_from_catalog": {"type": bool, "default": False},
         }
         accept_dhcp_default_route_for_mgmt_ip_dhcp: bool
@@ -2160,6 +2161,16 @@ class EosDesigns(EosDesignsRootModel):
 
         Default value: `False`
         """
+        configure_monitor_session_mac_acl_from_catalog: bool
+        """
+        Available from AVD 6.6.0.
+        When enabled, raise an error if a monitor-session access group of type
+        `mac` references an ACL missing from `mac_acls`.
+        Configure the referenced ACL definition from
+        `mac_acls` for access groups of type `mac`.
+
+        Default value: `False`
+        """
         configure_ssh_settings_vrfs_ipv4_acl_from_catalog: bool
         """
         Available from AVD 6.6.0.
@@ -2201,6 +2212,7 @@ class EosDesigns(EosDesignsRootModel):
                 sort_snmp_acls_and_local_interfaces_by_vrf: bool | UndefinedType = Undefined,
                 only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used: bool | UndefinedType = Undefined,
                 configure_monitor_session_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
+                configure_monitor_session_mac_acl_from_catalog: bool | UndefinedType = Undefined,
                 configure_ssh_settings_vrfs_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
             ) -> None:
                 """
@@ -2354,6 +2366,12 @@ class EosDesigns(EosDesignsRootModel):
                        `ip` references an ACL missing from `ipv4_acls`.
                        Configure the referenced ACL definition from
                        `ipv4_acls` for access groups of type `ip`.
+                    configure_monitor_session_mac_acl_from_catalog:
+                       Available from AVD 6.6.0.
+                       When enabled, raise an error if a monitor-session access group of type
+                       `mac` references an ACL missing from `mac_acls`.
+                       Configure the referenced ACL definition from
+                       `mac_acls` for access groups of type `mac`.
                     configure_ssh_settings_vrfs_ipv4_acl_from_catalog:
                        Available from AVD 6.6.0.
                        Configure ACLs referenced by `ssh_settings.vrfs[].ipv4_acl` from
@@ -4994,6 +5012,9 @@ class EosDesigns(EosDesignsRootModel):
                         """
                         When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                         of type `ip` configure the referenced ACL from `ipv4_acls`.
+                        When
+                        `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                        `mac` configure the referenced ACL from `mac_acls`.
                         """
                         name: str | None
                         """ACL name."""
@@ -5018,6 +5039,9 @@ class EosDesigns(EosDesignsRootModel):
                                     type:
                                        When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                        of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                       When
+                                       `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                       `mac` configure the referenced ACL from `mac_acls`.
                                     name: ACL name.
                                     priority: priority
 
@@ -5064,6 +5088,9 @@ class EosDesigns(EosDesignsRootModel):
                         """
                         When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                         of type `ip` configure the referenced ACL from `ipv4_acls`.
+                        When
+                        `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                        `mac` configure the referenced ACL from `mac_acls`.
                         """
                         name: str | None
                         """ACL name."""
@@ -5081,6 +5108,9 @@ class EosDesigns(EosDesignsRootModel):
                                     type:
                                        When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                        of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                       When
+                                       `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                       `mac` configure the referenced ACL from `mac_acls`.
                                     name: ACL name.
 
                                 """
@@ -32497,6 +32527,9 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                     of type `ip` configure the referenced ACL from `ipv4_acls`.
+                    When
+                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                    `mac` configure the referenced ACL from `mac_acls`.
                     """
                     name: str | None
                     """ACL name."""
@@ -32521,6 +32554,9 @@ class EosDesigns(EosDesignsRootModel):
                                 type:
                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                   When
+                                   `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                   `mac` configure the referenced ACL from `mac_acls`.
                                 name: ACL name.
                                 priority: priority
 
@@ -32567,6 +32603,9 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                     of type `ip` configure the referenced ACL from `ipv4_acls`.
+                    When
+                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                    `mac` configure the referenced ACL from `mac_acls`.
                     """
                     name: str | None
                     """ACL name."""
@@ -32584,6 +32623,9 @@ class EosDesigns(EosDesignsRootModel):
                                 type:
                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                   When
+                                   `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                   `mac` configure the referenced ACL from `mac_acls`.
                                 name: ACL name.
 
                             """
@@ -39655,6 +39697,9 @@ class EosDesigns(EosDesignsRootModel):
                             """
                             When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                             of type `ip` configure the referenced ACL from `ipv4_acls`.
+                            When
+                            `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                            `mac` configure the referenced ACL from `mac_acls`.
                             """
                             name: str | None
                             """ACL name."""
@@ -39679,6 +39724,9 @@ class EosDesigns(EosDesignsRootModel):
                                         type:
                                            When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                            of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                           When
+                                           `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                           `mac` configure the referenced ACL from `mac_acls`.
                                         name: ACL name.
                                         priority: priority
 
@@ -39725,6 +39773,9 @@ class EosDesigns(EosDesignsRootModel):
                             """
                             When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                             of type `ip` configure the referenced ACL from `ipv4_acls`.
+                            When
+                            `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                            `mac` configure the referenced ACL from `mac_acls`.
                             """
                             name: str | None
                             """ACL name."""
@@ -39742,6 +39793,9 @@ class EosDesigns(EosDesignsRootModel):
                                         type:
                                            When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                            of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                           When
+                                           `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                           `mac` configure the referenced ACL from `mac_acls`.
                                         name: ACL name.
 
                                     """
@@ -52486,6 +52540,9 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                     of type `ip` configure the referenced ACL from `ipv4_acls`.
+                    When
+                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                    `mac` configure the referenced ACL from `mac_acls`.
                     """
                     name: str | None
                     """ACL name."""
@@ -52510,6 +52567,9 @@ class EosDesigns(EosDesignsRootModel):
                                 type:
                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                   When
+                                   `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                   `mac` configure the referenced ACL from `mac_acls`.
                                 name: ACL name.
                                 priority: priority
 
@@ -52556,6 +52616,9 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                     of type `ip` configure the referenced ACL from `ipv4_acls`.
+                    When
+                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                    `mac` configure the referenced ACL from `mac_acls`.
                     """
                     name: str | None
                     """ACL name."""
@@ -52573,6 +52636,9 @@ class EosDesigns(EosDesignsRootModel):
                                 type:
                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                   When
+                                   `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                   `mac` configure the referenced ACL from `mac_acls`.
                                 name: ACL name.
 
                             """
@@ -86048,6 +86114,9 @@ class EosDesigns(EosDesignsRootModel):
                                 """
                                 When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                 of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                When
+                                `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                `mac` configure the referenced ACL from `mac_acls`.
                                 """
                                 name: str | None
                                 """ACL name."""
@@ -86072,6 +86141,9 @@ class EosDesigns(EosDesignsRootModel):
                                             type:
                                                When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                                of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                               When
+                                               `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                               `mac` configure the referenced ACL from `mac_acls`.
                                             name: ACL name.
                                             priority: priority
 
@@ -86118,6 +86190,9 @@ class EosDesigns(EosDesignsRootModel):
                                 """
                                 When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                 of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                When
+                                `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                `mac` configure the referenced ACL from `mac_acls`.
                                 """
                                 name: str | None
                                 """ACL name."""
@@ -86135,6 +86210,9 @@ class EosDesigns(EosDesignsRootModel):
                                             type:
                                                When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                                of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                               When
+                                               `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                               `mac` configure the referenced ACL from `mac_acls`.
                                             name: ACL name.
 
                                         """
@@ -88631,6 +88709,9 @@ class EosDesigns(EosDesignsRootModel):
                                 """
                                 When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                 of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                When
+                                `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                `mac` configure the referenced ACL from `mac_acls`.
                                 """
                                 name: str | None
                                 """ACL name."""
@@ -88655,6 +88736,9 @@ class EosDesigns(EosDesignsRootModel):
                                             type:
                                                When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                                of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                               When
+                                               `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                               `mac` configure the referenced ACL from `mac_acls`.
                                             name: ACL name.
                                             priority: priority
 
@@ -88701,6 +88785,9 @@ class EosDesigns(EosDesignsRootModel):
                                 """
                                 When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                 of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                When
+                                `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                `mac` configure the referenced ACL from `mac_acls`.
                                 """
                                 name: str | None
                                 """ACL name."""
@@ -88718,6 +88805,9 @@ class EosDesigns(EosDesignsRootModel):
                                             type:
                                                When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                                of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                               When
+                                               `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                               `mac` configure the referenced ACL from `mac_acls`.
                                             name: ACL name.
 
                                         """
@@ -95636,6 +95726,9 @@ class EosDesigns(EosDesignsRootModel):
                                     """
                                     When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                     of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                    When
+                                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                    `mac` configure the referenced ACL from `mac_acls`.
                                     """
                                     name: str | None
                                     """ACL name."""
@@ -95660,6 +95753,9 @@ class EosDesigns(EosDesignsRootModel):
                                                 type:
                                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                                   When
+                                                   `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                                   `mac` configure the referenced ACL from `mac_acls`.
                                                 name: ACL name.
                                                 priority: priority
 
@@ -95706,6 +95802,9 @@ class EosDesigns(EosDesignsRootModel):
                                     """
                                     When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                     of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                    When
+                                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                    `mac` configure the referenced ACL from `mac_acls`.
                                     """
                                     name: str | None
                                     """ACL name."""
@@ -95725,6 +95824,9 @@ class EosDesigns(EosDesignsRootModel):
                                                 type:
                                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                                   When
+                                                   `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                                   `mac` configure the referenced ACL from `mac_acls`.
                                                 name: ACL name.
 
                                             """
@@ -127335,11 +127437,15 @@ class EosDesigns(EosDesignsRootModel):
     """
     MAC access-lists.
     These can be referenced under `network_ports/connected_endpoints`.
-    A MAC ACL is
-    only configured when it is referenced.
+    Monitor
+    sessions can also reference MAC access-lists via `source_settings.access_group` or
+    `session_settings.access_group` when
+    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled and the access-group
+    `type` is `mac`.
+    A MAC ACL is only configured when it is referenced.
 
-    Subclass of AvdIndexedList with `MacAclsItem` items. Primary
-    key is `name` (`str`).
+    Subclass of AvdIndexedList
+    with `MacAclsItem` items. Primary key is `name` (`str`).
     """
     mac_address_table: EosCliConfigGen.MacAddressTable
     management_eapi: ManagementEapi
@@ -129592,11 +129698,15 @@ class EosDesigns(EosDesignsRootModel):
                 mac_acls:
                    MAC access-lists.
                    These can be referenced under `network_ports/connected_endpoints`.
-                   A MAC ACL is
-                   only configured when it is referenced.
+                   Monitor
+                   sessions can also reference MAC access-lists via `source_settings.access_group` or
+                   `session_settings.access_group` when
+                   `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled and the access-group
+                   `type` is `mac`.
+                   A MAC ACL is only configured when it is referenced.
 
-                   Subclass of AvdIndexedList with `MacAclsItem` items. Primary
-                   key is `name` (`str`).
+                   Subclass of AvdIndexedList
+                   with `MacAclsItem` items. Primary key is `name` (`str`).
                 mac_address_table: mac_address_table
                 management_eapi:
                    Default is HTTPS management eAPI enabled.

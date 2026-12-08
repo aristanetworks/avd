@@ -176,6 +176,13 @@ keys:
           When enabled, raise an error if a monitor-session access group of type `ip` references an ACL missing from `ipv4_acls`.
           Configure the referenced ACL definition from `ipv4_acls` for access groups of type `ip`.
         default: false
+      configure_monitor_session_mac_acl_from_catalog:
+        type: bool
+        description: |-
+          Available from AVD 6.6.0.
+          When enabled, raise an error if a monitor-session access group of type `mac` references an ACL missing from `mac_acls`.
+          Configure the referenced ACL definition from `mac_acls` for access groups of type `mac`.
+        default: false
       configure_ssh_settings_vrfs_ipv4_acl_from_catalog:
         type: bool
         default: false
