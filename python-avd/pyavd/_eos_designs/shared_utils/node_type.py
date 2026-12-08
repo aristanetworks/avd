@@ -141,7 +141,9 @@ class NodeTypeMixin(Protocol):
         <node_type_key>.nodes.[].vtep and
         node_type_keys.<node_type_key>.vtep.
         """
-        return default(self.node_config.vtep, self.node_type_key_data.vtep)
+        if self.overlay_routing_protocol != "none":
+            return default(self.node_config.vtep, self.node_type_key_data.vtep)
+        return False
 
     @cached_property
     def hint_type(self: SharedUtilsProtocol) -> str | None:
