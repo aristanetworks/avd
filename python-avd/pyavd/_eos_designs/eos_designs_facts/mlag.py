@@ -68,34 +68,6 @@ class MlagMixin(EosDesignsFactsProtocol, Protocol):
 
     @remove_cached_property_type
     @cached_property
-    def mlag_interfaces_metadata(self: EosDesignsFactsGeneratorProtocol) -> EosDesignsFactsProtocol.MlagInterfacesMetadata:
-        """
-        Combine shared defaults with named interface overrides and publish metadata on the MLAG primary.
-
-        Entries use primary interface names so interface ordering does not affect link mapping.
-        Metadata configured on the secondary is ignored. Both nodes use the primary's published metadata.
-        """
-        mlag_interfaces_metadata = EosDesignsFactsProtocol.MlagInterfacesMetadata()
-        if self.shared_utils.mlag_role != "primary":
-            return mlag_interfaces_metadata
-
-        metadata_defaults = self.shared_utils.node_config.mlag_metadata
-        metadata_overrides = self.shared_utils.node_config.mlag_interfaces_metadata
-        if not metadata_defaults and not metadata_overrides:
-            return mlag_interfaces_metadata
-
-        for interface in self.shared_utils.mlag_interfaces:
-            link_metadata = metadata_defaults._deepcopy()
-            if interface_metadata := metadata_overrides.get(interface, default=None):
-                link_metadata._deepmerge(interface_metadata._cast_as(type(link_metadata), ignore_extra_keys=True))
-            link_metadata._strip_empties()
-            if link_metadata:
-                mlag_interfaces_metadata.append(link_metadata._cast_as(EosDesignsFactsProtocol.MlagInterfacesMetadataItem)._update(name=interface))
-
-        return mlag_interfaces_metadata
-
-    @remove_cached_property_type
-    @cached_property
     def mlag_ip(self: EosDesignsFactsGeneratorProtocol) -> str | None:
         """Exposed in avd_switch_facts."""
         if self.shared_utils.mlag:

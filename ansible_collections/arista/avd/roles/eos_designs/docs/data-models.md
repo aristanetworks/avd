@@ -642,39 +642,6 @@ schemas/avd_design/docs/tables/node-type-uplink-configuration.md
 
 ### Node type L2 and MLAG configuration
 
-Configure shared `mlag_metadata` and per-interface `mlag_interfaces_metadata` on the MLAG node group or the MLAG primary node,
-directly (`nodes[]` or `devices[]`) or through a device profile.
-The primary node's resolved configuration, including inherited defaults, node-group settings, and device profiles, supplies metadata for both ends of each link.
-Metadata configured on the MLAG secondary node is ignored.
-Per-interface entries match the MLAG primary node's interface names.
-Shared settings inherit field by field. Per-interface entries inherit by `name`, with more specific settings taking precedence.
-Each interface inherits any remaining unset fields from `mlag_metadata`.
-With CloudVision topology, each entry also applies to the secondary interface connected to the named primary interface.
-Entries for interfaces that are not resolved MLAG interfaces on the primary node are ignored.
-The properties are exposed under `ethernet_interfaces[].metadata` on the physical MLAG member interfaces.
-In the inputs, `transceiver` identifies the MLAG primary node's transceiver and `peer_transceiver` identifies the MLAG secondary node's transceiver.
-On the MLAG secondary node, these two values are swapped. The `media` and `cable_path` values are the same at both ends.
-
-```yaml
-l3leaf:
-  node_groups:
-    - group: "MLAG_PAIR"
-      mlag_metadata:
-        transceiver: "Arista SFP-10G-SR"
-        peer_transceiver: "Arista SFP-10G-SRL"
-        media: "OM4"
-      mlag_interfaces_metadata:
-        - name: "Ethernet3"
-          cable_path: "A"
-        - name: "Ethernet4"
-          cable_path: "B"
-      nodes:
-        - name: "leaf1"
-          mlag_interfaces: ["Ethernet3-4"]
-        - name: "leaf2"
-          mlag_interfaces: ["Ethernet7-8"]
-```
-
 !!! tip
     Alternate addressing schemes are available at [`fabric_ip_addressing`](#fabric-ip-addressing).
 

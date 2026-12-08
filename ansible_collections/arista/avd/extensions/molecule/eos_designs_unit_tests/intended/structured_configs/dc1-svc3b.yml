@@ -27,10 +27,6 @@ ethernet_interfaces:
     peer: dc1-svc3a
     peer_interface: Ethernet53/1
     peer_type: mlag_peer
-    transceiver: Arista QSFP-100G-XSR4
-    peer_transceiver: Arista QSFP-100G-SR4
-    media: OM4
-    cable_path: A
 - name: Ethernet54/1
   description: MLAG_PEER_dc1-svc3a_Ethernet54/1
   shutdown: false
@@ -42,7 +38,6 @@ ethernet_interfaces:
     peer: dc1-svc3a
     peer_interface: Ethernet54/1
     peer_type: mlag_peer
-    peer_transceiver: Arista QSFP-100G-SR4
 - name: Ethernet7
   description: DC1-L2LEAF2A_Ethernet2
   shutdown: false

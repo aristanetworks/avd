@@ -186,14 +186,6 @@ l3leaf:
       bgp_as: 65103
       mlag_port_channel_id: 2000
       mlag_domain_id: custom_mlag_domain_id
-      mlag_interfaces_metadata:
-        - name: "Ethernet53/1"
-          transceiver: "Arista QSFP-100G-SR4"
-          peer_transceiver: "Arista QSFP-100G-XSR4"
-          media: "OM4"
-          cable_path: "A"
-        - name: "Ethernet54/1"
-          transceiver: "Arista QSFP-100G-SR4"
       filter:
         tenants: [Tenant_A, Tenant_B, Tenant_C]
         tags: [opzone, web, app, db, vmotion, nfs, wan, erp3, svc3only]

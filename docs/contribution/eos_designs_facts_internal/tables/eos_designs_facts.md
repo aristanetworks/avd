@@ -51,12 +51,6 @@
     | [<samp>mlag_port_channel_id</samp>](## "mlag_port_channel_id") | Integer |  |  |  |  |
     | [<samp>mlag_interfaces</samp>](## "mlag_interfaces") | List, items: String |  |  |  |  |
     | [<samp>&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "mlag_interfaces.[]") | String |  |  |  |  |
-    | [<samp>mlag_interfaces_metadata</samp>](## "mlag_interfaces_metadata") | List, items: Dictionary |  |  |  | Physical link metadata published by the MLAG primary node for both MLAG nodes. |
-    | [<samp>&nbsp;&nbsp;-&nbsp;name</samp>](## "mlag_interfaces_metadata.[].name") | String | Required, Unique |  |  | Interface name on the MLAG primary node. Range syntax is not supported. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "mlag_interfaces_metadata.[].transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "mlag_interfaces_metadata.[].peer_transceiver") | String |  |  |  | Transceiver on the MLAG secondary node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "mlag_interfaces_metadata.[].media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "mlag_interfaces_metadata.[].cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
     | [<samp>mlag_ip</samp>](## "mlag_ip") | String |  |  |  |  |
     | [<samp>mlag_l3_ip</samp>](## "mlag_l3_ip") | String |  |  |  |  |
     | [<samp>mlag_switch_ids</samp>](## "mlag_switch_ids") | Dictionary |  |  |  | The switch ids of both primary and secondary switches for a this node group. |
@@ -254,24 +248,6 @@
     mlag_port_channel_id: <int>
     mlag_interfaces:
       - <str>
-
-    # Physical link metadata published by the MLAG primary node for both MLAG nodes.
-    mlag_interfaces_metadata:
-
-        # Interface name on the MLAG primary node. Range syntax is not supported.
-      - name: <str; required; unique>
-
-        # Transceiver on the MLAG primary node.
-        transceiver: <str>
-
-        # Transceiver on the MLAG secondary node.
-        peer_transceiver: <str>
-
-        # Physical medium used for the link, such as SM, OM4, or Cat6.
-        media: <str>
-
-        # Identifier of the physical route between the two interfaces.
-        cable_path: <str>
     mlag_ip: <str>
     mlag_l3_ip: <str>
 

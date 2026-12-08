@@ -17,17 +17,6 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_ibgp_origin_incomplete</samp>](## "<node_type_keys.key>.defaults.mlag_ibgp_origin_incomplete") | Boolean |  | `True` |  | Set origin of routes received from MLAG iBGP peer to incomplete.<br>The purpose is to optimize routing for leaf loopbacks from spine perspective and<br>avoid suboptimal routing via peerlink for control plane traffic.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces</samp>](## "<node_type_keys.key>.defaults.mlag_interfaces") | List, items: String |  |  |  | Each list item supports range syntax that can be expanded into a list of interfaces.<br>Required when MLAG leafs are present in the topology.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "<node_type_keys.key>.defaults.mlag_interfaces.[]") | String |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_metadata</samp>](## "<node_type_keys.key>.defaults.mlag_metadata") | Dictionary |  |  |  | Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary node toward the MLAG secondary node.<br>The primary node's resolved metadata is used for both ends of the link.<br>On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.<br>Unset fields are inherited from node groups, node type defaults, or device profiles.<br>Per-interface settings in `mlag_interfaces_metadata` take precedence.<br>Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.<br>Metadata configured on the MLAG secondary node is ignored. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "<node_type_keys.key>.defaults.mlag_metadata.transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "<node_type_keys.key>.defaults.mlag_metadata.peer_transceiver") | String |  |  |  | Transceiver on the MLAG secondary node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "<node_type_keys.key>.defaults.mlag_metadata.media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "<node_type_keys.key>.defaults.mlag_metadata.cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces_metadata</samp>](## "<node_type_keys.key>.defaults.mlag_interfaces_metadata") | List, items: Dictionary |  |  |  | Physical link metadata overrides matched by the MLAG primary node's interface name.<br>Unset fields are inherited from the matching interface entry in node groups, node type defaults, or device profiles, then from `mlag_metadata`.<br>The primary node's resolved metadata is used for both ends of the link.<br>Metadata configured on the MLAG secondary node is ignored.<br>With CloudVision topology, each entry also applies to the secondary interface connected to the named primary interface.<br>Entries for interfaces that are not resolved MLAG interfaces on the primary node are ignored. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;name</samp>](## "<node_type_keys.key>.defaults.mlag_interfaces_metadata.[].name") | String | Required, Unique |  |  | Interface name on the MLAG primary node. Range syntax is not supported. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "<node_type_keys.key>.defaults.mlag_interfaces_metadata.[].transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "<node_type_keys.key>.defaults.mlag_interfaces_metadata.[].peer_transceiver") | String |  |  |  | Transceiver on the MLAG secondary node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "<node_type_keys.key>.defaults.mlag_interfaces_metadata.[].media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "<node_type_keys.key>.defaults.mlag_interfaces_metadata.[].cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces_speed</samp>](## "<node_type_keys.key>.defaults.mlag_interfaces_speed") | String |  |  | Valid Values:<br>- <code>100full</code><br>- <code>100g</code><br>- <code>100g-1</code><br>- <code>100g-2</code><br>- <code>100g-4</code><br>- <code>100half</code><br>- <code>10full</code><br>- <code>10g</code><br>- <code>10half</code><br>- <code>1g</code><br>- <code>200g</code><br>- <code>200g-2</code><br>- <code>200g-4</code><br>- <code>25g</code><br>- <code>400g</code><br>- <code>400g-4</code><br>- <code>400g-8</code><br>- <code>40g</code><br>- <code>50g</code><br>- <code>50g-1</code><br>- <code>50g-2</code><br>- <code>800g-8</code><br>- <code>sfp-1000baset auto 100full</code><br>- <code>1.6t-8</code><br>- <code>100mfull</code><br>- <code>100mhalf</code><br>- <code>10mfull</code><br>- <code>10mhalf</code><br>- <code>200g-1</code><br>- <code>400g-2</code><br>- <code>40g-4</code><br>- <code>800g-4</code><br>- <code>auto</code><br>- <code>auto 10000full</code><br>- <code>auto 1000full</code><br>- <code>auto 100full</code><br>- <code>auto 100g-1</code><br>- <code>auto 100g-2</code><br>- <code>auto 100g-4</code><br>- <code>auto 100gfull</code><br>- <code>auto 100half</code><br>- <code>auto 10full</code><br>- <code>auto 10gfull</code><br>- <code>auto 10half</code><br>- <code>auto 1gfull</code><br>- <code>auto 2.5gfull</code><br>- <code>auto 200g-2</code><br>- <code>auto 200g-4</code><br>- <code>auto 25gfull</code><br>- <code>auto 400g-4</code><br>- <code>auto 400g-8</code><br>- <code>auto 40gfull</code><br>- <code>auto 50g-1</code><br>- <code>auto 50g-2</code><br>- <code>auto 50gfull</code><br>- <code>auto 5gfull</code><br>- <code>auto 800g-8</code><br>- <code>auto 1.6t-8</code><br>- <code>auto 100mfull</code><br>- <code>auto 100mhalf</code><br>- <code>auto 10g</code><br>- <code>auto 10mfull</code><br>- <code>auto 10mhalf</code><br>- <code>auto 1g</code><br>- <code>auto 2.5g</code><br>- <code>auto 200g-1</code><br>- <code>auto 25g</code><br>- <code>auto 400g-2</code><br>- <code>auto 40g-4</code><br>- <code>auto 5g</code><br>- <code>auto 800g-4</code><br>- <code>forced 10000full</code><br>- <code>forced 1000full</code><br>- <code>forced 1000half</code><br>- <code>forced 100full</code><br>- <code>forced 100gfull</code><br>- <code>forced 100half</code><br>- <code>forced 10full</code><br>- <code>forced 10half</code><br>- <code>forced 25gfull</code><br>- <code>forced 40gfull</code><br>- <code>forced 50gfull</code> | Set MLAG interface speed.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_peer_l3_vlan</samp>](## "<node_type_keys.key>.defaults.mlag_peer_l3_vlan") | Integer |  | `4093` | Min: 0<br>Max: 4094 | Underlay L3 peering SVI interface id.<br>If set to 0 or the same vlan as mlag_peer_vlan, the mlag_peer_vlan will be used for L3 peering.<br>See `mlag_peer_address_family` for the supported address families in that case.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_peer_l3_ipv4_pool</samp>](## "<node_type_keys.key>.defaults.mlag_peer_l3_ipv4_pool") | String |  |  | Format: ipv4_pool | Comma separated list of prefixes (IPv4 address/Mask) or ranges (IPv4_address-IPv4_address).<br>The IPv4 subnet used for MLAG underlay L3 peering is derived from this pool based on the node id of the first MLAG switch.<br>Required when MLAG leafs present in topology are using a separate L3 peering VLAN,<br>unless `underlay_ipv6_numbered: true` or both `underlay_rfc5549: true` and `overlay_mlag_rfc5549: true`.<br> |
@@ -59,17 +48,6 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_ibgp_origin_incomplete</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_ibgp_origin_incomplete") | Boolean |  | `True` |  | Set origin of routes received from MLAG iBGP peer to incomplete.<br>The purpose is to optimize routing for leaf loopbacks from spine perspective and<br>avoid suboptimal routing via peerlink for control plane traffic.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_interfaces") | List, items: String |  |  |  | Each list item supports range syntax that can be expanded into a list of interfaces.<br>Required when MLAG leafs are present in the topology.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_interfaces.[]") | String |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_metadata</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_metadata") | Dictionary |  |  |  | Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary node toward the MLAG secondary node.<br>The primary node's resolved metadata is used for both ends of the link.<br>On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.<br>Unset fields are inherited from node groups, node type defaults, or device profiles.<br>Per-interface settings in `mlag_interfaces_metadata` take precedence.<br>Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.<br>Metadata configured on the MLAG secondary node is ignored. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_metadata.transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_metadata.peer_transceiver") | String |  |  |  | Transceiver on the MLAG secondary node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_metadata.media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_metadata.cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces_metadata</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_interfaces_metadata") | List, items: Dictionary |  |  |  | Physical link metadata overrides matched by the MLAG primary node's interface name.<br>Unset fields are inherited from the matching interface entry in node groups, node type defaults, or device profiles, then from `mlag_metadata`.<br>The primary node's resolved metadata is used for both ends of the link.<br>Metadata configured on the MLAG secondary node is ignored.<br>With CloudVision topology, each entry also applies to the secondary interface connected to the named primary interface.<br>Entries for interfaces that are not resolved MLAG interfaces on the primary node are ignored. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;name</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_interfaces_metadata.[].name") | String | Required, Unique |  |  | Interface name on the MLAG primary node. Range syntax is not supported. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_interfaces_metadata.[].transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_interfaces_metadata.[].peer_transceiver") | String |  |  |  | Transceiver on the MLAG secondary node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_interfaces_metadata.[].media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_interfaces_metadata.[].cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces_speed</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_interfaces_speed") | String |  |  | Valid Values:<br>- <code>100full</code><br>- <code>100g</code><br>- <code>100g-1</code><br>- <code>100g-2</code><br>- <code>100g-4</code><br>- <code>100half</code><br>- <code>10full</code><br>- <code>10g</code><br>- <code>10half</code><br>- <code>1g</code><br>- <code>200g</code><br>- <code>200g-2</code><br>- <code>200g-4</code><br>- <code>25g</code><br>- <code>400g</code><br>- <code>400g-4</code><br>- <code>400g-8</code><br>- <code>40g</code><br>- <code>50g</code><br>- <code>50g-1</code><br>- <code>50g-2</code><br>- <code>800g-8</code><br>- <code>sfp-1000baset auto 100full</code><br>- <code>1.6t-8</code><br>- <code>100mfull</code><br>- <code>100mhalf</code><br>- <code>10mfull</code><br>- <code>10mhalf</code><br>- <code>200g-1</code><br>- <code>400g-2</code><br>- <code>40g-4</code><br>- <code>800g-4</code><br>- <code>auto</code><br>- <code>auto 10000full</code><br>- <code>auto 1000full</code><br>- <code>auto 100full</code><br>- <code>auto 100g-1</code><br>- <code>auto 100g-2</code><br>- <code>auto 100g-4</code><br>- <code>auto 100gfull</code><br>- <code>auto 100half</code><br>- <code>auto 10full</code><br>- <code>auto 10gfull</code><br>- <code>auto 10half</code><br>- <code>auto 1gfull</code><br>- <code>auto 2.5gfull</code><br>- <code>auto 200g-2</code><br>- <code>auto 200g-4</code><br>- <code>auto 25gfull</code><br>- <code>auto 400g-4</code><br>- <code>auto 400g-8</code><br>- <code>auto 40gfull</code><br>- <code>auto 50g-1</code><br>- <code>auto 50g-2</code><br>- <code>auto 50gfull</code><br>- <code>auto 5gfull</code><br>- <code>auto 800g-8</code><br>- <code>auto 1.6t-8</code><br>- <code>auto 100mfull</code><br>- <code>auto 100mhalf</code><br>- <code>auto 10g</code><br>- <code>auto 10mfull</code><br>- <code>auto 10mhalf</code><br>- <code>auto 1g</code><br>- <code>auto 2.5g</code><br>- <code>auto 200g-1</code><br>- <code>auto 25g</code><br>- <code>auto 400g-2</code><br>- <code>auto 40g-4</code><br>- <code>auto 5g</code><br>- <code>auto 800g-4</code><br>- <code>forced 10000full</code><br>- <code>forced 1000full</code><br>- <code>forced 1000half</code><br>- <code>forced 100full</code><br>- <code>forced 100gfull</code><br>- <code>forced 100half</code><br>- <code>forced 10full</code><br>- <code>forced 10half</code><br>- <code>forced 25gfull</code><br>- <code>forced 40gfull</code><br>- <code>forced 50gfull</code> | Set MLAG interface speed.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_peer_l3_vlan</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_peer_l3_vlan") | Integer |  | `4093` | Min: 0<br>Max: 4094 | Underlay L3 peering SVI interface id.<br>If set to 0 or the same vlan as mlag_peer_vlan, the mlag_peer_vlan will be used for L3 peering.<br>See `mlag_peer_address_family` for the supported address families in that case.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_peer_l3_ipv4_pool</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_peer_l3_ipv4_pool") | String |  |  | Format: ipv4_pool | Comma separated list of prefixes (IPv4 address/Mask) or ranges (IPv4_address-IPv4_address).<br>The IPv4 subnet used for MLAG underlay L3 peering is derived from this pool based on the node id of the first MLAG switch.<br>Required when MLAG leafs present in topology are using a separate L3 peering VLAN,<br>unless `underlay_ipv6_numbered: true` or both `underlay_rfc5549: true` and `overlay_mlag_rfc5549: true`.<br> |
@@ -97,17 +75,6 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_ibgp_origin_incomplete</samp>](## "<node_type_keys.key>.node_groups.[].mlag_ibgp_origin_incomplete") | Boolean |  | `True` |  | Set origin of routes received from MLAG iBGP peer to incomplete.<br>The purpose is to optimize routing for leaf loopbacks from spine perspective and<br>avoid suboptimal routing via peerlink for control plane traffic.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces</samp>](## "<node_type_keys.key>.node_groups.[].mlag_interfaces") | List, items: String |  |  |  | Each list item supports range syntax that can be expanded into a list of interfaces.<br>Required when MLAG leafs are present in the topology.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "<node_type_keys.key>.node_groups.[].mlag_interfaces.[]") | String |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_metadata</samp>](## "<node_type_keys.key>.node_groups.[].mlag_metadata") | Dictionary |  |  |  | Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary node toward the MLAG secondary node.<br>The primary node's resolved metadata is used for both ends of the link.<br>On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.<br>Unset fields are inherited from node groups, node type defaults, or device profiles.<br>Per-interface settings in `mlag_interfaces_metadata` take precedence.<br>Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.<br>Metadata configured on the MLAG secondary node is ignored. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "<node_type_keys.key>.node_groups.[].mlag_metadata.transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "<node_type_keys.key>.node_groups.[].mlag_metadata.peer_transceiver") | String |  |  |  | Transceiver on the MLAG secondary node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "<node_type_keys.key>.node_groups.[].mlag_metadata.media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "<node_type_keys.key>.node_groups.[].mlag_metadata.cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces_metadata</samp>](## "<node_type_keys.key>.node_groups.[].mlag_interfaces_metadata") | List, items: Dictionary |  |  |  | Physical link metadata overrides matched by the MLAG primary node's interface name.<br>Unset fields are inherited from the matching interface entry in node groups, node type defaults, or device profiles, then from `mlag_metadata`.<br>The primary node's resolved metadata is used for both ends of the link.<br>Metadata configured on the MLAG secondary node is ignored.<br>With CloudVision topology, each entry also applies to the secondary interface connected to the named primary interface.<br>Entries for interfaces that are not resolved MLAG interfaces on the primary node are ignored. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;name</samp>](## "<node_type_keys.key>.node_groups.[].mlag_interfaces_metadata.[].name") | String | Required, Unique |  |  | Interface name on the MLAG primary node. Range syntax is not supported. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "<node_type_keys.key>.node_groups.[].mlag_interfaces_metadata.[].transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "<node_type_keys.key>.node_groups.[].mlag_interfaces_metadata.[].peer_transceiver") | String |  |  |  | Transceiver on the MLAG secondary node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "<node_type_keys.key>.node_groups.[].mlag_interfaces_metadata.[].media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "<node_type_keys.key>.node_groups.[].mlag_interfaces_metadata.[].cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces_speed</samp>](## "<node_type_keys.key>.node_groups.[].mlag_interfaces_speed") | String |  |  | Valid Values:<br>- <code>100full</code><br>- <code>100g</code><br>- <code>100g-1</code><br>- <code>100g-2</code><br>- <code>100g-4</code><br>- <code>100half</code><br>- <code>10full</code><br>- <code>10g</code><br>- <code>10half</code><br>- <code>1g</code><br>- <code>200g</code><br>- <code>200g-2</code><br>- <code>200g-4</code><br>- <code>25g</code><br>- <code>400g</code><br>- <code>400g-4</code><br>- <code>400g-8</code><br>- <code>40g</code><br>- <code>50g</code><br>- <code>50g-1</code><br>- <code>50g-2</code><br>- <code>800g-8</code><br>- <code>sfp-1000baset auto 100full</code><br>- <code>1.6t-8</code><br>- <code>100mfull</code><br>- <code>100mhalf</code><br>- <code>10mfull</code><br>- <code>10mhalf</code><br>- <code>200g-1</code><br>- <code>400g-2</code><br>- <code>40g-4</code><br>- <code>800g-4</code><br>- <code>auto</code><br>- <code>auto 10000full</code><br>- <code>auto 1000full</code><br>- <code>auto 100full</code><br>- <code>auto 100g-1</code><br>- <code>auto 100g-2</code><br>- <code>auto 100g-4</code><br>- <code>auto 100gfull</code><br>- <code>auto 100half</code><br>- <code>auto 10full</code><br>- <code>auto 10gfull</code><br>- <code>auto 10half</code><br>- <code>auto 1gfull</code><br>- <code>auto 2.5gfull</code><br>- <code>auto 200g-2</code><br>- <code>auto 200g-4</code><br>- <code>auto 25gfull</code><br>- <code>auto 400g-4</code><br>- <code>auto 400g-8</code><br>- <code>auto 40gfull</code><br>- <code>auto 50g-1</code><br>- <code>auto 50g-2</code><br>- <code>auto 50gfull</code><br>- <code>auto 5gfull</code><br>- <code>auto 800g-8</code><br>- <code>auto 1.6t-8</code><br>- <code>auto 100mfull</code><br>- <code>auto 100mhalf</code><br>- <code>auto 10g</code><br>- <code>auto 10mfull</code><br>- <code>auto 10mhalf</code><br>- <code>auto 1g</code><br>- <code>auto 2.5g</code><br>- <code>auto 200g-1</code><br>- <code>auto 25g</code><br>- <code>auto 400g-2</code><br>- <code>auto 40g-4</code><br>- <code>auto 5g</code><br>- <code>auto 800g-4</code><br>- <code>forced 10000full</code><br>- <code>forced 1000full</code><br>- <code>forced 1000half</code><br>- <code>forced 100full</code><br>- <code>forced 100gfull</code><br>- <code>forced 100half</code><br>- <code>forced 10full</code><br>- <code>forced 10half</code><br>- <code>forced 25gfull</code><br>- <code>forced 40gfull</code><br>- <code>forced 50gfull</code> | Set MLAG interface speed.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_peer_l3_vlan</samp>](## "<node_type_keys.key>.node_groups.[].mlag_peer_l3_vlan") | Integer |  | `4093` | Min: 0<br>Max: 4094 | Underlay L3 peering SVI interface id.<br>If set to 0 or the same vlan as mlag_peer_vlan, the mlag_peer_vlan will be used for L3 peering.<br>See `mlag_peer_address_family` for the supported address families in that case.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_peer_l3_ipv4_pool</samp>](## "<node_type_keys.key>.node_groups.[].mlag_peer_l3_ipv4_pool") | String |  |  | Format: ipv4_pool | Comma separated list of prefixes (IPv4 address/Mask) or ranges (IPv4_address-IPv4_address).<br>The IPv4 subnet used for MLAG underlay L3 peering is derived from this pool based on the node id of the first MLAG switch.<br>Required when MLAG leafs present in topology are using a separate L3 peering VLAN,<br>unless `underlay_ipv6_numbered: true` or both `underlay_rfc5549: true` and `overlay_mlag_rfc5549: true`.<br> |
@@ -137,17 +104,6 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_ibgp_origin_incomplete</samp>](## "<node_type_keys.key>.nodes.[].mlag_ibgp_origin_incomplete") | Boolean |  | `True` |  | Set origin of routes received from MLAG iBGP peer to incomplete.<br>The purpose is to optimize routing for leaf loopbacks from spine perspective and<br>avoid suboptimal routing via peerlink for control plane traffic.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces</samp>](## "<node_type_keys.key>.nodes.[].mlag_interfaces") | List, items: String |  |  |  | Each list item supports range syntax that can be expanded into a list of interfaces.<br>Required when MLAG leafs are present in the topology.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "<node_type_keys.key>.nodes.[].mlag_interfaces.[]") | String |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_metadata</samp>](## "<node_type_keys.key>.nodes.[].mlag_metadata") | Dictionary |  |  |  | Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary node toward the MLAG secondary node.<br>The primary node's resolved metadata is used for both ends of the link.<br>On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.<br>Unset fields are inherited from node groups, node type defaults, or device profiles.<br>Per-interface settings in `mlag_interfaces_metadata` take precedence.<br>Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.<br>Metadata configured on the MLAG secondary node is ignored. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "<node_type_keys.key>.nodes.[].mlag_metadata.transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "<node_type_keys.key>.nodes.[].mlag_metadata.peer_transceiver") | String |  |  |  | Transceiver on the MLAG secondary node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "<node_type_keys.key>.nodes.[].mlag_metadata.media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "<node_type_keys.key>.nodes.[].mlag_metadata.cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces_metadata</samp>](## "<node_type_keys.key>.nodes.[].mlag_interfaces_metadata") | List, items: Dictionary |  |  |  | Physical link metadata overrides matched by the MLAG primary node's interface name.<br>Unset fields are inherited from the matching interface entry in node groups, node type defaults, or device profiles, then from `mlag_metadata`.<br>The primary node's resolved metadata is used for both ends of the link.<br>Metadata configured on the MLAG secondary node is ignored.<br>With CloudVision topology, each entry also applies to the secondary interface connected to the named primary interface.<br>Entries for interfaces that are not resolved MLAG interfaces on the primary node are ignored. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;name</samp>](## "<node_type_keys.key>.nodes.[].mlag_interfaces_metadata.[].name") | String | Required, Unique |  |  | Interface name on the MLAG primary node. Range syntax is not supported. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "<node_type_keys.key>.nodes.[].mlag_interfaces_metadata.[].transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "<node_type_keys.key>.nodes.[].mlag_interfaces_metadata.[].peer_transceiver") | String |  |  |  | Transceiver on the MLAG secondary node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "<node_type_keys.key>.nodes.[].mlag_interfaces_metadata.[].media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "<node_type_keys.key>.nodes.[].mlag_interfaces_metadata.[].cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces_speed</samp>](## "<node_type_keys.key>.nodes.[].mlag_interfaces_speed") | String |  |  | Valid Values:<br>- <code>100full</code><br>- <code>100g</code><br>- <code>100g-1</code><br>- <code>100g-2</code><br>- <code>100g-4</code><br>- <code>100half</code><br>- <code>10full</code><br>- <code>10g</code><br>- <code>10half</code><br>- <code>1g</code><br>- <code>200g</code><br>- <code>200g-2</code><br>- <code>200g-4</code><br>- <code>25g</code><br>- <code>400g</code><br>- <code>400g-4</code><br>- <code>400g-8</code><br>- <code>40g</code><br>- <code>50g</code><br>- <code>50g-1</code><br>- <code>50g-2</code><br>- <code>800g-8</code><br>- <code>sfp-1000baset auto 100full</code><br>- <code>1.6t-8</code><br>- <code>100mfull</code><br>- <code>100mhalf</code><br>- <code>10mfull</code><br>- <code>10mhalf</code><br>- <code>200g-1</code><br>- <code>400g-2</code><br>- <code>40g-4</code><br>- <code>800g-4</code><br>- <code>auto</code><br>- <code>auto 10000full</code><br>- <code>auto 1000full</code><br>- <code>auto 100full</code><br>- <code>auto 100g-1</code><br>- <code>auto 100g-2</code><br>- <code>auto 100g-4</code><br>- <code>auto 100gfull</code><br>- <code>auto 100half</code><br>- <code>auto 10full</code><br>- <code>auto 10gfull</code><br>- <code>auto 10half</code><br>- <code>auto 1gfull</code><br>- <code>auto 2.5gfull</code><br>- <code>auto 200g-2</code><br>- <code>auto 200g-4</code><br>- <code>auto 25gfull</code><br>- <code>auto 400g-4</code><br>- <code>auto 400g-8</code><br>- <code>auto 40gfull</code><br>- <code>auto 50g-1</code><br>- <code>auto 50g-2</code><br>- <code>auto 50gfull</code><br>- <code>auto 5gfull</code><br>- <code>auto 800g-8</code><br>- <code>auto 1.6t-8</code><br>- <code>auto 100mfull</code><br>- <code>auto 100mhalf</code><br>- <code>auto 10g</code><br>- <code>auto 10mfull</code><br>- <code>auto 10mhalf</code><br>- <code>auto 1g</code><br>- <code>auto 2.5g</code><br>- <code>auto 200g-1</code><br>- <code>auto 25g</code><br>- <code>auto 400g-2</code><br>- <code>auto 40g-4</code><br>- <code>auto 5g</code><br>- <code>auto 800g-4</code><br>- <code>forced 10000full</code><br>- <code>forced 1000full</code><br>- <code>forced 1000half</code><br>- <code>forced 100full</code><br>- <code>forced 100gfull</code><br>- <code>forced 100half</code><br>- <code>forced 10full</code><br>- <code>forced 10half</code><br>- <code>forced 25gfull</code><br>- <code>forced 40gfull</code><br>- <code>forced 50gfull</code> | Set MLAG interface speed.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_peer_l3_vlan</samp>](## "<node_type_keys.key>.nodes.[].mlag_peer_l3_vlan") | Integer |  | `4093` | Min: 0<br>Max: 4094 | Underlay L3 peering SVI interface id.<br>If set to 0 or the same vlan as mlag_peer_vlan, the mlag_peer_vlan will be used for L3 peering.<br>See `mlag_peer_address_family` for the supported address families in that case.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_peer_l3_ipv4_pool</samp>](## "<node_type_keys.key>.nodes.[].mlag_peer_l3_ipv4_pool") | String |  |  | Format: ipv4_pool | Comma separated list of prefixes (IPv4 address/Mask) or ranges (IPv4_address-IPv4_address).<br>The IPv4 subnet used for MLAG underlay L3 peering is derived from this pool based on the node id of the first MLAG switch.<br>Required when MLAG leafs present in topology are using a separate L3 peering VLAN,<br>unless `underlay_ipv6_numbered: true` or both `underlay_rfc5549: true` and `overlay_mlag_rfc5549: true`.<br> |
@@ -177,17 +133,6 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_ibgp_origin_incomplete</samp>](## "device_profiles.[].mlag_ibgp_origin_incomplete") | Boolean |  | `True` |  | Set origin of routes received from MLAG iBGP peer to incomplete.<br>The purpose is to optimize routing for leaf loopbacks from spine perspective and<br>avoid suboptimal routing via peerlink for control plane traffic.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces</samp>](## "device_profiles.[].mlag_interfaces") | List, items: String |  |  |  | Each list item supports range syntax that can be expanded into a list of interfaces.<br>Required when MLAG leafs are present in the topology.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "device_profiles.[].mlag_interfaces.[]") | String |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_metadata</samp>](## "device_profiles.[].mlag_metadata") | Dictionary |  |  |  | Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary node toward the MLAG secondary node.<br>The primary node's resolved metadata is used for both ends of the link.<br>On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.<br>Unset fields are inherited from node groups, node type defaults, or device profiles.<br>Per-interface settings in `mlag_interfaces_metadata` take precedence.<br>Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.<br>Metadata configured on the MLAG secondary node is ignored. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "device_profiles.[].mlag_metadata.transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "device_profiles.[].mlag_metadata.peer_transceiver") | String |  |  |  | Transceiver on the MLAG secondary node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "device_profiles.[].mlag_metadata.media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "device_profiles.[].mlag_metadata.cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces_metadata</samp>](## "device_profiles.[].mlag_interfaces_metadata") | List, items: Dictionary |  |  |  | Physical link metadata overrides matched by the MLAG primary node's interface name.<br>Unset fields are inherited from the matching interface entry in node groups, node type defaults, or device profiles, then from `mlag_metadata`.<br>The primary node's resolved metadata is used for both ends of the link.<br>Metadata configured on the MLAG secondary node is ignored.<br>With CloudVision topology, each entry also applies to the secondary interface connected to the named primary interface.<br>Entries for interfaces that are not resolved MLAG interfaces on the primary node are ignored. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;name</samp>](## "device_profiles.[].mlag_interfaces_metadata.[].name") | String | Required, Unique |  |  | Interface name on the MLAG primary node. Range syntax is not supported. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "device_profiles.[].mlag_interfaces_metadata.[].transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "device_profiles.[].mlag_interfaces_metadata.[].peer_transceiver") | String |  |  |  | Transceiver on the MLAG secondary node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "device_profiles.[].mlag_interfaces_metadata.[].media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "device_profiles.[].mlag_interfaces_metadata.[].cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces_speed</samp>](## "device_profiles.[].mlag_interfaces_speed") | String |  |  | Valid Values:<br>- <code>100full</code><br>- <code>100g</code><br>- <code>100g-1</code><br>- <code>100g-2</code><br>- <code>100g-4</code><br>- <code>100half</code><br>- <code>10full</code><br>- <code>10g</code><br>- <code>10half</code><br>- <code>1g</code><br>- <code>200g</code><br>- <code>200g-2</code><br>- <code>200g-4</code><br>- <code>25g</code><br>- <code>400g</code><br>- <code>400g-4</code><br>- <code>400g-8</code><br>- <code>40g</code><br>- <code>50g</code><br>- <code>50g-1</code><br>- <code>50g-2</code><br>- <code>800g-8</code><br>- <code>sfp-1000baset auto 100full</code><br>- <code>1.6t-8</code><br>- <code>100mfull</code><br>- <code>100mhalf</code><br>- <code>10mfull</code><br>- <code>10mhalf</code><br>- <code>200g-1</code><br>- <code>400g-2</code><br>- <code>40g-4</code><br>- <code>800g-4</code><br>- <code>auto</code><br>- <code>auto 10000full</code><br>- <code>auto 1000full</code><br>- <code>auto 100full</code><br>- <code>auto 100g-1</code><br>- <code>auto 100g-2</code><br>- <code>auto 100g-4</code><br>- <code>auto 100gfull</code><br>- <code>auto 100half</code><br>- <code>auto 10full</code><br>- <code>auto 10gfull</code><br>- <code>auto 10half</code><br>- <code>auto 1gfull</code><br>- <code>auto 2.5gfull</code><br>- <code>auto 200g-2</code><br>- <code>auto 200g-4</code><br>- <code>auto 25gfull</code><br>- <code>auto 400g-4</code><br>- <code>auto 400g-8</code><br>- <code>auto 40gfull</code><br>- <code>auto 50g-1</code><br>- <code>auto 50g-2</code><br>- <code>auto 50gfull</code><br>- <code>auto 5gfull</code><br>- <code>auto 800g-8</code><br>- <code>auto 1.6t-8</code><br>- <code>auto 100mfull</code><br>- <code>auto 100mhalf</code><br>- <code>auto 10g</code><br>- <code>auto 10mfull</code><br>- <code>auto 10mhalf</code><br>- <code>auto 1g</code><br>- <code>auto 2.5g</code><br>- <code>auto 200g-1</code><br>- <code>auto 25g</code><br>- <code>auto 400g-2</code><br>- <code>auto 40g-4</code><br>- <code>auto 5g</code><br>- <code>auto 800g-4</code><br>- <code>forced 10000full</code><br>- <code>forced 1000full</code><br>- <code>forced 1000half</code><br>- <code>forced 100full</code><br>- <code>forced 100gfull</code><br>- <code>forced 100half</code><br>- <code>forced 10full</code><br>- <code>forced 10half</code><br>- <code>forced 25gfull</code><br>- <code>forced 40gfull</code><br>- <code>forced 50gfull</code> | Set MLAG interface speed.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_peer_l3_vlan</samp>](## "device_profiles.[].mlag_peer_l3_vlan") | Integer |  | `4093` | Min: 0<br>Max: 4094 | Underlay L3 peering SVI interface id.<br>If set to 0 or the same vlan as mlag_peer_vlan, the mlag_peer_vlan will be used for L3 peering.<br>See `mlag_peer_address_family` for the supported address families in that case.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_peer_l3_ipv4_pool</samp>](## "device_profiles.[].mlag_peer_l3_ipv4_pool") | String |  |  | Format: ipv4_pool | Comma separated list of prefixes (IPv4 address/Mask) or ranges (IPv4_address-IPv4_address).<br>The IPv4 subnet used for MLAG underlay L3 peering is derived from this pool based on the node id of the first MLAG switch.<br>Required when MLAG leafs present in topology are using a separate L3 peering VLAN,<br>unless `underlay_ipv6_numbered: true` or both `underlay_rfc5549: true` and `overlay_mlag_rfc5549: true`.<br> |
@@ -217,17 +162,6 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_ibgp_origin_incomplete</samp>](## "devices.[].mlag_ibgp_origin_incomplete") | Boolean |  | `True` |  | Set origin of routes received from MLAG iBGP peer to incomplete.<br>The purpose is to optimize routing for leaf loopbacks from spine perspective and<br>avoid suboptimal routing via peerlink for control plane traffic.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces</samp>](## "devices.[].mlag_interfaces") | List, items: String |  |  |  | Each list item supports range syntax that can be expanded into a list of interfaces.<br>Required when MLAG leafs are present in the topology.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "devices.[].mlag_interfaces.[]") | String |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_metadata</samp>](## "devices.[].mlag_metadata") | Dictionary |  |  |  | Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary node toward the MLAG secondary node.<br>The primary node's resolved metadata is used for both ends of the link.<br>On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.<br>Unset fields are inherited from node groups, node type defaults, or device profiles.<br>Per-interface settings in `mlag_interfaces_metadata` take precedence.<br>Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.<br>Metadata configured on the MLAG secondary node is ignored. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "devices.[].mlag_metadata.transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "devices.[].mlag_metadata.peer_transceiver") | String |  |  |  | Transceiver on the MLAG secondary node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "devices.[].mlag_metadata.media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "devices.[].mlag_metadata.cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces_metadata</samp>](## "devices.[].mlag_interfaces_metadata") | List, items: Dictionary |  |  |  | Physical link metadata overrides matched by the MLAG primary node's interface name.<br>Unset fields are inherited from the matching interface entry in node groups, node type defaults, or device profiles, then from `mlag_metadata`.<br>The primary node's resolved metadata is used for both ends of the link.<br>Metadata configured on the MLAG secondary node is ignored.<br>With CloudVision topology, each entry also applies to the secondary interface connected to the named primary interface.<br>Entries for interfaces that are not resolved MLAG interfaces on the primary node are ignored. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;name</samp>](## "devices.[].mlag_interfaces_metadata.[].name") | String | Required, Unique |  |  | Interface name on the MLAG primary node. Range syntax is not supported. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transceiver</samp>](## "devices.[].mlag_interfaces_metadata.[].transceiver") | String |  |  |  | Transceiver on the MLAG primary node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_transceiver</samp>](## "devices.[].mlag_interfaces_metadata.[].peer_transceiver") | String |  |  |  | Transceiver on the MLAG secondary node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;media</samp>](## "devices.[].mlag_interfaces_metadata.[].media") | String |  |  |  | Physical medium used for the link, such as SM, OM4, or Cat6. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cable_path</samp>](## "devices.[].mlag_interfaces_metadata.[].cable_path") | String |  |  |  | Identifier of the physical route between the two interfaces. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_interfaces_speed</samp>](## "devices.[].mlag_interfaces_speed") | String |  |  | Valid Values:<br>- <code>100full</code><br>- <code>100g</code><br>- <code>100g-1</code><br>- <code>100g-2</code><br>- <code>100g-4</code><br>- <code>100half</code><br>- <code>10full</code><br>- <code>10g</code><br>- <code>10half</code><br>- <code>1g</code><br>- <code>200g</code><br>- <code>200g-2</code><br>- <code>200g-4</code><br>- <code>25g</code><br>- <code>400g</code><br>- <code>400g-4</code><br>- <code>400g-8</code><br>- <code>40g</code><br>- <code>50g</code><br>- <code>50g-1</code><br>- <code>50g-2</code><br>- <code>800g-8</code><br>- <code>sfp-1000baset auto 100full</code><br>- <code>1.6t-8</code><br>- <code>100mfull</code><br>- <code>100mhalf</code><br>- <code>10mfull</code><br>- <code>10mhalf</code><br>- <code>200g-1</code><br>- <code>400g-2</code><br>- <code>40g-4</code><br>- <code>800g-4</code><br>- <code>auto</code><br>- <code>auto 10000full</code><br>- <code>auto 1000full</code><br>- <code>auto 100full</code><br>- <code>auto 100g-1</code><br>- <code>auto 100g-2</code><br>- <code>auto 100g-4</code><br>- <code>auto 100gfull</code><br>- <code>auto 100half</code><br>- <code>auto 10full</code><br>- <code>auto 10gfull</code><br>- <code>auto 10half</code><br>- <code>auto 1gfull</code><br>- <code>auto 2.5gfull</code><br>- <code>auto 200g-2</code><br>- <code>auto 200g-4</code><br>- <code>auto 25gfull</code><br>- <code>auto 400g-4</code><br>- <code>auto 400g-8</code><br>- <code>auto 40gfull</code><br>- <code>auto 50g-1</code><br>- <code>auto 50g-2</code><br>- <code>auto 50gfull</code><br>- <code>auto 5gfull</code><br>- <code>auto 800g-8</code><br>- <code>auto 1.6t-8</code><br>- <code>auto 100mfull</code><br>- <code>auto 100mhalf</code><br>- <code>auto 10g</code><br>- <code>auto 10mfull</code><br>- <code>auto 10mhalf</code><br>- <code>auto 1g</code><br>- <code>auto 2.5g</code><br>- <code>auto 200g-1</code><br>- <code>auto 25g</code><br>- <code>auto 400g-2</code><br>- <code>auto 40g-4</code><br>- <code>auto 5g</code><br>- <code>auto 800g-4</code><br>- <code>forced 10000full</code><br>- <code>forced 1000full</code><br>- <code>forced 1000half</code><br>- <code>forced 100full</code><br>- <code>forced 100gfull</code><br>- <code>forced 100half</code><br>- <code>forced 10full</code><br>- <code>forced 10half</code><br>- <code>forced 25gfull</code><br>- <code>forced 40gfull</code><br>- <code>forced 50gfull</code> | Set MLAG interface speed.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_peer_l3_vlan</samp>](## "devices.[].mlag_peer_l3_vlan") | Integer |  | `4093` | Min: 0<br>Max: 4094 | Underlay L3 peering SVI interface id.<br>If set to 0 or the same vlan as mlag_peer_vlan, the mlag_peer_vlan will be used for L3 peering.<br>See `mlag_peer_address_family` for the supported address families in that case.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_peer_l3_ipv4_pool</samp>](## "devices.[].mlag_peer_l3_ipv4_pool") | String |  |  | Format: ipv4_pool | Comma separated list of prefixes (IPv4 address/Mask) or ranges (IPv4_address-IPv4_address).<br>The IPv4 subnet used for MLAG underlay L3 peering is derived from this pool based on the node id of the first MLAG switch.<br>Required when MLAG leafs present in topology are using a separate L3 peering VLAN,<br>unless `underlay_ipv6_numbered: true` or both `underlay_rfc5549: true` and `overlay_mlag_rfc5549: true`.<br> |
@@ -289,50 +223,6 @@
         # Required when MLAG leafs are present in the topology.
         mlag_interfaces:
           - <str>
-
-        # Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary node toward the MLAG secondary node.
-        # The primary node's resolved metadata is used for both ends of the link.
-        # On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
-        # Unset fields are inherited from node groups, node type defaults, or device profiles.
-        # Per-interface settings in `mlag_interfaces_metadata` take precedence.
-        # Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
-        # Metadata configured on the MLAG secondary node is ignored.
-        mlag_metadata:
-
-          # Transceiver on the MLAG primary node.
-          transceiver: <str>
-
-          # Transceiver on the MLAG secondary node.
-          peer_transceiver: <str>
-
-          # Physical medium used for the link, such as SM, OM4, or Cat6.
-          media: <str>
-
-          # Identifier of the physical route between the two interfaces.
-          cable_path: <str>
-
-        # Physical link metadata overrides matched by the MLAG primary node's interface name.
-        # Unset fields are inherited from the matching interface entry in node groups, node type defaults, or device profiles, then from `mlag_metadata`.
-        # The primary node's resolved metadata is used for both ends of the link.
-        # Metadata configured on the MLAG secondary node is ignored.
-        # With CloudVision topology, each entry also applies to the secondary interface connected to the named primary interface.
-        # Entries for interfaces that are not resolved MLAG interfaces on the primary node are ignored.
-        mlag_interfaces_metadata:
-
-            # Interface name on the MLAG primary node. Range syntax is not supported.
-          - name: <str; required; unique>
-
-            # Transceiver on the MLAG primary node.
-            transceiver: <str>
-
-            # Transceiver on the MLAG secondary node.
-            peer_transceiver: <str>
-
-            # Physical medium used for the link, such as SM, OM4, or Cat6.
-            media: <str>
-
-            # Identifier of the physical route between the two interfaces.
-            cable_path: <str>
 
         # Set MLAG interface speed.
         mlag_interfaces_speed: <str; "100full" | "100g" | "100g-1" | "100g-2" | "100g-4" | "100half" | "10full" | "10g" | "10half" | "1g" | "200g" | "200g-2" | "200g-4" | "25g" | "400g" | "400g-4" | "400g-8" | "40g" | "50g" | "50g-1" | "50g-2" | "800g-8" | "sfp-1000baset auto 100full" | "1.6t-8" | "100mfull" | "100mhalf" | "10mfull" | "10mhalf" | "200g-1" | "400g-2" | "40g-4" | "800g-4" | "auto" | "auto 10000full" | "auto 1000full" | "auto 100full" | "auto 100g-1" | "auto 100g-2" | "auto 100g-4" | "auto 100gfull" | "auto 100half" | "auto 10full" | "auto 10gfull" | "auto 10half" | "auto 1gfull" | "auto 2.5gfull" | "auto 200g-2" | "auto 200g-4" | "auto 25gfull" | "auto 400g-4" | "auto 400g-8" | "auto 40gfull" | "auto 50g-1" | "auto 50g-2" | "auto 50gfull" | "auto 5gfull" | "auto 800g-8" | "auto 1.6t-8" | "auto 100mfull" | "auto 100mhalf" | "auto 10g" | "auto 10mfull" | "auto 10mhalf" | "auto 1g" | "auto 2.5g" | "auto 200g-1" | "auto 25g" | "auto 400g-2" | "auto 40g-4" | "auto 5g" | "auto 800g-4" | "forced 10000full" | "forced 1000full" | "forced 1000half" | "forced 100full" | "forced 100gfull" | "forced 100half" | "forced 10full" | "forced 10half" | "forced 25gfull" | "forced 40gfull" | "forced 50gfull">
@@ -454,50 +344,6 @@
               mlag_interfaces:
                 - <str>
 
-              # Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary node toward the MLAG secondary node.
-              # The primary node's resolved metadata is used for both ends of the link.
-              # On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
-              # Unset fields are inherited from node groups, node type defaults, or device profiles.
-              # Per-interface settings in `mlag_interfaces_metadata` take precedence.
-              # Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
-              # Metadata configured on the MLAG secondary node is ignored.
-              mlag_metadata:
-
-                # Transceiver on the MLAG primary node.
-                transceiver: <str>
-
-                # Transceiver on the MLAG secondary node.
-                peer_transceiver: <str>
-
-                # Physical medium used for the link, such as SM, OM4, or Cat6.
-                media: <str>
-
-                # Identifier of the physical route between the two interfaces.
-                cable_path: <str>
-
-              # Physical link metadata overrides matched by the MLAG primary node's interface name.
-              # Unset fields are inherited from the matching interface entry in node groups, node type defaults, or device profiles, then from `mlag_metadata`.
-              # The primary node's resolved metadata is used for both ends of the link.
-              # Metadata configured on the MLAG secondary node is ignored.
-              # With CloudVision topology, each entry also applies to the secondary interface connected to the named primary interface.
-              # Entries for interfaces that are not resolved MLAG interfaces on the primary node are ignored.
-              mlag_interfaces_metadata:
-
-                  # Interface name on the MLAG primary node. Range syntax is not supported.
-                - name: <str; required; unique>
-
-                  # Transceiver on the MLAG primary node.
-                  transceiver: <str>
-
-                  # Transceiver on the MLAG secondary node.
-                  peer_transceiver: <str>
-
-                  # Physical medium used for the link, such as SM, OM4, or Cat6.
-                  media: <str>
-
-                  # Identifier of the physical route between the two interfaces.
-                  cable_path: <str>
-
               # Set MLAG interface speed.
               mlag_interfaces_speed: <str; "100full" | "100g" | "100g-1" | "100g-2" | "100g-4" | "100half" | "10full" | "10g" | "10half" | "1g" | "200g" | "200g-2" | "200g-4" | "25g" | "400g" | "400g-4" | "400g-8" | "40g" | "50g" | "50g-1" | "50g-2" | "800g-8" | "sfp-1000baset auto 100full" | "1.6t-8" | "100mfull" | "100mhalf" | "10mfull" | "10mhalf" | "200g-1" | "400g-2" | "40g-4" | "800g-4" | "auto" | "auto 10000full" | "auto 1000full" | "auto 100full" | "auto 100g-1" | "auto 100g-2" | "auto 100g-4" | "auto 100gfull" | "auto 100half" | "auto 10full" | "auto 10gfull" | "auto 10half" | "auto 1gfull" | "auto 2.5gfull" | "auto 200g-2" | "auto 200g-4" | "auto 25gfull" | "auto 400g-4" | "auto 400g-8" | "auto 40gfull" | "auto 50g-1" | "auto 50g-2" | "auto 50gfull" | "auto 5gfull" | "auto 800g-8" | "auto 1.6t-8" | "auto 100mfull" | "auto 100mhalf" | "auto 10g" | "auto 10mfull" | "auto 10mhalf" | "auto 1g" | "auto 2.5g" | "auto 200g-1" | "auto 25g" | "auto 400g-2" | "auto 40g-4" | "auto 5g" | "auto 800g-4" | "forced 10000full" | "forced 1000full" | "forced 1000half" | "forced 100full" | "forced 100gfull" | "forced 100half" | "forced 10full" | "forced 10half" | "forced 25gfull" | "forced 40gfull" | "forced 50gfull">
 
@@ -604,50 +450,6 @@
           # Required when MLAG leafs are present in the topology.
           mlag_interfaces:
             - <str>
-
-          # Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary node toward the MLAG secondary node.
-          # The primary node's resolved metadata is used for both ends of the link.
-          # On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
-          # Unset fields are inherited from node groups, node type defaults, or device profiles.
-          # Per-interface settings in `mlag_interfaces_metadata` take precedence.
-          # Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
-          # Metadata configured on the MLAG secondary node is ignored.
-          mlag_metadata:
-
-            # Transceiver on the MLAG primary node.
-            transceiver: <str>
-
-            # Transceiver on the MLAG secondary node.
-            peer_transceiver: <str>
-
-            # Physical medium used for the link, such as SM, OM4, or Cat6.
-            media: <str>
-
-            # Identifier of the physical route between the two interfaces.
-            cable_path: <str>
-
-          # Physical link metadata overrides matched by the MLAG primary node's interface name.
-          # Unset fields are inherited from the matching interface entry in node groups, node type defaults, or device profiles, then from `mlag_metadata`.
-          # The primary node's resolved metadata is used for both ends of the link.
-          # Metadata configured on the MLAG secondary node is ignored.
-          # With CloudVision topology, each entry also applies to the secondary interface connected to the named primary interface.
-          # Entries for interfaces that are not resolved MLAG interfaces on the primary node are ignored.
-          mlag_interfaces_metadata:
-
-              # Interface name on the MLAG primary node. Range syntax is not supported.
-            - name: <str; required; unique>
-
-              # Transceiver on the MLAG primary node.
-              transceiver: <str>
-
-              # Transceiver on the MLAG secondary node.
-              peer_transceiver: <str>
-
-              # Physical medium used for the link, such as SM, OM4, or Cat6.
-              media: <str>
-
-              # Identifier of the physical route between the two interfaces.
-              cable_path: <str>
 
           # Set MLAG interface speed.
           mlag_interfaces_speed: <str; "100full" | "100g" | "100g-1" | "100g-2" | "100g-4" | "100half" | "10full" | "10g" | "10half" | "1g" | "200g" | "200g-2" | "200g-4" | "25g" | "400g" | "400g-4" | "400g-8" | "40g" | "50g" | "50g-1" | "50g-2" | "800g-8" | "sfp-1000baset auto 100full" | "1.6t-8" | "100mfull" | "100mhalf" | "10mfull" | "10mhalf" | "200g-1" | "400g-2" | "40g-4" | "800g-4" | "auto" | "auto 10000full" | "auto 1000full" | "auto 100full" | "auto 100g-1" | "auto 100g-2" | "auto 100g-4" | "auto 100gfull" | "auto 100half" | "auto 10full" | "auto 10gfull" | "auto 10half" | "auto 1gfull" | "auto 2.5gfull" | "auto 200g-2" | "auto 200g-4" | "auto 25gfull" | "auto 400g-4" | "auto 400g-8" | "auto 40gfull" | "auto 50g-1" | "auto 50g-2" | "auto 50gfull" | "auto 5gfull" | "auto 800g-8" | "auto 1.6t-8" | "auto 100mfull" | "auto 100mhalf" | "auto 10g" | "auto 10mfull" | "auto 10mhalf" | "auto 1g" | "auto 2.5g" | "auto 200g-1" | "auto 25g" | "auto 400g-2" | "auto 40g-4" | "auto 5g" | "auto 800g-4" | "forced 10000full" | "forced 1000full" | "forced 1000half" | "forced 100full" | "forced 100gfull" | "forced 100half" | "forced 10full" | "forced 10half" | "forced 25gfull" | "forced 40gfull" | "forced 50gfull">
@@ -762,50 +564,6 @@
           mlag_interfaces:
             - <str>
 
-          # Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary node toward the MLAG secondary node.
-          # The primary node's resolved metadata is used for both ends of the link.
-          # On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
-          # Unset fields are inherited from node groups, node type defaults, or device profiles.
-          # Per-interface settings in `mlag_interfaces_metadata` take precedence.
-          # Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
-          # Metadata configured on the MLAG secondary node is ignored.
-          mlag_metadata:
-
-            # Transceiver on the MLAG primary node.
-            transceiver: <str>
-
-            # Transceiver on the MLAG secondary node.
-            peer_transceiver: <str>
-
-            # Physical medium used for the link, such as SM, OM4, or Cat6.
-            media: <str>
-
-            # Identifier of the physical route between the two interfaces.
-            cable_path: <str>
-
-          # Physical link metadata overrides matched by the MLAG primary node's interface name.
-          # Unset fields are inherited from the matching interface entry in node groups, node type defaults, or device profiles, then from `mlag_metadata`.
-          # The primary node's resolved metadata is used for both ends of the link.
-          # Metadata configured on the MLAG secondary node is ignored.
-          # With CloudVision topology, each entry also applies to the secondary interface connected to the named primary interface.
-          # Entries for interfaces that are not resolved MLAG interfaces on the primary node are ignored.
-          mlag_interfaces_metadata:
-
-              # Interface name on the MLAG primary node. Range syntax is not supported.
-            - name: <str; required; unique>
-
-              # Transceiver on the MLAG primary node.
-              transceiver: <str>
-
-              # Transceiver on the MLAG secondary node.
-              peer_transceiver: <str>
-
-              # Physical medium used for the link, such as SM, OM4, or Cat6.
-              media: <str>
-
-              # Identifier of the physical route between the two interfaces.
-              cable_path: <str>
-
           # Set MLAG interface speed.
           mlag_interfaces_speed: <str; "100full" | "100g" | "100g-1" | "100g-2" | "100g-4" | "100half" | "10full" | "10g" | "10half" | "1g" | "200g" | "200g-2" | "200g-4" | "25g" | "400g" | "400g-4" | "400g-8" | "40g" | "50g" | "50g-1" | "50g-2" | "800g-8" | "sfp-1000baset auto 100full" | "1.6t-8" | "100mfull" | "100mhalf" | "10mfull" | "10mhalf" | "200g-1" | "400g-2" | "40g-4" | "800g-4" | "auto" | "auto 10000full" | "auto 1000full" | "auto 100full" | "auto 100g-1" | "auto 100g-2" | "auto 100g-4" | "auto 100gfull" | "auto 100half" | "auto 10full" | "auto 10gfull" | "auto 10half" | "auto 1gfull" | "auto 2.5gfull" | "auto 200g-2" | "auto 200g-4" | "auto 25gfull" | "auto 400g-4" | "auto 400g-8" | "auto 40gfull" | "auto 50g-1" | "auto 50g-2" | "auto 50gfull" | "auto 5gfull" | "auto 800g-8" | "auto 1.6t-8" | "auto 100mfull" | "auto 100mhalf" | "auto 10g" | "auto 10mfull" | "auto 10mhalf" | "auto 1g" | "auto 2.5g" | "auto 200g-1" | "auto 25g" | "auto 400g-2" | "auto 40g-4" | "auto 5g" | "auto 800g-4" | "forced 10000full" | "forced 1000full" | "forced 1000half" | "forced 100full" | "forced 100gfull" | "forced 100half" | "forced 10full" | "forced 10half" | "forced 25gfull" | "forced 40gfull" | "forced 50gfull">
 
@@ -919,50 +677,6 @@
         mlag_interfaces:
           - <str>
 
-        # Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary node toward the MLAG secondary node.
-        # The primary node's resolved metadata is used for both ends of the link.
-        # On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
-        # Unset fields are inherited from node groups, node type defaults, or device profiles.
-        # Per-interface settings in `mlag_interfaces_metadata` take precedence.
-        # Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
-        # Metadata configured on the MLAG secondary node is ignored.
-        mlag_metadata:
-
-          # Transceiver on the MLAG primary node.
-          transceiver: <str>
-
-          # Transceiver on the MLAG secondary node.
-          peer_transceiver: <str>
-
-          # Physical medium used for the link, such as SM, OM4, or Cat6.
-          media: <str>
-
-          # Identifier of the physical route between the two interfaces.
-          cable_path: <str>
-
-        # Physical link metadata overrides matched by the MLAG primary node's interface name.
-        # Unset fields are inherited from the matching interface entry in node groups, node type defaults, or device profiles, then from `mlag_metadata`.
-        # The primary node's resolved metadata is used for both ends of the link.
-        # Metadata configured on the MLAG secondary node is ignored.
-        # With CloudVision topology, each entry also applies to the secondary interface connected to the named primary interface.
-        # Entries for interfaces that are not resolved MLAG interfaces on the primary node are ignored.
-        mlag_interfaces_metadata:
-
-            # Interface name on the MLAG primary node. Range syntax is not supported.
-          - name: <str; required; unique>
-
-            # Transceiver on the MLAG primary node.
-            transceiver: <str>
-
-            # Transceiver on the MLAG secondary node.
-            peer_transceiver: <str>
-
-            # Physical medium used for the link, such as SM, OM4, or Cat6.
-            media: <str>
-
-            # Identifier of the physical route between the two interfaces.
-            cable_path: <str>
-
         # Set MLAG interface speed.
         mlag_interfaces_speed: <str; "100full" | "100g" | "100g-1" | "100g-2" | "100g-4" | "100half" | "10full" | "10g" | "10half" | "1g" | "200g" | "200g-2" | "200g-4" | "25g" | "400g" | "400g-4" | "400g-8" | "40g" | "50g" | "50g-1" | "50g-2" | "800g-8" | "sfp-1000baset auto 100full" | "1.6t-8" | "100mfull" | "100mhalf" | "10mfull" | "10mhalf" | "200g-1" | "400g-2" | "40g-4" | "800g-4" | "auto" | "auto 10000full" | "auto 1000full" | "auto 100full" | "auto 100g-1" | "auto 100g-2" | "auto 100g-4" | "auto 100gfull" | "auto 100half" | "auto 10full" | "auto 10gfull" | "auto 10half" | "auto 1gfull" | "auto 2.5gfull" | "auto 200g-2" | "auto 200g-4" | "auto 25gfull" | "auto 400g-4" | "auto 400g-8" | "auto 40gfull" | "auto 50g-1" | "auto 50g-2" | "auto 50gfull" | "auto 5gfull" | "auto 800g-8" | "auto 1.6t-8" | "auto 100mfull" | "auto 100mhalf" | "auto 10g" | "auto 10mfull" | "auto 10mhalf" | "auto 1g" | "auto 2.5g" | "auto 200g-1" | "auto 25g" | "auto 400g-2" | "auto 40g-4" | "auto 5g" | "auto 800g-4" | "forced 10000full" | "forced 1000full" | "forced 1000half" | "forced 100full" | "forced 100gfull" | "forced 100half" | "forced 10full" | "forced 10half" | "forced 25gfull" | "forced 40gfull" | "forced 50gfull">
 
@@ -1075,50 +789,6 @@
         # Required when MLAG leafs are present in the topology.
         mlag_interfaces:
           - <str>
-
-        # Shared physical link metadata applied to all resolved MLAG interfaces, defined from the MLAG primary node toward the MLAG secondary node.
-        # The primary node's resolved metadata is used for both ends of the link.
-        # On the MLAG secondary node, `transceiver` and `peer_transceiver` are swapped. The `media` and `cable_path` values are the same at both ends.
-        # Unset fields are inherited from node groups, node type defaults, or device profiles.
-        # Per-interface settings in `mlag_interfaces_metadata` take precedence.
-        # Configure the metadata on the MLAG node group or the MLAG primary node, directly (`nodes[]` or `devices[]`) or through a device profile.
-        # Metadata configured on the MLAG secondary node is ignored.
-        mlag_metadata:
-
-          # Transceiver on the MLAG primary node.
-          transceiver: <str>
-
-          # Transceiver on the MLAG secondary node.
-          peer_transceiver: <str>
-
-          # Physical medium used for the link, such as SM, OM4, or Cat6.
-          media: <str>
-
-          # Identifier of the physical route between the two interfaces.
-          cable_path: <str>
-
-        # Physical link metadata overrides matched by the MLAG primary node's interface name.
-        # Unset fields are inherited from the matching interface entry in node groups, node type defaults, or device profiles, then from `mlag_metadata`.
-        # The primary node's resolved metadata is used for both ends of the link.
-        # Metadata configured on the MLAG secondary node is ignored.
-        # With CloudVision topology, each entry also applies to the secondary interface connected to the named primary interface.
-        # Entries for interfaces that are not resolved MLAG interfaces on the primary node are ignored.
-        mlag_interfaces_metadata:
-
-            # Interface name on the MLAG primary node. Range syntax is not supported.
-          - name: <str; required; unique>
-
-            # Transceiver on the MLAG primary node.
-            transceiver: <str>
-
-            # Transceiver on the MLAG secondary node.
-            peer_transceiver: <str>
-
-            # Physical medium used for the link, such as SM, OM4, or Cat6.
-            media: <str>
-
-            # Identifier of the physical route between the two interfaces.
-            cable_path: <str>
 
         # Set MLAG interface speed.
         mlag_interfaces_speed: <str; "100full" | "100g" | "100g-1" | "100g-2" | "100g-4" | "100half" | "10full" | "10g" | "10half" | "1g" | "200g" | "200g-2" | "200g-4" | "25g" | "400g" | "400g-4" | "400g-8" | "40g" | "50g" | "50g-1" | "50g-2" | "800g-8" | "sfp-1000baset auto 100full" | "1.6t-8" | "100mfull" | "100mhalf" | "10mfull" | "10mhalf" | "200g-1" | "400g-2" | "40g-4" | "800g-4" | "auto" | "auto 10000full" | "auto 1000full" | "auto 100full" | "auto 100g-1" | "auto 100g-2" | "auto 100g-4" | "auto 100gfull" | "auto 100half" | "auto 10full" | "auto 10gfull" | "auto 10half" | "auto 1gfull" | "auto 2.5gfull" | "auto 200g-2" | "auto 200g-4" | "auto 25gfull" | "auto 400g-4" | "auto 400g-8" | "auto 40gfull" | "auto 50g-1" | "auto 50g-2" | "auto 50gfull" | "auto 5gfull" | "auto 800g-8" | "auto 1.6t-8" | "auto 100mfull" | "auto 100mhalf" | "auto 10g" | "auto 10mfull" | "auto 10mhalf" | "auto 1g" | "auto 2.5g" | "auto 200g-1" | "auto 25g" | "auto 400g-2" | "auto 40g-4" | "auto 5g" | "auto 800g-4" | "forced 10000full" | "forced 1000full" | "forced 1000half" | "forced 100full" | "forced 100gfull" | "forced 100half" | "forced 10full" | "forced 10half" | "forced 25gfull" | "forced 40gfull" | "forced 50gfull">

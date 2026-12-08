@@ -4706,19 +4706,6 @@ keys:
                 managed by AVD.
 
                 - `false`: Disables validation for the interface.'
-            transceiver:
-              type: str
-              description: Transceiver on the local interface.
-            peer_transceiver:
-              type: str
-              description: Transceiver on the remote interface.
-            media:
-              type: str
-              description: Physical medium used for the link, such as SM, OM4, or
-                Cat6.
-            cable_path:
-              type: str
-              description: Identifier of the physical route between the two interfaces.
         sflow:
           type: dict
           keys:

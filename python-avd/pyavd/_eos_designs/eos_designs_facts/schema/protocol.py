@@ -158,60 +158,6 @@ class EosDesignsFactsProtocol(Protocol):
 
     MlagInterfaces._item_type = str
 
-    class MlagInterfacesMetadataItem(AvdModel):
-        """Subclass of AvdModel."""
-
-        _fields: ClassVar[dict] = {
-            "name": {"type": str},
-            "transceiver": {"type": str},
-            "peer_transceiver": {"type": str},
-            "media": {"type": str},
-            "cable_path": {"type": str},
-        }
-        name: str
-        """Interface name on the MLAG primary node. Range syntax is not supported."""
-        transceiver: str | None
-        """Transceiver on the MLAG primary node."""
-        peer_transceiver: str | None
-        """Transceiver on the MLAG secondary node."""
-        media: str | None
-        """Physical medium used for the link, such as SM, OM4, or Cat6."""
-        cable_path: str | None
-        """Identifier of the physical route between the two interfaces."""
-
-        if TYPE_CHECKING:
-
-            def __init__(
-                self,
-                *,
-                name: str | UndefinedType = Undefined,
-                transceiver: str | UndefinedType | None = Undefined,
-                peer_transceiver: str | UndefinedType | None = Undefined,
-                media: str | UndefinedType | None = Undefined,
-                cable_path: str | UndefinedType | None = Undefined,
-            ) -> None:
-                """
-                MlagInterfacesMetadataItem.
-
-
-                Subclass of AvdModel.
-
-                Args:
-                    name: Interface name on the MLAG primary node. Range syntax is not supported.
-                    transceiver: Transceiver on the MLAG primary node.
-                    peer_transceiver: Transceiver on the MLAG secondary node.
-                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
-                    cable_path: Identifier of the physical route between the two interfaces.
-
-                """
-
-    class MlagInterfacesMetadata(AvdIndexedList[str, MlagInterfacesMetadataItem]):
-        """Subclass of AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
-
-        _primary_key: ClassVar[str] = "name"
-
-    MlagInterfacesMetadata._item_type = MlagInterfacesMetadataItem
-
     class MlagSwitchIds(AvdModel):
         """Subclass of AvdModel."""
 
@@ -1188,7 +1134,6 @@ class EosDesignsFactsProtocol(Protocol):
         "mlag_peer": {"type": str},
         "mlag_port_channel_id": {"type": int},
         "mlag_interfaces": {"type": MlagInterfaces},
-        "mlag_interfaces_metadata": {"type": MlagInterfacesMetadata},
         "mlag_ip": {"type": str},
         "mlag_l3_ip": {"type": str},
         "mlag_switch_ids": {"type": MlagSwitchIds},
@@ -1274,13 +1219,6 @@ class EosDesignsFactsProtocol(Protocol):
     mlag_port_channel_id: int | None
     mlag_interfaces: MlagInterfaces
     """Subclass of AvdList with `str` items."""
-    mlag_interfaces_metadata: MlagInterfacesMetadata
-    """
-    Physical link metadata published by the MLAG primary node for both MLAG nodes.
-
-    Subclass of
-    AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`).
-    """
     mlag_ip: str | None
     mlag_l3_ip: str | None
     mlag_switch_ids: MlagSwitchIds
@@ -1428,7 +1366,6 @@ class EosDesignsFactsProtocol(Protocol):
             mlag_peer: str | UndefinedType | None = Undefined,
             mlag_port_channel_id: int | UndefinedType | None = Undefined,
             mlag_interfaces: MlagInterfaces | UndefinedType = Undefined,
-            mlag_interfaces_metadata: MlagInterfacesMetadata | UndefinedType = Undefined,
             mlag_ip: str | UndefinedType | None = Undefined,
             mlag_l3_ip: str | UndefinedType | None = Undefined,
             mlag_switch_ids: MlagSwitchIds | UndefinedType = Undefined,
@@ -1511,11 +1448,6 @@ class EosDesignsFactsProtocol(Protocol):
                 mlag_peer: mlag_peer
                 mlag_port_channel_id: mlag_port_channel_id
                 mlag_interfaces: Subclass of AvdList with `str` items.
-                mlag_interfaces_metadata:
-                   Physical link metadata published by the MLAG primary node for both MLAG nodes.
-
-                   Subclass of
-                   AvdIndexedList with `MlagInterfacesMetadataItem` items. Primary key is `name` (`str`).
                 mlag_ip: mlag_ip
                 mlag_l3_ip: mlag_l3_ip
                 mlag_switch_ids:
