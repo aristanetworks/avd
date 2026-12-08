@@ -6,6 +6,10 @@ enable_password:
 hostname: ntp-settings-local-interface
 ip_igmp_snooping:
   globally_enabled: true
+loopback_interfaces:
+- name: Loopback0
+  vrf: custom_vrf
+  ip_address: 10.0.0.1/32
 management_interfaces:
 - name: Management1
   description: OOB_MANAGEMENT

@@ -15,3 +15,8 @@ ntp_settings:
     - name: 10.10.10.1
     - name: 10.10.10.2
       iburst: true
+
+custom_structured_configuration_loopback_interfaces:
+  - name: Loopback0
+    vrf: custom_vrf
+    ip_address: 10.0.0.1/32
