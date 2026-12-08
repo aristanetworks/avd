@@ -215,14 +215,6 @@ keys:
         peer_speed:
           type: str
           $ref: eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/speed
-        transceiver:
-          type: str
-        peer_transceiver:
-          type: str
-        media:
-          type: str
-        cable_path:
-          type: str
         ptp:
           type: dict
           documentation_options:

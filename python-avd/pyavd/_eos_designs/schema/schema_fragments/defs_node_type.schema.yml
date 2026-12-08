@@ -246,33 +246,6 @@ $defs:
             items:
               type: str
               pattern: "Ethernet.*"
-          uplink_metadata:
-            documentation_options:
-              table: node-type-uplink-configuration
-            description: |-
-              Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
-              The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped on the upstream switch.
-              Unset fields are inherited from node groups, node type defaults, or device profiles.
-              Per-interface settings in `uplink_interfaces_metadata` take precedence.
-            type: dict
-            $ref: "eos_designs#/$defs/uplink_metadata"
-          uplink_interfaces_metadata:
-            documentation_options:
-              table: node-type-uplink-configuration
-            description: |-
-              Physical link metadata overrides matched by the downstream interface name.
-              Unset fields are inherited from the matching interface entry in node groups, node type defaults, or device profiles, then from `uplink_metadata`.
-              Interface names refer to the resolved uplink interfaces, including interfaces selected from platform defaults or CloudVision topology.
-              Entries for interfaces that are not resolved uplinks are ignored.
-            type: list
-            primary_key: name
-            items:
-              type: dict
-              $ref: "eos_designs#/$defs/uplink_metadata"
-              keys:
-                name:
-                  type: str
-                  description: Interface name on the downstream switch. Range syntax is not supported.
           uplink_switch_interfaces:
             documentation_options:
               table: node-type-uplink-configuration

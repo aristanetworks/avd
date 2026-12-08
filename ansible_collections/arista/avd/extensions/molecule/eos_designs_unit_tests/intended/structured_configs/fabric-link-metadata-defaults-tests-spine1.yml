@@ -11,10 +11,6 @@ ethernet_interfaces:
     peer: fabric-link-metadata-defaults-tests-leaf1
     peer_interface: Ethernet3
     peer_type: l2leaf
-    transceiver: Arista SFP-10G-SR
-    peer_transceiver: Arista SFP-10G-SRL
-    media: OM4
-    cable_path: C
   switchport:
     enabled: true
     mode: trunk
@@ -27,10 +23,6 @@ ethernet_interfaces:
     peer: fabric-link-metadata-defaults-tests-leaf2
     peer_interface: Ethernet3
     peer_type: l2leaf
-    transceiver: Arista SFP-10G-SR
-    peer_transceiver: Arista SFP-10G-SRL
-    media: OM4
-    cable_path: A
   switchport:
     enabled: true
     mode: trunk
@@ -43,9 +35,6 @@ ethernet_interfaces:
     peer: fabric-link-metadata-defaults-tests-leaf1
     peer_interface: Ethernet2
     peer_type: l2leaf
-    transceiver: Arista SFP-10G-SR
-    peer_transceiver: Arista SFP-10G-SRL
-    media: OM4
   switchport:
     enabled: true
     mode: trunk
@@ -58,9 +47,6 @@ ethernet_interfaces:
     peer: fabric-link-metadata-defaults-tests-leaf2
     peer_interface: Ethernet2
     peer_type: l2leaf
-    transceiver: Arista SFP-10G-SR
-    peer_transceiver: Arista SFP-10G-SRL
-    media: OM4
   switchport:
     enabled: true
     mode: trunk

@@ -150,14 +150,6 @@ l3leaf:
       nodes:
         - name: dc1-leaf2a
           id: 2
-          uplink_interfaces_metadata:
-            - name: "Ethernet49/1"
-              transceiver: "Arista QSFP-100G-SR4"
-              peer_transceiver: "Arista QSFP-100G-XSR4"
-              media: "OM4"
-              cable_path: "A"
-            - name: "Ethernet51/1"
-              peer_transceiver: "Arista QSFP-100G-SR4"
           rack: "rackC"
           mgmt_ip: 192.168.200.106/24
           mac_address: '0c:1d:c0:1d:62:01'
@@ -417,14 +409,6 @@ l2leaf:
       nodes:
         - name: dc1-l2leaf1a
           id: 8
-          uplink_interfaces_metadata:
-            - name: "Ethernet1"
-              transceiver: "Arista SFP-10G-SR"
-              peer_transceiver: "Arista SFP-10G-SRL"
-              media: "OM4"
-              cable_path: "B"
-            - name: "Ethernet2"
-              transceiver: "Arista SFP-10G-SR"
           mgmt_ip: 192.168.200.112/24
           mac_address: '0c:1d:c0:1d:62:01'
           uplink_switch_interfaces: [Ethernet7, Ethernet7]
@@ -549,12 +533,6 @@ l2leaf:
       nodes:
         - name: dc1-l2leaf8a
           mgmt_ip: 192.168.200.125/24
-          uplink_interfaces_metadata:
-            - name: "Ethernet1"
-              transceiver: "Arista SFP-10G-LR"
-              peer_transceiver: "Arista SFP-10G-LRL"
-              media: "SM"
-              cable_path: "A"
           uplink_interfaces: [Ethernet1, Ethernet2]
           uplink_switches: [dc1-leaf2a, dc1-l2leaf8b]
           uplink_switch_interfaces: [Ethernet33, Ethernet1]

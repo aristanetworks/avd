@@ -633,36 +633,6 @@ schemas/avd_design/docs/tables/node-type-inband-management-configuration.md
 Connectivity is defined from the child's device perspective.
 Source uplink interfaces and parent interfaces are defined on the child.
 
-Set shared physical link properties with `uplink_metadata` on the child.
-Use `uplink_interfaces_metadata` for overrides matched by the child's interface name.
-Shared settings inherit field by field. Per-interface entries inherit by `name`, with more specific settings taking precedence.
-Each interface inherits any remaining unset fields from `uplink_metadata`.
-Matching uses the resolved interface names, including interfaces selected from platform defaults or CloudVision topology.
-Entries for interfaces that are not resolved uplinks are ignored.
-The properties are exposed under `ethernet_interfaces[].metadata` on both switches.
-On the child, `transceiver` identifies the local transceiver and `peer_transceiver` identifies the parent's transceiver.
-On the parent, these two values are swapped. The `media` and `cable_path` values are the same at both ends.
-These properties apply to physical Ethernet interfaces, including port-channel members and parents of subinterfaces.
-
-```yaml
-l3leaf:
-  defaults:
-    uplink_metadata:
-      transceiver: "Arista SFP-10G-SR"
-      peer_transceiver: "Arista SFP-10G-SRL"
-      media: "OM4"
-    uplink_interfaces_metadata:
-      - name: "Ethernet49"
-        cable_path: "A"
-      - name: "Ethernet50"
-        cable_path: "B"
-  nodes:
-    - name: "leaf1"
-      uplink_interfaces_metadata:
-        - name: "Ethernet49"
-          cable_path: "C"
-```
-
 !!! tip
     Leverage [`default_interfaces`](#default-interface-settings) data model to auto define uplink and downlink interfaces based on the node id.
 

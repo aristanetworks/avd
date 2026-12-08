@@ -43,7 +43,6 @@ ethernet_interfaces:
     peer: dc1-l2leaf1a
     peer_interface: Ethernet2
     peer_type: l2leaf
-    peer_transceiver: Arista SFP-10G-SR
 - name: Ethernet8
   description: DC1-L2LEAF1B_Ethernet2
   shutdown: false

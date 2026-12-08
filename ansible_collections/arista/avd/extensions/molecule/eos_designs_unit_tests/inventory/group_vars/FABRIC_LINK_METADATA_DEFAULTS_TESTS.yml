@@ -91,19 +91,6 @@ l2leaf:
   defaults:
     uplink_type: "l2-ethernet"
     mlag_peer_ipv4_pool: "10.255.252.0/24"
-    uplink_metadata:
-      transceiver: "Arista SFP-10G-SR"
-      peer_transceiver: "Arista SFP-10G-SRL"
-      media: "OM4"
-    # Entries are purposely listed in a different order than the resolved interfaces
-    uplink_interfaces_metadata:
-      - name: "Ethernet4"
-        cable_path: "B"
-      - name: "Ethernet3"
-        cable_path: "A"
-      # Non-existing uplink
-      - name: "Ethernet99"
-        cable_path: "Z"
     mlag_metadata:
       transceiver: "Arista SFP-10G-SR"
       peer_transceiver: "Arista SFP-10G-SRL"
@@ -121,14 +108,6 @@ l2leaf:
         cable_path: "Z"
   node_groups:
     - group: "FABRIC_LINK_METADATA_DEFAULTS"
-      uplink_metadata:
-        transceiver: "Arista SFP-10G-SRL"
-        peer_transceiver: "Arista SFP-10G-SR"
-      uplink_interfaces_metadata:
-        - name: "Ethernet4"
-          transceiver: "Arista SFP-10G-LR"
-          peer_transceiver: "Arista SFP-10G-LRL"
-          media: "SM"
       mlag_metadata:
         transceiver: "Arista SFP-10G-SRL"
         peer_transceiver: "Arista SFP-10G-SR"
@@ -138,9 +117,6 @@ l2leaf:
       nodes:
         - name: "fabric-link-metadata-defaults-tests-leaf1"
           id: 1
-          uplink_interfaces_metadata:
-            - name: "Ethernet3"
-              cable_path: "C"
           # Primary-only overrides apply to both ends of each link
           mlag_interfaces_metadata:
             - name: "Ethernet7"

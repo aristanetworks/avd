@@ -634,10 +634,6 @@ class EosDesignsFactsProtocol(Protocol):
             "speed": {"type": str},
             "bfd": {"type": bool},
             "peer_speed": {"type": str},
-            "transceiver": {"type": str},
-            "peer_transceiver": {"type": str},
-            "media": {"type": str},
-            "cable_path": {"type": str},
             "ptp": {"type": Ptp},
             "mac_security": {"type": MacSecurity},
             "underlay_multicast_pim_sm": {"type": bool},
@@ -684,10 +680,6 @@ class EosDesignsFactsProtocol(Protocol):
         bfd: bool | None
         peer_speed: PeerSpeed | None
         """Interface Speed."""
-        transceiver: str | None
-        peer_transceiver: str | None
-        media: str | None
-        cable_path: str | None
         ptp: Ptp
         """
         Enable PTP on all infrastructure links.
@@ -752,10 +744,6 @@ class EosDesignsFactsProtocol(Protocol):
                 speed: Speed | UndefinedType | None = Undefined,
                 bfd: bool | UndefinedType | None = Undefined,
                 peer_speed: PeerSpeed | UndefinedType | None = Undefined,
-                transceiver: str | UndefinedType | None = Undefined,
-                peer_transceiver: str | UndefinedType | None = Undefined,
-                media: str | UndefinedType | None = Undefined,
-                cable_path: str | UndefinedType | None = Undefined,
                 ptp: Ptp | UndefinedType = Undefined,
                 mac_security: MacSecurity | UndefinedType = Undefined,
                 underlay_multicast_pim_sm: bool | UndefinedType | None = Undefined,
@@ -807,10 +795,6 @@ class EosDesignsFactsProtocol(Protocol):
                     speed: Interface Speed.
                     bfd: bfd
                     peer_speed: Interface Speed.
-                    transceiver: transceiver
-                    peer_transceiver: peer_transceiver
-                    media: media
-                    cable_path: cable_path
                     ptp:
                        Enable PTP on all infrastructure links.
 

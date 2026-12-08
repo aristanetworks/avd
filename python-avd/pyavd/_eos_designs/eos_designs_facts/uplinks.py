@@ -159,16 +159,10 @@ class UplinksMixin(EosDesignsFactsProtocol, Protocol):
         uplinks = EosDesignsFactsProtocol.Uplinks()
         uplink_switches = self.shared_utils.uplink_switches
         uplink_switch_interfaces = self.uplink_switch_interfaces
-        uplink_interfaces_metadata = self.shared_utils.node_config.uplink_interfaces_metadata
         for uplink_index, uplink_interface, uplink_switch, uplink_switch_interface in zip(
             range(len(uplink_switches)), self.shared_utils.uplink_interfaces, uplink_switches, uplink_switch_interfaces, strict=True
         ):
             uplink = get_uplink(uplink_index, uplink_interface, uplink_switch, uplink_switch_interface)
-            uplink_metadata = self.shared_utils.node_config.uplink_metadata._deepcopy()
-            if interface_metadata := uplink_interfaces_metadata.get(uplink_interface, default=None):
-                uplink_metadata._deepmerge(interface_metadata._cast_as(type(uplink_metadata), ignore_extra_keys=True))
-            if uplink_metadata:
-                uplink._deepmerge(uplink_metadata._cast_as(EosDesignsFactsProtocol.UplinksItem))
             uplinks.append(uplink)
 
         return uplinks
