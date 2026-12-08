@@ -12858,10 +12858,10 @@ $defs:
         keys:
           authentication_failure:
             type: dict
-            $ref: eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/authentication_failure
             keys:
               allow_access_list:
                 type: str
+                $ref: eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/authentication_failure/keys/allow_access_list
                 description: 'Name of the IPv4 and/or IPv6 extended access list to
                   apply to unauthenticated traffic.
 
@@ -12870,6 +12870,12 @@ $defs:
 
                   On EOS, the access list is only applied when `dot1x.mac_based_access_list`
                   is enabled on the interface.'
+              action:
+                type: str
+                $ref: eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/authentication_failure/keys/action
+              allow_vlan:
+                type: int
+                $ref: eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/authentication_failure/keys/allow_vlan
           port_control:
             type: str
             $ref: eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/port_control
