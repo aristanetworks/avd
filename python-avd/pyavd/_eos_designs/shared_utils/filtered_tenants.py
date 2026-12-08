@@ -561,20 +561,31 @@ class FilteredTenantsMixin(Protocol):
                 )
 
         if svi.ospf.enabled:
-            if not vrf.ospf.enabled:
-                msg = f"OSPF is enabled on SVI '{svi.name}' but not under 'tenants[name={tenant.name}].vrfs[name={vrf.name}]'."
-                raise AristaAvdError(msg)
-            # Same node filter as the OSPF process in router_ospf: no process on this node means no interface OSPF settings either.
-            if not vrf.ospf.nodes or self.hostname in vrf.ospf.nodes:
-                config._update(
-                    ospf_area=svi.ospf.area,
-                    ospf_network_point_to_point=svi.ospf.point_to_point,
-                    ospf_cost=svi.ospf.cost,
-                )
-                self.update_ospf_authentication(config, svi, vrf, tenant)
+            self._set_svi_ospf_config(config, svi, vrf, tenant)
 
         if svi.ospfv3.enabled:
             self._set_svi_ospfv3_config(config, svi, vrf, tenant)
+
+    def _set_svi_ospf_config(
+        self: SharedUtilsProtocol,
+        config: EosCliConfigGen.VlanInterfacesItem | EosCliConfigGen.EthernetInterfacesItem,
+        svi: EosDesigns._DynamicKeys.DynamicNetworkServicesItem.NetworkServicesItem.VrfsItem.SvisItem,
+        vrf: EosDesigns._DynamicKeys.DynamicNetworkServicesItem.NetworkServicesItem.VrfsItem,
+        tenant: EosDesigns._DynamicKeys.DynamicNetworkServicesItem.NetworkServicesItem,
+    ) -> None:
+        """Validate the SVI and set the OSPF interface configuration on nodes where the VRF runs an OSPF process."""
+        if not vrf.ospf.enabled:
+            msg = f"OSPF is enabled on SVI '{svi.name}' but not under 'tenants[name={tenant.name}].vrfs[name={vrf.name}]'."
+            raise AristaAvdError(msg)
+        # Same node filter as the OSPF process in router_ospf: no process on this node means no interface OSPF settings either.
+        if vrf.ospf.nodes and self.hostname not in vrf.ospf.nodes:
+            return
+        config._update(
+            ospf_area=svi.ospf.area,
+            ospf_network_point_to_point=svi.ospf.point_to_point,
+            ospf_cost=svi.ospf.cost,
+        )
+        self.update_ospf_authentication(config, svi, vrf, tenant)
 
     def ospfv3_enabled_for_vrf(self: SharedUtilsProtocol, vrf: EosDesigns._DynamicKeys.DynamicNetworkServicesItem.NetworkServicesItem.VrfsItem) -> bool:
         """True if the given filtered VRF has at least one OSPFv3-enabled SVI on this device, so an OSPFv3 instance is created for it."""
