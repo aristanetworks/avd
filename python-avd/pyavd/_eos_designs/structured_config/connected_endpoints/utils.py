@@ -331,6 +331,38 @@ class UtilsMixin(Protocol):
             raise AristaAvdInvalidInputsError(msg)
 
         dot1x = adapter.dot1x._cast_as(EosCliConfigGen.EthernetInterfacesItem.Dot1x, ignore_extra_keys=True)
+        action = adapter.dot1x.aaa.unresponsive.action
+        ipv4_acl = action.traffic_allow_ipv4_acl
+        ipv4_standard_acl = action.traffic_allow_ipv4_standard_acl
+        legacy_access_list = action.traffic_allow_access_list
+        context = f"{adapter._internal_data.context}.dot1x.aaa.unresponsive.action"
+        # Check after inheritance to catch mutually exclusive keys supplied at different levels.
+        self.structured_config_utils._validate_ipv4_acl_exclusion(
+            ipv4_acl,
+            ipv4_standard_acl,
+            "traffic_allow_ipv4_acl",
+            "traffic_allow_ipv4_standard_acl",
+            context,
+        )
+        # TODO: 7.0.0: Remove these exclusion checks when the deprecated `traffic_allow_access_list` input is removed.
+        self.structured_config_utils._validate_ipv4_acl_exclusion(ipv4_acl, legacy_access_list, "traffic_allow_ipv4_acl", "traffic_allow_access_list", context)
+        self.structured_config_utils._validate_ipv4_acl_exclusion(
+            ipv4_standard_acl,
+            legacy_access_list,
+            "traffic_allow_ipv4_standard_acl",
+            "traffic_allow_access_list",
+            context,
+        )
+        if ipv4_standard_acl:
+            self.structured_config_utils._set_ipv4_standard_acl(ipv4_standard_acl)
+            dot1x.aaa.unresponsive.action.traffic_allow_access_list = ipv4_standard_acl
+        elif ipv4_acl:
+            acl = self.shared_utils.get_ipv4_acl(
+                name=ipv4_acl,
+                context=f"{context}.traffic_allow_ipv4_acl",
+            )
+            self.structured_config_utils._set_ipv4_acl(acl)
+            dot1x.aaa.unresponsive.action.traffic_allow_access_list = ipv4_acl
         if not self.shared_utils.platform_settings.feature_support.dot1x_mac_based_access_list:
             dot1x.mac_based_access_list = None
         if acl_name := adapter.dot1x.authentication_failure.allow_access_list:

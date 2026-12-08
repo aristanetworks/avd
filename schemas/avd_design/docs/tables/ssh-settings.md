@@ -16,6 +16,7 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv4_standard_acl</samp>](## "ssh_settings.vrfs.[].ipv4_standard_acl") | String |  |  |  | IPv4 standard access-list name. For an enabled SSH VRF, the access-list must be defined under `ipv4_standard_acls`.<br>An error will be raised if both `ipv4_acl` and `ipv4_standard_acl` are set. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_acl</samp>](## "ssh_settings.vrfs.[].ipv6_acl") | String |  |  |  | IPv6 access-list name. |
     | [<samp>&nbsp;&nbsp;idle_timeout</samp>](## "ssh_settings.idle_timeout") | Integer |  |  | Min: 0<br>Max: 86400 | Idle timeout in minutes. |
+    | [<samp>&nbsp;&nbsp;login_timeout</samp>](## "ssh_settings.login_timeout") | Integer |  |  | Min: 0<br>Max: 600 | Time in seconds allowed for a user to complete the SSH login before the connection is closed.<br>`0` disables the login timeout and renders `no login timeout`. |
     | [<samp>&nbsp;&nbsp;client_vrfs</samp>](## "ssh_settings.client_vrfs") | List, items: Dictionary |  |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;name</samp>](## "ssh_settings.client_vrfs.[].name") | String | Required, Unique |  |  | VRF name.<br>The value will be interpreted according to these rules:<br>- `use_mgmt_interface_vrf` will configure SSH for the VRF set with `mgmt_interface_vrf`.<br>  An error will be raised if `mgmt_ip` or `ipv6_mgmt_ip` are not configured for the device.<br>- `use_inband_mgmt_vrf` will configure SSH for the VRF set with `inband_mgmt_vrf`.<br>  An error will be raised if inband management is not configured for the device.<br>- `use_default_mgmt_method_vrf` will configure the VRF for one of the two options above depending on the value of `default_mgmt_method`.<br>- Any other string will be used directly as the VRF name. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;source_interface</samp>](## "ssh_settings.client_vrfs.[].source_interface") | String |  |  |  | Source interface to use for IP SSH Client in this VRF.<br>If set, the value is used directly as the source interface name.<br>If not set, the source interface is derived automatically when `name` is set to `use_mgmt_interface_vrf`, `use_inband_mgmt_vrf` or `use_default_mgmt_method_vrf`.<br>For any other `name` value, `source_interface` must be set. |
@@ -58,6 +59,10 @@
 
       # Idle timeout in minutes.
       idle_timeout: <int; 0-86400>
+
+      # Time in seconds allowed for a user to complete the SSH login before the connection is closed.
+      # `0` disables the login timeout and renders `no login timeout`.
+      login_timeout: <int; 0-600>
       client_vrfs:
 
           # VRF name.
