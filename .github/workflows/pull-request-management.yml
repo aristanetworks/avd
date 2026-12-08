@@ -431,7 +431,7 @@ jobs:
           uv pip compile python-avd/pyproject.toml --extra ansible-collection --resolution lowest-direct > /tmp/pyavd/min_requirements.txt
           cat /tmp/pyavd/min_requirements.txt
           pip install pip --upgrade
-          python -m pip install --group molecule-legacy
+          python -m pip install "ansible-core==2.16.19" --group molecule-legacy
           python -m pip install "ansible-core==2.16.19" "$WHEEL_FILE[ansible-collection]" -r /tmp/pyavd/min_requirements.txt
       - name: Restore Ansible collection dependencies
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
