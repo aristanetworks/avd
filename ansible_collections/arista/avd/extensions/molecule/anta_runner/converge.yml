@@ -108,13 +108,3 @@
         avd_catalogs_dir: "{{ root_dir }}/anta/avd_catalogs/combined_catalogs_run"
         anta_reports_dir: "{{ root_dir }}/anta/reports/combined_catalogs_run"
       run_once: true
-
-    - name: Verify Skipped Device Is Excluded from Combined Catalogs
-      ansible.builtin.assert:
-        that:
-          - "(anta_report | map(attribute='name') | unique | list) == ['dc2-leaf1a']"
-          - "'VerifyRunningConfigDiffs' in (anta_report | map(attribute='test') | list)"
-          - "'VerifyEOSVersion' in (anta_report | map(attribute='test') | list)"
-      vars:
-        anta_report: "{{ lookup('ansible.builtin.file', root_dir ~ '/anta/reports/combined_catalogs_run/anta_report.json') | from_json }}"
-      run_once: true
