@@ -141,7 +141,7 @@ class NodeTypeMixin(Protocol):
         <node_type_key>.nodes.[].vtep and
         node_type_keys.<node_type_key>.vtep.
         """
-        if self.overlay_routing_protocol != "none":
+        if self.overlay_routing_protocol != "none" or self.is_wan_router:
             return default(self.node_config.vtep, self.node_type_key_data.vtep)
         return False
 
