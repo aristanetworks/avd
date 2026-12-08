@@ -103,7 +103,8 @@
     {
       "description": "Keep the supported Python CI matrix under manual control",
       "matchManagers": ["github-actions"],
-      "matchPackageNames": ["python"],
+      "matchDepTypes": ["uses-with"],
+      "matchPackageNames": ["actions/python-versions"],
       "enabled": false
     },
     {
