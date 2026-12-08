@@ -47,7 +47,7 @@ doc = [
     "pymdown-extensions",
     "mdx_truly_sane_lists",
     "mike==1.1.2",
-    "mkdocs-git-revision-date-localized-plugin",
+    "mkdocs-git-revision-date-localized-plugin<1.8",
     "mkdocs-git-revision-date-plugin",
     "mkdocs-include-dir-to-nav",
     "mkdocstrings[python]",
