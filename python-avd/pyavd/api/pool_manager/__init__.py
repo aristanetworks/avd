@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 
     from pyavd._eos_designs.shared_utils import SharedUtilsProtocol
 
-    from .base_classes import Pool, PoolCollection
+    from .base_classes import Pool, PoolAssignment, PoolCollection
 
 PoolType = Literal["node_id_pools"]
 
@@ -144,7 +144,7 @@ class RegisteringPoolManager(PoolManager):
 
     def resolve_assignments(self) -> None:
         """Plan all pools before applying any changes, preserving active allocations and pruning omitted ones."""
-        prepared_assignments = []
+        prepared_assignments: list[tuple[Pool, dict[str, PoolAssignment]]] = []
         for pool_type, collections in self._pool_collections.items():
             for pools_file, collection in collections.items():
                 for pool in collection._pools.values():

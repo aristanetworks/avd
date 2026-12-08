@@ -528,6 +528,46 @@ def test_new_dynamic_allocation_after_explicit_id() -> None:
         mocked_open().write.assert_called_once_with(_node_id_pool_content({"testhost2": 1, "testhost1": 2}))
 
 
+def test_registration_allocates_multiple_dynamic_ids_with_one_scan() -> None:
+    with (
+        _mock_node_id_pool({"testhost1": 2}),
+        mock.patch.object(Pool, "_next_available_iter", autospec=True, side_effect=Pool._next_available_iter) as available_iter,
+    ):
+        pool_manager = RegisteringPoolManager(Path(DUMMYDIR))
+
+        facts = get_avd_facts(
+            _facts_inputs({"testhost2": None, "testhost1": None, "testhost3": None, "testhost4": None, "testhost5": 4, "testhost6": None, "testhost7": None}),
+            pool_manager=pool_manager,
+        )
+
+        assert {hostname: fact.id for hostname, fact in facts.items()} == {
+            "testhost2": 1,
+            "testhost1": 2,
+            "testhost3": 3,
+            "testhost4": 5,
+            "testhost5": 4,
+            "testhost6": 6,
+            "testhost7": 7,
+        }
+        available_iter.assert_called_once()
+
+
+def test_next_available_iter_respects_pool_bounds() -> None:
+    with _mock_node_id_pool({"testhost1": 4}):
+        collection = NodeIdPoolCollection(pools_file=Path(DUMMYDIR) / "ids.yml")
+        collection.min_value = 3
+        collection.max_value = 6
+        pool = collection.get_pool("fabric_name=pool_manager_tests/type=l2leaf")
+
+        assert pool._next_available() == 3
+        available_ids = pool._next_available_iter()
+        assert [next(available_ids) for _ in range(3)] == [3, 5, 6]
+        with pytest.raises(ValueError, match=r"No available values found .* range 3-6\."):
+            next(available_ids)
+        with pytest.raises(ValueError, match=r"No available values found .* range 3-6\."):
+            pool._next_available({3, 4, 5, 6})
+
+
 def test_explicit_id_move_releases_previous_id_for_new_dynamic_node() -> None:
     with _mock_node_id_pool({"testhost1": 1}) as mocked_open:
         pool_manager = RegisteringPoolManager(Path(DUMMYDIR))
