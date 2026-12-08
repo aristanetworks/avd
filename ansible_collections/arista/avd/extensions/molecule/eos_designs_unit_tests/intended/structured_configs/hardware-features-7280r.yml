@@ -46,6 +46,45 @@ ethernet_interfaces:
     peer: hardware-features-cloudeos-2
     peer_interface: Ethernet1
     peer_type: l3leaf
+- name: Ethernet15
+  description: Fabric True. Profile Unset. Interface True. sFlow Support True. Subinterface Support True. Result True
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: true
+  switchport:
+    enabled: false
+- name: Ethernet16.100
+  description: Fabric True. Profile Unset. Interface True. sFlow Support True. Subinterface Support True. Result True
+  shutdown: false
+  encapsulation_dot1q:
+    vlan: 100
+  ip_address: 10.10.70.2/31
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: true
+- name: Ethernet16.200
+  description: Fabric True. Profile Unset. Interface False. sFlow Support True. Subinterface Support True. Result False
+  shutdown: false
+  encapsulation_dot1q:
+    vlan: 200
+  ip_address: 10.10.70.4/31
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: false
+- name: Ethernet16.300
+  description: Fabric True. Profile Unset. Interface Unset. sFlow Support True. Subinterface Support True. Result True
+  shutdown: false
+  encapsulation_dot1q:
+    vlan: 300
+  ip_address: 10.10.70.6/31
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: true
 - name: Ethernet9
   description: P2P_hardware-features-custom-platform_Ethernet9
   shutdown: false
@@ -117,6 +156,12 @@ ethernet_interfaces:
     enable: true
   switchport:
     enabled: true
+- name: Ethernet16
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  switchport:
+    enabled: false
 hardware_counters:
   features:
   - name: acl

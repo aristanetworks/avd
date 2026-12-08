@@ -3,6 +3,7 @@
 # that can be found in the LICENSE file.
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -56,6 +57,30 @@ class AristaAvdMissingVariableError(AristaAvdError):
         super().__init__(message)
         # This constructor already includes a nonempty host in its diagnostic.
         self._host_context_added = bool(host)
+
+
+class AristaAvdWarning(UserWarning):
+    """Inherit Python Warning class for AVD."""
+
+    def __init__(self, message: str, host: str | None = None) -> None:
+        self.message = message
+        self.host = host
+        # Initialize the parent UserWarning class
+        super().__init__(self.message)
+
+    def __str__(self) -> str:
+        """Return the formatted string representation for the warning."""
+        if self.host:
+            return f"{self.message} for host '{self.host}'"
+        return self.message
+
+    @classmethod
+    def emit(cls, message: str, host: str | None = None, stacklevel: int = 2) -> None:
+        """Helper class method to raise/emit the warning directly."""
+        # Creating an instance triggers __init__
+        warning_instance = cls(message, host)
+        # Raising it via warnings.warn triggers __str__ under the hood
+        warnings.warn(warning_instance, category=cls, stacklevel=stacklevel)
 
 
 class AvdValidationError(AristaAvdError):
