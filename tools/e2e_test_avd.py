@@ -1105,6 +1105,8 @@ def dump_future_behavior_warnings(captured_warnings: list[warnings.WarningMessag
         for warning in future_behavior_warnings
     ]
     error_dir.joinpath(f"{stage}_future_behavior_warnings.txt").write_text("\n".join(err_lines) + "\n")
+
+
 def dump_warnings(warning_messages: list[warnings.WarningMessage], config: FabricConfig, stage: str, device: str) -> None:
     """Dump AVD warning messages emitted during a build stage."""
     error_dir = config.full_error_dir.joinpath(config.fabric_name)
