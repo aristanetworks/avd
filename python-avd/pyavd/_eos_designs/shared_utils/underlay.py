@@ -28,6 +28,11 @@ class UnderlayMixin(Protocol):
         return self.bgp and self.underlay_routing_protocol in ["ebgp", "ibgp"] and self.underlay_router and self.uplink_type in ["p2p", "p2p-vrfs"]
 
     @cached_property
+    def underlay_ibgp(self: SharedUtilsProtocol) -> bool:
+        """Is this an underlay router running 'underlay_routing_protocol: ibgp'."""
+        return self.underlay_router and self.underlay_routing_protocol == "ibgp"
+
+    @cached_property
     def underlay_mpls(self: SharedUtilsProtocol) -> bool:
         return (
             self.underlay_routing_protocol in ["isis-sr", "isis-ldp", "isis-sr-ldp", "ospf-ldp"]

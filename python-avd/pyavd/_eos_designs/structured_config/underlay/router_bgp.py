@@ -24,7 +24,7 @@ class RouterBgpMixin(Protocol):
     def router_bgp(self: AvdStructuredConfigUnderlayProtocol) -> None:
         """Set the structured config for router_bgp."""
         if self.shared_utils.underlay_ibgp:
-            self.shared_utils.validate_underlay_ibgp()
+            self.structured_config_utils.validate_underlay_ibgp()
             self._validate_underlay_ibgp_links()
 
         if self.shared_utils.underlay_bgp or self.shared_utils.is_wan_router or self.shared_utils.l3_bgp_neighbors:

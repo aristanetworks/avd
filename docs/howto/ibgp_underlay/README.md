@@ -72,7 +72,7 @@ The same password therefore renders different type 7 strings on the two groups.
 The route reflectors that serve the same clients form an RR group, and share one cluster ID:
 
 - `bgp_cluster_id` is required on every route reflector, which is any node with downlink iBGP switches.
-- It must be the same on all the route reflectors of the group, and unique across RR groups.
+- It must be the same on all the route reflectors of the group, and unique across all RR groups in the AVD run.
 
 Leaves have no downlink switches, so they render no cluster ID and must not set `bgp_cluster_id`.
 

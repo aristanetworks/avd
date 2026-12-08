@@ -128350,11 +128350,10 @@ class EosDesigns(EosDesignsRootModel):
       - No
     underlay routing protocol (none)
     - The variables should be applied to all devices in the fabric.
-    *Only supported with `underlay_rfc5549: true` and `overlay_routing_protocol: none`. See the [iBGP
-    underlay how-to](../../../../../../docs/howto/ibgp_underlay/README.md).
-    **Only supported on node
-    types with `mpls_lsr: true`, like the default `p`, `pe` and `rr` node types. Other node types only
-    get OSPF or ISIS, without MPLS.
+    *Only supported with `underlay_rfc5549: true` and `overlay_routing_protocol: none`.
+    **Only supported
+    on node types with `mpls_lsr: true`, like the default `p`, `pe` and `rr` node types. Other node
+    types only get OSPF or ISIS, without MPLS.
     """
     unsupported_transceiver: EosCliConfigGen.ServiceUnsupportedTransceiver
     uplink_ptp: UplinkPtp
@@ -130352,11 +130351,10 @@ class EosDesigns(EosDesignsRootModel):
                      - No
                    underlay routing protocol (none)
                    - The variables should be applied to all devices in the fabric.
-                   *Only supported with `underlay_rfc5549: true` and `overlay_routing_protocol: none`. See the [iBGP
-                   underlay how-to](../../../../../../docs/howto/ibgp_underlay/README.md).
-                   **Only supported on node
-                   types with `mpls_lsr: true`, like the default `p`, `pe` and `rr` node types. Other node types only
-                   get OSPF or ISIS, without MPLS.
+                   *Only supported with `underlay_rfc5549: true` and `overlay_routing_protocol: none`.
+                   **Only supported
+                   on node types with `mpls_lsr: true`, like the default `p`, `pe` and `rr` node types. Other node
+                   types only get OSPF or ISIS, without MPLS.
                 unsupported_transceiver: unsupported_transceiver
                 uplink_ptp:
                    Enable PTP on all infrastructure links.
