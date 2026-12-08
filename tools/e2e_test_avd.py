@@ -386,7 +386,7 @@ class AnsibleInventory:  # pylint: disable=too-few-public-methods
         self.inventory_path = inventory_path
         self.data_loader = data_loader if data_loader is not None else DataLoader()
         if sys.version_info < (3, 12):
-            # Python 3.11 resolves Ansible Core 2.19, whose host_group_vars plugin caches the first path resolved for "." across inventories.
+            # Python 3.11 resolves Ansible Core 2.18, whose host_group_vars plugin caches the first path resolved for "." across inventories.
             # Use an absolute base directory so changing cwd between projects cannot reuse variables from the previous project.
             self.data_loader.set_basedir(inventory_path.parent.as_posix())
         if vault_ids:

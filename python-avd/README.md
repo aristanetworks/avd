@@ -12,7 +12,7 @@ See [avd.arista.com](https://avd.arista.com/stable/docs/pyavd/pyavd.html) for de
 
 ## Requirements
 
-PyAVD supports Python 3.11 to 3.15. The optional `pyavd[ansible]` dependencies support Ansible Core 2.16.0 to 2.22.x.
+PyAVD supports Python 3.11 to 3.15. The optional `pyavd[ansible]` dependencies support Ansible Core 2.16.19+, 2.18.18+, 2.20.7+, 2.21.1+, or 2.22.x within the listed release series.
 
 Supported Python versions depend on the Ansible Core release. Consult the [Ansible Core support matrix](https://docs.ansible.com/projects/ansible/latest/reference_appendices/release_and_maintenance.html#ansible-core-support-matrix) for compatible control-node Python versions.
 
