@@ -494,7 +494,7 @@ doc = [
     { name = "mdx-truly-sane-lists" },
     { name = "mike", specifier = "==1.1.2" },
     { name = "mkdocs", specifier = "<2" },
-    { name = "mkdocs-git-revision-date-localized-plugin", specifier = "<1.8" },
+    { name = "mkdocs-git-revision-date-localized-plugin" },
     { name = "mkdocs-git-revision-date-plugin" },
     { name = "mkdocs-include-dir-to-nav" },
     { name = "mkdocs-material", specifier = "<10" },
