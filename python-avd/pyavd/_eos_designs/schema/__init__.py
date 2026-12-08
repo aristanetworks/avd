@@ -125488,10 +125488,10 @@ class EosDesigns(EosDesignsRootModel):
     configured with `cvaas.enabled: true` or `onprem_clusters`, the following settings are required:
     -
     `ntp_settings.servers`.
-    - `dns_settings.servers` when `cvaas.enabled` is `true`, or when an on-
-    premise server `name` is a DNS name instead of an IP address.
-    An error will be raised if a required
-    setting is missing.
+    - `dns_settings.servers` when `cvaas.enabled` is `true` and `cvaas.clusters`
+    is not empty (one cluster by default), or when an on-premise server `name` is a DNS name instead of
+    an IP address.
+    An error will be raised if a required setting is missing.
 
     Subclass of AvdModel.
     """
@@ -127971,10 +127971,10 @@ class EosDesigns(EosDesignsRootModel):
                    configured with `cvaas.enabled: true` or `onprem_clusters`, the following settings are required:
                    -
                    `ntp_settings.servers`.
-                   - `dns_settings.servers` when `cvaas.enabled` is `true`, or when an on-
-                   premise server `name` is a DNS name instead of an IP address.
-                   An error will be raised if a required
-                   setting is missing.
+                   - `dns_settings.servers` when `cvaas.enabled` is `true` and `cvaas.clusters`
+                   is not empty (one cluster by default), or when an on-premise server `name` is a DNS name instead of
+                   an IP address.
+                   An error will be raised if a required setting is missing.
 
                    Subclass of AvdModel.
                 cv_settings_profiles:
