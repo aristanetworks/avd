@@ -13,15 +13,6 @@ l3leaf:
       bgp_as: 101
       platform: ceos
 
-address_locking_settings:
-  disabled: true
-  # cEOS keeps IPv4 address locking and omits IPv6 address locking.
-  locked_address:
-    expiration_mac_disabled: true
-    ipv4_enforcement_disabled: true
-    ipv6_enforcement_disabled: true
-  local_interface: use_mgmt_interface
-
 tenants:
   - name: TENANT1
     mac_vrf_vni_base: 10000
@@ -47,3 +38,14 @@ servers:
 # This node has no L2 uplinks (p2p uplink_type), so only the manually specified interface is included.
 avd_design_future:
   fix_address_locking_dhcp_server_interfaces: true
+
+address_locking_settings:
+  auto_dhcp_server_interfaces: true
+  dhcp_server_interfaces:
+    - Ethernet1
+  disabled: true
+  # cEOS keeps IPv4 address locking and omits IPv6 address locking.
+  locked_address:
+    expiration_mac_disabled: true
+    ipv4_enforcement_disabled: true
+    ipv6_enforcement_disabled: true

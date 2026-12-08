@@ -1,8 +1,9 @@
 aaa_root:
   disabled: true
 address_locking:
+  dhcp_server_interfaces:
+  - Ethernet1
   disabled: true
-  local_interface: Management1
   locked_address:
     expiration_mac_disabled: true
     ipv4_enforcement_disabled: true
