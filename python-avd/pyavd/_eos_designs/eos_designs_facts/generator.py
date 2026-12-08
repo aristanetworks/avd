@@ -191,8 +191,8 @@ class EosDesignsFactsGeneratorProtocol(
             return None
         if self.shared_utils.node_config.vtep_loopback == "Loopback0":
             return None
-        if self.shared_utils.vtep is True and not self.shared_utils.node_config.vtep_loopback_ipv4_address:
-            return self.shared_utils.vtep_loopback_ipv4_pool
+        if self.shared_utils.vtep is True:
+            return self.shared_utils.node_config.vtep_loopback_ipv4_pool
         return None
 
     @remove_cached_property_type

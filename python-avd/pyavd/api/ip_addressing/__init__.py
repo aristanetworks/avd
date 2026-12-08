@@ -6,7 +6,7 @@ from collections import ChainMap
 from typing import Any, Protocol
 
 from pyavd._eos_designs.avdfacts import AvdFacts, AvdFactsProtocol
-from pyavd._errors import AristaAvdInvalidInputsError
+from pyavd._errors import AristaAvdInvalidInputsError, AristaAvdMissingVariableError
 from pyavd._utils.get_ip_from_pool import get_ip_from_pool
 
 from .utils import UtilsMixin
@@ -333,18 +333,24 @@ class AvdIpAddressingProtocol(UtilsMixin, AvdFactsProtocol, Protocol):
         if self._vtep_loopback_ipv4_address:
             return self._vtep_loopback_ipv4_address
 
+        try:
+            vtep_loopback_ipv4_pool = self._vtep_loopback_ipv4_pool
+        except AristaAvdMissingVariableError as e:
+            msg = f"vtep_loopback_ipv4_pool is not set on '{self.shared_utils.hostname}' to get IP address for VTEP for MLAG Leaf"
+            raise AristaAvdInvalidInputsError(msg) from e
+
         if template_path := self.shared_utils.node_type_key_data.ip_addressing.vtep_ip_mlag:
             return self._template(
                 template_path,
                 switch_id=self._id,
-                switch_vtep_loopback_ipv4_pool=self._vtep_loopback_ipv4_pool,
+                switch_vtep_loopback_ipv4_pool=vtep_loopback_ipv4_pool,
                 loopback_ipv4_offset=self._loopback_ipv4_offset,
                 mlag_primary_id=self._mlag_primary_id,
                 mlag_secondary_id=self._mlag_secondary_id,
             )
 
         offset = self._mlag_primary_id + self._loopback_ipv4_offset
-        return get_ip_from_pool(self._vtep_loopback_ipv4_pool, 32, offset, 0)
+        return get_ip_from_pool(vtep_loopback_ipv4_pool, 32, offset, 0)
 
     def vtep_ipv6_mlag(self) -> str:
         """
@@ -371,16 +377,22 @@ class AvdIpAddressingProtocol(UtilsMixin, AvdFactsProtocol, Protocol):
         if self._vtep_loopback_ipv4_address:
             return self._vtep_loopback_ipv4_address
 
+        try:
+            vtep_loopback_ipv4_pool = self._vtep_loopback_ipv4_pool
+        except AristaAvdMissingVariableError as e:
+            msg = f"vtep_loopback_ipv4_pool is not set on '{self.shared_utils.hostname}' to get IP address for VTEP"
+            raise AristaAvdInvalidInputsError(msg) from e
+
         if template_path := self.shared_utils.node_type_key_data.ip_addressing.vtep_ip:
             return self._template(
                 template_path,
                 switch_id=self._id,
-                switch_vtep_loopback_ipv4_pool=self._vtep_loopback_ipv4_pool,
+                switch_vtep_loopback_ipv4_pool=vtep_loopback_ipv4_pool,
                 loopback_ipv4_offset=self._loopback_ipv4_offset,
             )
 
         offset = self._id + self._loopback_ipv4_offset
-        return get_ip_from_pool(self._vtep_loopback_ipv4_pool, 32, offset, 0)
+        return get_ip_from_pool(vtep_loopback_ipv4_pool, 32, offset, 0)
 
     def vtep_ipv6(self) -> str:
         """

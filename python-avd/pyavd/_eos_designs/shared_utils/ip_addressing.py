@@ -55,14 +55,6 @@ class IpAddressingMixin(Protocol):
         return self.node_config.router_id_pool
 
     @cached_property
-    def vtep_loopback_ipv4_pool(self: SharedUtilsProtocol) -> str:
-        if not self.node_config.vtep_loopback_ipv4_pool:
-            msg = "vtep_loopback_ipv4_pool or vtep_loopback_ipv4_address"
-            raise AristaAvdMissingVariableError(msg)
-
-        return self.node_config.vtep_loopback_ipv4_pool
-
-    @cached_property
     def vtep_ip(self: SharedUtilsProtocol) -> str:
         """Render ipv4 address for vtep_ip using dynamically loaded python module."""
         if self.vtep_loopback.lower() == "loopback0" and self.router_id:

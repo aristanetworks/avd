@@ -75,7 +75,7 @@ class PrefixListsMixin(Protocol):
         if self.shared_utils.overlay_vtep and self.shared_utils.vtep_loopback.lower() != "loopback0" and not self.shared_utils.is_wan_router:
             if self.shared_utils.node_config.vtep_loopback_ipv4_pool:
                 for index, network in enumerate(
-                    collapse_addresses(get_ipv4_networks_from_pool(self.shared_utils.vtep_loopback_ipv4_pool)), start=len(sequence_numbers) + 1
+                    collapse_addresses(get_ipv4_networks_from_pool(self.shared_utils.node_config.vtep_loopback_ipv4_pool)), start=len(sequence_numbers) + 1
                 ):
                     sequence_numbers.append_new(sequence=index * 10, action=f"permit {network} eq 32")
             else:
