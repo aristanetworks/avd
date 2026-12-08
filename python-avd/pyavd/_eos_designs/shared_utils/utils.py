@@ -260,8 +260,7 @@ class UtilsMixin(Protocol):
                 if `mode: routed` is combined with keys that are not supported on routed ports,
                 or if `mode: routed` is missing `switch_ipv4_addresses`.
         """
-        is_routed = merged_settings._get_defined_attr("mode") == "routed"
-        if not is_routed:
+        if merged_settings._get_defined_attr("mode") != "routed":
             if merged_settings._has_attr_value("switch_ipv4_addresses"):
                 msg = f"'{self._get_adapter_context(adapter_or_network_port_settings)}.switch_ipv4_addresses' is only supported with 'mode: routed'."
                 raise AristaAvdInvalidInputsError(msg)
