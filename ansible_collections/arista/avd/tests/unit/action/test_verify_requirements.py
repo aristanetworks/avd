@@ -215,7 +215,9 @@ def test__validate_ansible_version(running_version: str, supported: bool, caplog
         assert _validate_ansible_version("arista.avd", running_version, info) is supported
     assert info["ansible_version"] == running_version
     if not supported:
-        assert f"Ansible Version running {running_version} - Requirement is {info['requires_ansible']}" in caplog.text
+        assert f"Ansible Core {running_version} is unsupported by arista.avd." in caplog.text
+        assert "Install the matching pyavd[ansible] version" in caplog.text
+        assert info["requires_ansible"] not in caplog.text
 
 
 @pytest.mark.parametrize(

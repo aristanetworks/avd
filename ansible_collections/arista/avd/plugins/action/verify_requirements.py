@@ -213,7 +213,11 @@ def _validate_ansible_version(collection_name: str, running_version: str, info: 
     if len(specifiers_set) > 0:
         info["requires_ansible"] = str(specifiers_set)
     if not specifiers_set.contains(running_version):
-        LOGGER.error("Ansible Version running %s - Requirement is %s", running_version, str(specifiers_set))
+        LOGGER.error(
+            "Ansible Core %s is unsupported by %s. Install the matching pyavd[ansible] version to select a compatible Ansible Core release.",
+            running_version,
+            collection_name,
+        )
         return False
 
     return True

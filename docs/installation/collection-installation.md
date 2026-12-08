@@ -32,9 +32,11 @@ Installation instructions are included under the [Install Arista AVD](#install-a
     - pip: `--upgrade --upgrade-strategy eager`
     - uv: `--upgrade`
 
+See the [release notes](../release-notes/6.x.x.md#ansible-core) for the minimum Ansible Core version in each supported series. The other Python dependencies are listed below.
+
 ```text
 --8<--
-docs/avd-requirements.txt:4:
+docs/avd-requirements.txt:5:
 --8<--
 ```
 
