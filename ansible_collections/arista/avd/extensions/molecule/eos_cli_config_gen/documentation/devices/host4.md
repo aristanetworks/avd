@@ -158,6 +158,12 @@ router ospf 703
 | BFD Adjacency State Any | - |
 | Passive Interface Default | - |
 | Auto Cost Reference Bandwidth | 100 |
+| LSA Limit | 1234 |
+| LSA Disabled Time | - |
+| LSA Incident Count Limit | - |
+| LSA Incident Count Clear Timeout | - |
+| LSA Warning Limit | 66 percent |
+| LSA Exceed Action Warn | True |
 | SPF Timers (initial/min hold/max wait, msec) | 1000 / 5000 / 30000 |
 | LSA RX Min Interval (msec) | - |
 | LSA TX Delay (initial/min/max, msec) | - |
@@ -266,6 +272,7 @@ router ospfv3 vrf Test
 router ospfv3
    auto-cost reference-bandwidth 100
    timers spf delay initial 1000 5000 30000
+   lsa limit 1234 warning limit 66 percent exceed-action warn
    graceful-restart grace-period 10
    bfd default
    !

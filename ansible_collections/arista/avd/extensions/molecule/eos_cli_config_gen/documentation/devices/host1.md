@@ -896,9 +896,9 @@ system control-plane
 
 #### Other SSH Settings
 
-| Idle Timeout | Connection Limit | Max from a single Host | Ciphers | Key-exchange methods | MAC algorithms | Hostkey server algorithms |
-| ------------ | ---------------- | ---------------------- | ------- | -------------------- | -------------- | ------------------------- |
-| 15 | 50 | 10 | default | default | default | default |
+| Idle Timeout | Login Timeout | Connection Limit | Max from a single Host | Ciphers | Key-exchange methods | MAC algorithms | Hostkey server algorithms |
+| ------------ | ------------- | ---------------- | ---------------------- | ------- | -------------------- | -------------- | ------------------------- |
+| 15 | 60 | 50 | 10 | default | default | default | default |
 
 #### Management SSH Device Configuration
 
@@ -919,6 +919,7 @@ management ssh
    client-alive interval 666
    client-alive count-max 42
    no shutdown
+   login timeout 60
    log-level debug
    !
    vrf VRF1
@@ -6406,12 +6407,12 @@ interface Ethernet72/2
 interface Ethernet72/3
    description dot1x_aaa_unresponsive_acl_alternate
    no shutdown
-   dot1x aaa unresponsive action else traffic allow access list acl2
+   dot1x aaa unresponsive action else traffic allow access-list acl2
 !
 interface Ethernet72/4
    description dot1x_aaa_unresponsive_acl
    no shutdown
-   dot1x aaa unresponsive action traffic allow access list acl3
+   dot1x aaa unresponsive action traffic allow access-list acl3
 !
 interface Ethernet73
    description DC1-AGG01_Ethernet1
