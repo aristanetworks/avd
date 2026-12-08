@@ -564,12 +564,14 @@ class FilteredTenantsMixin(Protocol):
             if not vrf.ospf.enabled:
                 msg = f"OSPF is enabled on SVI '{svi.name}' but not under 'tenants[name={tenant.name}].vrfs[name={vrf.name}]'."
                 raise AristaAvdError(msg)
-            config._update(
-                ospf_area=svi.ospf.area,
-                ospf_network_point_to_point=svi.ospf.point_to_point,
-                ospf_cost=svi.ospf.cost,
-            )
-            self.update_ospf_authentication(config, svi, vrf, tenant)
+            # Same node filter as the OSPF process in router_ospf: no process on this node means no interface OSPF settings either.
+            if not vrf.ospf.nodes or self.hostname in vrf.ospf.nodes:
+                config._update(
+                    ospf_area=svi.ospf.area,
+                    ospf_network_point_to_point=svi.ospf.point_to_point,
+                    ospf_cost=svi.ospf.cost,
+                )
+                self.update_ospf_authentication(config, svi, vrf, tenant)
 
         if svi.ospfv3.enabled:
             self._set_svi_ospfv3_config(config, svi, vrf, tenant)
