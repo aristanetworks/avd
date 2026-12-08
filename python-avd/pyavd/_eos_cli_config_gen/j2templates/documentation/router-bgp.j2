@@ -930,7 +930,7 @@ ASN Notation: {{ router_bgp.as_notation | arista.avd.default('asplain') }}
 {%     endif %}
 {%     if router_bgp.bgp.labeled_unicast.rib.ip is arista.avd.defined or router_bgp.bgp.labeled_unicast.rib.tunnel is arista.avd.defined %}
 
-##### BGP LU RIB
+#### BGP LU RIB
 
 | RIB | Enabled | Route-map |
 | --- | ------- | --------- |

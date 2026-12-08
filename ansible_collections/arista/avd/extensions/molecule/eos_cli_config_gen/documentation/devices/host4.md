@@ -403,7 +403,7 @@ ASN Notation: asplain
 | -------- | ----- |
 | Label local-termination | implicit-null |
 
-##### BGP LU RIB
+#### BGP LU RIB
 
 | RIB | Enabled | Route-map |
 | --- | ------- | --------- |

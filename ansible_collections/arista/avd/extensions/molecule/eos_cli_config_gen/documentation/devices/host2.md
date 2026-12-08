@@ -2032,7 +2032,7 @@ ASN Notation: asplain
 
 #### Router BGP IPv6 Labeled Unicast
 
-##### BGP LU RIB
+#### BGP LU RIB
 
 | RIB | Enabled | Route-map |
 | --- | ------- | --------- |
