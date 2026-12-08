@@ -4329,48 +4329,6 @@ class EosDesigns(EosDesignsRootModel):
                         class Action(AvdModel):
                             """Subclass of AvdModel."""
 
-                            class CachedResultsTimeout(AvdModel):
-                                """Subclass of AvdModel."""
-
-                                TimeDurationUnit: TypeAlias = Literal["days", "hours", "minutes", "seconds"]
-                                _fields: ClassVar[dict] = {"time_duration": {"type": int}, "time_duration_unit": {"type": str}}
-                                time_duration: int
-                                """
-                                Enable caching for a specific duration -
-                                <1-10000>      duration in days
-                                <1-14400000>   duration in
-                                minutes
-                                <1-240000>     duration in hours
-                                <1-864000000>  duration in seconds
-                                """
-                                time_duration_unit: TimeDurationUnit
-
-                                if TYPE_CHECKING:
-
-                                    def __init__(
-                                        self,
-                                        *,
-                                        time_duration: int | UndefinedType = Undefined,
-                                        time_duration_unit: TimeDurationUnit | UndefinedType = Undefined,
-                                    ) -> None:
-                                        """
-                                        CachedResultsTimeout.
-
-
-                                        Subclass of AvdModel.
-
-                                        Args:
-                                            time_duration:
-                                               Enable caching for a specific duration -
-                                               <1-10000>      duration in days
-                                               <1-14400000>   duration in
-                                               minutes
-                                               <1-240000>     duration in hours
-                                               <1-864000000>  duration in seconds
-                                            time_duration_unit: time_duration_unit
-
-                                        """
-
                             _fields: ClassVar[dict] = {
                                 "traffic_allow_ipv4_acl": {"type": str},
                                 "traffic_allow_ipv4_standard_acl": {"type": str},
@@ -4378,7 +4336,7 @@ class EosDesigns(EosDesignsRootModel):
                                 "apply_alternate": {"type": bool},
                                 "traffic_allow_vlan": {"type": int},
                                 "apply_cached_results": {"type": bool},
-                                "cached_results_timeout": {"type": CachedResultsTimeout},
+                                "cached_results_timeout": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout},
                                 "traffic_allow": {"type": bool},
                             }
                             traffic_allow_ipv4_acl: str | None
@@ -4415,8 +4373,7 @@ class EosDesigns(EosDesignsRootModel):
                             traffic_allow_vlan: int | None
                             apply_cached_results: bool | None
                             """Use results from a previous AAA response."""
-                            cached_results_timeout: CachedResultsTimeout
-                            """Subclass of AvdModel."""
+                            cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout
                             traffic_allow: bool | None
                             """Set action for supplicant traffic when AAA times out."""
 
@@ -4431,7 +4388,7 @@ class EosDesigns(EosDesignsRootModel):
                                     apply_alternate: bool | UndefinedType | None = Undefined,
                                     traffic_allow_vlan: int | UndefinedType | None = Undefined,
                                     apply_cached_results: bool | UndefinedType | None = Undefined,
-                                    cached_results_timeout: CachedResultsTimeout | UndefinedType = Undefined,
+                                    cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout | UndefinedType = Undefined,
                                     traffic_allow: bool | UndefinedType | None = Undefined,
                                 ) -> None:
                                     """
@@ -4467,7 +4424,7 @@ class EosDesigns(EosDesignsRootModel):
                                            else traffic allow
                                         traffic_allow_vlan: traffic_allow_vlan
                                         apply_cached_results: Use results from a previous AAA response.
-                                        cached_results_timeout: Subclass of AvdModel.
+                                        cached_results_timeout: cached_results_timeout
                                         traffic_allow: Set action for supplicant traffic when AAA times out.
 
                                     """
@@ -4476,7 +4433,7 @@ class EosDesigns(EosDesignsRootModel):
                         _fields: ClassVar[dict] = {
                             "action": {"type": Action},
                             "eap_response": {"type": str},
-                            "phone_action": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction},
+                            "phone_action": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction},
                         }
                         action: Action
                         """
@@ -4486,7 +4443,7 @@ class EosDesigns(EosDesignsRootModel):
                         """
                         eap_response: EapResponse | None
                         """EAP response to send. EOS default is `success`."""
-                        phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction
+                        phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction
                         """Set action for supplicant when AAA times out."""
 
                         if TYPE_CHECKING:
@@ -4496,7 +4453,7 @@ class EosDesigns(EosDesignsRootModel):
                                 *,
                                 action: Action | UndefinedType = Undefined,
                                 eap_response: EapResponse | UndefinedType | None = Undefined,
-                                phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
+                                phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
                             ) -> None:
                                 """
                                 Unresponsive.
@@ -31675,45 +31632,6 @@ class EosDesigns(EosDesignsRootModel):
                     class Action(AvdModel):
                         """Subclass of AvdModel."""
 
-                        class CachedResultsTimeout(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            TimeDurationUnit: TypeAlias = Literal["days", "hours", "minutes", "seconds"]
-                            _fields: ClassVar[dict] = {"time_duration": {"type": int}, "time_duration_unit": {"type": str}}
-                            time_duration: int
-                            """
-                            Enable caching for a specific duration -
-                            <1-10000>      duration in days
-                            <1-14400000>   duration in
-                            minutes
-                            <1-240000>     duration in hours
-                            <1-864000000>  duration in seconds
-                            """
-                            time_duration_unit: TimeDurationUnit
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self, *, time_duration: int | UndefinedType = Undefined, time_duration_unit: TimeDurationUnit | UndefinedType = Undefined
-                                ) -> None:
-                                    """
-                                    CachedResultsTimeout.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        time_duration:
-                                           Enable caching for a specific duration -
-                                           <1-10000>      duration in days
-                                           <1-14400000>   duration in
-                                           minutes
-                                           <1-240000>     duration in hours
-                                           <1-864000000>  duration in seconds
-                                        time_duration_unit: time_duration_unit
-
-                                    """
-
                         _fields: ClassVar[dict] = {
                             "traffic_allow_ipv4_acl": {"type": str},
                             "traffic_allow_ipv4_standard_acl": {"type": str},
@@ -31721,7 +31639,7 @@ class EosDesigns(EosDesignsRootModel):
                             "apply_alternate": {"type": bool},
                             "traffic_allow_vlan": {"type": int},
                             "apply_cached_results": {"type": bool},
-                            "cached_results_timeout": {"type": CachedResultsTimeout},
+                            "cached_results_timeout": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout},
                             "traffic_allow": {"type": bool},
                         }
                         traffic_allow_ipv4_acl: str | None
@@ -31758,8 +31676,7 @@ class EosDesigns(EosDesignsRootModel):
                         traffic_allow_vlan: int | None
                         apply_cached_results: bool | None
                         """Use results from a previous AAA response."""
-                        cached_results_timeout: CachedResultsTimeout
-                        """Subclass of AvdModel."""
+                        cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout
                         traffic_allow: bool | None
                         """Set action for supplicant traffic when AAA times out."""
 
@@ -31774,7 +31691,7 @@ class EosDesigns(EosDesignsRootModel):
                                 apply_alternate: bool | UndefinedType | None = Undefined,
                                 traffic_allow_vlan: int | UndefinedType | None = Undefined,
                                 apply_cached_results: bool | UndefinedType | None = Undefined,
-                                cached_results_timeout: CachedResultsTimeout | UndefinedType = Undefined,
+                                cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout | UndefinedType = Undefined,
                                 traffic_allow: bool | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
@@ -31810,7 +31727,7 @@ class EosDesigns(EosDesignsRootModel):
                                        else traffic allow
                                     traffic_allow_vlan: traffic_allow_vlan
                                     apply_cached_results: Use results from a previous AAA response.
-                                    cached_results_timeout: Subclass of AvdModel.
+                                    cached_results_timeout: cached_results_timeout
                                     traffic_allow: Set action for supplicant traffic when AAA times out.
 
                                 """
@@ -31819,7 +31736,7 @@ class EosDesigns(EosDesignsRootModel):
                     _fields: ClassVar[dict] = {
                         "action": {"type": Action},
                         "eap_response": {"type": str},
-                        "phone_action": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction},
+                        "phone_action": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction},
                     }
                     action: Action
                     """
@@ -31829,7 +31746,7 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     eap_response: EapResponse | None
                     """EAP response to send. EOS default is `success`."""
-                    phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction
+                    phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction
                     """Set action for supplicant when AAA times out."""
 
                     if TYPE_CHECKING:
@@ -31839,7 +31756,7 @@ class EosDesigns(EosDesignsRootModel):
                             *,
                             action: Action | UndefinedType = Undefined,
                             eap_response: EapResponse | UndefinedType | None = Undefined,
-                            phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
+                            phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
                         ) -> None:
                             """
                             Unresponsive.
@@ -51504,45 +51421,6 @@ class EosDesigns(EosDesignsRootModel):
                     class Action(AvdModel):
                         """Subclass of AvdModel."""
 
-                        class CachedResultsTimeout(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            TimeDurationUnit: TypeAlias = Literal["days", "hours", "minutes", "seconds"]
-                            _fields: ClassVar[dict] = {"time_duration": {"type": int}, "time_duration_unit": {"type": str}}
-                            time_duration: int
-                            """
-                            Enable caching for a specific duration -
-                            <1-10000>      duration in days
-                            <1-14400000>   duration in
-                            minutes
-                            <1-240000>     duration in hours
-                            <1-864000000>  duration in seconds
-                            """
-                            time_duration_unit: TimeDurationUnit
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self, *, time_duration: int | UndefinedType = Undefined, time_duration_unit: TimeDurationUnit | UndefinedType = Undefined
-                                ) -> None:
-                                    """
-                                    CachedResultsTimeout.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        time_duration:
-                                           Enable caching for a specific duration -
-                                           <1-10000>      duration in days
-                                           <1-14400000>   duration in
-                                           minutes
-                                           <1-240000>     duration in hours
-                                           <1-864000000>  duration in seconds
-                                        time_duration_unit: time_duration_unit
-
-                                    """
-
                         _fields: ClassVar[dict] = {
                             "traffic_allow_ipv4_acl": {"type": str},
                             "traffic_allow_ipv4_standard_acl": {"type": str},
@@ -51550,7 +51428,7 @@ class EosDesigns(EosDesignsRootModel):
                             "apply_alternate": {"type": bool},
                             "traffic_allow_vlan": {"type": int},
                             "apply_cached_results": {"type": bool},
-                            "cached_results_timeout": {"type": CachedResultsTimeout},
+                            "cached_results_timeout": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout},
                             "traffic_allow": {"type": bool},
                         }
                         traffic_allow_ipv4_acl: str | None
@@ -51587,8 +51465,7 @@ class EosDesigns(EosDesignsRootModel):
                         traffic_allow_vlan: int | None
                         apply_cached_results: bool | None
                         """Use results from a previous AAA response."""
-                        cached_results_timeout: CachedResultsTimeout
-                        """Subclass of AvdModel."""
+                        cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout
                         traffic_allow: bool | None
                         """Set action for supplicant traffic when AAA times out."""
 
@@ -51603,7 +51480,7 @@ class EosDesigns(EosDesignsRootModel):
                                 apply_alternate: bool | UndefinedType | None = Undefined,
                                 traffic_allow_vlan: int | UndefinedType | None = Undefined,
                                 apply_cached_results: bool | UndefinedType | None = Undefined,
-                                cached_results_timeout: CachedResultsTimeout | UndefinedType = Undefined,
+                                cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout | UndefinedType = Undefined,
                                 traffic_allow: bool | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
@@ -51639,7 +51516,7 @@ class EosDesigns(EosDesignsRootModel):
                                        else traffic allow
                                     traffic_allow_vlan: traffic_allow_vlan
                                     apply_cached_results: Use results from a previous AAA response.
-                                    cached_results_timeout: Subclass of AvdModel.
+                                    cached_results_timeout: cached_results_timeout
                                     traffic_allow: Set action for supplicant traffic when AAA times out.
 
                                 """
@@ -51648,7 +51525,7 @@ class EosDesigns(EosDesignsRootModel):
                     _fields: ClassVar[dict] = {
                         "action": {"type": Action},
                         "eap_response": {"type": str},
-                        "phone_action": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction},
+                        "phone_action": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction},
                     }
                     action: Action
                     """
@@ -51658,7 +51535,7 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     eap_response: EapResponse | None
                     """EAP response to send. EOS default is `success`."""
-                    phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction
+                    phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction
                     """Set action for supplicant when AAA times out."""
 
                     if TYPE_CHECKING:
@@ -51668,7 +51545,7 @@ class EosDesigns(EosDesignsRootModel):
                             *,
                             action: Action | UndefinedType = Undefined,
                             eap_response: EapResponse | UndefinedType | None = Undefined,
-                            phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
+                            phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
                         ) -> None:
                             """
                             Unresponsive.
@@ -84896,48 +84773,6 @@ class EosDesigns(EosDesignsRootModel):
                                 class Action(AvdModel):
                                     """Subclass of AvdModel."""
 
-                                    class CachedResultsTimeout(AvdModel):
-                                        """Subclass of AvdModel."""
-
-                                        TimeDurationUnit: TypeAlias = Literal["days", "hours", "minutes", "seconds"]
-                                        _fields: ClassVar[dict] = {"time_duration": {"type": int}, "time_duration_unit": {"type": str}}
-                                        time_duration: int
-                                        """
-                                        Enable caching for a specific duration -
-                                        <1-10000>      duration in days
-                                        <1-14400000>   duration in
-                                        minutes
-                                        <1-240000>     duration in hours
-                                        <1-864000000>  duration in seconds
-                                        """
-                                        time_duration_unit: TimeDurationUnit
-
-                                        if TYPE_CHECKING:
-
-                                            def __init__(
-                                                self,
-                                                *,
-                                                time_duration: int | UndefinedType = Undefined,
-                                                time_duration_unit: TimeDurationUnit | UndefinedType = Undefined,
-                                            ) -> None:
-                                                """
-                                                CachedResultsTimeout.
-
-
-                                                Subclass of AvdModel.
-
-                                                Args:
-                                                    time_duration:
-                                                       Enable caching for a specific duration -
-                                                       <1-10000>      duration in days
-                                                       <1-14400000>   duration in
-                                                       minutes
-                                                       <1-240000>     duration in hours
-                                                       <1-864000000>  duration in seconds
-                                                    time_duration_unit: time_duration_unit
-
-                                                """
-
                                     _fields: ClassVar[dict] = {
                                         "traffic_allow_ipv4_acl": {"type": str},
                                         "traffic_allow_ipv4_standard_acl": {"type": str},
@@ -84945,7 +84780,7 @@ class EosDesigns(EosDesignsRootModel):
                                         "apply_alternate": {"type": bool},
                                         "traffic_allow_vlan": {"type": int},
                                         "apply_cached_results": {"type": bool},
-                                        "cached_results_timeout": {"type": CachedResultsTimeout},
+                                        "cached_results_timeout": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout},
                                         "traffic_allow": {"type": bool},
                                     }
                                     traffic_allow_ipv4_acl: str | None
@@ -84982,8 +84817,7 @@ class EosDesigns(EosDesignsRootModel):
                                     traffic_allow_vlan: int | None
                                     apply_cached_results: bool | None
                                     """Use results from a previous AAA response."""
-                                    cached_results_timeout: CachedResultsTimeout
-                                    """Subclass of AvdModel."""
+                                    cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout
                                     traffic_allow: bool | None
                                     """Set action for supplicant traffic when AAA times out."""
 
@@ -84998,7 +84832,8 @@ class EosDesigns(EosDesignsRootModel):
                                             apply_alternate: bool | UndefinedType | None = Undefined,
                                             traffic_allow_vlan: int | UndefinedType | None = Undefined,
                                             apply_cached_results: bool | UndefinedType | None = Undefined,
-                                            cached_results_timeout: CachedResultsTimeout | UndefinedType = Undefined,
+                                            cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout
+                                            | UndefinedType = Undefined,
                                             traffic_allow: bool | UndefinedType | None = Undefined,
                                         ) -> None:
                                             """
@@ -85034,7 +84869,7 @@ class EosDesigns(EosDesignsRootModel):
                                                    else traffic allow
                                                 traffic_allow_vlan: traffic_allow_vlan
                                                 apply_cached_results: Use results from a previous AAA response.
-                                                cached_results_timeout: Subclass of AvdModel.
+                                                cached_results_timeout: cached_results_timeout
                                                 traffic_allow: Set action for supplicant traffic when AAA times out.
 
                                             """
@@ -85043,7 +84878,7 @@ class EosDesigns(EosDesignsRootModel):
                                 _fields: ClassVar[dict] = {
                                     "action": {"type": Action},
                                     "eap_response": {"type": str},
-                                    "phone_action": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction},
+                                    "phone_action": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction},
                                 }
                                 action: Action
                                 """
@@ -85053,7 +84888,7 @@ class EosDesigns(EosDesignsRootModel):
                                 """
                                 eap_response: EapResponse | None
                                 """EAP response to send. EOS default is `success`."""
-                                phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction
+                                phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction
                                 """Set action for supplicant when AAA times out."""
 
                                 if TYPE_CHECKING:
@@ -85063,7 +84898,7 @@ class EosDesigns(EosDesignsRootModel):
                                         *,
                                         action: Action | UndefinedType = Undefined,
                                         eap_response: EapResponse | UndefinedType | None = Undefined,
-                                        phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
+                                        phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
                                     ) -> None:
                                         """
                                         Unresponsive.
@@ -87312,48 +87147,6 @@ class EosDesigns(EosDesignsRootModel):
                                 class Action(AvdModel):
                                     """Subclass of AvdModel."""
 
-                                    class CachedResultsTimeout(AvdModel):
-                                        """Subclass of AvdModel."""
-
-                                        TimeDurationUnit: TypeAlias = Literal["days", "hours", "minutes", "seconds"]
-                                        _fields: ClassVar[dict] = {"time_duration": {"type": int}, "time_duration_unit": {"type": str}}
-                                        time_duration: int
-                                        """
-                                        Enable caching for a specific duration -
-                                        <1-10000>      duration in days
-                                        <1-14400000>   duration in
-                                        minutes
-                                        <1-240000>     duration in hours
-                                        <1-864000000>  duration in seconds
-                                        """
-                                        time_duration_unit: TimeDurationUnit
-
-                                        if TYPE_CHECKING:
-
-                                            def __init__(
-                                                self,
-                                                *,
-                                                time_duration: int | UndefinedType = Undefined,
-                                                time_duration_unit: TimeDurationUnit | UndefinedType = Undefined,
-                                            ) -> None:
-                                                """
-                                                CachedResultsTimeout.
-
-
-                                                Subclass of AvdModel.
-
-                                                Args:
-                                                    time_duration:
-                                                       Enable caching for a specific duration -
-                                                       <1-10000>      duration in days
-                                                       <1-14400000>   duration in
-                                                       minutes
-                                                       <1-240000>     duration in hours
-                                                       <1-864000000>  duration in seconds
-                                                    time_duration_unit: time_duration_unit
-
-                                                """
-
                                     _fields: ClassVar[dict] = {
                                         "traffic_allow_ipv4_acl": {"type": str},
                                         "traffic_allow_ipv4_standard_acl": {"type": str},
@@ -87361,7 +87154,7 @@ class EosDesigns(EosDesignsRootModel):
                                         "apply_alternate": {"type": bool},
                                         "traffic_allow_vlan": {"type": int},
                                         "apply_cached_results": {"type": bool},
-                                        "cached_results_timeout": {"type": CachedResultsTimeout},
+                                        "cached_results_timeout": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout},
                                         "traffic_allow": {"type": bool},
                                     }
                                     traffic_allow_ipv4_acl: str | None
@@ -87398,8 +87191,7 @@ class EosDesigns(EosDesignsRootModel):
                                     traffic_allow_vlan: int | None
                                     apply_cached_results: bool | None
                                     """Use results from a previous AAA response."""
-                                    cached_results_timeout: CachedResultsTimeout
-                                    """Subclass of AvdModel."""
+                                    cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout
                                     traffic_allow: bool | None
                                     """Set action for supplicant traffic when AAA times out."""
 
@@ -87414,7 +87206,8 @@ class EosDesigns(EosDesignsRootModel):
                                             apply_alternate: bool | UndefinedType | None = Undefined,
                                             traffic_allow_vlan: int | UndefinedType | None = Undefined,
                                             apply_cached_results: bool | UndefinedType | None = Undefined,
-                                            cached_results_timeout: CachedResultsTimeout | UndefinedType = Undefined,
+                                            cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout
+                                            | UndefinedType = Undefined,
                                             traffic_allow: bool | UndefinedType | None = Undefined,
                                         ) -> None:
                                             """
@@ -87450,7 +87243,7 @@ class EosDesigns(EosDesignsRootModel):
                                                    else traffic allow
                                                 traffic_allow_vlan: traffic_allow_vlan
                                                 apply_cached_results: Use results from a previous AAA response.
-                                                cached_results_timeout: Subclass of AvdModel.
+                                                cached_results_timeout: cached_results_timeout
                                                 traffic_allow: Set action for supplicant traffic when AAA times out.
 
                                             """
@@ -87459,7 +87252,7 @@ class EosDesigns(EosDesignsRootModel):
                                 _fields: ClassVar[dict] = {
                                     "action": {"type": Action},
                                     "eap_response": {"type": str},
-                                    "phone_action": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction},
+                                    "phone_action": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction},
                                 }
                                 action: Action
                                 """
@@ -87469,7 +87262,7 @@ class EosDesigns(EosDesignsRootModel):
                                 """
                                 eap_response: EapResponse | None
                                 """EAP response to send. EOS default is `success`."""
-                                phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction
+                                phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction
                                 """Set action for supplicant when AAA times out."""
 
                                 if TYPE_CHECKING:
@@ -87479,7 +87272,7 @@ class EosDesigns(EosDesignsRootModel):
                                         *,
                                         action: Action | UndefinedType = Undefined,
                                         eap_response: EapResponse | UndefinedType | None = Undefined,
-                                        phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
+                                        phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
                                     ) -> None:
                                         """
                                         Unresponsive.
