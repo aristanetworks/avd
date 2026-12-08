@@ -359,7 +359,7 @@ class ActionModule(ActionBase):
 
         except Exception as error:
             # Recast errors as AnsibleActionFail
-            msg = f"Error during plugin execution: {error}"
+            msg = "Error during plugin execution"
             raise_action_fail(msg, error)
 
         return result

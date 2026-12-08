@@ -35,7 +35,17 @@ if TYPE_CHECKING:  # pragma: no cover
 PLUGIN_NAME = "arista.avd.anta_workflow"
 
 try:
-    from pyavd._anta.lib import AntaCatalog, AntaInventory, AsyncEOSDevice, MDReportGenerator, ReportCsv, ResultManager, TestResult, anta_runner
+    from pyavd._anta.lib import (
+        AntaCatalog,
+        AntaInventory,
+        AntaRunFilters,
+        AntaRunner,
+        AsyncEOSDevice,
+        MDReportGenerator,
+        ReportCsv,
+        ResultManager,
+        TestResult,
+    )
     from pyavd._utils.default import default
     from pyavd._utils.get import get
     from pyavd._utils.strip_empties import strip_empties_from_dict
@@ -315,7 +325,18 @@ def run_anta(devices: list[str]) -> ResultManager:
         # Run ANTA
         joined_devices = ", ".join(devices)
         LOGGER.info("Starting ANTA %s for devices: %s", run_mode, joined_devices)
-        run(anta_runner(result_manager, inventory, catalog, tags=tags, dry_run=dry_run))
+        filters = AntaRunFilters(tags=tags)
+        runner = AntaRunner()
+        run(
+            runner.run(
+                inventory=inventory,
+                catalog=catalog,
+                result_manager=result_manager,
+                filters=filters,
+                dry_run=dry_run,
+                disconnect=True,
+            )
+        )
 
         LOGGER.info("ANTA %s completed for devices: %s", run_mode, joined_devices)
         return result_manager

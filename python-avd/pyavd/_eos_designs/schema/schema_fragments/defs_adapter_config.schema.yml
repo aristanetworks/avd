@@ -178,18 +178,113 @@ $defs:
               Optional if default link_tracking settings are configured on the node.
       dot1x:
         type: dict
-        $ref: "eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x"
+        description: 802.1x
         keys:
           authentication_failure:
             type: dict
-            $ref: "eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/authentication_failure"
             keys:
               allow_access_list:
                 type: str
+                $ref: "eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/authentication_failure/keys/allow_access_list"
                 description: |-
                   Name of the IPv4 and/or IPv6 extended access list to apply to unauthenticated traffic.
                   The access list must be defined under the `ipv4_acls` and/or `ipv6_acls` catalog.
                   On EOS, the access list is only applied when `dot1x.mac_based_access_list` is enabled on the interface.
+              action:
+                type: str
+                $ref: "eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/authentication_failure/keys/action"
+              allow_vlan:
+                type: int
+                $ref: "eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/authentication_failure/keys/allow_vlan"
+          port_control:
+            type: str
+            $ref: "eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/port_control"
+          port_control_force_authorized_phone:
+            type: bool
+            $ref: "eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/port_control_force_authorized_phone"
+          reauthentication:
+            type: bool
+            $ref: "eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/reauthentication"
+          pae:
+            type: dict
+            $ref: "eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/pae"
+          host_mode:
+            type: dict
+            $ref: "eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/host_mode"
+          mac_based_authentication:
+            type: dict
+            $ref: "eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/mac_based_authentication"
+          mac_based_access_list:
+            type: bool
+            $ref: "eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/mac_based_access_list"
+          timeout:
+            type: dict
+            $ref: "eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/timeout"
+          reauthorization_request_limit:
+            type: int
+            $ref: "eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/reauthorization_request_limit"
+          unauthorized:
+            type: dict
+            $ref: "eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/unauthorized"
+          eapol:
+            type: dict
+            $ref: "eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/eapol"
+          aaa:
+            type: dict
+            keys:
+              unresponsive:
+                type: dict
+                description: Configure AAA timeout options.
+                keys:
+                  action:
+                    type: dict
+                    description: Set action for supplicant when AAA times out.
+                    keys:
+                      traffic_allow_ipv4_acl:
+                        type: str
+                        description: |-
+                          Name of the IPv4 extended access-list to apply when AAA times out.
+                          The access-list must be defined under `ipv4_acls` and its definition is configured on devices where it is referenced.
+                          Field substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                          Mutually exclusive with `traffic_allow_ipv4_standard_acl` or deprecated `traffic_allow_access_list`.
+                          Setting both raises an error.
+                      traffic_allow_ipv4_standard_acl:
+                        type: str
+                        description: |-
+                          Name of the IPv4 standard access-list to apply when AAA times out.
+                          The access-list must be defined under `ipv4_standard_acls` and its definition is configured on devices where it is referenced.
+                          Field substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                          Mutually exclusive with `traffic_allow_ipv4_acl` or `traffic_allow_access_list`.
+                          Setting both raises an error.
+                      traffic_allow_access_list:
+                        type: str
+                        $ref: "eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/aaa/keys/unresponsive/keys/action/keys/traffic_allow_access_list"
+                        deprecation:
+                          warning: true
+                          removed: false
+                          remove_in_version: 7.0.0
+                          new_key: traffic_allow_ipv4_acl or traffic_allow_ipv4_standard_acl
+                      apply_alternate:
+                        type: bool
+                        $ref: "eos_cli_config_gen#/keys/dot1x/keys/aaa/keys/unresponsive/keys/action/keys/apply_alternate"
+                      traffic_allow_vlan:
+                        type: int
+                        $ref: "eos_cli_config_gen#/keys/dot1x/keys/aaa/keys/unresponsive/keys/action/keys/traffic_allow_vlan"
+                      apply_cached_results:
+                        type: bool
+                        $ref: "eos_cli_config_gen#/keys/dot1x/keys/aaa/keys/unresponsive/keys/phone_action/keys/apply_cached_results"
+                      cached_results_timeout:
+                        type: dict
+                        $ref: "eos_cli_config_gen#/keys/dot1x/keys/aaa/keys/unresponsive/keys/phone_action/keys/cached_results_timeout"
+                      traffic_allow:
+                        type: bool
+                        $ref: "eos_cli_config_gen#/keys/dot1x/keys/aaa/keys/unresponsive/keys/phone_action/keys/traffic_allow"
+                  eap_response:
+                    type: str
+                    $ref: "eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/aaa/keys/unresponsive/keys/eap_response"
+                  phone_action:
+                    type: dict
+                    $ref: "eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/aaa/keys/unresponsive/keys/phone_action"
       address_locking:
         type: dict
         description: Address locking settings applied on the port.
