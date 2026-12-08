@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, Any
 
 import yaml
 from ansible import constants as C  # noqa: N812
+from ansible.release import __version__ as ansible_core_version
 from ansible.utils.display import Display
 
 from ansible_collections.arista.avd.plugins import PYTHON_AVD_PATH, RUNNING_FROM_SOURCE
@@ -79,6 +80,18 @@ def _check_requirement(req: Requirement, requirements_dict: dict[str, Any]) -> b
     Returns:
         boolean: True if the check succeeds, False otherwise
     """
+    if req.name == "ansible-core":
+        # Check the controller actually running the play, even if stale dist-info lists a newer version.
+        supported = req.specifier.contains(ansible_core_version)
+        status = "valid" if supported else "mismatched"
+        requirements_dict[status][req.name] = {"installed": ansible_core_version, "required_version": str(req.specifier)}
+        if not supported:
+            LOGGER.error(
+                "Ansible Core %s is unsupported. Install the matching pyavd[ansible] version to select a compatible Ansible Core release.",
+                ansible_core_version,
+            )
+        return supported
+
     try:
         installed_version = version(req.name)
         LOGGER.debug("Found %s %s installed!", req.name, installed_version)

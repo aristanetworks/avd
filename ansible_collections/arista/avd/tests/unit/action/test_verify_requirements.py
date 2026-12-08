@@ -193,11 +193,11 @@ def test__get_collection_version_rejects_unsafe_version(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("running_version", "supported"),
     [
-        ("2.14.0", False),
         ("2.16.18", False),
         ("2.16.19", True),
         ("2.17.14", False),
         ("2.18.17", False),
+        ("2.18.17.post1", False),
         ("2.18.18", True),
         ("2.19.11", False),
         ("2.20.6", False),
@@ -208,8 +208,46 @@ def test__get_collection_version_rejects_unsafe_version(tmp_path: Path) -> None:
         ("2.23.0", False),
     ],
 )
+def test_collection_ansible_core_python_requirement(running_version: str, supported: bool, caplog: pytest.LogCaptureFixture) -> None:
+    """Enforce the shipped patch floors against running Ansible, even when installed metadata reports a patched version."""
+    requirements_file = Path(__file__).resolve().parents[3] / "requirements.txt"
+    requirements = [line for line in requirements_file.read_text(encoding="utf-8").splitlines() if line.startswith("ansible-core")]
+    assert len(requirements) == 1
+    info = {}
+    with (
+        patch(f"{MODULE_PATH}.ansible_core_version", running_version),
+        patch(f"{MODULE_PATH}.version", return_value="2.22.0") as metadata_version,
+    ):
+        assert _validate_python_requirements(requirements, info) is supported
+    metadata_version.assert_not_called()
+    status = "valid" if supported else "mismatched"
+    assert info["python_requirements"][status]["ansible-core"]["installed"] == running_version
+    if not supported:
+        assert f"Ansible Core {running_version} is unsupported." in caplog.text
+        assert "Install the matching pyavd[ansible] version" in caplog.text
+        assert requirements[0] not in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("running_version", "supported"),
+    [
+        ("2.14.0", False),
+        ("2.16.18", False),
+        ("2.16.19", True),
+        ("2.17.14", False),
+        ("2.18.17", True),
+        ("2.18.18", True),
+        ("2.19.11", False),
+        ("2.20.6", True),
+        ("2.20.7", True),
+        ("2.21.0", True),
+        ("2.21.1", True),
+        ("2.22.0", True),
+        ("2.23.0", False),
+    ],
+)
 def test__validate_ansible_version(running_version: str, supported: bool, caplog: pytest.LogCaptureFixture) -> None:
-    """Verify the running version against the collection metadata and report incompatible versions."""
+    """Verify the supported Ansible Core series declared in collection metadata."""
     info = {}
     with patch(f"{MODULE_PATH}._get_collection_path", return_value=str(Path(__file__).resolve().parents[3])):
         assert _validate_ansible_version("arista.avd", running_version, info) is supported
