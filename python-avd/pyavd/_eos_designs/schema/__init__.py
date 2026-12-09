@@ -3452,6 +3452,11 @@ class EosDesigns(EosDesignsRootModel):
 
             Descriptions._item_type = str
 
+            class SwitchIpv4Addresses(AvdList[str]):
+                """Subclass of AvdList with `str` items."""
+
+            SwitchIpv4Addresses._item_type = str
+
             class SubinterfacesItem(AvdModel):
                 """Subclass of AvdModel."""
 
@@ -4136,7 +4141,7 @@ class EosDesigns(EosDesignsRootModel):
                 "forced 40gfull",
                 "forced 50gfull",
             ]
-            Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone"]
+            Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone", "routed"]
             PhoneTrunkMode: TypeAlias = Literal["tagged", "untagged", "tagged phone", "untagged phone"]
 
             class TrunkGroups(AvdList[str]):
@@ -5150,6 +5155,7 @@ class EosDesigns(EosDesignsRootModel):
                 "switches": {"type": Switches},
                 "endpoint_ports": {"type": EndpointPorts},
                 "descriptions": {"type": Descriptions},
+                "switch_ipv4_addresses": {"type": SwitchIpv4Addresses},
                 "subinterfaces": {"type": Subinterfaces},
                 "port_channel": {"type": PortChannel},
                 "speed": {"type": str},
@@ -5193,30 +5199,34 @@ class EosDesigns(EosDesignsRootModel):
             switch_ports: SwitchPorts
             """
             List of switch interfaces.
-            The lists `endpoint_ports`, `switch_ports`, and `switches` must have the
-            same length.
+            The lists `endpoint_ports`, `switch_ports`, `switches`, and
+            `switch_ipv4_addresses` (when used) must have the same length.
 
 
-            Subclass of AvdList with `str` items.
+            Subclass of AvdList with `str`
+            items.
             """
             switches: Switches
             """
             List of switches.
-            The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same
-            length.
+            The lists `endpoint_ports`, `switch_ports`, `switches`, and
+            `switch_ipv4_addresses` (when used) must have the same length.
 
 
-            Subclass of AvdList with `str` items.
+            Subclass of AvdList with `str`
+            items.
             """
             endpoint_ports: EndpointPorts
             """
             Endpoint ports is used for description, required unless `description` or `descriptions` is set.
             The
-            lists `endpoint_ports`, `switch_ports`, `descriptions` and `switches` must have the same length.
+            lists `endpoint_ports`, `switch_ports`, `descriptions`, `switches`, and `switch_ipv4_addresses`
+            (when used) must have the same length.
             Each list item is one switchport.
 
 
-            Subclass of AvdList with `str` items.
+            Subclass of AvdList with
+            `str` items.
             """
             descriptions: Descriptions
             """
@@ -5237,6 +5247,16 @@ class EosDesigns(EosDesignsRootModel):
 
             Subclass of AvdList with `str`
             items.
+            """
+            switch_ipv4_addresses: SwitchIpv4Addresses
+            """
+            List of IPv4 addresses for the switch ports.
+            Required with `mode: routed` and not supported with
+            other modes.
+            The lists `switch_ipv4_addresses`, `switch_ports`, and `switches` must have the same
+            length.
+
+            Subclass of AvdList with `str` items.
             """
             subinterfaces: Subinterfaces
             """
@@ -5290,7 +5310,22 @@ class EosDesigns(EosDesignsRootModel):
             Default value: `True`
             """
             mode: Mode | None
-            """Interface mode."""
+            """
+            Interface mode.
+            `routed` configures a routed port in the default VRF with the addresses from
+            `switch_ipv4_addresses`.
+            Routed ports are only supported on non-WAN nodes with:
+              -
+            `underlay_router: true`
+              - `overlay_routing_protocol: none`
+              - `underlay_routing_protocol` set to
+            `ebgp` or `ospf`
+              - `uplink_type` set to `p2p` or `p2p-vrfs`
+              - `underlay_routing_protocol: ebgp`
+            not combined with `underlay_ipv6_numbered: true`
+            L3 port-channels, L3 subinterfaces, and L2 settings
+            that do not apply to routed ports are not supported.
+            """
             mtu: int | None
             l2_mtu: int | None
             """"l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI."""
@@ -5457,6 +5492,7 @@ class EosDesigns(EosDesignsRootModel):
                     switches: Switches | UndefinedType = Undefined,
                     endpoint_ports: EndpointPorts | UndefinedType = Undefined,
                     descriptions: Descriptions | UndefinedType = Undefined,
+                    switch_ipv4_addresses: SwitchIpv4Addresses | UndefinedType = Undefined,
                     subinterfaces: Subinterfaces | UndefinedType = Undefined,
                     port_channel: PortChannel | UndefinedType = Undefined,
                     speed: Speed | UndefinedType | None = Undefined,
@@ -5506,26 +5542,30 @@ class EosDesigns(EosDesignsRootModel):
                     Args:
                         switch_ports:
                            List of switch interfaces.
-                           The lists `endpoint_ports`, `switch_ports`, and `switches` must have the
-                           same length.
+                           The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                           `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                           Subclass of AvdList with `str` items.
+                           Subclass of AvdList with `str`
+                           items.
                         switches:
                            List of switches.
-                           The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same
-                           length.
+                           The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                           `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                           Subclass of AvdList with `str` items.
+                           Subclass of AvdList with `str`
+                           items.
                         endpoint_ports:
                            Endpoint ports is used for description, required unless `description` or `descriptions` is set.
                            The
-                           lists `endpoint_ports`, `switch_ports`, `descriptions` and `switches` must have the same length.
+                           lists `endpoint_ports`, `switch_ports`, `descriptions`, `switches`, and `switch_ipv4_addresses`
+                           (when used) must have the same length.
                            Each list item is one switchport.
 
 
-                           Subclass of AvdList with `str` items.
+                           Subclass of AvdList with
+                           `str` items.
                         descriptions:
                            Unique description per port. When set, takes priority over description.
                            This can be a template using
@@ -5544,6 +5584,14 @@ class EosDesigns(EosDesignsRootModel):
 
                            Subclass of AvdList with `str`
                            items.
+                        switch_ipv4_addresses:
+                           List of IPv4 addresses for the switch ports.
+                           Required with `mode: routed` and not supported with
+                           other modes.
+                           The lists `switch_ipv4_addresses`, `switch_ports`, and `switches` must have the same
+                           length.
+
+                           Subclass of AvdList with `str` items.
                         subinterfaces:
                            L2 Subinterfaces
                            Subinterfaces are only supported on routed Ethernet interfaces, which means they
@@ -5582,7 +5630,21 @@ class EosDesigns(EosDesignsRootModel):
                         enabled:
                            Administrative state, setting to false will set the port to 'shutdown' in the intended
                            configuration.
-                        mode: Interface mode.
+                        mode:
+                           Interface mode.
+                           `routed` configures a routed port in the default VRF with the addresses from
+                           `switch_ipv4_addresses`.
+                           Routed ports are only supported on non-WAN nodes with:
+                             -
+                           `underlay_router: true`
+                             - `overlay_routing_protocol: none`
+                             - `underlay_routing_protocol` set to
+                           `ebgp` or `ospf`
+                             - `uplink_type` set to `p2p` or `p2p-vrfs`
+                             - `underlay_routing_protocol: ebgp`
+                           not combined with `underlay_ipv6_numbered: true`
+                           L3 port-channels, L3 subinterfaces, and L2 settings
+                           that do not apply to routed ports are not supported.
                         mtu: mtu
                         l2_mtu: "l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI.
                         l2_mru: "l2_mru" should only be defined for platforms supporting the "l2 mru" CLI.
@@ -21294,6 +21356,7 @@ class EosDesigns(EosDesignsRootModel):
                 "act_username": {"type": str, "default": "cvpadmin"},
                 "act_password": {"type": str, "default": "cvp123!"},
                 "act_internet_access": {"type": bool, "default": False},
+                "act_legacy_eos_versioning": {"type": bool},
                 "act_ensure_eapi_access": {"type": bool, "default": False},
                 "act_ensure_ssh_access": {"type": bool, "default": False},
                 "serial_number_template": {"type": str},
@@ -21324,6 +21387,8 @@ class EosDesigns(EosDesignsRootModel):
 
             Default value: `False`
             """
+            act_legacy_eos_versioning: bool | None
+            """Set the ACT `legacy_eos_versioning` topology setting."""
             act_ensure_eapi_access: bool
             """
             Ensures eAPI remains accessible for automation and testing via ACT.
@@ -21414,6 +21479,7 @@ class EosDesigns(EosDesignsRootModel):
                     act_username: str | UndefinedType = Undefined,
                     act_password: str | UndefinedType = Undefined,
                     act_internet_access: bool | UndefinedType = Undefined,
+                    act_legacy_eos_versioning: bool | UndefinedType | None = Undefined,
                     act_ensure_eapi_access: bool | UndefinedType = Undefined,
                     act_ensure_ssh_access: bool | UndefinedType = Undefined,
                     serial_number_template: str | UndefinedType | None = Undefined,
@@ -21436,6 +21502,7 @@ class EosDesigns(EosDesignsRootModel):
                            applies only to the 'cloudeos' and 'veos' node types and will be ignored for all other ACT node
                            types.
                            ACT does not provide direct Internet access to cloudeos or veos devices by default.
+                        act_legacy_eos_versioning: Set the ACT `legacy_eos_versioning` topology setting.
                         act_ensure_eapi_access:
                            Ensures eAPI remains accessible for automation and testing via ACT.
                            Clients connecting to device
@@ -31355,6 +31422,11 @@ class EosDesigns(EosDesignsRootModel):
 
         SwitchPorts._item_type = str
 
+        class SwitchIpv4Addresses(AvdList[str]):
+            """Subclass of AvdList with `str` items."""
+
+        SwitchIpv4Addresses._item_type = str
+
         Speed: TypeAlias = Literal[
             "100full",
             "100g",
@@ -31439,7 +31511,7 @@ class EosDesigns(EosDesignsRootModel):
             "forced 40gfull",
             "forced 50gfull",
         ]
-        Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone"]
+        Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone", "routed"]
         PhoneTrunkMode: TypeAlias = Literal["tagged", "untagged", "tagged phone", "untagged phone"]
 
         class TrunkGroups(AvdList[str]):
@@ -32748,6 +32820,7 @@ class EosDesigns(EosDesignsRootModel):
             "switches": {"type": Switches},
             "platforms": {"type": Platforms},
             "switch_ports": {"type": SwitchPorts},
+            "switch_ipv4_addresses": {"type": SwitchIpv4Addresses},
             "description": {"type": str},
             "endpoint": {"type": str},
             "speed": {"type": str},
@@ -32836,6 +32909,18 @@ class EosDesigns(EosDesignsRootModel):
         Subclass of AvdList
         with `str` items.
         """
+        switch_ipv4_addresses: SwitchIpv4Addresses
+        """
+        List of IPv4 addresses for the switch ports.
+        Required with `mode: routed` and not supported with
+        other modes.
+        The list must contain one address per port of the expanded `switch_ports`, in the same
+        order.
+        The entry should target a single switch, because the same addresses are otherwise configured
+        on every matching switch.
+
+        Subclass of AvdList with `str` items.
+        """
         description: str | None
         """
         Description or description template to be used on all ports.
@@ -32872,7 +32957,22 @@ class EosDesigns(EosDesignsRootModel):
         Default value: `True`
         """
         mode: Mode | None
-        """Interface mode."""
+        """
+        Interface mode.
+        `routed` configures a routed port in the default VRF with the addresses from
+        `switch_ipv4_addresses`.
+        Routed ports are only supported on non-WAN nodes with:
+          -
+        `underlay_router: true`
+          - `overlay_routing_protocol: none`
+          - `underlay_routing_protocol` set to
+        `ebgp` or `ospf`
+          - `uplink_type` set to `p2p` or `p2p-vrfs`
+          - `underlay_routing_protocol: ebgp`
+        not combined with `underlay_ipv6_numbered: true`
+        L3 port-channels, L3 subinterfaces, and L2 settings
+        that do not apply to routed ports are not supported.
+        """
         mtu: int | None
         l2_mtu: int | None
         """"l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI."""
@@ -33044,6 +33144,7 @@ class EosDesigns(EosDesignsRootModel):
                 switches: Switches | UndefinedType = Undefined,
                 platforms: Platforms | UndefinedType = Undefined,
                 switch_ports: SwitchPorts | UndefinedType = Undefined,
+                switch_ipv4_addresses: SwitchIpv4Addresses | UndefinedType = Undefined,
                 description: str | UndefinedType | None = Undefined,
                 endpoint: str | UndefinedType | None = Undefined,
                 speed: Speed | UndefinedType | None = Undefined,
@@ -33133,6 +33234,16 @@ class EosDesigns(EosDesignsRootModel):
 
                        Subclass of AvdList
                        with `str` items.
+                    switch_ipv4_addresses:
+                       List of IPv4 addresses for the switch ports.
+                       Required with `mode: routed` and not supported with
+                       other modes.
+                       The list must contain one address per port of the expanded `switch_ports`, in the same
+                       order.
+                       The entry should target a single switch, because the same addresses are otherwise configured
+                       on every matching switch.
+
+                       Subclass of AvdList with `str` items.
                     description:
                        Description or description template to be used on all ports.
                        This can be a template using the AVD
@@ -33158,7 +33269,21 @@ class EosDesigns(EosDesignsRootModel):
                     enabled:
                        Administrative state, setting to false will set the port to 'shutdown' in the intended
                        configuration.
-                    mode: Interface mode.
+                    mode:
+                       Interface mode.
+                       `routed` configures a routed port in the default VRF with the addresses from
+                       `switch_ipv4_addresses`.
+                       Routed ports are only supported on non-WAN nodes with:
+                         -
+                       `underlay_router: true`
+                         - `overlay_routing_protocol: none`
+                         - `underlay_routing_protocol` set to
+                       `ebgp` or `ospf`
+                         - `uplink_type` set to `p2p` or `p2p-vrfs`
+                         - `underlay_routing_protocol: ebgp`
+                       not combined with `underlay_ipv6_numbered: true`
+                       L3 port-channels, L3 subinterfaces, and L2 settings
+                       that do not apply to routed ports are not supported.
                     mtu: mtu
                     l2_mtu: "l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI.
                     l2_mru: "l2_mru" should only be defined for platforms supporting the "l2 mru" CLI.
@@ -48502,7 +48627,8 @@ class EosDesigns(EosDesignsRootModel):
             """Subclass of AvdModel."""
 
             ActNodeType: TypeAlias = Literal["cloudeos", "cvp", "generic", "third-party", "tools-server", "veos"]
-            _fields: ClassVar[dict] = {"platform": {"type": str}, "act_node_type": {"type": str}}
+            ActInstanceType: TypeAlias = Literal["medium", "large", "xlarge"]
+            _fields: ClassVar[dict] = {"platform": {"type": str}, "act_node_type": {"type": str}, "act_instance_type": {"type": str}}
             platform: str | None
             """
             Name of an alternate `platform_settings` platform used when running in Digital Twin mode.
@@ -48511,10 +48637,21 @@ class EosDesigns(EosDesignsRootModel):
             """
             act_node_type: ActNodeType | None
             """ACT node type."""
+            act_instance_type: ActInstanceType | None
+            """
+            ACT instance type to use for the ACT `instance_type`. ACT uses `medium` by default for all node
+            types.
+            """
 
             if TYPE_CHECKING:
 
-                def __init__(self, *, platform: str | UndefinedType | None = Undefined, act_node_type: ActNodeType | UndefinedType | None = Undefined) -> None:
+                def __init__(
+                    self,
+                    *,
+                    platform: str | UndefinedType | None = Undefined,
+                    act_node_type: ActNodeType | UndefinedType | None = Undefined,
+                    act_instance_type: ActInstanceType | UndefinedType | None = Undefined,
+                ) -> None:
                     """
                     DigitalTwin.
 
@@ -48527,6 +48664,9 @@ class EosDesigns(EosDesignsRootModel):
                            The
                            `platform_settings` for the regular `platform` is used if this is not set.
                         act_node_type: ACT node type.
+                        act_instance_type:
+                           ACT instance type to use for the ACT `instance_type`. ACT uses `medium` by default for all node
+                           types.
 
                     """
 
@@ -50429,7 +50569,8 @@ class EosDesigns(EosDesignsRootModel):
             """Subclass of AvdModel."""
 
             ActNodeType: TypeAlias = Literal["cloudeos", "cvp", "generic", "third-party", "tools-server", "veos"]
-            _fields: ClassVar[dict] = {"platform": {"type": str}, "act_node_type": {"type": str}}
+            ActInstanceType: TypeAlias = Literal["medium", "large", "xlarge"]
+            _fields: ClassVar[dict] = {"platform": {"type": str}, "act_node_type": {"type": str}, "act_instance_type": {"type": str}}
             platform: str | None
             """
             Name of an alternate `platform_settings` platform used when running in Digital Twin mode.
@@ -50438,10 +50579,21 @@ class EosDesigns(EosDesignsRootModel):
             """
             act_node_type: ActNodeType | None
             """ACT node type."""
+            act_instance_type: ActInstanceType | None
+            """
+            ACT instance type to use for the ACT `instance_type`. ACT uses `medium` by default for all node
+            types.
+            """
 
             if TYPE_CHECKING:
 
-                def __init__(self, *, platform: str | UndefinedType | None = Undefined, act_node_type: ActNodeType | UndefinedType | None = Undefined) -> None:
+                def __init__(
+                    self,
+                    *,
+                    platform: str | UndefinedType | None = Undefined,
+                    act_node_type: ActNodeType | UndefinedType | None = Undefined,
+                    act_instance_type: ActInstanceType | UndefinedType | None = Undefined,
+                ) -> None:
                     """
                     DigitalTwin.
 
@@ -50454,6 +50606,9 @@ class EosDesigns(EosDesignsRootModel):
                            The
                            `platform_settings` for the regular `platform` is used if this is not set.
                         act_node_type: ACT node type.
+                        act_instance_type:
+                           ACT instance type to use for the ACT `instance_type`. ACT uses `medium` by default for all node
+                           types.
 
                     """
 
@@ -51228,7 +51383,7 @@ class EosDesigns(EosDesignsRootModel):
             "forced 40gfull",
             "forced 50gfull",
         ]
-        Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone"]
+        Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone", "routed"]
         PhoneTrunkMode: TypeAlias = Literal["tagged", "untagged", "tagged phone", "untagged phone"]
 
         class TrunkGroups(AvdList[str]):
@@ -52329,7 +52484,22 @@ class EosDesigns(EosDesignsRootModel):
         Default value: `True`
         """
         mode: Mode | None
-        """Interface mode."""
+        """
+        Interface mode.
+        `routed` configures a routed port in the default VRF with the addresses from
+        `switch_ipv4_addresses`.
+        Routed ports are only supported on non-WAN nodes with:
+          -
+        `underlay_router: true`
+          - `overlay_routing_protocol: none`
+          - `underlay_routing_protocol` set to
+        `ebgp` or `ospf`
+          - `uplink_type` set to `p2p` or `p2p-vrfs`
+          - `underlay_routing_protocol: ebgp`
+        not combined with `underlay_ipv6_numbered: true`
+        L3 port-channels, L3 subinterfaces, and L2 settings
+        that do not apply to routed ports are not supported.
+        """
         mtu: int | None
         l2_mtu: int | None
         """"l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI."""
@@ -52576,7 +52746,21 @@ class EosDesigns(EosDesignsRootModel):
                     enabled:
                        Administrative state, setting to false will set the port to 'shutdown' in the intended
                        configuration.
-                    mode: Interface mode.
+                    mode:
+                       Interface mode.
+                       `routed` configures a routed port in the default VRF with the addresses from
+                       `switch_ipv4_addresses`.
+                       Routed ports are only supported on non-WAN nodes with:
+                         -
+                       `underlay_router: true`
+                         - `overlay_routing_protocol: none`
+                         - `underlay_routing_protocol` set to
+                       `ebgp` or `ospf`
+                         - `uplink_type` set to `p2p` or `p2p-vrfs`
+                         - `underlay_routing_protocol: ebgp`
+                       not combined with `underlay_ipv6_numbered: true`
+                       L3 port-channels, L3 subinterfaces, and L2 settings
+                       that do not apply to routed ports are not supported.
                     mtu: mtu
                     l2_mtu: "l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI.
                     l2_mru: "l2_mru" should only be defined for platforms supporting the "l2 mru" CLI.
@@ -83889,6 +84073,11 @@ class EosDesigns(EosDesignsRootModel):
 
                     Descriptions._item_type = str
 
+                    class SwitchIpv4Addresses(AvdList[str]):
+                        """Subclass of AvdList with `str` items."""
+
+                    SwitchIpv4Addresses._item_type = str
+
                     class SubinterfacesItem(AvdModel):
                         """Subclass of AvdModel."""
 
@@ -84580,7 +84769,7 @@ class EosDesigns(EosDesignsRootModel):
                         "forced 40gfull",
                         "forced 50gfull",
                     ]
-                    Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone"]
+                    Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone", "routed"]
                     PhoneTrunkMode: TypeAlias = Literal["tagged", "untagged", "tagged phone", "untagged phone"]
 
                     class TrunkGroups(AvdList[str]):
@@ -85597,6 +85786,7 @@ class EosDesigns(EosDesignsRootModel):
                         "switches": {"type": Switches},
                         "endpoint_ports": {"type": EndpointPorts},
                         "descriptions": {"type": Descriptions},
+                        "switch_ipv4_addresses": {"type": SwitchIpv4Addresses},
                         "subinterfaces": {"type": Subinterfaces},
                         "port_channel": {"type": PortChannel},
                         "speed": {"type": str},
@@ -85640,30 +85830,34 @@ class EosDesigns(EosDesignsRootModel):
                     switch_ports: SwitchPorts
                     """
                     List of switch interfaces.
-                    The lists `endpoint_ports`, `switch_ports`, and `switches` must have the
-                    same length.
+                    The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                    `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                    Subclass of AvdList with `str` items.
+                    Subclass of AvdList with `str`
+                    items.
                     """
                     switches: Switches
                     """
                     List of switches.
-                    The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same
-                    length.
+                    The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                    `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                    Subclass of AvdList with `str` items.
+                    Subclass of AvdList with `str`
+                    items.
                     """
                     endpoint_ports: EndpointPorts
                     """
                     Endpoint ports is used for description, required unless `description` or `descriptions` is set.
                     The
-                    lists `endpoint_ports`, `switch_ports`, `descriptions` and `switches` must have the same length.
+                    lists `endpoint_ports`, `switch_ports`, `descriptions`, `switches`, and `switch_ipv4_addresses`
+                    (when used) must have the same length.
                     Each list item is one switchport.
 
 
-                    Subclass of AvdList with `str` items.
+                    Subclass of AvdList with
+                    `str` items.
                     """
                     descriptions: Descriptions
                     """
@@ -85684,6 +85878,16 @@ class EosDesigns(EosDesignsRootModel):
 
                     Subclass of AvdList with `str`
                     items.
+                    """
+                    switch_ipv4_addresses: SwitchIpv4Addresses
+                    """
+                    List of IPv4 addresses for the switch ports.
+                    Required with `mode: routed` and not supported with
+                    other modes.
+                    The lists `switch_ipv4_addresses`, `switch_ports`, and `switches` must have the same
+                    length.
+
+                    Subclass of AvdList with `str` items.
                     """
                     subinterfaces: Subinterfaces
                     """
@@ -85737,7 +85941,22 @@ class EosDesigns(EosDesignsRootModel):
                     Default value: `True`
                     """
                     mode: Mode | None
-                    """Interface mode."""
+                    """
+                    Interface mode.
+                    `routed` configures a routed port in the default VRF with the addresses from
+                    `switch_ipv4_addresses`.
+                    Routed ports are only supported on non-WAN nodes with:
+                      -
+                    `underlay_router: true`
+                      - `overlay_routing_protocol: none`
+                      - `underlay_routing_protocol` set to
+                    `ebgp` or `ospf`
+                      - `uplink_type` set to `p2p` or `p2p-vrfs`
+                      - `underlay_routing_protocol: ebgp`
+                    not combined with `underlay_ipv6_numbered: true`
+                    L3 port-channels, L3 subinterfaces, and L2 settings
+                    that do not apply to routed ports are not supported.
+                    """
                     mtu: int | None
                     l2_mtu: int | None
                     """"l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI."""
@@ -85904,6 +86123,7 @@ class EosDesigns(EosDesignsRootModel):
                             switches: Switches | UndefinedType = Undefined,
                             endpoint_ports: EndpointPorts | UndefinedType = Undefined,
                             descriptions: Descriptions | UndefinedType = Undefined,
+                            switch_ipv4_addresses: SwitchIpv4Addresses | UndefinedType = Undefined,
                             subinterfaces: Subinterfaces | UndefinedType = Undefined,
                             port_channel: PortChannel | UndefinedType = Undefined,
                             speed: Speed | UndefinedType | None = Undefined,
@@ -85953,26 +86173,30 @@ class EosDesigns(EosDesignsRootModel):
                             Args:
                                 switch_ports:
                                    List of switch interfaces.
-                                   The lists `endpoint_ports`, `switch_ports`, and `switches` must have the
-                                   same length.
+                                   The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                                   `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                                   Subclass of AvdList with `str` items.
+                                   Subclass of AvdList with `str`
+                                   items.
                                 switches:
                                    List of switches.
-                                   The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same
-                                   length.
+                                   The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                                   `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                                   Subclass of AvdList with `str` items.
+                                   Subclass of AvdList with `str`
+                                   items.
                                 endpoint_ports:
                                    Endpoint ports is used for description, required unless `description` or `descriptions` is set.
                                    The
-                                   lists `endpoint_ports`, `switch_ports`, `descriptions` and `switches` must have the same length.
+                                   lists `endpoint_ports`, `switch_ports`, `descriptions`, `switches`, and `switch_ipv4_addresses`
+                                   (when used) must have the same length.
                                    Each list item is one switchport.
 
 
-                                   Subclass of AvdList with `str` items.
+                                   Subclass of AvdList with
+                                   `str` items.
                                 descriptions:
                                    Unique description per port. When set, takes priority over description.
                                    This can be a template using
@@ -85991,6 +86215,14 @@ class EosDesigns(EosDesignsRootModel):
 
                                    Subclass of AvdList with `str`
                                    items.
+                                switch_ipv4_addresses:
+                                   List of IPv4 addresses for the switch ports.
+                                   Required with `mode: routed` and not supported with
+                                   other modes.
+                                   The lists `switch_ipv4_addresses`, `switch_ports`, and `switches` must have the same
+                                   length.
+
+                                   Subclass of AvdList with `str` items.
                                 subinterfaces:
                                    L2 Subinterfaces
                                    Subinterfaces are only supported on routed Ethernet interfaces, which means they
@@ -86029,7 +86261,21 @@ class EosDesigns(EosDesignsRootModel):
                                 enabled:
                                    Administrative state, setting to false will set the port to 'shutdown' in the intended
                                    configuration.
-                                mode: Interface mode.
+                                mode:
+                                   Interface mode.
+                                   `routed` configures a routed port in the default VRF with the addresses from
+                                   `switch_ipv4_addresses`.
+                                   Routed ports are only supported on non-WAN nodes with:
+                                     -
+                                   `underlay_router: true`
+                                     - `overlay_routing_protocol: none`
+                                     - `underlay_routing_protocol` set to
+                                   `ebgp` or `ospf`
+                                     - `uplink_type` set to `p2p` or `p2p-vrfs`
+                                     - `underlay_routing_protocol: ebgp`
+                                   not combined with `underlay_ipv6_numbered: true`
+                                   L3 port-channels, L3 subinterfaces, and L2 settings
+                                   that do not apply to routed ports are not supported.
                                 mtu: mtu
                                 l2_mtu: "l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI.
                                 l2_mru: "l2_mru" should only be defined for platforms supporting the "l2 mru" CLI.
@@ -86263,6 +86509,11 @@ class EosDesigns(EosDesignsRootModel):
 
                     Descriptions._item_type = str
 
+                    class SwitchIpv4Addresses(AvdList[str]):
+                        """Subclass of AvdList with `str` items."""
+
+                    SwitchIpv4Addresses._item_type = str
+
                     class SubinterfacesItem(AvdModel):
                         """Subclass of AvdModel."""
 
@@ -86954,7 +87205,7 @@ class EosDesigns(EosDesignsRootModel):
                         "forced 40gfull",
                         "forced 50gfull",
                     ]
-                    Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone"]
+                    Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone", "routed"]
                     PhoneTrunkMode: TypeAlias = Literal["tagged", "untagged", "tagged phone", "untagged phone"]
 
                     class TrunkGroups(AvdList[str]):
@@ -87971,6 +88222,7 @@ class EosDesigns(EosDesignsRootModel):
                         "switches": {"type": Switches},
                         "endpoint_ports": {"type": EndpointPorts},
                         "descriptions": {"type": Descriptions},
+                        "switch_ipv4_addresses": {"type": SwitchIpv4Addresses},
                         "subinterfaces": {"type": Subinterfaces},
                         "port_channel": {"type": PortChannel},
                         "speed": {"type": str},
@@ -88014,30 +88266,34 @@ class EosDesigns(EosDesignsRootModel):
                     switch_ports: SwitchPorts
                     """
                     List of switch interfaces.
-                    The lists `endpoint_ports`, `switch_ports`, and `switches` must have the
-                    same length.
+                    The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                    `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                    Subclass of AvdList with `str` items.
+                    Subclass of AvdList with `str`
+                    items.
                     """
                     switches: Switches
                     """
                     List of switches.
-                    The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same
-                    length.
+                    The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                    `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                    Subclass of AvdList with `str` items.
+                    Subclass of AvdList with `str`
+                    items.
                     """
                     endpoint_ports: EndpointPorts
                     """
                     Endpoint ports is used for description, required unless `description` or `descriptions` is set.
                     The
-                    lists `endpoint_ports`, `switch_ports`, `descriptions` and `switches` must have the same length.
+                    lists `endpoint_ports`, `switch_ports`, `descriptions`, `switches`, and `switch_ipv4_addresses`
+                    (when used) must have the same length.
                     Each list item is one switchport.
 
 
-                    Subclass of AvdList with `str` items.
+                    Subclass of AvdList with
+                    `str` items.
                     """
                     descriptions: Descriptions
                     """
@@ -88058,6 +88314,16 @@ class EosDesigns(EosDesignsRootModel):
 
                     Subclass of AvdList with `str`
                     items.
+                    """
+                    switch_ipv4_addresses: SwitchIpv4Addresses
+                    """
+                    List of IPv4 addresses for the switch ports.
+                    Required with `mode: routed` and not supported with
+                    other modes.
+                    The lists `switch_ipv4_addresses`, `switch_ports`, and `switches` must have the same
+                    length.
+
+                    Subclass of AvdList with `str` items.
                     """
                     subinterfaces: Subinterfaces
                     """
@@ -88111,7 +88377,22 @@ class EosDesigns(EosDesignsRootModel):
                     Default value: `True`
                     """
                     mode: Mode | None
-                    """Interface mode."""
+                    """
+                    Interface mode.
+                    `routed` configures a routed port in the default VRF with the addresses from
+                    `switch_ipv4_addresses`.
+                    Routed ports are only supported on non-WAN nodes with:
+                      -
+                    `underlay_router: true`
+                      - `overlay_routing_protocol: none`
+                      - `underlay_routing_protocol` set to
+                    `ebgp` or `ospf`
+                      - `uplink_type` set to `p2p` or `p2p-vrfs`
+                      - `underlay_routing_protocol: ebgp`
+                    not combined with `underlay_ipv6_numbered: true`
+                    L3 port-channels, L3 subinterfaces, and L2 settings
+                    that do not apply to routed ports are not supported.
+                    """
                     mtu: int | None
                     l2_mtu: int | None
                     """"l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI."""
@@ -88278,6 +88559,7 @@ class EosDesigns(EosDesignsRootModel):
                             switches: Switches | UndefinedType = Undefined,
                             endpoint_ports: EndpointPorts | UndefinedType = Undefined,
                             descriptions: Descriptions | UndefinedType = Undefined,
+                            switch_ipv4_addresses: SwitchIpv4Addresses | UndefinedType = Undefined,
                             subinterfaces: Subinterfaces | UndefinedType = Undefined,
                             port_channel: PortChannel | UndefinedType = Undefined,
                             speed: Speed | UndefinedType | None = Undefined,
@@ -88327,26 +88609,30 @@ class EosDesigns(EosDesignsRootModel):
                             Args:
                                 switch_ports:
                                    List of switch interfaces.
-                                   The lists `endpoint_ports`, `switch_ports`, and `switches` must have the
-                                   same length.
+                                   The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                                   `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                                   Subclass of AvdList with `str` items.
+                                   Subclass of AvdList with `str`
+                                   items.
                                 switches:
                                    List of switches.
-                                   The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same
-                                   length.
+                                   The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                                   `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                                   Subclass of AvdList with `str` items.
+                                   Subclass of AvdList with `str`
+                                   items.
                                 endpoint_ports:
                                    Endpoint ports is used for description, required unless `description` or `descriptions` is set.
                                    The
-                                   lists `endpoint_ports`, `switch_ports`, `descriptions` and `switches` must have the same length.
+                                   lists `endpoint_ports`, `switch_ports`, `descriptions`, `switches`, and `switch_ipv4_addresses`
+                                   (when used) must have the same length.
                                    Each list item is one switchport.
 
 
-                                   Subclass of AvdList with `str` items.
+                                   Subclass of AvdList with
+                                   `str` items.
                                 descriptions:
                                    Unique description per port. When set, takes priority over description.
                                    This can be a template using
@@ -88365,6 +88651,14 @@ class EosDesigns(EosDesignsRootModel):
 
                                    Subclass of AvdList with `str`
                                    items.
+                                switch_ipv4_addresses:
+                                   List of IPv4 addresses for the switch ports.
+                                   Required with `mode: routed` and not supported with
+                                   other modes.
+                                   The lists `switch_ipv4_addresses`, `switch_ports`, and `switches` must have the same
+                                   length.
+
+                                   Subclass of AvdList with `str` items.
                                 subinterfaces:
                                    L2 Subinterfaces
                                    Subinterfaces are only supported on routed Ethernet interfaces, which means they
@@ -88403,7 +88697,21 @@ class EosDesigns(EosDesignsRootModel):
                                 enabled:
                                    Administrative state, setting to false will set the port to 'shutdown' in the intended
                                    configuration.
-                                mode: Interface mode.
+                                mode:
+                                   Interface mode.
+                                   `routed` configures a routed port in the default VRF with the addresses from
+                                   `switch_ipv4_addresses`.
+                                   Routed ports are only supported on non-WAN nodes with:
+                                     -
+                                   `underlay_router: true`
+                                     - `overlay_routing_protocol: none`
+                                     - `underlay_routing_protocol` set to
+                                   `ebgp` or `ospf`
+                                     - `uplink_type` set to `p2p` or `p2p-vrfs`
+                                     - `underlay_routing_protocol: ebgp`
+                                   not combined with `underlay_ipv6_numbered: true`
+                                   L3 port-channels, L3 subinterfaces, and L2 settings
+                                   that do not apply to routed ports are not supported.
                                 mtu: mtu
                                 l2_mtu: "l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI.
                                 l2_mru: "l2_mru" should only be defined for platforms supporting the "l2 mru" CLI.
@@ -126870,9 +127178,17 @@ class EosDesigns(EosDesignsRootModel):
     port_profiles: PortProfiles
     """
     Optional profiles to share common settings for connected_endpoints and/or network_ports.
-    Keys are
-    the same used under endpoints adapters. Keys defined under endpoints adapters take precedence.
-    Subclass of AvdIndexedList with `PortProfilesItem` items. Primary key is `profile` (`str`).
+    Profiles
+    support the shared settings of connected endpoint adapters and network ports.
+    The per-port keys
+    `switches`, `switch_ports`, `endpoint_ports`, `descriptions`, `switch_ipv4_addresses` and the
+    adapter `subinterfaces` cannot be set in profiles.
+    Keys defined under connected endpoint adapters or
+    network ports take precedence.
+
+
+    Subclass of AvdIndexedList with `PortProfilesItem` items. Primary
+    key is `profile` (`str`).
     """
     ptp_profiles: PtpProfiles
     """
@@ -128990,9 +129306,17 @@ class EosDesigns(EosDesignsRootModel):
                    Leafs within a POD (One l3ls topology).
                 port_profiles:
                    Optional profiles to share common settings for connected_endpoints and/or network_ports.
-                   Keys are
-                   the same used under endpoints adapters. Keys defined under endpoints adapters take precedence.
-                   Subclass of AvdIndexedList with `PortProfilesItem` items. Primary key is `profile` (`str`).
+                   Profiles
+                   support the shared settings of connected endpoint adapters and network ports.
+                   The per-port keys
+                   `switches`, `switch_ports`, `endpoint_ports`, `descriptions`, `switch_ipv4_addresses` and the
+                   adapter `subinterfaces` cannot be set in profiles.
+                   Keys defined under connected endpoint adapters or
+                   network ports take precedence.
+
+
+                   Subclass of AvdIndexedList with `PortProfilesItem` items. Primary
+                   key is `profile` (`str`).
                 ptp_profiles: Subclass of AvdIndexedList with `PtpProfilesItem` items. Primary key is `profile` (`str`).
                 ptp_settings:
                    Common PTP settings.

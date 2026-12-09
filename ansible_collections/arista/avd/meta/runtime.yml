@@ -1,6 +1,5 @@
 ---
-# Galaxy limits this field to 255 characters. The AVD role checks enforce the patch floors from requirements.txt.
-requires_ansible: '>=2.16.19,<2.23,!=2.17.*,!=2.19.*'
+requires_ansible: '>=2.16.0,<2.23.0,!=2.17.*,!=2.19.*'
 plugin_routing:
   filter:
     convert_dicts:
