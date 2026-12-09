@@ -5128,7 +5128,7 @@ keys:
           default_auto_config:
             type: bool
             default: false
-            description: 'Use SLAAC (Stateless Address Auto-Configuration) for IPv6
+            description: 'Use SLAAC (Stateless Address Autoconfiguration) for IPv6
               management addressing when the node''s `ipv6_mgmt_ip` is unset.
 
               An explicit node `ipv6_mgmt_ip`, including `auto-config`, takes precedence.'
@@ -5142,7 +5142,8 @@ keys:
               `avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config:
               true`.
 
-              That requirement does not apply when SLAAC is enabled through `default_auto_config`.
+              That requirement does not apply when IPv6 autoconfiguration (SLAAC)
+              is enabled through `default_auto_config`.
 
               When default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks`
               are ignored.'

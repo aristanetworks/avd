@@ -30994,7 +30994,7 @@ class EosDesigns(EosDesignsRootModel):
             }
             default_auto_config: bool
             """
-            Use SLAAC (Stateless Address Auto-Configuration) for IPv6 management addressing when the node's
+            Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when the node's
             `ipv6_mgmt_ip` is unset.
             An explicit node `ipv6_mgmt_ip`, including `auto-config`, takes precedence.
 
@@ -31006,9 +31006,10 @@ class EosDesigns(EosDesignsRootModel):
             When node `ipv6_mgmt_ip` is set to `auto-config`, this also requires
             `avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true`.
             That requirement
-            does not apply when SLAAC is enabled through `default_auto_config`.
-            When default-route acceptance is
-            enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks` are ignored.
+            does not apply when IPv6 autoconfiguration (SLAAC) is enabled through `default_auto_config`.
+            When
+            default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks` are
+            ignored.
 
             Default value: `True`
             """
@@ -31026,7 +31027,7 @@ class EosDesigns(EosDesignsRootModel):
 
                     Args:
                         default_auto_config:
-                           Use SLAAC (Stateless Address Auto-Configuration) for IPv6 management addressing when the node's
+                           Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when the node's
                            `ipv6_mgmt_ip` is unset.
                            An explicit node `ipv6_mgmt_ip`, including `auto-config`, takes precedence.
                         auto_config_accept_default_route:
@@ -31034,9 +31035,10 @@ class EosDesigns(EosDesignsRootModel):
                            When node `ipv6_mgmt_ip` is set to `auto-config`, this also requires
                            `avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true`.
                            That requirement
-                           does not apply when SLAAC is enabled through `default_auto_config`.
-                           When default-route acceptance is
-                           enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks` are ignored.
+                           does not apply when IPv6 autoconfiguration (SLAAC) is enabled through `default_auto_config`.
+                           When
+                           default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks` are
+                           ignored.
 
                     """
 
