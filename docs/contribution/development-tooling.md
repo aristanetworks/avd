@@ -104,9 +104,6 @@ The PyAVD test matrix runs `uv sync --locked` to validate the shared lock agains
 The local coverage plugin is installed separately without resolving its dependencies again.
 Other `pip install` and `uv pip install` commands resolve dependencies independently and do not install from this lock.
 
-The `molecule-legacy` group pins Molecule and ansible-compat to allow testing Ansible Core versions below 2.16.19.
-It leaves the Ansible version to the caller so those tooling pins do not hold back Ansible in the shared lock.
-
 ## Running from source
 
 Ansible-AVD is able to detect when it is running from source, and will prepend the Python Path with the path to the PyAVD source. This ensures that running Ansible-AVD from source will also use PyAVD from the same source.

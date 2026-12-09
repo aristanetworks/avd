@@ -57,12 +57,6 @@ molecule = [
     "molecule>=26.4.0",
     "molecule-plugins[docker]>=25.8.12",
 ]
-# These tooling pins allow CI to test Ansible Core versions below 2.16.19.
-molecule-legacy = [
-    "molecule==26.6.0",
-    "ansible-compat==26.6.0",
-    "molecule-plugins[docker]>=25.8.12",
-]
 # anta is pinned to the latest version to make sure developers run with the latest version
 # when generating molecule artifacts.
 pytest = [
@@ -88,10 +82,6 @@ benchmark = [
 [tool.uv]
 package = false
 required-version = ">=0.9.17"
-conflicts = [
-    [{group = "molecule"}, {group = "molecule-legacy"}],
-    [{group = "dev"}, {group = "molecule-legacy"}],
-]
 # Apply a seven-day cutoff to each distribution's upload time, including transitive dependencies.
 # Renovate's release-age check instead uses the version's earliest upload.
 exclude-newer = "7 days"

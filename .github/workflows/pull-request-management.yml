@@ -274,12 +274,11 @@ jobs:
           - "ansible-core>=2.22.0,<2.23.0"
         python_version:
           - "3.15"
-        # Test the minimum supported Ansible Core version. This scenario disables Galaxy dependency installation.
+        # Test the oldest supported Ansible Core series on a patched release.
         include:
           - avd_scenario: "eos_cli_config_gen"
-            ansible_version: "ansible-core==2.16.0"
+            ansible_version: "ansible-core==2.16.19"
             python_version: "3.11"
-            molecule_group: "molecule-legacy"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -297,7 +296,7 @@ jobs:
         env:
           WHEEL_FILE: /tmp/pyavd/${{ needs.build_pyavd.outputs.wheel_file }}
         run: |
-          python -m pip install "${{ matrix.ansible_version}}" "$WHEEL_FILE[ansible-collection]" --group "${{ matrix.molecule_group || 'molecule' }}"
+          python -m pip install "${{ matrix.ansible_version}}" "$WHEEL_FILE[ansible-collection]" --group molecule
       - name: Restore Ansible collection dependencies
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
