@@ -20,7 +20,14 @@ def get_lines_before_toc_marker(md_input: str, toc_marker: str = "<!-- toc -->")
         The index of the first line equal to `toc_marker`, or 0 if there is no such line,
         so `add_md_toc` still reports the missing markers.
     """
-    for line_num, line in enumerate(md_input.split("\n")):
-        if line == toc_marker:
-            return line_num
+    if md_input.startswith(toc_marker + "\n") or md_input == toc_marker:
+        return 0
+
+    pos = md_input.find("\n" + toc_marker + "\n")
+    if pos != -1:
+        return md_input.count("\n", 0, pos + 1)
+
+    if md_input.endswith("\n" + toc_marker):
+        return md_input.count("\n")
+
     return 0
