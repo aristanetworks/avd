@@ -24,7 +24,6 @@ from functools import cached_property, lru_cache
 from itertools import repeat
 from multiprocessing import get_context, shared_memory
 
-import git
 import pyavd_utils
 import yaml
 from ansible.cli import CLI
@@ -42,6 +41,7 @@ if typing.TYPE_CHECKING:
     from collections.abc import Generator
     from typing import Self, TypeVar
 
+    import git
     from ansible.inventory.host import Host
 
     from pyavd._utils.avd_templar import AVDTemplar
@@ -1287,6 +1287,8 @@ def get_git_repo(path: pathlib.Path) -> git.Repo:
 
     Raises if no repo was found.
     """
+    import git
+
     # search_parent_directories=True walks up from subdir_path until it finds .git
     return git.Repo(path, search_parent_directories=True)
 
