@@ -114,13 +114,12 @@ def test_run_wraps_exceptions_as_action_fail(action_module: Callable[..., Action
         patch(f"{LOG_HANDLERS_PATH}.Display", return_value=shared_display),
         patch(f"{LOG_CONFIG_PATH}.Display", return_value=shared_display),
         patch("ansible_collections.arista.avd.plugins.plugin_utils.utils.raise_action_fail.ANSIBLE_ABOVE_2_19", ansible_above_2_19),
-        pytest.raises(
-            AnsibleActionFail,
-            match=f"^{expected_message}$",
-        ) as exc_info,
+        pytest.raises(AnsibleActionFail) as exc_info,
     ):
         module.run(task_vars={})
 
+    # Inspect the supplied message: newer Ansible versions append causes when formatting the exception.
+    assert exc_info.value.args == (expected_message,)
     assert exc_info.value.__cause__ is original_error
     assert str(original_error) == "CloudVision connection failed"
 

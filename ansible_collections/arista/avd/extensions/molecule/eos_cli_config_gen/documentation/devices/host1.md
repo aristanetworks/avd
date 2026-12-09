@@ -896,9 +896,9 @@ system control-plane
 
 #### Other SSH Settings
 
-| Idle Timeout | Connection Limit | Max from a single Host | Ciphers | Key-exchange methods | MAC algorithms | Hostkey server algorithms |
-| ------------ | ---------------- | ---------------------- | ------- | -------------------- | -------------- | ------------------------- |
-| 15 | 50 | 10 | default | default | default | default |
+| Idle Timeout | Login Timeout | Connection Limit | Max from a single Host | Ciphers | Key-exchange methods | MAC algorithms | Hostkey server algorithms |
+| ------------ | ------------- | ---------------- | ---------------------- | ------- | -------------------- | -------------- | ------------------------- |
+| 15 | 60 | 50 | 10 | default | default | default | default |
 
 #### Management SSH Device Configuration
 
@@ -919,6 +919,7 @@ management ssh
    client-alive interval 666
    client-alive count-max 42
    no shutdown
+   login timeout 60
    log-level debug
    !
    vrf VRF1
