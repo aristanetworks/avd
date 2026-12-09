@@ -1,0 +1,17 @@
+---
+### Address Locking ###
+# Testing eos_config_future.only_render_address_locking_with_settings.
+# No setting renders a command, so the address locking block is not rendered.
+address_locking:
+  disabled: false
+  dhcp_servers_ipv4: []
+  dhcp_server_interfaces: []
+  leases: []
+  locked_address:
+    expiration_mac_disabled: false
+    ipv4_enforcement_disabled: false
+    ipv6_enforcement_disabled: false
+  logging:
+    event:
+      denied_address_drop: false
+      dhcp_server_drop: false

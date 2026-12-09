@@ -2632,6 +2632,17 @@ keys:
 
           When `false` (default), preserves the legacy case-insensitive natural order
           for BGP peer groups globally and under address families.'
+      only_render_address_locking_with_settings:
+        type: bool
+        default: false
+        description: 'Available from AVD 6.6.0.
+
+          When `true`, only renders the `address locking` CLI block when at least
+          one `address_locking.*` setting renders a command.
+
+          When `false` (default), renders `address locking` whenever `address_locking`
+          is defined, even if no sub-setting renders a command (for example when all
+          `address_locking.*` booleans are `false`).'
   errdisable:
     type: dict
     keys:
@@ -4344,8 +4355,8 @@ keys:
                       keys:
                         traffic_allow_access_list:
                           type: str
-                          description: Name of standard access-list to apply when
-                            AAA times out.
+                          description: Name of IPv4 access-list to apply when AAA
+                            times out.
                     phone_action:
                       type: dict
                       $ref: eos_cli_config_gen#/keys/dot1x/keys/aaa/keys/unresponsive/keys/phone_action
@@ -9865,6 +9876,14 @@ keys:
         min: 0
         max: 86400
         description: Idle timeout in minutes.
+      login_timeout:
+        type: int
+        min: 0
+        max: 600
+        description: 'Time in seconds allowed for a user to complete the SSH login
+          before the connection is closed.
+
+          `0` disables the login timeout and renders `no login timeout`.'
       cipher:
         description: Cryptographic ciphers for SSH to use.
         type: list
@@ -10525,6 +10544,14 @@ keys:
             type: str
             description: OS version used for deploying a replica of the fabric device
               within the Digital Twin environment.
+          act_instance_type:
+            type: str
+            description: ACT instance type to use for the ACT `instance_type`. ACT
+              uses `medium` by default for all node types.
+            valid_values:
+            - medium
+            - large
+            - xlarge
           username:
             type: str
             description: Local username assigned to a replica of the fabric device
@@ -10543,6 +10570,9 @@ keys:
 
               ACT does not provide direct Internet access to `cloudeos` or `veos`
               devices by default.'
+          act_legacy_eos_versioning:
+            type: bool
+            description: ACT legacy EOS versioning fabric setting.
           ztp:
             type: bool
             description: 'Enable ZTP (Zero Touch Provisioning) mode for the Digital

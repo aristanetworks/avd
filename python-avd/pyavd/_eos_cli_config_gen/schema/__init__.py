@@ -6758,6 +6758,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             "render_spanning_tree_portfast_edge": {"type": bool, "default": False},
             "only_render_separator_with_boot_secret_key": {"type": bool, "default": False},
             "new_bgp_peer_group_cli_order": {"type": bool, "default": False},
+            "only_render_address_locking_with_settings": {"type": bool, "default": False},
         }
         always_render_ip_routing_separator: bool
         """
@@ -6857,6 +6858,17 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
         Default value: `False`
         """
+        only_render_address_locking_with_settings: bool
+        """
+        Available from AVD 6.6.0.
+        When `true`, only renders the `address locking` CLI block when at least
+        one `address_locking.*` setting renders a command.
+        When `false` (default), renders `address locking`
+        whenever `address_locking` is defined, even if no sub-setting renders a command (for example when
+        all `address_locking.*` booleans are `false`).
+
+        Default value: `False`
+        """
 
         if TYPE_CHECKING:
 
@@ -6872,6 +6884,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 render_spanning_tree_portfast_edge: bool | UndefinedType = Undefined,
                 only_render_separator_with_boot_secret_key: bool | UndefinedType = Undefined,
                 new_bgp_peer_group_cli_order: bool | UndefinedType = Undefined,
+                only_render_address_locking_with_settings: bool | UndefinedType = Undefined,
             ) -> None:
                 """
                 EosConfigFuture.
@@ -6942,6 +6955,13 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                        in case-sensitive natural order, matching EOS CLI ordering.
                        When `false` (default), preserves the
                        legacy case-insensitive natural order for BGP peer groups globally and under address families.
+                    only_render_address_locking_with_settings:
+                       Available from AVD 6.6.0.
+                       When `true`, only renders the `address locking` CLI block when at least
+                       one `address_locking.*` setting renders a command.
+                       When `false` (default), renders `address locking`
+                       whenever `address_locking` is defined, even if no sub-setting renders a command (for example when
+                       all `address_locking.*` booleans are `false`).
 
                 """
 
@@ -11853,7 +11873,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             "traffic_allow": {"type": bool},
                         }
                         traffic_allow_access_list: str | None
-                        """Name of standard access-list to apply when AAA times out."""
+                        """Name of IPv4 access-list to apply when AAA times out."""
                         apply_alternate: bool | None
                         """
                         Apply alternate action if primary action fails.
@@ -11887,7 +11907,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                                 Subclass of AvdModel.
 
                                 Args:
-                                    traffic_allow_access_list: Name of standard access-list to apply when AAA times out.
+                                    traffic_allow_access_list: Name of IPv4 access-list to apply when AAA times out.
                                     apply_alternate:
                                        Apply alternate action if primary action fails.
                                        e.g. aaa unresponsive action apply cached-results
@@ -28270,6 +28290,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             "ip_access_group_in": {"type": str},
             "ipv6_access_group_in": {"type": str},
             "idle_timeout": {"type": int},
+            "login_timeout": {"type": int},
             "cipher": {"type": Cipher},
             "key_exchange": {"type": KeyExchange},
             "mac": {"type": Mac},
@@ -28289,6 +28310,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         """IPv6 standard or extended ACL Name."""
         idle_timeout: int | None
         """Idle timeout in minutes."""
+        login_timeout: int | None
+        """
+        Time in seconds allowed for a user to complete the SSH login before the connection is closed.
+        `0`
+        disables the login timeout and renders `no login timeout`.
+        """
         cipher: Cipher
         """
         Cryptographic ciphers for SSH to use.
@@ -28331,6 +28358,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 ip_access_group_in: str | UndefinedType | None = Undefined,
                 ipv6_access_group_in: str | UndefinedType | None = Undefined,
                 idle_timeout: int | UndefinedType | None = Undefined,
+                login_timeout: int | UndefinedType | None = Undefined,
                 cipher: Cipher | UndefinedType = Undefined,
                 key_exchange: KeyExchange | UndefinedType = Undefined,
                 mac: Mac | UndefinedType = Undefined,
@@ -28353,6 +28381,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     ip_access_group_in: IPv4 standard or extended ACL Name.
                     ipv6_access_group_in: IPv6 standard or extended ACL Name.
                     idle_timeout: Idle timeout in minutes.
+                    login_timeout:
+                       Time in seconds allowed for a user to complete the SSH login before the connection is closed.
+                       `0`
+                       disables the login timeout and renders `no login timeout`.
                     cipher:
                        Cryptographic ciphers for SSH to use.
 
@@ -29937,14 +29969,17 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             """Subclass of AvdModel."""
 
             Environment: TypeAlias = Literal["act", "containerlab"]
+            ActInstanceType: TypeAlias = Literal["medium", "large", "xlarge"]
             _fields: ClassVar[dict] = {
                 "environment": {"type": str},
                 "node_type": {"type": str},
                 "ip_addr": {"type": str},
                 "version": {"type": str},
+                "act_instance_type": {"type": str},
                 "username": {"type": str},
                 "password": {"type": str},
                 "internet_access": {"type": bool},
+                "act_legacy_eos_versioning": {"type": bool},
                 "ztp": {"type": bool},
             }
             environment: Environment | None
@@ -29962,6 +29997,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             """
             version: str | None
             """OS version used for deploying a replica of the fabric device within the Digital Twin environment."""
+            act_instance_type: ActInstanceType | None
+            """
+            ACT instance type to use for the ACT `instance_type`. ACT uses `medium` by default for all node
+            types.
+            """
             username: str | None
             """Local username assigned to a replica of the fabric device within the Digital Twin environment."""
             password: str | None
@@ -29974,6 +30014,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             types.
             ACT does not provide direct Internet access to `cloudeos` or `veos` devices by default.
             """
+            act_legacy_eos_versioning: bool | None
+            """ACT legacy EOS versioning fabric setting."""
             ztp: bool | None
             """
             Enable ZTP (Zero Touch Provisioning) mode for the Digital Twin device when supported by the Digital
@@ -29992,9 +30034,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     node_type: str | UndefinedType | None = Undefined,
                     ip_addr: str | UndefinedType | None = Undefined,
                     version: str | UndefinedType | None = Undefined,
+                    act_instance_type: ActInstanceType | UndefinedType | None = Undefined,
                     username: str | UndefinedType | None = Undefined,
                     password: str | UndefinedType | None = Undefined,
                     internet_access: bool | UndefinedType | None = Undefined,
+                    act_legacy_eos_versioning: bool | UndefinedType | None = Undefined,
                     ztp: bool | UndefinedType | None = Undefined,
                 ) -> None:
                     """
@@ -30013,6 +30057,9 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                            Management IPv4_address/Mask assigned to a replica of the fabric device within the Digital Twin
                            environment.
                         version: OS version used for deploying a replica of the fabric device within the Digital Twin environment.
+                        act_instance_type:
+                           ACT instance type to use for the ACT `instance_type`. ACT uses `medium` by default for all node
+                           types.
                         username: Local username assigned to a replica of the fabric device within the Digital Twin environment.
                         password: Local password assigned to a replica of the fabric device within the Digital Twin environment.
                         internet_access:
@@ -30021,6 +30068,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                            applies only to the `cloudeos` and `veos` node types and will be ignored for all other ACT node
                            types.
                            ACT does not provide direct Internet access to `cloudeos` or `veos` devices by default.
+                        act_legacy_eos_versioning: ACT legacy EOS versioning fabric setting.
                         ztp:
                            Enable ZTP (Zero Touch Provisioning) mode for the Digital Twin device when supported by the Digital
                            Twin environment.
