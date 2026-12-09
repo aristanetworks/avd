@@ -6758,6 +6758,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             "render_spanning_tree_portfast_edge": {"type": bool, "default": False},
             "only_render_separator_with_boot_secret_key": {"type": bool, "default": False},
             "new_bgp_peer_group_cli_order": {"type": bool, "default": False},
+            "only_render_address_locking_with_settings": {"type": bool, "default": False},
         }
         always_render_ip_routing_separator: bool
         """
@@ -6857,6 +6858,17 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
         Default value: `False`
         """
+        only_render_address_locking_with_settings: bool
+        """
+        Available from AVD 6.6.0.
+        When `true`, only renders the `address locking` CLI block when at least
+        one `address_locking.*` setting renders a command.
+        When `false` (default), renders `address locking`
+        whenever `address_locking` is defined, even if no sub-setting renders a command (for example when
+        all `address_locking.*` booleans are `false`).
+
+        Default value: `False`
+        """
 
         if TYPE_CHECKING:
 
@@ -6872,6 +6884,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 render_spanning_tree_portfast_edge: bool | UndefinedType = Undefined,
                 only_render_separator_with_boot_secret_key: bool | UndefinedType = Undefined,
                 new_bgp_peer_group_cli_order: bool | UndefinedType = Undefined,
+                only_render_address_locking_with_settings: bool | UndefinedType = Undefined,
             ) -> None:
                 """
                 EosConfigFuture.
@@ -6942,6 +6955,13 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                        in case-sensitive natural order, matching EOS CLI ordering.
                        When `false` (default), preserves the
                        legacy case-insensitive natural order for BGP peer groups globally and under address families.
+                    only_render_address_locking_with_settings:
+                       Available from AVD 6.6.0.
+                       When `true`, only renders the `address locking` CLI block when at least
+                       one `address_locking.*` setting renders a command.
+                       When `false` (default), renders `address locking`
+                       whenever `address_locking` is defined, even if no sub-setting renders a command (for example when
+                       all `address_locking.*` booleans are `false`).
 
                 """
 
