@@ -1,0 +1,1 @@
+[['ethernet_interfaces', '0', 'ipv6_address']]: 'The input data model is deprecated and cannot be used in conjunction with the new data model 'ipv6_addresses'.'
