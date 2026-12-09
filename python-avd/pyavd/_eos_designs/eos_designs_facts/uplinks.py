@@ -134,8 +134,8 @@ class UplinksMixin(EosDesignsFactsProtocol, Protocol):
                         raise AristaAvdInvalidInputsError(msg)
                     warnings.warn(
                         AvdFutureBehaviorWarning(
-                            f"Host '{self.shared_utils.hostname}': The effective settings "
-                            "'underlay_router: true' and 'uplink_type: port-channel', which are not supported together.",
+                            f"Host '{self.shared_utils.hostname}': The combination of effective settings "
+                            "'underlay_router: true' and 'uplink_type: port-channel' is not supported.",
                             version="7.0.0",
                         ),
                         stacklevel=2,
