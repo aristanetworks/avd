@@ -908,7 +908,7 @@ ASN Notation: {{ router_bgp.as_notation | arista.avd.default('asplain') }}
 {%                 set rcf_out = peer.rcf_out | arista.avd.default("-") %}
 {%                 set peer_tag_in = peer.peer_tag_in | arista.avd.default("-") %}
 {%                 set peer_tag_out = peer.peer_tag_out_discard | arista.avd.default("-") %}
-| {{ peer.name }} | {{ peer.activate | arista.avd.default(false) }} | {{ route_map_in }} | {{ route_map_out }} | {{ rcf_in }} | {{ rcf_out }} | {{ peer_tag_in }} | {{ peer_tag_out }} |
+| {{ peer.name }} | {{ peer.activate | arista.avd.default('-') }} | {{ route_map_in }} | {{ route_map_out }} | {{ rcf_in }} | {{ rcf_out }} | {{ peer_tag_in }} | {{ peer_tag_out }} |
 {%             endfor %}
 {%         endif %}
 {%         if router_bgp.address_family_ipv6_labeled_unicast.neighbors is arista.avd.defined %}
@@ -924,7 +924,7 @@ ASN Notation: {{ router_bgp.as_notation | arista.avd.default('asplain') }}
 {%                 set rcf_out = neighbor.rcf_out | arista.avd.default("-") %}
 {%                 set peer_tag_in = neighbor.peer_tag_in | arista.avd.default("-") %}
 {%                 set peer_tag_out = neighbor.peer_tag_out_discard | arista.avd.default("-") %}
-| {{ neighbor.ip_address }} | {{ neighbor.activate | arista.avd.default(false) }} | {{ route_map_in }} | {{ route_map_out }} | {{ rcf_in }} | {{ rcf_out }} | {{ peer_tag_in }} | {{ peer_tag_out }} |
+| {{ neighbor.ip_address }} | {{ neighbor.activate | arista.avd.default('-') }} | {{ route_map_in }} | {{ route_map_out }} | {{ rcf_in }} | {{ rcf_out }} | {{ peer_tag_in }} | {{ peer_tag_out }} |
 {%             endfor %}
 {%         endif %}
 {%     endif %}

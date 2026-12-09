@@ -1158,8 +1158,10 @@ router_bgp:
         next_hop_unchanged: true
         next_hop_self: true
         next_hop_self_source_interface: Loopback0
-        maximum_advertised_routes: 1200
-        maximum_advertised_routes_warning_limit: 10
+        maximum_advertised_routes:
+          limit: 1200
+          warning_limit:
+            count: 10
         missing_policy:
           direction_in:
             action: deny
@@ -1177,17 +1179,22 @@ router_bgp:
         additional_paths:
           send: ecmp
           send_limit: 2
+        maximum_advertised_routes:
+          limit: 500
+          warning_limit:
+            percent: 80
       - name: IPV6-LU-LIMIT
         activate: true
         additional_paths:
           send: limit
           send_limit: 2
+        maximum_advertised_routes:
+          limit: 4294967294
       - name: IPV6-LU-ANY
-        activate: true
         additional_paths:
           send: any
       - name: IPV6-LU-LIMIT-NO-LIMIT
-        activate: true
+        activate: null
     neighbors:
       - ip_address: 2001:db8:ffff::1
         activate: true
@@ -1204,8 +1211,10 @@ router_bgp:
         rcf_out: RCF-V6-LU-N-OUT()
         next_hop_unchanged: true
         next_hop_self_source_interface: Loopback1
-        maximum_advertised_routes: 1000
-        maximum_advertised_routes_warning_limit: 10 percent
+        maximum_advertised_routes:
+          limit: 1000
+          warning_limit:
+            percent: 10
         missing_policy:
           direction_in:
             action: deny
@@ -1223,17 +1232,22 @@ router_bgp:
         additional_paths:
           send: ecmp
           send_limit: 2
+        maximum_advertised_routes:
+          limit: 0
+          warning_limit:
+            count: 0
       - ip_address: 2001:db8:ffff::3
         activate: true
         additional_paths:
           send: limit
           send_limit: 2
+        maximum_advertised_routes:
+          limit: 750
       - ip_address: 2001:db8:ffff::4
-        activate: true
         additional_paths:
           send: any
       - ip_address: 2001:db8:ffff::5
-        activate: true
+        activate: null
         additional_paths:
           send: limit
       # Test the same IPv6 link-local address on separate interfaces.
