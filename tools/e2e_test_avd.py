@@ -148,6 +148,7 @@ class FabricConfigOverrides:
 
     avd_design: bool | None = None
     clean: bool | None = None
+    continue_on_input_errors: bool | None = None
     device_configs: bool | None = None
     digital_twin: bool | None = None
     docs_dir: str | None = None
@@ -166,6 +167,7 @@ class ProjectConfig:
     project_dir: pathlib.Path
     avd_design: bool = True
     clean: bool = True
+    continue_on_input_errors: bool = False
     custom_templates: bool = False
     custom_path: str | None = None
     device_configs: bool = True
@@ -196,6 +198,7 @@ class ScenarioConfig:
     # Base config which may override the settings project level.
     avd_design: bool
     clean: bool
+    continue_on_input_errors: bool
     device_configs: bool
     digital_twin: bool
     docs_dir: str
@@ -223,6 +226,7 @@ class ScenarioConfig:
             inventory_file=default(overrides.inventory_file, project.inventory_file),
             avd_design=default(overrides.avd_design, project.avd_design),
             clean=default(overrides.clean, project.clean),
+            continue_on_input_errors=default(overrides.continue_on_input_errors, project.continue_on_input_errors),
             device_configs=default(overrides.device_configs, project.device_configs),
             digital_twin=default(overrides.digital_twin, project.digital_twin),
             docs_dir=default(overrides.docs_dir, project.docs_dir),
@@ -288,6 +292,7 @@ class FabricConfig:
     # Base config which may override the settings project level,
     # except clean which is local for the fabric level.
     avd_design: bool
+    continue_on_input_errors: bool
     device_configs: bool
     digital_twin: bool
     docs_dir: str
@@ -313,6 +318,7 @@ class FabricConfig:
             scenario=scenario,
             clean=overrides.clean if overrides.clean is not None else False,
             avd_design=default(overrides.avd_design, scenario.avd_design),
+            continue_on_input_errors=default(overrides.continue_on_input_errors, scenario.continue_on_input_errors),
             device_configs=default(overrides.device_configs, scenario.device_configs),
             digital_twin=default(overrides.digital_twin, scenario.digital_twin),
             docs_dir=default(overrides.docs_dir, scenario.docs_dir),
@@ -1256,7 +1262,10 @@ def build(scenario: Scenario) -> None:
             try:
                 validation_result = list(build.validation_stage())
                 if not any(validation_result):
-                    # All devices failed validation so skip the rest
+                    # No devices passed validation so skip the rest of this fabric
+                    continue
+                if not all(validation_result) and not fabric_config.continue_on_input_errors:
+                    # A device failed validation so skip the rest of this fabric
                     continue
 
                 if fabric_config.avd_design and not build.common_build_stage():
