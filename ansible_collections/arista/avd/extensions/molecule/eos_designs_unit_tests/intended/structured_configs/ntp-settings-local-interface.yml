@@ -40,3 +40,4 @@ vlan_internal_order:
 vrfs:
 - name: MGMT
   ip_routing: false
+- name: custom_vrf
