@@ -7,7 +7,7 @@
 
     | Variable | Type | Required | Default | Value Restrictions | Description |
     | -------- | ---- | -------- | ------- | ------------------ | ----------- |
-    | [<samp>cv_settings</samp>](## "cv_settings") | Dictionary |  |  |  | Settings for CloudVision telemetry streaming and provisioning.<br>When CloudVision clusters are configured with `cvaas.enabled: true` or `onprem_clusters`, the following settings are required:<br>- `ntp_settings.servers`.<br>- `dns_settings.servers` when `cvaas.enabled` is `true` and `cvaas.clusters` is not empty (one cluster by default), or when an on-premise server `name` is a DNS name instead of an IP address.<br>An error will be raised if a required setting is missing. |
+    | [<samp>cv_settings</samp>](## "cv_settings") | Dictionary |  |  |  | Settings for CloudVision telemetry streaming and provisioning.<br>When CloudVision clusters are configured with `cvaas.enabled: true` and a non-empty `cvaas.clusters` list (one cluster by default), or with a non-empty `onprem_clusters` list, the following settings are required:<br>- `ntp_settings.servers`.<br>- `dns_settings.servers` when CVaaS clusters are configured as described above, or when an on-premises server `name` is a DNS name instead of an IP address.<br>An error will be raised if a required setting is missing. |
     | [<samp>&nbsp;&nbsp;cvaas</samp>](## "cv_settings.cvaas") | Dictionary |  |  |  | State streaming to CloudVision-as-a-Service. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;enabled</samp>](## "cv_settings.cvaas.enabled") | Boolean | Required |  |  | Enable streaming to CVaaS.<br>When enabled it will stream to 'apiserver.arista.io:443' using the VRF obtained from `default_mgmt_method` unless overridden under `clusters`. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;clusters</samp>](## "cv_settings.cvaas.clusters") | List, items: Dictionary |  | `[{'name': 'cvaas'}]` |  |  |
@@ -47,9 +47,9 @@
 
     ```yaml
     # Settings for CloudVision telemetry streaming and provisioning.
-    # When CloudVision clusters are configured with `cvaas.enabled: true` or `onprem_clusters`, the following settings are required:
+    # When CloudVision clusters are configured with `cvaas.enabled: true` and a non-empty `cvaas.clusters` list (one cluster by default), or with a non-empty `onprem_clusters` list, the following settings are required:
     # - `ntp_settings.servers`.
-    # - `dns_settings.servers` when `cvaas.enabled` is `true` and `cvaas.clusters` is not empty (one cluster by default), or when an on-premise server `name` is a DNS name instead of an IP address.
+    # - `dns_settings.servers` when CVaaS clusters are configured as described above, or when an on-premises server `name` is a DNS name instead of an IP address.
     # An error will be raised if a required setting is missing.
     cv_settings:
 
