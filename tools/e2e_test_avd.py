@@ -1029,9 +1029,10 @@ def build_validate_and_render_for_one_device(
             device_doc += template(CUSTOM_TEMPLATES_DOC_TEMPLATE, device_avd_validated_inputs_dict, templar)
 
         if config.documentation.device_docs_toc:
+            from pyavd._utils.get_lines_before_toc_marker import get_lines_before_toc_marker
             from pyavd.j2filters import add_md_toc
 
-            device_doc = add_md_toc(device_doc, skip_lines=3)
+            device_doc = add_md_toc(device_doc, skip_lines=get_lines_before_toc_marker(device_doc))
 
         config.full_docs_dir.joinpath("devices").mkdir(parents=True, exist_ok=True)
         config.full_docs_dir.joinpath("devices", f"{device}.md").write_text(device_doc)
