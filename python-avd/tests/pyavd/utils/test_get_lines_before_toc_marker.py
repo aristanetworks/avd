@@ -17,6 +17,8 @@ DOC_WITH_SERIAL_NUMBER = "# host\n\nSerial Number: ABC123\n\n## Table of Content
         pytest.param(DOC_WITH_SERIAL_NUMBER, "<!-- toc -->", 6, id="with-serial-number"),
         pytest.param("# host\n\n## Management\n", "<!-- toc -->", 0, id="no-marker"),
         pytest.param("# host\n<!-- custom -->\n<!-- custom -->\n", "<!-- custom -->", 1, id="custom-marker"),
+        pytest.param("<!-- toc -->\n<!-- toc -->\n\n## Management\n", "<!-- toc -->", 0, id="marker-on-first-line"),
+        pytest.param("# host\n\n<!-- toc -->", "<!-- toc -->", 2, id="marker-on-last-line-without-final-newline"),
     ],
 )
 def test_get_lines_before_toc_marker(md_input: str, toc_marker: str, expected: int) -> None:
