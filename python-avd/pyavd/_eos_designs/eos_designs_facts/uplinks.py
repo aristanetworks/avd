@@ -132,10 +132,9 @@ class UplinksMixin(EosDesignsFactsProtocol, Protocol):
                     msg = "'underlay_router: true' is not supported with 'uplink_type: port-channel'."
                     if self.inputs.avd_design_future.raise_for_underlay_router_with_uplink_type_port_channel:
                         raise AristaAvdInvalidInputsError(msg)
-                    node_config_path = f"{self.shared_utils.node_type_key_data.key}.nodes[name={self.shared_utils.hostname}]"
                     warnings.warn(
                         AvdFutureBehaviorWarning(
-                            f"Host '{self.shared_utils.hostname}': The node at path '{node_config_path}' has effective settings "
+                            f"Host '{self.shared_utils.hostname}': The effective settings "
                             "'underlay_router: true' and 'uplink_type: port-channel', which are not supported together.",
                             version="7.0.0",
                         ),

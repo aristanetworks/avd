@@ -14,7 +14,6 @@ from typing import TYPE_CHECKING, Any, ClassVar, final
 from ansible.plugins.action import ActionBase
 
 from ansible_collections.arista.avd.plugins.plugin_utils.utils.raise_action_fail import raise_action_fail
-from pyavd._errors import AvdFutureBehaviorWarning
 
 from .log_config import AVDLoggingConfig, LoggerState, get_avd_log_level
 from .log_handlers import AnsibleDisplayHandler, ContextFilter, ErrorTrackingHandler, LogContextFilter, LoggingOutcome, SaveToResultHandler, log_context
@@ -22,6 +21,15 @@ from .multiprocessing_logging import AVDQueueListener, WarningEvent, forward_wor
 
 if TYPE_CHECKING:
     from collections.abc import Generator
+
+_future_behavior_warning: type[Warning] | None = None
+
+try:
+    from pyavd._errors import AvdFutureBehaviorWarning
+except ImportError:
+    pass
+else:
+    _future_behavior_warning = AvdFutureBehaviorWarning
 
 
 def _handle_captured_warnings(captured_warnings: list[warnings.WarningMessage] | list[WarningEvent], result: dict[str, Any]) -> None:
@@ -135,7 +143,8 @@ class AVDActionPlugin(ActionBase):
                 # Capture all deprecations and future-behavior warnings consistently.
                 # NOTE: This will override PYTHONWARNINGS environment variable
                 warnings.simplefilter("always", DeprecationWarning)
-                warnings.simplefilter("always", AvdFutureBehaviorWarning)
+                if _future_behavior_warning is not None:
+                    warnings.simplefilter("always", _future_behavior_warning)
 
                 # Run the plugin
                 self.main(task_vars)
