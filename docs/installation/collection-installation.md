@@ -34,7 +34,7 @@ Installation instructions are included under the [Install Arista AVD](#install-a
 
 !!! note "Ansible Core version restrictions"
 
-    See the [release notes](../release-notes/6.x.x.md#ansible-core) for the supported Ansible Core series and the reasons for the restrictions.
+    See the [release notes](../release-notes/6.x.x.md#release-660) for the supported Ansible Core series and the reasons for the restrictions.
 
 ```text
 --8<--

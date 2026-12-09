@@ -57,7 +57,7 @@ molecule = [
     "molecule>=26.4.0",
     "molecule-plugins[docker]>=25.8.12",
 ]
-# Keep these tooling pins for Ansible Core 2.16 compatibility. CI selects the Ansible version.
+# These tooling pins allow CI to test Ansible Core versions below 2.16.19.
 molecule-legacy = [
     "molecule==26.6.0",
     "ansible-compat==26.6.0",
