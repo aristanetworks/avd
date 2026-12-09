@@ -12,13 +12,14 @@ from ansible_collections.arista.avd.plugins.action import anta_workflow
 
 
 async def simulate_runner(
+    _runner: anta_workflow.AntaRunner,
+    *,
     result_manager: anta_workflow.ResultManager,
-    _inventory: anta_workflow.AntaInventory,
-    _catalog: anta_workflow.AntaCatalog,
-    **kwargs: Any,
+    filters: anta_workflow.AntaRunFilters,
+    **_kwargs: Any,
 ) -> None:
     """Emit controlled results and diagnostics without opening an EOS connection."""
-    if "workflow-error" in (kwargs.get("tags") or set()):
+    if "workflow-error" in (filters.tags or set()):
         anta_workflow.LOGGER.error("ANTA_WORKFLOW_PROBE_ERROR")
         return
 
@@ -48,5 +49,5 @@ class ActionModule(ActionBase):
             shared_loader_obj=self._shared_loader_obj,
         )
         action.ansible_name = "arista.avd.anta_workflow"
-        with patch.object(anta_workflow, "anta_runner", new=simulate_runner):
+        with patch.object(anta_workflow.AntaRunner, "run", new=simulate_runner):
             return action.run(tmp=tmp, task_vars=task_vars)

@@ -1905,6 +1905,7 @@ class EosDesigns(EosDesignsRootModel):
             "allow_recursive_profile_inheritance": {"type": bool, "default": False},
             "configure_inband_mgmt_ipv6_vrf": {"type": bool, "default": False},
             "configure_management_eapi_ipv4_acl_from_catalog": {"type": bool, "default": False},
+            "configure_snmp_settings_vrfs_ipv4_acl_from_catalog": {"type": bool, "default": False},
             "consistent_uplink_vlans": {"type": bool, "default": False},
             "fix_address_locking_dhcp_server_interfaces": {"type": bool, "default": False},
             "fix_match_ipv6_prefix_list_on_mlag_route_map": {"type": bool, "default": False},
@@ -1921,6 +1922,8 @@ class EosDesigns(EosDesignsRootModel):
             "remove_redundant_ipv4_unicast_for_peer_groups": {"type": bool, "default": False},
             "sort_snmp_acls_and_local_interfaces_by_vrf": {"type": bool, "default": False},
             "only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used": {"type": bool, "default": False},
+            "configure_monitor_session_ipv4_acl_from_catalog": {"type": bool, "default": False},
+            "configure_monitor_session_mac_acl_from_catalog": {"type": bool, "default": False},
             "configure_ssh_settings_vrfs_ipv4_acl_from_catalog": {"type": bool, "default": False},
         }
         accept_dhcp_default_route_for_mgmt_ip_dhcp: bool
@@ -1971,6 +1974,19 @@ class EosDesigns(EosDesignsRootModel):
         under `ipv4_acls`.
         If the referenced ACL is a standard ACL, use
         `management_eapi.vrfs[].ipv4_standard_acl` instead.
+
+        Default value: `False`
+        """
+        configure_snmp_settings_vrfs_ipv4_acl_from_catalog: bool
+        """
+        Available from AVD 6.6.0.
+        Configure ACLs referenced by `snmp_settings.vrfs[].ipv4_acl` from
+        `ipv4_acls`.
+        Applies to all VRFs where `snmp_settings.vrfs[].enable` is set.
+        An error will be raised
+        if the referenced ACL is not defined under `ipv4_acls`.
+        If the referenced ACL is a standard ACL, use
+        `snmp_settings.vrfs[].ipv4_standard_acl` instead.
 
         Default value: `False`
         """
@@ -2149,6 +2165,26 @@ class EosDesigns(EosDesignsRootModel):
 
         Default value: `False`
         """
+        configure_monitor_session_ipv4_acl_from_catalog: bool
+        """
+        Available from AVD 6.6.0.
+        When enabled, raise an error if a monitor-session access group of type
+        `ip` references an ACL missing from `ipv4_acls`.
+        Configure the referenced ACL definition from
+        `ipv4_acls` for access groups of type `ip`.
+
+        Default value: `False`
+        """
+        configure_monitor_session_mac_acl_from_catalog: bool
+        """
+        Available from AVD 6.6.0.
+        When enabled, raise an error if a monitor-session access group of type
+        `mac` references an ACL missing from `mac_acls`.
+        Configure the referenced ACL definition from
+        `mac_acls` for access groups of type `mac`.
+
+        Default value: `False`
+        """
         configure_ssh_settings_vrfs_ipv4_acl_from_catalog: bool
         """
         Available from AVD 6.6.0.
@@ -2173,6 +2209,7 @@ class EosDesigns(EosDesignsRootModel):
                 allow_recursive_profile_inheritance: bool | UndefinedType = Undefined,
                 configure_inband_mgmt_ipv6_vrf: bool | UndefinedType = Undefined,
                 configure_management_eapi_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
+                configure_snmp_settings_vrfs_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
                 consistent_uplink_vlans: bool | UndefinedType = Undefined,
                 fix_address_locking_dhcp_server_interfaces: bool | UndefinedType = Undefined,
                 fix_match_ipv6_prefix_list_on_mlag_route_map: bool | UndefinedType = Undefined,
@@ -2189,6 +2226,8 @@ class EosDesigns(EosDesignsRootModel):
                 remove_redundant_ipv4_unicast_for_peer_groups: bool | UndefinedType = Undefined,
                 sort_snmp_acls_and_local_interfaces_by_vrf: bool | UndefinedType = Undefined,
                 only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used: bool | UndefinedType = Undefined,
+                configure_monitor_session_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
+                configure_monitor_session_mac_acl_from_catalog: bool | UndefinedType = Undefined,
                 configure_ssh_settings_vrfs_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
             ) -> None:
                 """
@@ -2225,6 +2264,15 @@ class EosDesigns(EosDesignsRootModel):
                        under `ipv4_acls`.
                        If the referenced ACL is a standard ACL, use
                        `management_eapi.vrfs[].ipv4_standard_acl` instead.
+                    configure_snmp_settings_vrfs_ipv4_acl_from_catalog:
+                       Available from AVD 6.6.0.
+                       Configure ACLs referenced by `snmp_settings.vrfs[].ipv4_acl` from
+                       `ipv4_acls`.
+                       Applies to all VRFs where `snmp_settings.vrfs[].enable` is set.
+                       An error will be raised
+                       if the referenced ACL is not defined under `ipv4_acls`.
+                       If the referenced ACL is a standard ACL, use
+                       `snmp_settings.vrfs[].ipv4_standard_acl` instead.
                     consistent_uplink_vlans:
                        Available from AVD 6.2.0.
                        Always configure Port-Channel uplinks with consistent 'switchport trunk
@@ -2336,6 +2384,18 @@ class EosDesigns(EosDesignsRootModel):
                        VRF.
                        - AVD renders OOB IPv4 static routes only when `mgmt_ip` is configured (and other existing
                        route prerequisites are met).
+                    configure_monitor_session_ipv4_acl_from_catalog:
+                       Available from AVD 6.6.0.
+                       When enabled, raise an error if a monitor-session access group of type
+                       `ip` references an ACL missing from `ipv4_acls`.
+                       Configure the referenced ACL definition from
+                       `ipv4_acls` for access groups of type `ip`.
+                    configure_monitor_session_mac_acl_from_catalog:
+                       Available from AVD 6.6.0.
+                       When enabled, raise an error if a monitor-session access group of type
+                       `mac` references an ACL missing from `mac_acls`.
+                       Configure the referenced ACL definition from
+                       `mac_acls` for access groups of type `mac`.
                     configure_ssh_settings_vrfs_ipv4_acl_from_catalog:
                        Available from AVD 6.6.0.
                        Configure ACLs referenced by `ssh_settings.vrfs[].ipv4_acl` from
@@ -3434,6 +3494,11 @@ class EosDesigns(EosDesignsRootModel):
 
             Descriptions._item_type = str
 
+            class SwitchIpv4Addresses(AvdList[str]):
+                """Subclass of AvdList with `str` items."""
+
+            SwitchIpv4Addresses._item_type = str
+
             class SubinterfacesItem(AvdModel):
                 """Subclass of AvdModel."""
 
@@ -4118,7 +4183,7 @@ class EosDesigns(EosDesignsRootModel):
                 "forced 40gfull",
                 "forced 50gfull",
             ]
-            Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone"]
+            Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone", "routed"]
             PhoneTrunkMode: TypeAlias = Literal["tagged", "untagged", "tagged phone", "untagged phone"]
 
             class TrunkGroups(AvdList[str]):
@@ -4302,270 +4367,50 @@ class EosDesigns(EosDesignsRootModel):
 
                 PortControl: TypeAlias = Literal["auto", "force-authorized", "force-unauthorized"]
 
-                class Pae(AvdModel):
-                    """Subclass of AvdModel."""
-
-                    Mode: TypeAlias = Literal["authenticator", "supplicant"]
-                    _fields: ClassVar[dict] = {"mode": {"type": str}, "supplicant_profile": {"type": str}}
-                    mode: Mode | None
-                    supplicant_profile: str | None
-                    """Supplicant profile name."""
-
-                    if TYPE_CHECKING:
-
-                        def __init__(
-                            self, *, mode: Mode | UndefinedType | None = Undefined, supplicant_profile: str | UndefinedType | None = Undefined
-                        ) -> None:
-                            """
-                            Pae.
-
-
-                            Subclass of AvdModel.
-
-                            Args:
-                                mode: mode
-                                supplicant_profile: Supplicant profile name.
-
-                            """
-
-                class HostMode(AvdModel):
-                    """Subclass of AvdModel."""
-
-                    Mode: TypeAlias = Literal["multi-host", "single-host"]
-                    _fields: ClassVar[dict] = {"mode": {"type": str}, "multi_host_authenticated": {"type": bool}}
-                    mode: Mode | None
-                    multi_host_authenticated: bool | None
-
-                    if TYPE_CHECKING:
-
-                        def __init__(
-                            self, *, mode: Mode | UndefinedType | None = Undefined, multi_host_authenticated: bool | UndefinedType | None = Undefined
-                        ) -> None:
-                            """
-                            HostMode.
-
-
-                            Subclass of AvdModel.
-
-                            Args:
-                                mode: mode
-                                multi_host_authenticated: multi_host_authenticated
-
-                            """
-
-                class MacBasedAuthentication(AvdModel):
-                    """Subclass of AvdModel."""
-
-                    _fields: ClassVar[dict] = {"enabled": {"type": bool}, "always": {"type": bool}, "host_mode_common": {"type": bool}}
-                    enabled: bool | None
-                    always: bool | None
-                    host_mode_common: bool | None
-
-                    if TYPE_CHECKING:
-
-                        def __init__(
-                            self,
-                            *,
-                            enabled: bool | UndefinedType | None = Undefined,
-                            always: bool | UndefinedType | None = Undefined,
-                            host_mode_common: bool | UndefinedType | None = Undefined,
-                        ) -> None:
-                            """
-                            MacBasedAuthentication.
-
-
-                            Subclass of AvdModel.
-
-                            Args:
-                                enabled: enabled
-                                always: always
-                                host_mode_common: host_mode_common
-
-                            """
-
-                class Timeout(AvdModel):
-                    """Subclass of AvdModel."""
-
-                    _fields: ClassVar[dict] = {
-                        "idle_host": {"type": int},
-                        "quiet_period": {"type": int},
-                        "reauth_period": {"type": str},
-                        "reauth_timeout_ignore": {"type": bool},
-                        "tx_period": {"type": int},
-                    }
-                    idle_host: int | None
-                    quiet_period: int | None
-                    reauth_period: str | None
-                    """Value can be 60-4294967295 or 'server'."""
-                    reauth_timeout_ignore: bool | None
-                    tx_period: int | None
-
-                    if TYPE_CHECKING:
-
-                        def __init__(
-                            self,
-                            *,
-                            idle_host: int | UndefinedType | None = Undefined,
-                            quiet_period: int | UndefinedType | None = Undefined,
-                            reauth_period: str | UndefinedType | None = Undefined,
-                            reauth_timeout_ignore: bool | UndefinedType | None = Undefined,
-                            tx_period: int | UndefinedType | None = Undefined,
-                        ) -> None:
-                            """
-                            Timeout.
-
-
-                            Subclass of AvdModel.
-
-                            Args:
-                                idle_host: idle_host
-                                quiet_period: quiet_period
-                                reauth_period: Value can be 60-4294967295 or 'server'.
-                                reauth_timeout_ignore: reauth_timeout_ignore
-                                tx_period: tx_period
-
-                            """
-
-                class Unauthorized(AvdModel):
-                    """Subclass of AvdModel."""
-
-                    _fields: ClassVar[dict] = {"access_vlan_membership_egress": {"type": bool}, "native_vlan_membership_egress": {"type": bool}}
-                    access_vlan_membership_egress: bool | None
-                    native_vlan_membership_egress: bool | None
-
-                    if TYPE_CHECKING:
-
-                        def __init__(
-                            self,
-                            *,
-                            access_vlan_membership_egress: bool | UndefinedType | None = Undefined,
-                            native_vlan_membership_egress: bool | UndefinedType | None = Undefined,
-                        ) -> None:
-                            """
-                            Unauthorized.
-
-
-                            Subclass of AvdModel.
-
-                            Args:
-                                access_vlan_membership_egress: access_vlan_membership_egress
-                                native_vlan_membership_egress: native_vlan_membership_egress
-
-                            """
-
-                class Eapol(AvdModel):
-                    """Subclass of AvdModel."""
-
-                    class AuthenticationFailureFallbackMba(AvdModel):
-                        """Subclass of AvdModel."""
-
-                        _fields: ClassVar[dict] = {"enabled": {"type": bool}, "timeout": {"type": int}}
-                        enabled: bool | None
-                        timeout: int | None
-
-                        if TYPE_CHECKING:
-
-                            def __init__(self, *, enabled: bool | UndefinedType | None = Undefined, timeout: int | UndefinedType | None = Undefined) -> None:
-                                """
-                                AuthenticationFailureFallbackMba.
-
-
-                                Subclass of AvdModel.
-
-                                Args:
-                                    enabled: enabled
-                                    timeout: timeout
-
-                                """
-
-                    _fields: ClassVar[dict] = {"disabled": {"type": bool}, "authentication_failure_fallback_mba": {"type": AuthenticationFailureFallbackMba}}
-                    disabled: bool | None
-                    authentication_failure_fallback_mba: AuthenticationFailureFallbackMba
-                    """Subclass of AvdModel."""
-
-                    if TYPE_CHECKING:
-
-                        def __init__(
-                            self,
-                            *,
-                            disabled: bool | UndefinedType | None = Undefined,
-                            authentication_failure_fallback_mba: AuthenticationFailureFallbackMba | UndefinedType = Undefined,
-                        ) -> None:
-                            """
-                            Eapol.
-
-
-                            Subclass of AvdModel.
-
-                            Args:
-                                disabled: disabled
-                                authentication_failure_fallback_mba: Subclass of AvdModel.
-
-                            """
-
                 class Aaa(AvdModel):
                     """Subclass of AvdModel."""
 
                     class Unresponsive(AvdModel):
                         """Subclass of AvdModel."""
 
-                        EapResponse: TypeAlias = Literal["success", "disabled"]
-
                         class Action(AvdModel):
                             """Subclass of AvdModel."""
 
-                            class CachedResultsTimeout(AvdModel):
-                                """Subclass of AvdModel."""
-
-                                TimeDurationUnit: TypeAlias = Literal["days", "hours", "minutes", "seconds"]
-                                _fields: ClassVar[dict] = {"time_duration": {"type": int}, "time_duration_unit": {"type": str}}
-                                time_duration: int
-                                """
-                                Enable caching for a specific duration -
-                                <1-10000>      duration in days
-                                <1-14400000>   duration in
-                                minutes
-                                <1-240000>     duration in hours
-                                <1-864000000>  duration in seconds
-                                """
-                                time_duration_unit: TimeDurationUnit
-
-                                if TYPE_CHECKING:
-
-                                    def __init__(
-                                        self,
-                                        *,
-                                        time_duration: int | UndefinedType = Undefined,
-                                        time_duration_unit: TimeDurationUnit | UndefinedType = Undefined,
-                                    ) -> None:
-                                        """
-                                        CachedResultsTimeout.
-
-
-                                        Subclass of AvdModel.
-
-                                        Args:
-                                            time_duration:
-                                               Enable caching for a specific duration -
-                                               <1-10000>      duration in days
-                                               <1-14400000>   duration in
-                                               minutes
-                                               <1-240000>     duration in hours
-                                               <1-864000000>  duration in seconds
-                                            time_duration_unit: time_duration_unit
-
-                                        """
-
                             _fields: ClassVar[dict] = {
+                                "traffic_allow_ipv4_acl": {"type": str},
+                                "traffic_allow_ipv4_standard_acl": {"type": str},
                                 "traffic_allow_access_list": {"type": str},
                                 "apply_alternate": {"type": bool},
                                 "traffic_allow_vlan": {"type": int},
                                 "apply_cached_results": {"type": bool},
-                                "cached_results_timeout": {"type": CachedResultsTimeout},
+                                "cached_results_timeout": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout},
                                 "traffic_allow": {"type": bool},
                             }
+                            traffic_allow_ipv4_acl: str | None
+                            """
+                            Name of the IPv4 extended access-list to apply when AAA times out.
+                            The access-list must be defined
+                            under `ipv4_acls` and its definition is configured on devices where it is referenced.
+                            Field
+                            substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                            Mutually exclusive
+                            with `traffic_allow_ipv4_standard_acl` or deprecated `traffic_allow_access_list`.
+                            Setting both
+                            raises an error.
+                            """
+                            traffic_allow_ipv4_standard_acl: str | None
+                            """
+                            Name of the IPv4 standard access-list to apply when AAA times out.
+                            The access-list must be defined
+                            under `ipv4_standard_acls` and its definition is configured on devices where it is referenced.
+                            Field
+                            substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                            Mutually exclusive
+                            with `traffic_allow_ipv4_acl` or `traffic_allow_access_list`.
+                            Setting both raises an error.
+                            """
                             traffic_allow_access_list: str | None
-                            """Name of standard access-list to apply when AAA times out."""
+                            """Name of IPv4 access-list to apply when AAA times out."""
                             apply_alternate: bool | None
                             """
                             Apply alternate action if primary action fails.
@@ -4575,8 +4420,7 @@ class EosDesigns(EosDesignsRootModel):
                             traffic_allow_vlan: int | None
                             apply_cached_results: bool | None
                             """Use results from a previous AAA response."""
-                            cached_results_timeout: CachedResultsTimeout
-                            """Subclass of AvdModel."""
+                            cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout
                             traffic_allow: bool | None
                             """Set action for supplicant traffic when AAA times out."""
 
@@ -4585,11 +4429,13 @@ class EosDesigns(EosDesignsRootModel):
                                 def __init__(
                                     self,
                                     *,
+                                    traffic_allow_ipv4_acl: str | UndefinedType | None = Undefined,
+                                    traffic_allow_ipv4_standard_acl: str | UndefinedType | None = Undefined,
                                     traffic_allow_access_list: str | UndefinedType | None = Undefined,
                                     apply_alternate: bool | UndefinedType | None = Undefined,
                                     traffic_allow_vlan: int | UndefinedType | None = Undefined,
                                     apply_cached_results: bool | UndefinedType | None = Undefined,
-                                    cached_results_timeout: CachedResultsTimeout | UndefinedType = Undefined,
+                                    cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout | UndefinedType = Undefined,
                                     traffic_allow: bool | UndefinedType | None = Undefined,
                                 ) -> None:
                                     """
@@ -4599,32 +4445,52 @@ class EosDesigns(EosDesignsRootModel):
                                     Subclass of AvdModel.
 
                                     Args:
-                                        traffic_allow_access_list: Name of standard access-list to apply when AAA times out.
+                                        traffic_allow_ipv4_acl:
+                                           Name of the IPv4 extended access-list to apply when AAA times out.
+                                           The access-list must be defined
+                                           under `ipv4_acls` and its definition is configured on devices where it is referenced.
+                                           Field
+                                           substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                                           Mutually exclusive
+                                           with `traffic_allow_ipv4_standard_acl` or deprecated `traffic_allow_access_list`.
+                                           Setting both
+                                           raises an error.
+                                        traffic_allow_ipv4_standard_acl:
+                                           Name of the IPv4 standard access-list to apply when AAA times out.
+                                           The access-list must be defined
+                                           under `ipv4_standard_acls` and its definition is configured on devices where it is referenced.
+                                           Field
+                                           substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                                           Mutually exclusive
+                                           with `traffic_allow_ipv4_acl` or `traffic_allow_access_list`.
+                                           Setting both raises an error.
+                                        traffic_allow_access_list: Name of IPv4 access-list to apply when AAA times out.
                                         apply_alternate:
                                            Apply alternate action if primary action fails.
                                            e.g. aaa unresponsive action apply cached-results
                                            else traffic allow
                                         traffic_allow_vlan: traffic_allow_vlan
                                         apply_cached_results: Use results from a previous AAA response.
-                                        cached_results_timeout: Subclass of AvdModel.
+                                        cached_results_timeout: cached_results_timeout
                                         traffic_allow: Set action for supplicant traffic when AAA times out.
 
                                     """
 
+                        EapResponse: TypeAlias = Literal["success", "disabled"]
                         _fields: ClassVar[dict] = {
-                            "eap_response": {"type": str},
                             "action": {"type": Action},
-                            "phone_action": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction},
+                            "eap_response": {"type": str},
+                            "phone_action": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction},
                         }
-                        eap_response: EapResponse | None
-                        """EAP response to send. EOS default is `success`."""
                         action: Action
                         """
                         Set action for supplicant when AAA times out.
 
                         Subclass of AvdModel.
                         """
-                        phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction
+                        eap_response: EapResponse | None
+                        """EAP response to send. EOS default is `success`."""
+                        phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction
                         """Set action for supplicant when AAA times out."""
 
                         if TYPE_CHECKING:
@@ -4632,9 +4498,9 @@ class EosDesigns(EosDesignsRootModel):
                             def __init__(
                                 self,
                                 *,
-                                eap_response: EapResponse | UndefinedType | None = Undefined,
                                 action: Action | UndefinedType = Undefined,
-                                phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
+                                eap_response: EapResponse | UndefinedType | None = Undefined,
+                                phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
                             ) -> None:
                                 """
                                 Unresponsive.
@@ -4643,11 +4509,11 @@ class EosDesigns(EosDesignsRootModel):
                                 Subclass of AvdModel.
 
                                 Args:
-                                    eap_response: EAP response to send. EOS default is `success`.
                                     action:
                                        Set action for supplicant when AAA times out.
 
                                        Subclass of AvdModel.
+                                    eap_response: EAP response to send. EOS default is `success`.
                                     phone_action: Set action for supplicant when AAA times out.
 
                                 """
@@ -4682,14 +4548,14 @@ class EosDesigns(EosDesignsRootModel):
                     "port_control": {"type": str},
                     "port_control_force_authorized_phone": {"type": bool},
                     "reauthentication": {"type": bool},
-                    "pae": {"type": Pae},
-                    "host_mode": {"type": HostMode},
-                    "mac_based_authentication": {"type": MacBasedAuthentication},
+                    "pae": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae},
+                    "host_mode": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode},
+                    "mac_based_authentication": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication},
                     "mac_based_access_list": {"type": bool},
-                    "timeout": {"type": Timeout},
+                    "timeout": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout},
                     "reauthorization_request_limit": {"type": int},
-                    "unauthorized": {"type": Unauthorized},
-                    "eapol": {"type": Eapol},
+                    "unauthorized": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized},
+                    "eapol": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol},
                     "aaa": {"type": Aaa},
                 }
                 authentication_failure: AuthenticationFailure
@@ -4697,21 +4563,15 @@ class EosDesigns(EosDesignsRootModel):
                 port_control: PortControl | None
                 port_control_force_authorized_phone: bool | None
                 reauthentication: bool | None
-                pae: Pae
-                """Subclass of AvdModel."""
-                host_mode: HostMode
-                """Subclass of AvdModel."""
-                mac_based_authentication: MacBasedAuthentication
-                """Subclass of AvdModel."""
+                pae: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae
+                host_mode: EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode
+                mac_based_authentication: EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication
                 mac_based_access_list: bool | None
                 """Operate interface in per-mac access-list mode."""
-                timeout: Timeout
-                """Subclass of AvdModel."""
+                timeout: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout
                 reauthorization_request_limit: int | None
-                unauthorized: Unauthorized
-                """Subclass of AvdModel."""
-                eapol: Eapol
-                """Subclass of AvdModel."""
+                unauthorized: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized
+                eapol: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol
                 aaa: Aaa
                 """Subclass of AvdModel."""
 
@@ -4724,14 +4584,14 @@ class EosDesigns(EosDesignsRootModel):
                         port_control: PortControl | UndefinedType | None = Undefined,
                         port_control_force_authorized_phone: bool | UndefinedType | None = Undefined,
                         reauthentication: bool | UndefinedType | None = Undefined,
-                        pae: Pae | UndefinedType = Undefined,
-                        host_mode: HostMode | UndefinedType = Undefined,
-                        mac_based_authentication: MacBasedAuthentication | UndefinedType = Undefined,
+                        pae: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae | UndefinedType = Undefined,
+                        host_mode: EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode | UndefinedType = Undefined,
+                        mac_based_authentication: EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication | UndefinedType = Undefined,
                         mac_based_access_list: bool | UndefinedType | None = Undefined,
-                        timeout: Timeout | UndefinedType = Undefined,
+                        timeout: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout | UndefinedType = Undefined,
                         reauthorization_request_limit: int | UndefinedType | None = Undefined,
-                        unauthorized: Unauthorized | UndefinedType = Undefined,
-                        eapol: Eapol | UndefinedType = Undefined,
+                        unauthorized: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized | UndefinedType = Undefined,
+                        eapol: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol | UndefinedType = Undefined,
                         aaa: Aaa | UndefinedType = Undefined,
                     ) -> None:
                         """
@@ -4745,14 +4605,14 @@ class EosDesigns(EosDesignsRootModel):
                             port_control: port_control
                             port_control_force_authorized_phone: port_control_force_authorized_phone
                             reauthentication: reauthentication
-                            pae: Subclass of AvdModel.
-                            host_mode: Subclass of AvdModel.
-                            mac_based_authentication: Subclass of AvdModel.
+                            pae: pae
+                            host_mode: host_mode
+                            mac_based_authentication: mac_based_authentication
                             mac_based_access_list: Operate interface in per-mac access-list mode.
-                            timeout: Subclass of AvdModel.
+                            timeout: timeout
                             reauthorization_request_limit: reauthorization_request_limit
-                            unauthorized: Subclass of AvdModel.
-                            eapol: Subclass of AvdModel.
+                            unauthorized: unauthorized
+                            eapol: eapol
                             aaa: Subclass of AvdModel.
 
                         """
@@ -4973,6 +4833,13 @@ class EosDesigns(EosDesignsRootModel):
                         Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                         _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}, "priority": {"type": int}}
                         type: Type | None
+                        """
+                        When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                        of type `ip` configure the referenced ACL from `ipv4_acls`.
+                        When
+                        `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                        `mac` configure the referenced ACL from `mac_acls`.
+                        """
                         name: str | None
                         """ACL name."""
                         priority: int | None
@@ -4993,7 +4860,12 @@ class EosDesigns(EosDesignsRootModel):
                                 Subclass of AvdModel.
 
                                 Args:
-                                    type: type
+                                    type:
+                                       When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                       of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                       When
+                                       `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                       `mac` configure the referenced ACL from `mac_acls`.
                                     name: ACL name.
                                     priority: priority
 
@@ -5037,6 +4909,13 @@ class EosDesigns(EosDesignsRootModel):
                         Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                         _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}}
                         type: Type | None
+                        """
+                        When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                        of type `ip` configure the referenced ACL from `ipv4_acls`.
+                        When
+                        `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                        `mac` configure the referenced ACL from `mac_acls`.
+                        """
                         name: str | None
                         """ACL name."""
 
@@ -5050,7 +4929,12 @@ class EosDesigns(EosDesignsRootModel):
                                 Subclass of AvdModel.
 
                                 Args:
-                                    type: type
+                                    type:
+                                       When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                       of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                       When
+                                       `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                       `mac` configure the referenced ACL from `mac_acls`.
                                     name: ACL name.
 
                                 """
@@ -5325,6 +5209,7 @@ class EosDesigns(EosDesignsRootModel):
                 "switches": {"type": Switches},
                 "endpoint_ports": {"type": EndpointPorts},
                 "descriptions": {"type": Descriptions},
+                "switch_ipv4_addresses": {"type": SwitchIpv4Addresses},
                 "subinterfaces": {"type": Subinterfaces},
                 "port_channel": {"type": PortChannel},
                 "speed": {"type": str},
@@ -5368,30 +5253,34 @@ class EosDesigns(EosDesignsRootModel):
             switch_ports: SwitchPorts
             """
             List of switch interfaces.
-            The lists `endpoint_ports`, `switch_ports`, and `switches` must have the
-            same length.
+            The lists `endpoint_ports`, `switch_ports`, `switches`, and
+            `switch_ipv4_addresses` (when used) must have the same length.
 
 
-            Subclass of AvdList with `str` items.
+            Subclass of AvdList with `str`
+            items.
             """
             switches: Switches
             """
             List of switches.
-            The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same
-            length.
+            The lists `endpoint_ports`, `switch_ports`, `switches`, and
+            `switch_ipv4_addresses` (when used) must have the same length.
 
 
-            Subclass of AvdList with `str` items.
+            Subclass of AvdList with `str`
+            items.
             """
             endpoint_ports: EndpointPorts
             """
             Endpoint ports is used for description, required unless `description` or `descriptions` is set.
             The
-            lists `endpoint_ports`, `switch_ports`, `descriptions` and `switches` must have the same length.
+            lists `endpoint_ports`, `switch_ports`, `descriptions`, `switches`, and `switch_ipv4_addresses`
+            (when used) must have the same length.
             Each list item is one switchport.
 
 
-            Subclass of AvdList with `str` items.
+            Subclass of AvdList with
+            `str` items.
             """
             descriptions: Descriptions
             """
@@ -5412,6 +5301,16 @@ class EosDesigns(EosDesignsRootModel):
 
             Subclass of AvdList with `str`
             items.
+            """
+            switch_ipv4_addresses: SwitchIpv4Addresses
+            """
+            List of IPv4 addresses for the switch ports.
+            Required with `mode: routed` and not supported with
+            other modes.
+            The lists `switch_ipv4_addresses`, `switch_ports`, and `switches` must have the same
+            length.
+
+            Subclass of AvdList with `str` items.
             """
             subinterfaces: Subinterfaces
             """
@@ -5465,7 +5364,22 @@ class EosDesigns(EosDesignsRootModel):
             Default value: `True`
             """
             mode: Mode | None
-            """Interface mode."""
+            """
+            Interface mode.
+            `routed` configures a routed port in the default VRF with the addresses from
+            `switch_ipv4_addresses`.
+            Routed ports are only supported on non-WAN nodes with:
+              -
+            `underlay_router: true`
+              - `overlay_routing_protocol: none`
+              - `underlay_routing_protocol` set to
+            `ebgp` or `ospf`
+              - `uplink_type` set to `p2p` or `p2p-vrfs`
+              - `underlay_routing_protocol: ebgp`
+            not combined with `underlay_ipv6_numbered: true`
+            L3 port-channels, L3 subinterfaces, and L2 settings
+            that do not apply to routed ports are not supported.
+            """
             mtu: int | None
             l2_mtu: int | None
             """"l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI."""
@@ -5632,6 +5546,7 @@ class EosDesigns(EosDesignsRootModel):
                     switches: Switches | UndefinedType = Undefined,
                     endpoint_ports: EndpointPorts | UndefinedType = Undefined,
                     descriptions: Descriptions | UndefinedType = Undefined,
+                    switch_ipv4_addresses: SwitchIpv4Addresses | UndefinedType = Undefined,
                     subinterfaces: Subinterfaces | UndefinedType = Undefined,
                     port_channel: PortChannel | UndefinedType = Undefined,
                     speed: Speed | UndefinedType | None = Undefined,
@@ -5681,26 +5596,30 @@ class EosDesigns(EosDesignsRootModel):
                     Args:
                         switch_ports:
                            List of switch interfaces.
-                           The lists `endpoint_ports`, `switch_ports`, and `switches` must have the
-                           same length.
+                           The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                           `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                           Subclass of AvdList with `str` items.
+                           Subclass of AvdList with `str`
+                           items.
                         switches:
                            List of switches.
-                           The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same
-                           length.
+                           The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                           `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                           Subclass of AvdList with `str` items.
+                           Subclass of AvdList with `str`
+                           items.
                         endpoint_ports:
                            Endpoint ports is used for description, required unless `description` or `descriptions` is set.
                            The
-                           lists `endpoint_ports`, `switch_ports`, `descriptions` and `switches` must have the same length.
+                           lists `endpoint_ports`, `switch_ports`, `descriptions`, `switches`, and `switch_ipv4_addresses`
+                           (when used) must have the same length.
                            Each list item is one switchport.
 
 
-                           Subclass of AvdList with `str` items.
+                           Subclass of AvdList with
+                           `str` items.
                         descriptions:
                            Unique description per port. When set, takes priority over description.
                            This can be a template using
@@ -5719,6 +5638,14 @@ class EosDesigns(EosDesignsRootModel):
 
                            Subclass of AvdList with `str`
                            items.
+                        switch_ipv4_addresses:
+                           List of IPv4 addresses for the switch ports.
+                           Required with `mode: routed` and not supported with
+                           other modes.
+                           The lists `switch_ipv4_addresses`, `switch_ports`, and `switches` must have the same
+                           length.
+
+                           Subclass of AvdList with `str` items.
                         subinterfaces:
                            L2 Subinterfaces
                            Subinterfaces are only supported on routed Ethernet interfaces, which means they
@@ -5757,7 +5684,21 @@ class EosDesigns(EosDesignsRootModel):
                         enabled:
                            Administrative state, setting to false will set the port to 'shutdown' in the intended
                            configuration.
-                        mode: Interface mode.
+                        mode:
+                           Interface mode.
+                           `routed` configures a routed port in the default VRF with the addresses from
+                           `switch_ipv4_addresses`.
+                           Routed ports are only supported on non-WAN nodes with:
+                             -
+                           `underlay_router: true`
+                             - `overlay_routing_protocol: none`
+                             - `underlay_routing_protocol` set to
+                           `ebgp` or `ospf`
+                             - `uplink_type` set to `p2p` or `p2p-vrfs`
+                             - `underlay_routing_protocol: ebgp`
+                           not combined with `underlay_ipv6_numbered: true`
+                           L3 port-channels, L3 subinterfaces, and L2 settings
+                           that do not apply to routed ports are not supported.
                         mtu: mtu
                         l2_mtu: "l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI.
                         l2_mru: "l2_mru" should only be defined for platforms supporting the "l2 mru" CLI.
@@ -21469,6 +21410,7 @@ class EosDesigns(EosDesignsRootModel):
                 "act_username": {"type": str, "default": "cvpadmin"},
                 "act_password": {"type": str, "default": "cvp123!"},
                 "act_internet_access": {"type": bool, "default": False},
+                "act_legacy_eos_versioning": {"type": bool},
                 "act_ensure_eapi_access": {"type": bool, "default": False},
                 "act_ensure_ssh_access": {"type": bool, "default": False},
                 "serial_number_template": {"type": str},
@@ -21499,6 +21441,8 @@ class EosDesigns(EosDesignsRootModel):
 
             Default value: `False`
             """
+            act_legacy_eos_versioning: bool | None
+            """Set the ACT `legacy_eos_versioning` topology setting."""
             act_ensure_eapi_access: bool
             """
             Ensures eAPI remains accessible for automation and testing via ACT.
@@ -21589,6 +21533,7 @@ class EosDesigns(EosDesignsRootModel):
                     act_username: str | UndefinedType = Undefined,
                     act_password: str | UndefinedType = Undefined,
                     act_internet_access: bool | UndefinedType = Undefined,
+                    act_legacy_eos_versioning: bool | UndefinedType | None = Undefined,
                     act_ensure_eapi_access: bool | UndefinedType = Undefined,
                     act_ensure_ssh_access: bool | UndefinedType = Undefined,
                     serial_number_template: str | UndefinedType | None = Undefined,
@@ -21611,6 +21556,7 @@ class EosDesigns(EosDesignsRootModel):
                            applies only to the 'cloudeos' and 'veos' node types and will be ignored for all other ACT node
                            types.
                            ACT does not provide direct Internet access to cloudeos or veos devices by default.
+                        act_legacy_eos_versioning: Set the ACT `legacy_eos_versioning` topology setting.
                         act_ensure_eapi_access:
                            Ensures eAPI remains accessible for automation and testing via ACT.
                            Clients connecting to device
@@ -31530,6 +31476,11 @@ class EosDesigns(EosDesignsRootModel):
 
         SwitchPorts._item_type = str
 
+        class SwitchIpv4Addresses(AvdList[str]):
+            """Subclass of AvdList with `str` items."""
+
+        SwitchIpv4Addresses._item_type = str
+
         Speed: TypeAlias = Literal[
             "100full",
             "100g",
@@ -31614,7 +31565,7 @@ class EosDesigns(EosDesignsRootModel):
             "forced 40gfull",
             "forced 50gfull",
         ]
-        Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone"]
+        Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone", "routed"]
         PhoneTrunkMode: TypeAlias = Literal["tagged", "untagged", "tagged phone", "untagged phone"]
 
         class TrunkGroups(AvdList[str]):
@@ -31798,265 +31749,50 @@ class EosDesigns(EosDesignsRootModel):
 
             PortControl: TypeAlias = Literal["auto", "force-authorized", "force-unauthorized"]
 
-            class Pae(AvdModel):
-                """Subclass of AvdModel."""
-
-                Mode: TypeAlias = Literal["authenticator", "supplicant"]
-                _fields: ClassVar[dict] = {"mode": {"type": str}, "supplicant_profile": {"type": str}}
-                mode: Mode | None
-                supplicant_profile: str | None
-                """Supplicant profile name."""
-
-                if TYPE_CHECKING:
-
-                    def __init__(self, *, mode: Mode | UndefinedType | None = Undefined, supplicant_profile: str | UndefinedType | None = Undefined) -> None:
-                        """
-                        Pae.
-
-
-                        Subclass of AvdModel.
-
-                        Args:
-                            mode: mode
-                            supplicant_profile: Supplicant profile name.
-
-                        """
-
-            class HostMode(AvdModel):
-                """Subclass of AvdModel."""
-
-                Mode: TypeAlias = Literal["multi-host", "single-host"]
-                _fields: ClassVar[dict] = {"mode": {"type": str}, "multi_host_authenticated": {"type": bool}}
-                mode: Mode | None
-                multi_host_authenticated: bool | None
-
-                if TYPE_CHECKING:
-
-                    def __init__(
-                        self, *, mode: Mode | UndefinedType | None = Undefined, multi_host_authenticated: bool | UndefinedType | None = Undefined
-                    ) -> None:
-                        """
-                        HostMode.
-
-
-                        Subclass of AvdModel.
-
-                        Args:
-                            mode: mode
-                            multi_host_authenticated: multi_host_authenticated
-
-                        """
-
-            class MacBasedAuthentication(AvdModel):
-                """Subclass of AvdModel."""
-
-                _fields: ClassVar[dict] = {"enabled": {"type": bool}, "always": {"type": bool}, "host_mode_common": {"type": bool}}
-                enabled: bool | None
-                always: bool | None
-                host_mode_common: bool | None
-
-                if TYPE_CHECKING:
-
-                    def __init__(
-                        self,
-                        *,
-                        enabled: bool | UndefinedType | None = Undefined,
-                        always: bool | UndefinedType | None = Undefined,
-                        host_mode_common: bool | UndefinedType | None = Undefined,
-                    ) -> None:
-                        """
-                        MacBasedAuthentication.
-
-
-                        Subclass of AvdModel.
-
-                        Args:
-                            enabled: enabled
-                            always: always
-                            host_mode_common: host_mode_common
-
-                        """
-
-            class Timeout(AvdModel):
-                """Subclass of AvdModel."""
-
-                _fields: ClassVar[dict] = {
-                    "idle_host": {"type": int},
-                    "quiet_period": {"type": int},
-                    "reauth_period": {"type": str},
-                    "reauth_timeout_ignore": {"type": bool},
-                    "tx_period": {"type": int},
-                }
-                idle_host: int | None
-                quiet_period: int | None
-                reauth_period: str | None
-                """Value can be 60-4294967295 or 'server'."""
-                reauth_timeout_ignore: bool | None
-                tx_period: int | None
-
-                if TYPE_CHECKING:
-
-                    def __init__(
-                        self,
-                        *,
-                        idle_host: int | UndefinedType | None = Undefined,
-                        quiet_period: int | UndefinedType | None = Undefined,
-                        reauth_period: str | UndefinedType | None = Undefined,
-                        reauth_timeout_ignore: bool | UndefinedType | None = Undefined,
-                        tx_period: int | UndefinedType | None = Undefined,
-                    ) -> None:
-                        """
-                        Timeout.
-
-
-                        Subclass of AvdModel.
-
-                        Args:
-                            idle_host: idle_host
-                            quiet_period: quiet_period
-                            reauth_period: Value can be 60-4294967295 or 'server'.
-                            reauth_timeout_ignore: reauth_timeout_ignore
-                            tx_period: tx_period
-
-                        """
-
-            class Unauthorized(AvdModel):
-                """Subclass of AvdModel."""
-
-                _fields: ClassVar[dict] = {"access_vlan_membership_egress": {"type": bool}, "native_vlan_membership_egress": {"type": bool}}
-                access_vlan_membership_egress: bool | None
-                native_vlan_membership_egress: bool | None
-
-                if TYPE_CHECKING:
-
-                    def __init__(
-                        self,
-                        *,
-                        access_vlan_membership_egress: bool | UndefinedType | None = Undefined,
-                        native_vlan_membership_egress: bool | UndefinedType | None = Undefined,
-                    ) -> None:
-                        """
-                        Unauthorized.
-
-
-                        Subclass of AvdModel.
-
-                        Args:
-                            access_vlan_membership_egress: access_vlan_membership_egress
-                            native_vlan_membership_egress: native_vlan_membership_egress
-
-                        """
-
-            class Eapol(AvdModel):
-                """Subclass of AvdModel."""
-
-                class AuthenticationFailureFallbackMba(AvdModel):
-                    """Subclass of AvdModel."""
-
-                    _fields: ClassVar[dict] = {"enabled": {"type": bool}, "timeout": {"type": int}}
-                    enabled: bool | None
-                    timeout: int | None
-
-                    if TYPE_CHECKING:
-
-                        def __init__(self, *, enabled: bool | UndefinedType | None = Undefined, timeout: int | UndefinedType | None = Undefined) -> None:
-                            """
-                            AuthenticationFailureFallbackMba.
-
-
-                            Subclass of AvdModel.
-
-                            Args:
-                                enabled: enabled
-                                timeout: timeout
-
-                            """
-
-                _fields: ClassVar[dict] = {"disabled": {"type": bool}, "authentication_failure_fallback_mba": {"type": AuthenticationFailureFallbackMba}}
-                disabled: bool | None
-                authentication_failure_fallback_mba: AuthenticationFailureFallbackMba
-                """Subclass of AvdModel."""
-
-                if TYPE_CHECKING:
-
-                    def __init__(
-                        self,
-                        *,
-                        disabled: bool | UndefinedType | None = Undefined,
-                        authentication_failure_fallback_mba: AuthenticationFailureFallbackMba | UndefinedType = Undefined,
-                    ) -> None:
-                        """
-                        Eapol.
-
-
-                        Subclass of AvdModel.
-
-                        Args:
-                            disabled: disabled
-                            authentication_failure_fallback_mba: Subclass of AvdModel.
-
-                        """
-
             class Aaa(AvdModel):
                 """Subclass of AvdModel."""
 
                 class Unresponsive(AvdModel):
                     """Subclass of AvdModel."""
 
-                    EapResponse: TypeAlias = Literal["success", "disabled"]
-
                     class Action(AvdModel):
                         """Subclass of AvdModel."""
 
-                        class CachedResultsTimeout(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            TimeDurationUnit: TypeAlias = Literal["days", "hours", "minutes", "seconds"]
-                            _fields: ClassVar[dict] = {"time_duration": {"type": int}, "time_duration_unit": {"type": str}}
-                            time_duration: int
-                            """
-                            Enable caching for a specific duration -
-                            <1-10000>      duration in days
-                            <1-14400000>   duration in
-                            minutes
-                            <1-240000>     duration in hours
-                            <1-864000000>  duration in seconds
-                            """
-                            time_duration_unit: TimeDurationUnit
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self, *, time_duration: int | UndefinedType = Undefined, time_duration_unit: TimeDurationUnit | UndefinedType = Undefined
-                                ) -> None:
-                                    """
-                                    CachedResultsTimeout.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        time_duration:
-                                           Enable caching for a specific duration -
-                                           <1-10000>      duration in days
-                                           <1-14400000>   duration in
-                                           minutes
-                                           <1-240000>     duration in hours
-                                           <1-864000000>  duration in seconds
-                                        time_duration_unit: time_duration_unit
-
-                                    """
-
                         _fields: ClassVar[dict] = {
+                            "traffic_allow_ipv4_acl": {"type": str},
+                            "traffic_allow_ipv4_standard_acl": {"type": str},
                             "traffic_allow_access_list": {"type": str},
                             "apply_alternate": {"type": bool},
                             "traffic_allow_vlan": {"type": int},
                             "apply_cached_results": {"type": bool},
-                            "cached_results_timeout": {"type": CachedResultsTimeout},
+                            "cached_results_timeout": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout},
                             "traffic_allow": {"type": bool},
                         }
+                        traffic_allow_ipv4_acl: str | None
+                        """
+                        Name of the IPv4 extended access-list to apply when AAA times out.
+                        The access-list must be defined
+                        under `ipv4_acls` and its definition is configured on devices where it is referenced.
+                        Field
+                        substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                        Mutually exclusive
+                        with `traffic_allow_ipv4_standard_acl` or deprecated `traffic_allow_access_list`.
+                        Setting both
+                        raises an error.
+                        """
+                        traffic_allow_ipv4_standard_acl: str | None
+                        """
+                        Name of the IPv4 standard access-list to apply when AAA times out.
+                        The access-list must be defined
+                        under `ipv4_standard_acls` and its definition is configured on devices where it is referenced.
+                        Field
+                        substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                        Mutually exclusive
+                        with `traffic_allow_ipv4_acl` or `traffic_allow_access_list`.
+                        Setting both raises an error.
+                        """
                         traffic_allow_access_list: str | None
-                        """Name of standard access-list to apply when AAA times out."""
+                        """Name of IPv4 access-list to apply when AAA times out."""
                         apply_alternate: bool | None
                         """
                         Apply alternate action if primary action fails.
@@ -32066,8 +31802,7 @@ class EosDesigns(EosDesignsRootModel):
                         traffic_allow_vlan: int | None
                         apply_cached_results: bool | None
                         """Use results from a previous AAA response."""
-                        cached_results_timeout: CachedResultsTimeout
-                        """Subclass of AvdModel."""
+                        cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout
                         traffic_allow: bool | None
                         """Set action for supplicant traffic when AAA times out."""
 
@@ -32076,11 +31811,13 @@ class EosDesigns(EosDesignsRootModel):
                             def __init__(
                                 self,
                                 *,
+                                traffic_allow_ipv4_acl: str | UndefinedType | None = Undefined,
+                                traffic_allow_ipv4_standard_acl: str | UndefinedType | None = Undefined,
                                 traffic_allow_access_list: str | UndefinedType | None = Undefined,
                                 apply_alternate: bool | UndefinedType | None = Undefined,
                                 traffic_allow_vlan: int | UndefinedType | None = Undefined,
                                 apply_cached_results: bool | UndefinedType | None = Undefined,
-                                cached_results_timeout: CachedResultsTimeout | UndefinedType = Undefined,
+                                cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout | UndefinedType = Undefined,
                                 traffic_allow: bool | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
@@ -32090,32 +31827,52 @@ class EosDesigns(EosDesignsRootModel):
                                 Subclass of AvdModel.
 
                                 Args:
-                                    traffic_allow_access_list: Name of standard access-list to apply when AAA times out.
+                                    traffic_allow_ipv4_acl:
+                                       Name of the IPv4 extended access-list to apply when AAA times out.
+                                       The access-list must be defined
+                                       under `ipv4_acls` and its definition is configured on devices where it is referenced.
+                                       Field
+                                       substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                                       Mutually exclusive
+                                       with `traffic_allow_ipv4_standard_acl` or deprecated `traffic_allow_access_list`.
+                                       Setting both
+                                       raises an error.
+                                    traffic_allow_ipv4_standard_acl:
+                                       Name of the IPv4 standard access-list to apply when AAA times out.
+                                       The access-list must be defined
+                                       under `ipv4_standard_acls` and its definition is configured on devices where it is referenced.
+                                       Field
+                                       substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                                       Mutually exclusive
+                                       with `traffic_allow_ipv4_acl` or `traffic_allow_access_list`.
+                                       Setting both raises an error.
+                                    traffic_allow_access_list: Name of IPv4 access-list to apply when AAA times out.
                                     apply_alternate:
                                        Apply alternate action if primary action fails.
                                        e.g. aaa unresponsive action apply cached-results
                                        else traffic allow
                                     traffic_allow_vlan: traffic_allow_vlan
                                     apply_cached_results: Use results from a previous AAA response.
-                                    cached_results_timeout: Subclass of AvdModel.
+                                    cached_results_timeout: cached_results_timeout
                                     traffic_allow: Set action for supplicant traffic when AAA times out.
 
                                 """
 
+                    EapResponse: TypeAlias = Literal["success", "disabled"]
                     _fields: ClassVar[dict] = {
-                        "eap_response": {"type": str},
                         "action": {"type": Action},
-                        "phone_action": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction},
+                        "eap_response": {"type": str},
+                        "phone_action": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction},
                     }
-                    eap_response: EapResponse | None
-                    """EAP response to send. EOS default is `success`."""
                     action: Action
                     """
                     Set action for supplicant when AAA times out.
 
                     Subclass of AvdModel.
                     """
-                    phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction
+                    eap_response: EapResponse | None
+                    """EAP response to send. EOS default is `success`."""
+                    phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction
                     """Set action for supplicant when AAA times out."""
 
                     if TYPE_CHECKING:
@@ -32123,9 +31880,9 @@ class EosDesigns(EosDesignsRootModel):
                         def __init__(
                             self,
                             *,
-                            eap_response: EapResponse | UndefinedType | None = Undefined,
                             action: Action | UndefinedType = Undefined,
-                            phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
+                            eap_response: EapResponse | UndefinedType | None = Undefined,
+                            phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
                         ) -> None:
                             """
                             Unresponsive.
@@ -32134,11 +31891,11 @@ class EosDesigns(EosDesignsRootModel):
                             Subclass of AvdModel.
 
                             Args:
-                                eap_response: EAP response to send. EOS default is `success`.
                                 action:
                                    Set action for supplicant when AAA times out.
 
                                    Subclass of AvdModel.
+                                eap_response: EAP response to send. EOS default is `success`.
                                 phone_action: Set action for supplicant when AAA times out.
 
                             """
@@ -32173,14 +31930,14 @@ class EosDesigns(EosDesignsRootModel):
                 "port_control": {"type": str},
                 "port_control_force_authorized_phone": {"type": bool},
                 "reauthentication": {"type": bool},
-                "pae": {"type": Pae},
-                "host_mode": {"type": HostMode},
-                "mac_based_authentication": {"type": MacBasedAuthentication},
+                "pae": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae},
+                "host_mode": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode},
+                "mac_based_authentication": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication},
                 "mac_based_access_list": {"type": bool},
-                "timeout": {"type": Timeout},
+                "timeout": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout},
                 "reauthorization_request_limit": {"type": int},
-                "unauthorized": {"type": Unauthorized},
-                "eapol": {"type": Eapol},
+                "unauthorized": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized},
+                "eapol": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol},
                 "aaa": {"type": Aaa},
             }
             authentication_failure: AuthenticationFailure
@@ -32188,21 +31945,15 @@ class EosDesigns(EosDesignsRootModel):
             port_control: PortControl | None
             port_control_force_authorized_phone: bool | None
             reauthentication: bool | None
-            pae: Pae
-            """Subclass of AvdModel."""
-            host_mode: HostMode
-            """Subclass of AvdModel."""
-            mac_based_authentication: MacBasedAuthentication
-            """Subclass of AvdModel."""
+            pae: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae
+            host_mode: EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode
+            mac_based_authentication: EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication
             mac_based_access_list: bool | None
             """Operate interface in per-mac access-list mode."""
-            timeout: Timeout
-            """Subclass of AvdModel."""
+            timeout: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout
             reauthorization_request_limit: int | None
-            unauthorized: Unauthorized
-            """Subclass of AvdModel."""
-            eapol: Eapol
-            """Subclass of AvdModel."""
+            unauthorized: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized
+            eapol: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol
             aaa: Aaa
             """Subclass of AvdModel."""
 
@@ -32215,14 +31966,14 @@ class EosDesigns(EosDesignsRootModel):
                     port_control: PortControl | UndefinedType | None = Undefined,
                     port_control_force_authorized_phone: bool | UndefinedType | None = Undefined,
                     reauthentication: bool | UndefinedType | None = Undefined,
-                    pae: Pae | UndefinedType = Undefined,
-                    host_mode: HostMode | UndefinedType = Undefined,
-                    mac_based_authentication: MacBasedAuthentication | UndefinedType = Undefined,
+                    pae: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae | UndefinedType = Undefined,
+                    host_mode: EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode | UndefinedType = Undefined,
+                    mac_based_authentication: EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication | UndefinedType = Undefined,
                     mac_based_access_list: bool | UndefinedType | None = Undefined,
-                    timeout: Timeout | UndefinedType = Undefined,
+                    timeout: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout | UndefinedType = Undefined,
                     reauthorization_request_limit: int | UndefinedType | None = Undefined,
-                    unauthorized: Unauthorized | UndefinedType = Undefined,
-                    eapol: Eapol | UndefinedType = Undefined,
+                    unauthorized: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized | UndefinedType = Undefined,
+                    eapol: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol | UndefinedType = Undefined,
                     aaa: Aaa | UndefinedType = Undefined,
                 ) -> None:
                     """
@@ -32236,14 +31987,14 @@ class EosDesigns(EosDesignsRootModel):
                         port_control: port_control
                         port_control_force_authorized_phone: port_control_force_authorized_phone
                         reauthentication: reauthentication
-                        pae: Subclass of AvdModel.
-                        host_mode: Subclass of AvdModel.
-                        mac_based_authentication: Subclass of AvdModel.
+                        pae: pae
+                        host_mode: host_mode
+                        mac_based_authentication: mac_based_authentication
                         mac_based_access_list: Operate interface in per-mac access-list mode.
-                        timeout: Subclass of AvdModel.
+                        timeout: timeout
                         reauthorization_request_limit: reauthorization_request_limit
-                        unauthorized: Subclass of AvdModel.
-                        eapol: Subclass of AvdModel.
+                        unauthorized: unauthorized
+                        eapol: eapol
                         aaa: Subclass of AvdModel.
 
                     """
@@ -32464,6 +32215,13 @@ class EosDesigns(EosDesignsRootModel):
                     Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                     _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}, "priority": {"type": int}}
                     type: Type | None
+                    """
+                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                    When
+                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                    `mac` configure the referenced ACL from `mac_acls`.
+                    """
                     name: str | None
                     """ACL name."""
                     priority: int | None
@@ -32484,7 +32242,12 @@ class EosDesigns(EosDesignsRootModel):
                             Subclass of AvdModel.
 
                             Args:
-                                type: type
+                                type:
+                                   When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                   of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                   When
+                                   `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                   `mac` configure the referenced ACL from `mac_acls`.
                                 name: ACL name.
                                 priority: priority
 
@@ -32528,6 +32291,13 @@ class EosDesigns(EosDesignsRootModel):
                     Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                     _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}}
                     type: Type | None
+                    """
+                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                    When
+                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                    `mac` configure the referenced ACL from `mac_acls`.
+                    """
                     name: str | None
                     """ACL name."""
 
@@ -32541,7 +32311,12 @@ class EosDesigns(EosDesignsRootModel):
                             Subclass of AvdModel.
 
                             Args:
-                                type: type
+                                type:
+                                   When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                   of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                   When
+                                   `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                   `mac` configure the referenced ACL from `mac_acls`.
                                 name: ACL name.
 
                             """
@@ -33111,6 +32886,7 @@ class EosDesigns(EosDesignsRootModel):
             "switches": {"type": Switches},
             "platforms": {"type": Platforms},
             "switch_ports": {"type": SwitchPorts},
+            "switch_ipv4_addresses": {"type": SwitchIpv4Addresses},
             "description": {"type": str},
             "endpoint": {"type": str},
             "speed": {"type": str},
@@ -33199,6 +32975,18 @@ class EosDesigns(EosDesignsRootModel):
         Subclass of AvdList
         with `str` items.
         """
+        switch_ipv4_addresses: SwitchIpv4Addresses
+        """
+        List of IPv4 addresses for the switch ports.
+        Required with `mode: routed` and not supported with
+        other modes.
+        The list must contain one address per port of the expanded `switch_ports`, in the same
+        order.
+        The entry should target a single switch, because the same addresses are otherwise configured
+        on every matching switch.
+
+        Subclass of AvdList with `str` items.
+        """
         description: str | None
         """
         Description or description template to be used on all ports.
@@ -33235,7 +33023,22 @@ class EosDesigns(EosDesignsRootModel):
         Default value: `True`
         """
         mode: Mode | None
-        """Interface mode."""
+        """
+        Interface mode.
+        `routed` configures a routed port in the default VRF with the addresses from
+        `switch_ipv4_addresses`.
+        Routed ports are only supported on non-WAN nodes with:
+          -
+        `underlay_router: true`
+          - `overlay_routing_protocol: none`
+          - `underlay_routing_protocol` set to
+        `ebgp` or `ospf`
+          - `uplink_type` set to `p2p` or `p2p-vrfs`
+          - `underlay_routing_protocol: ebgp`
+        not combined with `underlay_ipv6_numbered: true`
+        L3 port-channels, L3 subinterfaces, and L2 settings
+        that do not apply to routed ports are not supported.
+        """
         mtu: int | None
         l2_mtu: int | None
         """"l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI."""
@@ -33407,6 +33210,7 @@ class EosDesigns(EosDesignsRootModel):
                 switches: Switches | UndefinedType = Undefined,
                 platforms: Platforms | UndefinedType = Undefined,
                 switch_ports: SwitchPorts | UndefinedType = Undefined,
+                switch_ipv4_addresses: SwitchIpv4Addresses | UndefinedType = Undefined,
                 description: str | UndefinedType | None = Undefined,
                 endpoint: str | UndefinedType | None = Undefined,
                 speed: Speed | UndefinedType | None = Undefined,
@@ -33496,6 +33300,16 @@ class EosDesigns(EosDesignsRootModel):
 
                        Subclass of AvdList
                        with `str` items.
+                    switch_ipv4_addresses:
+                       List of IPv4 addresses for the switch ports.
+                       Required with `mode: routed` and not supported with
+                       other modes.
+                       The list must contain one address per port of the expanded `switch_ports`, in the same
+                       order.
+                       The entry should target a single switch, because the same addresses are otherwise configured
+                       on every matching switch.
+
+                       Subclass of AvdList with `str` items.
                     description:
                        Description or description template to be used on all ports.
                        This can be a template using the AVD
@@ -33521,7 +33335,21 @@ class EosDesigns(EosDesignsRootModel):
                     enabled:
                        Administrative state, setting to false will set the port to 'shutdown' in the intended
                        configuration.
-                    mode: Interface mode.
+                    mode:
+                       Interface mode.
+                       `routed` configures a routed port in the default VRF with the addresses from
+                       `switch_ipv4_addresses`.
+                       Routed ports are only supported on non-WAN nodes with:
+                         -
+                       `underlay_router: true`
+                         - `overlay_routing_protocol: none`
+                         - `underlay_routing_protocol` set to
+                       `ebgp` or `ospf`
+                         - `uplink_type` set to `p2p` or `p2p-vrfs`
+                         - `underlay_routing_protocol: ebgp`
+                       not combined with `underlay_ipv6_numbered: true`
+                       L3 port-channels, L3 subinterfaces, and L2 settings
+                       that do not apply to routed ports are not supported.
                     mtu: mtu
                     l2_mtu: "l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI.
                     l2_mru: "l2_mru" should only be defined for platforms supporting the "l2 mru" CLI.
@@ -39610,6 +39438,13 @@ class EosDesigns(EosDesignsRootModel):
                             Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                             _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}, "priority": {"type": int}}
                             type: Type | None
+                            """
+                            When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                            of type `ip` configure the referenced ACL from `ipv4_acls`.
+                            When
+                            `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                            `mac` configure the referenced ACL from `mac_acls`.
+                            """
                             name: str | None
                             """ACL name."""
                             priority: int | None
@@ -39630,7 +39465,12 @@ class EosDesigns(EosDesignsRootModel):
                                     Subclass of AvdModel.
 
                                     Args:
-                                        type: type
+                                        type:
+                                           When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                           of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                           When
+                                           `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                           `mac` configure the referenced ACL from `mac_acls`.
                                         name: ACL name.
                                         priority: priority
 
@@ -39674,6 +39514,13 @@ class EosDesigns(EosDesignsRootModel):
                             Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                             _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}}
                             type: Type | None
+                            """
+                            When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                            of type `ip` configure the referenced ACL from `ipv4_acls`.
+                            When
+                            `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                            `mac` configure the referenced ACL from `mac_acls`.
+                            """
                             name: str | None
                             """ACL name."""
 
@@ -39687,7 +39534,12 @@ class EosDesigns(EosDesignsRootModel):
                                     Subclass of AvdModel.
 
                                     Args:
-                                        type: type
+                                        type:
+                                           When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                           of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                           When
+                                           `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                           `mac` configure the referenced ACL from `mac_acls`.
                                         name: ACL name.
 
                                     """
@@ -46400,6 +46252,7 @@ class EosDesigns(EosDesignsRootModel):
 
         _fields: ClassVar[dict] = {
             "server_vrf": {"type": str, "default": "use_default_mgmt_method_vrf"},
+            "local_interface": {"type": str},
             "set_first_ntp_server_as_preferred": {"type": bool, "default": True},
             "servers": {"type": Servers},
             "authenticate": {"type": bool},
@@ -46423,10 +46276,21 @@ class EosDesigns(EosDesignsRootModel):
         - `use_default_mgmt_method_vrf` will configure the VRF for NTP
         server(s) and local-interface for NTP depending on the value of `default_mgmt_method`.
         - Any other
-        string will be used directly as the VRF name but local interface must be set with
-        `custom_structured_configuration_ntp` if needed.
+        string will be used directly as the VRF name. Use `local_interface` to set the NTP local interface
+        when using a custom VRF.
 
         Default value: `"use_default_mgmt_method_vrf"`
+        """
+        local_interface: str | None
+        """
+        Override the NTP local interface. When set, this value takes precedence over the automatically
+        selected local interface for the VRF configured under `server_vrf`.
+
+        This can be used to:
+        - Set an
+        arbitrary L3 interface as the NTP source when using a custom VRF.
+        - Override the auto-selected local
+        interface when using predefined VRF keywords like `use_mgmt_interface_vrf` or `use_inband_mgmt_vrf`.
         """
         set_first_ntp_server_as_preferred: bool
         """
@@ -46458,6 +46322,7 @@ class EosDesigns(EosDesignsRootModel):
                 self,
                 *,
                 server_vrf: str | UndefinedType = Undefined,
+                local_interface: str | UndefinedType | None = Undefined,
                 set_first_ntp_server_as_preferred: bool | UndefinedType = Undefined,
                 servers: Servers | UndefinedType = Undefined,
                 authenticate: bool | UndefinedType | None = Undefined,
@@ -46487,8 +46352,17 @@ class EosDesigns(EosDesignsRootModel):
                        - `use_default_mgmt_method_vrf` will configure the VRF for NTP
                        server(s) and local-interface for NTP depending on the value of `default_mgmt_method`.
                        - Any other
-                       string will be used directly as the VRF name but local interface must be set with
-                       `custom_structured_configuration_ntp` if needed.
+                       string will be used directly as the VRF name. Use `local_interface` to set the NTP local interface
+                       when using a custom VRF.
+                    local_interface:
+                       Override the NTP local interface. When set, this value takes precedence over the automatically
+                       selected local interface for the VRF configured under `server_vrf`.
+
+                       This can be used to:
+                       - Set an
+                       arbitrary L3 interface as the NTP source when using a custom VRF.
+                       - Override the auto-selected local
+                       interface when using predefined VRF keywords like `use_mgmt_interface_vrf` or `use_inband_mgmt_vrf`.
                     set_first_ntp_server_as_preferred:
                        If 'true', AVD marks the first entry under 'ntp_settings.servers' as 'preferred'.
                        Set to 'false' to
@@ -46684,6 +46558,7 @@ class EosDesigns(EosDesignsRootModel):
             "profile": {"type": str},
             "parent_profile": {"type": str},
             "server_vrf": {"type": str, "default": "use_default_mgmt_method_vrf"},
+            "local_interface": {"type": str},
             "set_first_ntp_server_as_preferred": {"type": bool, "default": True},
             "servers": {"type": Servers},
             "authenticate": {"type": bool},
@@ -46715,10 +46590,21 @@ class EosDesigns(EosDesignsRootModel):
         - `use_default_mgmt_method_vrf` will configure the VRF for NTP
         server(s) and local-interface for NTP depending on the value of `default_mgmt_method`.
         - Any other
-        string will be used directly as the VRF name but local interface must be set with
-        `custom_structured_configuration_ntp` if needed.
+        string will be used directly as the VRF name. Use `local_interface` to set the NTP local interface
+        when using a custom VRF.
 
         Default value: `"use_default_mgmt_method_vrf"`
+        """
+        local_interface: str | None
+        """
+        Override the NTP local interface. When set, this value takes precedence over the automatically
+        selected local interface for the VRF configured under `server_vrf`.
+
+        This can be used to:
+        - Set an
+        arbitrary L3 interface as the NTP source when using a custom VRF.
+        - Override the auto-selected local
+        interface when using predefined VRF keywords like `use_mgmt_interface_vrf` or `use_inband_mgmt_vrf`.
         """
         set_first_ntp_server_as_preferred: bool
         """
@@ -46752,6 +46638,7 @@ class EosDesigns(EosDesignsRootModel):
                 profile: str | UndefinedType = Undefined,
                 parent_profile: str | UndefinedType | None = Undefined,
                 server_vrf: str | UndefinedType = Undefined,
+                local_interface: str | UndefinedType | None = Undefined,
                 set_first_ntp_server_as_preferred: bool | UndefinedType = Undefined,
                 servers: Servers | UndefinedType = Undefined,
                 authenticate: bool | UndefinedType | None = Undefined,
@@ -46786,8 +46673,17 @@ class EosDesigns(EosDesignsRootModel):
                        - `use_default_mgmt_method_vrf` will configure the VRF for NTP
                        server(s) and local-interface for NTP depending on the value of `default_mgmt_method`.
                        - Any other
-                       string will be used directly as the VRF name but local interface must be set with
-                       `custom_structured_configuration_ntp` if needed.
+                       string will be used directly as the VRF name. Use `local_interface` to set the NTP local interface
+                       when using a custom VRF.
+                    local_interface:
+                       Override the NTP local interface. When set, this value takes precedence over the automatically
+                       selected local interface for the VRF configured under `server_vrf`.
+
+                       This can be used to:
+                       - Set an
+                       arbitrary L3 interface as the NTP source when using a custom VRF.
+                       - Override the auto-selected local
+                       interface when using predefined VRF keywords like `use_mgmt_interface_vrf` or `use_inband_mgmt_vrf`.
                     set_first_ntp_server_as_preferred:
                        If 'true', AVD marks the first entry under 'ntp_settings.servers' as 'preferred'.
                        Set to 'false' to
@@ -48853,7 +48749,8 @@ class EosDesigns(EosDesignsRootModel):
             """Subclass of AvdModel."""
 
             ActNodeType: TypeAlias = Literal["cloudeos", "cvp", "generic", "third-party", "tools-server", "veos"]
-            _fields: ClassVar[dict] = {"platform": {"type": str}, "act_node_type": {"type": str}}
+            ActInstanceType: TypeAlias = Literal["medium", "large", "xlarge"]
+            _fields: ClassVar[dict] = {"platform": {"type": str}, "act_node_type": {"type": str}, "act_instance_type": {"type": str}}
             platform: str | None
             """
             Name of an alternate `platform_settings` platform used when running in Digital Twin mode.
@@ -48862,10 +48759,21 @@ class EosDesigns(EosDesignsRootModel):
             """
             act_node_type: ActNodeType | None
             """ACT node type."""
+            act_instance_type: ActInstanceType | None
+            """
+            ACT instance type to use for the ACT `instance_type`. ACT uses `medium` by default for all node
+            types.
+            """
 
             if TYPE_CHECKING:
 
-                def __init__(self, *, platform: str | UndefinedType | None = Undefined, act_node_type: ActNodeType | UndefinedType | None = Undefined) -> None:
+                def __init__(
+                    self,
+                    *,
+                    platform: str | UndefinedType | None = Undefined,
+                    act_node_type: ActNodeType | UndefinedType | None = Undefined,
+                    act_instance_type: ActInstanceType | UndefinedType | None = Undefined,
+                ) -> None:
                     """
                     DigitalTwin.
 
@@ -48878,6 +48786,9 @@ class EosDesigns(EosDesignsRootModel):
                            The
                            `platform_settings` for the regular `platform` is used if this is not set.
                         act_node_type: ACT node type.
+                        act_instance_type:
+                           ACT instance type to use for the ACT `instance_type`. ACT uses `medium` by default for all node
+                           types.
 
                     """
 
@@ -50780,7 +50691,8 @@ class EosDesigns(EosDesignsRootModel):
             """Subclass of AvdModel."""
 
             ActNodeType: TypeAlias = Literal["cloudeos", "cvp", "generic", "third-party", "tools-server", "veos"]
-            _fields: ClassVar[dict] = {"platform": {"type": str}, "act_node_type": {"type": str}}
+            ActInstanceType: TypeAlias = Literal["medium", "large", "xlarge"]
+            _fields: ClassVar[dict] = {"platform": {"type": str}, "act_node_type": {"type": str}, "act_instance_type": {"type": str}}
             platform: str | None
             """
             Name of an alternate `platform_settings` platform used when running in Digital Twin mode.
@@ -50789,10 +50701,21 @@ class EosDesigns(EosDesignsRootModel):
             """
             act_node_type: ActNodeType | None
             """ACT node type."""
+            act_instance_type: ActInstanceType | None
+            """
+            ACT instance type to use for the ACT `instance_type`. ACT uses `medium` by default for all node
+            types.
+            """
 
             if TYPE_CHECKING:
 
-                def __init__(self, *, platform: str | UndefinedType | None = Undefined, act_node_type: ActNodeType | UndefinedType | None = Undefined) -> None:
+                def __init__(
+                    self,
+                    *,
+                    platform: str | UndefinedType | None = Undefined,
+                    act_node_type: ActNodeType | UndefinedType | None = Undefined,
+                    act_instance_type: ActInstanceType | UndefinedType | None = Undefined,
+                ) -> None:
                     """
                     DigitalTwin.
 
@@ -50805,6 +50728,9 @@ class EosDesigns(EosDesignsRootModel):
                            The
                            `platform_settings` for the regular `platform` is used if this is not set.
                         act_node_type: ACT node type.
+                        act_instance_type:
+                           ACT instance type to use for the ACT `instance_type`. ACT uses `medium` by default for all node
+                           types.
 
                     """
 
@@ -51579,7 +51505,7 @@ class EosDesigns(EosDesignsRootModel):
             "forced 40gfull",
             "forced 50gfull",
         ]
-        Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone"]
+        Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone", "routed"]
         PhoneTrunkMode: TypeAlias = Literal["tagged", "untagged", "tagged phone", "untagged phone"]
 
         class TrunkGroups(AvdList[str]):
@@ -51763,265 +51689,50 @@ class EosDesigns(EosDesignsRootModel):
 
             PortControl: TypeAlias = Literal["auto", "force-authorized", "force-unauthorized"]
 
-            class Pae(AvdModel):
-                """Subclass of AvdModel."""
-
-                Mode: TypeAlias = Literal["authenticator", "supplicant"]
-                _fields: ClassVar[dict] = {"mode": {"type": str}, "supplicant_profile": {"type": str}}
-                mode: Mode | None
-                supplicant_profile: str | None
-                """Supplicant profile name."""
-
-                if TYPE_CHECKING:
-
-                    def __init__(self, *, mode: Mode | UndefinedType | None = Undefined, supplicant_profile: str | UndefinedType | None = Undefined) -> None:
-                        """
-                        Pae.
-
-
-                        Subclass of AvdModel.
-
-                        Args:
-                            mode: mode
-                            supplicant_profile: Supplicant profile name.
-
-                        """
-
-            class HostMode(AvdModel):
-                """Subclass of AvdModel."""
-
-                Mode: TypeAlias = Literal["multi-host", "single-host"]
-                _fields: ClassVar[dict] = {"mode": {"type": str}, "multi_host_authenticated": {"type": bool}}
-                mode: Mode | None
-                multi_host_authenticated: bool | None
-
-                if TYPE_CHECKING:
-
-                    def __init__(
-                        self, *, mode: Mode | UndefinedType | None = Undefined, multi_host_authenticated: bool | UndefinedType | None = Undefined
-                    ) -> None:
-                        """
-                        HostMode.
-
-
-                        Subclass of AvdModel.
-
-                        Args:
-                            mode: mode
-                            multi_host_authenticated: multi_host_authenticated
-
-                        """
-
-            class MacBasedAuthentication(AvdModel):
-                """Subclass of AvdModel."""
-
-                _fields: ClassVar[dict] = {"enabled": {"type": bool}, "always": {"type": bool}, "host_mode_common": {"type": bool}}
-                enabled: bool | None
-                always: bool | None
-                host_mode_common: bool | None
-
-                if TYPE_CHECKING:
-
-                    def __init__(
-                        self,
-                        *,
-                        enabled: bool | UndefinedType | None = Undefined,
-                        always: bool | UndefinedType | None = Undefined,
-                        host_mode_common: bool | UndefinedType | None = Undefined,
-                    ) -> None:
-                        """
-                        MacBasedAuthentication.
-
-
-                        Subclass of AvdModel.
-
-                        Args:
-                            enabled: enabled
-                            always: always
-                            host_mode_common: host_mode_common
-
-                        """
-
-            class Timeout(AvdModel):
-                """Subclass of AvdModel."""
-
-                _fields: ClassVar[dict] = {
-                    "idle_host": {"type": int},
-                    "quiet_period": {"type": int},
-                    "reauth_period": {"type": str},
-                    "reauth_timeout_ignore": {"type": bool},
-                    "tx_period": {"type": int},
-                }
-                idle_host: int | None
-                quiet_period: int | None
-                reauth_period: str | None
-                """Value can be 60-4294967295 or 'server'."""
-                reauth_timeout_ignore: bool | None
-                tx_period: int | None
-
-                if TYPE_CHECKING:
-
-                    def __init__(
-                        self,
-                        *,
-                        idle_host: int | UndefinedType | None = Undefined,
-                        quiet_period: int | UndefinedType | None = Undefined,
-                        reauth_period: str | UndefinedType | None = Undefined,
-                        reauth_timeout_ignore: bool | UndefinedType | None = Undefined,
-                        tx_period: int | UndefinedType | None = Undefined,
-                    ) -> None:
-                        """
-                        Timeout.
-
-
-                        Subclass of AvdModel.
-
-                        Args:
-                            idle_host: idle_host
-                            quiet_period: quiet_period
-                            reauth_period: Value can be 60-4294967295 or 'server'.
-                            reauth_timeout_ignore: reauth_timeout_ignore
-                            tx_period: tx_period
-
-                        """
-
-            class Unauthorized(AvdModel):
-                """Subclass of AvdModel."""
-
-                _fields: ClassVar[dict] = {"access_vlan_membership_egress": {"type": bool}, "native_vlan_membership_egress": {"type": bool}}
-                access_vlan_membership_egress: bool | None
-                native_vlan_membership_egress: bool | None
-
-                if TYPE_CHECKING:
-
-                    def __init__(
-                        self,
-                        *,
-                        access_vlan_membership_egress: bool | UndefinedType | None = Undefined,
-                        native_vlan_membership_egress: bool | UndefinedType | None = Undefined,
-                    ) -> None:
-                        """
-                        Unauthorized.
-
-
-                        Subclass of AvdModel.
-
-                        Args:
-                            access_vlan_membership_egress: access_vlan_membership_egress
-                            native_vlan_membership_egress: native_vlan_membership_egress
-
-                        """
-
-            class Eapol(AvdModel):
-                """Subclass of AvdModel."""
-
-                class AuthenticationFailureFallbackMba(AvdModel):
-                    """Subclass of AvdModel."""
-
-                    _fields: ClassVar[dict] = {"enabled": {"type": bool}, "timeout": {"type": int}}
-                    enabled: bool | None
-                    timeout: int | None
-
-                    if TYPE_CHECKING:
-
-                        def __init__(self, *, enabled: bool | UndefinedType | None = Undefined, timeout: int | UndefinedType | None = Undefined) -> None:
-                            """
-                            AuthenticationFailureFallbackMba.
-
-
-                            Subclass of AvdModel.
-
-                            Args:
-                                enabled: enabled
-                                timeout: timeout
-
-                            """
-
-                _fields: ClassVar[dict] = {"disabled": {"type": bool}, "authentication_failure_fallback_mba": {"type": AuthenticationFailureFallbackMba}}
-                disabled: bool | None
-                authentication_failure_fallback_mba: AuthenticationFailureFallbackMba
-                """Subclass of AvdModel."""
-
-                if TYPE_CHECKING:
-
-                    def __init__(
-                        self,
-                        *,
-                        disabled: bool | UndefinedType | None = Undefined,
-                        authentication_failure_fallback_mba: AuthenticationFailureFallbackMba | UndefinedType = Undefined,
-                    ) -> None:
-                        """
-                        Eapol.
-
-
-                        Subclass of AvdModel.
-
-                        Args:
-                            disabled: disabled
-                            authentication_failure_fallback_mba: Subclass of AvdModel.
-
-                        """
-
             class Aaa(AvdModel):
                 """Subclass of AvdModel."""
 
                 class Unresponsive(AvdModel):
                     """Subclass of AvdModel."""
 
-                    EapResponse: TypeAlias = Literal["success", "disabled"]
-
                     class Action(AvdModel):
                         """Subclass of AvdModel."""
 
-                        class CachedResultsTimeout(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            TimeDurationUnit: TypeAlias = Literal["days", "hours", "minutes", "seconds"]
-                            _fields: ClassVar[dict] = {"time_duration": {"type": int}, "time_duration_unit": {"type": str}}
-                            time_duration: int
-                            """
-                            Enable caching for a specific duration -
-                            <1-10000>      duration in days
-                            <1-14400000>   duration in
-                            minutes
-                            <1-240000>     duration in hours
-                            <1-864000000>  duration in seconds
-                            """
-                            time_duration_unit: TimeDurationUnit
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self, *, time_duration: int | UndefinedType = Undefined, time_duration_unit: TimeDurationUnit | UndefinedType = Undefined
-                                ) -> None:
-                                    """
-                                    CachedResultsTimeout.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        time_duration:
-                                           Enable caching for a specific duration -
-                                           <1-10000>      duration in days
-                                           <1-14400000>   duration in
-                                           minutes
-                                           <1-240000>     duration in hours
-                                           <1-864000000>  duration in seconds
-                                        time_duration_unit: time_duration_unit
-
-                                    """
-
                         _fields: ClassVar[dict] = {
+                            "traffic_allow_ipv4_acl": {"type": str},
+                            "traffic_allow_ipv4_standard_acl": {"type": str},
                             "traffic_allow_access_list": {"type": str},
                             "apply_alternate": {"type": bool},
                             "traffic_allow_vlan": {"type": int},
                             "apply_cached_results": {"type": bool},
-                            "cached_results_timeout": {"type": CachedResultsTimeout},
+                            "cached_results_timeout": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout},
                             "traffic_allow": {"type": bool},
                         }
+                        traffic_allow_ipv4_acl: str | None
+                        """
+                        Name of the IPv4 extended access-list to apply when AAA times out.
+                        The access-list must be defined
+                        under `ipv4_acls` and its definition is configured on devices where it is referenced.
+                        Field
+                        substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                        Mutually exclusive
+                        with `traffic_allow_ipv4_standard_acl` or deprecated `traffic_allow_access_list`.
+                        Setting both
+                        raises an error.
+                        """
+                        traffic_allow_ipv4_standard_acl: str | None
+                        """
+                        Name of the IPv4 standard access-list to apply when AAA times out.
+                        The access-list must be defined
+                        under `ipv4_standard_acls` and its definition is configured on devices where it is referenced.
+                        Field
+                        substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                        Mutually exclusive
+                        with `traffic_allow_ipv4_acl` or `traffic_allow_access_list`.
+                        Setting both raises an error.
+                        """
                         traffic_allow_access_list: str | None
-                        """Name of standard access-list to apply when AAA times out."""
+                        """Name of IPv4 access-list to apply when AAA times out."""
                         apply_alternate: bool | None
                         """
                         Apply alternate action if primary action fails.
@@ -52031,8 +51742,7 @@ class EosDesigns(EosDesignsRootModel):
                         traffic_allow_vlan: int | None
                         apply_cached_results: bool | None
                         """Use results from a previous AAA response."""
-                        cached_results_timeout: CachedResultsTimeout
-                        """Subclass of AvdModel."""
+                        cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout
                         traffic_allow: bool | None
                         """Set action for supplicant traffic when AAA times out."""
 
@@ -52041,11 +51751,13 @@ class EosDesigns(EosDesignsRootModel):
                             def __init__(
                                 self,
                                 *,
+                                traffic_allow_ipv4_acl: str | UndefinedType | None = Undefined,
+                                traffic_allow_ipv4_standard_acl: str | UndefinedType | None = Undefined,
                                 traffic_allow_access_list: str | UndefinedType | None = Undefined,
                                 apply_alternate: bool | UndefinedType | None = Undefined,
                                 traffic_allow_vlan: int | UndefinedType | None = Undefined,
                                 apply_cached_results: bool | UndefinedType | None = Undefined,
-                                cached_results_timeout: CachedResultsTimeout | UndefinedType = Undefined,
+                                cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout | UndefinedType = Undefined,
                                 traffic_allow: bool | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
@@ -52055,32 +51767,52 @@ class EosDesigns(EosDesignsRootModel):
                                 Subclass of AvdModel.
 
                                 Args:
-                                    traffic_allow_access_list: Name of standard access-list to apply when AAA times out.
+                                    traffic_allow_ipv4_acl:
+                                       Name of the IPv4 extended access-list to apply when AAA times out.
+                                       The access-list must be defined
+                                       under `ipv4_acls` and its definition is configured on devices where it is referenced.
+                                       Field
+                                       substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                                       Mutually exclusive
+                                       with `traffic_allow_ipv4_standard_acl` or deprecated `traffic_allow_access_list`.
+                                       Setting both
+                                       raises an error.
+                                    traffic_allow_ipv4_standard_acl:
+                                       Name of the IPv4 standard access-list to apply when AAA times out.
+                                       The access-list must be defined
+                                       under `ipv4_standard_acls` and its definition is configured on devices where it is referenced.
+                                       Field
+                                       substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                                       Mutually exclusive
+                                       with `traffic_allow_ipv4_acl` or `traffic_allow_access_list`.
+                                       Setting both raises an error.
+                                    traffic_allow_access_list: Name of IPv4 access-list to apply when AAA times out.
                                     apply_alternate:
                                        Apply alternate action if primary action fails.
                                        e.g. aaa unresponsive action apply cached-results
                                        else traffic allow
                                     traffic_allow_vlan: traffic_allow_vlan
                                     apply_cached_results: Use results from a previous AAA response.
-                                    cached_results_timeout: Subclass of AvdModel.
+                                    cached_results_timeout: cached_results_timeout
                                     traffic_allow: Set action for supplicant traffic when AAA times out.
 
                                 """
 
+                    EapResponse: TypeAlias = Literal["success", "disabled"]
                     _fields: ClassVar[dict] = {
-                        "eap_response": {"type": str},
                         "action": {"type": Action},
-                        "phone_action": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction},
+                        "eap_response": {"type": str},
+                        "phone_action": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction},
                     }
-                    eap_response: EapResponse | None
-                    """EAP response to send. EOS default is `success`."""
                     action: Action
                     """
                     Set action for supplicant when AAA times out.
 
                     Subclass of AvdModel.
                     """
-                    phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction
+                    eap_response: EapResponse | None
+                    """EAP response to send. EOS default is `success`."""
+                    phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction
                     """Set action for supplicant when AAA times out."""
 
                     if TYPE_CHECKING:
@@ -52088,9 +51820,9 @@ class EosDesigns(EosDesignsRootModel):
                         def __init__(
                             self,
                             *,
-                            eap_response: EapResponse | UndefinedType | None = Undefined,
                             action: Action | UndefinedType = Undefined,
-                            phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
+                            eap_response: EapResponse | UndefinedType | None = Undefined,
+                            phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
                         ) -> None:
                             """
                             Unresponsive.
@@ -52099,11 +51831,11 @@ class EosDesigns(EosDesignsRootModel):
                             Subclass of AvdModel.
 
                             Args:
-                                eap_response: EAP response to send. EOS default is `success`.
                                 action:
                                    Set action for supplicant when AAA times out.
 
                                    Subclass of AvdModel.
+                                eap_response: EAP response to send. EOS default is `success`.
                                 phone_action: Set action for supplicant when AAA times out.
 
                             """
@@ -52138,14 +51870,14 @@ class EosDesigns(EosDesignsRootModel):
                 "port_control": {"type": str},
                 "port_control_force_authorized_phone": {"type": bool},
                 "reauthentication": {"type": bool},
-                "pae": {"type": Pae},
-                "host_mode": {"type": HostMode},
-                "mac_based_authentication": {"type": MacBasedAuthentication},
+                "pae": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae},
+                "host_mode": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode},
+                "mac_based_authentication": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication},
                 "mac_based_access_list": {"type": bool},
-                "timeout": {"type": Timeout},
+                "timeout": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout},
                 "reauthorization_request_limit": {"type": int},
-                "unauthorized": {"type": Unauthorized},
-                "eapol": {"type": Eapol},
+                "unauthorized": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized},
+                "eapol": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol},
                 "aaa": {"type": Aaa},
             }
             authentication_failure: AuthenticationFailure
@@ -52153,21 +51885,15 @@ class EosDesigns(EosDesignsRootModel):
             port_control: PortControl | None
             port_control_force_authorized_phone: bool | None
             reauthentication: bool | None
-            pae: Pae
-            """Subclass of AvdModel."""
-            host_mode: HostMode
-            """Subclass of AvdModel."""
-            mac_based_authentication: MacBasedAuthentication
-            """Subclass of AvdModel."""
+            pae: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae
+            host_mode: EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode
+            mac_based_authentication: EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication
             mac_based_access_list: bool | None
             """Operate interface in per-mac access-list mode."""
-            timeout: Timeout
-            """Subclass of AvdModel."""
+            timeout: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout
             reauthorization_request_limit: int | None
-            unauthorized: Unauthorized
-            """Subclass of AvdModel."""
-            eapol: Eapol
-            """Subclass of AvdModel."""
+            unauthorized: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized
+            eapol: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol
             aaa: Aaa
             """Subclass of AvdModel."""
 
@@ -52180,14 +51906,14 @@ class EosDesigns(EosDesignsRootModel):
                     port_control: PortControl | UndefinedType | None = Undefined,
                     port_control_force_authorized_phone: bool | UndefinedType | None = Undefined,
                     reauthentication: bool | UndefinedType | None = Undefined,
-                    pae: Pae | UndefinedType = Undefined,
-                    host_mode: HostMode | UndefinedType = Undefined,
-                    mac_based_authentication: MacBasedAuthentication | UndefinedType = Undefined,
+                    pae: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae | UndefinedType = Undefined,
+                    host_mode: EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode | UndefinedType = Undefined,
+                    mac_based_authentication: EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication | UndefinedType = Undefined,
                     mac_based_access_list: bool | UndefinedType | None = Undefined,
-                    timeout: Timeout | UndefinedType = Undefined,
+                    timeout: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout | UndefinedType = Undefined,
                     reauthorization_request_limit: int | UndefinedType | None = Undefined,
-                    unauthorized: Unauthorized | UndefinedType = Undefined,
-                    eapol: Eapol | UndefinedType = Undefined,
+                    unauthorized: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized | UndefinedType = Undefined,
+                    eapol: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol | UndefinedType = Undefined,
                     aaa: Aaa | UndefinedType = Undefined,
                 ) -> None:
                     """
@@ -52201,14 +51927,14 @@ class EosDesigns(EosDesignsRootModel):
                         port_control: port_control
                         port_control_force_authorized_phone: port_control_force_authorized_phone
                         reauthentication: reauthentication
-                        pae: Subclass of AvdModel.
-                        host_mode: Subclass of AvdModel.
-                        mac_based_authentication: Subclass of AvdModel.
+                        pae: pae
+                        host_mode: host_mode
+                        mac_based_authentication: mac_based_authentication
                         mac_based_access_list: Operate interface in per-mac access-list mode.
-                        timeout: Subclass of AvdModel.
+                        timeout: timeout
                         reauthorization_request_limit: reauthorization_request_limit
-                        unauthorized: Subclass of AvdModel.
-                        eapol: Subclass of AvdModel.
+                        unauthorized: unauthorized
+                        eapol: eapol
                         aaa: Subclass of AvdModel.
 
                     """
@@ -52429,6 +52155,13 @@ class EosDesigns(EosDesignsRootModel):
                     Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                     _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}, "priority": {"type": int}}
                     type: Type | None
+                    """
+                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                    When
+                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                    `mac` configure the referenced ACL from `mac_acls`.
+                    """
                     name: str | None
                     """ACL name."""
                     priority: int | None
@@ -52449,7 +52182,12 @@ class EosDesigns(EosDesignsRootModel):
                             Subclass of AvdModel.
 
                             Args:
-                                type: type
+                                type:
+                                   When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                   of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                   When
+                                   `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                   `mac` configure the referenced ACL from `mac_acls`.
                                 name: ACL name.
                                 priority: priority
 
@@ -52493,6 +52231,13 @@ class EosDesigns(EosDesignsRootModel):
                     Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                     _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}}
                     type: Type | None
+                    """
+                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                    When
+                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                    `mac` configure the referenced ACL from `mac_acls`.
+                    """
                     name: str | None
                     """ACL name."""
 
@@ -52506,7 +52251,12 @@ class EosDesigns(EosDesignsRootModel):
                             Subclass of AvdModel.
 
                             Args:
-                                type: type
+                                type:
+                                   When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                   of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                   When
+                                   `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                   `mac` configure the referenced ACL from `mac_acls`.
                                 name: ACL name.
 
                             """
@@ -52868,7 +52618,22 @@ class EosDesigns(EosDesignsRootModel):
         Default value: `True`
         """
         mode: Mode | None
-        """Interface mode."""
+        """
+        Interface mode.
+        `routed` configures a routed port in the default VRF with the addresses from
+        `switch_ipv4_addresses`.
+        Routed ports are only supported on non-WAN nodes with:
+          -
+        `underlay_router: true`
+          - `overlay_routing_protocol: none`
+          - `underlay_routing_protocol` set to
+        `ebgp` or `ospf`
+          - `uplink_type` set to `p2p` or `p2p-vrfs`
+          - `underlay_routing_protocol: ebgp`
+        not combined with `underlay_ipv6_numbered: true`
+        L3 port-channels, L3 subinterfaces, and L2 settings
+        that do not apply to routed ports are not supported.
+        """
         mtu: int | None
         l2_mtu: int | None
         """"l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI."""
@@ -53115,7 +52880,21 @@ class EosDesigns(EosDesignsRootModel):
                     enabled:
                        Administrative state, setting to false will set the port to 'shutdown' in the intended
                        configuration.
-                    mode: Interface mode.
+                    mode:
+                       Interface mode.
+                       `routed` configures a routed port in the default VRF with the addresses from
+                       `switch_ipv4_addresses`.
+                       Routed ports are only supported on non-WAN nodes with:
+                         -
+                       `underlay_router: true`
+                         - `overlay_routing_protocol: none`
+                         - `underlay_routing_protocol` set to
+                       `ebgp` or `ospf`
+                         - `uplink_type` set to `p2p` or `p2p-vrfs`
+                         - `underlay_routing_protocol: ebgp`
+                       not combined with `underlay_ipv6_numbered: true`
+                       L3 port-channels, L3 subinterfaces, and L2 settings
+                       that do not apply to routed ports are not supported.
                     mtu: mtu
                     l2_mtu: "l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI.
                     l2_mru: "l2_mru" should only be defined for platforms supporting the "l2 mru" CLI.
@@ -54095,6 +53874,7 @@ class EosDesigns(EosDesignsRootModel):
                 "enable": {"type": bool},
                 "source_interface": {"type": str},
                 "ipv4_acl": {"type": str},
+                "ipv4_standard_acl": {"type": str},
                 "ipv6_acl": {"type": str},
             }
             name: str
@@ -54125,7 +53905,27 @@ class EosDesigns(EosDesignsRootModel):
             `inband_mgmt_vrf`, this setting will take precedence.
             """
             ipv4_acl: str | None
-            """IPv4 access-list name."""
+            """
+            IPv4 extended access-list name.
+            Requires `enable` to be explicitly set to `true` or `false`,
+            otherwise this ACL is not configured.
+            When
+            `avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog` is enabled, the access-list
+            must be defined under `ipv4_acls`.
+            Otherwise, no catalog entry is required.
+            An error will be raised
+            if both `ipv4_acl` and `ipv4_standard_acl` are set.
+            Field substitution is not supported for SNMP
+            references.
+            """
+            ipv4_standard_acl: str | None
+            """
+            IPv4 standard access-list name. The access-list must be defined under `ipv4_standard_acls`.
+            Requires
+            `enable` to be explicitly set to `true` or `false`, otherwise this ACL is not configured.
+            An error
+            will be raised if both `ipv4_acl` and `ipv4_standard_acl` are set.
+            """
             ipv6_acl: str | None
             """IPv6 access-list name."""
 
@@ -54138,6 +53938,7 @@ class EosDesigns(EosDesignsRootModel):
                     enable: bool | UndefinedType | None = Undefined,
                     source_interface: str | UndefinedType | None = Undefined,
                     ipv4_acl: str | UndefinedType | None = Undefined,
+                    ipv4_standard_acl: str | UndefinedType | None = Undefined,
                     ipv6_acl: str | UndefinedType | None = Undefined,
                 ) -> None:
                     """
@@ -54169,7 +53970,24 @@ class EosDesigns(EosDesignsRootModel):
                            `use_default_mgmt_method_vrf`.
                            If set for the VRFs defined by `mgmt_interface_vrf` or
                            `inband_mgmt_vrf`, this setting will take precedence.
-                        ipv4_acl: IPv4 access-list name.
+                        ipv4_acl:
+                           IPv4 extended access-list name.
+                           Requires `enable` to be explicitly set to `true` or `false`,
+                           otherwise this ACL is not configured.
+                           When
+                           `avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog` is enabled, the access-list
+                           must be defined under `ipv4_acls`.
+                           Otherwise, no catalog entry is required.
+                           An error will be raised
+                           if both `ipv4_acl` and `ipv4_standard_acl` are set.
+                           Field substitution is not supported for SNMP
+                           references.
+                        ipv4_standard_acl:
+                           IPv4 standard access-list name. The access-list must be defined under `ipv4_standard_acls`.
+                           Requires
+                           `enable` to be explicitly set to `true` or `false`, otherwise this ACL is not configured.
+                           An error
+                           will be raised if both `ipv4_acl` and `ipv4_standard_acl` are set.
                         ipv6_acl: IPv6 access-list name.
 
                     """
@@ -55215,7 +55033,13 @@ class EosDesigns(EosDesignsRootModel):
 
         ClientVrfs._item_type = ClientVrfsItem
 
-        _fields: ClassVar[dict] = {"enabled": {"type": bool}, "vrfs": {"type": Vrfs}, "idle_timeout": {"type": int}, "client_vrfs": {"type": ClientVrfs}}
+        _fields: ClassVar[dict] = {
+            "enabled": {"type": bool},
+            "vrfs": {"type": Vrfs},
+            "idle_timeout": {"type": int},
+            "login_timeout": {"type": int},
+            "client_vrfs": {"type": ClientVrfs},
+        }
         enabled: bool | None
         """
         Explicitly enable or disable management ssh for all VRFs. By default EOS enables management ssh for
@@ -55225,6 +55049,12 @@ class EosDesigns(EosDesignsRootModel):
         """Subclass of AvdIndexedList with `VrfsItem` items. Primary key is `name` (`str`)."""
         idle_timeout: int | None
         """Idle timeout in minutes."""
+        login_timeout: int | None
+        """
+        Time in seconds allowed for a user to complete the SSH login before the connection is closed.
+        `0`
+        disables the login timeout and renders `no login timeout`.
+        """
         client_vrfs: ClientVrfs
         """Subclass of AvdIndexedList with `ClientVrfsItem` items. Primary key is `name` (`str`)."""
 
@@ -55236,6 +55066,7 @@ class EosDesigns(EosDesignsRootModel):
                 enabled: bool | UndefinedType | None = Undefined,
                 vrfs: Vrfs | UndefinedType = Undefined,
                 idle_timeout: int | UndefinedType | None = Undefined,
+                login_timeout: int | UndefinedType | None = Undefined,
                 client_vrfs: ClientVrfs | UndefinedType = Undefined,
             ) -> None:
                 """
@@ -55250,6 +55081,10 @@ class EosDesigns(EosDesignsRootModel):
                        all VRFs.
                     vrfs: Subclass of AvdIndexedList with `VrfsItem` items. Primary key is `name` (`str`).
                     idle_timeout: Idle timeout in minutes.
+                    login_timeout:
+                       Time in seconds allowed for a user to complete the SSH login before the connection is closed.
+                       `0`
+                       disables the login timeout and renders `no login timeout`.
                     client_vrfs: Subclass of AvdIndexedList with `ClientVrfsItem` items. Primary key is `name` (`str`).
 
                 """
@@ -84411,6 +84246,11 @@ class EosDesigns(EosDesignsRootModel):
 
                     Descriptions._item_type = str
 
+                    class SwitchIpv4Addresses(AvdList[str]):
+                        """Subclass of AvdList with `str` items."""
+
+                    SwitchIpv4Addresses._item_type = str
+
                     class SubinterfacesItem(AvdModel):
                         """Subclass of AvdModel."""
 
@@ -85102,7 +84942,7 @@ class EosDesigns(EosDesignsRootModel):
                         "forced 40gfull",
                         "forced 50gfull",
                     ]
-                    Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone"]
+                    Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone", "routed"]
                     PhoneTrunkMode: TypeAlias = Literal["tagged", "untagged", "tagged phone", "untagged phone"]
 
                     class TrunkGroups(AvdList[str]):
@@ -85286,275 +85126,50 @@ class EosDesigns(EosDesignsRootModel):
 
                         PortControl: TypeAlias = Literal["auto", "force-authorized", "force-unauthorized"]
 
-                        class Pae(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            Mode: TypeAlias = Literal["authenticator", "supplicant"]
-                            _fields: ClassVar[dict] = {"mode": {"type": str}, "supplicant_profile": {"type": str}}
-                            mode: Mode | None
-                            supplicant_profile: str | None
-                            """Supplicant profile name."""
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self, *, mode: Mode | UndefinedType | None = Undefined, supplicant_profile: str | UndefinedType | None = Undefined
-                                ) -> None:
-                                    """
-                                    Pae.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        mode: mode
-                                        supplicant_profile: Supplicant profile name.
-
-                                    """
-
-                        class HostMode(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            Mode: TypeAlias = Literal["multi-host", "single-host"]
-                            _fields: ClassVar[dict] = {"mode": {"type": str}, "multi_host_authenticated": {"type": bool}}
-                            mode: Mode | None
-                            multi_host_authenticated: bool | None
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self, *, mode: Mode | UndefinedType | None = Undefined, multi_host_authenticated: bool | UndefinedType | None = Undefined
-                                ) -> None:
-                                    """
-                                    HostMode.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        mode: mode
-                                        multi_host_authenticated: multi_host_authenticated
-
-                                    """
-
-                        class MacBasedAuthentication(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            _fields: ClassVar[dict] = {"enabled": {"type": bool}, "always": {"type": bool}, "host_mode_common": {"type": bool}}
-                            enabled: bool | None
-                            always: bool | None
-                            host_mode_common: bool | None
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self,
-                                    *,
-                                    enabled: bool | UndefinedType | None = Undefined,
-                                    always: bool | UndefinedType | None = Undefined,
-                                    host_mode_common: bool | UndefinedType | None = Undefined,
-                                ) -> None:
-                                    """
-                                    MacBasedAuthentication.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        enabled: enabled
-                                        always: always
-                                        host_mode_common: host_mode_common
-
-                                    """
-
-                        class Timeout(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            _fields: ClassVar[dict] = {
-                                "idle_host": {"type": int},
-                                "quiet_period": {"type": int},
-                                "reauth_period": {"type": str},
-                                "reauth_timeout_ignore": {"type": bool},
-                                "tx_period": {"type": int},
-                            }
-                            idle_host: int | None
-                            quiet_period: int | None
-                            reauth_period: str | None
-                            """Value can be 60-4294967295 or 'server'."""
-                            reauth_timeout_ignore: bool | None
-                            tx_period: int | None
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self,
-                                    *,
-                                    idle_host: int | UndefinedType | None = Undefined,
-                                    quiet_period: int | UndefinedType | None = Undefined,
-                                    reauth_period: str | UndefinedType | None = Undefined,
-                                    reauth_timeout_ignore: bool | UndefinedType | None = Undefined,
-                                    tx_period: int | UndefinedType | None = Undefined,
-                                ) -> None:
-                                    """
-                                    Timeout.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        idle_host: idle_host
-                                        quiet_period: quiet_period
-                                        reauth_period: Value can be 60-4294967295 or 'server'.
-                                        reauth_timeout_ignore: reauth_timeout_ignore
-                                        tx_period: tx_period
-
-                                    """
-
-                        class Unauthorized(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            _fields: ClassVar[dict] = {"access_vlan_membership_egress": {"type": bool}, "native_vlan_membership_egress": {"type": bool}}
-                            access_vlan_membership_egress: bool | None
-                            native_vlan_membership_egress: bool | None
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self,
-                                    *,
-                                    access_vlan_membership_egress: bool | UndefinedType | None = Undefined,
-                                    native_vlan_membership_egress: bool | UndefinedType | None = Undefined,
-                                ) -> None:
-                                    """
-                                    Unauthorized.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        access_vlan_membership_egress: access_vlan_membership_egress
-                                        native_vlan_membership_egress: native_vlan_membership_egress
-
-                                    """
-
-                        class Eapol(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            class AuthenticationFailureFallbackMba(AvdModel):
-                                """Subclass of AvdModel."""
-
-                                _fields: ClassVar[dict] = {"enabled": {"type": bool}, "timeout": {"type": int}}
-                                enabled: bool | None
-                                timeout: int | None
-
-                                if TYPE_CHECKING:
-
-                                    def __init__(
-                                        self, *, enabled: bool | UndefinedType | None = Undefined, timeout: int | UndefinedType | None = Undefined
-                                    ) -> None:
-                                        """
-                                        AuthenticationFailureFallbackMba.
-
-
-                                        Subclass of AvdModel.
-
-                                        Args:
-                                            enabled: enabled
-                                            timeout: timeout
-
-                                        """
-
-                            _fields: ClassVar[dict] = {
-                                "disabled": {"type": bool},
-                                "authentication_failure_fallback_mba": {"type": AuthenticationFailureFallbackMba},
-                            }
-                            disabled: bool | None
-                            authentication_failure_fallback_mba: AuthenticationFailureFallbackMba
-                            """Subclass of AvdModel."""
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self,
-                                    *,
-                                    disabled: bool | UndefinedType | None = Undefined,
-                                    authentication_failure_fallback_mba: AuthenticationFailureFallbackMba | UndefinedType = Undefined,
-                                ) -> None:
-                                    """
-                                    Eapol.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        disabled: disabled
-                                        authentication_failure_fallback_mba: Subclass of AvdModel.
-
-                                    """
-
                         class Aaa(AvdModel):
                             """Subclass of AvdModel."""
 
                             class Unresponsive(AvdModel):
                                 """Subclass of AvdModel."""
 
-                                EapResponse: TypeAlias = Literal["success", "disabled"]
-
                                 class Action(AvdModel):
                                     """Subclass of AvdModel."""
 
-                                    class CachedResultsTimeout(AvdModel):
-                                        """Subclass of AvdModel."""
-
-                                        TimeDurationUnit: TypeAlias = Literal["days", "hours", "minutes", "seconds"]
-                                        _fields: ClassVar[dict] = {"time_duration": {"type": int}, "time_duration_unit": {"type": str}}
-                                        time_duration: int
-                                        """
-                                        Enable caching for a specific duration -
-                                        <1-10000>      duration in days
-                                        <1-14400000>   duration in
-                                        minutes
-                                        <1-240000>     duration in hours
-                                        <1-864000000>  duration in seconds
-                                        """
-                                        time_duration_unit: TimeDurationUnit
-
-                                        if TYPE_CHECKING:
-
-                                            def __init__(
-                                                self,
-                                                *,
-                                                time_duration: int | UndefinedType = Undefined,
-                                                time_duration_unit: TimeDurationUnit | UndefinedType = Undefined,
-                                            ) -> None:
-                                                """
-                                                CachedResultsTimeout.
-
-
-                                                Subclass of AvdModel.
-
-                                                Args:
-                                                    time_duration:
-                                                       Enable caching for a specific duration -
-                                                       <1-10000>      duration in days
-                                                       <1-14400000>   duration in
-                                                       minutes
-                                                       <1-240000>     duration in hours
-                                                       <1-864000000>  duration in seconds
-                                                    time_duration_unit: time_duration_unit
-
-                                                """
-
                                     _fields: ClassVar[dict] = {
+                                        "traffic_allow_ipv4_acl": {"type": str},
+                                        "traffic_allow_ipv4_standard_acl": {"type": str},
                                         "traffic_allow_access_list": {"type": str},
                                         "apply_alternate": {"type": bool},
                                         "traffic_allow_vlan": {"type": int},
                                         "apply_cached_results": {"type": bool},
-                                        "cached_results_timeout": {"type": CachedResultsTimeout},
+                                        "cached_results_timeout": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout},
                                         "traffic_allow": {"type": bool},
                                     }
+                                    traffic_allow_ipv4_acl: str | None
+                                    """
+                                    Name of the IPv4 extended access-list to apply when AAA times out.
+                                    The access-list must be defined
+                                    under `ipv4_acls` and its definition is configured on devices where it is referenced.
+                                    Field
+                                    substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                                    Mutually exclusive
+                                    with `traffic_allow_ipv4_standard_acl` or deprecated `traffic_allow_access_list`.
+                                    Setting both
+                                    raises an error.
+                                    """
+                                    traffic_allow_ipv4_standard_acl: str | None
+                                    """
+                                    Name of the IPv4 standard access-list to apply when AAA times out.
+                                    The access-list must be defined
+                                    under `ipv4_standard_acls` and its definition is configured on devices where it is referenced.
+                                    Field
+                                    substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                                    Mutually exclusive
+                                    with `traffic_allow_ipv4_acl` or `traffic_allow_access_list`.
+                                    Setting both raises an error.
+                                    """
                                     traffic_allow_access_list: str | None
-                                    """Name of standard access-list to apply when AAA times out."""
+                                    """Name of IPv4 access-list to apply when AAA times out."""
                                     apply_alternate: bool | None
                                     """
                                     Apply alternate action if primary action fails.
@@ -85564,8 +85179,7 @@ class EosDesigns(EosDesignsRootModel):
                                     traffic_allow_vlan: int | None
                                     apply_cached_results: bool | None
                                     """Use results from a previous AAA response."""
-                                    cached_results_timeout: CachedResultsTimeout
-                                    """Subclass of AvdModel."""
+                                    cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout
                                     traffic_allow: bool | None
                                     """Set action for supplicant traffic when AAA times out."""
 
@@ -85574,11 +85188,14 @@ class EosDesigns(EosDesignsRootModel):
                                         def __init__(
                                             self,
                                             *,
+                                            traffic_allow_ipv4_acl: str | UndefinedType | None = Undefined,
+                                            traffic_allow_ipv4_standard_acl: str | UndefinedType | None = Undefined,
                                             traffic_allow_access_list: str | UndefinedType | None = Undefined,
                                             apply_alternate: bool | UndefinedType | None = Undefined,
                                             traffic_allow_vlan: int | UndefinedType | None = Undefined,
                                             apply_cached_results: bool | UndefinedType | None = Undefined,
-                                            cached_results_timeout: CachedResultsTimeout | UndefinedType = Undefined,
+                                            cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout
+                                            | UndefinedType = Undefined,
                                             traffic_allow: bool | UndefinedType | None = Undefined,
                                         ) -> None:
                                             """
@@ -85588,32 +85205,52 @@ class EosDesigns(EosDesignsRootModel):
                                             Subclass of AvdModel.
 
                                             Args:
-                                                traffic_allow_access_list: Name of standard access-list to apply when AAA times out.
+                                                traffic_allow_ipv4_acl:
+                                                   Name of the IPv4 extended access-list to apply when AAA times out.
+                                                   The access-list must be defined
+                                                   under `ipv4_acls` and its definition is configured on devices where it is referenced.
+                                                   Field
+                                                   substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                                                   Mutually exclusive
+                                                   with `traffic_allow_ipv4_standard_acl` or deprecated `traffic_allow_access_list`.
+                                                   Setting both
+                                                   raises an error.
+                                                traffic_allow_ipv4_standard_acl:
+                                                   Name of the IPv4 standard access-list to apply when AAA times out.
+                                                   The access-list must be defined
+                                                   under `ipv4_standard_acls` and its definition is configured on devices where it is referenced.
+                                                   Field
+                                                   substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                                                   Mutually exclusive
+                                                   with `traffic_allow_ipv4_acl` or `traffic_allow_access_list`.
+                                                   Setting both raises an error.
+                                                traffic_allow_access_list: Name of IPv4 access-list to apply when AAA times out.
                                                 apply_alternate:
                                                    Apply alternate action if primary action fails.
                                                    e.g. aaa unresponsive action apply cached-results
                                                    else traffic allow
                                                 traffic_allow_vlan: traffic_allow_vlan
                                                 apply_cached_results: Use results from a previous AAA response.
-                                                cached_results_timeout: Subclass of AvdModel.
+                                                cached_results_timeout: cached_results_timeout
                                                 traffic_allow: Set action for supplicant traffic when AAA times out.
 
                                             """
 
+                                EapResponse: TypeAlias = Literal["success", "disabled"]
                                 _fields: ClassVar[dict] = {
-                                    "eap_response": {"type": str},
                                     "action": {"type": Action},
-                                    "phone_action": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction},
+                                    "eap_response": {"type": str},
+                                    "phone_action": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction},
                                 }
-                                eap_response: EapResponse | None
-                                """EAP response to send. EOS default is `success`."""
                                 action: Action
                                 """
                                 Set action for supplicant when AAA times out.
 
                                 Subclass of AvdModel.
                                 """
-                                phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction
+                                eap_response: EapResponse | None
+                                """EAP response to send. EOS default is `success`."""
+                                phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction
                                 """Set action for supplicant when AAA times out."""
 
                                 if TYPE_CHECKING:
@@ -85621,9 +85258,9 @@ class EosDesigns(EosDesignsRootModel):
                                     def __init__(
                                         self,
                                         *,
-                                        eap_response: EapResponse | UndefinedType | None = Undefined,
                                         action: Action | UndefinedType = Undefined,
-                                        phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
+                                        eap_response: EapResponse | UndefinedType | None = Undefined,
+                                        phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
                                     ) -> None:
                                         """
                                         Unresponsive.
@@ -85632,11 +85269,11 @@ class EosDesigns(EosDesignsRootModel):
                                         Subclass of AvdModel.
 
                                         Args:
-                                            eap_response: EAP response to send. EOS default is `success`.
                                             action:
                                                Set action for supplicant when AAA times out.
 
                                                Subclass of AvdModel.
+                                            eap_response: EAP response to send. EOS default is `success`.
                                             phone_action: Set action for supplicant when AAA times out.
 
                                         """
@@ -85671,14 +85308,14 @@ class EosDesigns(EosDesignsRootModel):
                             "port_control": {"type": str},
                             "port_control_force_authorized_phone": {"type": bool},
                             "reauthentication": {"type": bool},
-                            "pae": {"type": Pae},
-                            "host_mode": {"type": HostMode},
-                            "mac_based_authentication": {"type": MacBasedAuthentication},
+                            "pae": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae},
+                            "host_mode": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode},
+                            "mac_based_authentication": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication},
                             "mac_based_access_list": {"type": bool},
-                            "timeout": {"type": Timeout},
+                            "timeout": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout},
                             "reauthorization_request_limit": {"type": int},
-                            "unauthorized": {"type": Unauthorized},
-                            "eapol": {"type": Eapol},
+                            "unauthorized": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized},
+                            "eapol": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol},
                             "aaa": {"type": Aaa},
                         }
                         authentication_failure: AuthenticationFailure
@@ -85686,21 +85323,15 @@ class EosDesigns(EosDesignsRootModel):
                         port_control: PortControl | None
                         port_control_force_authorized_phone: bool | None
                         reauthentication: bool | None
-                        pae: Pae
-                        """Subclass of AvdModel."""
-                        host_mode: HostMode
-                        """Subclass of AvdModel."""
-                        mac_based_authentication: MacBasedAuthentication
-                        """Subclass of AvdModel."""
+                        pae: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae
+                        host_mode: EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode
+                        mac_based_authentication: EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication
                         mac_based_access_list: bool | None
                         """Operate interface in per-mac access-list mode."""
-                        timeout: Timeout
-                        """Subclass of AvdModel."""
+                        timeout: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout
                         reauthorization_request_limit: int | None
-                        unauthorized: Unauthorized
-                        """Subclass of AvdModel."""
-                        eapol: Eapol
-                        """Subclass of AvdModel."""
+                        unauthorized: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized
+                        eapol: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol
                         aaa: Aaa
                         """Subclass of AvdModel."""
 
@@ -85713,14 +85344,14 @@ class EosDesigns(EosDesignsRootModel):
                                 port_control: PortControl | UndefinedType | None = Undefined,
                                 port_control_force_authorized_phone: bool | UndefinedType | None = Undefined,
                                 reauthentication: bool | UndefinedType | None = Undefined,
-                                pae: Pae | UndefinedType = Undefined,
-                                host_mode: HostMode | UndefinedType = Undefined,
-                                mac_based_authentication: MacBasedAuthentication | UndefinedType = Undefined,
+                                pae: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae | UndefinedType = Undefined,
+                                host_mode: EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode | UndefinedType = Undefined,
+                                mac_based_authentication: EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication | UndefinedType = Undefined,
                                 mac_based_access_list: bool | UndefinedType | None = Undefined,
-                                timeout: Timeout | UndefinedType = Undefined,
+                                timeout: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout | UndefinedType = Undefined,
                                 reauthorization_request_limit: int | UndefinedType | None = Undefined,
-                                unauthorized: Unauthorized | UndefinedType = Undefined,
-                                eapol: Eapol | UndefinedType = Undefined,
+                                unauthorized: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized | UndefinedType = Undefined,
+                                eapol: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol | UndefinedType = Undefined,
                                 aaa: Aaa | UndefinedType = Undefined,
                             ) -> None:
                                 """
@@ -85734,14 +85365,14 @@ class EosDesigns(EosDesignsRootModel):
                                     port_control: port_control
                                     port_control_force_authorized_phone: port_control_force_authorized_phone
                                     reauthentication: reauthentication
-                                    pae: Subclass of AvdModel.
-                                    host_mode: Subclass of AvdModel.
-                                    mac_based_authentication: Subclass of AvdModel.
+                                    pae: pae
+                                    host_mode: host_mode
+                                    mac_based_authentication: mac_based_authentication
                                     mac_based_access_list: Operate interface in per-mac access-list mode.
-                                    timeout: Subclass of AvdModel.
+                                    timeout: timeout
                                     reauthorization_request_limit: reauthorization_request_limit
-                                    unauthorized: Subclass of AvdModel.
-                                    eapol: Subclass of AvdModel.
+                                    unauthorized: unauthorized
+                                    eapol: eapol
                                     aaa: Subclass of AvdModel.
 
                                 """
@@ -85962,6 +85593,13 @@ class EosDesigns(EosDesignsRootModel):
                                 Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                                 _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}, "priority": {"type": int}}
                                 type: Type | None
+                                """
+                                When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                When
+                                `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                `mac` configure the referenced ACL from `mac_acls`.
+                                """
                                 name: str | None
                                 """ACL name."""
                                 priority: int | None
@@ -85982,7 +85620,12 @@ class EosDesigns(EosDesignsRootModel):
                                         Subclass of AvdModel.
 
                                         Args:
-                                            type: type
+                                            type:
+                                               When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                               of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                               When
+                                               `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                               `mac` configure the referenced ACL from `mac_acls`.
                                             name: ACL name.
                                             priority: priority
 
@@ -86026,6 +85669,13 @@ class EosDesigns(EosDesignsRootModel):
                                 Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                                 _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}}
                                 type: Type | None
+                                """
+                                When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                When
+                                `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                `mac` configure the referenced ACL from `mac_acls`.
+                                """
                                 name: str | None
                                 """ACL name."""
 
@@ -86039,7 +85689,12 @@ class EosDesigns(EosDesignsRootModel):
                                         Subclass of AvdModel.
 
                                         Args:
-                                            type: type
+                                            type:
+                                               When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                               of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                               When
+                                               `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                               `mac` configure the referenced ACL from `mac_acls`.
                                             name: ACL name.
 
                                         """
@@ -86316,6 +85971,7 @@ class EosDesigns(EosDesignsRootModel):
                         "switches": {"type": Switches},
                         "endpoint_ports": {"type": EndpointPorts},
                         "descriptions": {"type": Descriptions},
+                        "switch_ipv4_addresses": {"type": SwitchIpv4Addresses},
                         "subinterfaces": {"type": Subinterfaces},
                         "port_channel": {"type": PortChannel},
                         "speed": {"type": str},
@@ -86359,30 +86015,34 @@ class EosDesigns(EosDesignsRootModel):
                     switch_ports: SwitchPorts
                     """
                     List of switch interfaces.
-                    The lists `endpoint_ports`, `switch_ports`, and `switches` must have the
-                    same length.
+                    The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                    `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                    Subclass of AvdList with `str` items.
+                    Subclass of AvdList with `str`
+                    items.
                     """
                     switches: Switches
                     """
                     List of switches.
-                    The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same
-                    length.
+                    The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                    `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                    Subclass of AvdList with `str` items.
+                    Subclass of AvdList with `str`
+                    items.
                     """
                     endpoint_ports: EndpointPorts
                     """
                     Endpoint ports is used for description, required unless `description` or `descriptions` is set.
                     The
-                    lists `endpoint_ports`, `switch_ports`, `descriptions` and `switches` must have the same length.
+                    lists `endpoint_ports`, `switch_ports`, `descriptions`, `switches`, and `switch_ipv4_addresses`
+                    (when used) must have the same length.
                     Each list item is one switchport.
 
 
-                    Subclass of AvdList with `str` items.
+                    Subclass of AvdList with
+                    `str` items.
                     """
                     descriptions: Descriptions
                     """
@@ -86403,6 +86063,16 @@ class EosDesigns(EosDesignsRootModel):
 
                     Subclass of AvdList with `str`
                     items.
+                    """
+                    switch_ipv4_addresses: SwitchIpv4Addresses
+                    """
+                    List of IPv4 addresses for the switch ports.
+                    Required with `mode: routed` and not supported with
+                    other modes.
+                    The lists `switch_ipv4_addresses`, `switch_ports`, and `switches` must have the same
+                    length.
+
+                    Subclass of AvdList with `str` items.
                     """
                     subinterfaces: Subinterfaces
                     """
@@ -86456,7 +86126,22 @@ class EosDesigns(EosDesignsRootModel):
                     Default value: `True`
                     """
                     mode: Mode | None
-                    """Interface mode."""
+                    """
+                    Interface mode.
+                    `routed` configures a routed port in the default VRF with the addresses from
+                    `switch_ipv4_addresses`.
+                    Routed ports are only supported on non-WAN nodes with:
+                      -
+                    `underlay_router: true`
+                      - `overlay_routing_protocol: none`
+                      - `underlay_routing_protocol` set to
+                    `ebgp` or `ospf`
+                      - `uplink_type` set to `p2p` or `p2p-vrfs`
+                      - `underlay_routing_protocol: ebgp`
+                    not combined with `underlay_ipv6_numbered: true`
+                    L3 port-channels, L3 subinterfaces, and L2 settings
+                    that do not apply to routed ports are not supported.
+                    """
                     mtu: int | None
                     l2_mtu: int | None
                     """"l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI."""
@@ -86623,6 +86308,7 @@ class EosDesigns(EosDesignsRootModel):
                             switches: Switches | UndefinedType = Undefined,
                             endpoint_ports: EndpointPorts | UndefinedType = Undefined,
                             descriptions: Descriptions | UndefinedType = Undefined,
+                            switch_ipv4_addresses: SwitchIpv4Addresses | UndefinedType = Undefined,
                             subinterfaces: Subinterfaces | UndefinedType = Undefined,
                             port_channel: PortChannel | UndefinedType = Undefined,
                             speed: Speed | UndefinedType | None = Undefined,
@@ -86672,26 +86358,30 @@ class EosDesigns(EosDesignsRootModel):
                             Args:
                                 switch_ports:
                                    List of switch interfaces.
-                                   The lists `endpoint_ports`, `switch_ports`, and `switches` must have the
-                                   same length.
+                                   The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                                   `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                                   Subclass of AvdList with `str` items.
+                                   Subclass of AvdList with `str`
+                                   items.
                                 switches:
                                    List of switches.
-                                   The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same
-                                   length.
+                                   The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                                   `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                                   Subclass of AvdList with `str` items.
+                                   Subclass of AvdList with `str`
+                                   items.
                                 endpoint_ports:
                                    Endpoint ports is used for description, required unless `description` or `descriptions` is set.
                                    The
-                                   lists `endpoint_ports`, `switch_ports`, `descriptions` and `switches` must have the same length.
+                                   lists `endpoint_ports`, `switch_ports`, `descriptions`, `switches`, and `switch_ipv4_addresses`
+                                   (when used) must have the same length.
                                    Each list item is one switchport.
 
 
-                                   Subclass of AvdList with `str` items.
+                                   Subclass of AvdList with
+                                   `str` items.
                                 descriptions:
                                    Unique description per port. When set, takes priority over description.
                                    This can be a template using
@@ -86710,6 +86400,14 @@ class EosDesigns(EosDesignsRootModel):
 
                                    Subclass of AvdList with `str`
                                    items.
+                                switch_ipv4_addresses:
+                                   List of IPv4 addresses for the switch ports.
+                                   Required with `mode: routed` and not supported with
+                                   other modes.
+                                   The lists `switch_ipv4_addresses`, `switch_ports`, and `switches` must have the same
+                                   length.
+
+                                   Subclass of AvdList with `str` items.
                                 subinterfaces:
                                    L2 Subinterfaces
                                    Subinterfaces are only supported on routed Ethernet interfaces, which means they
@@ -86748,7 +86446,21 @@ class EosDesigns(EosDesignsRootModel):
                                 enabled:
                                    Administrative state, setting to false will set the port to 'shutdown' in the intended
                                    configuration.
-                                mode: Interface mode.
+                                mode:
+                                   Interface mode.
+                                   `routed` configures a routed port in the default VRF with the addresses from
+                                   `switch_ipv4_addresses`.
+                                   Routed ports are only supported on non-WAN nodes with:
+                                     -
+                                   `underlay_router: true`
+                                     - `overlay_routing_protocol: none`
+                                     - `underlay_routing_protocol` set to
+                                   `ebgp` or `ospf`
+                                     - `uplink_type` set to `p2p` or `p2p-vrfs`
+                                     - `underlay_routing_protocol: ebgp`
+                                   not combined with `underlay_ipv6_numbered: true`
+                                   L3 port-channels, L3 subinterfaces, and L2 settings
+                                   that do not apply to routed ports are not supported.
                                 mtu: mtu
                                 l2_mtu: "l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI.
                                 l2_mru: "l2_mru" should only be defined for platforms supporting the "l2 mru" CLI.
@@ -86982,6 +86694,11 @@ class EosDesigns(EosDesignsRootModel):
 
                     Descriptions._item_type = str
 
+                    class SwitchIpv4Addresses(AvdList[str]):
+                        """Subclass of AvdList with `str` items."""
+
+                    SwitchIpv4Addresses._item_type = str
+
                     class SubinterfacesItem(AvdModel):
                         """Subclass of AvdModel."""
 
@@ -87673,7 +87390,7 @@ class EosDesigns(EosDesignsRootModel):
                         "forced 40gfull",
                         "forced 50gfull",
                     ]
-                    Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone"]
+                    Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone", "routed"]
                     PhoneTrunkMode: TypeAlias = Literal["tagged", "untagged", "tagged phone", "untagged phone"]
 
                     class TrunkGroups(AvdList[str]):
@@ -87857,275 +87574,50 @@ class EosDesigns(EosDesignsRootModel):
 
                         PortControl: TypeAlias = Literal["auto", "force-authorized", "force-unauthorized"]
 
-                        class Pae(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            Mode: TypeAlias = Literal["authenticator", "supplicant"]
-                            _fields: ClassVar[dict] = {"mode": {"type": str}, "supplicant_profile": {"type": str}}
-                            mode: Mode | None
-                            supplicant_profile: str | None
-                            """Supplicant profile name."""
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self, *, mode: Mode | UndefinedType | None = Undefined, supplicant_profile: str | UndefinedType | None = Undefined
-                                ) -> None:
-                                    """
-                                    Pae.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        mode: mode
-                                        supplicant_profile: Supplicant profile name.
-
-                                    """
-
-                        class HostMode(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            Mode: TypeAlias = Literal["multi-host", "single-host"]
-                            _fields: ClassVar[dict] = {"mode": {"type": str}, "multi_host_authenticated": {"type": bool}}
-                            mode: Mode | None
-                            multi_host_authenticated: bool | None
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self, *, mode: Mode | UndefinedType | None = Undefined, multi_host_authenticated: bool | UndefinedType | None = Undefined
-                                ) -> None:
-                                    """
-                                    HostMode.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        mode: mode
-                                        multi_host_authenticated: multi_host_authenticated
-
-                                    """
-
-                        class MacBasedAuthentication(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            _fields: ClassVar[dict] = {"enabled": {"type": bool}, "always": {"type": bool}, "host_mode_common": {"type": bool}}
-                            enabled: bool | None
-                            always: bool | None
-                            host_mode_common: bool | None
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self,
-                                    *,
-                                    enabled: bool | UndefinedType | None = Undefined,
-                                    always: bool | UndefinedType | None = Undefined,
-                                    host_mode_common: bool | UndefinedType | None = Undefined,
-                                ) -> None:
-                                    """
-                                    MacBasedAuthentication.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        enabled: enabled
-                                        always: always
-                                        host_mode_common: host_mode_common
-
-                                    """
-
-                        class Timeout(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            _fields: ClassVar[dict] = {
-                                "idle_host": {"type": int},
-                                "quiet_period": {"type": int},
-                                "reauth_period": {"type": str},
-                                "reauth_timeout_ignore": {"type": bool},
-                                "tx_period": {"type": int},
-                            }
-                            idle_host: int | None
-                            quiet_period: int | None
-                            reauth_period: str | None
-                            """Value can be 60-4294967295 or 'server'."""
-                            reauth_timeout_ignore: bool | None
-                            tx_period: int | None
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self,
-                                    *,
-                                    idle_host: int | UndefinedType | None = Undefined,
-                                    quiet_period: int | UndefinedType | None = Undefined,
-                                    reauth_period: str | UndefinedType | None = Undefined,
-                                    reauth_timeout_ignore: bool | UndefinedType | None = Undefined,
-                                    tx_period: int | UndefinedType | None = Undefined,
-                                ) -> None:
-                                    """
-                                    Timeout.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        idle_host: idle_host
-                                        quiet_period: quiet_period
-                                        reauth_period: Value can be 60-4294967295 or 'server'.
-                                        reauth_timeout_ignore: reauth_timeout_ignore
-                                        tx_period: tx_period
-
-                                    """
-
-                        class Unauthorized(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            _fields: ClassVar[dict] = {"access_vlan_membership_egress": {"type": bool}, "native_vlan_membership_egress": {"type": bool}}
-                            access_vlan_membership_egress: bool | None
-                            native_vlan_membership_egress: bool | None
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self,
-                                    *,
-                                    access_vlan_membership_egress: bool | UndefinedType | None = Undefined,
-                                    native_vlan_membership_egress: bool | UndefinedType | None = Undefined,
-                                ) -> None:
-                                    """
-                                    Unauthorized.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        access_vlan_membership_egress: access_vlan_membership_egress
-                                        native_vlan_membership_egress: native_vlan_membership_egress
-
-                                    """
-
-                        class Eapol(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            class AuthenticationFailureFallbackMba(AvdModel):
-                                """Subclass of AvdModel."""
-
-                                _fields: ClassVar[dict] = {"enabled": {"type": bool}, "timeout": {"type": int}}
-                                enabled: bool | None
-                                timeout: int | None
-
-                                if TYPE_CHECKING:
-
-                                    def __init__(
-                                        self, *, enabled: bool | UndefinedType | None = Undefined, timeout: int | UndefinedType | None = Undefined
-                                    ) -> None:
-                                        """
-                                        AuthenticationFailureFallbackMba.
-
-
-                                        Subclass of AvdModel.
-
-                                        Args:
-                                            enabled: enabled
-                                            timeout: timeout
-
-                                        """
-
-                            _fields: ClassVar[dict] = {
-                                "disabled": {"type": bool},
-                                "authentication_failure_fallback_mba": {"type": AuthenticationFailureFallbackMba},
-                            }
-                            disabled: bool | None
-                            authentication_failure_fallback_mba: AuthenticationFailureFallbackMba
-                            """Subclass of AvdModel."""
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self,
-                                    *,
-                                    disabled: bool | UndefinedType | None = Undefined,
-                                    authentication_failure_fallback_mba: AuthenticationFailureFallbackMba | UndefinedType = Undefined,
-                                ) -> None:
-                                    """
-                                    Eapol.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        disabled: disabled
-                                        authentication_failure_fallback_mba: Subclass of AvdModel.
-
-                                    """
-
                         class Aaa(AvdModel):
                             """Subclass of AvdModel."""
 
                             class Unresponsive(AvdModel):
                                 """Subclass of AvdModel."""
 
-                                EapResponse: TypeAlias = Literal["success", "disabled"]
-
                                 class Action(AvdModel):
                                     """Subclass of AvdModel."""
 
-                                    class CachedResultsTimeout(AvdModel):
-                                        """Subclass of AvdModel."""
-
-                                        TimeDurationUnit: TypeAlias = Literal["days", "hours", "minutes", "seconds"]
-                                        _fields: ClassVar[dict] = {"time_duration": {"type": int}, "time_duration_unit": {"type": str}}
-                                        time_duration: int
-                                        """
-                                        Enable caching for a specific duration -
-                                        <1-10000>      duration in days
-                                        <1-14400000>   duration in
-                                        minutes
-                                        <1-240000>     duration in hours
-                                        <1-864000000>  duration in seconds
-                                        """
-                                        time_duration_unit: TimeDurationUnit
-
-                                        if TYPE_CHECKING:
-
-                                            def __init__(
-                                                self,
-                                                *,
-                                                time_duration: int | UndefinedType = Undefined,
-                                                time_duration_unit: TimeDurationUnit | UndefinedType = Undefined,
-                                            ) -> None:
-                                                """
-                                                CachedResultsTimeout.
-
-
-                                                Subclass of AvdModel.
-
-                                                Args:
-                                                    time_duration:
-                                                       Enable caching for a specific duration -
-                                                       <1-10000>      duration in days
-                                                       <1-14400000>   duration in
-                                                       minutes
-                                                       <1-240000>     duration in hours
-                                                       <1-864000000>  duration in seconds
-                                                    time_duration_unit: time_duration_unit
-
-                                                """
-
                                     _fields: ClassVar[dict] = {
+                                        "traffic_allow_ipv4_acl": {"type": str},
+                                        "traffic_allow_ipv4_standard_acl": {"type": str},
                                         "traffic_allow_access_list": {"type": str},
                                         "apply_alternate": {"type": bool},
                                         "traffic_allow_vlan": {"type": int},
                                         "apply_cached_results": {"type": bool},
-                                        "cached_results_timeout": {"type": CachedResultsTimeout},
+                                        "cached_results_timeout": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout},
                                         "traffic_allow": {"type": bool},
                                     }
+                                    traffic_allow_ipv4_acl: str | None
+                                    """
+                                    Name of the IPv4 extended access-list to apply when AAA times out.
+                                    The access-list must be defined
+                                    under `ipv4_acls` and its definition is configured on devices where it is referenced.
+                                    Field
+                                    substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                                    Mutually exclusive
+                                    with `traffic_allow_ipv4_standard_acl` or deprecated `traffic_allow_access_list`.
+                                    Setting both
+                                    raises an error.
+                                    """
+                                    traffic_allow_ipv4_standard_acl: str | None
+                                    """
+                                    Name of the IPv4 standard access-list to apply when AAA times out.
+                                    The access-list must be defined
+                                    under `ipv4_standard_acls` and its definition is configured on devices where it is referenced.
+                                    Field
+                                    substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                                    Mutually exclusive
+                                    with `traffic_allow_ipv4_acl` or `traffic_allow_access_list`.
+                                    Setting both raises an error.
+                                    """
                                     traffic_allow_access_list: str | None
-                                    """Name of standard access-list to apply when AAA times out."""
+                                    """Name of IPv4 access-list to apply when AAA times out."""
                                     apply_alternate: bool | None
                                     """
                                     Apply alternate action if primary action fails.
@@ -88135,8 +87627,7 @@ class EosDesigns(EosDesignsRootModel):
                                     traffic_allow_vlan: int | None
                                     apply_cached_results: bool | None
                                     """Use results from a previous AAA response."""
-                                    cached_results_timeout: CachedResultsTimeout
-                                    """Subclass of AvdModel."""
+                                    cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout
                                     traffic_allow: bool | None
                                     """Set action for supplicant traffic when AAA times out."""
 
@@ -88145,11 +87636,14 @@ class EosDesigns(EosDesignsRootModel):
                                         def __init__(
                                             self,
                                             *,
+                                            traffic_allow_ipv4_acl: str | UndefinedType | None = Undefined,
+                                            traffic_allow_ipv4_standard_acl: str | UndefinedType | None = Undefined,
                                             traffic_allow_access_list: str | UndefinedType | None = Undefined,
                                             apply_alternate: bool | UndefinedType | None = Undefined,
                                             traffic_allow_vlan: int | UndefinedType | None = Undefined,
                                             apply_cached_results: bool | UndefinedType | None = Undefined,
-                                            cached_results_timeout: CachedResultsTimeout | UndefinedType = Undefined,
+                                            cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout
+                                            | UndefinedType = Undefined,
                                             traffic_allow: bool | UndefinedType | None = Undefined,
                                         ) -> None:
                                             """
@@ -88159,32 +87653,52 @@ class EosDesigns(EosDesignsRootModel):
                                             Subclass of AvdModel.
 
                                             Args:
-                                                traffic_allow_access_list: Name of standard access-list to apply when AAA times out.
+                                                traffic_allow_ipv4_acl:
+                                                   Name of the IPv4 extended access-list to apply when AAA times out.
+                                                   The access-list must be defined
+                                                   under `ipv4_acls` and its definition is configured on devices where it is referenced.
+                                                   Field
+                                                   substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                                                   Mutually exclusive
+                                                   with `traffic_allow_ipv4_standard_acl` or deprecated `traffic_allow_access_list`.
+                                                   Setting both
+                                                   raises an error.
+                                                traffic_allow_ipv4_standard_acl:
+                                                   Name of the IPv4 standard access-list to apply when AAA times out.
+                                                   The access-list must be defined
+                                                   under `ipv4_standard_acls` and its definition is configured on devices where it is referenced.
+                                                   Field
+                                                   substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                                                   Mutually exclusive
+                                                   with `traffic_allow_ipv4_acl` or `traffic_allow_access_list`.
+                                                   Setting both raises an error.
+                                                traffic_allow_access_list: Name of IPv4 access-list to apply when AAA times out.
                                                 apply_alternate:
                                                    Apply alternate action if primary action fails.
                                                    e.g. aaa unresponsive action apply cached-results
                                                    else traffic allow
                                                 traffic_allow_vlan: traffic_allow_vlan
                                                 apply_cached_results: Use results from a previous AAA response.
-                                                cached_results_timeout: Subclass of AvdModel.
+                                                cached_results_timeout: cached_results_timeout
                                                 traffic_allow: Set action for supplicant traffic when AAA times out.
 
                                             """
 
+                                EapResponse: TypeAlias = Literal["success", "disabled"]
                                 _fields: ClassVar[dict] = {
-                                    "eap_response": {"type": str},
                                     "action": {"type": Action},
-                                    "phone_action": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction},
+                                    "eap_response": {"type": str},
+                                    "phone_action": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction},
                                 }
-                                eap_response: EapResponse | None
-                                """EAP response to send. EOS default is `success`."""
                                 action: Action
                                 """
                                 Set action for supplicant when AAA times out.
 
                                 Subclass of AvdModel.
                                 """
-                                phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction
+                                eap_response: EapResponse | None
+                                """EAP response to send. EOS default is `success`."""
+                                phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction
                                 """Set action for supplicant when AAA times out."""
 
                                 if TYPE_CHECKING:
@@ -88192,9 +87706,9 @@ class EosDesigns(EosDesignsRootModel):
                                     def __init__(
                                         self,
                                         *,
-                                        eap_response: EapResponse | UndefinedType | None = Undefined,
                                         action: Action | UndefinedType = Undefined,
-                                        phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
+                                        eap_response: EapResponse | UndefinedType | None = Undefined,
+                                        phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
                                     ) -> None:
                                         """
                                         Unresponsive.
@@ -88203,11 +87717,11 @@ class EosDesigns(EosDesignsRootModel):
                                         Subclass of AvdModel.
 
                                         Args:
-                                            eap_response: EAP response to send. EOS default is `success`.
                                             action:
                                                Set action for supplicant when AAA times out.
 
                                                Subclass of AvdModel.
+                                            eap_response: EAP response to send. EOS default is `success`.
                                             phone_action: Set action for supplicant when AAA times out.
 
                                         """
@@ -88242,14 +87756,14 @@ class EosDesigns(EosDesignsRootModel):
                             "port_control": {"type": str},
                             "port_control_force_authorized_phone": {"type": bool},
                             "reauthentication": {"type": bool},
-                            "pae": {"type": Pae},
-                            "host_mode": {"type": HostMode},
-                            "mac_based_authentication": {"type": MacBasedAuthentication},
+                            "pae": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae},
+                            "host_mode": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode},
+                            "mac_based_authentication": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication},
                             "mac_based_access_list": {"type": bool},
-                            "timeout": {"type": Timeout},
+                            "timeout": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout},
                             "reauthorization_request_limit": {"type": int},
-                            "unauthorized": {"type": Unauthorized},
-                            "eapol": {"type": Eapol},
+                            "unauthorized": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized},
+                            "eapol": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol},
                             "aaa": {"type": Aaa},
                         }
                         authentication_failure: AuthenticationFailure
@@ -88257,21 +87771,15 @@ class EosDesigns(EosDesignsRootModel):
                         port_control: PortControl | None
                         port_control_force_authorized_phone: bool | None
                         reauthentication: bool | None
-                        pae: Pae
-                        """Subclass of AvdModel."""
-                        host_mode: HostMode
-                        """Subclass of AvdModel."""
-                        mac_based_authentication: MacBasedAuthentication
-                        """Subclass of AvdModel."""
+                        pae: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae
+                        host_mode: EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode
+                        mac_based_authentication: EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication
                         mac_based_access_list: bool | None
                         """Operate interface in per-mac access-list mode."""
-                        timeout: Timeout
-                        """Subclass of AvdModel."""
+                        timeout: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout
                         reauthorization_request_limit: int | None
-                        unauthorized: Unauthorized
-                        """Subclass of AvdModel."""
-                        eapol: Eapol
-                        """Subclass of AvdModel."""
+                        unauthorized: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized
+                        eapol: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol
                         aaa: Aaa
                         """Subclass of AvdModel."""
 
@@ -88284,14 +87792,14 @@ class EosDesigns(EosDesignsRootModel):
                                 port_control: PortControl | UndefinedType | None = Undefined,
                                 port_control_force_authorized_phone: bool | UndefinedType | None = Undefined,
                                 reauthentication: bool | UndefinedType | None = Undefined,
-                                pae: Pae | UndefinedType = Undefined,
-                                host_mode: HostMode | UndefinedType = Undefined,
-                                mac_based_authentication: MacBasedAuthentication | UndefinedType = Undefined,
+                                pae: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae | UndefinedType = Undefined,
+                                host_mode: EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode | UndefinedType = Undefined,
+                                mac_based_authentication: EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication | UndefinedType = Undefined,
                                 mac_based_access_list: bool | UndefinedType | None = Undefined,
-                                timeout: Timeout | UndefinedType = Undefined,
+                                timeout: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout | UndefinedType = Undefined,
                                 reauthorization_request_limit: int | UndefinedType | None = Undefined,
-                                unauthorized: Unauthorized | UndefinedType = Undefined,
-                                eapol: Eapol | UndefinedType = Undefined,
+                                unauthorized: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized | UndefinedType = Undefined,
+                                eapol: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol | UndefinedType = Undefined,
                                 aaa: Aaa | UndefinedType = Undefined,
                             ) -> None:
                                 """
@@ -88305,14 +87813,14 @@ class EosDesigns(EosDesignsRootModel):
                                     port_control: port_control
                                     port_control_force_authorized_phone: port_control_force_authorized_phone
                                     reauthentication: reauthentication
-                                    pae: Subclass of AvdModel.
-                                    host_mode: Subclass of AvdModel.
-                                    mac_based_authentication: Subclass of AvdModel.
+                                    pae: pae
+                                    host_mode: host_mode
+                                    mac_based_authentication: mac_based_authentication
                                     mac_based_access_list: Operate interface in per-mac access-list mode.
-                                    timeout: Subclass of AvdModel.
+                                    timeout: timeout
                                     reauthorization_request_limit: reauthorization_request_limit
-                                    unauthorized: Subclass of AvdModel.
-                                    eapol: Subclass of AvdModel.
+                                    unauthorized: unauthorized
+                                    eapol: eapol
                                     aaa: Subclass of AvdModel.
 
                                 """
@@ -88533,6 +88041,13 @@ class EosDesigns(EosDesignsRootModel):
                                 Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                                 _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}, "priority": {"type": int}}
                                 type: Type | None
+                                """
+                                When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                When
+                                `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                `mac` configure the referenced ACL from `mac_acls`.
+                                """
                                 name: str | None
                                 """ACL name."""
                                 priority: int | None
@@ -88553,7 +88068,12 @@ class EosDesigns(EosDesignsRootModel):
                                         Subclass of AvdModel.
 
                                         Args:
-                                            type: type
+                                            type:
+                                               When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                               of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                               When
+                                               `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                               `mac` configure the referenced ACL from `mac_acls`.
                                             name: ACL name.
                                             priority: priority
 
@@ -88597,6 +88117,13 @@ class EosDesigns(EosDesignsRootModel):
                                 Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                                 _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}}
                                 type: Type | None
+                                """
+                                When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                When
+                                `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                `mac` configure the referenced ACL from `mac_acls`.
+                                """
                                 name: str | None
                                 """ACL name."""
 
@@ -88610,7 +88137,12 @@ class EosDesigns(EosDesignsRootModel):
                                         Subclass of AvdModel.
 
                                         Args:
-                                            type: type
+                                            type:
+                                               When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                               of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                               When
+                                               `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                               `mac` configure the referenced ACL from `mac_acls`.
                                             name: ACL name.
 
                                         """
@@ -88887,6 +88419,7 @@ class EosDesigns(EosDesignsRootModel):
                         "switches": {"type": Switches},
                         "endpoint_ports": {"type": EndpointPorts},
                         "descriptions": {"type": Descriptions},
+                        "switch_ipv4_addresses": {"type": SwitchIpv4Addresses},
                         "subinterfaces": {"type": Subinterfaces},
                         "port_channel": {"type": PortChannel},
                         "speed": {"type": str},
@@ -88930,30 +88463,34 @@ class EosDesigns(EosDesignsRootModel):
                     switch_ports: SwitchPorts
                     """
                     List of switch interfaces.
-                    The lists `endpoint_ports`, `switch_ports`, and `switches` must have the
-                    same length.
+                    The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                    `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                    Subclass of AvdList with `str` items.
+                    Subclass of AvdList with `str`
+                    items.
                     """
                     switches: Switches
                     """
                     List of switches.
-                    The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same
-                    length.
+                    The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                    `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                    Subclass of AvdList with `str` items.
+                    Subclass of AvdList with `str`
+                    items.
                     """
                     endpoint_ports: EndpointPorts
                     """
                     Endpoint ports is used for description, required unless `description` or `descriptions` is set.
                     The
-                    lists `endpoint_ports`, `switch_ports`, `descriptions` and `switches` must have the same length.
+                    lists `endpoint_ports`, `switch_ports`, `descriptions`, `switches`, and `switch_ipv4_addresses`
+                    (when used) must have the same length.
                     Each list item is one switchport.
 
 
-                    Subclass of AvdList with `str` items.
+                    Subclass of AvdList with
+                    `str` items.
                     """
                     descriptions: Descriptions
                     """
@@ -88974,6 +88511,16 @@ class EosDesigns(EosDesignsRootModel):
 
                     Subclass of AvdList with `str`
                     items.
+                    """
+                    switch_ipv4_addresses: SwitchIpv4Addresses
+                    """
+                    List of IPv4 addresses for the switch ports.
+                    Required with `mode: routed` and not supported with
+                    other modes.
+                    The lists `switch_ipv4_addresses`, `switch_ports`, and `switches` must have the same
+                    length.
+
+                    Subclass of AvdList with `str` items.
                     """
                     subinterfaces: Subinterfaces
                     """
@@ -89027,7 +88574,22 @@ class EosDesigns(EosDesignsRootModel):
                     Default value: `True`
                     """
                     mode: Mode | None
-                    """Interface mode."""
+                    """
+                    Interface mode.
+                    `routed` configures a routed port in the default VRF with the addresses from
+                    `switch_ipv4_addresses`.
+                    Routed ports are only supported on non-WAN nodes with:
+                      -
+                    `underlay_router: true`
+                      - `overlay_routing_protocol: none`
+                      - `underlay_routing_protocol` set to
+                    `ebgp` or `ospf`
+                      - `uplink_type` set to `p2p` or `p2p-vrfs`
+                      - `underlay_routing_protocol: ebgp`
+                    not combined with `underlay_ipv6_numbered: true`
+                    L3 port-channels, L3 subinterfaces, and L2 settings
+                    that do not apply to routed ports are not supported.
+                    """
                     mtu: int | None
                     l2_mtu: int | None
                     """"l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI."""
@@ -89194,6 +88756,7 @@ class EosDesigns(EosDesignsRootModel):
                             switches: Switches | UndefinedType = Undefined,
                             endpoint_ports: EndpointPorts | UndefinedType = Undefined,
                             descriptions: Descriptions | UndefinedType = Undefined,
+                            switch_ipv4_addresses: SwitchIpv4Addresses | UndefinedType = Undefined,
                             subinterfaces: Subinterfaces | UndefinedType = Undefined,
                             port_channel: PortChannel | UndefinedType = Undefined,
                             speed: Speed | UndefinedType | None = Undefined,
@@ -89243,26 +88806,30 @@ class EosDesigns(EosDesignsRootModel):
                             Args:
                                 switch_ports:
                                    List of switch interfaces.
-                                   The lists `endpoint_ports`, `switch_ports`, and `switches` must have the
-                                   same length.
+                                   The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                                   `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                                   Subclass of AvdList with `str` items.
+                                   Subclass of AvdList with `str`
+                                   items.
                                 switches:
                                    List of switches.
-                                   The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same
-                                   length.
+                                   The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                                   `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                                   Subclass of AvdList with `str` items.
+                                   Subclass of AvdList with `str`
+                                   items.
                                 endpoint_ports:
                                    Endpoint ports is used for description, required unless `description` or `descriptions` is set.
                                    The
-                                   lists `endpoint_ports`, `switch_ports`, `descriptions` and `switches` must have the same length.
+                                   lists `endpoint_ports`, `switch_ports`, `descriptions`, `switches`, and `switch_ipv4_addresses`
+                                   (when used) must have the same length.
                                    Each list item is one switchport.
 
 
-                                   Subclass of AvdList with `str` items.
+                                   Subclass of AvdList with
+                                   `str` items.
                                 descriptions:
                                    Unique description per port. When set, takes priority over description.
                                    This can be a template using
@@ -89281,6 +88848,14 @@ class EosDesigns(EosDesignsRootModel):
 
                                    Subclass of AvdList with `str`
                                    items.
+                                switch_ipv4_addresses:
+                                   List of IPv4 addresses for the switch ports.
+                                   Required with `mode: routed` and not supported with
+                                   other modes.
+                                   The lists `switch_ipv4_addresses`, `switch_ports`, and `switches` must have the same
+                                   length.
+
+                                   Subclass of AvdList with `str` items.
                                 subinterfaces:
                                    L2 Subinterfaces
                                    Subinterfaces are only supported on routed Ethernet interfaces, which means they
@@ -89319,7 +88894,21 @@ class EosDesigns(EosDesignsRootModel):
                                 enabled:
                                    Administrative state, setting to false will set the port to 'shutdown' in the intended
                                    configuration.
-                                mode: Interface mode.
+                                mode:
+                                   Interface mode.
+                                   `routed` configures a routed port in the default VRF with the addresses from
+                                   `switch_ipv4_addresses`.
+                                   Routed ports are only supported on non-WAN nodes with:
+                                     -
+                                   `underlay_router: true`
+                                     - `overlay_routing_protocol: none`
+                                     - `underlay_routing_protocol` set to
+                                   `ebgp` or `ospf`
+                                     - `uplink_type` set to `p2p` or `p2p-vrfs`
+                                     - `underlay_routing_protocol: ebgp`
+                                   not combined with `underlay_ipv6_numbered: true`
+                                   L3 port-channels, L3 subinterfaces, and L2 settings
+                                   that do not apply to routed ports are not supported.
                                 mtu: mtu
                                 l2_mtu: "l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI.
                                 l2_mru: "l2_mru" should only be defined for platforms supporting the "l2 mru" CLI.
@@ -95526,6 +95115,13 @@ class EosDesigns(EosDesignsRootModel):
                                     Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                                     _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}, "priority": {"type": int}}
                                     type: Type | None
+                                    """
+                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                    When
+                                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                    `mac` configure the referenced ACL from `mac_acls`.
+                                    """
                                     name: str | None
                                     """ACL name."""
                                     priority: int | None
@@ -95546,7 +95142,12 @@ class EosDesigns(EosDesignsRootModel):
                                             Subclass of AvdModel.
 
                                             Args:
-                                                type: type
+                                                type:
+                                                   When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                                   of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                                   When
+                                                   `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                                   `mac` configure the referenced ACL from `mac_acls`.
                                                 name: ACL name.
                                                 priority: priority
 
@@ -95590,6 +95191,13 @@ class EosDesigns(EosDesignsRootModel):
                                     Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                                     _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}}
                                     type: Type | None
+                                    """
+                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                    When
+                                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                    `mac` configure the referenced ACL from `mac_acls`.
+                                    """
                                     name: str | None
                                     """ACL name."""
 
@@ -95605,7 +95213,12 @@ class EosDesigns(EosDesignsRootModel):
                                             Subclass of AvdModel.
 
                                             Args:
-                                                type: type
+                                                type:
+                                                   When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                                   of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                                   When
+                                                   `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                                   `mac` configure the referenced ACL from `mac_acls`.
                                                 name: ACL name.
 
                                             """
@@ -125656,6 +125269,7 @@ class EosDesigns(EosDesignsRootModel):
                     {
                         "platforms": ["VEOS", "VEOS-LAB", "vEOS", "vEOS-lab"],
                         "feature_support": {
+                            "address_locking": {"ipv6_enforcement_disabled": False, "ipv6_ethernet_interface": False, "ipv6_vlan": False},
                             "dot1x_mac_based_access_list": False,
                             "bgp_update_wait_for_convergence": False,
                             "bgp_update_wait_install": False,
@@ -125700,6 +125314,7 @@ class EosDesigns(EosDesignsRootModel):
                     {
                         "platforms": ["CEOS", "cEOS", "ceos", "cEOSLab"],
                         "feature_support": {
+                            "address_locking": {"ipv6_enforcement_disabled": False, "ipv6_ethernet_interface": False, "ipv6_vlan": False},
                             "dot1x_mac_based_access_list": False,
                             "bgp_update_wait_for_convergence": False,
                             "bgp_update_wait_install": False,
@@ -126353,6 +125968,15 @@ class EosDesigns(EosDesignsRootModel):
     cv_settings: CvSettings
     """
     Settings for CloudVision telemetry streaming and provisioning.
+    After resolving profile and global
+    settings, each device with at least one CVaaS or on-premises CloudVision cluster must have at least
+    one server
+    in `ntp_settings.servers`.
+    At least one server in `dns_settings.servers` is also required
+    if the device has a CVaaS cluster or if any on-premises server is configured with a
+    DNS name.
+    AVD
+    uses `cvaas.clusters` only when `cvaas.enabled` is `true`.
 
     Subclass of AvdModel.
     """
@@ -126985,9 +126609,13 @@ class EosDesigns(EosDesignsRootModel):
     or using
     `dot1x.authentication_failure.allow_access_list` under connected endpoints, network ports, and port
     profiles.
-    They will only be configured on devices where they are in use.
-    They can also be referenced
-    using `management_eapi.vrfs[].ipv4_acl` when
+    They can also be referenced using `dot1x.aaa.unresponsive.action.traffic_allow_ipv4_acl`
+    under connected endpoints, network ports, and port profiles.
+    Field substitution is not supported for
+    `dot1x.aaa.unresponsive.action` references.
+    They will only be configured on devices where they are
+    in use.
+    They can also be referenced using `management_eapi.vrfs[].ipv4_acl` when
     `avd_design_future.configure_management_eapi_ipv4_acl_from_catalog` is enabled.
     Field substitution
     is not supported for eAPI references.
@@ -126996,36 +126624,47 @@ class EosDesigns(EosDesignsRootModel):
     `avd_design_future.configure_ssh_settings_vrfs_ipv4_acl_from_catalog` is enabled.
     Field substitution
     is not supported for `ssh_settings` references.
+    They can also be referenced using
+    `snmp_settings.vrfs[].ipv4_acl` when
+    `avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog` is enabled.
+    Field
+    substitution is not supported for `snmp_settings` references.
+    Monitor sessions can also reference
+    these access-lists via `source_settings.access_group` or `session_settings.access_group` when
+    `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled and the access-group
+    `type` is `ip`.
+    Field substitution is not supported for `monitor_sessions` references.
 
-    The substitution is useful when assigning the same
-    access-list on multiple interfaces where certain fields require unique values.
-    When using
-    substitution, the interface name will be appended to the ACL name.
+    The
+    substitution is useful when assigning the same access-list on multiple interfaces where certain
+    fields require unique values.
+    When using substitution, the interface name will be appended to the
+    ACL name.
 
-    The "interface_ip" substitution
-    field is resolved per interface type:
-    - For SVIs: resolved from `ip_address`. If not set,
-    `ip_address_virtual` is used as a fallback.
-    - For network services L3 interfaces: resolved from the
-    node's entry in `ip_addresses`.
-    - For network services L3 port-channels: resolved from `ip_address`.
-    - For node type L3 interfaces and L3 port-channels: resolved from `ip_address`. If set to "dhcp" and
-    `dhcp_ip` is set for the interface, `dhcp_ip` is used.
-    If the required field is not set, the
-    substitution will fail with an error.
-
-    The "peer_ip" substitution field is resolved per interface
-    type:
-    - For SVIs: not supported. Substitution will fail with an error if used.
+    The "interface_ip" substitution field is resolved per interface type:
+    - For SVIs:
+    resolved from `ip_address`. If not set, `ip_address_virtual` is used as a fallback.
     - For network
-    services L3 interfaces and L3 port-channels: not supported. Substitution will fail with an error if
+    services L3 interfaces: resolved from the node's entry in `ip_addresses`.
+    - For network services L3
+    port-channels: resolved from `ip_address`.
+    - For node type L3 interfaces and L3 port-channels:
+    resolved from `ip_address`. If set to "dhcp" and `dhcp_ip` is set for the interface, `dhcp_ip` is
     used.
-    - For node type L3 interfaces and L3 port-channels: resolved from `peer_ip`.
-    If `peer_ip` is
-    not set on the interface, the substitution will fail with an error.
+    If the required field is not set, the substitution will fail with an error.
 
-    Subclass of AvdIndexedList with
-    `Ipv4AclsItem` items. Primary key is `name` (`str`).
+    The "peer_ip"
+    substitution field is resolved per interface type:
+    - For SVIs: not supported. Substitution will fail
+    with an error if used.
+    - For network services L3 interfaces and L3 port-channels: not supported.
+    Substitution will fail with an error if used.
+    - For node type L3 interfaces and L3 port-channels:
+    resolved from `peer_ip`.
+    If `peer_ip` is not set on the interface, the substitution will fail with
+    an error.
+
+    Subclass of AvdIndexedList with `Ipv4AclsItem` items. Primary key is `name` (`str`).
     """
     ipv4_prefix_list_catalog: Ipv4PrefixListCatalog
     """
@@ -127210,11 +126849,15 @@ class EosDesigns(EosDesignsRootModel):
     """
     MAC access-lists.
     These can be referenced under `network_ports/connected_endpoints`.
-    A MAC ACL is
-    only configured when it is referenced.
+    Monitor
+    sessions can also reference MAC access-lists via `source_settings.access_group` or
+    `session_settings.access_group` when
+    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled and the access-group
+    `type` is `mac`.
+    A MAC ACL is only configured when it is referenced.
 
-    Subclass of AvdIndexedList with `MacAclsItem` items. Primary
-    key is `name` (`str`).
+    Subclass of AvdIndexedList
+    with `MacAclsItem` items. Primary key is `name` (`str`).
     """
     mac_address_table: EosCliConfigGen.MacAddressTable
     management_eapi: ManagementEapi
@@ -127740,7 +127383,7 @@ class EosDesigns(EosDesignsRootModel):
 
     Subclass of AvdList with `PlatformSettingsItem` items.
 
-    Default value: `lambda cls: coerce_type([{"platforms": ["default"], "feature_support": {"queue_monitor_length_notify": False}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7050X3"], "feature_support": {"queue_monitor_length_notify": False, "sflow_subinterfaces": False, "subinterface_mtu": False, "per_interface_l2_mru": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "trident_forwarding_table_partition": "flexible exact-match 16384 l2-shared 98304 l3-shared 131072", "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720XP"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "sflow_subinterfaces": False, "subinterface_mtu": False, "per_interface_l2_mru": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "trident_forwarding_table_partition": "flexible exact-match 16000 l2-shared 18000 l3-shared 22000", "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["750", "755", "758"], "management_interface": "Management0", "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DP", "720DP-24S"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DP-48S"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["722XP"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["710P"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DP-24ZS", "720DP-48ZS"], "feature_support": {"queue_monitor_length_notify": False, "poe": True, "subinterface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DF"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DT", "720DT-48S", "7010TX"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "tap_port_init": {"recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DT-24S"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7060X5"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mru": False, "hardware_counter_features": {"acl": False, "decap_group": False, "directflow": False, "ecn": False, "flow_spec": False, "mpls_interface": False, "mpls_lfib": False, "mpls_tunnel": False, "multicast": False, "nexthop": False, "pbr": False, "pdp": False, "policing_interface": False, "qos": False, "qos_dual_rate_policer": False, "route": False, "routed_port": False, "segment_security": False, "tapagg": False, "traffic_class": False, "traffic_policy": False, "vlan": False}, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7280R"], "lag_hardware_only": True, "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7280R2"], "lag_hardware_only": True, "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7020R"], "lag_hardware_only": True, "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7280R3"], "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "transceiver_adapter": {"detection": False, "recovery": False}}, "subinterface_monitor_session": False}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7388X5"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mru": False, "hardware_counter_features": {"acl": False, "decap_group": False, "directflow": False, "ecn": False, "flow_spec": False, "mpls_interface": False, "mpls_lfib": False, "mpls_tunnel": False, "multicast": False, "nexthop": False, "pbr": False, "pdp": False, "policing_interface": False, "qos": False, "qos_dual_rate_policer": False, "route": False, "routed_port": False, "segment_security": False, "tapagg": False, "traffic_class": False, "traffic_policy": False, "vlan": False}, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}}, "management_interface": "Management0", "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7500R"], "lag_hardware_only": True, "management_interface": "Management0", "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7500R2"], "lag_hardware_only": True, "management_interface": "Management0", "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7500R3"], "management_interface": "Management0", "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"per_interface_l2_mtu": False, "evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}, "subinterface_monitor_session": False}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7800R3"], "management_interface": "Management0", "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"per_interface_l2_mtu": False, "evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}, "subinterface_monitor_session": False}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7358X4"], "management_interface": "Management1/1", "reload_delay": {"mlag": 300, "non_mlag": 330}, "feature_support": {"queue_monitor_length_notify": False, "interface_storm_control": True, "subinterface_mtu": False, "per_interface_l2_mru": False, "bgp_update_wait_for_convergence": True, "bgp_update_wait_install": True, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7368X4"], "management_interface": "Management0", "reload_delay": {"mlag": 300, "non_mlag": 330}, "feature_support": {"subinterface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7300X3"], "management_interface": "Management0", "reload_delay": {"mlag": 1200, "non_mlag": 1320}, "feature_support": {"subinterface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}, "xcvr_misconfigured": {"detection": False, "recovery": False}, "xcvr_overheat": {"detection": False, "recovery": False}, "xcvr_power_unsupported": {"detection": False, "recovery": False}, "xcvr_unsupported": {"recovery": False}}}, "trident_forwarding_table_partition": "flexible exact-match 16384 l2-shared 98304 l3-shared 131072", "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["VEOS", "VEOS-LAB", "vEOS", "vEOS-lab"], "feature_support": {"dot1x_mac_based_access_list": False, "bgp_update_wait_for_convergence": False, "bgp_update_wait_install": False, "interface_storm_control": False, "explicit_interface_speed_auto_mode": False, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_l2_mtu": False, "per_interface_l2_mru": False, "evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "sflow_subinterfaces": False, "hardware_validation": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}, "xcvr_misconfigured": {"detection": False, "recovery": False}, "xcvr_overheat": {"detection": False, "recovery": False}, "xcvr_power_unsupported": {"detection": False, "recovery": False}, "xcvr_unsupported": {"recovery": False}}, "subinterface_monitor_session": False}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"act_node_type": "veos"}}, {"platforms": ["CEOS", "cEOS", "ceos", "cEOSLab"], "feature_support": {"dot1x_mac_based_access_list": False, "bgp_update_wait_for_convergence": False, "bgp_update_wait_install": False, "interface_storm_control": False, "explicit_interface_speed_auto_mode": False, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_l2_mtu": False, "per_interface_l2_mru": False, "evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "sflow_subinterfaces": False, "hardware_validation": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}, "xcvr_misconfigured": {"detection": False, "recovery": False}, "xcvr_overheat": {"detection": False, "recovery": False}, "xcvr_power_unsupported": {"detection": False, "recovery": False}, "xcvr_unsupported": {"recovery": False}}, "subinterface_monitor_session": False}, "management_interface": "Management1", "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"act_node_type": "veos"}}, {"platforms": ["CloudEOS"], "feature_support": {"dot1x_mac_based_access_list": False, "bgp_update_wait_install": False, "interface_storm_control": False, "explicit_interface_speed_auto_mode": False, "per_interface_l2_mru": False, "queue_monitor_length_notify": False, "sflow": False, "hardware_validation": False, "errdisable_causes": {"acl": {"detection": False, "recovery": False}, "dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}, "xcvr_misconfigured": {"detection": False, "recovery": False}, "xcvr_overheat": {"detection": False, "recovery": False}, "xcvr_power_unsupported": {"detection": False, "recovery": False}, "xcvr_unsupported": {"recovery": False}}, "subinterface_monitor_session": False}, "p2p_uplinks_mtu": 9194, "digital_twin": {"act_node_type": "cloudeos"}}, {"platforms": ["AWE-5310", "AWE-7230R"], "feature_support": {"bgp_update_wait_for_convergence": True, "bgp_update_wait_install": False, "interface_storm_control": False, "queue_monitor_length_notify": False, "subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mru": False, "platform_sfe_interface_profile": {"supported": True, "max_rx_queues": 6}, "sflow": False, "errdisable_causes": {"acl": {"detection": False, "recovery": False}, "dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "management_interface": "Management1/1", "p2p_uplinks_mtu": 9194, "digital_twin": {"platform": "CloudEOS"}}, {"platforms": ["AWE-5510", "AWE-7250R"], "feature_support": {"bgp_update_wait_for_convergence": True, "bgp_update_wait_install": False, "interface_storm_control": False, "queue_monitor_length_notify": False, "subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mru": False, "platform_sfe_interface_profile": {"supported": True, "max_rx_queues": 16}, "sflow": False, "errdisable_causes": {"acl": {"detection": False, "recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "management_interface": "Management1/1", "p2p_uplinks_mtu": 9194, "digital_twin": {"platform": "CloudEOS"}}, {"platforms": ["AWE-7220R"], "feature_support": {"bgp_update_wait_for_convergence": True, "bgp_update_wait_install": False, "interface_storm_control": False, "queue_monitor_length_notify": False, "poe": True, "per_interface_l2_mru": False, "sflow": False, "errdisable_causes": {"acl": {"detection": False, "recovery": False}, "dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}, "subinterface_monitor_session": False}, "management_interface": "Management1", "p2p_uplinks_mtu": 9194, "digital_twin": {"platform": "CloudEOS"}}], target_type=cls)`
+    Default value: `lambda cls: coerce_type([{"platforms": ["default"], "feature_support": {"queue_monitor_length_notify": False}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7050X3"], "feature_support": {"queue_monitor_length_notify": False, "sflow_subinterfaces": False, "subinterface_mtu": False, "per_interface_l2_mru": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "trident_forwarding_table_partition": "flexible exact-match 16384 l2-shared 98304 l3-shared 131072", "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720XP"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "sflow_subinterfaces": False, "subinterface_mtu": False, "per_interface_l2_mru": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "trident_forwarding_table_partition": "flexible exact-match 16000 l2-shared 18000 l3-shared 22000", "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["750", "755", "758"], "management_interface": "Management0", "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DP", "720DP-24S"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DP-48S"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["722XP"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["710P"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DP-24ZS", "720DP-48ZS"], "feature_support": {"queue_monitor_length_notify": False, "poe": True, "subinterface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DF"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DT", "720DT-48S", "7010TX"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "tap_port_init": {"recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DT-24S"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7060X5"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mru": False, "hardware_counter_features": {"acl": False, "decap_group": False, "directflow": False, "ecn": False, "flow_spec": False, "mpls_interface": False, "mpls_lfib": False, "mpls_tunnel": False, "multicast": False, "nexthop": False, "pbr": False, "pdp": False, "policing_interface": False, "qos": False, "qos_dual_rate_policer": False, "route": False, "routed_port": False, "segment_security": False, "tapagg": False, "traffic_class": False, "traffic_policy": False, "vlan": False}, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7280R"], "lag_hardware_only": True, "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7280R2"], "lag_hardware_only": True, "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7020R"], "lag_hardware_only": True, "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7280R3"], "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "transceiver_adapter": {"detection": False, "recovery": False}}, "subinterface_monitor_session": False}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7388X5"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mru": False, "hardware_counter_features": {"acl": False, "decap_group": False, "directflow": False, "ecn": False, "flow_spec": False, "mpls_interface": False, "mpls_lfib": False, "mpls_tunnel": False, "multicast": False, "nexthop": False, "pbr": False, "pdp": False, "policing_interface": False, "qos": False, "qos_dual_rate_policer": False, "route": False, "routed_port": False, "segment_security": False, "tapagg": False, "traffic_class": False, "traffic_policy": False, "vlan": False}, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}}, "management_interface": "Management0", "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7500R"], "lag_hardware_only": True, "management_interface": "Management0", "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7500R2"], "lag_hardware_only": True, "management_interface": "Management0", "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7500R3"], "management_interface": "Management0", "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"per_interface_l2_mtu": False, "evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}, "subinterface_monitor_session": False}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7800R3"], "management_interface": "Management0", "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"per_interface_l2_mtu": False, "evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}, "subinterface_monitor_session": False}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7358X4"], "management_interface": "Management1/1", "reload_delay": {"mlag": 300, "non_mlag": 330}, "feature_support": {"queue_monitor_length_notify": False, "interface_storm_control": True, "subinterface_mtu": False, "per_interface_l2_mru": False, "bgp_update_wait_for_convergence": True, "bgp_update_wait_install": True, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7368X4"], "management_interface": "Management0", "reload_delay": {"mlag": 300, "non_mlag": 330}, "feature_support": {"subinterface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7300X3"], "management_interface": "Management0", "reload_delay": {"mlag": 1200, "non_mlag": 1320}, "feature_support": {"subinterface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}, "xcvr_misconfigured": {"detection": False, "recovery": False}, "xcvr_overheat": {"detection": False, "recovery": False}, "xcvr_power_unsupported": {"detection": False, "recovery": False}, "xcvr_unsupported": {"recovery": False}}}, "trident_forwarding_table_partition": "flexible exact-match 16384 l2-shared 98304 l3-shared 131072", "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["VEOS", "VEOS-LAB", "vEOS", "vEOS-lab"], "feature_support": {"address_locking": {"ipv6_enforcement_disabled": False, "ipv6_ethernet_interface": False, "ipv6_vlan": False}, "dot1x_mac_based_access_list": False, "bgp_update_wait_for_convergence": False, "bgp_update_wait_install": False, "interface_storm_control": False, "explicit_interface_speed_auto_mode": False, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_l2_mtu": False, "per_interface_l2_mru": False, "evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "sflow_subinterfaces": False, "hardware_validation": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}, "xcvr_misconfigured": {"detection": False, "recovery": False}, "xcvr_overheat": {"detection": False, "recovery": False}, "xcvr_power_unsupported": {"detection": False, "recovery": False}, "xcvr_unsupported": {"recovery": False}}, "subinterface_monitor_session": False}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"act_node_type": "veos"}}, {"platforms": ["CEOS", "cEOS", "ceos", "cEOSLab"], "feature_support": {"address_locking": {"ipv6_enforcement_disabled": False, "ipv6_ethernet_interface": False, "ipv6_vlan": False}, "dot1x_mac_based_access_list": False, "bgp_update_wait_for_convergence": False, "bgp_update_wait_install": False, "interface_storm_control": False, "explicit_interface_speed_auto_mode": False, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_l2_mtu": False, "per_interface_l2_mru": False, "evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "sflow_subinterfaces": False, "hardware_validation": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}, "xcvr_misconfigured": {"detection": False, "recovery": False}, "xcvr_overheat": {"detection": False, "recovery": False}, "xcvr_power_unsupported": {"detection": False, "recovery": False}, "xcvr_unsupported": {"recovery": False}}, "subinterface_monitor_session": False}, "management_interface": "Management1", "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"act_node_type": "veos"}}, {"platforms": ["CloudEOS"], "feature_support": {"dot1x_mac_based_access_list": False, "bgp_update_wait_install": False, "interface_storm_control": False, "explicit_interface_speed_auto_mode": False, "per_interface_l2_mru": False, "queue_monitor_length_notify": False, "sflow": False, "hardware_validation": False, "errdisable_causes": {"acl": {"detection": False, "recovery": False}, "dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}, "xcvr_misconfigured": {"detection": False, "recovery": False}, "xcvr_overheat": {"detection": False, "recovery": False}, "xcvr_power_unsupported": {"detection": False, "recovery": False}, "xcvr_unsupported": {"recovery": False}}, "subinterface_monitor_session": False}, "p2p_uplinks_mtu": 9194, "digital_twin": {"act_node_type": "cloudeos"}}, {"platforms": ["AWE-5310", "AWE-7230R"], "feature_support": {"bgp_update_wait_for_convergence": True, "bgp_update_wait_install": False, "interface_storm_control": False, "queue_monitor_length_notify": False, "subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mru": False, "platform_sfe_interface_profile": {"supported": True, "max_rx_queues": 6}, "sflow": False, "errdisable_causes": {"acl": {"detection": False, "recovery": False}, "dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "management_interface": "Management1/1", "p2p_uplinks_mtu": 9194, "digital_twin": {"platform": "CloudEOS"}}, {"platforms": ["AWE-5510", "AWE-7250R"], "feature_support": {"bgp_update_wait_for_convergence": True, "bgp_update_wait_install": False, "interface_storm_control": False, "queue_monitor_length_notify": False, "subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mru": False, "platform_sfe_interface_profile": {"supported": True, "max_rx_queues": 16}, "sflow": False, "errdisable_causes": {"acl": {"detection": False, "recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "management_interface": "Management1/1", "p2p_uplinks_mtu": 9194, "digital_twin": {"platform": "CloudEOS"}}, {"platforms": ["AWE-7220R"], "feature_support": {"bgp_update_wait_for_convergence": True, "bgp_update_wait_install": False, "interface_storm_control": False, "queue_monitor_length_notify": False, "poe": True, "per_interface_l2_mru": False, "sflow": False, "errdisable_causes": {"acl": {"detection": False, "recovery": False}, "dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}, "subinterface_monitor_session": False}, "management_interface": "Management1", "p2p_uplinks_mtu": 9194, "digital_twin": {"platform": "CloudEOS"}}], target_type=cls)`
     """
     platform_speed_groups: PlatformSpeedGroups
     """
@@ -127764,9 +127407,17 @@ class EosDesigns(EosDesignsRootModel):
     port_profiles: PortProfiles
     """
     Optional profiles to share common settings for connected_endpoints and/or network_ports.
-    Keys are
-    the same used under endpoints adapters. Keys defined under endpoints adapters take precedence.
-    Subclass of AvdIndexedList with `PortProfilesItem` items. Primary key is `profile` (`str`).
+    Profiles
+    support the shared settings of connected endpoint adapters and network ports.
+    The per-port keys
+    `switches`, `switch_ports`, `endpoint_ports`, `descriptions`, `switch_ipv4_addresses` and the
+    adapter `subinterfaces` cannot be set in profiles.
+    Keys defined under connected endpoint adapters or
+    network ports take precedence.
+
+
+    Subclass of AvdIndexedList with `PortProfilesItem` items. Primary
+    key is `profile` (`str`).
     """
     ptp_profiles: PtpProfiles
     """
@@ -128818,6 +128469,15 @@ class EosDesigns(EosDesignsRootModel):
                    in a common group_vars file.
                 cv_settings:
                    Settings for CloudVision telemetry streaming and provisioning.
+                   After resolving profile and global
+                   settings, each device with at least one CVaaS or on-premises CloudVision cluster must have at least
+                   one server
+                   in `ntp_settings.servers`.
+                   At least one server in `dns_settings.servers` is also required
+                   if the device has a CVaaS cluster or if any on-premises server is configured with a
+                   DNS name.
+                   AVD
+                   uses `cvaas.clusters` only when `cvaas.enabled` is `true`.
 
                    Subclass of AvdModel.
                 cv_settings_profiles:
@@ -129282,9 +128942,13 @@ class EosDesigns(EosDesignsRootModel):
                    or using
                    `dot1x.authentication_failure.allow_access_list` under connected endpoints, network ports, and port
                    profiles.
-                   They will only be configured on devices where they are in use.
-                   They can also be referenced
-                   using `management_eapi.vrfs[].ipv4_acl` when
+                   They can also be referenced using `dot1x.aaa.unresponsive.action.traffic_allow_ipv4_acl`
+                   under connected endpoints, network ports, and port profiles.
+                   Field substitution is not supported for
+                   `dot1x.aaa.unresponsive.action` references.
+                   They will only be configured on devices where they are
+                   in use.
+                   They can also be referenced using `management_eapi.vrfs[].ipv4_acl` when
                    `avd_design_future.configure_management_eapi_ipv4_acl_from_catalog` is enabled.
                    Field substitution
                    is not supported for eAPI references.
@@ -129293,36 +128957,47 @@ class EosDesigns(EosDesignsRootModel):
                    `avd_design_future.configure_ssh_settings_vrfs_ipv4_acl_from_catalog` is enabled.
                    Field substitution
                    is not supported for `ssh_settings` references.
+                   They can also be referenced using
+                   `snmp_settings.vrfs[].ipv4_acl` when
+                   `avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog` is enabled.
+                   Field
+                   substitution is not supported for `snmp_settings` references.
+                   Monitor sessions can also reference
+                   these access-lists via `source_settings.access_group` or `session_settings.access_group` when
+                   `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled and the access-group
+                   `type` is `ip`.
+                   Field substitution is not supported for `monitor_sessions` references.
 
-                   The substitution is useful when assigning the same
-                   access-list on multiple interfaces where certain fields require unique values.
-                   When using
-                   substitution, the interface name will be appended to the ACL name.
+                   The
+                   substitution is useful when assigning the same access-list on multiple interfaces where certain
+                   fields require unique values.
+                   When using substitution, the interface name will be appended to the
+                   ACL name.
 
-                   The "interface_ip" substitution
-                   field is resolved per interface type:
-                   - For SVIs: resolved from `ip_address`. If not set,
-                   `ip_address_virtual` is used as a fallback.
-                   - For network services L3 interfaces: resolved from the
-                   node's entry in `ip_addresses`.
-                   - For network services L3 port-channels: resolved from `ip_address`.
-                   - For node type L3 interfaces and L3 port-channels: resolved from `ip_address`. If set to "dhcp" and
-                   `dhcp_ip` is set for the interface, `dhcp_ip` is used.
-                   If the required field is not set, the
-                   substitution will fail with an error.
-
-                   The "peer_ip" substitution field is resolved per interface
-                   type:
-                   - For SVIs: not supported. Substitution will fail with an error if used.
+                   The "interface_ip" substitution field is resolved per interface type:
+                   - For SVIs:
+                   resolved from `ip_address`. If not set, `ip_address_virtual` is used as a fallback.
                    - For network
-                   services L3 interfaces and L3 port-channels: not supported. Substitution will fail with an error if
+                   services L3 interfaces: resolved from the node's entry in `ip_addresses`.
+                   - For network services L3
+                   port-channels: resolved from `ip_address`.
+                   - For node type L3 interfaces and L3 port-channels:
+                   resolved from `ip_address`. If set to "dhcp" and `dhcp_ip` is set for the interface, `dhcp_ip` is
                    used.
-                   - For node type L3 interfaces and L3 port-channels: resolved from `peer_ip`.
-                   If `peer_ip` is
-                   not set on the interface, the substitution will fail with an error.
+                   If the required field is not set, the substitution will fail with an error.
 
-                   Subclass of AvdIndexedList with
-                   `Ipv4AclsItem` items. Primary key is `name` (`str`).
+                   The "peer_ip"
+                   substitution field is resolved per interface type:
+                   - For SVIs: not supported. Substitution will fail
+                   with an error if used.
+                   - For network services L3 interfaces and L3 port-channels: not supported.
+                   Substitution will fail with an error if used.
+                   - For node type L3 interfaces and L3 port-channels:
+                   resolved from `peer_ip`.
+                   If `peer_ip` is not set on the interface, the substitution will fail with
+                   an error.
+
+                   Subclass of AvdIndexedList with `Ipv4AclsItem` items. Primary key is `name` (`str`).
                 ipv4_prefix_list_catalog:
                    IPv4 prefix-list catalog.
                    Note: Entries defined in `ipv4_prefix_list_catalog` are only rendered in
@@ -129461,11 +129136,15 @@ class EosDesigns(EosDesignsRootModel):
                 mac_acls:
                    MAC access-lists.
                    These can be referenced under `network_ports/connected_endpoints`.
-                   A MAC ACL is
-                   only configured when it is referenced.
+                   Monitor
+                   sessions can also reference MAC access-lists via `source_settings.access_group` or
+                   `session_settings.access_group` when
+                   `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled and the access-group
+                   `type` is `mac`.
+                   A MAC ACL is only configured when it is referenced.
 
-                   Subclass of AvdIndexedList with `MacAclsItem` items. Primary
-                   key is `name` (`str`).
+                   Subclass of AvdIndexedList
+                   with `MacAclsItem` items. Primary key is `name` (`str`).
                 mac_address_table: mac_address_table
                 management_eapi:
                    Default is HTTPS management eAPI enabled.
@@ -129874,9 +129553,17 @@ class EosDesigns(EosDesignsRootModel):
                    Leafs within a POD (One l3ls topology).
                 port_profiles:
                    Optional profiles to share common settings for connected_endpoints and/or network_ports.
-                   Keys are
-                   the same used under endpoints adapters. Keys defined under endpoints adapters take precedence.
-                   Subclass of AvdIndexedList with `PortProfilesItem` items. Primary key is `profile` (`str`).
+                   Profiles
+                   support the shared settings of connected endpoint adapters and network ports.
+                   The per-port keys
+                   `switches`, `switch_ports`, `endpoint_ports`, `descriptions`, `switch_ipv4_addresses` and the
+                   adapter `subinterfaces` cannot be set in profiles.
+                   Keys defined under connected endpoint adapters or
+                   network ports take precedence.
+
+
+                   Subclass of AvdIndexedList with `PortProfilesItem` items. Primary
+                   key is `profile` (`str`).
                 ptp_profiles: Subclass of AvdIndexedList with `PtpProfilesItem` items. Primary key is `profile` (`str`).
                 ptp_settings:
                    Common PTP settings.

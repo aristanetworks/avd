@@ -76,8 +76,12 @@ class DigitalTwinMixin(Protocol):
                     node_type=digital_twin_node_type,
                     ip_addr=ip_addr,
                     version=version,
+                    act_instance_type=self.shared_utils.platform_settings.digital_twin.act_instance_type
+                    if self.structured_config_utils.current_act_node_supports_feature("instance_type")
+                    else None,
                     username=username,
                     password=password,
+                    act_legacy_eos_versioning=self.inputs.digital_twin.fabric.act_legacy_eos_versioning,
                 )
                 if self.structured_config_utils.current_act_node_supports_feature("internet_access") and (
                     act_internet_access := default(

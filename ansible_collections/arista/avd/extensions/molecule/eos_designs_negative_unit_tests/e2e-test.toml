@@ -25,6 +25,8 @@
 # output_dir = "intended"  # Directory where configs and structured_configs will be created. Relative to directory with this config file.
 # structured_config_suffix  = "yml"  # Suffix for structured config files. Accepts "yml", "yaml" or "json"
 inventory_file = "inventory/hosts.yml"
+# Exercise later-stage failures alongside devices with invalid inputs.
+continue_on_input_errors = true
 device_configs = false
 
 [documentation]
