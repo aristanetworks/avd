@@ -1,1 +1,1 @@
-pyavd._errors.AristaAvdInvalidInputsError: vtep_loopback_ipv4_pool is not set on 'missing-vtep-loopback-ipv4-pool' to get IP address for VTEP for host 'missing-vtep-loopback-ipv4-pool'.
+pyavd._errors.AristaAvdInvalidInputsError: vtep_loopback_ipv4_pool is not set to get IP address for VTEP for host 'missing-vtep-loopback-ipv4-pool'.
