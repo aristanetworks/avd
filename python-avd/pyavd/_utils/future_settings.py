@@ -44,7 +44,11 @@ FUTURE_SETTINGS = {
             "sort_snmp_acls_and_local_interfaces_by_vrf",
             "only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used",
         ),
-        (6, 6, 0): ("configure_management_eapi_ipv4_acl_from_catalog", "configure_ssh_settings_vrfs_ipv4_acl_from_catalog"),
+        (6, 6, 0): (
+            "configure_management_eapi_ipv4_acl_from_catalog",
+            "configure_monitor_session_ipv4_acl_from_catalog",
+            "configure_ssh_settings_vrfs_ipv4_acl_from_catalog",
+        ),
     },
     "eos_config_future": {
         (6, 1, 0): ("new_ip_radius_cli_order", "new_ip_tacacs_cli_order"),

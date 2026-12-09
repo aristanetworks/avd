@@ -1,3 +1,9 @@
+# Give root dependency groups a project identity for tool.uv.conflicts.
+[project]
+name = "avd-dev"
+version = "0"
+requires-python = ">=3.11"
+
 [dependency-groups]
 # pyavd minimal requirements when running from source
 dev = [
@@ -23,10 +29,10 @@ dev = [
     "gitpython>=3.1.57",  # for pyright check in CI for e2e script
 ]
 prek = [
-    "prek==0.5.11",
+    "prek==0.6.0",
 ]
 coverage = [
-    "coverage[toml]==7.17.5",
+    "coverage[toml]==7.18.0",
 ]
 release = [
     "build",
@@ -51,9 +57,8 @@ molecule = [
     "molecule>=26.4.0",
     "molecule-plugins[docker]>=25.8.12",
 ]
-# Keep these pins for Ansible 2.16.0 and 2.17 compatibility; newer releases exclude these versions.
+# Keep these tooling pins for Ansible 2.16 and 2.17 compatibility; CI selects the Ansible version.
 molecule-legacy = [
-    "ansible-core>=2.16.0,<2.18.0",
     "molecule==26.6.0",
     "ansible-compat==26.6.0",
     "molecule-plugins[docker]>=25.8.12",
@@ -81,6 +86,7 @@ benchmark = [
 ]
 
 [tool.uv]
+package = false
 required-version = ">=0.9.17"
 conflicts = [
     [{group = "molecule"}, {group = "molecule-legacy"}],

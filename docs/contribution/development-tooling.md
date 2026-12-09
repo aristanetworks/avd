@@ -83,6 +83,35 @@ make pyavd-editable-install
     You may be required to set `ansible_python_interpreter` in your Ansible inventory.
     For more information consult with the [Ansible documentation](https://docs.ansible.com/ansible/latest/reference_appendices/python_3_support.html#using-python-3-on-the-managed-machines-with-commands-and-playbooks).
 
+## Dependency lock maintenance
+
+The repository root and the `python-avd` workspace member share one checked-in `uv.lock`.
+After editing either project's dependencies, update and validate the lock from the repository root:
+
+```shell
+uv lock
+uv lock --check
+```
+
+Use a uv version satisfying `[tool.uv].required-version` in the root `pyproject.toml`.
+CI selects the latest version satisfying this requirement; Renovate uses the matching constraint in `.github/renovate.jsonc`.
+uv is installed separately from the development dependency groups.
+
+`uv lock` preserves existing locked versions where possible. Renovate's scheduled lock maintenance uses `uv lock --upgrade`
+to refresh all dependencies, subject to the repository's release-age settings.
+
+The PyAVD test matrix runs `uv sync --locked` to validate the shared lock against both manifests and install locked dependencies.
+The local coverage plugin is installed separately without resolving its dependencies again.
+Other `pip install` and `uv pip install` commands resolve dependencies independently and do not install from this lock.
+
+The `molecule-legacy` group pins Molecule and ansible-compat for compatibility with Ansible 2.16 and 2.17.
+It leaves the Ansible version to the caller so those tooling pins do not hold back Ansible in the shared lock.
+For example, to install the tooling with Ansible 2.17:
+
+```shell
+uv pip install --group molecule-legacy 'ansible-core>=2.17.0,<2.18.0'
+```
+
 ## Running from source
 
 Ansible-AVD is able to detect when it is running from source, and will prepend the Python Path with the path to the PyAVD source. This ensures that running Ansible-AVD from source will also use PyAVD from the same source.
@@ -158,7 +187,7 @@ The Molecule scenarios are located under the `molecule` directory at the root of
 
 Some projects retain their location under this directory during the transition to PyAVD E2E testing but are no longer Molecule scenarios. See the [E2E-only project list](https://github.com/aristanetworks/avd/blob/devel/ansible_collections/arista/avd/extensions/molecule/README.md#e2e-only-projects) and use the [PyAVD E2E instructions](e2e-test/using-the-tool.md#run-selected-projects) to run them and review their generated artifacts.
 
-The directory name of each Molecule scenario folder is used as the `--scenario-name` when executing Molecule, i.e: `eos_cli_config_gen`, `eos_designs_unit_tests`.
+The directory name of each Molecule scenario folder is used as the `--scenario-name` when executing Molecule, i.e: `eos_cli_config_gen`, `ansible_only`.
 
 ### Executing Molecule with makefile method
 
@@ -187,11 +216,11 @@ In the majority of new features or bug fixes, the process is the following:
     # Change to molecule directory
     cd ansible_collections/arista/avd/extensions/molecule
 
-    # Run eos_designs_unit_tests scenario to generate artifacts
-    make converge MOLECULE=eos_designs_unit_tests
+    # Run ansible_only scenario to generate artifacts
+    make converge MOLECULE=ansible_only
 
-    # Run eos_designs_unit_tests scenario with verbosity `-vvv` and max forks of 10 `--forks 10`.
-    make converge MOLECULE=eos_designs_unit_tests ANSIBLE_OPTIONS="-vvv --forks 10"
+    # Run ansible_only scenario with verbosity `-vvv` and max forks of 10 `--forks 10`.
+    make converge MOLECULE=ansible_only ANSIBLE_OPTIONS="-vvv --forks 10"
 
     # Run eos_cli_config_gen scenario with limit.
     make converge ANSIBLE_OPTIONS="--limit logging"
@@ -219,8 +248,8 @@ molecule converge -s eos_cli_config_gen
 # Run eos_cli_config_gen scenario limiting to "logging" host only
 molecule converge -s eos_cli_config_gen -- --limit logging
 
-# Run eos_designs unit_test scenario with verbosity
-molecule converge -s eos_designs_unit_tests -- -vvv
+# Run ansible_only scenario with verbosity
+molecule converge -s ansible_only -- -vvv
 ```
 
 ## Ansible-test
@@ -247,6 +276,21 @@ make unit-tests
 # Run integration test cases using ansible-test with docker.
 make integration-tests ANSIBLE_TEST_MODE=docker
 ```
+
+### Role integration tests
+
+The `eos_designs_role` integration target runs `eos_designs` and `eos_cli_config_gen` on a two-device fabric. It checks cross-device topology, generated configuration and documentation, and temporary-file cleanup, then repeats both roles to verify idempotence. The larger `eos_designs_unit_tests` inventory runs separately through [PyAVD E2E](e2e-test/using-the-tool.md#run-selected-projects).
+
+Run the role integration target from the collection directory:
+
+```shell
+cd ansible_collections/arista/avd
+ansible-test integration eos_designs_role --requirements -vv
+```
+
+Role dependencies must be installed in `~/.ansible/collections`; CI restores them from the shared collection cache. CI runs the target across supported Ansible versions and the `milestone` branch.
+
+A separate minimum-dependency CI job runs the full `eos_designs_unit_tests` inventory through PyAVD E2E with Python 3.11, the built PyAVD wheel, and the lowest resolvable direct runtime dependencies. Ansible 2.16.0 and GitPython provide inventory loading and test-tool support. CI installs the tooling alongside the exact compiled runtime pins and invokes the tool directly with Python to preserve them. The small role matrix independently covers Ansible compatibility.
 
 ## PyAVD tests
 
