@@ -4,7 +4,6 @@ Serial Number: DEADBEEFC0FFEW
 
 ## Table of Contents
 
-- [Table of Contents](#table-of-contents)
 - [Management](#management)
   - [Banner](#banner)
   - [Agents](#agents)
@@ -11141,6 +11140,7 @@ router bgp 65101
       neighbor IPV4-UNDERLAY route-map RM-HIDE-AS-PATH in
       neighbor IPV4-UNDERLAY route-map RM-HIDE-AS-PATH out
       no neighbor IPV4-UNDERLAY additional-paths send
+      neighbor IPV4-UNDERLAY next-hop-self
       neighbor IPV4-UNDERLAY maximum-advertised-routes 120000 warning-limit 10 percent
       neighbor IPV4-UNDERLAY peer-tag in PEER_TAG_IN_IPV4
       neighbor IPV4-UNDERLAY peer-tag out discard PEER_TAG_DISCARD_OUT_IPV4
@@ -11342,6 +11342,7 @@ router bgp 65101
       neighbor IPV6-UNDERLAY route-map RM-HIDE-AS-PATH in
       neighbor IPV6-UNDERLAY route-map RM-HIDE-AS-PATH out
       neighbor IPV6-UNDERLAY additional-paths send any
+      neighbor IPV6-UNDERLAY next-hop-self
       neighbor IPV6-UNDERLAY maximum-accepted-routes 12000 warning-limit 80 percent
       neighbor IPV6-UNDERLAY maximum-advertised-routes 120000 warning-limit 10 percent
       neighbor IPV6-UNDERLAY peer-tag in PEER_TAG_IN_IPV6
