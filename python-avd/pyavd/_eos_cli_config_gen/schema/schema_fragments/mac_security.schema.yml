@@ -40,6 +40,8 @@ keys:
             # TODO 7.0: update data model to dict as only one id render in EOS.
             connection_keys:
               type: list
+              description: |-
+                Note: EOS render only one connection key per profile. Configure only one entry in this list.
               primary_key: id
               items:
                 type: dict
