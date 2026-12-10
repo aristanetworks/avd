@@ -1,3 +1,14 @@
+aaa_accounting:
+  dot1x:
+    default:
+      type: start-stop
+      methods:
+      - multicast: false
+        method: group
+        group: radius
+aaa_authentication:
+  dot1x:
+    default: group radius
 aaa_root:
   disabled: true
 aaa_server_groups:
@@ -33,6 +44,11 @@ aaa_server_groups:
   - server: 10.10.10.1
     vrf: default
 config_end: true
+dot1x:
+  system_auth_control: true
+  protocol_lldp_bypass: true
+  protocol_bpdu_bypass: true
+  dynamic_authorization: true
 enable_password:
   disabled: true
 ethernet_interfaces:
@@ -72,6 +88,20 @@ ethernet_interfaces:
     peer_type: l3_interface
   switchport:
     enabled: false
+- name: Ethernet3
+  description: AAA timeout ACL from deprecated port profile
+  shutdown: false
+  dot1x:
+    aaa:
+      unresponsive:
+        action:
+          traffic_allow_access_list: DEPRECATED-AAA-ACL
+  metadata:
+    peer_type: network_port
+    peer_key: network_ports
+    port_profile: DEPRECATED-AAA-ACL
+  switchport:
+    enabled: true
 hostname: host1
 ip_access_lists:
 - name: TEST-IPV4-ACL-WITH-IP-FIELDS-IN_Ethernet1
@@ -224,6 +254,7 @@ router_bgp:
       - 30301:30301
     redistribute_routes:
     - learned
+    - dot1x
   - id: 302
     metadata:
       tenants:
@@ -234,6 +265,7 @@ router_bgp:
       - 30302:30302
     redistribute_routes:
     - learned
+    - dot1x
   - id: 22
     metadata:
       tenants:
@@ -244,6 +276,7 @@ router_bgp:
       - 40022:40022
     redistribute_routes:
     - learned
+    - dot1x
   - id: 23
     metadata:
       tenants:
@@ -254,6 +287,7 @@ router_bgp:
       - 40023:40023
     redistribute_routes:
     - learned
+    - dot1x
   - id: 401
     metadata:
       tenants:
@@ -264,6 +298,7 @@ router_bgp:
       - 40401:40401
     redistribute_routes:
     - learned
+    - dot1x
   address_family_evpn:
     domain_identifier: '65200:2'
     domain_identifier_remote: '65100:1'

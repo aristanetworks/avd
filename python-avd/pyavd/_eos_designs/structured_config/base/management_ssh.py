@@ -27,6 +27,9 @@ class ManagementSshMixin(Protocol):
             if ssh_settings.idle_timeout is not None:
                 self.structured_config.management_ssh.idle_timeout = ssh_settings.idle_timeout
 
+            if ssh_settings.login_timeout is not None:
+                self.structured_config.management_ssh.login_timeout = ssh_settings.login_timeout
+
             if ssh_settings.enabled is not None:
                 self.structured_config.management_ssh.enable = ssh_settings.enabled
 

@@ -15,6 +15,7 @@
     | [<samp>&nbsp;&nbsp;ip_access_group_in</samp>](## "management_ssh.ip_access_group_in") | String |  |  |  | IPv4 standard or extended ACL Name. |
     | [<samp>&nbsp;&nbsp;ipv6_access_group_in</samp>](## "management_ssh.ipv6_access_group_in") | String |  |  |  | IPv6 standard or extended ACL Name. |
     | [<samp>&nbsp;&nbsp;idle_timeout</samp>](## "management_ssh.idle_timeout") | Integer |  |  | Min: 0<br>Max: 86400 | Idle timeout in minutes. |
+    | [<samp>&nbsp;&nbsp;login_timeout</samp>](## "management_ssh.login_timeout") | Integer |  |  | Min: 0<br>Max: 600 | Time in seconds allowed for a user to complete the SSH login before the connection is closed.<br>`0` disables the login timeout and renders `no login timeout`. |
     | [<samp>&nbsp;&nbsp;cipher</samp>](## "management_ssh.cipher") | List, items: String |  |  |  | Cryptographic ciphers for SSH to use. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "management_ssh.cipher.[]") | String |  |  |  |  |
     | [<samp>&nbsp;&nbsp;key_exchange</samp>](## "management_ssh.key_exchange") | List, items: String |  |  |  | Cryptographic key exchange methods for SSH to use. |
@@ -64,6 +65,10 @@
 
       # Idle timeout in minutes.
       idle_timeout: <int; 0-86400>
+
+      # Time in seconds allowed for a user to complete the SSH login before the connection is closed.
+      # `0` disables the login timeout and renders `no login timeout`.
+      login_timeout: <int; 0-600>
 
       # Cryptographic ciphers for SSH to use.
       cipher:

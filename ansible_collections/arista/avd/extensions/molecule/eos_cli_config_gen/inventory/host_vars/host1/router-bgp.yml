@@ -584,6 +584,7 @@ router_bgp:
           send: disabled
         maximum_advertised_routes: 120000
         maximum_advertised_routes_warning_limit: 10 percent
+        next_hop_self: true
       - name: TEST_RCF
         rcf_in: Address_Family_IPV4_In()
         rcf_out: Address_Family_IPV4_Out()
@@ -591,6 +592,7 @@ router_bgp:
         maximum_advertised_routes_warning_limit: 10
         maximum_accepted_routes:
           limit: 12000
+        next_hop_self: false
       - name: NHP
         activate: true
         maximum_advertised_routes: 1200
@@ -783,6 +785,7 @@ router_bgp:
         peer_tag_out_discard: PEER_TAG_DISCARD_OUT_IPV6
         maximum_advertised_routes: 120000
         maximum_advertised_routes_warning_limit: 10 percent
+        next_hop_self: true
       - name: IPV6-UNDERLAY-MLAG
         activate: true
         additional_paths:
@@ -793,6 +796,7 @@ router_bgp:
           limit: 1000
           warning_limit:
             count: 80
+        next_hop_self: false
       - name: TEST_RCF
         additional_paths:
           send: limit

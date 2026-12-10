@@ -191,31 +191,27 @@ def test__get_collection_version_rejects_unsafe_version(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    ("mocked_running_version", "deprecated_version", "expected_return"),
+    ("running_version", "supported"),
     [
-        pytest.param(
-            "2.16",
-            False,
-            True,
-            id="valid ansible version",
-        ),
-        pytest.param(
-            "2.14.0",
-            True,
-            False,
-            id="invalid ansible version",
-        ),
+        ("2.15.9", False),
+        ("2.16.0", True),
+        ("2.17.14", False),
+        ("2.18.0", True),
+        ("2.19.15", False),
+        ("2.20.0", True),
+        ("2.21.0", True),
+        ("2.22.0", True),
+        ("2.23.0", False),
     ],
 )
-def test__validate_ansible_version(mocked_running_version: str, deprecated_version: bool, expected_return: bool) -> None:
-    """TODO: - check that the requires_ansible is picked up from the correct place."""
+def test__validate_ansible_version(running_version: str, supported: bool, caplog: pytest.LogCaptureFixture) -> None:
+    """Check the series support policy using the shipped collection metadata."""
     info = {}
-    result = {}  # As in ansible module result
-    ret = _validate_ansible_version("arista.avd", mocked_running_version, info)
-    assert ret == expected_return
-    if expected_return is True and deprecated_version is True:
-        # Check for depreecation of old Ansible versions (Not used right now)
-        assert len(result["deprecations"]) == 1
+    with patch(f"{MODULE_PATH}._get_collection_path", return_value=str(Path(__file__).resolve().parents[3])):
+        assert _validate_ansible_version("arista.avd", running_version, info) is supported
+    assert info["ansible_version"] == running_version
+    if not supported:
+        assert f"Ansible Version running {running_version} - Requirement is {info['requires_ansible']}" in caplog.text
 
 
 @pytest.mark.parametrize(

@@ -22,7 +22,7 @@ AVD Documentation:
 The AVD collection has the following requirements:
 
 - Python 3.11 to 3.15
-- Ansible Core 2.16.0 to 2.22.x
+- Ansible Core 2.16, 2.18, and 2.20 through 2.22
 - the Python package `pyavd[ansible-collection]` matching the collection version
 
 Supported Python versions depend on the Ansible Core release. Consult the [Ansible Core support matrix](https://docs.ansible.com/projects/ansible/latest/reference_appendices/release_and_maintenance.html#ansible-core-support-matrix) for compatible control-node Python versions.
