@@ -7,7 +7,7 @@ from logging import getLogger
 from typing import TYPE_CHECKING
 
 from pyavd._cv.client import CVClient
-from pyavd._cv.client.exceptions import CVClientException, CVInvalidInputsError, CVWorkspaceSynchronizationAttemptsExhausted
+from pyavd._cv.client.exceptions import CVClientException, CVInvalidInputsError, CVUnsupportedVersionError, CVWorkspaceSynchronizationAttemptsExhausted
 
 from .create_workspace_on_cv import create_workspace_on_cv
 from .deploy_configs_to_cv import delete_configs_from_cv, deploy_configs_to_cv
@@ -274,77 +274,85 @@ async def deploy_to_cv(
             proxy_username=cloudvision.proxy_username,
             proxy_password=cloudvision.proxy_password,
             grpc_channel_configuration=cloudvision.grpc_channel_configuration,
+            use_structured_version_errors=cloudvision.deploy_future.abandon_workspace_on_unsupported_cv_version,
         ) as cv_client:
             if change_control_only:
                 await manage_change_control_on_cv(change_control=result.change_control, cv_client=cv_client)
                 return result
 
-            # Create workspace
-            await create_workspace_on_cv(workspace=result.workspace, cv_client=cv_client)
-
-            # Check structured config of the targeted devices for overlapping `serial_number`s or `system_mac_address`es.
-            verify_device_inputs(devices, result.warnings, strict_system_mac_address=strict_system_mac_address)
-
-            # Verify devices exist and update CVDevice objects with exists_on_cv.
-            # Depending on skip_missing_devices we will raise or skip missing devices.
             try:
-                await verify_devices_on_cv(
-                    devices=devices,
-                    workspace_id=result.workspace.id,
-                    skip_missing_devices=skip_missing_devices,
-                    warnings=result.warnings,
-                    cv_client=cv_client,
-                )
-            except CVClientException as e:
-                result.errors.append(e)
-                result.failed = True
+                # Create workspace
+                await create_workspace_on_cv(workspace=result.workspace, cv_client=cv_client)
 
-            if result.failed:
-                await cv_client.abandon_workspace(workspace_id=result.workspace.id)
-                result.workspace.state = "abandoned"
-                return result
+                # Check structured config of the targeted devices for overlapping `serial_number`s or `system_mac_address`es.
+                verify_device_inputs(devices, result.warnings, strict_system_mac_address=strict_system_mac_address)
 
-            for workspace_sync_attempt in range(result.workspace.max_sync_retries + 1):
-                if workspace_sync_attempt > 0:
-                    result.reset()
+                # Verify devices exist and update CVDevice objects with exists_on_cv.
+                # Depending on skip_missing_devices we will raise or skip missing devices.
+                try:
+                    await verify_devices_on_cv(
+                        devices=devices,
+                        workspace_id=result.workspace.id,
+                        skip_missing_devices=skip_missing_devices,
+                        warnings=result.warnings,
+                        cv_client=cv_client,
+                    )
+                except CVClientException as e:
+                    result.errors.append(e)
+                    result.failed = True
 
-                # Track where warnings from this attempt start so they can be discarded if the Workspace requires synchronization.
-                loop_warnings_start = len(result.warnings)
-
-                await _execute_deployment_steps(
-                    result=result,
-                    configs=configs,
-                    device_tags=device_tags,
-                    interface_tags=interface_tags,
-                    cv_pathfinder_metadata=cv_pathfinder_metadata,
-                    static_config_manifest=static_config_manifest,
-                    studio_inputs=studio_inputs,
-                    device_deployments=device_deployments,
-                    strict_tags=strict_tags,
-                    cv_client=cv_client,
-                )
-
-                # Build, submit or abandon Workspace. If failed, we always abandon.
                 if result.failed:
                     await cv_client.abandon_workspace(workspace_id=result.workspace.id)
                     result.workspace.state = "abandoned"
                     return result
 
-                await finalize_workspace_on_cv(workspace=result.workspace, cv_client=cv_client, devices=devices, warnings=result.warnings)
+                for workspace_sync_attempt in range(result.workspace.max_sync_retries + 1):
+                    if workspace_sync_attempt > 0:
+                        result.reset()
 
-                if result.workspace.synchronization_required:
-                    await _rebase_workspace_on_cv_or_raise(
+                    # Track where warnings from this attempt start so they can be discarded if the Workspace requires synchronization.
+                    loop_warnings_start = len(result.warnings)
+
+                    await _execute_deployment_steps(
                         result=result,
+                        configs=configs,
+                        device_tags=device_tags,
+                        interface_tags=interface_tags,
+                        cv_pathfinder_metadata=cv_pathfinder_metadata,
+                        static_config_manifest=static_config_manifest,
+                        studio_inputs=studio_inputs,
+                        device_deployments=device_deployments,
+                        strict_tags=strict_tags,
                         cv_client=cv_client,
-                        workspace_sync_attempt=workspace_sync_attempt,
                     )
-                    # Workspace has been synchronized on CloudVision. We need to replay all changes.
-                    del result.warnings[loop_warnings_start:]
-                    continue
-                # Break for-loop as there was no need to synchronize Workspace on CloudVision. All populated states are up-to-date.
-                break
 
-            await _finalize_change_control(result, cv_client)
+                    # Build, submit or abandon Workspace. If failed, we always abandon.
+                    if result.failed:
+                        await cv_client.abandon_workspace(workspace_id=result.workspace.id)
+                        result.workspace.state = "abandoned"
+                        return result
+
+                    await finalize_workspace_on_cv(workspace=result.workspace, cv_client=cv_client, devices=devices, warnings=result.warnings)
+
+                    if result.workspace.synchronization_required:
+                        await _rebase_workspace_on_cv_or_raise(
+                            result=result,
+                            cv_client=cv_client,
+                            workspace_sync_attempt=workspace_sync_attempt,
+                        )
+                        # Workspace has been synchronized on CloudVision. We need to replay all changes.
+                        del result.warnings[loop_warnings_start:]
+                        continue
+                    # Break for-loop as there was no need to synchronize Workspace on CloudVision. All populated states are up-to-date.
+                    break
+
+                await _finalize_change_control(result, cv_client)
+            except CVUnsupportedVersionError as e:
+                result.errors.append(e)
+                result.failed = True
+                if result.workspace.state in ("pending", "built", "build failed", "submit failed", "synchronization failed"):
+                    await cv_client.abandon_workspace(workspace_id=result.workspace.id)
+                    result.workspace.state = "abandoned"
 
     except CVClientException as e:
         result.errors.append(e)

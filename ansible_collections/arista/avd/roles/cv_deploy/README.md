@@ -770,7 +770,15 @@ cv_deploy_future:
   # Use system certificates instead of Python's bundled certificate store.
   # Honors `SSL_CERT_FILE` and `SSL_CERT_DIR` environment variables.
   use_system_certs: <bool; default=false>
+  # Abandon the active Workspace if the remote CloudVision version does not support an API call required by the deployment.
+  # Report the API method, CloudVision versions that support it, and version of the connected CloudVision server in the deployment error.
+  abandon_workspace_on_unsupported_cv_version: <bool; default=false>
 ```
+
+With `abandon_workspace_on_unsupported_cv_version: true`, version checks still use the supported ranges defined for each API method.
+If no compatible implementation exists, deployment fails with an error identifying the method and supported versions.
+An active Workspace is abandoned before the CloudVision connection is closed. A Workspace that has already been submitted, abandoned, or deleted is left untouched.
+The default `false` preserves the existing `LookupError` behavior, which can leave a pending Workspace behind.
 
 ## License
 

@@ -39,6 +39,7 @@ The `arista.avd.cv_workflow` module is an Ansible Action Plugin providing the fo
 | <samp>cv_verify_certs</samp> | bool | optional | True | - | Verifies CloudVison server certificates. |
 | <samp>cv_deploy_future</samp> | dict | optional | None | - | Opt-in to future `cv_deploy` behaviors which will become default behaviors in a future major version. |
 | <samp>&nbsp;&nbsp;&nbsp;&nbsp;use_system_certs</samp> | bool | optional | False | - | Use system certificates instead of Python&#39;s bundled certificate store.<br>Honors `SSL_CERT_FILE` and `SSL_CERT_DIR` environment variables. |
+| <samp>&nbsp;&nbsp;&nbsp;&nbsp;abandon_workspace_on_unsupported_cv_version</samp> | bool | optional | False | - | Abandon the active Workspace if the remote CloudVision version does not support an API call required by the deployment.<br>Report the API method, CloudVision versions that support it, and version of the connected CloudVision server in the deployment error.<br>When false, the existing LookupError behavior is preserved and the Workspace is not automatically abandoned for this error. |
 | <samp>proxy_host</samp> | str | False | None | - | FQDN/IP of the HTTP CONNECT proxy server. |
 | <samp>proxy_port</samp> | int | optional | 8080 | - | TCP port of the HTTP CONNECT proxy server. |
 | <samp>proxy_username</samp> | str | False | None | - | Authentication username for the HTTP CONNECT proxy server. |

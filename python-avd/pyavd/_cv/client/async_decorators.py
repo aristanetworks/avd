@@ -21,7 +21,7 @@ from pyavd._cv.constants import CV_REGION_TO_SERVER_MAP, CVAAS_API_PREFIX, CVAAS
 from pyavd._utils.batch import batch
 
 from .constants import CVAAS_VERSION_STRING
-from .exceptions import CVGRPCStatusUnavailable, CVMessageSizeExceeded
+from .exceptions import CVGRPCStatusUnavailable, CVMessageSizeExceeded, CVUnsupportedVersionError
 from .versioning import CvVersion
 
 if TYPE_CHECKING:
@@ -104,6 +104,15 @@ class LimitCvVersion:
                 min_version, max_version = min_max_versions
                 if min_version <= cv_version <= max_version:
                     return await versioned_func(*args, **kwargs)
+
+            if getattr(args[0], "_use_structured_version_errors", False):
+                call_arguments = signature(func).bind(*args, **kwargs).arguments
+                raise CVUnsupportedVersionError(
+                    method_name=func.__name__,
+                    cv_version=str(cv_version),
+                    supported_versions=tuple((str(min_ver), str(max_ver)) for min_ver, max_ver in LimitCvVersion.versioned_funcs[func.__name__]),
+                    workspace_id=call_arguments.get("workspace_id"),
+                )
 
             msg = f"Unsupported version of CloudVision: '{cv_version}'."
             raise LookupError(msg)

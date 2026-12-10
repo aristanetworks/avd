@@ -530,11 +530,13 @@ class TestCVDeployFuture:
         """Tests that CVDeployFuture is created with expected default values."""
         future = CVDeployFuture()
         assert future.use_system_certs is False
+        assert future.abandon_workspace_on_unsupported_cv_version is False
 
     def test_custom_values(self) -> None:
         """Tests that CVDeployFuture accepts explicit values for all fields."""
-        future = CVDeployFuture(use_system_certs=True)
+        future = CVDeployFuture(use_system_certs=True, abandon_workspace_on_unsupported_cv_version=True)
         assert future.use_system_certs is True
+        assert future.abandon_workspace_on_unsupported_cv_version is True
 
 
 # === CVChangeControl Tests ===

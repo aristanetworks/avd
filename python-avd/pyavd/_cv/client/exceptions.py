@@ -3,9 +3,51 @@
 # that can be found in the LICENSE file.
 from __future__ import annotations
 
+from .constants import CVAAS_VERSION_STRING
+
 
 class CVClientException(Exception):  # noqa: N818
     """Base exception."""
+
+
+class CVUnsupportedVersionError(CVClientException):
+    """An API method has no implementation for the connected CloudVision version."""
+
+    method_name: str
+    """Name of the CVClient method that has no compatible implementation."""
+    cv_version: str
+    """Version reported by the connected CloudVision server."""
+    supported_versions: tuple[tuple[str, str], ...]
+    """Supported minimum and maximum version pairs for all implementations of the method."""
+    workspace_id: str | None
+    """Workspace ID supplied to the method, if present."""
+
+    def __init__(
+        self,
+        method_name: str,
+        cv_version: str,
+        supported_versions: tuple[tuple[str, str], ...],
+        workspace_id: str | None = None,
+    ) -> None:
+        self.method_name = method_name
+        self.cv_version = cv_version
+        self.supported_versions = supported_versions
+        self.workspace_id = workspace_id
+        version_ranges = []
+        for min_version, max_version in supported_versions:
+            if min_version == max_version:
+                version_ranges.append(min_version)
+            elif max_version == CVAAS_VERSION_STRING:
+                version_ranges.append(f"{min_version} or later (including {CVAAS_VERSION_STRING})")
+            else:
+                version_ranges.append(f"{min_version} through {max_version}")
+        msg = (
+            f"API method '{method_name}' is not supported by the remote CloudVision server running version '{cv_version}'. "
+            f"Supported CloudVision versions: {', '.join(version_ranges)}."
+        )
+        if workspace_id is not None:
+            msg += f" Workspace: '{workspace_id}'."
+        super().__init__(msg)
 
 
 class CVTimeoutError(CVClientException):

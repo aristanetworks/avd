@@ -216,6 +216,30 @@ def test_deploy_redacts_credentials_in_detailed_result(
 
 
 @pytest.mark.parametrize(
+    ("future_options", "expected_enabled"),
+    [
+        pytest.param({}, False, id="DEFAULT"),
+        pytest.param({"abandon_workspace_on_unsupported_cv_version": False}, False, id="EXPLICIT_FALSE"),
+        pytest.param({"abandon_workspace_on_unsupported_cv_version": True}, True, id="ENABLED"),
+    ],
+)
+def test_deploy_passes_unsupported_version_option_to_cloudvision(
+    action_module: Callable[..., ActionModule], future_options: dict[str, bool], expected_enabled: bool
+) -> None:
+    """The Ansible option must reach the Python workflow without changing the default behavior."""
+    module = action_module(ActionModule)
+    validated_args = _make_validated_args(cv_deploy_future=future_options)
+
+    with (
+        patch.object(module, "build_device_deployments", new_callable=AsyncMock, return_value=[]),
+        patch(f"{MODULE_PATH}.CloudVision", wraps=CloudVision) as cloudvision_class,
+    ):
+        asyncio.run(module.deploy(validated_args, {}))
+
+    assert cloudvision_class.call_args.kwargs["deploy_future"].abandon_workspace_on_unsupported_cv_version is expected_enabled
+
+
+@pytest.mark.parametrize(
     ("https_proxy", "expected_proxy_settings"),
     [
         pytest.param(

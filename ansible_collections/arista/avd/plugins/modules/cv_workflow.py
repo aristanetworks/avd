@@ -52,6 +52,13 @@ options:
           Honors `SSL_CERT_FILE` and `SSL_CERT_DIR` environment variables.
         type: bool
         default: false
+      abandon_workspace_on_unsupported_cv_version:
+        description: |-
+          Abandon the active Workspace if the remote CloudVision version does not support an API call required by the deployment.
+          Report the API method, CloudVision versions that support it, and version of the connected CloudVision server in the deployment error.
+          When false, the existing LookupError behavior is preserved and the Workspace is not automatically abandoned for this error.
+        type: bool
+        default: false
   proxy_host:
     description: FQDN/IP of the HTTP CONNECT proxy server.
     type: str
