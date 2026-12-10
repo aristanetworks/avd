@@ -7,7 +7,7 @@
 
     | Variable | Type | Required | Default | Value Restrictions | Description |
     | -------- | ---- | -------- | ------- | ------------------ | ----------- |
-    | [<samp>cv_settings</samp>](## "cv_settings") | Dictionary |  |  |  | Settings for CloudVision telemetry streaming and provisioning.<br>After resolving profile and global settings, each device with at least one CVaaS or on-premises CloudVision cluster must have at least one server in `ntp_settings.servers`.<br>At least one server in `dns_settings.servers` is also required if the device has a CVaaS cluster or if any on-premises server is configured with a DNS name.<br>AVD uses `cvaas.clusters` only when `cvaas.enabled` is `true`. |
+    | [<samp>cv_settings</samp>](## "cv_settings") | Dictionary |  |  |  | Settings for CloudVision telemetry streaming and provisioning.<br>When CloudVision clusters are configured with `cvaas.enabled: true` and a non-empty `cvaas.clusters` list (one cluster by default), or with a non-empty `onprem_clusters` list, the following settings are required:<br>- `ntp_settings.servers`.<br>- `dns_settings.servers` when CVaaS clusters are configured as described above, or when an on-premises server `name` is a DNS name instead of an IP address.<br>After resolving profile and global settings, each device with at least one CVaaS or on-premises CloudVision cluster must have at least one server<br>in `ntp_settings.servers`.<br>At least one server in `dns_settings.servers` is also required if the device has a CVaaS cluster or if any on-premises server is configured with a<br>DNS name.<br>AVD uses `cvaas.clusters` only when `cvaas.enabled` is `true`. |
     | [<samp>&nbsp;&nbsp;cvaas</samp>](## "cv_settings.cvaas") | Dictionary |  |  |  | State streaming to CloudVision-as-a-Service. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;enabled</samp>](## "cv_settings.cvaas.enabled") | Boolean | Required |  |  | Enable streaming to CVaaS.<br>When enabled it will stream to 'apiserver.arista.io:443' using the VRF obtained from `default_mgmt_method` unless overridden under `clusters`. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;clusters</samp>](## "cv_settings.cvaas.clusters") | List, items: Dictionary |  | `[{'name': 'cvaas'}]` |  |  |
@@ -47,8 +47,13 @@
 
     ```yaml
     # Settings for CloudVision telemetry streaming and provisioning.
-    # After resolving profile and global settings, each device with at least one CVaaS or on-premises CloudVision cluster must have at least one server in `ntp_settings.servers`.
-    # At least one server in `dns_settings.servers` is also required if the device has a CVaaS cluster or if any on-premises server is configured with a DNS name.
+    # When CloudVision clusters are configured with `cvaas.enabled: true` and a non-empty `cvaas.clusters` list (one cluster by default), or with a non-empty `onprem_clusters` list, the following settings are required:
+    # - `ntp_settings.servers`.
+    # - `dns_settings.servers` when CVaaS clusters are configured as described above, or when an on-premises server `name` is a DNS name instead of an IP address.
+    # After resolving profile and global settings, each device with at least one CVaaS or on-premises CloudVision cluster must have at least one server
+    # in `ntp_settings.servers`.
+    # At least one server in `dns_settings.servers` is also required if the device has a CVaaS cluster or if any on-premises server is configured with a
+    # DNS name.
     # AVD uses `cvaas.clusters` only when `cvaas.enabled` is `true`.
     cv_settings:
 

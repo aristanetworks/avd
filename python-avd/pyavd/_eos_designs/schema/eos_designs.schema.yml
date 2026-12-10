@@ -1943,11 +1943,24 @@ keys:
     type: dict
     description: 'Settings for CloudVision telemetry streaming and provisioning.
 
+      When CloudVision clusters are configured with `cvaas.enabled: true` and a non-empty
+      `cvaas.clusters` list (one cluster by default), or with a non-empty `onprem_clusters`
+      list, the following settings are required:
+
+      - `ntp_settings.servers`.
+
+      - `dns_settings.servers` when CVaaS clusters are configured as described above,
+      or when an on-premises server `name` is a DNS name instead of an IP address.
+
       After resolving profile and global settings, each device with at least one CVaaS
-      or on-premises CloudVision cluster must have at least one server in `ntp_settings.servers`.
+      or on-premises CloudVision cluster must have at least one server
+
+      in `ntp_settings.servers`.
 
       At least one server in `dns_settings.servers` is also required if the device
-      has a CVaaS cluster or if any on-premises server is configured with a DNS name.
+      has a CVaaS cluster or if any on-premises server is configured with a
+
+      DNS name.
 
       AVD uses `cvaas.clusters` only when `cvaas.enabled` is `true`.'
     keys:
