@@ -136,8 +136,8 @@ repos:
           - 'gitpython>=3.2.1'
           - 'jinja2>=3.1.6'
           - 'jsonschema-rs>=0.63.2'
-          - 'pyavd-utils==0.0.14'
-          - 'pyavd-utils-gen==0.0.14'
+          - 'pyavd-utils @ git+https://github.com/ClausHolbechArista/pyavd-utils@prefix-keys'
+          - 'pyavd-utils-gen @ git+https://github.com/ClausHolbechArista/pyavd-utils@prefix-keys#subdirectory=python/pyavd-utils-gen'
           - 'pytest>=9.2.0'
           - 'pytest-codspeed>=5.0.4'
           - 'pyyaml>=6.0.4'
@@ -285,7 +285,7 @@ repos:
         files: ^\.pre-commit-config\.yaml$
         pass_filenames: false
         additional_dependencies:
-          - pyavd-utils-gen==0.0.14
+          - pyavd-utils-gen @ git+https://github.com/ClausHolbechArista/pyavd-utils@prefix-keys#subdirectory=python/pyavd-utils-gen
 
       - id: schemas
         name: Build AVD schemas and documentation.
@@ -305,7 +305,7 @@ repos:
           - deepmerge>=1.1.1
           - jsonschema-rs>=0.63.2
           - PyYAML>=6.0.4
-          - pyavd-utils-gen==0.0.14
+          - pyavd-utils-gen @ git+https://github.com/ClausHolbechArista/pyavd-utils@prefix-keys#subdirectory=python/pyavd-utils-gen
           - referencing>=0.37.0
           - ruff==0.17.6
 
@@ -330,7 +330,7 @@ repos:
           ansible_only
           )
           /inventory/hosts.yml$
-        additional_dependencies: ['Jinja2>=3.1.6', 'pyavd-utils==0.0.14', 'deepmerge>=1.1.1']
+        additional_dependencies: ['Jinja2>=3.1.6', 'pyavd-utils @ git+https://github.com/ClausHolbechArista/pyavd-utils@prefix-keys', 'deepmerge>=1.1.1']
 
       - id: templates
         name: Precompile Jinja2 templates
@@ -338,7 +338,7 @@ repos:
         language: python
         files: python-avd/pyavd/(_eos_cli_config_gen|_eos_designs)/j2templates/
         pass_filenames: false
-        additional_dependencies: ['Jinja2>=3.1.6', 'pyavd-utils==0.0.14', 'deepmerge>=1.1.1']
+        additional_dependencies: ['Jinja2>=3.1.6', 'pyavd-utils @ git+https://github.com/ClausHolbechArista/pyavd-utils@prefix-keys', 'deepmerge>=1.1.1']
 
   - repo: https://github.com/DavidAnson/markdownlint-cli2
     rev: d4df4cec471ce155946474590d7b95920f623ccb  # frozen: v0.24.2

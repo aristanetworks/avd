@@ -12,6 +12,7 @@ from .mergeonschema import MergeOnSchema
 
 if TYPE_CHECKING:
     from deepmerge.strategy.core import StrategyListInitable
+    from pyavd_utils.schema_store import SchemaName
 
 
 def _strategy_keep(_config: object, _path: list, base: Any, nxt: Any) -> Any:
@@ -51,7 +52,7 @@ def merge(
     list_merge: str = "append",
     same_key_strategy: str = "override",
     destructive_merge: bool = True,
-    schema_name: str | None = None,
+    schema_name: SchemaName | None = None,
 ) -> Any:
     """
     Merge two or more data sets using deepmerge.

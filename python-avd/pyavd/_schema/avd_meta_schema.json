@@ -13,7 +13,7 @@
           "const": "dict"
         },
         "keys": {
-          "description": "Dictionary of dictionary-keys in the format `{<keyname>: {<schema>}}`.\n`keyname` must use `snake_case`.\n`schema` is the schema for each key. This is a recursive schema, so the value must conform to AVD Schema",
+          "description": "Dictionary of dictionary-keys in the format `{<keyname>: {<schema>}}`.\nNames must match `[A-Za-z0-9_]+` during loading. The authoring metaschema\nrestricts new schema keys to snake case (with documented exceptions).",
           "type": "object",
           "additionalProperties": false,
           "patternProperties": {
@@ -23,21 +23,33 @@
           }
         },
         "dynamic_keys": {
-          "description": "Dictionary of dynamic keys in the format `{<variable.path>: <schema>}`.\nThe dot-notation path is relative to the input dictionary being validated and points to\nvalues containing additional key names. When a path traverses a list, every list item\nis unpacked. Each resulting key is validated using the supplied schema.\nThese key names come from the input data or, when the input path has no value,\nfrom schema-defined defaults if available.",
+          "description": "Dictionary of dynamic keys in the format `{<variable.path>: <schema>}`.\nThe dot-notation path is relative to the root input dictionary being validated and points to\nvalues containing additional key names. When a path traverses a list, every list item\nis unpacked. Each resulting key is validated using the supplied schema.\nThese key names come from the input data or, when the input path has no value,\nfrom schema-defined defaults if available.\nOnly supported node-type, connected-endpoint, and network-service source paths may be declared.\nUnknown source paths are rejected during deserialization; concrete key names from the\ninput data are unrestricted.",
           "type": "object",
-          "additionalProperties": false,
-          "patternProperties": {
-            "^[a-z][a-z0-9_.]*$": {
+          "properties": {
+            "connected_endpoints_keys.key": {
+              "$ref": "#/$defs/SourceSchema"
+            },
+            "custom_connected_endpoints_keys.key": {
+              "$ref": "#/$defs/SourceSchema"
+            },
+            "custom_node_type_keys.key": {
+              "$ref": "#/$defs/SourceSchema"
+            },
+            "network_services_keys.name": {
+              "$ref": "#/$defs/SourceSchema"
+            },
+            "node_type_keys.key": {
               "$ref": "#/$defs/SourceSchema"
             }
-          }
+          },
+          "additionalProperties": false
         },
         "allow_other_keys": {
           "description": "Whether input keys absent from `keys` and resolved `dynamic_keys` are accepted.\nDefault is false.",
           "type": "boolean"
         },
         "relaxed_validation": {
-          "description": "Whether required-key validation is disabled for descendants.\nDefault is false.",
+          "description": "Whether required-key and deprecated/replacement conflict checks are disabled for descendants.\nDefault is false.",
           "type": "boolean"
         },
         "$id": {
@@ -88,7 +100,7 @@
           ]
         },
         "$ref": {
-          "description": "Reference to another AVD schema or schema fragment, inherited by this schema.\nUse a named schema followed by a JSON Pointer, for example\n`eos_cli_config_gen#/keys/hostname` or `eos_cli_config_gen#/$defs/shared`.\nA reference ending in `#` imports the complete root dictionary. Local properties override\ninherited properties, and the referenced schema must have the same type.",
+          "description": "Reference to another AVD schema or schema fragment, inherited by this schema.\nUse a named schema followed by a JSON Pointer, for example\n`eos_cli_config_gen#/keys/hostname` or `eos_cli_config_gen#/$defs/shared`.\nA reference ending in `#` imports the complete root dictionary. Local properties override\ninherited properties, and the referenced schema must have the same type.\nSyntax and structural path steps are checked during source deserialization; compilation\nchecks whether the target exists and is compatible with the referring schema.",
           "type": "string",
           "pattern": "^[a-z][a-z_]*#(/[a-z$][\\.a-z0-9_]*)*$"
         },
@@ -146,7 +158,7 @@
               ]
             },
             "$ref": {
-              "description": "Reference to another AVD schema or schema fragment, inherited by this schema.\nUse a named schema followed by a JSON Pointer, for example\n`eos_cli_config_gen#/keys/hostname` or `eos_cli_config_gen#/$defs/shared`.\nA reference ending in `#` imports the complete root dictionary. Local properties override\ninherited properties, and the referenced schema must have the same type.",
+              "description": "Reference to another AVD schema or schema fragment, inherited by this schema.\nUse a named schema followed by a JSON Pointer, for example\n`eos_cli_config_gen#/keys/hostname` or `eos_cli_config_gen#/$defs/shared`.\nA reference ending in `#` imports the complete root dictionary. Local properties override\ninherited properties, and the referenced schema must have the same type.\nSyntax and structural path steps are checked during source deserialization; compilation\nchecks whether the target exists and is compatible with the referring schema.",
               "type": "string",
               "pattern": "^[a-z][a-z_]*#(/[a-z$][\\.a-z0-9_]*)*$"
             },
@@ -206,7 +218,7 @@
               ]
             },
             "$ref": {
-              "description": "Reference to another AVD schema or schema fragment, inherited by this schema.\nUse a named schema followed by a JSON Pointer, for example\n`eos_cli_config_gen#/keys/hostname` or `eos_cli_config_gen#/$defs/shared`.\nA reference ending in `#` imports the complete root dictionary. Local properties override\ninherited properties, and the referenced schema must have the same type.",
+              "description": "Reference to another AVD schema or schema fragment, inherited by this schema.\nUse a named schema followed by a JSON Pointer, for example\n`eos_cli_config_gen#/keys/hostname` or `eos_cli_config_gen#/$defs/shared`.\nA reference ending in `#` imports the complete root dictionary. Local properties override\ninherited properties, and the referenced schema must have the same type.\nSyntax and structural path steps are checked during source deserialization; compilation\nchecks whether the target exists and is compatible with the referring schema.",
               "type": "string",
               "pattern": "^[a-z][a-z_]*#(/[a-z$][\\.a-z0-9_]*)*$"
             },
@@ -309,7 +321,7 @@
               ]
             },
             "$ref": {
-              "description": "Reference to another AVD schema or schema fragment, inherited by this schema.\nUse a named schema followed by a JSON Pointer, for example\n`eos_cli_config_gen#/keys/hostname` or `eos_cli_config_gen#/$defs/shared`.\nA reference ending in `#` imports the complete root dictionary. Local properties override\ninherited properties, and the referenced schema must have the same type.",
+              "description": "Reference to another AVD schema or schema fragment, inherited by this schema.\nUse a named schema followed by a JSON Pointer, for example\n`eos_cli_config_gen#/keys/hostname` or `eos_cli_config_gen#/$defs/shared`.\nA reference ending in `#` imports the complete root dictionary. Local properties override\ninherited properties, and the referenced schema must have the same type.\nSyntax and structural path steps are checked during source deserialization; compilation\nchecks whether the target exists and is compatible with the referring schema.",
               "type": "string",
               "pattern": "^[a-z][a-z_]*#(/[a-z$][\\.a-z0-9_]*)*$"
             },
@@ -418,7 +430,7 @@
               ]
             },
             "$ref": {
-              "description": "Reference to another AVD schema or schema fragment, inherited by this schema.\nUse a named schema followed by a JSON Pointer, for example\n`eos_cli_config_gen#/keys/hostname` or `eos_cli_config_gen#/$defs/shared`.\nA reference ending in `#` imports the complete root dictionary. Local properties override\ninherited properties, and the referenced schema must have the same type.",
+              "description": "Reference to another AVD schema or schema fragment, inherited by this schema.\nUse a named schema followed by a JSON Pointer, for example\n`eos_cli_config_gen#/keys/hostname` or `eos_cli_config_gen#/$defs/shared`.\nA reference ending in `#` imports the complete root dictionary. Local properties override\ninherited properties, and the referenced schema must have the same type.\nSyntax and structural path steps are checked during source deserialization; compilation\nchecks whether the target exists and is compatible with the referring schema.",
               "type": "string",
               "pattern": "^[a-z][a-z_]*#(/[a-z$][\\.a-z0-9_]*)*$"
             },
@@ -444,7 +456,7 @@
               "const": "dict"
             },
             "keys": {
-              "description": "Dictionary of recursive dictionary keys in the format `{<keyname>: {<schema>}}`.\n\n`keyname` must use snake case. `schema` is recursive and must conform\nto the AVD schema format.",
+              "description": "Dictionary of recursive dictionary keys in the format `{<keyname>: {<schema>}}`.\n\nNames must match `[A-Za-z0-9_]+` during loading. The authoring metaschema\nrestricts new schema keys to snake case (with documented exceptions).",
               "type": "object",
               "additionalProperties": false,
               "patternProperties": {
@@ -458,7 +470,7 @@
               "type": "boolean"
             },
             "relaxed_validation": {
-              "description": "Whether required-key validation is disabled for descendants.\nDefault is false.",
+              "description": "Whether required-key and deprecated/replacement conflict checks are disabled for descendants.\nDefault is false.",
               "type": "boolean"
             },
             "default": {
@@ -491,7 +503,7 @@
               ]
             },
             "$ref": {
-              "description": "Reference to another AVD schema or schema fragment, inherited by this schema.\nUse a named schema followed by a JSON Pointer, for example\n`eos_cli_config_gen#/keys/hostname` or `eos_cli_config_gen#/$defs/shared`.\nA reference ending in `#` imports the complete root dictionary. Local properties override\ninherited properties, and the referenced schema must have the same type.",
+              "description": "Reference to another AVD schema or schema fragment, inherited by this schema.\nUse a named schema followed by a JSON Pointer, for example\n`eos_cli_config_gen#/keys/hostname` or `eos_cli_config_gen#/$defs/shared`.\nA reference ending in `#` imports the complete root dictionary. Local properties override\ninherited properties, and the referenced schema must have the same type.\nSyntax and structural path steps are checked during source deserialization; compilation\nchecks whether the target exists and is compatible with the referring schema.",
               "type": "string",
               "pattern": "^[a-z][a-z_]*#(/[a-z$][\\.a-z0-9_]*)*$"
             },
