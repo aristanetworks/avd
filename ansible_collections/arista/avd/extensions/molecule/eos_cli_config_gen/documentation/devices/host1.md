@@ -4,7 +4,6 @@ Serial Number: DEADBEEFC0FFEW
 
 ## Table of Contents
 
-- [Table of Contents](#table-of-contents)
 - [Management](#management)
   - [Banner](#banner)
   - [Agents](#agents)
@@ -896,9 +895,9 @@ system control-plane
 
 #### Other SSH Settings
 
-| Idle Timeout | Connection Limit | Max from a single Host | Ciphers | Key-exchange methods | MAC algorithms | Hostkey server algorithms |
-| ------------ | ---------------- | ---------------------- | ------- | -------------------- | -------------- | ------------------------- |
-| 15 | 50 | 10 | default | default | default | default |
+| Idle Timeout | Login Timeout | Connection Limit | Max from a single Host | Ciphers | Key-exchange methods | MAC algorithms | Hostkey server algorithms |
+| ------------ | ------------- | ---------------- | ---------------------- | ------- | -------------------- | -------------- | ------------------------- |
+| 15 | 60 | 50 | 10 | default | default | default | default |
 
 #### Management SSH Device Configuration
 
@@ -919,6 +918,7 @@ management ssh
    client-alive interval 666
    client-alive count-max 42
    no shutdown
+   login timeout 60
    log-level debug
    !
    vrf VRF1
@@ -6406,12 +6406,12 @@ interface Ethernet72/2
 interface Ethernet72/3
    description dot1x_aaa_unresponsive_acl_alternate
    no shutdown
-   dot1x aaa unresponsive action else traffic allow access list acl2
+   dot1x aaa unresponsive action else traffic allow access-list acl2
 !
 interface Ethernet72/4
    description dot1x_aaa_unresponsive_acl
    no shutdown
-   dot1x aaa unresponsive action traffic allow access list acl3
+   dot1x aaa unresponsive action traffic allow access-list acl3
 !
 interface Ethernet73
    description DC1-AGG01_Ethernet1
@@ -11140,6 +11140,7 @@ router bgp 65101
       neighbor IPV4-UNDERLAY route-map RM-HIDE-AS-PATH in
       neighbor IPV4-UNDERLAY route-map RM-HIDE-AS-PATH out
       no neighbor IPV4-UNDERLAY additional-paths send
+      neighbor IPV4-UNDERLAY next-hop-self
       neighbor IPV4-UNDERLAY maximum-advertised-routes 120000 warning-limit 10 percent
       neighbor IPV4-UNDERLAY peer-tag in PEER_TAG_IN_IPV4
       neighbor IPV4-UNDERLAY peer-tag out discard PEER_TAG_DISCARD_OUT_IPV4
@@ -11341,6 +11342,7 @@ router bgp 65101
       neighbor IPV6-UNDERLAY route-map RM-HIDE-AS-PATH in
       neighbor IPV6-UNDERLAY route-map RM-HIDE-AS-PATH out
       neighbor IPV6-UNDERLAY additional-paths send any
+      neighbor IPV6-UNDERLAY next-hop-self
       neighbor IPV6-UNDERLAY maximum-accepted-routes 12000 warning-limit 80 percent
       neighbor IPV6-UNDERLAY maximum-advertised-routes 120000 warning-limit 10 percent
       neighbor IPV6-UNDERLAY peer-tag in PEER_TAG_IN_IPV6

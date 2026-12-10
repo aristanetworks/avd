@@ -6758,6 +6758,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             "render_spanning_tree_portfast_edge": {"type": bool, "default": False},
             "only_render_separator_with_boot_secret_key": {"type": bool, "default": False},
             "new_bgp_peer_group_cli_order": {"type": bool, "default": False},
+            "only_render_address_locking_with_settings": {"type": bool, "default": False},
         }
         always_render_ip_routing_separator: bool
         """
@@ -6857,6 +6858,17 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
         Default value: `False`
         """
+        only_render_address_locking_with_settings: bool
+        """
+        Available from AVD 6.6.0.
+        When `true`, only renders the `address locking` CLI block when at least
+        one `address_locking.*` setting renders a command.
+        When `false` (default), renders `address locking`
+        whenever `address_locking` is defined, even if no sub-setting renders a command (for example when
+        all `address_locking.*` booleans are `false`).
+
+        Default value: `False`
+        """
 
         if TYPE_CHECKING:
 
@@ -6872,6 +6884,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 render_spanning_tree_portfast_edge: bool | UndefinedType = Undefined,
                 only_render_separator_with_boot_secret_key: bool | UndefinedType = Undefined,
                 new_bgp_peer_group_cli_order: bool | UndefinedType = Undefined,
+                only_render_address_locking_with_settings: bool | UndefinedType = Undefined,
             ) -> None:
                 """
                 EosConfigFuture.
@@ -6942,6 +6955,13 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                        in case-sensitive natural order, matching EOS CLI ordering.
                        When `false` (default), preserves the
                        legacy case-insensitive natural order for BGP peer groups globally and under address families.
+                    only_render_address_locking_with_settings:
+                       Available from AVD 6.6.0.
+                       When `true`, only renders the `address locking` CLI block when at least
+                       one `address_locking.*` setting renders a command.
+                       When `false` (default), renders `address locking`
+                       whenever `address_locking` is defined, even if no sub-setting renders a command (for example when
+                       all `address_locking.*` booleans are `false`).
 
                 """
 
@@ -11853,7 +11873,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             "traffic_allow": {"type": bool},
                         }
                         traffic_allow_access_list: str | None
-                        """Name of standard access-list to apply when AAA times out."""
+                        """Name of IPv4 access-list to apply when AAA times out."""
                         apply_alternate: bool | None
                         """
                         Apply alternate action if primary action fails.
@@ -11887,7 +11907,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                                 Subclass of AvdModel.
 
                                 Args:
-                                    traffic_allow_access_list: Name of standard access-list to apply when AAA times out.
+                                    traffic_allow_access_list: Name of IPv4 access-list to apply when AAA times out.
                                     apply_alternate:
                                        Apply alternate action if primary action fails.
                                        e.g. aaa unresponsive action apply cached-results
@@ -21487,9 +21507,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                         _fields: ClassVar[dict] = {"enabled": {"type": bool}, "route_map": {"type": str}, "include_leaked": {"type": bool}}
                         enabled: bool
+                        """Redistribute OSPFv3 leaked routes learned from external sources."""
                         route_map: str | None
                         include_leaked: bool | None
-                        """Include leaked routes while redistributing."""
+                        """This key is not used."""
 
                         if TYPE_CHECKING:
 
@@ -21507,9 +21528,9 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                                 Subclass of AvdModel.
 
                                 Args:
-                                    enabled: enabled
+                                    enabled: Redistribute OSPFv3 leaked routes learned from external sources.
                                     route_map: route_map
-                                    include_leaked: Include leaked routes while redistributing.
+                                    include_leaked: This key is not used.
 
                                 """
 
@@ -21518,6 +21539,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                         _fields: ClassVar[dict] = {"enabled": {"type": bool}, "route_map": {"type": str}}
                         enabled: bool
+                        """
+                        Redistribute OSPFv3 leaked routes learned from internal sources.
+                        Mutually exclusive with
+                        `ospfv3.enabled`.
+                        If both are set to `true`, `ospfv3.enabled` takes precedence.
+                        """
                         route_map: str | None
 
                         if TYPE_CHECKING:
@@ -21530,7 +21557,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                                 Subclass of AvdModel.
 
                                 Args:
-                                    enabled: enabled
+                                    enabled:
+                                       Redistribute OSPFv3 leaked routes learned from internal sources.
+                                       Mutually exclusive with
+                                       `ospfv3.enabled`.
+                                       If both are set to `true`, `ospfv3.enabled` takes precedence.
                                     route_map: route_map
 
                                 """
@@ -21540,6 +21571,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                         _fields: ClassVar[dict] = {"enabled": {"type": bool}, "route_map": {"type": str}}
                         enabled: bool
+                        """Redistribute OSPFv3 leaked routes learned from external NSSA sources."""
                         route_map: str | None
 
                         if TYPE_CHECKING:
@@ -21552,7 +21584,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                                 Subclass of AvdModel.
 
                                 Args:
-                                    enabled: enabled
+                                    enabled: Redistribute OSPFv3 leaked routes learned from external NSSA sources.
                                     route_map: route_map
 
                                 """
@@ -21565,25 +21597,18 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         "route_map": {"type": str},
                     }
                     enabled: bool | None
-                    """Redistribute OSPFv3 routes."""
+                    """
+                    Redistribute all OSPFv3 leaked routes.
+                    Mutually exclusive with `match_internal.enabled`.
+                    If both are
+                    set to `true`, `ospfv3.enabled` takes precedence.
+                    """
                     match_external: MatchExternal
-                    """
-                    Redistribute OSPFv3 routes learned from external sources.
-
-                    Subclass of AvdModel.
-                    """
+                    """Subclass of AvdModel."""
                     match_internal: MatchInternal
-                    """
-                    Redistribute OSPFv3 routes learned from internal sources.
-
-                    Subclass of AvdModel.
-                    """
+                    """Subclass of AvdModel."""
                     match_nssa_external: MatchNssaExternal
-                    """
-                    Redistribute OSPFv3 routes learned from external NSSA sources.
-
-                    Subclass of AvdModel.
-                    """
+                    """Subclass of AvdModel."""
                     route_map: str | None
 
                     if TYPE_CHECKING:
@@ -21604,19 +21629,14 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             Subclass of AvdModel.
 
                             Args:
-                                enabled: Redistribute OSPFv3 routes.
-                                match_external:
-                                   Redistribute OSPFv3 routes learned from external sources.
-
-                                   Subclass of AvdModel.
-                                match_internal:
-                                   Redistribute OSPFv3 routes learned from internal sources.
-
-                                   Subclass of AvdModel.
-                                match_nssa_external:
-                                   Redistribute OSPFv3 routes learned from external NSSA sources.
-
-                                   Subclass of AvdModel.
+                                enabled:
+                                   Redistribute all OSPFv3 leaked routes.
+                                   Mutually exclusive with `match_internal.enabled`.
+                                   If both are
+                                   set to `true`, `ospfv3.enabled` takes precedence.
+                                match_external: Subclass of AvdModel.
+                                match_internal: Subclass of AvdModel.
+                                match_nssa_external: Subclass of AvdModel.
                                 route_map: route_map
 
                             """
@@ -28270,6 +28290,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             "ip_access_group_in": {"type": str},
             "ipv6_access_group_in": {"type": str},
             "idle_timeout": {"type": int},
+            "login_timeout": {"type": int},
             "cipher": {"type": Cipher},
             "key_exchange": {"type": KeyExchange},
             "mac": {"type": Mac},
@@ -28289,6 +28310,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         """IPv6 standard or extended ACL Name."""
         idle_timeout: int | None
         """Idle timeout in minutes."""
+        login_timeout: int | None
+        """
+        Time in seconds allowed for a user to complete the SSH login before the connection is closed.
+        `0`
+        disables the login timeout and renders `no login timeout`.
+        """
         cipher: Cipher
         """
         Cryptographic ciphers for SSH to use.
@@ -28331,6 +28358,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 ip_access_group_in: str | UndefinedType | None = Undefined,
                 ipv6_access_group_in: str | UndefinedType | None = Undefined,
                 idle_timeout: int | UndefinedType | None = Undefined,
+                login_timeout: int | UndefinedType | None = Undefined,
                 cipher: Cipher | UndefinedType = Undefined,
                 key_exchange: KeyExchange | UndefinedType = Undefined,
                 mac: Mac | UndefinedType = Undefined,
@@ -28353,6 +28381,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     ip_access_group_in: IPv4 standard or extended ACL Name.
                     ipv6_access_group_in: IPv6 standard or extended ACL Name.
                     idle_timeout: Idle timeout in minutes.
+                    login_timeout:
+                       Time in seconds allowed for a user to complete the SSH login before the connection is closed.
+                       `0`
+                       disables the login timeout and renders `no login timeout`.
                     cipher:
                        Cryptographic ciphers for SSH to use.
 
@@ -29937,14 +29969,17 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             """Subclass of AvdModel."""
 
             Environment: TypeAlias = Literal["act", "containerlab"]
+            ActInstanceType: TypeAlias = Literal["medium", "large", "xlarge"]
             _fields: ClassVar[dict] = {
                 "environment": {"type": str},
                 "node_type": {"type": str},
                 "ip_addr": {"type": str},
                 "version": {"type": str},
+                "act_instance_type": {"type": str},
                 "username": {"type": str},
                 "password": {"type": str},
                 "internet_access": {"type": bool},
+                "act_legacy_eos_versioning": {"type": bool},
                 "ztp": {"type": bool},
             }
             environment: Environment | None
@@ -29962,6 +29997,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             """
             version: str | None
             """OS version used for deploying a replica of the fabric device within the Digital Twin environment."""
+            act_instance_type: ActInstanceType | None
+            """
+            ACT instance type to use for the ACT `instance_type`. ACT uses `medium` by default for all node
+            types.
+            """
             username: str | None
             """Local username assigned to a replica of the fabric device within the Digital Twin environment."""
             password: str | None
@@ -29974,6 +30014,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             types.
             ACT does not provide direct Internet access to `cloudeos` or `veos` devices by default.
             """
+            act_legacy_eos_versioning: bool | None
+            """ACT legacy EOS versioning fabric setting."""
             ztp: bool | None
             """
             Enable ZTP (Zero Touch Provisioning) mode for the Digital Twin device when supported by the Digital
@@ -29992,9 +30034,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     node_type: str | UndefinedType | None = Undefined,
                     ip_addr: str | UndefinedType | None = Undefined,
                     version: str | UndefinedType | None = Undefined,
+                    act_instance_type: ActInstanceType | UndefinedType | None = Undefined,
                     username: str | UndefinedType | None = Undefined,
                     password: str | UndefinedType | None = Undefined,
                     internet_access: bool | UndefinedType | None = Undefined,
+                    act_legacy_eos_versioning: bool | UndefinedType | None = Undefined,
                     ztp: bool | UndefinedType | None = Undefined,
                 ) -> None:
                     """
@@ -30013,6 +30057,9 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                            Management IPv4_address/Mask assigned to a replica of the fabric device within the Digital Twin
                            environment.
                         version: OS version used for deploying a replica of the fabric device within the Digital Twin environment.
+                        act_instance_type:
+                           ACT instance type to use for the ACT `instance_type`. ACT uses `medium` by default for all node
+                           types.
                         username: Local username assigned to a replica of the fabric device within the Digital Twin environment.
                         password: Local password assigned to a replica of the fabric device within the Digital Twin environment.
                         internet_access:
@@ -30021,6 +30068,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                            applies only to the `cloudeos` and `veos` node types and will be ignored for all other ACT node
                            types.
                            ACT does not provide direct Internet access to `cloudeos` or `veos` devices by default.
+                        act_legacy_eos_versioning: ACT legacy EOS versioning fabric setting.
                         ztp:
                            Enable ZTP (Zero Touch Provisioning) mode for the Digital Twin device when supported by the Digital
                            Twin environment.
@@ -50412,6 +50460,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     "prefix_list_out": {"type": str},
                     "additional_paths": {"type": AdditionalPaths},
                     "next_hop": {"type": NextHop},
+                    "next_hop_self": {"type": bool},
                     "maximum_advertised_routes": {"type": int},
                     "maximum_advertised_routes_warning_limit": {"type": str},
                     "maximum_accepted_routes": {"type": MaximumAcceptedRoutes},
@@ -50447,6 +50496,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 """Subclass of AvdModel."""
                 next_hop: NextHop
                 """Subclass of AvdModel."""
+                next_hop_self: bool | None
+                """
+                Configuring `next-hop-self` within an address family requires EOS 4.29.0F or later.
+                On earlier
+                releases, EOS silently moves the setting to global neighbor mode, affecting all address families.
+                """
                 maximum_advertised_routes: int | None
                 """Maximum number of advertised routes (0 means unlimited)."""
                 maximum_advertised_routes_warning_limit: str | None
@@ -50476,6 +50531,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         prefix_list_out: str | UndefinedType | None = Undefined,
                         additional_paths: AdditionalPaths | UndefinedType = Undefined,
                         next_hop: NextHop | UndefinedType = Undefined,
+                        next_hop_self: bool | UndefinedType | None = Undefined,
                         maximum_advertised_routes: int | UndefinedType | None = Undefined,
                         maximum_advertised_routes_warning_limit: str | UndefinedType | None = Undefined,
                         maximum_accepted_routes: MaximumAcceptedRoutes | UndefinedType = Undefined,
@@ -50504,6 +50560,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             prefix_list_out: Outbound prefix-list name.
                             additional_paths: Subclass of AvdModel.
                             next_hop: Subclass of AvdModel.
+                            next_hop_self:
+                               Configuring `next-hop-self` within an address family requires EOS 4.29.0F or later.
+                               On earlier
+                               releases, EOS silently moves the setting to global neighbor mode, affecting all address families.
                             maximum_advertised_routes: Maximum number of advertised routes (0 means unlimited).
                             maximum_advertised_routes_warning_limit:
                                Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means
@@ -54034,6 +54094,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     "maximum_advertised_routes": {"type": int},
                     "maximum_advertised_routes_warning_limit": {"type": str},
                     "maximum_accepted_routes": {"type": MaximumAcceptedRoutes},
+                    "next_hop_self": {"type": bool},
                 }
                 name: str
                 """Peer-group name."""
@@ -54074,6 +54135,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 """
                 maximum_accepted_routes: MaximumAcceptedRoutes
                 """Subclass of AvdModel."""
+                next_hop_self: bool | None
+                """
+                Configuring `next-hop-self` within an address family requires EOS 4.29.0F or later.
+                On earlier
+                releases, EOS silently moves the setting to global neighbor mode, affecting all address families.
+                """
 
                 if TYPE_CHECKING:
 
@@ -54095,6 +54162,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         maximum_advertised_routes: int | UndefinedType | None = Undefined,
                         maximum_advertised_routes_warning_limit: str | UndefinedType | None = Undefined,
                         maximum_accepted_routes: MaximumAcceptedRoutes | UndefinedType = Undefined,
+                        next_hop_self: bool | UndefinedType | None = Undefined,
                     ) -> None:
                         """
                         PeerGroupsItem.
@@ -54125,6 +54193,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                                never warn) or
                                Percentage of maximum number of routes at which to warn ("<1-100> percent").
                             maximum_accepted_routes: Subclass of AvdModel.
+                            next_hop_self:
+                               Configuring `next-hop-self` within an address family requires EOS 4.29.0F or later.
+                               On earlier
+                               releases, EOS silently moves the setting to global neighbor mode, affecting all address families.
 
                         """
 
@@ -67647,6 +67719,89 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
     class RouterOspfv3(AvdModel):
         """Subclass of AvdModel."""
 
+        class Lsa(AvdModel):
+            """Subclass of AvdModel."""
+
+            class IncidentCount(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"clear_timeout": {"type": int}, "limit": {"type": int}}
+                clear_timeout: int | None
+                """Minutes of not increasing the incident count before resetting the incident count."""
+                limit: int | None
+                """Limit maximum number of times the maximum number of LSAs can be reached."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, clear_timeout: int | UndefinedType | None = Undefined, limit: int | UndefinedType | None = Undefined) -> None:
+                        """
+                        IncidentCount.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            clear_timeout: Minutes of not increasing the incident count before resetting the incident count.
+                            limit: Limit maximum number of times the maximum number of LSAs can be reached.
+
+                        """
+
+            _fields: ClassVar[dict] = {
+                "limit": {"type": int},
+                "disabled_time": {"type": int},
+                "incident_count": {"type": IncidentCount},
+                "exceed_action_warn": {"type": bool},
+                "warning_limit": {"type": int},
+            }
+            limit: int
+            """Configure maximum number of LSAs permitted (0 for unlimited)."""
+            disabled_time: int | None
+            """Minutes to shut down the instance."""
+            incident_count: IncidentCount
+            """
+            Configure incident counting when the maximum number of LSAs is reached.
+
+            Subclass of AvdModel.
+            """
+            exceed_action_warn: bool | None
+            """
+            Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+            `incident_count` is set.
+            """
+            warning_limit: int | None
+            """Percentage of maximum number of LSAs to reach before warning."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    limit: int | UndefinedType = Undefined,
+                    disabled_time: int | UndefinedType | None = Undefined,
+                    incident_count: IncidentCount | UndefinedType = Undefined,
+                    exceed_action_warn: bool | UndefinedType | None = Undefined,
+                    warning_limit: int | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    Lsa.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        limit: Configure maximum number of LSAs permitted (0 for unlimited).
+                        disabled_time: Minutes to shut down the instance.
+                        incident_count:
+                           Configure incident counting when the maximum number of LSAs is reached.
+
+                           Subclass of AvdModel.
+                        exceed_action_warn:
+                           Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                           `incident_count` is set.
+                        warning_limit: Percentage of maximum number of LSAs to reach before warning.
+
+                    """
+
         class Timers(AvdModel):
             """Subclass of AvdModel."""
 
@@ -67834,8 +67989,114 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                     """
 
+        class GracefulRestart(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"enabled": {"type": bool}, "grace_period": {"type": int}}
+            enabled: bool
+            grace_period: int | None
+            """Specify maximum time in seconds to wait for graceful-restart to complete."""
+
+            if TYPE_CHECKING:
+
+                def __init__(self, *, enabled: bool | UndefinedType = Undefined, grace_period: int | UndefinedType | None = Undefined) -> None:
+                    """
+                    GracefulRestart.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        enabled: enabled
+                        grace_period: Specify maximum time in seconds to wait for graceful-restart to complete.
+
+                    """
+
         class AddressFamilyIpv4(AvdModel):
             """Subclass of AvdModel."""
+
+            class Lsa(AvdModel):
+                """Subclass of AvdModel."""
+
+                class IncidentCount(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    _fields: ClassVar[dict] = {"clear_timeout": {"type": int}, "limit": {"type": int}}
+                    clear_timeout: int | None
+                    """Minutes of not increasing the incident count before resetting the incident count."""
+                    limit: int | None
+                    """Limit maximum number of times the maximum number of LSAs can be reached."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, clear_timeout: int | UndefinedType | None = Undefined, limit: int | UndefinedType | None = Undefined) -> None:
+                            """
+                            IncidentCount.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                clear_timeout: Minutes of not increasing the incident count before resetting the incident count.
+                                limit: Limit maximum number of times the maximum number of LSAs can be reached.
+
+                            """
+
+                _fields: ClassVar[dict] = {
+                    "limit": {"type": int},
+                    "disabled_time": {"type": int},
+                    "incident_count": {"type": IncidentCount},
+                    "exceed_action_warn": {"type": bool},
+                    "warning_limit": {"type": int},
+                }
+                limit: int
+                """Configure maximum number of LSAs permitted (0 for unlimited)."""
+                disabled_time: int | None
+                """Minutes to shut down the instance."""
+                incident_count: IncidentCount
+                """
+                Configure incident counting when the maximum number of LSAs is reached.
+
+                Subclass of AvdModel.
+                """
+                exceed_action_warn: bool | None
+                """
+                Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                `incident_count` is set.
+                """
+                warning_limit: int | None
+                """Percentage of maximum number of LSAs to reach before warning."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        limit: int | UndefinedType = Undefined,
+                        disabled_time: int | UndefinedType | None = Undefined,
+                        incident_count: IncidentCount | UndefinedType = Undefined,
+                        exceed_action_warn: bool | UndefinedType | None = Undefined,
+                        warning_limit: int | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        Lsa.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            limit: Configure maximum number of LSAs permitted (0 for unlimited).
+                            disabled_time: Minutes to shut down the instance.
+                            incident_count:
+                               Configure incident counting when the maximum number of LSAs is reached.
+
+                               Subclass of AvdModel.
+                            exceed_action_warn:
+                               Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                               `incident_count` is set.
+                            warning_limit: Percentage of maximum number of LSAs to reach before warning.
+
+                        """
 
             class Timers(AvdModel):
                 """Subclass of AvdModel."""
@@ -68025,6 +68286,29 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         Args:
                             spf: Subclass of AvdModel.
                             lsa: Subclass of AvdModel.
+
+                        """
+
+            class GracefulRestart(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"enabled": {"type": bool}, "grace_period": {"type": int}}
+                enabled: bool
+                grace_period: int | None
+                """Specify maximum time in seconds to wait for graceful-restart to complete."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, enabled: bool | UndefinedType = Undefined, grace_period: int | UndefinedType | None = Undefined) -> None:
+                        """
+                        GracefulRestart.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            enabled: enabled
+                            grace_period: Specify maximum time in seconds to wait for graceful-restart to complete.
 
                         """
 
@@ -68333,7 +68617,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 "bfd_adjacency_state_any": {"type": bool},
                 "passive_interface_default": {"type": bool},
                 "auto_cost_reference_bandwidth": {"type": int},
+                "lsa": {"type": Lsa},
                 "timers": {"type": Timers},
+                "graceful_restart": {"type": GracefulRestart},
+                "graceful_restart_helper": {"type": bool},
                 "redistribute": {"type": Redistribute},
             }
             enabled: bool
@@ -68347,8 +68634,22 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             passive_interface_default: bool | None
             auto_cost_reference_bandwidth: int | None
             """Reference bandwidth in Mbps."""
+            lsa: Lsa
+            """
+            Configure OSPFv3 LSA limits for this address family.
+
+            Subclass of AvdModel.
+            """
             timers: Timers
             """Subclass of AvdModel."""
+            graceful_restart: GracefulRestart
+            """Subclass of AvdModel."""
+            graceful_restart_helper: bool | None
+            """
+            Enable or disable graceful-restart helper for this OSPFv3 address family.
+            If the router-level
+            setting is also provided, this setting takes precedence when the address family is enabled.
+            """
             redistribute: Redistribute
             """
             Redistribute routes into OSPFv3.
@@ -68367,7 +68668,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     bfd_adjacency_state_any: bool | UndefinedType | None = Undefined,
                     passive_interface_default: bool | UndefinedType | None = Undefined,
                     auto_cost_reference_bandwidth: int | UndefinedType | None = Undefined,
+                    lsa: Lsa | UndefinedType = Undefined,
                     timers: Timers | UndefinedType = Undefined,
+                    graceful_restart: GracefulRestart | UndefinedType = Undefined,
+                    graceful_restart_helper: bool | UndefinedType | None = Undefined,
                     redistribute: Redistribute | UndefinedType = Undefined,
                 ) -> None:
                     """
@@ -68383,7 +68687,16 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         bfd_adjacency_state_any: Allow BFD sessions to be established in any OSPFv3 adjacency state for this address family.
                         passive_interface_default: passive_interface_default
                         auto_cost_reference_bandwidth: Reference bandwidth in Mbps.
+                        lsa:
+                           Configure OSPFv3 LSA limits for this address family.
+
+                           Subclass of AvdModel.
                         timers: Subclass of AvdModel.
+                        graceful_restart: Subclass of AvdModel.
+                        graceful_restart_helper:
+                           Enable or disable graceful-restart helper for this OSPFv3 address family.
+                           If the router-level
+                           setting is also provided, this setting takes precedence when the address family is enabled.
                         redistribute:
                            Redistribute routes into OSPFv3.
 
@@ -68719,6 +69032,89 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                         """
 
+            class Lsa(AvdModel):
+                """Subclass of AvdModel."""
+
+                class IncidentCount(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    _fields: ClassVar[dict] = {"clear_timeout": {"type": int}, "limit": {"type": int}}
+                    clear_timeout: int | None
+                    """Minutes of not increasing the incident count before resetting the incident count."""
+                    limit: int | None
+                    """Limit maximum number of times the maximum number of LSAs can be reached."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, clear_timeout: int | UndefinedType | None = Undefined, limit: int | UndefinedType | None = Undefined) -> None:
+                            """
+                            IncidentCount.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                clear_timeout: Minutes of not increasing the incident count before resetting the incident count.
+                                limit: Limit maximum number of times the maximum number of LSAs can be reached.
+
+                            """
+
+                _fields: ClassVar[dict] = {
+                    "limit": {"type": int},
+                    "disabled_time": {"type": int},
+                    "incident_count": {"type": IncidentCount},
+                    "exceed_action_warn": {"type": bool},
+                    "warning_limit": {"type": int},
+                }
+                limit: int
+                """Configure maximum number of LSAs permitted (0 for unlimited)."""
+                disabled_time: int | None
+                """Minutes to shut down the instance."""
+                incident_count: IncidentCount
+                """
+                Configure incident counting when the maximum number of LSAs is reached.
+
+                Subclass of AvdModel.
+                """
+                exceed_action_warn: bool | None
+                """
+                Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                `incident_count` is set.
+                """
+                warning_limit: int | None
+                """Percentage of maximum number of LSAs to reach before warning."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        limit: int | UndefinedType = Undefined,
+                        disabled_time: int | UndefinedType | None = Undefined,
+                        incident_count: IncidentCount | UndefinedType = Undefined,
+                        exceed_action_warn: bool | UndefinedType | None = Undefined,
+                        warning_limit: int | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        Lsa.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            limit: Configure maximum number of LSAs permitted (0 for unlimited).
+                            disabled_time: Minutes to shut down the instance.
+                            incident_count:
+                               Configure incident counting when the maximum number of LSAs is reached.
+
+                               Subclass of AvdModel.
+                            exceed_action_warn:
+                               Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                               `incident_count` is set.
+                            warning_limit: Percentage of maximum number of LSAs to reach before warning.
+
+                        """
+
             class Timers(AvdModel):
                 """Subclass of AvdModel."""
 
@@ -68910,6 +69306,29 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                         """
 
+            class GracefulRestart(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"enabled": {"type": bool}, "grace_period": {"type": int}}
+                enabled: bool
+                grace_period: int | None
+                """Specify maximum time in seconds to wait for graceful-restart to complete."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, enabled: bool | UndefinedType = Undefined, grace_period: int | UndefinedType | None = Undefined) -> None:
+                        """
+                        GracefulRestart.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            enabled: enabled
+                            grace_period: Specify maximum time in seconds to wait for graceful-restart to complete.
+
+                        """
+
             _fields: ClassVar[dict] = {
                 "redistribute": {"type": Redistribute},
                 "enabled": {"type": bool},
@@ -68918,7 +69337,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 "bfd_adjacency_state_any": {"type": bool},
                 "passive_interface_default": {"type": bool},
                 "auto_cost_reference_bandwidth": {"type": int},
+                "lsa": {"type": Lsa},
                 "timers": {"type": Timers},
+                "graceful_restart": {"type": GracefulRestart},
+                "graceful_restart_helper": {"type": bool},
             }
             redistribute: Redistribute
             """
@@ -68937,8 +69359,22 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             passive_interface_default: bool | None
             auto_cost_reference_bandwidth: int | None
             """Reference bandwidth in Mbps."""
+            lsa: Lsa
+            """
+            Configure OSPFv3 LSA limits for this address family.
+
+            Subclass of AvdModel.
+            """
             timers: Timers
             """Subclass of AvdModel."""
+            graceful_restart: GracefulRestart
+            """Subclass of AvdModel."""
+            graceful_restart_helper: bool | None
+            """
+            Enable or disable graceful-restart helper for this OSPFv3 address family.
+            If the router-level
+            setting is also provided, this setting takes precedence when the address family is enabled.
+            """
 
             if TYPE_CHECKING:
 
@@ -68952,7 +69388,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     bfd_adjacency_state_any: bool | UndefinedType | None = Undefined,
                     passive_interface_default: bool | UndefinedType | None = Undefined,
                     auto_cost_reference_bandwidth: int | UndefinedType | None = Undefined,
+                    lsa: Lsa | UndefinedType = Undefined,
                     timers: Timers | UndefinedType = Undefined,
+                    graceful_restart: GracefulRestart | UndefinedType = Undefined,
+                    graceful_restart_helper: bool | UndefinedType | None = Undefined,
                 ) -> None:
                     """
                     AddressFamilyIpv6.
@@ -68971,12 +69410,104 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         bfd_adjacency_state_any: Allow BFD sessions to be established in any OSPFv3 adjacency state for this address family.
                         passive_interface_default: passive_interface_default
                         auto_cost_reference_bandwidth: Reference bandwidth in Mbps.
+                        lsa:
+                           Configure OSPFv3 LSA limits for this address family.
+
+                           Subclass of AvdModel.
                         timers: Subclass of AvdModel.
+                        graceful_restart: Subclass of AvdModel.
+                        graceful_restart_helper:
+                           Enable or disable graceful-restart helper for this OSPFv3 address family.
+                           If the router-level
+                           setting is also provided, this setting takes precedence when the address family is enabled.
 
                     """
 
         class VrfsItem(AvdModel):
             """Subclass of AvdModel."""
+
+            class Lsa(AvdModel):
+                """Subclass of AvdModel."""
+
+                class IncidentCount(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    _fields: ClassVar[dict] = {"clear_timeout": {"type": int}, "limit": {"type": int}}
+                    clear_timeout: int | None
+                    """Minutes of not increasing the incident count before resetting the incident count."""
+                    limit: int | None
+                    """Limit maximum number of times the maximum number of LSAs can be reached."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, clear_timeout: int | UndefinedType | None = Undefined, limit: int | UndefinedType | None = Undefined) -> None:
+                            """
+                            IncidentCount.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                clear_timeout: Minutes of not increasing the incident count before resetting the incident count.
+                                limit: Limit maximum number of times the maximum number of LSAs can be reached.
+
+                            """
+
+                _fields: ClassVar[dict] = {
+                    "limit": {"type": int},
+                    "disabled_time": {"type": int},
+                    "incident_count": {"type": IncidentCount},
+                    "exceed_action_warn": {"type": bool},
+                    "warning_limit": {"type": int},
+                }
+                limit: int
+                """Configure maximum number of LSAs permitted (0 for unlimited)."""
+                disabled_time: int | None
+                """Minutes to shut down the instance."""
+                incident_count: IncidentCount
+                """
+                Configure incident counting when the maximum number of LSAs is reached.
+
+                Subclass of AvdModel.
+                """
+                exceed_action_warn: bool | None
+                """
+                Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                `incident_count` is set.
+                """
+                warning_limit: int | None
+                """Percentage of maximum number of LSAs to reach before warning."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        limit: int | UndefinedType = Undefined,
+                        disabled_time: int | UndefinedType | None = Undefined,
+                        incident_count: IncidentCount | UndefinedType = Undefined,
+                        exceed_action_warn: bool | UndefinedType | None = Undefined,
+                        warning_limit: int | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        Lsa.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            limit: Configure maximum number of LSAs permitted (0 for unlimited).
+                            disabled_time: Minutes to shut down the instance.
+                            incident_count:
+                               Configure incident counting when the maximum number of LSAs is reached.
+
+                               Subclass of AvdModel.
+                            exceed_action_warn:
+                               Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                               `incident_count` is set.
+                            warning_limit: Percentage of maximum number of LSAs to reach before warning.
+
+                        """
 
             class Timers(AvdModel):
                 """Subclass of AvdModel."""
@@ -69169,8 +69700,114 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                         """
 
+            class GracefulRestart(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"enabled": {"type": bool}, "grace_period": {"type": int}}
+                enabled: bool
+                grace_period: int | None
+                """Specify maximum time in seconds to wait for graceful-restart to complete."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, enabled: bool | UndefinedType = Undefined, grace_period: int | UndefinedType | None = Undefined) -> None:
+                        """
+                        GracefulRestart.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            enabled: enabled
+                            grace_period: Specify maximum time in seconds to wait for graceful-restart to complete.
+
+                        """
+
             class AddressFamilyIpv4(AvdModel):
                 """Subclass of AvdModel."""
+
+                class Lsa(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class IncidentCount(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {"clear_timeout": {"type": int}, "limit": {"type": int}}
+                        clear_timeout: int | None
+                        """Minutes of not increasing the incident count before resetting the incident count."""
+                        limit: int | None
+                        """Limit maximum number of times the maximum number of LSAs can be reached."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, clear_timeout: int | UndefinedType | None = Undefined, limit: int | UndefinedType | None = Undefined) -> None:
+                                """
+                                IncidentCount.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    clear_timeout: Minutes of not increasing the incident count before resetting the incident count.
+                                    limit: Limit maximum number of times the maximum number of LSAs can be reached.
+
+                                """
+
+                    _fields: ClassVar[dict] = {
+                        "limit": {"type": int},
+                        "disabled_time": {"type": int},
+                        "incident_count": {"type": IncidentCount},
+                        "exceed_action_warn": {"type": bool},
+                        "warning_limit": {"type": int},
+                    }
+                    limit: int
+                    """Configure maximum number of LSAs permitted (0 for unlimited)."""
+                    disabled_time: int | None
+                    """Minutes to shut down the instance."""
+                    incident_count: IncidentCount
+                    """
+                    Configure incident counting when the maximum number of LSAs is reached.
+
+                    Subclass of AvdModel.
+                    """
+                    exceed_action_warn: bool | None
+                    """
+                    Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                    `incident_count` is set.
+                    """
+                    warning_limit: int | None
+                    """Percentage of maximum number of LSAs to reach before warning."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(
+                            self,
+                            *,
+                            limit: int | UndefinedType = Undefined,
+                            disabled_time: int | UndefinedType | None = Undefined,
+                            incident_count: IncidentCount | UndefinedType = Undefined,
+                            exceed_action_warn: bool | UndefinedType | None = Undefined,
+                            warning_limit: int | UndefinedType | None = Undefined,
+                        ) -> None:
+                            """
+                            Lsa.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                limit: Configure maximum number of LSAs permitted (0 for unlimited).
+                                disabled_time: Minutes to shut down the instance.
+                                incident_count:
+                                   Configure incident counting when the maximum number of LSAs is reached.
+
+                                   Subclass of AvdModel.
+                                exceed_action_warn:
+                                   Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                                   `incident_count` is set.
+                                warning_limit: Percentage of maximum number of LSAs to reach before warning.
+
+                            """
 
                 class Timers(AvdModel):
                     """Subclass of AvdModel."""
@@ -69360,6 +69997,29 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             Args:
                                 spf: Subclass of AvdModel.
                                 lsa: Subclass of AvdModel.
+
+                            """
+
+                class GracefulRestart(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    _fields: ClassVar[dict] = {"enabled": {"type": bool}, "grace_period": {"type": int}}
+                    enabled: bool
+                    grace_period: int | None
+                    """Specify maximum time in seconds to wait for graceful-restart to complete."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, enabled: bool | UndefinedType = Undefined, grace_period: int | UndefinedType | None = Undefined) -> None:
+                            """
+                            GracefulRestart.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                enabled: enabled
+                                grace_period: Specify maximum time in seconds to wait for graceful-restart to complete.
 
                             """
 
@@ -69673,7 +70333,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     "bfd_adjacency_state_any": {"type": bool},
                     "passive_interface_default": {"type": bool},
                     "auto_cost_reference_bandwidth": {"type": int},
+                    "lsa": {"type": Lsa},
                     "timers": {"type": Timers},
+                    "graceful_restart": {"type": GracefulRestart},
+                    "graceful_restart_helper": {"type": bool},
                     "redistribute": {"type": Redistribute},
                 }
                 enabled: bool
@@ -69687,8 +70350,22 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 passive_interface_default: bool | None
                 auto_cost_reference_bandwidth: int | None
                 """Reference bandwidth in Mbps."""
+                lsa: Lsa
+                """
+                Configure OSPFv3 LSA limits for this address family.
+
+                Subclass of AvdModel.
+                """
                 timers: Timers
                 """Subclass of AvdModel."""
+                graceful_restart: GracefulRestart
+                """Subclass of AvdModel."""
+                graceful_restart_helper: bool | None
+                """
+                Enable or disable graceful-restart helper for this OSPFv3 address family.
+                If the router-level
+                setting is also provided, this setting takes precedence when the address family is enabled.
+                """
                 redistribute: Redistribute
                 """
                 Redistribute routes into OSPFv3.
@@ -69707,7 +70384,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         bfd_adjacency_state_any: bool | UndefinedType | None = Undefined,
                         passive_interface_default: bool | UndefinedType | None = Undefined,
                         auto_cost_reference_bandwidth: int | UndefinedType | None = Undefined,
+                        lsa: Lsa | UndefinedType = Undefined,
                         timers: Timers | UndefinedType = Undefined,
+                        graceful_restart: GracefulRestart | UndefinedType = Undefined,
+                        graceful_restart_helper: bool | UndefinedType | None = Undefined,
                         redistribute: Redistribute | UndefinedType = Undefined,
                     ) -> None:
                         """
@@ -69723,7 +70403,16 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             bfd_adjacency_state_any: Allow BFD sessions to be established in any OSPFv3 adjacency state for this address family.
                             passive_interface_default: passive_interface_default
                             auto_cost_reference_bandwidth: Reference bandwidth in Mbps.
+                            lsa:
+                               Configure OSPFv3 LSA limits for this address family.
+
+                               Subclass of AvdModel.
                             timers: Subclass of AvdModel.
+                            graceful_restart: Subclass of AvdModel.
+                            graceful_restart_helper:
+                               Enable or disable graceful-restart helper for this OSPFv3 address family.
+                               If the router-level
+                               setting is also provided, this setting takes precedence when the address family is enabled.
                             redistribute:
                                Redistribute routes into OSPFv3.
 
@@ -70064,6 +70753,89 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                             """
 
+                class Lsa(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class IncidentCount(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {"clear_timeout": {"type": int}, "limit": {"type": int}}
+                        clear_timeout: int | None
+                        """Minutes of not increasing the incident count before resetting the incident count."""
+                        limit: int | None
+                        """Limit maximum number of times the maximum number of LSAs can be reached."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, clear_timeout: int | UndefinedType | None = Undefined, limit: int | UndefinedType | None = Undefined) -> None:
+                                """
+                                IncidentCount.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    clear_timeout: Minutes of not increasing the incident count before resetting the incident count.
+                                    limit: Limit maximum number of times the maximum number of LSAs can be reached.
+
+                                """
+
+                    _fields: ClassVar[dict] = {
+                        "limit": {"type": int},
+                        "disabled_time": {"type": int},
+                        "incident_count": {"type": IncidentCount},
+                        "exceed_action_warn": {"type": bool},
+                        "warning_limit": {"type": int},
+                    }
+                    limit: int
+                    """Configure maximum number of LSAs permitted (0 for unlimited)."""
+                    disabled_time: int | None
+                    """Minutes to shut down the instance."""
+                    incident_count: IncidentCount
+                    """
+                    Configure incident counting when the maximum number of LSAs is reached.
+
+                    Subclass of AvdModel.
+                    """
+                    exceed_action_warn: bool | None
+                    """
+                    Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                    `incident_count` is set.
+                    """
+                    warning_limit: int | None
+                    """Percentage of maximum number of LSAs to reach before warning."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(
+                            self,
+                            *,
+                            limit: int | UndefinedType = Undefined,
+                            disabled_time: int | UndefinedType | None = Undefined,
+                            incident_count: IncidentCount | UndefinedType = Undefined,
+                            exceed_action_warn: bool | UndefinedType | None = Undefined,
+                            warning_limit: int | UndefinedType | None = Undefined,
+                        ) -> None:
+                            """
+                            Lsa.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                limit: Configure maximum number of LSAs permitted (0 for unlimited).
+                                disabled_time: Minutes to shut down the instance.
+                                incident_count:
+                                   Configure incident counting when the maximum number of LSAs is reached.
+
+                                   Subclass of AvdModel.
+                                exceed_action_warn:
+                                   Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                                   `incident_count` is set.
+                                warning_limit: Percentage of maximum number of LSAs to reach before warning.
+
+                            """
+
                 class Timers(AvdModel):
                     """Subclass of AvdModel."""
 
@@ -70255,6 +71027,29 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                             """
 
+                class GracefulRestart(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    _fields: ClassVar[dict] = {"enabled": {"type": bool}, "grace_period": {"type": int}}
+                    enabled: bool
+                    grace_period: int | None
+                    """Specify maximum time in seconds to wait for graceful-restart to complete."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, enabled: bool | UndefinedType = Undefined, grace_period: int | UndefinedType | None = Undefined) -> None:
+                            """
+                            GracefulRestart.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                enabled: enabled
+                                grace_period: Specify maximum time in seconds to wait for graceful-restart to complete.
+
+                            """
+
                 _fields: ClassVar[dict] = {
                     "redistribute": {"type": Redistribute},
                     "enabled": {"type": bool},
@@ -70263,7 +71058,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     "bfd_adjacency_state_any": {"type": bool},
                     "passive_interface_default": {"type": bool},
                     "auto_cost_reference_bandwidth": {"type": int},
+                    "lsa": {"type": Lsa},
                     "timers": {"type": Timers},
+                    "graceful_restart": {"type": GracefulRestart},
+                    "graceful_restart_helper": {"type": bool},
                 }
                 redistribute: Redistribute
                 """
@@ -70282,8 +71080,22 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 passive_interface_default: bool | None
                 auto_cost_reference_bandwidth: int | None
                 """Reference bandwidth in Mbps."""
+                lsa: Lsa
+                """
+                Configure OSPFv3 LSA limits for this address family.
+
+                Subclass of AvdModel.
+                """
                 timers: Timers
                 """Subclass of AvdModel."""
+                graceful_restart: GracefulRestart
+                """Subclass of AvdModel."""
+                graceful_restart_helper: bool | None
+                """
+                Enable or disable graceful-restart helper for this OSPFv3 address family.
+                If the router-level
+                setting is also provided, this setting takes precedence when the address family is enabled.
+                """
 
                 if TYPE_CHECKING:
 
@@ -70297,7 +71109,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         bfd_adjacency_state_any: bool | UndefinedType | None = Undefined,
                         passive_interface_default: bool | UndefinedType | None = Undefined,
                         auto_cost_reference_bandwidth: int | UndefinedType | None = Undefined,
+                        lsa: Lsa | UndefinedType = Undefined,
                         timers: Timers | UndefinedType = Undefined,
+                        graceful_restart: GracefulRestart | UndefinedType = Undefined,
+                        graceful_restart_helper: bool | UndefinedType | None = Undefined,
                     ) -> None:
                         """
                         AddressFamilyIpv6.
@@ -70316,7 +71131,16 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             bfd_adjacency_state_any: Allow BFD sessions to be established in any OSPFv3 adjacency state for this address family.
                             passive_interface_default: passive_interface_default
                             auto_cost_reference_bandwidth: Reference bandwidth in Mbps.
+                            lsa:
+                               Configure OSPFv3 LSA limits for this address family.
+
+                               Subclass of AvdModel.
                             timers: Subclass of AvdModel.
+                            graceful_restart: Subclass of AvdModel.
+                            graceful_restart_helper:
+                               Enable or disable graceful-restart helper for this OSPFv3 address family.
+                               If the router-level
+                               setting is also provided, this setting takes precedence when the address family is enabled.
 
                         """
 
@@ -70327,7 +71151,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 "bfd_adjacency_state_any": {"type": bool},
                 "passive_interface_default": {"type": bool},
                 "auto_cost_reference_bandwidth": {"type": int},
+                "lsa": {"type": Lsa},
                 "timers": {"type": Timers},
+                "graceful_restart": {"type": GracefulRestart},
+                "graceful_restart_helper": {"type": bool},
                 "address_family_ipv4": {"type": AddressFamilyIpv4},
                 "address_family_ipv6": {"type": AddressFamilyIpv6},
                 "eos_cli": {"type": str},
@@ -70358,8 +71185,33 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             passive_interface_default: bool | None
             auto_cost_reference_bandwidth: int | None
             """Reference bandwidth in Mbps."""
+            lsa: Lsa
+            """
+            Configure OSPFv3 LSA limits in this VRF. An address-family `lsa` setting suppresses the shared `lsa
+            limit` command
+            only when that address family is enabled (`enabled: true`) in this VRF.
+
+            Subclass of
+            AvdModel.
+            """
             timers: Timers
             """Subclass of AvdModel."""
+            graceful_restart: GracefulRestart
+            """
+            Graceful restart configuration.
+            This setting is mutually exclusive with the address-family level
+            graceful-restart settings.
+            If both are provided, the address-family level settings take precedence.
+            Subclass of AvdModel.
+            """
+            graceful_restart_helper: bool | None
+            """
+            Enable or disable graceful-restart helper at the router level for this VRF.
+            This setting is mutually
+            exclusive with the address-family level graceful-restart helper settings.
+            If both are provided, the
+            enabled address-family level setting takes precedence.
+            """
             address_family_ipv4: AddressFamilyIpv4
             """
             Address family IPv4 configuration.
@@ -70394,7 +71246,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     bfd_adjacency_state_any: bool | UndefinedType | None = Undefined,
                     passive_interface_default: bool | UndefinedType | None = Undefined,
                     auto_cost_reference_bandwidth: int | UndefinedType | None = Undefined,
+                    lsa: Lsa | UndefinedType = Undefined,
                     timers: Timers | UndefinedType = Undefined,
+                    graceful_restart: GracefulRestart | UndefinedType = Undefined,
+                    graceful_restart_helper: bool | UndefinedType | None = Undefined,
                     address_family_ipv4: AddressFamilyIpv4 | UndefinedType = Undefined,
                     address_family_ipv6: AddressFamilyIpv6 | UndefinedType = Undefined,
                     eos_cli: str | UndefinedType | None = Undefined,
@@ -70424,7 +71279,26 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                            adjacency command is rendered only when that family setting is true.
                         passive_interface_default: passive_interface_default
                         auto_cost_reference_bandwidth: Reference bandwidth in Mbps.
+                        lsa:
+                           Configure OSPFv3 LSA limits in this VRF. An address-family `lsa` setting suppresses the shared `lsa
+                           limit` command
+                           only when that address family is enabled (`enabled: true`) in this VRF.
+
+                           Subclass of
+                           AvdModel.
                         timers: Subclass of AvdModel.
+                        graceful_restart:
+                           Graceful restart configuration.
+                           This setting is mutually exclusive with the address-family level
+                           graceful-restart settings.
+                           If both are provided, the address-family level settings take precedence.
+                           Subclass of AvdModel.
+                        graceful_restart_helper:
+                           Enable or disable graceful-restart helper at the router level for this VRF.
+                           This setting is mutually
+                           exclusive with the address-family level graceful-restart helper settings.
+                           If both are provided, the
+                           enabled address-family level setting takes precedence.
                         address_family_ipv4:
                            Address family IPv4 configuration.
                            Common configurations defined at the router-level and address-
@@ -70458,7 +71332,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             "bfd_adjacency_state_any": {"type": bool},
             "passive_interface_default": {"type": bool},
             "auto_cost_reference_bandwidth": {"type": int},
+            "lsa": {"type": Lsa},
             "timers": {"type": Timers},
+            "graceful_restart": {"type": GracefulRestart},
+            "graceful_restart_helper": {"type": bool},
             "address_family_ipv4": {"type": AddressFamilyIpv4},
             "address_family_ipv6": {"type": AddressFamilyIpv6},
             "vrfs": {"type": Vrfs},
@@ -70485,8 +71362,33 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         passive_interface_default: bool | None
         auto_cost_reference_bandwidth: int | None
         """Reference bandwidth in Mbps."""
+        lsa: Lsa
+        """
+        Configure OSPFv3 LSA limits. An address-family `lsa` setting suppresses the shared `lsa limit`
+        command
+        only when that address family is enabled (`enabled: true`) under this router OSPFv3
+        instance.
+
+        Subclass of AvdModel.
+        """
         timers: Timers
         """Subclass of AvdModel."""
+        graceful_restart: GracefulRestart
+        """
+        Graceful restart configuration.
+        This setting is mutually exclusive with the address-family level
+        graceful-restart settings.
+        If both are provided, the address-family level settings take precedence.
+        Subclass of AvdModel.
+        """
+        graceful_restart_helper: bool | None
+        """
+        Enable or disable graceful-restart helper at the router level.
+        This setting is mutually exclusive
+        with the address-family level graceful-restart helper settings.
+        If both are provided, the enabled
+        address-family level setting takes precedence.
+        """
         address_family_ipv4: AddressFamilyIpv4
         """
         Address family IPv4 configuration.
@@ -70522,7 +71424,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 bfd_adjacency_state_any: bool | UndefinedType | None = Undefined,
                 passive_interface_default: bool | UndefinedType | None = Undefined,
                 auto_cost_reference_bandwidth: int | UndefinedType | None = Undefined,
+                lsa: Lsa | UndefinedType = Undefined,
                 timers: Timers | UndefinedType = Undefined,
+                graceful_restart: GracefulRestart | UndefinedType = Undefined,
+                graceful_restart_helper: bool | UndefinedType | None = Undefined,
                 address_family_ipv4: AddressFamilyIpv4 | UndefinedType = Undefined,
                 address_family_ipv6: AddressFamilyIpv6 | UndefinedType = Undefined,
                 vrfs: Vrfs | UndefinedType = Undefined,
@@ -70550,7 +71455,26 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                        command is rendered only when that family setting is true.
                     passive_interface_default: passive_interface_default
                     auto_cost_reference_bandwidth: Reference bandwidth in Mbps.
+                    lsa:
+                       Configure OSPFv3 LSA limits. An address-family `lsa` setting suppresses the shared `lsa limit`
+                       command
+                       only when that address family is enabled (`enabled: true`) under this router OSPFv3
+                       instance.
+
+                       Subclass of AvdModel.
                     timers: Subclass of AvdModel.
+                    graceful_restart:
+                       Graceful restart configuration.
+                       This setting is mutually exclusive with the address-family level
+                       graceful-restart settings.
+                       If both are provided, the address-family level settings take precedence.
+                       Subclass of AvdModel.
+                    graceful_restart_helper:
+                       Enable or disable graceful-restart helper at the router level.
+                       This setting is mutually exclusive
+                       with the address-family level graceful-restart helper settings.
+                       If both are provided, the enabled
+                       address-family level setting takes precedence.
                     address_family_ipv4:
                        Address family IPv4 configuration.
                        Common configurations defined at the router-level and address-
