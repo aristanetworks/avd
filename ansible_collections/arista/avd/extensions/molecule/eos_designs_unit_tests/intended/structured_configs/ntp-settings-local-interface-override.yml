@@ -6,6 +6,12 @@ enable_password:
 hostname: ntp-settings-local-interface-override
 ip_igmp_snooping:
   globally_enabled: true
+ip_routing: true
+loopback_interfaces:
+- name: Loopback0
+  description: ROUTER_ID
+  shutdown: false
+  ip_address: 192.0.2.1/32
 management_interfaces:
 - name: Management1
   description: OOB_MANAGEMENT
