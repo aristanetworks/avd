@@ -2647,6 +2647,16 @@ keys:
 
           When `false`, preserves the legacy case-insensitive natural order for BGP
           peer groups globally and under address families.'
+      only_render_address_locking_with_settings:
+        type: bool
+        description: 'Available from AVD 6.6.0.
+
+          When `true`, only renders the `address locking` CLI block when at least
+          one `address_locking.*` setting renders a command.
+
+          When `false`, renders `address locking` whenever `address_locking` is defined,
+          even if no sub-setting renders a command (for example when all `address_locking.*`
+          booleans are `false`).'
   errdisable:
     type: dict
     keys:

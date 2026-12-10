@@ -56,6 +56,7 @@ FUTURE_SETTINGS = {
         (6, 3, 0): ("render_monitor_layer1_without_enabled", "render_spanning_tree_portfast_edge"),
         (6, 4, 0): ("render_combined_separator_for_ipv6_hardware_and_unicast_routing", "only_render_separator_with_boot_secret_key"),
         (6, 5, 0): ("new_bgp_peer_group_cli_order",),
+        (6, 6, 0): ("only_render_address_locking_with_settings",),
     },
 }
 

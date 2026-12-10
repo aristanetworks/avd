@@ -1053,6 +1053,9 @@ jobs:
       - name: Run coverage plugin tests
         # These tests manage their own coverage sessions and must run outside the PyAVD coverage session.
         run: uv run --no-sync python -m pytest development/coverage_plugins/tests
+      - name: Run E2E tool unit tests
+        if: matrix.python == '3.14'
+        run: uv run --no-sync python -m pytest tools/tests
       - name: Run pytest for Python ${{ matrix.python }}
         if: matrix.python != '3.12'
         run: uv run --no-sync python -m pytest python-avd/tests

@@ -12,55 +12,23 @@ date: 2026-12-02
 
 ## Context
 
-A future flag gates an AVD behavior that will become the default in a future major release.
-The mechanism lets users adopt that behavior during the current major release while preserving legacy behavior for existing deployments.
-It is not intended for optional features that will remain optional indefinitely.
+Future flags let users adopt behavior planned for a major AVD release while keeping legacy behavior as the current default.
 
 ## Decision
 
-During the current major release, future behavior requires explicit user opt-in through either:
-
-- The individual future flag set to `true`.
-- The corresponding namespace's `opt_in_through` selector set to a release that includes the behavior.
-
-Without either form of opt-in, legacy behavior remains in effect.
-
-Keep the two namespaces independent:
-
-- `avd_design_future` controls AVD Design behavior when generating facts and structured configuration.
-- `eos_config_future` controls EOS CLI behavior when rendering configuration and device documentation.
-
-Each namespace exposes its own string selector, `opt_in_through`, selecting an AVD release in `major.minor.patch` format.
-The selected release enables all flags introduced in that release or earlier, inclusively, in that namespace only.
-Choosing one selector never chooses the other. Each selector has no default, so upgrading AVD does not automatically opt users in to new behaviors.
-
-Individual future flags are unset by default. Unset flags behave as `false`, unless the selector includes the release where the behavior was introduced.
-An explicit individual value takes precedence over the selector: `false` opts out, and `true` opts in
-regardless of the selector. An individual flag set to `null` is treated as unset and follows the selector.
-
-AVD Design references the EOS Config future schema and carries `eos_config_future`, including its selector and overrides, into generated structured
-configuration. This supports a later, separate rendering stage without coupling the selectors.
-AVD Design model loading preserves the selector and individual flags. Both facts generation and structured configuration generation resolve design
-flags from the current inputs before processing, without storing automatically enabled flags in the caller's input model.
-Model loading preserves EOS Config settings without resolving them. `pyavd.get_device_config` and `pyavd.get_device_doc` resolve the EOS Config selector
-when rendering either dictionaries or models, so this mechanism also works for callers that do not use AVD Design.
-
-Every flag names one understandable behavior and must document the AVD release in which that behavior first became available.
-This introduction version determines whether `opt_in_through` enables the flag.
-Tests must cover legacy behavior, future behavior, and explicit overrides.
-Schema validation defines the supported selector releases.
-
-When the behavior becomes unconditional in its target major release, remove the flag and its legacy implementation, and document the migration.
-The selector denotes when behavior became available; it does not emulate an entire historical AVD release.
-
-## Consequences
-
-Users can adopt cumulative future behavior independently for design and rendering, with individual exceptions.
-Maintainers temporarily support both behavior paths and must preserve the distinction between omitted values and explicit opt-outs.
-Release-based enablement must remain consistent with each flag's documented introduction version.
+- Each flag controls one behavior and documents the AVD release that introduced it. Each namespace has an independent `opt_in_through` selector with
+  no default. A supported `major.minor.patch` value enables flags introduced in that release or earlier in that namespace.
+- An explicit `true` or `false` overrides the selector. An omitted or `null` flag follows the selector and stays off if the selector does not enable it.
+- Resolve `avd_design_future` when generating facts and structured configuration. Pass `eos_config_future` through to structured configuration and resolve
+  it when rendering EOS CLI or device documentation. Resolve flags without mutating the caller's inputs.
+- When a flag introduces a validation error, warn users whose inputs still build with the flag off. Use `AvdFutureBehaviorWarning` for AVD Design.
+  Identify the affected input, explain how to fix it, and give the target major release when known. Update the warning whenever the rejection changes.
+- Test both flag states and explicit overrides. For new validation, verify that the same input warns with the flag off and fails with it on.
+  When the future behavior becomes unconditional, remove the flag, warning, and legacy path, and document the migration.
 
 ## References
 
 - [AVD Design future schema](../../python-avd/pyavd/_eos_designs/schema/schema_fragments/avd_design_future.schema.yml)
 - [EOS Config future schema](../../python-avd/pyavd/_eos_cli_config_gen/schema/schema_fragments/eos_config_future.schema.yml)
 - [AVD 6.x release notes](../../docs/release-notes/6.x.x.md)
+- [Future-behavior warnings](https://github.com/aristanetworks/avd/pull/7653)
