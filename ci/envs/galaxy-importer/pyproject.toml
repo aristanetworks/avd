@@ -1,0 +1,13 @@
+[project]
+name = "avd-ci-galaxy-importer"
+version = "0"
+requires-python = "==3.11.*"
+dependencies = [
+    "ansible-core==2.16.19",
+    "galaxy-importer==0.4.39",
+]
+
+[tool.uv]
+package = false
+required-version = ">=0.9.17"
+exclude-newer = "7 days"

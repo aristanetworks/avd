@@ -28,6 +28,7 @@ coverage.xml
 .ansible/
 
 # Development
+.venv/
 build/
 dist/
 *.egg-info/
