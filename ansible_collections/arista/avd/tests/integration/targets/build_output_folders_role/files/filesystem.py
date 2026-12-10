@@ -14,6 +14,10 @@ from typing import Any
 
 def seed(manifest: dict[str, Any]) -> None:
     """Create fixture directories and files in one controller invocation."""
+    if unknown := sorted(manifest.keys() - {"directories", "files"}):
+        msg = f"Unknown seed manifest keys: {unknown}"
+        raise SystemExit(msg)
+
     for directory in manifest.get("directories", []):
         Path(directory).mkdir(parents=True, exist_ok=True)
     for filename, content in manifest.get("files", {}).items():
@@ -22,6 +26,10 @@ def seed(manifest: dict[str, Any]) -> None:
 
 def verify(manifest: dict[str, Any]) -> None:
     """Report every unexpected path, directory mode, or file content."""
+    if unknown := sorted(manifest.keys() - {"directories", "files", "absent", "empty"}):
+        msg = f"Unknown verify manifest keys: {unknown}"
+        raise SystemExit(msg)
+
     errors = []
     for directory in manifest.get("directories", []):
         path = Path(directory)
@@ -46,8 +54,9 @@ def verify(manifest: dict[str, Any]) -> None:
 
     for directory in manifest.get("empty", []):
         path = Path(directory)
-        entries = sorted(str(entry) for entry in path.iterdir())
-        if entries:
+        if path.is_symlink() or not path.is_dir():
+            errors.append(f"Expected empty directory: {path}")
+        elif entries := sorted(str(entry) for entry in path.iterdir()):
             errors.append(f"Expected empty directory: {path}; found {entries}")
 
     if errors:
