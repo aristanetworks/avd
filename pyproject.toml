@@ -1,9 +1,3 @@
-# Give root dependency groups a project identity for tool.uv.conflicts.
-[project]
-name = "avd-dev"
-version = "0"
-requires-python = ">=3.11"
-
 [dependency-groups]
 # pyavd minimal requirements when running from source
 dev = [
@@ -78,9 +72,11 @@ schema-tools = [
 benchmark = [
     "pytest-codspeed>=5.0.4",
 ]
+e2e = [
+    "gitpython>=3.1.57",
+]
 
 [tool.uv]
-package = false
 required-version = ">=0.9.17"
 # Apply a seven-day cutoff to each distribution's upload time, including transitive dependencies.
 # Renovate's release-age check instead uses the version's earliest upload.
@@ -88,6 +84,7 @@ exclude-newer = "7 days"
 
 [tool.uv.workspace]
 members = ["python-avd"]
+exclude = ["ci/envs/*"]
 
 [tool.ruff]
 line-length = 160

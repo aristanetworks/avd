@@ -26,7 +26,7 @@
   "gitIgnoredAuthors": [
     "114827586+autofix-ci[bot]@users.noreply.github.com"
   ],
-  // The pep621 manager maintains the shared root uv.lock once PR #7201 adds it.
+  // Maintain the development workspace and each independent CI environment lock.
   "lockFileMaintenance": {
     "enabled": true,
     "schedule": ["before 5am on monday"],
@@ -121,6 +121,149 @@
       "matchManagers": ["pep621", "pre-commit"],
       "matchPackageNames": ["ansible-core"],
       "rangeStrategy": "widen"
+    },
+    {
+      "description": "Refresh CI environments without widening their compatibility boundaries",
+      "matchManagers": [
+        "pep621"
+      ],
+      "matchFileNames": [
+        "ci/envs/*/pyproject.toml"
+      ],
+      "rangeStrategy": "in-range-only",
+      "groupName": "Python CI environments",
+      "groupSlug": "python-ci-environments",
+      "commitMessagePrefix": "CI(requirements): "
+    },
+    {
+      "description": "Keep the local PyAVD source dependency under repository control",
+      "matchManagers": [
+        "pep621"
+      ],
+      "matchFileNames": [
+        "ci/envs/*/pyproject.toml"
+      ],
+      "matchPackageNames": [
+        "pyavd"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Keep ansible216-min-py311 on its assigned Ansible release",
+      "matchManagers": [
+        "pep621"
+      ],
+      "matchFileNames": [
+        "ci/envs/ansible216-min-py311/pyproject.toml"
+      ],
+      "matchPackageNames": [
+        "ansible-core"
+      ],
+      "allowedVersions": "==2.16.19"
+    },
+    {
+      "description": "Keep ansible222-py315 on its assigned Ansible release",
+      "matchManagers": [
+        "pep621"
+      ],
+      "matchFileNames": [
+        "ci/envs/ansible222-py315/pyproject.toml"
+      ],
+      "matchPackageNames": [
+        "ansible-core"
+      ],
+      "allowedVersions": ">=2.22.0,<2.23.0"
+    },
+    {
+      "description": "Keep ansible-test216 on its assigned Ansible release",
+      "matchManagers": [
+        "pep621"
+      ],
+      "matchFileNames": [
+        "ci/envs/ansible-test216/pyproject.toml"
+      ],
+      "matchPackageNames": [
+        "ansible-core"
+      ],
+      "allowedVersions": ">=2.16.19,<2.17.0"
+    },
+    {
+      "description": "Keep ansible-test218 on its assigned Ansible release",
+      "matchManagers": [
+        "pep621"
+      ],
+      "matchFileNames": [
+        "ci/envs/ansible-test218/pyproject.toml"
+      ],
+      "matchPackageNames": [
+        "ansible-core"
+      ],
+      "allowedVersions": ">=2.18.18,<2.19.0"
+    },
+    {
+      "description": "Keep ansible-test221 on its assigned Ansible release",
+      "matchManagers": [
+        "pep621"
+      ],
+      "matchFileNames": [
+        "ci/envs/ansible-test221/pyproject.toml"
+      ],
+      "matchPackageNames": [
+        "ansible-core"
+      ],
+      "allowedVersions": ">=2.21.1,<2.22.0"
+    },
+    {
+      "description": "Keep ansible-test222 on its assigned Ansible release",
+      "matchManagers": [
+        "pep621"
+      ],
+      "matchFileNames": [
+        "ci/envs/ansible-test222/pyproject.toml"
+      ],
+      "matchPackageNames": [
+        "ansible-core"
+      ],
+      "allowedVersions": ">=2.22.0,<2.23.0"
+    },
+    {
+      "description": "Keep collection-build on its assigned Ansible release",
+      "matchManagers": [
+        "pep621"
+      ],
+      "matchFileNames": [
+        "ci/envs/collection-build/pyproject.toml"
+      ],
+      "matchPackageNames": [
+        "ansible-core"
+      ],
+      "allowedVersions": ">=2.22.0,<2.23.0"
+    },
+    {
+      "description": "Keep galaxy-importer on its assigned Ansible release",
+      "matchManagers": [
+        "pep621"
+      ],
+      "matchFileNames": [
+        "ci/envs/galaxy-importer/pyproject.toml"
+      ],
+      "matchPackageNames": [
+        "ansible-core"
+      ],
+      "allowedVersions": "==2.16.19"
+    },
+    {
+      "description": "Keep ansible-test220 on its assigned Ansible release",
+      "matchManagers": [
+        "pep621"
+      ],
+      "matchFileNames": [
+        "ci/envs/ansible-test220/pyproject.toml"
+      ],
+      "matchPackageNames": [
+        "ansible-core"
+      ],
+      "allowedVersions": ">=2.20.7,<2.21.0"
     },
     // Keep the doc extractor on compatible 2.18.x releases until its newer-Ansible issues are fixed.
     // See https://github.com/xlab-steampunk/ansible-doc-extractor/issues/34.

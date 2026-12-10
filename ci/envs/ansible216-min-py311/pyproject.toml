@@ -1,0 +1,23 @@
+[project]
+name = "avd-ci-ansible216-min-py311"
+version = "0"
+requires-python = "==3.11.*"
+dependencies = [
+    "ansible-core==2.16.19",
+    "pyavd[ansible-collection]",
+]
+
+[dependency-groups]
+tooling = [
+    "molecule>=26.4.0",
+    "molecule-plugins[docker]>=25.8.12",
+]
+
+[tool.uv]
+package = false
+required-version = ">=0.9.17"
+exclude-newer = "7 days"
+
+[tool.uv.sources]
+# Read runtime requirements from source; CI installs the separately built wheel.
+pyavd = { path = "../../../python-avd", package = false }

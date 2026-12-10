@@ -104,6 +104,12 @@ The PyAVD test matrix runs `uv sync --locked` to validate the shared lock agains
 The local coverage plugin is installed separately without resolving its dependencies again.
 Other `pip install` and `uv pip install` commands resolve dependencies independently and do not install from this lock.
 
+Stable Molecule and ansible-test controller jobs use separate projects and lockfiles under `ci/envs/`.
+Each profile constrains its Python versions and Ansible release train without constraining the development workspace.
+Documentation, E2E, and development tooling jobs reuse the root lock with the appropriate groups and extras.
+See [CI environments](https://github.com/aristanetworks/avd/tree/devel/ci/envs) for installation, lock maintenance,
+and the coverage limits of the deliberately dynamic tests and build environments.
+
 ## Running from source
 
 Ansible-AVD is able to detect when it is running from source, and will prepend the Python Path with the path to the PyAVD source. This ensures that running Ansible-AVD from source will also use PyAVD from the same source.
