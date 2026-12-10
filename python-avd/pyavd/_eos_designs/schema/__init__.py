@@ -1922,6 +1922,7 @@ class EosDesigns(EosDesignsRootModel):
             "sort_snmp_acls_and_local_interfaces_by_vrf": {"type": bool, "default": False},
             "only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used": {"type": bool, "default": False},
             "configure_monitor_session_ipv4_acl_from_catalog": {"type": bool, "default": False},
+            "configure_monitor_session_ipv6_acl_from_catalog": {"type": bool, "default": False},
             "configure_ssh_settings_vrfs_ipv4_acl_from_catalog": {"type": bool, "default": False},
         }
         accept_dhcp_default_route_for_mgmt_ip_dhcp: bool
@@ -2160,6 +2161,16 @@ class EosDesigns(EosDesignsRootModel):
 
         Default value: `False`
         """
+        configure_monitor_session_ipv6_acl_from_catalog: bool
+        """
+        When enabled, raise an error if a monitor-session access group of type `ipv6` references an ACL
+        missing from `ipv6_acls`.
+        Configure the referenced ACL definition from `ipv6_acls` for access groups
+        of type `ipv6`.
+        Field substitution is not supported for monitor-session references.
+
+        Default value: `False`
+        """
         configure_ssh_settings_vrfs_ipv4_acl_from_catalog: bool
         """
         Available from AVD 6.6.0.
@@ -2201,6 +2212,7 @@ class EosDesigns(EosDesignsRootModel):
                 sort_snmp_acls_and_local_interfaces_by_vrf: bool | UndefinedType = Undefined,
                 only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used: bool | UndefinedType = Undefined,
                 configure_monitor_session_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
+                configure_monitor_session_ipv6_acl_from_catalog: bool | UndefinedType = Undefined,
                 configure_ssh_settings_vrfs_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
             ) -> None:
                 """
@@ -2354,6 +2366,12 @@ class EosDesigns(EosDesignsRootModel):
                        `ip` references an ACL missing from `ipv4_acls`.
                        Configure the referenced ACL definition from
                        `ipv4_acls` for access groups of type `ip`.
+                    configure_monitor_session_ipv6_acl_from_catalog:
+                       When enabled, raise an error if a monitor-session access group of type `ipv6` references an ACL
+                       missing from `ipv6_acls`.
+                       Configure the referenced ACL definition from `ipv6_acls` for access groups
+                       of type `ipv6`.
+                       Field substitution is not supported for monitor-session references.
                     configure_ssh_settings_vrfs_ipv4_acl_from_catalog:
                        Available from AVD 6.6.0.
                        Configure ACLs referenced by `ssh_settings.vrfs[].ipv4_acl` from
@@ -4794,6 +4812,9 @@ class EosDesigns(EosDesignsRootModel):
                         """
                         When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                         of type `ip` configure the referenced ACL from `ipv4_acls`.
+                        When
+                        `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                        type `ipv6` configure the referenced ACL from `ipv6_acls`.
                         """
                         name: str | None
                         """ACL name."""
@@ -4818,6 +4839,9 @@ class EosDesigns(EosDesignsRootModel):
                                     type:
                                        When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                        of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                       When
+                                       `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                       type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                     name: ACL name.
                                     priority: priority
 
@@ -4864,6 +4888,9 @@ class EosDesigns(EosDesignsRootModel):
                         """
                         When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                         of type `ip` configure the referenced ACL from `ipv4_acls`.
+                        When
+                        `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                        type `ipv6` configure the referenced ACL from `ipv6_acls`.
                         """
                         name: str | None
                         """ACL name."""
@@ -4881,6 +4908,9 @@ class EosDesigns(EosDesignsRootModel):
                                     type:
                                        When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                        of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                       When
+                                       `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                       type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                     name: ACL name.
 
                                 """
@@ -32164,6 +32194,9 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                     of type `ip` configure the referenced ACL from `ipv4_acls`.
+                    When
+                    `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                    type `ipv6` configure the referenced ACL from `ipv6_acls`.
                     """
                     name: str | None
                     """ACL name."""
@@ -32188,6 +32221,9 @@ class EosDesigns(EosDesignsRootModel):
                                 type:
                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                   When
+                                   `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                   type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                 name: ACL name.
                                 priority: priority
 
@@ -32234,6 +32270,9 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                     of type `ip` configure the referenced ACL from `ipv4_acls`.
+                    When
+                    `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                    type `ipv6` configure the referenced ACL from `ipv6_acls`.
                     """
                     name: str | None
                     """ACL name."""
@@ -32251,6 +32290,9 @@ class EosDesigns(EosDesignsRootModel):
                                 type:
                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                   When
+                                   `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                   type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                 name: ACL name.
 
                             """
@@ -39375,6 +39417,9 @@ class EosDesigns(EosDesignsRootModel):
                             """
                             When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                             of type `ip` configure the referenced ACL from `ipv4_acls`.
+                            When
+                            `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                            type `ipv6` configure the referenced ACL from `ipv6_acls`.
                             """
                             name: str | None
                             """ACL name."""
@@ -39399,6 +39444,9 @@ class EosDesigns(EosDesignsRootModel):
                                         type:
                                            When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                            of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                           When
+                                           `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                           type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                         name: ACL name.
                                         priority: priority
 
@@ -39445,6 +39493,9 @@ class EosDesigns(EosDesignsRootModel):
                             """
                             When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                             of type `ip` configure the referenced ACL from `ipv4_acls`.
+                            When
+                            `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                            type `ipv6` configure the referenced ACL from `ipv6_acls`.
                             """
                             name: str | None
                             """ACL name."""
@@ -39462,6 +39513,9 @@ class EosDesigns(EosDesignsRootModel):
                                         type:
                                            When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                            of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                           When
+                                           `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                           type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                         name: ACL name.
 
                                     """
@@ -52036,6 +52090,9 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                     of type `ip` configure the referenced ACL from `ipv4_acls`.
+                    When
+                    `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                    type `ipv6` configure the referenced ACL from `ipv6_acls`.
                     """
                     name: str | None
                     """ACL name."""
@@ -52060,6 +52117,9 @@ class EosDesigns(EosDesignsRootModel):
                                 type:
                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                   When
+                                   `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                   type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                 name: ACL name.
                                 priority: priority
 
@@ -52106,6 +52166,9 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                     of type `ip` configure the referenced ACL from `ipv4_acls`.
+                    When
+                    `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                    type `ipv6` configure the referenced ACL from `ipv6_acls`.
                     """
                     name: str | None
                     """ACL name."""
@@ -52123,6 +52186,9 @@ class EosDesigns(EosDesignsRootModel):
                                 type:
                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                   When
+                                   `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                   type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                 name: ACL name.
 
                             """
@@ -85423,6 +85489,9 @@ class EosDesigns(EosDesignsRootModel):
                                 """
                                 When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                 of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                When
+                                `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                 """
                                 name: str | None
                                 """ACL name."""
@@ -85447,6 +85516,9 @@ class EosDesigns(EosDesignsRootModel):
                                             type:
                                                When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                                of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                               When
+                                               `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                               type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                             name: ACL name.
                                             priority: priority
 
@@ -85493,6 +85565,9 @@ class EosDesigns(EosDesignsRootModel):
                                 """
                                 When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                 of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                When
+                                `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                 """
                                 name: str | None
                                 """ACL name."""
@@ -85510,6 +85585,9 @@ class EosDesigns(EosDesignsRootModel):
                                             type:
                                                When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                                of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                               When
+                                               `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                               type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                             name: ACL name.
 
                                         """
@@ -87859,6 +87937,9 @@ class EosDesigns(EosDesignsRootModel):
                                 """
                                 When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                 of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                When
+                                `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                 """
                                 name: str | None
                                 """ACL name."""
@@ -87883,6 +87964,9 @@ class EosDesigns(EosDesignsRootModel):
                                             type:
                                                When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                                of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                               When
+                                               `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                               type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                             name: ACL name.
                                             priority: priority
 
@@ -87929,6 +88013,9 @@ class EosDesigns(EosDesignsRootModel):
                                 """
                                 When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                 of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                When
+                                `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                 """
                                 name: str | None
                                 """ACL name."""
@@ -87946,6 +88033,9 @@ class EosDesigns(EosDesignsRootModel):
                                             type:
                                                When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                                of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                               When
+                                               `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                               type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                             name: ACL name.
 
                                         """
@@ -94921,6 +95011,9 @@ class EosDesigns(EosDesignsRootModel):
                                     """
                                     When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                     of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                    When
+                                    `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                    type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                     """
                                     name: str | None
                                     """ACL name."""
@@ -94945,6 +95038,9 @@ class EosDesigns(EosDesignsRootModel):
                                                 type:
                                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                                   When
+                                                   `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                                   type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                                 name: ACL name.
                                                 priority: priority
 
@@ -94991,6 +95087,9 @@ class EosDesigns(EosDesignsRootModel):
                                     """
                                     When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                     of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                    When
+                                    `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                    type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                     """
                                     name: str | None
                                     """ACL name."""
@@ -95010,6 +95109,9 @@ class EosDesigns(EosDesignsRootModel):
                                                 type:
                                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                                   When
+                                                   `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                                   type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                                 name: ACL name.
 
                                             """
@@ -126473,38 +126575,41 @@ class EosDesigns(EosDesignsRootModel):
     `l3_interfaces` and `l3_port_channels`,
     or using `dot1x.authentication_failure.allow_access_list`
     under connected endpoints, network ports, and port profiles.
-    They will only be configured on devices
-    where they are in use.
+    Monitor sessions can also reference
+    these access-lists via `source_settings.access_group` or `session_settings.access_group` when
+    `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled and the access-group
+    `type` is `ipv6`.
+    Field substitution is not supported for `monitor_sessions` references.
+    They will
+    only be configured on devices where they are in use.
 
-    The substitution is useful when assigning the same access-list on multiple
-    interfaces where certain fields require unique values.
-    When using substitution, the interface name
-    will be appended to the ACL name.
+    The substitution is useful when assigning the
+    same access-list on multiple interfaces where certain fields require unique values.
+    When using
+    substitution, the interface name will be appended to the ACL name.
 
-    The "interface_ipv6" substitution field is resolved per interface
-    type:
-    - For SVIs: resolved from `ipv6_address`. If not set, the first entry of
-    `ipv6_address_virtuals` is used as a fallback.
-    - For L3 interfaces and L3 port-channels: resolved
-    from the first entry of `ipv6_addresses`.
-    If the required field is not set, the substitution will
-    fail with an error.
+    The "interface_ipv6"
+    substitution field is resolved per interface type:
+    - For SVIs: resolved from `ipv6_address`. If not
+    set, the first entry of `ipv6_address_virtuals` is used as a fallback.
+    - For L3 interfaces and L3
+    port-channels: resolved from the first entry of `ipv6_addresses`.
+    If the required field is not set,
+    the substitution will fail with an error.
 
-    The "peer_ipv6" substitution field is resolved per interface type:
-    - For SVIs:
-    not supported. Substitution will fail with an error if used.
-    - For network services L3 interfaces
-    and L3 port-channels: not supported. Substitution will fail with an error if used.
-    - For node type
-    L3 interfaces and L3 port-channels: resolved from `peer_ipv6`.
-    If `peer_ipv6` is not set on the
-    interface, the substitution will fail with an error.
+    The "peer_ipv6" substitution field is resolved per
+    interface type:
+    - For SVIs: not supported. Substitution will fail with an error if used.
+    - For
+    network services L3 interfaces and L3 port-channels: not supported. Substitution will fail with an
+    error if used.
+    - For node type L3 interfaces and L3 port-channels: resolved from `peer_ipv6`.
+    If
+    `peer_ipv6` is not set on the interface, the substitution will fail with an error.
 
-    Note: The "interface_ip" token is deprecated
-    and will be removed in AVD 7.0.0. Use "interface_ipv6" instead.
-
-    Subclass of AvdIndexedList with
-    `Ipv6AclsItem` items. Primary key is `name` (`str`).
+    Note: The
+    "interface_ip" token is deprecated and will be removed in AVD 7.0.0. Use "interface_ipv6" instead.
+    Subclass of AvdIndexedList with `Ipv6AclsItem` items. Primary key is `name` (`str`).
     """
     ipv6_mgmt_destination_networks: Ipv6MgmtDestinationNetworks
     """
@@ -128782,38 +128887,41 @@ class EosDesigns(EosDesignsRootModel):
                    `l3_interfaces` and `l3_port_channels`,
                    or using `dot1x.authentication_failure.allow_access_list`
                    under connected endpoints, network ports, and port profiles.
-                   They will only be configured on devices
-                   where they are in use.
+                   Monitor sessions can also reference
+                   these access-lists via `source_settings.access_group` or `session_settings.access_group` when
+                   `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled and the access-group
+                   `type` is `ipv6`.
+                   Field substitution is not supported for `monitor_sessions` references.
+                   They will
+                   only be configured on devices where they are in use.
 
-                   The substitution is useful when assigning the same access-list on multiple
-                   interfaces where certain fields require unique values.
-                   When using substitution, the interface name
-                   will be appended to the ACL name.
+                   The substitution is useful when assigning the
+                   same access-list on multiple interfaces where certain fields require unique values.
+                   When using
+                   substitution, the interface name will be appended to the ACL name.
 
-                   The "interface_ipv6" substitution field is resolved per interface
-                   type:
-                   - For SVIs: resolved from `ipv6_address`. If not set, the first entry of
-                   `ipv6_address_virtuals` is used as a fallback.
-                   - For L3 interfaces and L3 port-channels: resolved
-                   from the first entry of `ipv6_addresses`.
-                   If the required field is not set, the substitution will
-                   fail with an error.
+                   The "interface_ipv6"
+                   substitution field is resolved per interface type:
+                   - For SVIs: resolved from `ipv6_address`. If not
+                   set, the first entry of `ipv6_address_virtuals` is used as a fallback.
+                   - For L3 interfaces and L3
+                   port-channels: resolved from the first entry of `ipv6_addresses`.
+                   If the required field is not set,
+                   the substitution will fail with an error.
 
-                   The "peer_ipv6" substitution field is resolved per interface type:
-                   - For SVIs:
-                   not supported. Substitution will fail with an error if used.
-                   - For network services L3 interfaces
-                   and L3 port-channels: not supported. Substitution will fail with an error if used.
-                   - For node type
-                   L3 interfaces and L3 port-channels: resolved from `peer_ipv6`.
-                   If `peer_ipv6` is not set on the
-                   interface, the substitution will fail with an error.
+                   The "peer_ipv6" substitution field is resolved per
+                   interface type:
+                   - For SVIs: not supported. Substitution will fail with an error if used.
+                   - For
+                   network services L3 interfaces and L3 port-channels: not supported. Substitution will fail with an
+                   error if used.
+                   - For node type L3 interfaces and L3 port-channels: resolved from `peer_ipv6`.
+                   If
+                   `peer_ipv6` is not set on the interface, the substitution will fail with an error.
 
-                   Note: The "interface_ip" token is deprecated
-                   and will be removed in AVD 7.0.0. Use "interface_ipv6" instead.
-
-                   Subclass of AvdIndexedList with
-                   `Ipv6AclsItem` items. Primary key is `name` (`str`).
+                   Note: The
+                   "interface_ip" token is deprecated and will be removed in AVD 7.0.0. Use "interface_ipv6" instead.
+                   Subclass of AvdIndexedList with `Ipv6AclsItem` items. Primary key is `name` (`str`).
                 ipv6_mgmt_destination_networks:
                    List of IPv6 prefixes to configure as static routes towards the OOB IPv6 Management interface
                    gateway.

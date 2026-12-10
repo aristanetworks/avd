@@ -238,7 +238,30 @@ class MiscMixin(Protocol):
 
         return ipv4_acl
 
-    def get_ipv6_acl(
+    def get_ipv6_acl(self: SharedUtilsProtocol, name: str, context: str) -> EosDesigns.Ipv6AclsItem:
+        """Get one IPv6 ACL from the catalog without applying field substitution."""
+        if (ipv6_acl := self.inputs.ipv6_acls.get(name, None)) is None:
+            msg = f"ipv6_acls[name={name}]"
+            raise AristaAvdMissingVariableError(msg, host=self.hostname)
+
+        for index, entry in enumerate(ipv6_acl.entries):
+            if entry._get("remark"):
+                continue
+            for field in ("source", "destination"):
+                if not (field_value := entry._get(field)):
+                    msg = f"ipv6_acls[name={name}].entries[{index}].{field}"
+                    raise AristaAvdMissingVariableError(msg, host=self.hostname)
+                if field_value in ("interface_ipv6", "peer_ipv6", "interface_ip"):
+                    msg = (
+                        f"Field substitution of the value '{field_value}' defined under "
+                        f"'ipv6_acls[name={name}].entries[{index}].{field}' "
+                        f"is not supported for reference '{context}' for host '{self.hostname}'."
+                    )
+                    raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+
+        return ipv6_acl
+
+    def get_ipv6_acl_with_substitution(
         self: SharedUtilsProtocol, name: str, interface_name: str, *, interface_ipv6: str | None = None, peer_ipv6: str | None = None
     ) -> EosDesigns.Ipv6AclsItem:
         """

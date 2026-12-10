@@ -176,6 +176,13 @@ keys:
           When enabled, raise an error if a monitor-session access group of type `ip` references an ACL missing from `ipv4_acls`.
           Configure the referenced ACL definition from `ipv4_acls` for access groups of type `ip`.
         default: false
+      configure_monitor_session_ipv6_acl_from_catalog:
+        type: bool
+        description: |-
+          When enabled, raise an error if a monitor-session access group of type `ipv6` references an ACL missing from `ipv6_acls`.
+          Configure the referenced ACL definition from `ipv6_acls` for access groups of type `ipv6`.
+          Field substitution is not supported for monitor-session references.
+        default: false
       configure_ssh_settings_vrfs_ipv4_acl_from_catalog:
         type: bool
         default: false
