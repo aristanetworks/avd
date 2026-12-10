@@ -6606,11 +6606,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
         _fields: ClassVar[dict] = {"mac_destination_rx_physical": {"type": bool}}
         mac_destination_rx_physical: bool | None
-        """
-        Enable receiving EAPoL frames addressed to the physical interface MAC address.
-        Configure the profile
-        receive setting separately with `mac_security.profiles[].eapol.mac_destination_rx_physical_only`.
-        """
+        """Enable receiving EAPoL frames addressed to the physical interface MAC address."""
 
         if TYPE_CHECKING:
 
@@ -6622,10 +6618,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 Subclass of AvdModel.
 
                 Args:
-                    mac_destination_rx_physical:
-                       Enable receiving EAPoL frames addressed to the physical interface MAC address.
-                       Configure the profile
-                       receive setting separately with `mac_security.profiles[].eapol.mac_destination_rx_physical_only`.
+                    mac_destination_rx_physical: Enable receiving EAPoL frames addressed to the physical interface MAC address.
 
                 """
 
@@ -24095,39 +24088,32 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
             Cipher: TypeAlias = Literal["aes128-gcm", "aes128-gcm-xpn", "aes256-gcm", "aes256-gcm-xpn"]
 
-            class Eapol(AvdModel):
+            class EapolMacDestination(AvdModel):
                 """Subclass of AvdModel."""
 
-                _fields: ClassVar[dict] = {"mac_destination_rx_physical_only": {"type": bool}, "mac_destination_tx": {"type": str}}
-                mac_destination_rx_physical_only: bool | None
+                _fields: ClassVar[dict] = {"rx_physical_only": {"type": bool}, "tx": {"type": str}}
+                rx_physical_only: bool | None
                 """
-                Only receive EAPoL frames addressed to the physical interface MAC address.
-                Configure the global
-                receive setting separately with `eapol.mac_destination_rx_physical`.
+                Restrict EAPoL reception for this MAC security profile to frames addressed to the physical interface
+                MAC address.
                 """
-                mac_destination_tx: str | None
+                tx: str | None
                 """Destination MAC address for transmitted EAPoL frames."""
 
                 if TYPE_CHECKING:
 
-                    def __init__(
-                        self,
-                        *,
-                        mac_destination_rx_physical_only: bool | UndefinedType | None = Undefined,
-                        mac_destination_tx: str | UndefinedType | None = Undefined,
-                    ) -> None:
+                    def __init__(self, *, rx_physical_only: bool | UndefinedType | None = Undefined, tx: str | UndefinedType | None = Undefined) -> None:
                         """
-                        Eapol.
+                        EapolMacDestination.
 
 
                         Subclass of AvdModel.
 
                         Args:
-                            mac_destination_rx_physical_only:
-                               Only receive EAPoL frames addressed to the physical interface MAC address.
-                               Configure the global
-                               receive setting separately with `eapol.mac_destination_rx_physical`.
-                            mac_destination_tx: Destination MAC address for transmitted EAPoL frames.
+                            rx_physical_only:
+                               Restrict EAPoL reception for this MAC security profile to frames addressed to the physical interface
+                               MAC address.
+                            tx: Destination MAC address for transmitted EAPoL frames.
 
                         """
 
@@ -24332,7 +24318,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             _fields: ClassVar[dict] = {
                 "name": {"type": str},
                 "cipher": {"type": str},
-                "eapol": {"type": Eapol},
+                "eapol_mac_destination": {"type": EapolMacDestination},
                 "connection_keys": {"type": ConnectionKeys},
                 "mka": {"type": Mka},
                 "sci": {"type": bool},
@@ -24343,7 +24329,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             name: str
             """Profile-Name."""
             cipher: Cipher | None
-            eapol: Eapol
+            eapol_mac_destination: EapolMacDestination
             """Subclass of AvdModel."""
             connection_keys: ConnectionKeys
             """Subclass of AvdIndexedList with `ConnectionKeysItem` items. Primary key is `id` (`str`)."""
@@ -24364,7 +24350,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     *,
                     name: str | UndefinedType = Undefined,
                     cipher: Cipher | UndefinedType | None = Undefined,
-                    eapol: Eapol | UndefinedType = Undefined,
+                    eapol_mac_destination: EapolMacDestination | UndefinedType = Undefined,
                     connection_keys: ConnectionKeys | UndefinedType = Undefined,
                     mka: Mka | UndefinedType = Undefined,
                     sci: bool | UndefinedType | None = Undefined,
@@ -24381,7 +24367,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     Args:
                         name: Profile-Name.
                         cipher: cipher
-                        eapol: Subclass of AvdModel.
+                        eapol_mac_destination: Subclass of AvdModel.
                         connection_keys: Subclass of AvdIndexedList with `ConnectionKeysItem` items. Primary key is `id` (`str`).
                         mka: Subclass of AvdModel.
                         sci: sci

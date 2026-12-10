@@ -37,15 +37,13 @@ keys:
                 - aes128-gcm-xpn
                 - aes256-gcm
                 - aes256-gcm-xpn
-            eapol:
+            eapol_mac_destination:
               type: dict
               keys:
-                mac_destination_rx_physical_only:
+                rx_physical_only:
                   type: bool
-                  description: |
-                    Only receive EAPoL frames addressed to the physical interface MAC address.
-                    Configure the global receive setting separately with `eapol.mac_destination_rx_physical`.
-                mac_destination_tx:
+                  description: Restrict EAPoL reception for this MAC security profile to frames addressed to the physical interface MAC address.
+                tx:
                   type: str
                   format: mac
                   description: Destination MAC address for transmitted EAPoL frames.

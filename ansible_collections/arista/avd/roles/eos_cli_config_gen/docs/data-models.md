@@ -208,8 +208,6 @@ schemas/eos_config/docs/tables/mac-security.md
 schemas/eos_config/docs/tables/eapol.md
 --8<--
 
-Configure the global receive setting and the MAC security profile receive setting separately.
-
 The following example enables global reception and configures the EAPoL receive and transmit settings for a named MAC security profile:
 
 ```yaml
@@ -218,9 +216,9 @@ eapol:
 mac_security:
   profiles:
     - name: MACSEC-PROFILE
-      eapol:
-        mac_destination_rx_physical_only: true
-        mac_destination_tx: 001c.7300.0001
+      eapol_mac_destination:
+        rx_physical_only: true
+        tx: 001c.7300.0001
 ```
 
 This renders:

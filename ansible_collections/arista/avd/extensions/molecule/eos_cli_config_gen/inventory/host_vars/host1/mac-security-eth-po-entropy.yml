@@ -6,9 +6,9 @@ mac_security:
     license_key: "123456"
   profiles:
     - name: A1
-      eapol:
-        mac_destination_rx_physical_only: true
-        mac_destination_tx: 001c.7300.0001
+      eapol_mac_destination:
+        rx_physical_only: true
+        tx: 001c.7300.0001
       sci: true
       mka:
         key_server_priority: 100
@@ -38,9 +38,9 @@ mac_security:
       replay_protection:
         disabled: true
     - name: A3
-      eapol:
-        mac_destination_rx_physical_only: false
-        mac_destination_tx: 001c.7300.0003
+      eapol_mac_destination:
+        rx_physical_only: false
+        tx: 001c.7300.0003
       cipher: aes256-gcm-xpn
       connection_keys:
         - id: ab
@@ -51,5 +51,5 @@ mac_security:
       replay_protection:
         window: 20000
     - name: A4
-      eapol:
-        mac_destination_rx_physical_only: true
+      eapol_mac_destination:
+        rx_physical_only: true

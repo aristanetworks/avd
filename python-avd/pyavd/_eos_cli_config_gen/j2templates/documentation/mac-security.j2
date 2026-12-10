@@ -42,13 +42,13 @@ FIPS restrictions enabled.
 {%             set replay_protection_disabled = profile.replay_protection.disabled | arista.avd.default('-') %}
 {%             set replay_protection_window = profile.replay_protection.window | arista.avd.default('-') %}
 | {{ cipher }} | {{ key_server_priority }} | {{ rekey_period }} | {{ sci }} | {{ traffic_unprotected }} | {{ replay_protection_disabled }} | {{ replay_protection_window }} |
-{%             if profile.eapol is arista.avd.defined %}
+{%             if profile.eapol_mac_destination is arista.avd.defined %}
 
 ###### EAPoL
 
 | Receive Physical MAC Only | Transmit Destination MAC Address |
 | ------------------------- | -------------------------------- |
-| {{ profile.eapol.mac_destination_rx_physical_only | arista.avd.default('-') }} | {{ profile.eapol.mac_destination_tx | arista.avd.default('-') }} |
+| {{ profile.eapol_mac_destination.rx_physical_only | arista.avd.default('-') }} | {{ profile.eapol_mac_destination.tx | arista.avd.default('-') }} |
 {%             endif %}
 {%             if profile.connection_keys is arista.avd.defined %}
 

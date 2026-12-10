@@ -12,6 +12,4 @@ keys:
     keys:
       mac_destination_rx_physical:
         type: bool
-        description: |
-          Enable receiving EAPoL frames addressed to the physical interface MAC address.
-          Configure the profile receive setting separately with `mac_security.profiles[].eapol.mac_destination_rx_physical_only`.
+        description: Enable receiving EAPoL frames addressed to the physical interface MAC address.
