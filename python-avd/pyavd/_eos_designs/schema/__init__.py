@@ -1905,6 +1905,7 @@ class EosDesigns(EosDesignsRootModel):
             "allow_recursive_profile_inheritance": {"type": bool, "default": False},
             "configure_inband_mgmt_ipv6_vrf": {"type": bool, "default": False},
             "configure_management_eapi_ipv4_acl_from_catalog": {"type": bool, "default": False},
+            "configure_snmp_settings_vrfs_ipv4_acl_from_catalog": {"type": bool, "default": False},
             "consistent_uplink_vlans": {"type": bool, "default": False},
             "fix_address_locking_dhcp_server_interfaces": {"type": bool, "default": False},
             "fix_match_ipv6_prefix_list_on_mlag_route_map": {"type": bool, "default": False},
@@ -1972,6 +1973,19 @@ class EosDesigns(EosDesignsRootModel):
         under `ipv4_acls`.
         If the referenced ACL is a standard ACL, use
         `management_eapi.vrfs[].ipv4_standard_acl` instead.
+
+        Default value: `False`
+        """
+        configure_snmp_settings_vrfs_ipv4_acl_from_catalog: bool
+        """
+        Available from AVD 6.6.0.
+        Configure ACLs referenced by `snmp_settings.vrfs[].ipv4_acl` from
+        `ipv4_acls`.
+        Applies to all VRFs where `snmp_settings.vrfs[].enable` is set.
+        An error will be raised
+        if the referenced ACL is not defined under `ipv4_acls`.
+        If the referenced ACL is a standard ACL, use
+        `snmp_settings.vrfs[].ipv4_standard_acl` instead.
 
         Default value: `False`
         """
@@ -2184,6 +2198,7 @@ class EosDesigns(EosDesignsRootModel):
                 allow_recursive_profile_inheritance: bool | UndefinedType = Undefined,
                 configure_inband_mgmt_ipv6_vrf: bool | UndefinedType = Undefined,
                 configure_management_eapi_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
+                configure_snmp_settings_vrfs_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
                 consistent_uplink_vlans: bool | UndefinedType = Undefined,
                 fix_address_locking_dhcp_server_interfaces: bool | UndefinedType = Undefined,
                 fix_match_ipv6_prefix_list_on_mlag_route_map: bool | UndefinedType = Undefined,
@@ -2237,6 +2252,15 @@ class EosDesigns(EosDesignsRootModel):
                        under `ipv4_acls`.
                        If the referenced ACL is a standard ACL, use
                        `management_eapi.vrfs[].ipv4_standard_acl` instead.
+                    configure_snmp_settings_vrfs_ipv4_acl_from_catalog:
+                       Available from AVD 6.6.0.
+                       Configure ACLs referenced by `snmp_settings.vrfs[].ipv4_acl` from
+                       `ipv4_acls`.
+                       Applies to all VRFs where `snmp_settings.vrfs[].enable` is set.
+                       An error will be raised
+                       if the referenced ACL is not defined under `ipv4_acls`.
+                       If the referenced ACL is a standard ACL, use
+                       `snmp_settings.vrfs[].ipv4_standard_acl` instead.
                     consistent_uplink_vlans:
                        Available from AVD 6.2.0.
                        Always configure Port-Channel uplinks with consistent 'switchport trunk
@@ -53740,6 +53764,7 @@ class EosDesigns(EosDesignsRootModel):
                 "enable": {"type": bool},
                 "source_interface": {"type": str},
                 "ipv4_acl": {"type": str},
+                "ipv4_standard_acl": {"type": str},
                 "ipv6_acl": {"type": str},
             }
             name: str
@@ -53770,7 +53795,27 @@ class EosDesigns(EosDesignsRootModel):
             `inband_mgmt_vrf`, this setting will take precedence.
             """
             ipv4_acl: str | None
-            """IPv4 access-list name."""
+            """
+            IPv4 extended access-list name.
+            Requires `enable` to be explicitly set to `true` or `false`,
+            otherwise this ACL is not configured.
+            When
+            `avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog` is enabled, the access-list
+            must be defined under `ipv4_acls`.
+            Otherwise, no catalog entry is required.
+            An error will be raised
+            if both `ipv4_acl` and `ipv4_standard_acl` are set.
+            Field substitution is not supported for SNMP
+            references.
+            """
+            ipv4_standard_acl: str | None
+            """
+            IPv4 standard access-list name. The access-list must be defined under `ipv4_standard_acls`.
+            Requires
+            `enable` to be explicitly set to `true` or `false`, otherwise this ACL is not configured.
+            An error
+            will be raised if both `ipv4_acl` and `ipv4_standard_acl` are set.
+            """
             ipv6_acl: str | None
             """IPv6 access-list name."""
 
@@ -53783,6 +53828,7 @@ class EosDesigns(EosDesignsRootModel):
                     enable: bool | UndefinedType | None = Undefined,
                     source_interface: str | UndefinedType | None = Undefined,
                     ipv4_acl: str | UndefinedType | None = Undefined,
+                    ipv4_standard_acl: str | UndefinedType | None = Undefined,
                     ipv6_acl: str | UndefinedType | None = Undefined,
                 ) -> None:
                     """
@@ -53814,7 +53860,24 @@ class EosDesigns(EosDesignsRootModel):
                            `use_default_mgmt_method_vrf`.
                            If set for the VRFs defined by `mgmt_interface_vrf` or
                            `inband_mgmt_vrf`, this setting will take precedence.
-                        ipv4_acl: IPv4 access-list name.
+                        ipv4_acl:
+                           IPv4 extended access-list name.
+                           Requires `enable` to be explicitly set to `true` or `false`,
+                           otherwise this ACL is not configured.
+                           When
+                           `avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog` is enabled, the access-list
+                           must be defined under `ipv4_acls`.
+                           Otherwise, no catalog entry is required.
+                           An error will be raised
+                           if both `ipv4_acl` and `ipv4_standard_acl` are set.
+                           Field substitution is not supported for SNMP
+                           references.
+                        ipv4_standard_acl:
+                           IPv4 standard access-list name. The access-list must be defined under `ipv4_standard_acls`.
+                           Requires
+                           `enable` to be explicitly set to `true` or `false`, otherwise this ACL is not configured.
+                           An error
+                           will be raised if both `ipv4_acl` and `ipv4_standard_acl` are set.
                         ipv6_acl: IPv6 access-list name.
 
                     """
@@ -126404,8 +126467,13 @@ class EosDesigns(EosDesignsRootModel):
     `avd_design_future.configure_ssh_settings_vrfs_ipv4_acl_from_catalog` is enabled.
     Field substitution
     is not supported for `ssh_settings` references.
-    Monitor sessions can also reference these access-
-    lists via `source_settings.access_group` or `session_settings.access_group` when
+    They can also be referenced using
+    `snmp_settings.vrfs[].ipv4_acl` when
+    `avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog` is enabled.
+    Field
+    substitution is not supported for `snmp_settings` references.
+    Monitor sessions can also reference
+    these access-lists via `source_settings.access_group` or `session_settings.access_group` when
     `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled and the access-group
     `type` is `ip`.
     Field substitution is not supported for `monitor_sessions` references.
@@ -128719,8 +128787,13 @@ class EosDesigns(EosDesignsRootModel):
                    `avd_design_future.configure_ssh_settings_vrfs_ipv4_acl_from_catalog` is enabled.
                    Field substitution
                    is not supported for `ssh_settings` references.
-                   Monitor sessions can also reference these access-
-                   lists via `source_settings.access_group` or `session_settings.access_group` when
+                   They can also be referenced using
+                   `snmp_settings.vrfs[].ipv4_acl` when
+                   `avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog` is enabled.
+                   Field
+                   substitution is not supported for `snmp_settings` references.
+                   Monitor sessions can also reference
+                   these access-lists via `source_settings.access_group` or `session_settings.access_group` when
                    `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled and the access-group
                    `type` is `ip`.
                    Field substitution is not supported for `monitor_sessions` references.
