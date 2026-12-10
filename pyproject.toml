@@ -7,90 +7,83 @@ requires-python = ">=3.11"
 [dependency-groups]
 # pyavd minimal requirements when running from source
 dev = [
-    "netaddr>=0.7.19",
-    "pyavd-utils==0.0.14",
-    "python-socks[asyncio]>=2.7.2",
-    {include-group = "schema-tools"},
-    # dev requirements"
-    {include-group = "molecule"},
-    {include-group = "pytest"},
-    "ansible-doc-extractor>=0.1.11",
-    "ansible-lint>=26.6.0",
-    "aristaproto[compiler]==0.1.6",
-    "codespell>=2.4.3",
-    "docker>=7.1.0",
-    "identify>=2.6.18",
-    {include-group = "prek"},
-    "pylint>=4.1.4",
-    "ruff==0.17.6",
-    "setuptools>=82.0.1", # for pyright check in CI
-    "yamllint>=1.38.0",
-    # TODO: avoid the next line down the line if possible
-    "gitpython>=3.1.57",  # for pyright check in CI for e2e script
+  "netaddr>=0.7.19",
+  "pyavd-utils @ git+https://github.com/ClausHolbechArista/pyavd-utils@prefix-keys",
+  "python-socks[asyncio]>=2.7.2",
+  { include-group = "schema-tools" },
+  # dev requirements"
+  { include-group = "molecule" },
+  { include-group = "pytest" },
+  "ansible-doc-extractor>=0.1.11",
+  "ansible-lint>=26.6.0",
+  "aristaproto[compiler]==0.1.6",
+  "codespell>=2.4.3",
+  "docker>=7.1.0",
+  "identify>=2.6.18",
+  { include-group = "prek" },
+  "pylint>=4.1.4",
+  "ruff==0.17.6",
+  "setuptools>=82.0.1",            # for pyright check in CI
+  "yamllint>=1.38.0",
+  # TODO: avoid the next line down the line if possible
+  "gitpython>=3.1.57", # for pyright check in CI for e2e script
 ]
-prek = [
-    "prek==0.6.0",
-]
-coverage = [
-    "coverage[toml]==7.18.0",
-]
-release = [
-    "build",
-    "bump-my-version>=1.3.0",
-    "twine>=6.2.0",
-]
+prek = ["prek==0.6.0"]
+coverage = ["coverage[toml]==7.18.0"]
+release = ["build", "bump-my-version>=1.3.0", "twine>=6.2.0"]
 doc = [
-    "mkdocs<2",
-    "mkdocs-material<10",
-    "mkdocs-material-extensions",
-    "mkdocs-same-dir",
-    "pymdown-extensions",
-    "mdx_truly_sane_lists",
-    "mike==1.1.2",
-    "mkdocs-git-revision-date-localized-plugin",
-    "mkdocs-git-revision-date-plugin",
-    "mkdocs-include-dir-to-nav",
-    "mkdocstrings[python]",
-    {include-group = "schema-tools"},
+  "mkdocs<2",
+  "mkdocs-material<10",
+  "mkdocs-material-extensions",
+  "mkdocs-same-dir",
+  "pymdown-extensions",
+  "mdx_truly_sane_lists",
+  "mike==1.1.2",
+  "mkdocs-git-revision-date-localized-plugin",
+  "mkdocs-git-revision-date-plugin",
+  "mkdocs-include-dir-to-nav",
+  "mkdocstrings[python]",
+  { include-group = "schema-tools" },
 ]
-molecule = [
-    "molecule>=26.4.0",
-    "molecule-plugins[docker]>=25.8.12",
-]
+molecule = ["molecule>=26.4.0", "molecule-plugins[docker]>=25.8.12"]
 # Keep these tooling pins for Ansible 2.16 and 2.17 compatibility; CI selects the Ansible version.
 molecule-legacy = [
-    "molecule==26.6.0",
-    "ansible-compat==26.6.0",
-    "molecule-plugins[docker]>=25.8.12",
+  "molecule==26.6.0",
+  "ansible-compat==26.6.0",
+  "molecule-plugins[docker]>=25.8.12",
 ]
 # anta is pinned to the latest version to make sure developers run with the latest version
 # when generating molecule artifacts.
 pytest = [
-    "ansible-core>=2.16.0,<2.23.0",
-    "anta==1.11.0",
-    "pytest>=9.1.0",
-    "pytest-asyncio>=1.3.0",
-    {include-group = "schema-tools"},
+  "ansible-core>=2.16.0,<2.23.0",
+  "anta==1.11.0",
+  "pytest>=9.1.0",
+  "pytest-asyncio>=1.3.0",
+  { include-group = "schema-tools" },
 ]
 schema-tools = [
-    "jsonschema-rs>=0.46.0",
-    "pyavd-utils-gen==0.0.14",
-    "deepmerge>=1.1.0",
-    "pyyaml>=6.0.0",
-    "pyyaml>=6.0.4; python_version >= '3.15'",
-    "referencing>=0.37.0",
-    "ruff==0.17.6",
+  "jsonschema-rs>=0.46.0",
+  "pyavd-utils-gen @ git+https://github.com/ClausHolbechArista/pyavd-utils@prefix-keys#subdirectory=python/pyavd-utils-gen",
+  "deepmerge>=1.1.0",
+  "pyyaml>=6.0.0",
+  "pyyaml>=6.0.4; python_version >= '3.15'",
+  "referencing>=0.37.0",
+  "ruff==0.17.6",
 ]
-benchmark = [
-    "pytest-codspeed>=5.0.4",
-]
+benchmark = ["pytest-codspeed>=5.0.4"]
 
 [tool.uv]
 package = false
 required-version = ">=0.9.17"
 conflicts = [
-    [{group = "molecule"}, {group = "molecule-legacy"}],
-    [{group = "dev"}, {group = "molecule-legacy"}],
+  [
+    { group = "molecule" },
+    { group = "molecule-legacy" },
+  ],
+  [
+    { group = "dev" },
+    { group = "molecule-legacy" },
+  ],
 ]
 # Apply a seven-day cutoff to each distribution's upload time, including transitive dependencies.
 # Renovate's release-age check instead uses the version's earliest upload.
@@ -101,9 +94,7 @@ members = ["python-avd"]
 
 [tool.ruff]
 line-length = 160
-extend-exclude = [
-  "python-avd/pyavd/_cv/api/**/*",
-]
+extend-exclude = ["python-avd/pyavd/_cv/api/**/*"]
 target-version = "py311"
 
 [tool.ruff.lint]
@@ -186,12 +177,12 @@ convention = "google"
   "E501",    # Line too long - OK since we may have some very long vars or deeply nested with a long one-line description.
 ]
 "**/tests/**/*" = [
-  "S101",   # Accept 'assert' in pytest.
-  "INP001", # implicit namespace package. Add an `__init__.py` - Tests are not in packages
+  "S101",    # Accept 'assert' in pytest.
+  "INP001",  # implicit namespace package. Add an `__init__.py` - Tests are not in packages
   "PLC0415", # `import` should be at the top-level of a file
 ]
 "benchmarks/**/*" = [
-  "S101",   # Accept 'assert' in benchmarks (they are tests).
+  "S101",    # Accept 'assert' in benchmarks (they are tests).
   "PLC0415", # `import` should be at the top-level of a file
 ]
 "python-avd/pyavd/_anta/index.py" = [
@@ -214,10 +205,10 @@ docstring-code-format = true
 [tool.pyright]
 typeCheckingMode = "standard"
 exclude = [
-  "ansible_collections/arista/avd",                                      # TODO
-  "python-avd/pyavd/_cv",                                                # TODO
-  "python-avd/pyavd/_schema/models",                                     # TODO
-  "python-avd/tests",                                                    # TODO
+  "ansible_collections/arista/avd",  # TODO
+  "python-avd/pyavd/_cv",            # TODO
+  "python-avd/pyavd/_schema/models", # TODO
+  "python-avd/tests",                # TODO
   # Excluded
   "python-avd/pyavd/_cv/api",
   "python-avd/pyavd/_eos_cli_config_gen/j2templates/compiled_templates",
@@ -228,24 +219,19 @@ exclude = [
 ]
 pythonVersion = "3.11"
 # This is to direct pyright where to look for schema_tools
-extraPaths = [
-  "python-avd",
-]
+extraPaths = ["python-avd"]
 reportMissingImports = "error"
 
 [tool.pytest.ini_options]
-testpaths = [
-  "development/coverage_plugins/tests",
-  "python-avd/tests",
-]
+testpaths = ["development/coverage_plugins/tests", "python-avd/tests"]
 pythonpath = [
-  ".", # This is needed to import from ansible_collections
+  ".",          # This is needed to import from ansible_collections
   "python-avd",
 ]
 markers = [
-    "molecule_scenarios: Create test case fixtures 'molecule_host' or 'molecule_scenario' for the given molecule scenarios.",
-    "digital_twin_molecule_scenarios: Create test case fixtures 'molecule_host' or 'molecule_scenario' for the given molecule scenarios executed in digital_twin mode.",
-    "benchmark_scale: Benchmarks excluded from the default CodSpeed PR suite.",
+  "molecule_scenarios: Create test case fixtures 'molecule_host' or 'molecule_scenario' for the given molecule scenarios.",
+  "digital_twin_molecule_scenarios: Create test case fixtures 'molecule_host' or 'molecule_scenario' for the given molecule scenarios executed in digital_twin mode.",
+  "benchmark_scale: Benchmarks excluded from the default CodSpeed PR suite.",
 ]
 asyncio_default_fixture_loop_scope = "function"
 # log_file = "pytest.log"
@@ -260,19 +246,11 @@ concurrency = ["thread", "multiprocessing"]
 # ctrace is required to support coverage file tracer plugins. Python 3.14 can otherwise default to SysMonitor.
 core = "ctrace"
 # Forkserver imports the entrypoint before Coverage attaches in each worker. Parent and runtime execution are still measured.
-disable_warnings = [
-  "module-not-imported",
-  "module-not-measured",
-]
+disable_warnings = ["module-not-imported", "module-not-measured"]
 parallel = true
 sigterm = true
-plugins = [
-  "coverage_plugins.jinja",
-]
-source_pkgs = [
-  "pyavd",
-  "schema_tools",
-]
+plugins = ["coverage_plugins.jinja"]
+source_pkgs = ["pyavd", "schema_tools"]
 omit = [
   # Exclude generated CloudVision API bindings independently of install location and worker cwd.
   "*/pyavd/_cv/api/*",
@@ -290,30 +268,30 @@ show_missing = true
 fail_under = 85
 # Regexes for lines to exclude from consideration
 exclude_also = [
-    # Have to re-enable the standard pragma
-    "pragma: no cover",
-    # Don't complain about missing debug-only code:
-    "def __repr__",
-    "if self\\.debug",
-    # Don't complain if tests don't hit defensive assertion code:
-    "raise AssertionError",
-    "raise NotImplementedError",
-    # Don't complain if non-runnable code isn't run:
-    "if 0:",
-    "if __name__ == .__main__.:",
-    # Don't complain about abstract methods, they aren't run:
-    "@(abc\\.)?abstractmethod",
-    # Don't complain about TYPE_CHECKING blocks
-    "if TYPE_CHECKING:",
-    # Ignore typing overloads
-    "@overload",
-    # Don't complain about Jinja2 internalcode
-    # Note that except KeyError is a bit sad but this is the pattern
-    "except KeyError:",
-    "@internalcode",
-    "raise TemplateRuntimeError",
-    "^blocks = {}",
-    "^debug_info =.*",
+  # Have to re-enable the standard pragma
+  "pragma: no cover",
+  # Don't complain about missing debug-only code:
+  "def __repr__",
+  "if self\\.debug",
+  # Don't complain if tests don't hit defensive assertion code:
+  "raise AssertionError",
+  "raise NotImplementedError",
+  # Don't complain if non-runnable code isn't run:
+  "if 0:",
+  "if __name__ == .__main__.:",
+  # Don't complain about abstract methods, they aren't run:
+  "@(abc\\.)?abstractmethod",
+  # Don't complain about TYPE_CHECKING blocks
+  "if TYPE_CHECKING:",
+  # Ignore typing overloads
+  "@overload",
+  # Don't complain about Jinja2 internalcode
+  # Note that except KeyError is a bit sad but this is the pattern
+  "except KeyError:",
+  "@internalcode",
+  "raise TemplateRuntimeError",
+  "^blocks = {}",
+  "^debug_info =.*",
 ]
 
 [tool.bumpversion]
@@ -334,15 +312,12 @@ parse = """(?x)
     )?                                # pre-release section is optional
 """
 serialize = [
-    "{major}.{minor}.{patch}-{pre_l}{pre_n}",
-    "{major}.{minor}.{patch}",
+  "{major}.{minor}.{patch}-{pre_l}{pre_n}",
+  "{major}.{minor}.{patch}",
 ]
 
 [tool.bumpversion.parts.pre_l]
-values = [
-  "dev",
-  "final",
-]
+values = ["dev", "final"]
 optional_value = "final"
 
 [[tool.bumpversion.files]]
@@ -367,8 +342,8 @@ parse = """(?x)
     )?                                # pre-release section is optional
 """
 serialize = [
-    "{major}.{minor}.{patch}.{pre_l}{pre_n}",
-    "{major}.{minor}.{patch}",
+  "{major}.{minor}.{patch}.{pre_l}{pre_n}",
+  "{major}.{minor}.{patch}",
 ]
 
 [[tool.bumpversion.files]]
@@ -386,6 +361,6 @@ parse = """(?x)
     )?                                # pre-release section is optional
 """
 serialize = [
-    "{major}.{minor}.{patch}.{pre_l}{pre_n}",
-    "{major}.{minor}.{patch}",
+  "{major}.{minor}.{patch}.{pre_l}{pre_n}",
+  "{major}.{minor}.{patch}",
 ]

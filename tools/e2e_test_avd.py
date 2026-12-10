@@ -888,10 +888,12 @@ def validate_inputs_for_one_device(device: str, device_avd_inputs: dict, config:
     if config.avd_design:
         pyavd_utils_config = pyavd_utils.validation.Configuration(warn_eos_config_keys=True)
         pyavd_utils_validated_data_result = pyavd_utils.validation.get_validated_data(
-            data_as_json=data_as_json, schema_name="avd_design", configuration=pyavd_utils_config
+            data_as_json=data_as_json, schema_name=pyavd_utils.schema_store.SchemaName.AvdDesign, configuration=pyavd_utils_config
         )
     else:
-        pyavd_utils_validated_data_result = pyavd_utils.validation.get_validated_data(data_as_json=data_as_json, schema_name="eos_config")
+        pyavd_utils_validated_data_result = pyavd_utils.validation.get_validated_data(
+            data_as_json=data_as_json, schema_name=pyavd_utils.schema_store.SchemaName.EosConfig
+        )
 
     # Emit deprecation warnings to files
     if deprecations := pyavd_utils_validated_data_result.validation_result.deprecations:
