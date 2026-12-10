@@ -120,7 +120,7 @@
       "matchDepTypes": ["pre-commit-python"],
       "labels": ["type: dependencies"],
       "commitMessagePrefix": "CI: ",
-      "rangeStrategy": "bump"
+      "rangeStrategy": "widen"
     },
     // Propose support for new Ansible releases without dropping older Python/Ansible combinations.
     {
