@@ -38,4 +38,4 @@ node --check tools/schema-explorer/static/js/app.js
 make schema-explorer-build
 ```
 
-Run the relevant regression tests when available in your checkout.
+Run relevant regression tests when available in your checkout.
