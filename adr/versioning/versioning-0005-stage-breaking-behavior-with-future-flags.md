@@ -25,10 +25,3 @@ Future flags let users adopt behavior planned for a major AVD release while keep
   Identify the affected input, explain how to fix it, and give the target major release when known. Update the warning whenever the rejection changes.
 - Test both flag states and explicit overrides. For new validation, verify that the same input warns with the flag off and fails with it on.
   When the future behavior becomes unconditional, remove the flag, warning, and legacy path, and document the migration.
-
-## References
-
-- [AVD Design future schema](../../python-avd/pyavd/_eos_designs/schema/schema_fragments/avd_design_future.schema.yml)
-- [EOS Config future schema](../../python-avd/pyavd/_eos_cli_config_gen/schema/schema_fragments/eos_config_future.schema.yml)
-- [AVD 6.x release notes](../../docs/release-notes/6.x.x.md)
-- [Future-behavior warnings](https://github.com/aristanetworks/avd/pull/7653)
