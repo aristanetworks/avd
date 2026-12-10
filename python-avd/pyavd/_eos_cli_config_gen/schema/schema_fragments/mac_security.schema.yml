@@ -47,8 +47,11 @@ keys:
                   type: str
                   format: mac
                   description: Destination MAC address for transmitted EAPoL frames.
+            # TODO 7.0: Set max_length to 2.
             connection_keys:
               type: list
+              description: |-
+                EOS renders up to two connection keys per profile: one primary key and one fallback key.
               primary_key: id
               items:
                 type: dict
@@ -60,6 +63,10 @@ keys:
                     required: true
                   fallback:
                     type: bool
+                  key_type:
+                    type: str
+                    valid_values: ["0", "7", "8a"]
+                    default: "7"
             mka:
               type: dict
               keys:

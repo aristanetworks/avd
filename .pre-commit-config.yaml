@@ -129,7 +129,7 @@ repos:
         # use --group dev or some othergroup to avoid maintaining this here
         # as well.
         additional_dependencies:
-          - 'ansible-core>=2.16.0,<2.23.0'
+          - 'ansible-core>=2.16.0,<2.23.0,!=2.17.*,!=2.19.*'
           - 'anta>=1.11.0'
           - 'coverage[toml]==7.18.0'
           - 'deepmerge>=1.1.1'
@@ -196,7 +196,7 @@ repos:
         args: [".github"]
 
   - repo: https://github.com/pdm-project/pdm
-    rev: 2c33691a1b87dbe05190df69971c8053da32ac3f  # frozen: 2.29.7
+    rev: 13e42d73b045aa5d996cdfb442d0bd0cfd0c7344  # frozen: 2.29.8
     hooks:
       - id: pdm-export
         name: Extract requirements from pyavd/pyproject.toml to requirements.txt
@@ -220,8 +220,8 @@ repos:
         language: python
         files: ^(ansible_collections/arista/avd/|tools/generate_collection_files\.py$)
         pass_filenames: false
-        # Let pip select a supported Ansible release compatible with the hook's Python.
-        additional_dependencies: ['ansible-core>=2.16.0,<2.23.0']
+        additional_dependencies:
+          - 'ansible-core>=2.16.0,<2.23.0,!=2.17.*,!=2.19.*'
 
       - id: docs-plugin-modules
         name: Build documentation for collection modules and action plugins.

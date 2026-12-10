@@ -50,6 +50,21 @@ mac_security:
         action: drop
       replay_protection:
         window: 20000
+    - name: Connection_with_key_type_0
+      connection_keys:
+        - id: 11
+          encrypted_key: 10195F4C5144405A
+          key_type: 0
+    - name: Connection_with_key_type_8a
+      connection_keys:
+        - id: 22
+          encrypted_key: $nmDOVevnbz1Z0imFsejEtw==$xo653eSI1laIoNFKE36eLw==$gMoGcCq3vlV7ZGmwuZMmYgtgSxCgNRc5QEHBlIt4
+          key_type: 8a
+    - name: Connection_with_key_type_7
+      connection_keys:
+        - id: 33
+          encrypted_key: 12485744465E5A53
+          key_type: 7
     - name: A4
       eapol_mac_destination:
         rx_physical_only: true
