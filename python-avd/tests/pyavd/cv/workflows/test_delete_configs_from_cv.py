@@ -4,11 +4,17 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
+from unittest.mock import call
 
 import pytest
 
 from pyavd._cv.api.arista.configlet.v1 import Configlet, ConfigletAssignment, ConfigletKey
-from pyavd._cv.workflows.deploy_configs_to_cv import CONFIGLET_CONTAINER_ID, delete_configs_from_cv, delete_decommissioned_device_configlets_from_cv
+from pyavd._cv.workflows.deploy_configs_to_cv import (
+    CONFIGLET_CONTAINER_ID,
+    delete_configs_from_cv,
+    delete_decommissioned_device_configlets_from_cv,
+    delete_flat_root_container_from_cv_if_empty,
+)
 from pyavd._cv.workflows.models import AvdDevice, AvdWorkspace, CVDevice, CVDeviceDeployment, CVWorkspace, DeployToCvResult
 
 from .helpers import create_grpc_container
@@ -261,6 +267,111 @@ class TestDeleteConfigsFromCv:
 
         # Studio inputs should NOT be updated (root wasn't there).
         mock_cv_client.set_studio_inputs.assert_not_called()
+
+    async def test_last_device_removes_root_with_direct_configlets(self, mock_cv_client: MagicMock, deployment_result: DeployToCvResult) -> None:
+        """
+        Testing existing migration cleanup behavior when the root also has directly assigned configlets.
+
+        Current flat-to-manifest migration process removes and unregisters flat-layout root container from roots even if it is associated with configlet(s).
+        """
+        root_container = create_grpc_container(
+            container_id=CONFIGLET_CONTAINER_ID,
+            name="AVD Configurations",
+            description="",
+            query="device:*",
+            configlet_ids=["manual-configlet"],
+            child_ids=["avd-SERIAL1"],
+        )
+        mock_cv_client.get_configlets.return_value = []
+        mock_cv_client.get_configlet_containers.return_value = [_make_target_container("avd-SERIAL1"), root_container]
+        mock_cv_client.get_studio_inputs_with_path.return_value = ["first-root", CONFIGLET_CONTAINER_ID, "last-root"]
+
+        await delete_configs_from_cv([_manifest_deployment("device-1", "SERIAL1")], deployment_result, mock_cv_client)
+
+        delete_calls = [
+            call(workspace_id="pytest_workspace", assignment_id="avd-SERIAL1"),
+            call(workspace_id="pytest_workspace", assignment_id=CONFIGLET_CONTAINER_ID),
+        ]
+        mock_cv_client.delete_configlet_container.assert_has_calls(delete_calls)
+        assert mock_cv_client.delete_configlet_container.call_count == 2
+        mock_cv_client.set_configlet_container.assert_not_called()
+        mock_cv_client.set_studio_inputs.assert_called_once_with(
+            studio_id="studio-static-configlet",
+            workspace_id="pytest_workspace",
+            input_path=["configletAssignmentRoots"],
+            inputs=["first-root", "last-root"],
+        )
+
+
+@pytest.mark.asyncio
+class TestDeleteFlatRootContainerFromCvIfEmpty:
+    async def test_missing_root_does_nothing(self, mock_cv_client: MagicMock, deployment_result: DeployToCvResult) -> None:
+        """Test that cleanup leaves Studio root assignments untouched when the flat-layout root is absent."""
+        mock_cv_client.get_configlet_containers.return_value = []
+
+        await delete_flat_root_container_from_cv_if_empty(deployment_result, mock_cv_client)
+
+        mock_cv_client.delete_configlet_container.assert_not_called()
+        mock_cv_client.get_studio_inputs_with_path.assert_not_called()
+        mock_cv_client.set_studio_inputs.assert_not_called()
+
+    @pytest.mark.parametrize(
+        ("child_ids", "configlet_ids"),
+        [
+            pytest.param(["avd-OTHER_SERIAL"], [], id="CHILD_CONTAINERS"),
+            pytest.param([], ["manual-configlet"], id="DIRECT_CONFIGLETS"),
+        ],
+    )
+    async def test_preserves_root_with_contents(
+        self, mock_cv_client: MagicMock, deployment_result: DeployToCvResult, child_ids: list[str], configlet_ids: list[str]
+    ) -> None:
+        """Test that a root needed by child containers or directly assigned configlets is retained."""
+        mock_cv_client.get_configlet_containers.return_value = [
+            create_grpc_container(
+                container_id=CONFIGLET_CONTAINER_ID,
+                name="AVD Configurations",
+                description="",
+                query="device:*",
+                configlet_ids=configlet_ids,
+                child_ids=child_ids,
+            )
+        ]
+
+        await delete_flat_root_container_from_cv_if_empty(deployment_result, mock_cv_client)
+
+        mock_cv_client.delete_configlet_container.assert_not_called()
+        mock_cv_client.set_configlet_container.assert_not_called()
+        mock_cv_client.get_studio_inputs_with_path.assert_not_called()
+        mock_cv_client.set_studio_inputs.assert_not_called()
+
+    @pytest.mark.parametrize(
+        "registered",
+        [
+            pytest.param(True, id="REGISTERED_ROOT"),
+            pytest.param(False, id="UNREGISTERED_ROOT"),
+        ],
+    )
+    async def test_deletes_empty_root_and_preserves_other_roots(self, mock_cv_client: MagicMock, deployment_result: DeployToCvResult, registered: bool) -> None:
+        """Test that deleting an empty root preserves other Studio roots and their order."""
+        mock_cv_client.get_configlet_containers.return_value = [
+            create_grpc_container(container_id=CONFIGLET_CONTAINER_ID, name="AVD Configurations", description="", query="device:*")
+        ]
+        mock_cv_client.get_studio_inputs_with_path.return_value = (
+            ["first-root", CONFIGLET_CONTAINER_ID, "last-root"] if registered else ["first-root", "last-root"]
+        )
+
+        await delete_flat_root_container_from_cv_if_empty(deployment_result, mock_cv_client)
+
+        mock_cv_client.delete_configlet_container.assert_called_once_with(workspace_id="pytest_workspace", assignment_id=CONFIGLET_CONTAINER_ID)
+        if registered:
+            mock_cv_client.set_studio_inputs.assert_called_once_with(
+                studio_id="studio-static-configlet",
+                workspace_id="pytest_workspace",
+                input_path=["configletAssignmentRoots"],
+                inputs=["first-root", "last-root"],
+            )
+        else:
+            mock_cv_client.set_studio_inputs.assert_not_called()
 
 
 @pytest.mark.asyncio

@@ -11,7 +11,12 @@ from pyavd._cv.client.exceptions import CVClientException, CVInvalidInputsError,
 
 from .create_workspace_on_cv import create_workspace_on_cv
 from .decommission_devices_on_cv import stage_devices_for_decommission_on_cv, wait_for_device_decommission_staging_on_cv
-from .deploy_configs_to_cv import delete_configs_from_cv, delete_decommissioned_device_configlets_from_cv, deploy_configs_to_cv
+from .deploy_configs_to_cv import (
+    delete_configs_from_cv,
+    delete_decommissioned_device_configlets_from_cv,
+    delete_flat_root_container_from_cv_if_empty,
+    deploy_configs_to_cv,
+)
 from .deploy_cv_pathfinder_metadata_to_cv import deploy_cv_pathfinder_metadata_to_cv
 from .deploy_static_config_studio_manifest_to_cv import deploy_static_config_studio_manifest_to_cv
 from .deploy_studio_inputs_to_cv import deploy_studio_inputs_to_cv
@@ -49,7 +54,6 @@ async def _execute_deployment_steps(
     device_deployments: list[CVDeviceDeployment],
     strict_tags: bool,
     cv_client: CVClient,
-    decommission_devices: list[CVDevice],
     existing_decommission_devices: list[CVDevice],
 ) -> None:
     """Execute all deployment sub-workflows which rely on the state of the CloudVision mainline."""
@@ -59,7 +63,6 @@ async def _execute_deployment_steps(
             staged_decommission_devices = await stage_devices_for_decommission_on_cv(
                 devices=existing_decommission_devices,
                 workspace_id=result.workspace.id,
-                result=result,
                 cv_client=cv_client,
             )
             if staged_decommission_devices:
@@ -70,9 +73,8 @@ async def _execute_deployment_steps(
                     cv_client=cv_client,
                 )
 
-            successfully_staged_decommission_serials = {device.serial_number for device in result.removed_devices}
             await delete_decommissioned_device_configlets_from_cv(
-                devices=[device for device in decommission_devices if device.serial_number in successfully_staged_decommission_serials],
+                devices=result.removed_devices,
                 result=result,
                 cv_client=cv_client,
             )
@@ -126,7 +128,7 @@ async def _execute_deployment_steps(
 
         # Deploy CV Pathfinder metadata
         await deploy_cv_pathfinder_metadata_to_cv(
-            cv_pathfinder_metadata=cv_pathfinder_metadata,
+            cv_pathfinder_metadata=[metadata for metadata in cv_pathfinder_metadata if metadata.device.action != "decommission"],
             result=result,
             cv_client=cv_client,
         )
@@ -137,6 +139,9 @@ async def _execute_deployment_steps(
             result=result,
             cv_client=cv_client,
         )
+
+        if result.removed_devices:
+            await delete_flat_root_container_from_cv_if_empty(result=result, cv_client=cv_client)
 
     except CVClientException as e:
         result.errors.append(e)
@@ -151,8 +156,6 @@ async def _rebase_workspace_on_cv_or_raise(
     """Rebase the Workspace unless synchronization attempts are exhausted."""
     LOGGER.info("deploy_to_cv: Workspace %s (%s) requires synchronization/rebase.", result.workspace.name, result.workspace.id)
     if workspace_sync_attempt >= result.workspace.max_sync_retries:
-        await cv_client.abandon_workspace(workspace_id=result.workspace.id)
-        result.workspace.state = "abandoned"
         raise CVWorkspaceSynchronizationAttemptsExhausted(result.workspace.max_sync_retries, result.workspace.name, result.workspace.id)
     LOGGER.info(
         "deploy_to_cv: Performing synchronization/rebase attempt %d/%d for Workspace %s (%s).",
@@ -257,6 +260,7 @@ async def deploy_to_cv(
         + On CV deploy studio inputs
         + On CV deploy cv_pathfinder_metadata
         + On CV delete flat-layout configlets and containers for devices transitioning to the manifest layout.
+        + On CV remove the empty flat-layout root container after successful decommission staging and configuration reconciliation.
         + On CV build, submit, abandon, delete the Workspace as applicable based on requested state.
             + In-place update workspace and result object.
         + If not submitting the Workspace return the result object. Otherwise continue.
@@ -290,13 +294,16 @@ async def deploy_to_cv(
     # TODO: Refactor sub-workflows to accept list[CVDeviceDeployment] directly and extract what they need internally.
     configs, device_tags, interface_tags, cv_pathfinder_metadata = extract_from_device_deployments(device_deployments)
 
-    # Warn if devices are opted into the manifest but no manifest is provided.
-    if static_config_manifest is None and any(device_deployment.use_static_config_manifest for device_deployment in device_deployments):
-        manifest_device_count = sum(1 for device_deployment in device_deployments if device_deployment.use_static_config_manifest)
-        result.warnings.append(
-            f"{manifest_device_count} device(s) have 'cv_use_static_config_manifest' set to 'true' but no static config manifest was provided. "
-            "These devices will not have their configuration deployed to CloudVision."
+    # Warn if devices targeted for deployment use the manifest but no manifest is provided.
+    if static_config_manifest is None:
+        manifest_deploy_device_count = sum(
+            1 for device_deployment in device_deployments if device_deployment.device.action != "decommission" and device_deployment.use_static_config_manifest
         )
+        if manifest_deploy_device_count:
+            result.warnings.append(
+                f"{manifest_deploy_device_count} device(s) have 'cv_use_static_config_manifest' set to 'true' but no static config manifest was provided. "
+                "These devices will not have their configuration deployed to CloudVision."
+            )
 
     try:
         async with CVClient(
@@ -343,6 +350,12 @@ async def deploy_to_cv(
                         cv_client=cv_client,
                         warn_on_missing_devices=False,
                     )
+                    if missing_decommission_devices := [device.hostname for device in decommission_devices if device.exists_on_cv is False]:
+                        LOGGER.info(
+                            "deploy_to_cv: Skipping decommission for %s device(s) absent from CloudVision inventory: %s.",
+                            len(missing_decommission_devices),
+                            ", ".join(missing_decommission_devices),
+                        )
                 existing_decommission_devices = [decommission_device for decommission_device in decommission_devices if decommission_device.exists_on_cv]
 
             except CVClientException as e:
@@ -372,7 +385,6 @@ async def deploy_to_cv(
                     device_deployments=device_deployments,
                     strict_tags=strict_tags,
                     cv_client=cv_client,
-                    decommission_devices=decommission_devices,
                     existing_decommission_devices=existing_decommission_devices,
                 )
 

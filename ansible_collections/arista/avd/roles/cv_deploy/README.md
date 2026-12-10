@@ -235,6 +235,9 @@ Devices with `is_deployed: false` are decommissioned from CloudVision. CloudVisi
 
 After decommission staging succeeds, AVD removes any leftover flat-layout device configlet, including for devices using the manifest layout. The supplied static configuration manifest remains authoritative and is reconciled after decommission staging. AVD does not delete tag definitions.
 
+If the staging request or staging completion fails for any device, AVD stops the run and abandons the Workspace.
+Configuration cleanup and deployment only proceed after decommission staging succeeds for all targeted devices.
+
 !!! note
     `cv_inventory_mode: controlled` requires **CloudVision 2025.1.0** or later.
 

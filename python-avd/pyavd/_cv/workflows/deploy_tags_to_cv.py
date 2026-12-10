@@ -58,6 +58,7 @@ async def deploy_tags_to_cv(
     # Build todo tags with CVDevice/CVInterfaceTag objects that exist on CloudVision. Add the rest to skipped.
     # Decommission device tags are also skipped. CloudVision removes their assignments during decommission staging,
     # but retains the tag definitions.
+    # TODO: Use retained decommission tag metadata to delete unused tag definitions after successful decommission staging.
     skipped_tags.extend(tag for tag in tags if tag.device is not None and (not tag.device.exists_on_cv or tag.device.action == "decommission"))
     todo_tags = [tag for tag in tags if tag.device is None or (tag.device.exists_on_cv and tag.device.action != "decommission")]
 

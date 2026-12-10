@@ -593,8 +593,6 @@
           run_once: true
           ansible.builtin.assert:
             that:
-              # Mainline must contain at least one old AVD-managed Placement root.
-              - cvp_mainline_static_config_roots | select('match', '^avd_') | list | length > 0
               # No old AVD-managed Placement root may remain in the workspace root list.
               - >-
                 cvp_mainline_static_config_roots | select('match', '^avd_') | list |
