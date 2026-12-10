@@ -26,7 +26,7 @@ injection (there is no server query surface).
 
 1. **Static and same-origin** — Runtime JS, CSS, fonts, WASM, and `schema.sqlite`
    are served from `<site>/_assets/schema-explorer/` (or equivalent) on the same
-   origin as the docs. No runtime CDN loads without explicit maintainer review.
+   origin as the docs. No runtime CDN loads are permitted without explicit maintainer review.
 2. **Read-only data** — The browser never writes to SQLite; schema sources are
    trusted repo files at build time only.
 3. **Constrained authoring** — Docs authors use the `schema-explorer` SuperFences
