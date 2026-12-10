@@ -37,7 +37,7 @@ keys:
                 - aes128-gcm-xpn
                 - aes256-gcm
                 - aes256-gcm-xpn
-            # TODO 7.0: update data model to dict as only one id render in EOS.
+           # TODO 7.0: Update the data model to a dictionary, as EOS renders only one ID.
             connection_keys:
               type: list
               description: |-
