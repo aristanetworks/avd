@@ -8577,8 +8577,8 @@ keys:
               - aes256-gcm-xpn
             connection_keys:
               type: list
-              description: 'Note: EOS render only one connection key per profile.
-                Configure only one entry in this list.'
+              description: 'EOS renders up to two connection keys per profile: one
+                primary key and one fallback key.'
               primary_key: id
               items:
                 type: dict

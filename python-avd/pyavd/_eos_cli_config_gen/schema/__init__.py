@@ -24290,8 +24290,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             cipher: Cipher | None
             connection_keys: ConnectionKeys
             """
-            Note: EOS render only one connection key per profile. Configure only one entry in this list.
-            Subclass of AvdIndexedList with `ConnectionKeysItem` items. Primary key is `id` (`str`).
+            EOS renders up to two connection keys per profile: one primary key and one fallback key.
+
+            Subclass
+            of AvdIndexedList with `ConnectionKeysItem` items. Primary key is `id` (`str`).
             """
             mka: Mka
             """Subclass of AvdModel."""
@@ -24327,8 +24329,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         name: Profile-Name.
                         cipher: cipher
                         connection_keys:
-                           Note: EOS render only one connection key per profile. Configure only one entry in this list.
-                           Subclass of AvdIndexedList with `ConnectionKeysItem` items. Primary key is `id` (`str`).
+                           EOS renders up to two connection keys per profile: one primary key and one fallback key.
+
+                           Subclass
+                           of AvdIndexedList with `ConnectionKeysItem` items. Primary key is `id` (`str`).
                         mka: Subclass of AvdModel.
                         sci: sci
                         l2_protocols: Subclass of AvdModel.
