@@ -473,9 +473,7 @@ roles/eos_validate_state/tasks/main.yml
 tests/__init__.py
 tests/config.yml
 tests/sanity/ignore-2.16.txt
-tests/sanity/ignore-2.17.txt
 tests/sanity/ignore-2.18.txt
-tests/sanity/ignore-2.19.txt
 tests/sanity/ignore-2.20.txt
 tests/sanity/ignore-2.21.txt
 tests/sanity/ignore-2.22.txt
