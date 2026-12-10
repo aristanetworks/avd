@@ -299,6 +299,15 @@ class AvdIpAddressingProtocol(UtilsMixin, AvdFactsProtocol, Protocol):
         if self._loopback_ipv4_address:
             return self._loopback_ipv4_address
 
+        if template_path := self.shared_utils.node_type_key_data.ip_addressing.router_id:
+            return self._template(
+                template_path,
+                switch_id=self._id,
+                loopback_ipv4_pool=self.shared_utils.node_config.loopback_ipv4_pool,
+                router_id_pool=self.shared_utils.node_config.router_id_pool,
+                loopback_ipv4_offset=self._loopback_ipv4_offset,
+            )
+
         underlay_ipv6_numbered = self.shared_utils.underlay_ipv6_numbered
         pool_name = "loopback_ipv4_pool"
         try:
@@ -312,14 +321,6 @@ class AvdIpAddressingProtocol(UtilsMixin, AvdFactsProtocol, Protocol):
                 raise
             msg = f"Cannot determine router_id: configure '{pool_name}' or set 'loopback_ipv4_address' explicitly."
             raise AristaAvdInvalidInputsError(msg) from exc
-
-        if template_path := self.shared_utils.node_type_key_data.ip_addressing.router_id:
-            return self._template(
-                template_path,
-                switch_id=self._id,
-                loopback_ipv4_pool=self._loopback_ipv4_pool,
-                loopback_ipv4_offset=self._loopback_ipv4_offset,
-            )
 
         offset = self._id + self._loopback_ipv4_offset
         return get_ip_from_pool(loopback_pool, 32, offset, 0)

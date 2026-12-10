@@ -62,7 +62,19 @@ keys:
                 If set for the VRFs defined by `mgmt_interface_vrf` or `inband_mgmt_vrf`, this setting will take precedence.
             ipv4_acl:
               type: str
-              description: IPv4 access-list name.
+              description: |-
+                IPv4 extended access-list name.
+                Requires `enable` to be explicitly set to `true` or `false`, otherwise this ACL is not configured.
+                When `avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog` is enabled, the access-list must be defined under `ipv4_acls`.
+                Otherwise, no catalog entry is required.
+                An error will be raised if both `ipv4_acl` and `ipv4_standard_acl` are set.
+                Field substitution is not supported for SNMP references.
+            ipv4_standard_acl:
+              type: str
+              description: |-
+                IPv4 standard access-list name. The access-list must be defined under `ipv4_standard_acls`.
+                Requires `enable` to be explicitly set to `true` or `false`, otherwise this ACL is not configured.
+                An error will be raised if both `ipv4_acl` and `ipv4_standard_acl` are set.
             ipv6_acl:
               type: str
               description: IPv6 access-list name.
