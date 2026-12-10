@@ -111,12 +111,17 @@ class MonitorSessionsMixin(Protocol):
         context: str,
     ) -> None:
         """Configure a referenced ACL from its catalog when enabled."""
-        if not self.inputs.avd_design_future.configure_monitor_session_ipv4_acl_from_catalog or not access_group.name:
+        if not access_group.name:
             return
 
         if access_group.type == "ip":
+            if not self.inputs.avd_design_future.configure_monitor_session_ipv4_acl_from_catalog:
+                return
             acl = self.shared_utils.get_ipv4_acl(name=access_group.name, context=context)
             self.structured_config_utils._set_ipv4_acl(acl)
+        elif access_group.type == "ipv6" and self.inputs.avd_design_future.configure_monitor_session_ipv6_acl_from_catalog:
+            acl = self.shared_utils.get_ipv6_acl(name=access_group.name, context=context)
+            self.structured_config_utils._set_ipv6_acl(acl)
 
     @staticmethod
     def _validate_monitor_session_on_subinterface(

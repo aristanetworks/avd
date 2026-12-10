@@ -1,0 +1,34 @@
+loopback_ipv4_pool: 192.168.1.0/24
+
+type: l2leaf
+l2leaf:
+  defaults:
+  nodes:
+    - name: monitor-session-ipv6-acl-from-catalog-substitution
+
+avd_design_future:
+  configure_monitor_session_ipv6_acl_from_catalog: true
+
+servers:
+  - name: server1
+    adapters:
+      - switches: [monitor-session-ipv6-acl-from-catalog-substitution]
+        switch_ports: [Ethernet1]
+        monitor_sessions:
+          - name: IPV6-ACL-SUBSTITUTION
+            role: source
+            source_settings:
+              direction: rx
+            session_settings:
+              access_group:
+                type: ipv6
+                name: IPV6-ACL-WITH-SUBSTITUTION
+
+ipv6_acls:
+  - name: IPV6-ACL-WITH-SUBSTITUTION
+    entries:
+      - sequence: 10
+        action: permit
+        protocol: ipv6
+        source: interface_ipv6
+        destination: any

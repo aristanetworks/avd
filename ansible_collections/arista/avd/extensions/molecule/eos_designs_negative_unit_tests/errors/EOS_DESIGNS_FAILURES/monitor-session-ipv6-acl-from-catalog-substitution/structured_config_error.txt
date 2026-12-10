@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdInvalidInputsError: Field substitution of the value 'interface_ipv6' defined under 'ipv6_acls[name=IPV6-ACL-WITH-SUBSTITUTION].entries[0].source' is not supported for reference 'monitor_sessions[name=IPV6-ACL-SUBSTITUTION].session_settings.access_group' for host 'monitor-session-ipv6-acl-from-catalog-substitution'.

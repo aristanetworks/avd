@@ -31,6 +31,7 @@
     | [<samp>&nbsp;&nbsp;sort_snmp_acls_and_local_interfaces_by_vrf</samp>](## "avd_design_future.sort_snmp_acls_and_local_interfaces_by_vrf") | Boolean |  | `False` |  | Available from AVD 6.5.0.<br>Sort SNMP ACLs and local interfaces by VRF name in the generated configuration. |
     | [<samp>&nbsp;&nbsp;only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used</samp>](## "avd_design_future.only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used") | Boolean |  | `False` |  | Available from AVD 6.5.0.<br>Configure OOB management VRF and OOB IPv4 static routes only when OOB management is actually used.<br>When enabled:<br>- AVD renders the OOB management VRF only if `default_mgmt_method` is `oob`, or if `mgmt_ip` / `ipv6_mgmt_ip` is configured.<br>- Setting only `mgmt_interface_vrf` or `mgmt_interface_settings.vrf` does not by itself render the OOB management VRF.<br>- AVD renders OOB IPv4 static routes only when `mgmt_ip` is configured (and other existing route prerequisites are met). |
     | [<samp>&nbsp;&nbsp;configure_monitor_session_ipv4_acl_from_catalog</samp>](## "avd_design_future.configure_monitor_session_ipv4_acl_from_catalog") | Boolean |  | `False` |  | Available from AVD 6.6.0.<br>When enabled, raise an error if a monitor-session access group of type `ip` references an ACL missing from `ipv4_acls`.<br>Configure the referenced ACL definition from `ipv4_acls` for access groups of type `ip`. |
+    | [<samp>&nbsp;&nbsp;configure_monitor_session_ipv6_acl_from_catalog</samp>](## "avd_design_future.configure_monitor_session_ipv6_acl_from_catalog") | Boolean |  | `False` |  | When enabled, raise an error if a monitor-session access group of type `ipv6` references an ACL missing from `ipv6_acls`.<br>Configure the referenced ACL definition from `ipv6_acls` for access groups of type `ipv6`.<br>Field substitution is not supported for monitor-session references. |
     | [<samp>&nbsp;&nbsp;configure_ssh_settings_vrfs_ipv4_acl_from_catalog</samp>](## "avd_design_future.configure_ssh_settings_vrfs_ipv4_acl_from_catalog") | Boolean |  | `False` |  | Available from AVD 6.6.0.<br>Configure ACLs referenced by `ssh_settings.vrfs[].ipv4_acl` from `ipv4_acls` for enabled SSH VRFs.<br>An error will be raised if the referenced ACL is not defined under `ipv4_acls`.<br>If the referenced ACL is a standard ACL, use `ssh_settings.vrfs[].ipv4_standard_acl` instead. |
 
 === "YAML"
@@ -157,6 +158,11 @@
       # When enabled, raise an error if a monitor-session access group of type `ip` references an ACL missing from `ipv4_acls`.
       # Configure the referenced ACL definition from `ipv4_acls` for access groups of type `ip`.
       configure_monitor_session_ipv4_acl_from_catalog: <bool; default=False>
+
+      # When enabled, raise an error if a monitor-session access group of type `ipv6` references an ACL missing from `ipv6_acls`.
+      # Configure the referenced ACL definition from `ipv6_acls` for access groups of type `ipv6`.
+      # Field substitution is not supported for monitor-session references.
+      configure_monitor_session_ipv6_acl_from_catalog: <bool; default=False>
 
       # Available from AVD 6.6.0.
       # Configure ACLs referenced by `ssh_settings.vrfs[].ipv4_acl` from `ipv4_acls` for enabled SSH VRFs.
