@@ -19,6 +19,7 @@ from ansible_collections.arista.avd.plugins.plugin_utils.utils.avd_action_plugin
 
 try:
     from pyavd import ConfigRenderConfiguration, DocRenderConfiguration, get_device_config, get_device_doc
+    from pyavd._utils.get_lines_before_toc_marker import get_lines_before_toc_marker
     from pyavd._utils.strip_empties import strip_empties_from_dict
     from pyavd._utils.template import template
     from pyavd.j2filters import add_md_toc
@@ -106,7 +107,7 @@ class ActionModule(AVDActionPlugin):
                 self.logger.debug("Rendering documentation custom templates [done].")
 
             if validated_args["device_doc_toc"]:
-                device_doc = add_md_toc(device_doc, skip_lines=3)
+                device_doc = add_md_toc(device_doc, skip_lines=get_lines_before_toc_marker(device_doc))
 
             file_changed = self.write_file(device_doc, validated_args["documentation_filename"])
             self.result["changed"] = self.result["changed"] or file_changed

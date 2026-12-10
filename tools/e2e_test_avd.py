@@ -17,13 +17,13 @@ import sys
 import tomllib
 import traceback
 import typing
+import warnings
 import weakref
 from concurrent.futures import Executor, Future, ProcessPoolExecutor, ThreadPoolExecutor
 from functools import cached_property, lru_cache
 from itertools import repeat
 from multiprocessing import get_context, shared_memory
 
-import git
 import pyavd_utils
 import yaml
 from ansible.cli import CLI
@@ -41,6 +41,7 @@ if typing.TYPE_CHECKING:
     from collections.abc import Generator
     from typing import Self, TypeVar
 
+    import git
     from ansible.inventory.host import Host
 
     from pyavd._utils.avd_templar import AVDTemplar
@@ -147,6 +148,7 @@ class FabricConfigOverrides:
 
     avd_design: bool | None = None
     clean: bool | None = None
+    continue_on_input_errors: bool | None = None
     device_configs: bool | None = None
     digital_twin: bool | None = None
     docs_dir: str | None = None
@@ -165,6 +167,7 @@ class ProjectConfig:
     project_dir: pathlib.Path
     avd_design: bool = True
     clean: bool = True
+    continue_on_input_errors: bool = False
     custom_templates: bool = False
     custom_path: str | None = None
     device_configs: bool = True
@@ -195,6 +198,7 @@ class ScenarioConfig:
     # Base config which may override the settings project level.
     avd_design: bool
     clean: bool
+    continue_on_input_errors: bool
     device_configs: bool
     digital_twin: bool
     docs_dir: str
@@ -222,6 +226,7 @@ class ScenarioConfig:
             inventory_file=default(overrides.inventory_file, project.inventory_file),
             avd_design=default(overrides.avd_design, project.avd_design),
             clean=default(overrides.clean, project.clean),
+            continue_on_input_errors=default(overrides.continue_on_input_errors, project.continue_on_input_errors),
             device_configs=default(overrides.device_configs, project.device_configs),
             digital_twin=default(overrides.digital_twin, project.digital_twin),
             docs_dir=default(overrides.docs_dir, project.docs_dir),
@@ -287,6 +292,7 @@ class FabricConfig:
     # Base config which may override the settings project level,
     # except clean which is local for the fabric level.
     avd_design: bool
+    continue_on_input_errors: bool
     device_configs: bool
     digital_twin: bool
     docs_dir: str
@@ -312,6 +318,7 @@ class FabricConfig:
             scenario=scenario,
             clean=overrides.clean if overrides.clean is not None else False,
             avd_design=default(overrides.avd_design, scenario.avd_design),
+            continue_on_input_errors=default(overrides.continue_on_input_errors, scenario.continue_on_input_errors),
             device_configs=default(overrides.device_configs, scenario.device_configs),
             digital_twin=default(overrides.digital_twin, scenario.digital_twin),
             docs_dir=default(overrides.docs_dir, scenario.docs_dir),
@@ -930,6 +937,7 @@ def build_validate_and_render_for_one_device(
     """
     if config.avd_design:
         from pyavd import validate_structured_config
+        from pyavd._errors import AristaAvdWarning
 
         device_avd_validated_inputs = typing.cast("AVDDesign", device_avd_validated_inputs)
 
@@ -937,12 +945,31 @@ def build_validate_and_render_for_one_device(
         avd_facts = _load_avd_facts_from_shm(avd_facts_metadata.name, avd_facts_metadata.size)
 
         # Phase 1: Build structured config
+        captured_warnings = []
         try:
-            eos_config = get_structured_config_for_device(device, device_avd_validated_inputs, device_avd_validated_inputs_dict, avd_facts, config)
+            with warnings.catch_warnings(record=True) as captured_warnings:
+                warnings.simplefilter("always", AristaAvdWarning)
+                eos_config = get_structured_config_for_device(device, device_avd_validated_inputs, device_avd_validated_inputs_dict, avd_facts, config)
         except Exception as e:
             dump_exception(e, config, "structured_config", device)
             return False
         finally:
+            avd_warnings = []
+            for warning in captured_warnings:
+                if issubclass(warning.category, AristaAvdWarning):
+                    avd_warnings.append(warning)
+                else:
+                    warnings.showwarning(
+                        warning.message,
+                        warning.category,
+                        warning.filename,
+                        warning.lineno,
+                        file=warning.file,
+                        line=warning.line,
+                    )
+
+            if avd_warnings:
+                dump_warnings(avd_warnings, config, "structured_config", device)
             # Free device_avd_validated_inputs - no longer needed after structured config is built
             del device_avd_validated_inputs
 
@@ -1008,9 +1035,10 @@ def build_validate_and_render_for_one_device(
             device_doc += template(CUSTOM_TEMPLATES_DOC_TEMPLATE, device_avd_validated_inputs_dict, templar)
 
         if config.documentation.device_docs_toc:
+            from pyavd._utils.get_lines_before_toc_marker import get_lines_before_toc_marker
             from pyavd.j2filters import add_md_toc
 
-            device_doc = add_md_toc(device_doc, skip_lines=3)
+            device_doc = add_md_toc(device_doc, skip_lines=get_lines_before_toc_marker(device_doc))
 
         config.full_docs_dir.joinpath("devices").mkdir(parents=True, exist_ok=True)
         config.full_docs_dir.joinpath("devices", f"{device}.md").write_text(device_doc)
@@ -1053,6 +1081,15 @@ def dump_deprecations(deprecations: list[pyavd_utils.validation.Deprecation], co
     error_dir.mkdir(parents=True, exist_ok=True)
     err_lines = [f"[{deprecation.path}]: '{deprecation.message}'" for deprecation in deprecations]
     error_dir.joinpath(f"{stage}_deprecations.txt").write_text("\n".join(err_lines))
+
+
+def dump_warnings(warning_messages: list[warnings.WarningMessage], config: FabricConfig, stage: str, device: str) -> None:
+    """Dump AVD warning messages emitted during a build stage."""
+    error_dir = config.full_error_dir.joinpath(config.fabric_name)
+    error_dir = error_dir.joinpath(device) if device else error_dir
+    error_dir.mkdir(parents=True, exist_ok=True)
+    warning_lines = [str(warning.message) for warning in warning_messages]
+    error_dir.joinpath(f"{stage}_warnings.txt").write_text("\n".join(warning_lines), encoding="utf-8")
 
 
 def dump_violations(violations: list[pyavd_utils.validation.Violation], config: FabricConfig, stage: str, device: str) -> None:
@@ -1226,7 +1263,10 @@ def build(scenario: Scenario) -> None:
             try:
                 validation_result = list(build.validation_stage())
                 if not any(validation_result):
-                    # All devices failed validation so skip the rest
+                    # No devices passed validation so skip the rest of this fabric
+                    continue
+                if not all(validation_result) and not fabric_config.continue_on_input_errors:
+                    # A device failed validation so skip the rest of this fabric
                     continue
 
                 if fabric_config.avd_design and not build.common_build_stage():
@@ -1248,6 +1288,8 @@ def get_git_repo(path: pathlib.Path) -> git.Repo:
 
     Raises if no repo was found.
     """
+    import git
+
     # search_parent_directories=True walks up from subdir_path until it finds .git
     return git.Repo(path, search_parent_directories=True)
 
