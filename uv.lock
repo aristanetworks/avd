@@ -227,8 +227,8 @@ resolution-markers = [
 ]
 dependencies = [
     { name = "ansible-compat", marker = "python_full_version < '3.13'" },
-    { name = "ansible-core", version = "2.19.15", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy'" },
-    { name = "ansible-core", version = "2.21.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.12.*' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy'" },
+    { name = "ansible-core", version = "2.19.15", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra != 'group-7-avd-dev-molecule-legacy') or (extra == 'group-7-avd-dev-dev' and extra == 'group-7-avd-dev-molecule-legacy') or (extra == 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy')" },
+    { name = "ansible-core", version = "2.21.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version == '3.12.*' and extra != 'group-7-avd-dev-molecule-legacy') or (extra == 'group-7-avd-dev-dev' and extra == 'group-7-avd-dev-molecule-legacy') or (extra == 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy')" },
     { name = "black", marker = "python_full_version < '3.13'" },
     { name = "cffi", marker = "python_full_version < '3.13'" },
     { name = "cryptography", marker = "python_full_version < '3.13'" },
@@ -396,12 +396,12 @@ coverage = [
     { name = "coverage" },
 ]
 dev = [
-    { name = "ansible-core", version = "2.19.15", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy'" },
-    { name = "ansible-core", version = "2.21.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.12.*' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy'" },
-    { name = "ansible-core", version = "2.22.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy'" },
+    { name = "ansible-core", version = "2.19.15", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra != 'group-7-avd-dev-molecule-legacy') or (extra == 'group-7-avd-dev-dev' and extra == 'group-7-avd-dev-molecule-legacy') or (extra == 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy')" },
+    { name = "ansible-core", version = "2.21.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version == '3.12.*' and extra != 'group-7-avd-dev-molecule-legacy') or (extra == 'group-7-avd-dev-dev' and extra == 'group-7-avd-dev-molecule-legacy') or (extra == 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy')" },
+    { name = "ansible-core", version = "2.22.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.13' and extra != 'group-7-avd-dev-molecule-legacy') or (extra == 'group-7-avd-dev-dev' and extra == 'group-7-avd-dev-molecule-legacy') or (extra == 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy')" },
     { name = "ansible-doc-extractor" },
-    { name = "ansible-lint", version = "26.6.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.13' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy'" },
-    { name = "ansible-lint", version = "26.11.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13' and extra != 'group-7-avd-dev-molecule-legacy' or (extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule') and extra == 'group-7-avd-dev-molecule-legacy'" },
+    { name = "ansible-lint", version = "26.6.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.13' and extra != 'group-7-avd-dev-molecule-legacy') or (extra == 'group-7-avd-dev-dev' and extra == 'group-7-avd-dev-molecule-legacy') or (extra == 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy')" },
+    { name = "ansible-lint", version = "26.11.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.13' and extra != 'group-7-avd-dev-molecule-legacy') or (extra == 'group-7-avd-dev-dev' and extra == 'group-7-avd-dev-molecule-legacy') or (extra == 'group-7-avd-dev-molecule' and extra == 'group-7-avd-dev-molecule-legacy')" },
     { name = "anta" },
     { name = "aristaproto", extra = ["compiler"], marker = "extra == 'group-7-avd-dev-dev' or extra == 'group-7-avd-dev-molecule' or extra != 'group-7-avd-dev-molecule-legacy'" },
     { name = "codespell" },
@@ -507,8 +507,8 @@ dev = [
     { name = "molecule-plugins", extras = ["docker"], specifier = ">=25.8.12" },
     { name = "netaddr", specifier = ">=0.7.19" },
     { name = "prek", specifier = "==0.6.0" },
-    { name = "pyavd-utils", specifier = "==0.0.14" },
-    { name = "pyavd-utils-gen", specifier = "==0.0.14" },
+    { name = "pyavd-utils", git = "https://github.com/ClausHolbechArista/pyavd-utils?rev=prefix-keys" },
+    { name = "pyavd-utils-gen", git = "https://github.com/ClausHolbechArista/pyavd-utils?subdirectory=python%2Fpyavd-utils-gen&rev=prefix-keys" },
     { name = "pylint", specifier = ">=4.1.4" },
     { name = "pytest", specifier = ">=9.1.0" },
     { name = "pytest-asyncio", specifier = ">=1.3.0" },
@@ -533,7 +533,7 @@ doc = [
     { name = "mkdocs-material-extensions" },
     { name = "mkdocs-same-dir" },
     { name = "mkdocstrings", extras = ["python"] },
-    { name = "pyavd-utils-gen", specifier = "==0.0.14" },
+    { name = "pyavd-utils-gen", git = "https://github.com/ClausHolbechArista/pyavd-utils?subdirectory=python%2Fpyavd-utils-gen&rev=prefix-keys" },
     { name = "pymdown-extensions" },
     { name = "pyyaml", specifier = ">=6.0.0" },
     { name = "pyyaml", marker = "python_full_version >= '3.15'", specifier = ">=6.0.4" },
@@ -555,7 +555,7 @@ pytest = [
     { name = "anta", specifier = "==1.11.0" },
     { name = "deepmerge", specifier = ">=1.1.0" },
     { name = "jsonschema-rs", specifier = ">=0.46.0" },
-    { name = "pyavd-utils-gen", specifier = "==0.0.14" },
+    { name = "pyavd-utils-gen", git = "https://github.com/ClausHolbechArista/pyavd-utils?subdirectory=python%2Fpyavd-utils-gen&rev=prefix-keys" },
     { name = "pytest", specifier = ">=9.1.0" },
     { name = "pytest-asyncio", specifier = ">=1.3.0" },
     { name = "pyyaml", specifier = ">=6.0.0" },
@@ -571,7 +571,7 @@ release = [
 schema-tools = [
     { name = "deepmerge", specifier = ">=1.1.0" },
     { name = "jsonschema-rs", specifier = ">=0.46.0" },
-    { name = "pyavd-utils-gen", specifier = "==0.0.14" },
+    { name = "pyavd-utils-gen", git = "https://github.com/ClausHolbechArista/pyavd-utils?subdirectory=python%2Fpyavd-utils-gen&rev=prefix-keys" },
     { name = "pyyaml", specifier = ">=6.0.0" },
     { name = "pyyaml", marker = "python_full_version >= '3.15'", specifier = ">=6.0.4" },
     { name = "referencing", specifier = ">=0.37.0" },
@@ -661,7 +661,7 @@ name = "build"
 version = "1.6.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "colorama", marker = "os_name == 'nt'" },
+    { name = "colorama", marker = "os_name == 'nt' and sys_platform != 'linux'" },
     { name = "packaging" },
     { name = "pyproject-hooks" },
 ]
@@ -2472,7 +2472,7 @@ requires-dist = [
     { name = "jinja2", specifier = ">=3.0" },
     { name = "netaddr", marker = "extra == 'ansible-collection'", specifier = ">=0.7.19" },
     { name = "pyavd", extras = ["ansible-collection"], marker = "extra == 'ansible'" },
-    { name = "pyavd-utils", specifier = "==0.0.14" },
+    { name = "pyavd-utils", git = "https://github.com/ClausHolbechArista/pyavd-utils?rev=prefix-keys" },
     { name = "python-socks", extras = ["asyncio"], specifier = ">=2.7.2" },
     { name = "pyyaml", specifier = ">=6.0.0" },
     { name = "pyyaml", marker = "python_full_version >= '3.15'", specifier = ">=6.0.4" },
@@ -2486,32 +2486,14 @@ self = [{ name = "pyavd", specifier = "==6.6.0.dev1" }]
 [[package]]
 name = "pyavd-utils"
 version = "0.0.14"
-source = { registry = "https://pypi.org/simple" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/7b/22/a99a8d61ba333a08011317ad653d77f80a1e43da8ad8df565bb9d5d3d463/pyavd_utils-0.0.14-cp310-abi3-macosx_10_12_x86_64.whl", hash = "sha256:53f24db3790eb52bffbb588ec5d798a156dfbf538685572393fcf6e8f39061bd", size = 1443653, upload-time = "2026-11-05T13:15:07.631Z" },
-    { url = "https://files.pythonhosted.org/packages/4a/3a/d520cc0500de271e35ef05bc48264864290d4de047f08d77b040d8c6c0f2/pyavd_utils-0.0.14-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:fd1f3cdf18b1b4a0c6ce11be77d0b15ee2b31e617155397d04371856679e963e", size = 1363508, upload-time = "2026-11-05T13:15:09.376Z" },
-    { url = "https://files.pythonhosted.org/packages/e1/28/8339e207e7892a2845b2e72e30eace81a4a4f03396cfef3688cba262ff1a/pyavd_utils-0.0.14-cp310-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:81ecf1581b5b95a999146bb12544ffd0fbaa3a95ee560def5a8c67f5a21b719e", size = 1501954, upload-time = "2026-11-05T13:15:11.056Z" },
-    { url = "https://files.pythonhosted.org/packages/94/46/e389d6c8e317b49f9b45d3c074dbfd3cb71ccc010c6dd9ad5afba8e908df/pyavd_utils-0.0.14-cp310-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:03fd06552b1da73ed03ae16a61f68aa0209e13b1ce3548f44de16a5737aaa293", size = 1575344, upload-time = "2026-11-05T13:15:12.607Z" },
-    { url = "https://files.pythonhosted.org/packages/d6/8a/b1baca536ed627a55585d68f4b138fb070e8aac52dee41f19762ec5268a7/pyavd_utils-0.0.14-cp310-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:fb036bfb41533367f552598cb2a312d6bb71acffc93c6e4d3297293b3278baf2", size = 1566638, upload-time = "2026-11-05T13:15:14.286Z" },
-    { url = "https://files.pythonhosted.org/packages/53/45/b5e5f7cb4d378585428994101a4c9eab4f4e90e6fffb91c4e708a95a6f6c/pyavd_utils-0.0.14-cp310-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:22b00c0000db4f06df79a981d55bdbc0795cc88ed959e5aec9a30133c9e4fbf0", size = 1655394, upload-time = "2026-11-05T13:15:16.037Z" },
-    { url = "https://files.pythonhosted.org/packages/b4/d5/bf72d0a5b6e5ab338131e50c46f6781a5d54898fc95d83e14f5e466431c9/pyavd_utils-0.0.14-cp310-abi3-win_amd64.whl", hash = "sha256:35cc840f5bb52249b3589d7e6050d97b5bf98d5cedd5a3595f693f5f43176177", size = 1243497, upload-time = "2026-11-05T13:15:17.704Z" },
-]
+source = { git = "https://github.com/ClausHolbechArista/pyavd-utils?rev=prefix-keys#17c8e5c7296fdf9b3d03c7b21b1f4d080d0aa372" }
 
 [[package]]
 name = "pyavd-utils-gen"
 version = "0.0.14"
-source = { registry = "https://pypi.org/simple" }
+source = { git = "https://github.com/ClausHolbechArista/pyavd-utils?subdirectory=python%2Fpyavd-utils-gen&rev=prefix-keys#17c8e5c7296fdf9b3d03c7b21b1f4d080d0aa372" }
 dependencies = [
     { name = "pyavd-utils" },
-]
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/a0/ff/426a39ce34a60c49e8200603e5a37bfa1b4f663617ce3b4cf9eba165a5c4/pyavd_utils_gen-0.0.14-cp310-abi3-macosx_10_12_x86_64.whl", hash = "sha256:0f1e74cefc58da9d0e6862761c3c8bccd65a1e5f7487de4f2e8cc653c4fa1f1f", size = 1749311, upload-time = "2026-11-05T13:16:05.768Z" },
-    { url = "https://files.pythonhosted.org/packages/59/ab/7db77546fcba4d05a043936c31792003b8dc18497402ed5f131aa9fa6be9/pyavd_utils_gen-0.0.14-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:a56f5a2f4f82aa1c2acc8dae676c24a85a315f280d2e8b217337c8d013a845d5", size = 1671552, upload-time = "2026-11-05T13:16:07.622Z" },
-    { url = "https://files.pythonhosted.org/packages/cc/dd/dda13b4cbb577371690bbed232754a4ab9830d5c8a5b064b623bbd7184b2/pyavd_utils_gen-0.0.14-cp310-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:dcb9364b1f23c93f031987cb38403ab62410573ab2942192686389a2e44ee88b", size = 1817557, upload-time = "2026-11-05T13:16:09.682Z" },
-    { url = "https://files.pythonhosted.org/packages/c6/83/4a280cf5020aefe6429dc06ffc591341071587d9d5dd4c07a503f2f8f19f/pyavd_utils_gen-0.0.14-cp310-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:21f166bcb933d83d0ee5a0b578b20e4309fdf3757ea41eeed0404b038c18d92a", size = 1887829, upload-time = "2026-11-05T13:16:11.594Z" },
-    { url = "https://files.pythonhosted.org/packages/10/22/b93b7db1cdc0e91c9a569a814373ce3622fd5d1e32841efe70f41f1bad7a/pyavd_utils_gen-0.0.14-cp310-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:c6200d4a8dc46332e389f1e28ed7828c475b092343c19641cfdb5822bde2cccc", size = 1885853, upload-time = "2026-11-05T13:16:13.178Z" },
-    { url = "https://files.pythonhosted.org/packages/02/ba/93db8fbaea55c249204cb8c4fb7c33a3f590f1ef258125fdfc22fba61e60/pyavd_utils_gen-0.0.14-cp310-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:270bb2aa2c3b9bebdb4d10c08cdf1c6af0ba72a221734d6adef0343edfd8690d", size = 1960943, upload-time = "2026-11-05T13:16:14.747Z" },
-    { url = "https://files.pythonhosted.org/packages/cf/b9/d2224c71d212fcc4fb80497c7369e5a5c1da48789834c7b20bb418033759/pyavd_utils_gen-0.0.14-cp310-abi3-win_amd64.whl", hash = "sha256:ebd4a0d57a1f79adc5b8338f1cfe749947892935ab18791535790605bcb44e21", size = 1609717, upload-time = "2026-11-05T13:16:16.229Z" },
 ]
 
 [[package]]
