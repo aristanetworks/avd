@@ -50449,6 +50449,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 next_hop: NextHop
                 """Subclass of AvdModel."""
                 next_hop_self: bool | None
+                """
+                Configuring `next-hop-self` within an address family requires EOS 4.29.0F or later.
+                On earlier
+                releases, EOS silently moves the setting to global neighbor mode, affecting all address families.
+                """
                 maximum_advertised_routes: int | None
                 """Maximum number of advertised routes (0 means unlimited)."""
                 maximum_advertised_routes_warning_limit: str | None
@@ -50507,7 +50512,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             prefix_list_out: Outbound prefix-list name.
                             additional_paths: Subclass of AvdModel.
                             next_hop: Subclass of AvdModel.
-                            next_hop_self: next_hop_self
+                            next_hop_self:
+                               Configuring `next-hop-self` within an address family requires EOS 4.29.0F or later.
+                               On earlier
+                               releases, EOS silently moves the setting to global neighbor mode, affecting all address families.
                             maximum_advertised_routes: Maximum number of advertised routes (0 means unlimited).
                             maximum_advertised_routes_warning_limit:
                                Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means
@@ -54080,6 +54088,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 maximum_accepted_routes: MaximumAcceptedRoutes
                 """Subclass of AvdModel."""
                 next_hop_self: bool | None
+                """
+                Configuring `next-hop-self` within an address family requires EOS 4.29.0F or later.
+                On earlier
+                releases, EOS silently moves the setting to global neighbor mode, affecting all address families.
+                """
 
                 if TYPE_CHECKING:
 
@@ -54132,7 +54145,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                                never warn) or
                                Percentage of maximum number of routes at which to warn ("<1-100> percent").
                             maximum_accepted_routes: Subclass of AvdModel.
-                            next_hop_self: next_hop_self
+                            next_hop_self:
+                               Configuring `next-hop-self` within an address family requires EOS 4.29.0F or later.
+                               On earlier
+                               releases, EOS silently moves the setting to global neighbor mode, affecting all address families.
 
                         """
 

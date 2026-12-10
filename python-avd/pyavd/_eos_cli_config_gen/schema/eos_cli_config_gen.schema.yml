@@ -17301,6 +17301,11 @@ keys:
                           type: bool
                 next_hop_self:
                   type: bool
+                  description: 'Configuring `next-hop-self` within an address family
+                    requires EOS 4.29.0F or later.
+
+                    On earlier releases, EOS silently moves the setting to global
+                    neighbor mode, affecting all address families.'
                 maximum_advertised_routes:
                   type: int
                   description: Maximum number of advertised routes (0 means unlimited).
@@ -18435,6 +18440,11 @@ keys:
                   $ref: eos_cli_config_gen#/$defs/maximum_accepted_routes
                 next_hop_self:
                   type: bool
+                  description: 'Configuring `next-hop-self` within an address family
+                    requires EOS 4.29.0F or later.
+
+                    On earlier releases, EOS silently moves the setting to global
+                    neighbor mode, affecting all address families.'
           neighbors:
             type: list
             primary_key: ip_address
