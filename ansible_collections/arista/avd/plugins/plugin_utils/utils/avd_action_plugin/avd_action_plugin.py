@@ -22,6 +22,15 @@ from .multiprocessing_logging import AVDQueueListener, WarningEvent, forward_wor
 if TYPE_CHECKING:
     from collections.abc import Generator
 
+_future_behavior_warning: type[Warning] | None = None
+
+try:
+    from pyavd._errors import AristaAvdFutureBehaviorWarning
+except ImportError:
+    pass
+else:
+    _future_behavior_warning = AristaAvdFutureBehaviorWarning
+
 
 def _handle_captured_warnings(captured_warnings: list[warnings.WarningMessage] | list[WarningEvent], result: dict[str, Any]) -> None:
     """Add captured Python warnings to the appropriate lists in the Ansible result."""
@@ -131,9 +140,11 @@ class AVDActionPlugin(ActionBase):
                     worker_warnings=worker_warnings,
                 ),
             ):
-                # DeprecationWarning is ignored by default
+                # Capture all deprecations and future-behavior warnings consistently.
                 # NOTE: This will override PYTHONWARNINGS environment variable
                 warnings.simplefilter("always", DeprecationWarning)
+                if _future_behavior_warning is not None:
+                    warnings.simplefilter("always", _future_behavior_warning)
 
                 # Run the plugin
                 self.main(task_vars)
