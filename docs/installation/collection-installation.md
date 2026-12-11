@@ -8,7 +8,8 @@
 
 ## Installation workflow
 
-- Install supported [Python](https://www.python.org/downloads/) version **3.11-3.14**.
+- Install supported [Python](https://www.python.org/downloads/) version **3.11-3.15**.
+  - Python 3.15 requires Ansible Core 2.22.
   - The Python version determines the supported `ansible-core` version. Consult the [ansible-core support matrix](https://docs.ansible.com/ansible/latest/reference_appendices/release_and_maintenance.html#ansible-core-support-matrix) for more information.
 - Install the [pyavd](https://pypi.org/project/pyavd/) Python package with `ansible` dependencies.
   - Note: This will install the supported ansible-core version and all required [Python dependencies](#python-dependencies).
@@ -30,6 +31,10 @@ Installation instructions are included under the [Install Arista AVD](#install-a
 
     - pip: `--upgrade --upgrade-strategy eager`
     - uv: `--upgrade`
+
+!!! note "Ansible Core version restrictions"
+
+    See the [release notes](../release-notes/6.x.x.md#release-660) for the supported Ansible Core series and the reasons for the restrictions.
 
 ```text
 --8<--

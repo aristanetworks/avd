@@ -80,13 +80,22 @@ class MonitorSessionsMixin(Protocol):
                     source.access_group = session.monitor_session.source_settings.access_group._cast_as(
                         EosCliConfigGen.MonitorSessionsItem.SourcesItem.AccessGroup
                     )
+                    self._configure_monitor_session_acl_from_catalog(
+                        source.access_group,
+                        context=f"{session.interface_data.context}.monitor_sessions[name={session_name}].source_settings.access_group",
+                    )
                 monitor_session.sources.append(source)
 
             if session_settings := merged_settings.session_settings:
+                access_group = session_settings.access_group._cast_as(EosCliConfigGen.MonitorSessionsItem.AccessGroup)
+                self._configure_monitor_session_acl_from_catalog(
+                    access_group,
+                    context=f"monitor_sessions[name={session_name}].session_settings.access_group",
+                )
                 monitor_session._update(
                     encapsulation_gre_metadata_tx=session_settings.encapsulation_gre_metadata_tx,
                     header_remove_size=session_settings.header_remove_size,
-                    access_group=session_settings.access_group._cast_as(EosCliConfigGen.MonitorSessionsItem.AccessGroup),
+                    access_group=access_group,
                     rate_limit_per_ingress_chip=session_settings.rate_limit_per_ingress_chip,
                     rate_limit_per_egress_chip=session_settings.rate_limit_per_egress_chip,
                     sample=session_settings.sample,
@@ -94,6 +103,22 @@ class MonitorSessionsMixin(Protocol):
                 )
 
             self.structured_config.monitor_sessions.append(monitor_session)
+
+    def _configure_monitor_session_acl_from_catalog(
+        self: AvdStructuredConfigBaseProtocol,
+        access_group: EosCliConfigGen.MonitorSessionsItem.AccessGroup | EosCliConfigGen.MonitorSessionsItem.SourcesItem.AccessGroup,
+        *,
+        context: str,
+    ) -> None:
+        """Configure a referenced ACL from its catalog when enabled."""
+        if not access_group.name:
+            return
+
+        if access_group.type == "ip" and self.inputs.avd_design_future.configure_monitor_session_ipv4_acl_from_catalog:
+            acl = self.shared_utils.get_ipv4_acl(name=access_group.name, context=context)
+            self.structured_config_utils._set_ipv4_acl(acl)
+        elif access_group.type == "mac" and self.inputs.avd_design_future.configure_monitor_session_mac_acl_from_catalog:
+            self.structured_config_utils._set_mac_acl(access_group.name)
 
     @staticmethod
     def _validate_monitor_session_on_subinterface(

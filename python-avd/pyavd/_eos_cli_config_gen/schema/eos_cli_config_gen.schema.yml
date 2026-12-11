@@ -2632,6 +2632,17 @@ keys:
 
           When `false` (default), preserves the legacy case-insensitive natural order
           for BGP peer groups globally and under address families.'
+      only_render_address_locking_with_settings:
+        type: bool
+        default: false
+        description: 'Available from AVD 6.6.0.
+
+          When `true`, only renders the `address locking` CLI block when at least
+          one `address_locking.*` setting renders a command.
+
+          When `false` (default), renders `address locking` whenever `address_locking`
+          is defined, even if no sub-setting renders a command (for example when all
+          `address_locking.*` booleans are `false`).'
   errdisable:
     type: dict
     keys:
@@ -4344,8 +4355,8 @@ keys:
                       keys:
                         traffic_allow_access_list:
                           type: str
-                          description: Name of standard access-list to apply when
-                            AAA times out.
+                          description: Name of IPv4 access-list to apply when AAA
+                            times out.
                     phone_action:
                       type: dict
                       $ref: eos_cli_config_gen#/keys/dot1x/keys/aaa/keys/unresponsive/keys/phone_action
@@ -7577,37 +7588,48 @@ keys:
                   keys:
                     enabled:
                       type: bool
-                      description: Redistribute OSPFv3 routes.
+                      description: 'Redistribute all OSPFv3 leaked routes.
+
+                        Mutually exclusive with `match_internal.enabled`.
+
+                        If both are set to `true`, `ospfv3.enabled` takes precedence.'
                     match_external:
-                      description: Redistribute OSPFv3 routes learned from external
-                        sources.
                       type: dict
                       keys:
                         enabled:
                           type: bool
+                          description: Redistribute OSPFv3 leaked routes learned from
+                            external sources.
                           required: true
                         route_map:
                           type: str
                         include_leaked:
-                          description: Include leaked routes while redistributing.
+                          description: This key is not used.
                           type: bool
+                          deprecation:
+                            warning: true
+                            remove_in_version: 7.0.0
                     match_internal:
-                      description: Redistribute OSPFv3 routes learned from internal
-                        sources.
                       type: dict
                       keys:
                         enabled:
                           type: bool
+                          description: 'Redistribute OSPFv3 leaked routes learned
+                            from internal sources.
+
+                            Mutually exclusive with `ospfv3.enabled`.
+
+                            If both are set to `true`, `ospfv3.enabled` takes precedence.'
                           required: true
                         route_map:
                           type: str
                     match_nssa_external:
-                      description: Redistribute OSPFv3 routes learned from external
-                        NSSA sources.
                       type: dict
                       keys:
                         enabled:
                           type: bool
+                          description: Redistribute OSPFv3 leaked routes learned from
+                            external NSSA sources.
                           required: true
                         route_map:
                           type: str
@@ -8577,6 +8599,8 @@ keys:
               - aes256-gcm-xpn
             connection_keys:
               type: list
+              description: 'EOS renders up to two connection keys per profile: one
+                primary key and one fallback key.'
               primary_key: id
               items:
                 type: dict
@@ -8588,6 +8612,13 @@ keys:
                     required: true
                   fallback:
                     type: bool
+                  key_type:
+                    type: str
+                    valid_values:
+                    - '0'
+                    - '7'
+                    - 8a
+                    default: '7'
             mka:
               type: dict
               keys:
@@ -8932,10 +8963,10 @@ keys:
               description: VRF Name.
               type: str
             access_group:
-              description: Standard IPv4 ACL name.
+              description: IPv4 standard or extended ACL name.
               type: str
             ipv6_access_group:
-              description: Standard IPv6 ACL name.
+              description: IPv6 standard or extended ACL name.
               type: str
       protocol_https_certificate:
         type: dict
@@ -9845,15 +9876,23 @@ keys:
             description: Allowed SSH authentication methods.
       ip_access_group_in:
         type: str
-        description: Standard ACL Name.
+        description: IPv4 standard or extended ACL Name.
       ipv6_access_group_in:
         type: str
-        description: Standard IPv6 ACL Name.
+        description: IPv6 standard or extended ACL Name.
       idle_timeout:
         type: int
         min: 0
         max: 86400
         description: Idle timeout in minutes.
+      login_timeout:
+        type: int
+        min: 0
+        max: 600
+        description: 'Time in seconds allowed for a user to complete the SSH login
+          before the connection is closed.
+
+          `0` disables the login timeout and renders `no login timeout`.'
       cipher:
         description: Cryptographic ciphers for SSH to use.
         type: list
@@ -9916,13 +9955,13 @@ keys:
               type: bool
             ip_access_group_in:
               type: str
-              description: 'Standard ACL Name.
+              description: 'IPv4 standard or extended ACL Name.
 
                 This should not be set for VRF ''default''. Use `management_ssh.ip_access_group_in`
                 instead.'
             ipv6_access_group_in:
               type: str
-              description: 'Standard IPv6 ACL Name.
+              description: 'IPv6 standard or extended ACL Name.
 
                 This should not be set for VRF ''default''. Use `management_ssh.ipv6_access_group_in`
                 instead.'
@@ -10514,6 +10553,14 @@ keys:
             type: str
             description: OS version used for deploying a replica of the fabric device
               within the Digital Twin environment.
+          act_instance_type:
+            type: str
+            description: ACT instance type to use for the ACT `instance_type`. ACT
+              uses `medium` by default for all node types.
+            valid_values:
+            - medium
+            - large
+            - xlarge
           username:
             type: str
             description: Local username assigned to a replica of the fabric device
@@ -10532,6 +10579,9 @@ keys:
 
               ACT does not provide direct Internet access to `cloudeos` or `veos`
               devices by default.'
+          act_legacy_eos_versioning:
+            type: bool
+            description: ACT legacy EOS versioning fabric setting.
           ztp:
             type: bool
             description: 'Enable ZTP (Zero Touch Provisioning) mode for the Digital
@@ -17299,6 +17349,13 @@ keys:
                           required: true
                         originate:
                           type: bool
+                next_hop_self:
+                  type: bool
+                  description: 'Configuring `next-hop-self` within an address family
+                    requires EOS 4.29.0F or later.
+
+                    On earlier releases, EOS silently moves the setting to global
+                    neighbor mode, affecting all address families.'
                 maximum_advertised_routes:
                   type: int
                   description: Maximum number of advertised routes (0 means unlimited).
@@ -18431,6 +18488,13 @@ keys:
                 maximum_accepted_routes:
                   type: dict
                   $ref: eos_cli_config_gen#/$defs/maximum_accepted_routes
+                next_hop_self:
+                  type: bool
+                  description: 'Configuring `next-hop-self` within an address family
+                    requires EOS 4.29.0F or later.
+
+                    On earlier releases, EOS silently moves the setting to global
+                    neighbor mode, affecting all address families.'
           neighbors:
             type: list
             primary_key: ip_address
@@ -22582,6 +22646,148 @@ keys:
         min: 1
         max: 4294967
         description: Reference bandwidth in Mbps.
+      lsa:
+        type: dict
+        description: 'Configure OSPFv3 LSA limits. An address-family `lsa` setting
+          suppresses the shared `lsa limit` command
+
+          only when that address family is enabled (`enabled: true`) under this router
+          OSPFv3 instance.'
+        keys:
+          limit:
+            type: int
+            required: true
+            min: 0
+            max: 100000
+            description: Configure maximum number of LSAs permitted (0 for unlimited).
+          disabled_time:
+            type: int
+            min: 1
+            max: 60
+            description: Minutes to shut down the instance.
+          incident_count:
+            type: dict
+            description: Configure incident counting when the maximum number of LSAs
+              is reached.
+            keys:
+              clear_timeout:
+                type: int
+                min: 1
+                max: 60
+                description: Minutes of not increasing the incident count before resetting
+                  the incident count.
+              limit:
+                type: int
+                min: 1
+                max: 20
+                description: Limit maximum number of times the maximum number of LSAs
+                  can be reached.
+          exceed_action_warn:
+            type: bool
+            description: Only give warning message when limit is exceeded. Not rendered
+              when `disabled_time` or `incident_count` is set.
+          warning_limit:
+            type: int
+            min: 25
+            max: 99
+            description: Percentage of maximum number of LSAs to reach before warning.
+      timers:
+        type: dict
+        keys:
+          spf:
+            type: dict
+            keys:
+              delay:
+                type: dict
+                required: true
+                keys:
+                  initial:
+                    type: int
+                    required: true
+                    min: 0
+                    max: 65535000
+                    description: Initial SPF schedule delay in msecs.
+                  min_hold_time:
+                    type: int
+                    required: true
+                    min: 0
+                    max: 65535000
+                    description: Min Hold time between two SPFs in msecs.
+                  max_wait_time:
+                    type: int
+                    required: true
+                    min: 0
+                    max: 65535000
+                    description: Max wait time between two SPFs in msecs.
+          lsa:
+            type: dict
+            keys:
+              rx:
+                type: dict
+                description: Configure OSPFv3 LSA receiving timers.
+                keys:
+                  min_interval:
+                    type: int
+                    required: true
+                    min: 0
+                    max: 600000
+                    description: Min interval in msecs between accepting the same
+                      LSA.
+              tx:
+                type: dict
+                description: Configure OSPFv3 LSA transmission timers.
+                keys:
+                  delay:
+                    type: dict
+                    required: true
+                    keys:
+                      initial:
+                        type: int
+                        required: true
+                        min: 0
+                        max: 600000
+                        description: Delay to generate first occurrence of LSA in
+                          msecs.
+                      min:
+                        type: int
+                        required: true
+                        min: 1
+                        max: 600000
+                        description: Min delay between originating the same LSA in
+                          msecs.
+                      max:
+                        type: int
+                        required: true
+                        min: 1
+                        max: 600000
+                        description: Maximum delay between originating the same LSA
+                          in msecs.
+      graceful_restart:
+        type: dict
+        description: 'Graceful restart configuration.
+
+          This setting is mutually exclusive with the address-family level graceful-restart
+          settings.
+
+          If both are provided, the address-family level settings take precedence.'
+        keys:
+          enabled:
+            type: bool
+            required: true
+          grace_period:
+            type: int
+            min: 1
+            max: 1800
+            description: Specify maximum time in seconds to wait for graceful-restart
+              to complete.
+      graceful_restart_helper:
+        type: bool
+        description: 'Enable or disable graceful-restart helper at the router level.
+
+          This setting is mutually exclusive with the address-family level graceful-restart
+          helper settings.
+
+          If both are provided, the enabled address-family level setting takes precedence.'
       address_family_ipv4:
         type: dict
         description: 'Address family IPv4 configuration.
@@ -22612,6 +22818,32 @@ keys:
             min: 1
             max: 4294967
             description: Reference bandwidth in Mbps.
+          lsa:
+            type: dict
+            description: Configure OSPFv3 LSA limits for this address family.
+            $ref: eos_cli_config_gen#/keys/router_ospfv3/keys/lsa
+          timers:
+            type: dict
+            $ref: eos_cli_config_gen#/keys/router_ospfv3/keys/timers
+          graceful_restart:
+            type: dict
+            keys:
+              enabled:
+                type: bool
+                required: true
+              grace_period:
+                type: int
+                min: 1
+                max: 1800
+                description: Specify maximum time in seconds to wait for graceful-restart
+                  to complete.
+          graceful_restart_helper:
+            type: bool
+            description: 'Enable or disable graceful-restart helper for this OSPFv3
+              address family.
+
+              If the router-level setting is also provided, this setting takes precedence
+              when the address family is enabled.'
           redistribute:
             type: dict
             description: Redistribute routes into OSPFv3.
@@ -22757,6 +22989,45 @@ keys:
               min: 1
               max: 4294967
               description: Reference bandwidth in Mbps.
+            lsa:
+              type: dict
+              description: 'Configure OSPFv3 LSA limits in this VRF. An address-family
+                `lsa` setting suppresses the shared `lsa limit` command
+
+                only when that address family is enabled (`enabled: true`) in this
+                VRF.'
+              $ref: eos_cli_config_gen#/keys/router_ospfv3/keys/lsa
+            timers:
+              type: dict
+              $ref: eos_cli_config_gen#/keys/router_ospfv3/keys/timers
+            graceful_restart:
+              type: dict
+              description: 'Graceful restart configuration.
+
+                This setting is mutually exclusive with the address-family level graceful-restart
+                settings.
+
+                If both are provided, the address-family level settings take precedence.'
+              keys:
+                enabled:
+                  type: bool
+                  required: true
+                grace_period:
+                  type: int
+                  min: 1
+                  max: 1800
+                  description: Specify maximum time in seconds to wait for graceful-restart
+                    to complete.
+            graceful_restart_helper:
+              type: bool
+              description: 'Enable or disable graceful-restart helper at the router
+                level for this VRF.
+
+                This setting is mutually exclusive with the address-family level graceful-restart
+                helper settings.
+
+                If both are provided, the enabled address-family level setting takes
+                precedence.'
             address_family_ipv4:
               type: dict
               $ref: eos_cli_config_gen#/keys/router_ospfv3/keys/address_family_ipv4
@@ -24625,6 +24896,30 @@ keys:
             valid_values:
             - error
             - warn
+          modules:
+            type: list
+            description: Unified module profile assignments.
+            items:
+              type: dict
+              keys:
+                linecards:
+                  type: str
+                  required: true
+                  description: 'Linecard selector for this profile.
+
+                    Accepts a single slot, comma-separated slots, or slot ranges.
+
+                    - `0` applies to Linecard 0.
+
+                    - `1,3` applies to Linecards 1 and 3.
+
+                    - `4-10` applies to Linecards 4 through 10 (inclusive).
+
+                    '
+                profile:
+                  type: str
+                  required: true
+                  description: Builtin module L1 profile name.
       mac_address:
         type: str
         description: Unicast (the least-significant bit of the first octet must be

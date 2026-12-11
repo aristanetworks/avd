@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING, Protocol, cast
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._eos_designs.schema import EosDesigns
@@ -185,11 +185,11 @@ class PortChannelInterfacesMixin(Protocol):
 
         if adapter.mac_acl_in is not None:
             port_channel_interface.mac_access_group_in = adapter.mac_acl_in
-            self._set_mac_acl(adapter.mac_acl_in)
+            self.structured_config_utils._set_mac_acl(adapter.mac_acl_in)
 
         if adapter.mac_acl_out is not None:
             port_channel_interface.mac_access_group_out = adapter.mac_acl_out
-            self._set_mac_acl(adapter.mac_acl_out)
+            self.structured_config_utils._set_mac_acl(adapter.mac_acl_out)
 
         port_channel_interface.sflow.enable = self.structured_config_utils.get_interface_sflow(
             port_channel_interface.name, default(adapter.sflow, self.inputs.fabric_sflow.endpoints)
@@ -209,7 +209,8 @@ class PortChannelInterfacesMixin(Protocol):
             )
             port_channel_interface.switchport._update(
                 enabled=True,
-                mode=adapter.mode,
+                # 'mode: routed' is already rejected for port-channels in shared_utils._validate_routed_adapter_settings.
+                mode=cast("EosCliConfigGen.PortChannelInterfacesItem.Switchport.Mode | None", adapter.mode),
                 phone=self._get_adapter_phone(adapter, connected_endpoint, output_type=EosCliConfigGen.PortChannelInterfacesItem.Switchport.Phone),
             )
             if adapter.mode in ["access", "dot1q-tunnel"] and adapter.vlans is not None:

@@ -10,7 +10,7 @@ from pyavd_utils.passwords import simple_7_encrypt
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._eos_designs.structured_config.structured_config_generator import structured_config_contributor
-from pyavd._errors import AristaAvdDuplicateDataError, AristaAvdInvalidInputsError
+from pyavd._errors import AristaAvdHostDuplicateDataError, AristaAvdInvalidInputsError
 from pyavd._utils.default import default
 from pyavd._utils.format_string import AvdStringFormatter
 from pyavd._utils.strip_empties import strip_null_from_data
@@ -254,7 +254,7 @@ class SnmpServerMixin(Protocol):
                             configured_source_interface = self.structured_config.snmp_server.vrfs.obtain(host_vrf).local_interface
 
                         if configured_source_interface and configured_source_interface != source_interface:
-                            raise AristaAvdDuplicateDataError(
+                            raise AristaAvdHostDuplicateDataError(
                                 context="snmp_settings.hosts",
                                 context_item_a=str({"vrf": host_vrf, "source_interface": source_interface}),
                                 context_item_b=str({"vrf": host_vrf, "source_interface": configured_source_interface}),
@@ -303,20 +303,33 @@ class SnmpServerMixin(Protocol):
         sort_snmp_acls_and_local_interfaces_by_vrf = self.inputs.avd_design_future.sort_snmp_acls_and_local_interfaces_by_vrf
 
         for vrf in self.inputs.snmp_settings.vrfs:
+            context = f"snmp_settings.vrfs[name={vrf.name}]"
+            self.structured_config_utils._validate_ipv4_acl_exclusion(vrf.ipv4_acl, vrf.ipv4_standard_acl, "ipv4_acl", "ipv4_standard_acl", context)
             if vrf.enable is None:
                 continue
 
-            vrf_name = self.shared_utils.get_vrf(vrf.name, context=f"snmp_settings.vrfs[name={vrf.name}]")
+            vrf_name = self.shared_utils.get_vrf(vrf.name, context=context)
+
+            ipv4_acl = None
+            if vrf.ipv4_acl:
+                ipv4_acl = vrf.ipv4_acl
+                if self.inputs.avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog:
+                    acl = self.shared_utils.get_ipv4_acl(name=vrf.ipv4_acl, context=f"{context}.ipv4_acl")
+                    self.structured_config_utils._set_ipv4_acl(acl)
+            elif vrf.ipv4_standard_acl:
+                ipv4_acl = vrf.ipv4_standard_acl
+                self.structured_config_utils._set_ipv4_standard_acl(vrf.ipv4_standard_acl)
+
             if sort_snmp_acls_and_local_interfaces_by_vrf:
                 vrf_item = EosCliConfigGen.SnmpServer.VrfsItem(name=vrf_name, enable=vrf.enable)
 
-                if vrf.ipv4_acl is not None:
+                if ipv4_acl:
                     if vrf_name == "default":
-                        self.structured_config.snmp_server.ipv4_acl = vrf.ipv4_acl
+                        self.structured_config.snmp_server.ipv4_acl = ipv4_acl
                     else:
-                        vrf_item.ipv4_acl = vrf.ipv4_acl
+                        vrf_item.ipv4_acl = ipv4_acl
 
-                if vrf.ipv6_acl is not None:
+                if vrf.ipv6_acl:
                     if vrf_name == "default":
                         self.structured_config.snmp_server.ipv6_acl = vrf.ipv6_acl
                     else:
@@ -326,10 +339,10 @@ class SnmpServerMixin(Protocol):
             else:
                 vrfs.append_new(name=vrf_name, enable=vrf.enable)
 
-                if vrf.ipv4_acl is not None:
-                    self.structured_config.snmp_server.ipv4_acls.append_new(name=vrf.ipv4_acl, vrf=vrf_name if vrf_name != "default" else None)
+                if ipv4_acl:
+                    self.structured_config.snmp_server.ipv4_acls.append_new(name=ipv4_acl, vrf=vrf_name if vrf_name != "default" else None)
 
-                if vrf.ipv6_acl is not None:
+                if vrf.ipv6_acl:
                     self.structured_config.snmp_server.ipv6_acls.append_new(name=vrf.ipv6_acl, vrf=vrf_name if vrf_name != "default" else None)
 
         self.structured_config.snmp_server.vrfs = vrfs._natural_sorted()
