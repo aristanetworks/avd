@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdInvalidInputsError: No VLANs configured on this device match 'vlan_tags: [UNKNOWN_TAG]'. Found under 'network_ports[0]'.

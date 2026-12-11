@@ -135,6 +135,7 @@ class EthernetInterfacesMixin(Protocol):
             ethernet_interface.name, default(adapter.sflow, self.inputs.fabric_sflow.endpoints)
         )
 
+        self._validate_adapter_vlan_tags(adapter)
         if adapter.mode == "routed":
             # L2 settings are rejected for routed adapters in shared_utils.get_merged_adapter_settings.
             ethernet_interface.switchport.enabled = False
