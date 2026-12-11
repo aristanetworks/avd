@@ -12633,6 +12633,7 @@ $defs:
         min_length: 1
         items:
           type: str
+          required: true
         description: 'Allow VLANs on a trunk port based on the `tags` set on network
           services `l2vlans` and `svis`.
 
