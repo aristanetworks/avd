@@ -97,7 +97,6 @@ ARGUMENT_SPEC = {
         "type": "dict",
         "options": {
             "use_system_certs": {"type": "bool", "default": False},
-            "abandon_workspace_on_unsupported_cv_version": {"type": "bool", "default": False},
         },
     },
     "proxy_host": {"type": "str", "required": False},

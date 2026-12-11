@@ -297,9 +297,12 @@ async def test_deploy_to_cv_abandons_workspace_when_device_is_missing() -> None:
     mock_cv_client.__aenter__.return_value = mock_cv_client
     error = CVResourceNotFound("Missing devices on CloudVision")
 
+    def _create_workspace(workspace: CVWorkspace, **_kwargs: object) -> None:
+        workspace.state = "pending"
+
     with (
         patch("pyavd._cv.workflows.deploy_to_cv.CVClient", return_value=mock_cv_client),
-        patch("pyavd._cv.workflows.deploy_to_cv.create_workspace_on_cv", AsyncMock()),
+        patch("pyavd._cv.workflows.deploy_to_cv.create_workspace_on_cv", AsyncMock(side_effect=_create_workspace)),
         patch("pyavd._cv.workflows.deploy_to_cv.verify_device_inputs"),
         patch("pyavd._cv.workflows.deploy_to_cv.verify_devices_on_cv", AsyncMock(side_effect=error)),
     ):
@@ -702,14 +705,6 @@ async def test_deploy_to_cv_workspace_sync_exhausted(max_sync_retries: int) -> N
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    ("deploy_future", "handles_version_errors"),
-    [
-        pytest.param(CVDeployFuture(), False, id="DEFAULT"),
-        pytest.param(CVDeployFuture(abandon_workspace_on_unsupported_cv_version=False), False, id="EXPLICIT_FALSE"),
-        pytest.param(CVDeployFuture(abandon_workspace_on_unsupported_cv_version=True), True, id="ENABLED"),
-    ],
-)
-@pytest.mark.parametrize(
     "failure_stage",
     [
         pytest.param("deployment", id="DEPLOYMENT"),
@@ -717,8 +712,8 @@ async def test_deploy_to_cv_workspace_sync_exhausted(max_sync_retries: int) -> N
         pytest.param("rebase_after_submit", id="REBASE_AFTER_SUBMIT"),
     ],
 )
-async def test_deploy_to_cv_unsupported_version_handling(deploy_future: CVDeployFuture, handles_version_errors: bool, failure_stage: str) -> None:
-    """Opted-in version failures must abandon the Workspace before disconnecting, including failures outside deployment steps."""
+async def test_deploy_to_cv_unsupported_version_handling(failure_stage: str) -> None:
+    """Version failures must abandon the Workspace before disconnecting, including failures outside deployment steps."""
     mock_channel = MagicMock()
     # Deployment failure is triggered by set_configlets_from_files (min required is 2024.1.0) ran against CV 2023.1.0
     # Rebase failure is triggered by rebase_workspace (min required is 2026.2.0) ran against CV 2026.1.0
@@ -740,8 +735,6 @@ async def test_deploy_to_cv_unsupported_version_handling(deploy_future: CVDeploy
         """Verify that Workspace cleanup happens before the client disconnects."""
         mock_channel.close.assert_not_called()
 
-    expected_exception = does_not_raise() if handles_version_errors else pytest.raises(LookupError, match="Unsupported version of CloudVision")
-    result = None
     with (
         patch.object(CVClient, "_connect", new_callable=AsyncMock),
         patch.object(CVClient, "_cv_version", CvVersion(cv_version)),
@@ -749,8 +742,7 @@ async def test_deploy_to_cv_unsupported_version_handling(deploy_future: CVDeploy
         patch.object(CVClient, "abandon_workspace", new_callable=AsyncMock, side_effect=_abandon_workspace) as mock_abandon,
         patch("pyavd._cv.workflows.deploy_to_cv.create_workspace_on_cv", new_callable=AsyncMock, side_effect=_create_workspace),
         patch("pyavd._cv.workflows.deploy_to_cv.verify_devices_on_cv", new_callable=AsyncMock),
-        patch("pyavd._cv.workflows.deploy_to_cv.finalize_workspace_on_cv", new_callable=AsyncMock, side_effect=_finalize_workspace),
-        expected_exception,
+        patch("pyavd._cv.workflows.deploy_to_cv.finalize_workspace_on_cv", new_callable=AsyncMock, side_effect=_finalize_workspace) as mock_finalize,
     ):
         result = await deploy_to_cv(
             cloudvision=CloudVision(
@@ -763,31 +755,29 @@ async def test_deploy_to_cv_unsupported_version_handling(deploy_future: CVDeploy
                 proxy_port=None,
                 proxy_username=None,
                 proxy_password=None,
-                deploy_future=deploy_future,
             ),
             workspace=CVWorkspace(avd_workspace=AvdWorkspace(id="test-workspace")),
             device_deployments=device_deployments,
         )
 
     mock_channel.close.assert_called_once()
-    if handles_version_errors:
-        assert result is not None
-        assert result.failed
-        assert not result.warnings
-        assert len(result.errors) == 1
-        error = result.errors[0]
-        assert isinstance(error, CVUnsupportedVersionError)
-        assert error.method_name == ("set_configlets_from_files" if failure_stage == "deployment" else "rebase_workspace")
-        assert error.cv_version == cv_version
-        assert error.workspace_id == "test-workspace"
-        assert result.workspace.state == "abandoned"
-        mock_abandon.assert_awaited_once_with(workspace_id="test-workspace")
+    assert result.failed
+    assert not result.warnings
+    assert len(result.errors) == 1
+    error = result.errors[0]
+    assert isinstance(error, CVUnsupportedVersionError)
+    assert error.method_name == ("set_configlets_from_files" if failure_stage == "deployment" else "rebase_workspace")
+    assert error.cv_version == cv_version
+    assert error.workspace_id == "test-workspace"
+    assert result.workspace.state == "abandoned"
+    mock_abandon.assert_awaited_once_with(workspace_id="test-workspace")
+    if failure_stage == "deployment":
+        mock_finalize.assert_not_awaited()
     else:
-        mock_abandon.assert_not_awaited()
+        mock_finalize.assert_awaited_once()
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("enabled", [pytest.param(False, id="DISABLED"), pytest.param(True, id="ENABLED")])
 @pytest.mark.parametrize(
     "error",
     [
@@ -797,8 +787,8 @@ async def test_deploy_to_cv_unsupported_version_handling(deploy_future: CVDeploy
         pytest.param(CVClientException("unrelated client error"), id="CLIENT_ERROR"),
     ],
 )
-async def test_deploy_to_cv_version_option_preserves_other_errors(enabled: bool, error: Exception) -> None:
-    """Verify that the future option preserves exception handling and Workspace cleanup behavior for unrelated finalization errors."""
+async def test_deploy_to_cv_handles_client_errors_and_propagates_other_errors(error: Exception) -> None:
+    """Client failures abandon the Workspace, while unrelated Python exceptions retain their original type."""
     mock_cv_client = AsyncMock()
     mock_cv_client.__aenter__.return_value = mock_cv_client
     workspace = CVWorkspace(state="pending")
@@ -824,34 +814,54 @@ async def test_deploy_to_cv_version_option_preserves_other_errors(enabled: bool,
                 proxy_port=None,
                 proxy_username=None,
                 proxy_password=None,
-                deploy_future=CVDeployFuture(abandon_workspace_on_unsupported_cv_version=enabled),
             ),
             workspace=workspace,
         )
 
-    mock_cv_client.abandon_workspace.assert_not_awaited()
-    assert workspace.state == "pending"
     if isinstance(error, CVClientException):
         assert result is not None
         assert result.failed
         assert result.errors == [error]
+        assert workspace.state == "abandoned"
+        mock_cv_client.abandon_workspace.assert_awaited_once_with(workspace_id=workspace.id)
+    else:
+        assert workspace.state == "pending"
+        mock_cv_client.abandon_workspace.assert_not_awaited()
 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    "workspace_state",
+    ("workspace_state", "should_abandon"),
     [
-        pytest.param(None, id="NO_WORKSPACE_OPENED"),
-        pytest.param("submitted", id="SUBMITTED"),
-        pytest.param("abandoned", id="ABANDONED"),
-        pytest.param("deleted", id="DELETED"),
+        pytest.param(None, False, id="NO_WORKSPACE_OPENED"),
+        pytest.param("pending", True, id="PENDING"),
+        pytest.param("built", True, id="BUILT"),
+        pytest.param("build failed", True, id="BUILD_FAILED"),
+        pytest.param("submit failed", True, id="SUBMIT_FAILED"),
+        pytest.param("synchronization failed", True, id="SYNCHRONIZATION_FAILED"),
+        pytest.param("submitted", False, id="SUBMITTED"),
+        pytest.param("abandoned", False, id="ABANDONED"),
+        pytest.param("deleted", False, id="DELETED"),
     ],
 )
-async def test_deploy_to_cv_unsupported_version_only_abandons_active_workspaces(workspace_state: Literal["submitted", "abandoned", "deleted"] | None) -> None:
-    """Version failures before opening a Workspace or after it is finalized must not attempt abandonment."""
+@pytest.mark.parametrize(
+    "error",
+    [
+        pytest.param(
+            CVUnsupportedVersionError(method_name="test_method", cv_version="2024.3.0", supported_versions=(("2025.1.0", "CVaaS"),)),
+            id="VERSION_ERROR",
+        ),
+        pytest.param(CVClientException("deployment failed"), id="CLIENT_ERROR"),
+    ],
+)
+async def test_deploy_to_cv_only_abandons_active_workspaces(
+    workspace_state: Literal["pending", "built", "build failed", "submit failed", "synchronization failed", "submitted", "abandoned", "deleted"] | None,
+    should_abandon: bool,
+    error: CVClientException,
+) -> None:
+    """Only active Workspaces can be abandoned after a deployment failure."""
     mock_cv_client = AsyncMock()
     mock_cv_client.__aenter__.return_value = mock_cv_client
-    error = CVUnsupportedVersionError("test_method", "2024.3.0", (("2025.1.0", "CVaaS"),))
     workspace = CVWorkspace()
 
     def _create_workspace(workspace: CVWorkspace, **_kwargs: object) -> None:
@@ -861,7 +871,7 @@ async def test_deploy_to_cv_unsupported_version_only_abandons_active_workspaces(
         workspace.state = "pending"
 
     def _finalize_workspace(workspace: CVWorkspace, **_kwargs: object) -> None:
-        """Raise a version error after the Workspace reaches its final state."""
+        """Raise an error in the specified Workspace state."""
         workspace.state = workspace_state
         raise error
 
@@ -883,15 +893,77 @@ async def test_deploy_to_cv_unsupported_version_only_abandons_active_workspaces(
                 proxy_port=None,
                 proxy_username=None,
                 proxy_password=None,
-                deploy_future=CVDeployFuture(abandon_workspace_on_unsupported_cv_version=True),
             ),
             workspace=workspace,
         )
 
     assert result.failed
     assert result.errors == [error]
-    assert workspace.state == workspace_state
-    mock_cv_client.abandon_workspace.assert_not_awaited()
+    if should_abandon:
+        assert workspace.state == "abandoned"
+        mock_cv_client.abandon_workspace.assert_awaited_once_with(workspace_id=workspace.id)
+    else:
+        assert workspace.state == workspace_state
+        mock_cv_client.abandon_workspace.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("failure_stage", ["input_validation", "device_verification", "deployment", "finalization"])
+async def test_deploy_to_cv_preserves_failure_when_abandonment_fails(failure_stage: str) -> None:
+    """Both failures must be reported in order when an active Workspace cannot be abandoned."""
+    mock_cv_client = AsyncMock()
+    mock_cv_client.__aenter__.return_value = mock_cv_client
+    error = CVClientException("deployment failed")
+    cleanup_error = CVClientException("abandonment failed")
+    workspace = CVWorkspace(state="pending")
+
+    def _abandon_workspace(**_kwargs: object) -> None:
+        """Abandonment must be attempted before disconnecting and must not be retried here."""
+        mock_cv_client.__aexit__.assert_not_awaited()
+        raise cleanup_error
+
+    mock_cv_client.abandon_workspace.side_effect = _abandon_workspace
+
+    with (
+        patch("pyavd._cv.workflows.deploy_to_cv.CVClient", return_value=mock_cv_client),
+        patch("pyavd._cv.workflows.deploy_to_cv.create_workspace_on_cv", new_callable=AsyncMock),
+        patch("pyavd._cv.workflows.deploy_to_cv.verify_device_inputs", side_effect=error if failure_stage == "input_validation" else None),
+        patch(
+            "pyavd._cv.workflows.deploy_to_cv.verify_devices_on_cv",
+            new_callable=AsyncMock,
+            side_effect=error if failure_stage == "device_verification" else None,
+        ),
+        patch(
+            "pyavd._cv.workflows.deploy_to_cv._execute_deployment_steps",
+            new_callable=AsyncMock,
+            side_effect=error if failure_stage == "deployment" else None,
+        ),
+        patch(
+            "pyavd._cv.workflows.deploy_to_cv.finalize_workspace_on_cv",
+            new_callable=AsyncMock,
+            side_effect=error if failure_stage == "finalization" else None,
+        ),
+    ):
+        result = await deploy_to_cv(
+            cloudvision=CloudVision(
+                servers="127.0.0.1",
+                token=None,
+                username=None,
+                password=None,
+                verify_certs=False,
+                proxy_host=None,
+                proxy_port=None,
+                proxy_username=None,
+                proxy_password=None,
+            ),
+            workspace=workspace,
+        )
+
+    assert result.failed
+    assert result.errors == [error, cleanup_error]
+    assert workspace.state == "pending"
+    mock_cv_client.abandon_workspace.assert_awaited_once_with(workspace_id=workspace.id)
+    mock_cv_client.__aexit__.assert_awaited_once()
 
 
 @pytest.fixture(scope="session")

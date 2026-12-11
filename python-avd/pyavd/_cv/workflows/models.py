@@ -70,13 +70,6 @@ class CVDeployFuture:
 
     use_system_certs: bool = False
     """Use system certificates and honor overrides with SSL_CERT_FILE and SSL_CERT_DIR. Will become the default in AVD 7.0."""
-    abandon_workspace_on_unsupported_cv_version: bool = False
-    """
-    Abandon the active Workspace if the remote CloudVision version does not support an API call required by the deployment.
-
-    Report the API method, CloudVision versions that support it, and version of the connected CloudVision server in the deployment error.
-    When false, preserve the existing LookupError behavior.
-    """
 
 
 @dataclass

@@ -7,7 +7,7 @@ from logging import getLogger
 from typing import TYPE_CHECKING
 
 from pyavd._cv.client import CVClient
-from pyavd._cv.client.exceptions import CVClientException, CVInvalidInputsError, CVUnsupportedVersionError, CVWorkspaceSynchronizationAttemptsExhausted
+from pyavd._cv.client.exceptions import CVClientException, CVInvalidInputsError, CVWorkspaceSynchronizationAttemptsExhausted
 
 from .create_workspace_on_cv import create_workspace_on_cv
 from .deploy_configs_to_cv import delete_configs_from_cv, deploy_configs_to_cv
@@ -50,71 +50,66 @@ async def _execute_deployment_steps(
     cv_client: CVClient,
 ) -> None:
     """Execute all deployment sub-workflows which rely on the state of the CloudVision mainline."""
-    try:
-        # Deploy device tags
-        await deploy_tags_to_cv(
-            tags=device_tags,
-            workspace=result.workspace,
-            strict=strict_tags,
-            skipped_tags=result.skipped_device_tags,
-            deployed_tags=result.deployed_device_tags,
-            removed_tags=result.removed_device_tags,
+    # Deploy device tags
+    await deploy_tags_to_cv(
+        tags=device_tags,
+        workspace=result.workspace,
+        strict=strict_tags,
+        skipped_tags=result.skipped_device_tags,
+        deployed_tags=result.deployed_device_tags,
+        removed_tags=result.removed_device_tags,
+        cv_client=cv_client,
+    )
+
+    # Deploy interface tags
+    await deploy_tags_to_cv(
+        tags=interface_tags,
+        workspace=result.workspace,
+        strict=strict_tags,
+        skipped_tags=result.skipped_interface_tags,
+        deployed_tags=result.deployed_interface_tags,
+        removed_tags=result.removed_interface_tags,
+        cv_client=cv_client,
+    )
+
+    # Deploy configs
+    # TODO: Check if we want to consolidate and use the new deploy_static_config_studio_manifest_to_cv
+    #       by building a hierarchy from the CVEosConfig objects.
+    await deploy_configs_to_cv(
+        configs=configs,
+        result=result,
+        cv_client=cv_client,
+    )
+
+    # Deploy Static Configuration Studio manifest
+    # TODO: Update function docstring workflow to reflect this
+    if static_config_manifest:
+        await deploy_static_config_studio_manifest_to_cv(
+            manifest=static_config_manifest,
+            deployment_result=result,
             cv_client=cv_client,
         )
 
-        # Deploy interface tags
-        await deploy_tags_to_cv(
-            tags=interface_tags,
-            workspace=result.workspace,
-            strict=strict_tags,
-            skipped_tags=result.skipped_interface_tags,
-            deployed_tags=result.deployed_interface_tags,
-            removed_tags=result.removed_interface_tags,
-            cv_client=cv_client,
-        )
+    # Deploy Studio Inputs
+    await deploy_studio_inputs_to_cv(
+        studio_inputs=studio_inputs,
+        result=result,
+        cv_client=cv_client,
+    )
 
-        # Deploy configs
-        # TODO: Check if we want to consolidate and use the new deploy_static_config_studio_manifest_to_cv
-        #       by building a hierarchy from the CVEosConfig objects.
-        await deploy_configs_to_cv(
-            configs=configs,
-            result=result,
-            cv_client=cv_client,
-        )
+    # Deploy CV Pathfinder metadata
+    await deploy_cv_pathfinder_metadata_to_cv(
+        cv_pathfinder_metadata=cv_pathfinder_metadata,
+        result=result,
+        cv_client=cv_client,
+    )
 
-        # Deploy Static Configuration Studio manifest
-        # TODO: Update function docstring workflow to reflect this
-        if static_config_manifest:
-            await deploy_static_config_studio_manifest_to_cv(
-                manifest=static_config_manifest,
-                deployment_result=result,
-                cv_client=cv_client,
-            )
-
-        # Deploy Studio Inputs
-        await deploy_studio_inputs_to_cv(
-            studio_inputs=studio_inputs,
-            result=result,
-            cv_client=cv_client,
-        )
-
-        # Deploy CV Pathfinder metadata
-        await deploy_cv_pathfinder_metadata_to_cv(
-            cv_pathfinder_metadata=cv_pathfinder_metadata,
-            result=result,
-            cv_client=cv_client,
-        )
-
-        # Delete any leftover device configs for devices managed by the static config manifest
-        await delete_configs_from_cv(
-            device_deployments=device_deployments,
-            result=result,
-            cv_client=cv_client,
-        )
-
-    except CVClientException as e:
-        result.errors.append(e)
-        result.failed = True
+    # Delete any leftover device configs for devices managed by the static config manifest
+    await delete_configs_from_cv(
+        device_deployments=device_deployments,
+        result=result,
+        cv_client=cv_client,
+    )
 
 
 async def _rebase_workspace_on_cv_or_raise(
@@ -274,7 +269,6 @@ async def deploy_to_cv(
             proxy_username=cloudvision.proxy_username,
             proxy_password=cloudvision.proxy_password,
             grpc_channel_configuration=cloudvision.grpc_channel_configuration,
-            use_structured_version_errors=cloudvision.deploy_future.abandon_workspace_on_unsupported_cv_version,
         ) as cv_client:
             if change_control_only:
                 await manage_change_control_on_cv(change_control=result.change_control, cv_client=cv_client)
@@ -289,22 +283,13 @@ async def deploy_to_cv(
 
                 # Verify devices exist and update CVDevice objects with exists_on_cv.
                 # Depending on skip_missing_devices we will raise or skip missing devices.
-                try:
-                    await verify_devices_on_cv(
-                        devices=devices,
-                        workspace_id=result.workspace.id,
-                        skip_missing_devices=skip_missing_devices,
-                        warnings=result.warnings,
-                        cv_client=cv_client,
-                    )
-                except CVClientException as e:
-                    result.errors.append(e)
-                    result.failed = True
-
-                if result.failed:
-                    await cv_client.abandon_workspace(workspace_id=result.workspace.id)
-                    result.workspace.state = "abandoned"
-                    return result
+                await verify_devices_on_cv(
+                    devices=devices,
+                    workspace_id=result.workspace.id,
+                    skip_missing_devices=skip_missing_devices,
+                    warnings=result.warnings,
+                    cv_client=cv_client,
+                )
 
                 for workspace_sync_attempt in range(result.workspace.max_sync_retries + 1):
                     if workspace_sync_attempt > 0:
@@ -326,12 +311,6 @@ async def deploy_to_cv(
                         cv_client=cv_client,
                     )
 
-                    # Build, submit or abandon Workspace. If failed, we always abandon.
-                    if result.failed:
-                        await cv_client.abandon_workspace(workspace_id=result.workspace.id)
-                        result.workspace.state = "abandoned"
-                        return result
-
                     await finalize_workspace_on_cv(workspace=result.workspace, cv_client=cv_client, devices=devices, warnings=result.warnings)
 
                     if result.workspace.synchronization_required:
@@ -347,13 +326,16 @@ async def deploy_to_cv(
                     break
 
                 await _finalize_change_control(result, cv_client)
-            except CVUnsupportedVersionError as e:
+            # Record deployment failures before Workspace cleanup
+            except CVClientException as e:
                 result.errors.append(e)
                 result.failed = True
-                if result.workspace.state in ("pending", "built", "build failed", "submit failed", "synchronization failed"):
+            finally:
+                if result.failed and result.workspace.state in ("pending", "built", "build failed", "submit failed", "synchronization failed"):
                     await cv_client.abandon_workspace(workspace_id=result.workspace.id)
                     result.workspace.state = "abandoned"
 
+    # Handle connection, standalone Change Control, and cleanup failures
     except CVClientException as e:
         result.errors.append(e)
         result.failed = True

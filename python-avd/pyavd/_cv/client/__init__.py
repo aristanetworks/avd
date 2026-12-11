@@ -62,7 +62,6 @@ class CVClientProtocol(
     _port: int
     _verify_certs: bool
     _use_system_certs: bool
-    _use_structured_version_errors: bool = False
     _token: str | None
     _username: str | None
     _password: str | None
@@ -317,7 +316,6 @@ class CVClient(CVClientProtocol):
         proxy_username: str | None = None,
         proxy_password: str | None = None,
         grpc_channel_configuration: CVGRPCChannelConfiguration | None = None,
-        use_structured_version_errors: bool = False,
     ) -> None:
         """
         CVClient is a high-level API library for using CloudVision Resource APIs.
@@ -341,7 +339,6 @@ class CVClient(CVClientProtocol):
             proxy_username: Proxy authentication username.
             proxy_password: Proxy authentication password.
             grpc_channel_configuration: Optional gRPC channel configuration settings.
-            use_structured_version_errors: Raise CVUnsupportedVersionError with API and version details instead of LookupError for unsupported versions.
         """
         if isinstance(servers, list):
             self._servers = servers
@@ -354,7 +351,6 @@ class CVClient(CVClientProtocol):
         self._password = password
         self._verify_certs = verify_certs
         self._use_system_certs = use_system_certs
-        self._use_structured_version_errors = use_structured_version_errors
         self._grpc_channel_configuration = grpc_channel_configuration
         self._proxy_manager = None
         # Resolve TLS settings.

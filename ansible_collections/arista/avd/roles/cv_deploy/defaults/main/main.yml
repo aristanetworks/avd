@@ -31,9 +31,6 @@ cv_verify_certs: true
 #   # Use system certificates instead of Python's bundled certificate store.
 #   # Honors `SSL_CERT_FILE` and `SSL_CERT_DIR` environment variables.
 #   use_system_certs: <bool; default=false>
-#   # Abandon the active Workspace if the remote CloudVision version does not support an API call required by the deployment.
-#   # Report the API method, CloudVision versions that support it, and version of the connected CloudVision server in the deployment error.
-#   abandon_workspace_on_unsupported_cv_version: <bool; default=false>
 
 # Client-side gRPC keepalive settings for the CloudVision connection.
 cv_grpc_keepalives:
