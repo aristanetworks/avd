@@ -3,9 +3,59 @@
 # that can be found in the LICENSE file.
 from __future__ import annotations
 
+from .constants import CVAAS_VERSION_STRING
+
 
 class CVClientException(Exception):  # noqa: N818
     """Base exception."""
+
+
+class CVUnsupportedVersionError(CVClientException):
+    """An API method has no implementation for the connected CloudVision version."""
+
+    message: str
+    """Base error message."""
+    method_name: str
+    """Name of the CVClient method that has no compatible implementation."""
+    cv_version: str
+    """Version reported by the connected CloudVision server."""
+    supported_versions: tuple[tuple[str, str], ...]
+    """Supported minimum and maximum version pairs for all implementations of the method."""
+    workspace_id: str | None
+    """Workspace ID supplied to the method, if present."""
+
+    def __init__(
+        self,
+        message: str = "Unsupported version of CloudVision.",
+        *,
+        method_name: str,
+        cv_version: str,
+        supported_versions: tuple[tuple[str, str], ...],
+        workspace_id: str | None = None,
+    ) -> None:
+        self.message = message
+        self.method_name = method_name
+        self.cv_version = cv_version
+        self.supported_versions = supported_versions
+        self.workspace_id = workspace_id
+        super().__init__(message)
+
+    def __str__(self) -> str:
+        version_ranges = []
+        for min_version, max_version in self.supported_versions:
+            if min_version == max_version:
+                version_ranges.append(min_version)
+            elif max_version == CVAAS_VERSION_STRING:
+                version_ranges.append(f"{min_version} or later (including {CVAAS_VERSION_STRING})")
+            else:
+                version_ranges.append(f"{min_version} through {max_version}")
+        context = (
+            f"API method '{self.method_name}' is not supported by the connected CloudVision server running version '{self.cv_version}'. "
+            f"Supported CloudVision versions: {', '.join(version_ranges)}."
+        )
+        if self.workspace_id is not None:
+            context += f" Workspace: '{self.workspace_id}'."
+        return f"{self.message}\n{context}" if self.message else context
 
 
 class CVTimeoutError(CVClientException):

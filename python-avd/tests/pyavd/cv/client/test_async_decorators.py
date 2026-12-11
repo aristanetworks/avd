@@ -18,6 +18,7 @@ import pytest
 from grpclib import Status
 from grpclib.exceptions import GRPCError, StreamTerminatedError
 
+from pyavd._cv.client import CVClient
 from pyavd._cv.client.async_decorators import GRPCRequestHandler, LimitCvVersion
 from pyavd._cv.client.exceptions import (
     CVClientBulkAPIError,
@@ -26,6 +27,7 @@ from pyavd._cv.client.exceptions import (
     CVMessageSizeExceeded,
     CVResourceNotFound,
     CVTimeoutError,
+    CVUnsupportedVersionError,
 )
 from pyavd._cv.client.versioning import CVAAS_VERSION_STRING, CvVersion
 
@@ -35,7 +37,20 @@ ExpectedExceptionContext = AbstractContextManager[pytest.ExceptionInfo | None]
 
 INVALID_VERSION_TESTS = [
     # version , expected_exception
-    pytest.param("2023.1.0", LookupError("Unsupported version of CloudVision: '2023.1.0'."), id="invalid_version"),
+    pytest.param(
+        "2023.1.0",
+        CVUnsupportedVersionError(
+            method_name="version_limited_method",
+            cv_version="2023.1.0",
+            supported_versions=(
+                ("2024.1.0", "2024.1.99"),
+                ("2024.2.0", "2024.99.99"),
+                ("2025.1.0", "2025.99.99"),
+                (CVAAS_VERSION_STRING, CVAAS_VERSION_STRING),
+            ),
+        ),
+        id="invalid_version",
+    ),
     pytest.param("223.1.0", ValueError("Invalid CV Version '223.1.0'. The version must conform to the pattern '.+'"), id="invalid_version_syntax_1"),
     pytest.param("cvaas", ValueError("Invalid CV Version 'cvaas'. The version must conform to the pattern '.+'"), id="invalid_version_syntax_2"),
     pytest.param("2020.1.2.1.1", ValueError("Invalid CV Version '2020.1.2.1.1'. The version must conform to the pattern '.+'"), id="invalid_version_syntax_3"),
@@ -295,6 +310,54 @@ class CvClass:
 async def test_invalid_versions(version: str, expected_exception: Exception) -> None:
     with pytest.raises(type(expected_exception), match=expected_exception.args[0]):
         await CvClass(CvVersion(version)).version_limited_method()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("method_name", "cv_version", "method_kwargs", "min_version"),
+    [
+        pytest.param("stage_devices_for_decommission", "2024.3.0", {"device_ids": ["SN1"]}, "2025.1.0", id="DECOMMISSION"),
+        pytest.param("rebase_workspace", "2026.1.0", {}, "2026.2.0", id="REBASE"),
+    ],
+)
+@pytest.mark.parametrize("positional_workspace_id", [pytest.param(False, id="KEYWORD_ARGUMENT"), pytest.param(True, id="POSITIONAL_ARGUMENT")])
+async def test_unsupported_version_reports_method_and_versions(
+    method_name: str, cv_version: str, method_kwargs: dict, min_version: str, positional_workspace_id: bool
+) -> None:
+    """Version failures identify the API, version requirement, and Workspace without repeating version checks in workflows."""
+    client = CVClient(servers="127.0.0.1")
+    client._cv_version = CvVersion(cv_version)
+    method = getattr(client, method_name)
+    call_args = ("test-workspace",) if positional_workspace_id else ()
+    call_kwargs = method_kwargs if positional_workspace_id else {"workspace_id": "test-workspace", **method_kwargs}
+
+    with pytest.raises(CVUnsupportedVersionError) as exc_info:
+        await method(*call_args, **call_kwargs)
+
+    error = exc_info.value
+    assert isinstance(error, CVClientException)
+    assert error.method_name == method_name
+    assert error.cv_version == cv_version
+    assert error.supported_versions == ((min_version, "CVaaS"),)
+    assert error.workspace_id == "test-workspace"
+    assert str(error) == (
+        "Unsupported version of CloudVision.\n"
+        f"API method '{method_name}' is not supported by the connected CloudVision server running version '{cv_version}'. "
+        f"Supported CloudVision versions: {min_version} or later (including CVaaS). Workspace: 'test-workspace'."
+    )
+
+
+@pytest.mark.asyncio
+async def test_unsupported_version_reports_all_registered_ranges() -> None:
+    """A method with fallbacks must report every supported range rather than the last registered variant."""
+    client = CVClient(servers="127.0.0.1")
+    client._cv_version = CvVersion("2023.1.0")
+
+    with pytest.raises(CVUnsupportedVersionError) as exc_info:
+        await client.set_configlets_from_files(workspace_id="test-workspace", configlets=[])
+
+    assert exc_info.value.supported_versions == (("2024.2.0", "CVaaS"), ("2024.1.0", "2024.1.99"))
+    assert "2024.1.0 through 2024.1.99" in str(exc_info.value)
 
 
 @pytest.mark.asyncio

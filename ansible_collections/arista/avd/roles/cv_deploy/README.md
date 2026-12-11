@@ -339,6 +339,12 @@ cv_strict_system_mac_address: false
 
 The optional settings below provide direct control over Workspace and Change Control states.
 
+If deployment fails with a CloudVision client error, the role automatically abandons the active Workspace before closing the connection.
+This includes failures during deployment, build, submission, or synchronization.
+If the connected CloudVision version does not support a required API method, the error identifies the method, supported versions, and connected server version.
+Workspaces already submitted, abandoned, or deleted are left in their final state.
+If abandonment also fails, both errors are reported.
+
 ```yaml
 # Set the ID of the created Workspace. If a workspace with the same ID already exists, it must be in the 'pending' state.
 # cv_workspace_id: <str>
