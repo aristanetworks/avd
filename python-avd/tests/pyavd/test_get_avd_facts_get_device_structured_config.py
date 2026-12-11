@@ -167,3 +167,44 @@ def test_wan_ha_keeps_two_member_node_group_contract(member_count: int, wan_ha_e
         assert shared_utils.node_group_is_primary_and_peer_hostname == ((index == 0, peer) if peer else None)
         assert shared_utils.wan_ha_peer == (peer if enabled else None)
         assert shared_utils.mlag is False
+
+
+@pytest.mark.parametrize("member_count", [2, 3])
+@pytest.mark.parametrize("reverse_input_order", [False, True])
+@pytest.mark.parametrize("peer_options", [(True, False), (False, True), (True, True), (False, False)])
+def test_shared_node_group_requires_option_on_both_mlag_peers(member_count: int, reverse_input_order: bool, peer_options: tuple[bool, bool]) -> None:
+    """Reject mixed options on a shared MLAG pair while preserving legacy pairs and standalone nodes."""
+    hostnames = [f"leaf{index}" for index in range(1, member_count + 1)]
+    inputs = {
+        "fabric_name": "FABRIC",
+        "type": "l2leaf",
+        "l2leaf": {
+            "defaults": {
+                "mlag_interfaces": ["Ethernet50", "Ethernet51"],
+                "mlag_peer_ipv4_pool": "10.255.251.0/24",
+            },
+            "node_groups": [{"group": "SHARED", "nodes": [{"name": name, "id": index, "mlag": index <= 2} for index, name in enumerate(hostnames, start=1)]}],
+        },
+    }
+    all_inputs = {}
+    for hostname, allow_shared_groups in zip(hostnames, [*peer_options, False][:member_count], strict=True):
+        host_inputs = deepcopy(inputs)
+        host_inputs["avd_design_future"] = {"allow_mlag_in_shared_node_groups": allow_shared_groups}
+        all_inputs[hostname] = host_inputs
+    if reverse_input_order:
+        all_inputs = dict(reversed(all_inputs.items()))
+
+    if member_count > 2 and peer_options[0] != peer_options[1]:
+        with pytest.raises(AristaAvdInvalidInputsError, match="allow_mlag_in_shared_node_groups") as error:
+            get_avd_facts(all_inputs=all_inputs)
+        disabled_peer = "leaf1" if not peer_options[0] else "leaf2"
+        assert f"disabled on '{disabled_peer}'" in str(error.value)
+        return
+
+    facts = get_avd_facts(all_inputs=all_inputs)
+    mlag_enabled = member_count == 2 or all(peer_options)
+    for index, hostname in enumerate(hostnames):
+        peer = hostnames[not index] if mlag_enabled and index < 2 else None
+        assert facts[hostname].mlag_peer == peer
+        structured_config = get_device_structured_config(hostname, all_inputs[hostname], facts)
+        assert bool(structured_config.mlag_configuration) is (peer is not None)

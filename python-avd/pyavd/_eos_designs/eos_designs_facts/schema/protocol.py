@@ -1132,6 +1132,7 @@ class EosDesignsFactsProtocol(Protocol):
         "connected_endpoints_keys": {"type": ConnectedEndpointsKeys},
         "port_profile_names": {"type": PortProfileNames},
         "mlag_enabled": {"type": bool},
+        "allow_mlag_in_shared_node_groups": {"type": bool},
         "mlag_peer": {"type": str},
         "mlag_port_channel_id": {"type": int},
         "mlag_interfaces": {"type": MlagInterfaces},
@@ -1218,6 +1219,8 @@ class EosDesignsFactsProtocol(Protocol):
     """
     mlag_enabled: bool
     """Whether MLAG is enabled in the inherited node configuration, before peer selection."""
+    allow_mlag_in_shared_node_groups: bool
+    """Whether this device allows MLAG in shared node groups."""
     mlag_peer: str | None
     mlag_port_channel_id: int | None
     mlag_interfaces: MlagInterfaces
@@ -1367,6 +1370,7 @@ class EosDesignsFactsProtocol(Protocol):
             connected_endpoints_keys: ConnectedEndpointsKeys | UndefinedType = Undefined,
             port_profile_names: PortProfileNames | UndefinedType = Undefined,
             mlag_enabled: bool | UndefinedType = Undefined,
+            allow_mlag_in_shared_node_groups: bool | UndefinedType = Undefined,
             mlag_peer: str | UndefinedType | None = Undefined,
             mlag_port_channel_id: int | UndefinedType | None = Undefined,
             mlag_interfaces: MlagInterfaces | UndefinedType = Undefined,
@@ -1450,6 +1454,7 @@ class EosDesignsFactsProtocol(Protocol):
                    Subclass of
                    AvdList with `PortProfileNamesItem` items.
                 mlag_enabled: Whether MLAG is enabled in the inherited node configuration, before peer selection.
+                allow_mlag_in_shared_node_groups: Whether this device allows MLAG in shared node groups.
                 mlag_peer: mlag_peer
                 mlag_port_channel_id: mlag_port_channel_id
                 mlag_interfaces: Subclass of AvdList with `str` items.

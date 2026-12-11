@@ -76,7 +76,15 @@ class MlagMixin(Protocol):
 
         index = mlag_nodes.index(self.hostname)
         peer_index = not index  # (0->1 and 1>0)
-        return index == 0, mlag_nodes[peer_index]
+        peer_hostname = mlag_nodes[peer_index]
+        if not self.get_peer_facts(peer_hostname).allow_mlag_in_shared_node_groups:
+            msg = (
+                "'avd_design_future.allow_mlag_in_shared_node_groups' must be enabled on both MLAG peers "
+                f"in node group '{self.node_group_config.group}', but is disabled on '{peer_hostname}'."
+            )
+            raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+
+        return index == 0, peer_hostname
 
     def _node_group_member_has_mlag_enabled(self: SharedUtilsProtocol, hostname: str) -> bool:
         """Return whether the given node group member has MLAG enabled in its inherited configuration."""

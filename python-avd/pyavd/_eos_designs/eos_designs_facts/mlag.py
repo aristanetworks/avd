@@ -31,6 +31,12 @@ class MlagMixin(EosDesignsFactsProtocol, Protocol):
 
     @remove_cached_property_type
     @cached_property
+    def allow_mlag_in_shared_node_groups(self: EosDesignsFactsGeneratorProtocol) -> bool:
+        """Return whether this device allows MLAG in shared node groups."""
+        return self.inputs.avd_design_future.allow_mlag_in_shared_node_groups
+
+    @remove_cached_property_type
+    @cached_property
     def mlag_peer(self: EosDesignsFactsGeneratorProtocol) -> str | None:
         """
         Set this device as mlag_peer in the facts of the mlag_peer.

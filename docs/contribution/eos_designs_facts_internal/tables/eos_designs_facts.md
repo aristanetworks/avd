@@ -48,6 +48,7 @@
     | [<samp>&nbsp;&nbsp;-&nbsp;profile</samp>](## "port_profile_names.[].profile") | String | Required |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;parent_profile</samp>](## "port_profile_names.[].parent_profile") | String |  |  |  |  |
     | [<samp>mlag_enabled</samp>](## "mlag_enabled") | Boolean | Required |  |  | Whether MLAG is enabled in the inherited node configuration, before peer selection. |
+    | [<samp>allow_mlag_in_shared_node_groups</samp>](## "allow_mlag_in_shared_node_groups") | Boolean | Required |  |  | Whether this device allows MLAG in shared node groups. |
     | [<samp>mlag_peer</samp>](## "mlag_peer") | String |  |  |  |  |
     | [<samp>mlag_port_channel_id</samp>](## "mlag_port_channel_id") | Integer |  |  |  |  |
     | [<samp>mlag_interfaces</samp>](## "mlag_interfaces") | List, items: String |  |  |  |  |
@@ -248,6 +249,9 @@
 
     # Whether MLAG is enabled in the inherited node configuration, before peer selection.
     mlag_enabled: <bool; required>
+
+    # Whether this device allows MLAG in shared node groups.
+    allow_mlag_in_shared_node_groups: <bool; required>
     mlag_peer: <str>
     mlag_port_channel_id: <int>
     mlag_interfaces:
