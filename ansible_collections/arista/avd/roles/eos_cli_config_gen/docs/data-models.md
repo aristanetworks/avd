@@ -1248,7 +1248,10 @@ schemas/eos_config/docs/tables/metadata.md
 
 ## Future EOS CLI Behaviors
 
-Opt-in to future EOS CLI behaviors which will become default behaviors in a future AVD major version.
+These flags preview EOS CLI behaviors planned as defaults in a future major release.
+
+Set `eos_config_future.opt_in_through` to a supported AVD release to enable EOS CLI behaviors introduced in that release or earlier.
+Explicit `true` or `false` values override the selector. Omitted or `null` flags follow the selector and stay disabled when it is unset.
 
 --8<--
 schemas/eos_config/docs/tables/eos-config-future.md

@@ -1898,74 +1898,77 @@ class EosDesigns(EosDesignsRootModel):
     class AvdDesignFuture(AvdModel):
         """Subclass of AvdModel."""
 
+        OptInThrough: TypeAlias = Literal["6.1.0", "6.2.0", "6.3.0", "6.4.0", "6.5.0", "6.6.0"]
         _fields: ClassVar[dict] = {
-            "accept_dhcp_default_route_for_mgmt_ip_dhcp": {"type": bool, "default": False},
-            "accept_ra_default_route_for_ipv6_mgmt_ip_auto_config": {"type": bool, "default": False},
-            "accept_dhcp_default_route_for_inband_mgmt_ip_dhcp": {"type": bool, "default": False},
-            "allow_recursive_profile_inheritance": {"type": bool, "default": False},
-            "configure_inband_mgmt_ipv6_vrf": {"type": bool, "default": False},
-            "configure_management_eapi_ipv4_acl_from_catalog": {"type": bool, "default": False},
-            "configure_snmp_settings_vrfs_ipv4_acl_from_catalog": {"type": bool, "default": False},
-            "consistent_uplink_vlans": {"type": bool, "default": False},
-            "fix_address_locking_dhcp_server_interfaces": {"type": bool, "default": False},
-            "fix_match_ipv6_prefix_list_on_mlag_route_map": {"type": bool, "default": False},
-            "fix_mlag_ibgp_peering_ipv6_pool": {"type": bool, "default": False},
-            "fix_mlag_ibgp_peering_vrfs_address_families": {"type": bool, "default": False},
-            "fix_radius_server_group_tls": {"type": bool, "default": False},
-            "fix_virtual_source_nat_address_families": {"type": bool, "default": False},
-            "only_configure_ipv6_inband_mgmt_prefix_list_when_used": {"type": bool, "default": False},
-            "only_configure_mlag_vrfs_peer_group_when_used": {"type": bool, "default": False},
-            "only_configure_pvst_border_when_mode_is_mstp": {"type": bool, "default": False},
-            "only_configure_route_map_connected_to_bgp_vrfs_when_used": {"type": bool, "default": False},
-            "raise_for_port_channels_without_members": {"type": bool, "default": False},
-            "raise_for_underlay_router_with_uplink_type_port_channel": {"type": bool, "default": False},
-            "remove_redundant_ipv4_unicast_for_peer_groups": {"type": bool, "default": False},
-            "sort_snmp_acls_and_local_interfaces_by_vrf": {"type": bool, "default": False},
-            "only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used": {"type": bool, "default": False},
-            "configure_monitor_session_ipv4_acl_from_catalog": {"type": bool, "default": False},
-            "configure_monitor_session_mac_acl_from_catalog": {"type": bool, "default": False},
-            "configure_ssh_settings_vrfs_ipv4_acl_from_catalog": {"type": bool, "default": False},
+            "opt_in_through": {"type": str},
+            "accept_dhcp_default_route_for_mgmt_ip_dhcp": {"type": bool},
+            "accept_ra_default_route_for_ipv6_mgmt_ip_auto_config": {"type": bool},
+            "accept_dhcp_default_route_for_inband_mgmt_ip_dhcp": {"type": bool},
+            "allow_recursive_profile_inheritance": {"type": bool},
+            "configure_inband_mgmt_ipv6_vrf": {"type": bool},
+            "configure_management_eapi_ipv4_acl_from_catalog": {"type": bool},
+            "configure_snmp_settings_vrfs_ipv4_acl_from_catalog": {"type": bool},
+            "consistent_uplink_vlans": {"type": bool},
+            "fix_address_locking_dhcp_server_interfaces": {"type": bool},
+            "fix_match_ipv6_prefix_list_on_mlag_route_map": {"type": bool},
+            "fix_mlag_ibgp_peering_ipv6_pool": {"type": bool},
+            "fix_mlag_ibgp_peering_vrfs_address_families": {"type": bool},
+            "fix_radius_server_group_tls": {"type": bool},
+            "fix_virtual_source_nat_address_families": {"type": bool},
+            "only_configure_ipv6_inband_mgmt_prefix_list_when_used": {"type": bool},
+            "only_configure_mlag_vrfs_peer_group_when_used": {"type": bool},
+            "only_configure_pvst_border_when_mode_is_mstp": {"type": bool},
+            "only_configure_route_map_connected_to_bgp_vrfs_when_used": {"type": bool},
+            "raise_for_port_channels_without_members": {"type": bool},
+            "raise_for_underlay_router_with_uplink_type_port_channel": {"type": bool},
+            "remove_redundant_ipv4_unicast_for_peer_groups": {"type": bool},
+            "sort_snmp_acls_and_local_interfaces_by_vrf": {"type": bool},
+            "only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used": {"type": bool},
+            "configure_monitor_session_ipv4_acl_from_catalog": {"type": bool},
+            "configure_monitor_session_mac_acl_from_catalog": {"type": bool},
+            "configure_ssh_settings_vrfs_ipv4_acl_from_catalog": {"type": bool},
         }
-        accept_dhcp_default_route_for_mgmt_ip_dhcp: bool
+        opt_in_through: OptInThrough | None
+        """
+        Enable all future AVD Design behaviors introduced in the selected AVD release or earlier.
+        This
+        setting only affects `avd_design_future` and does not opt in to behaviors in the other future
+        namespace.
+        Explicit individual settings take precedence, including `false`. A flag set to `null` is
+        treated as unset and follows `opt_in_through`.
+        When omitted, individual behaviors remain disabled
+        unless explicitly enabled.
+        """
+        accept_dhcp_default_route_for_mgmt_ip_dhcp: bool | None
         """
         Available from AVD 6.2.0.
         Configure management interface to accept DHCP default route when the
         management IP is set to 'dhcp'.
-
-        Default value: `False`
         """
-        accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: bool
+        accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: bool | None
         """
         Available from AVD 6.4.0.
         Configure management interface to accept Router Advertisement default
         route when the IPv6 management IP is set to 'auto-config'.
-
-        Default value: `False`
         """
-        accept_dhcp_default_route_for_inband_mgmt_ip_dhcp: bool
+        accept_dhcp_default_route_for_inband_mgmt_ip_dhcp: bool | None
         """
         Available from AVD 6.3.0.
         Configure inband management interface to accept DHCP default route when
         the inband management IP is set to 'dhcp'.
-
-        Default value: `False`
         """
-        allow_recursive_profile_inheritance: bool
+        allow_recursive_profile_inheritance: bool | None
         """
         Available from AVD 6.5.0.
         Allow `parent_profile` to inherit from its own `parent_profile` in
         `port_profiles`, `device_profiles`, `svi_profiles` and `l2vlan_profiles`.
-
-        Default value: `False`
         """
-        configure_inband_mgmt_ipv6_vrf: bool
+        configure_inband_mgmt_ipv6_vrf: bool | None
         """
         Available from AVD 6.2.0.
         Configure `inband_mgmt_vrf` for IPv6 inband management.
-
-        Default value: `False`
         """
-        configure_management_eapi_ipv4_acl_from_catalog: bool
+        configure_management_eapi_ipv4_acl_from_catalog: bool | None
         """
         Available from AVD 6.6.0.
         Configure ACLs referenced by `management_eapi.vrfs[].ipv4_acl` from
@@ -1974,10 +1977,8 @@ class EosDesigns(EosDesignsRootModel):
         under `ipv4_acls`.
         If the referenced ACL is a standard ACL, use
         `management_eapi.vrfs[].ipv4_standard_acl` instead.
-
-        Default value: `False`
         """
-        configure_snmp_settings_vrfs_ipv4_acl_from_catalog: bool
+        configure_snmp_settings_vrfs_ipv4_acl_from_catalog: bool | None
         """
         Available from AVD 6.6.0.
         Configure ACLs referenced by `snmp_settings.vrfs[].ipv4_acl` from
@@ -1987,20 +1988,16 @@ class EosDesigns(EosDesignsRootModel):
         if the referenced ACL is not defined under `ipv4_acls`.
         If the referenced ACL is a standard ACL, use
         `snmp_settings.vrfs[].ipv4_standard_acl` instead.
-
-        Default value: `False`
         """
-        consistent_uplink_vlans: bool
+        consistent_uplink_vlans: bool | None
         """
         Available from AVD 6.2.0.
         Always configure Port-Channel uplinks with consistent 'switchport trunk
         allowed' on both ends
         and on all 'uplink_switches' even when available VLANs differ between the
         'uplink_switches'.
-
-        Default value: `False`
         """
-        fix_address_locking_dhcp_server_interfaces: bool
+        fix_address_locking_dhcp_server_interfaces: bool | None
         """
         Available from AVD 6.4.0.
         Fix support for `address_locking_settings.dhcp_server_interfaces` and
@@ -2008,20 +2005,16 @@ class EosDesigns(EosDesignsRootModel):
         When enabled, `address_locking_settings.dhcp
         _server_interfaces`/`address_locking_settings.auto_dhcp_server_interfaces` and
         `address_locking_settings.local_interface` are mutually exclusive.
-
-        Default value: `False`
         """
-        fix_match_ipv6_prefix_list_on_mlag_route_map: bool
+        fix_match_ipv6_prefix_list_on_mlag_route_map: bool | None
         """
         Available from AVD 6.4.0.
         Fix to properly configure the `RM-CONN-2-BGP-VRFS` route-map with `match
         ipv6 address prefix-list`
         instead of `match ip address prefix-list` when using
         `underlay_ipv6_numbered`.
-
-        Default value: `False`
         """
-        fix_mlag_ibgp_peering_ipv6_pool: bool
+        fix_mlag_ibgp_peering_ipv6_pool: bool | None
         """
         Available from AVD 6.5.0.
         Fix the MLAG iBGP peering BGP neighbor in VRFs when using
@@ -2030,10 +2023,8 @@ class EosDesigns(EosDesignsRootModel):
         MLAG iBGP peering SVI,
         using `mlag_ibgp_peering_ipv6_pool` when set, and
         `mlag_ibgp_peering_ipv4_pool` is ignored.
-
-        Default value: `False`
         """
-        fix_mlag_ibgp_peering_vrfs_address_families: bool
+        fix_mlag_ibgp_peering_vrfs_address_families: bool | None
         """
         Available from AVD 6.5.0.
         Fix the BGP address families of the MLAG iBGP peerings in VRFs when using
@@ -2058,18 +2049,14 @@ class EosDesigns(EosDesignsRootModel):
         vrf <vrf>` are configured for VRFs with MLAG iBGP peering.
           This allows dual-stack VRFs over a
         numbered IPv6 underlay.
-
-        Default value: `False`
         """
-        fix_radius_server_group_tls: bool
+        fix_radius_server_group_tls: bool | None
         """
         Available from AVD 6.2.0.
         Fix to configure TLS on RADIUS server group members to match their global
         RADIUS server configurations.
-
-        Default value: `False`
         """
-        fix_virtual_source_nat_address_families: bool
+        fix_virtual_source_nat_address_families: bool | None
         """
         Available from AVD 6.5.0.
         Fix the selection of the addresses used for the IPv4 and IPv6 virtual
@@ -2078,34 +2065,26 @@ class EosDesigns(EosDesignsRootModel):
         address of that family.
         The VTEP diagnostic loopback is used first, followed by the VRF loopbacks in
         input order.
-
-        Default value: `False`
         """
-        only_configure_ipv6_inband_mgmt_prefix_list_when_used: bool
+        only_configure_ipv6_inband_mgmt_prefix_list_when_used: bool | None
         """
         Available from AVD 6.2.0.
         Configure `IPv6-PL-L2LEAF-INBAND-MGMT` prefix list only when it is needed.
-
-        Default value: `False`
         """
-        only_configure_mlag_vrfs_peer_group_when_used: bool
+        only_configure_mlag_vrfs_peer_group_when_used: bool | None
         """
         Available from AVD 6.2.0.
         Configure the `mlag_ipv4_vrfs_peer` BGP peer group only when needed.
-
-        Default value: `False`
         """
-        only_configure_pvst_border_when_mode_is_mstp: bool
+        only_configure_pvst_border_when_mode_is_mstp: bool | None
         """
         Available from AVD 6.3.0.
         PVST border parameters have no effect unless the spanning-tree mode is
         MSTP.
         When enabled, AVD renders PVST border configuration only when the spanning-tree mode is set to
         'mstp'.
-
-        Default value: `False`
         """
-        only_configure_route_map_connected_to_bgp_vrfs_when_used: bool
+        only_configure_route_map_connected_to_bgp_vrfs_when_used: bool | None
         """
         Available from AVD 6.3.0.
         Configure the 'RM-CONN-2-BGP-VRFS' route map only when it is needed.
@@ -2113,43 +2092,33 @@ class EosDesigns(EosDesignsRootModel):
         route map is skipped when both 'underlay_rfc5549' and 'overlay_mlag_rfc5549' are set,
         since
         'redistribute connected route-map' is not required in that case.
-
-        Default value: `False`
         """
-        raise_for_port_channels_without_members: bool
+        raise_for_port_channels_without_members: bool | None
         """
         Available from AVD 6.2.0.
         Raise an error if an L3 Port-Channel is configured without any member
         interfaces.
-
-        Default value: `False`
         """
-        raise_for_underlay_router_with_uplink_type_port_channel: bool
+        raise_for_underlay_router_with_uplink_type_port_channel: bool | None
         """
         Available from AVD 6.2.0.
         Raise an error if a node has both 'underlay_router: true' and
         'uplink_type: port-channel' set,
         since this combination is not supported.
-
-        Default value: `False`
         """
-        remove_redundant_ipv4_unicast_for_peer_groups: bool
+        remove_redundant_ipv4_unicast_for_peer_groups: bool | None
         """
         Available from AVD 6.1.0.
         Deactivate the IPv4 unicast Address Family for BGP Peer Groups only when
         IPv4 is activated by default instead of always deactivating it.
-
-        Default value: `False`
         """
-        sort_snmp_acls_and_local_interfaces_by_vrf: bool
+        sort_snmp_acls_and_local_interfaces_by_vrf: bool | None
         """
         Available from AVD 6.5.0.
         Sort SNMP ACLs and local interfaces by VRF name in the generated
         configuration.
-
-        Default value: `False`
         """
-        only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used: bool
+        only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used: bool | None
         """
         Available from AVD 6.5.0.
         Configure OOB management VRF and OOB IPv4 static routes only when OOB
@@ -2162,30 +2131,24 @@ class EosDesigns(EosDesignsRootModel):
         VRF.
         - AVD renders OOB IPv4 static routes only when `mgmt_ip` is configured (and other existing
         route prerequisites are met).
-
-        Default value: `False`
         """
-        configure_monitor_session_ipv4_acl_from_catalog: bool
+        configure_monitor_session_ipv4_acl_from_catalog: bool | None
         """
         Available from AVD 6.6.0.
         When enabled, raise an error if a monitor-session access group of type
         `ip` references an ACL missing from `ipv4_acls`.
         Configure the referenced ACL definition from
         `ipv4_acls` for access groups of type `ip`.
-
-        Default value: `False`
         """
-        configure_monitor_session_mac_acl_from_catalog: bool
+        configure_monitor_session_mac_acl_from_catalog: bool | None
         """
         Available from AVD 6.6.0.
         When enabled, raise an error if a monitor-session access group of type
         `mac` references an ACL missing from `mac_acls`.
         Configure the referenced ACL definition from
         `mac_acls` for access groups of type `mac`.
-
-        Default value: `False`
         """
-        configure_ssh_settings_vrfs_ipv4_acl_from_catalog: bool
+        configure_ssh_settings_vrfs_ipv4_acl_from_catalog: bool | None
         """
         Available from AVD 6.6.0.
         Configure ACLs referenced by `ssh_settings.vrfs[].ipv4_acl` from
@@ -2194,8 +2157,6 @@ class EosDesigns(EosDesignsRootModel):
         `ipv4_acls`.
         If the referenced ACL is a standard ACL, use `ssh_settings.vrfs[].ipv4_standard_acl`
         instead.
-
-        Default value: `False`
         """
 
         if TYPE_CHECKING:
@@ -2203,32 +2164,33 @@ class EosDesigns(EosDesignsRootModel):
             def __init__(
                 self,
                 *,
-                accept_dhcp_default_route_for_mgmt_ip_dhcp: bool | UndefinedType = Undefined,
-                accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: bool | UndefinedType = Undefined,
-                accept_dhcp_default_route_for_inband_mgmt_ip_dhcp: bool | UndefinedType = Undefined,
-                allow_recursive_profile_inheritance: bool | UndefinedType = Undefined,
-                configure_inband_mgmt_ipv6_vrf: bool | UndefinedType = Undefined,
-                configure_management_eapi_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
-                configure_snmp_settings_vrfs_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
-                consistent_uplink_vlans: bool | UndefinedType = Undefined,
-                fix_address_locking_dhcp_server_interfaces: bool | UndefinedType = Undefined,
-                fix_match_ipv6_prefix_list_on_mlag_route_map: bool | UndefinedType = Undefined,
-                fix_mlag_ibgp_peering_ipv6_pool: bool | UndefinedType = Undefined,
-                fix_mlag_ibgp_peering_vrfs_address_families: bool | UndefinedType = Undefined,
-                fix_radius_server_group_tls: bool | UndefinedType = Undefined,
-                fix_virtual_source_nat_address_families: bool | UndefinedType = Undefined,
-                only_configure_ipv6_inband_mgmt_prefix_list_when_used: bool | UndefinedType = Undefined,
-                only_configure_mlag_vrfs_peer_group_when_used: bool | UndefinedType = Undefined,
-                only_configure_pvst_border_when_mode_is_mstp: bool | UndefinedType = Undefined,
-                only_configure_route_map_connected_to_bgp_vrfs_when_used: bool | UndefinedType = Undefined,
-                raise_for_port_channels_without_members: bool | UndefinedType = Undefined,
-                raise_for_underlay_router_with_uplink_type_port_channel: bool | UndefinedType = Undefined,
-                remove_redundant_ipv4_unicast_for_peer_groups: bool | UndefinedType = Undefined,
-                sort_snmp_acls_and_local_interfaces_by_vrf: bool | UndefinedType = Undefined,
-                only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used: bool | UndefinedType = Undefined,
-                configure_monitor_session_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
-                configure_monitor_session_mac_acl_from_catalog: bool | UndefinedType = Undefined,
-                configure_ssh_settings_vrfs_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
+                opt_in_through: OptInThrough | UndefinedType | None = Undefined,
+                accept_dhcp_default_route_for_mgmt_ip_dhcp: bool | UndefinedType | None = Undefined,
+                accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: bool | UndefinedType | None = Undefined,
+                accept_dhcp_default_route_for_inband_mgmt_ip_dhcp: bool | UndefinedType | None = Undefined,
+                allow_recursive_profile_inheritance: bool | UndefinedType | None = Undefined,
+                configure_inband_mgmt_ipv6_vrf: bool | UndefinedType | None = Undefined,
+                configure_management_eapi_ipv4_acl_from_catalog: bool | UndefinedType | None = Undefined,
+                configure_snmp_settings_vrfs_ipv4_acl_from_catalog: bool | UndefinedType | None = Undefined,
+                consistent_uplink_vlans: bool | UndefinedType | None = Undefined,
+                fix_address_locking_dhcp_server_interfaces: bool | UndefinedType | None = Undefined,
+                fix_match_ipv6_prefix_list_on_mlag_route_map: bool | UndefinedType | None = Undefined,
+                fix_mlag_ibgp_peering_ipv6_pool: bool | UndefinedType | None = Undefined,
+                fix_mlag_ibgp_peering_vrfs_address_families: bool | UndefinedType | None = Undefined,
+                fix_radius_server_group_tls: bool | UndefinedType | None = Undefined,
+                fix_virtual_source_nat_address_families: bool | UndefinedType | None = Undefined,
+                only_configure_ipv6_inband_mgmt_prefix_list_when_used: bool | UndefinedType | None = Undefined,
+                only_configure_mlag_vrfs_peer_group_when_used: bool | UndefinedType | None = Undefined,
+                only_configure_pvst_border_when_mode_is_mstp: bool | UndefinedType | None = Undefined,
+                only_configure_route_map_connected_to_bgp_vrfs_when_used: bool | UndefinedType | None = Undefined,
+                raise_for_port_channels_without_members: bool | UndefinedType | None = Undefined,
+                raise_for_underlay_router_with_uplink_type_port_channel: bool | UndefinedType | None = Undefined,
+                remove_redundant_ipv4_unicast_for_peer_groups: bool | UndefinedType | None = Undefined,
+                sort_snmp_acls_and_local_interfaces_by_vrf: bool | UndefinedType | None = Undefined,
+                only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used: bool | UndefinedType | None = Undefined,
+                configure_monitor_session_ipv4_acl_from_catalog: bool | UndefinedType | None = Undefined,
+                configure_monitor_session_mac_acl_from_catalog: bool | UndefinedType | None = Undefined,
+                configure_ssh_settings_vrfs_ipv4_acl_from_catalog: bool | UndefinedType | None = Undefined,
             ) -> None:
                 """
                 AvdDesignFuture.
@@ -2237,6 +2199,15 @@ class EosDesigns(EosDesignsRootModel):
                 Subclass of AvdModel.
 
                 Args:
+                    opt_in_through:
+                       Enable all future AVD Design behaviors introduced in the selected AVD release or earlier.
+                       This
+                       setting only affects `avd_design_future` and does not opt in to behaviors in the other future
+                       namespace.
+                       Explicit individual settings take precedence, including `false`. A flag set to `null` is
+                       treated as unset and follows `opt_in_through`.
+                       When omitted, individual behaviors remain disabled
+                       unless explicitly enabled.
                     accept_dhcp_default_route_for_mgmt_ip_dhcp:
                        Available from AVD 6.2.0.
                        Configure management interface to accept DHCP default route when the
@@ -124378,6 +124349,7 @@ class EosDesigns(EosDesignsRootModel):
         "dns_settings_profiles": {"type": DnsSettingsProfiles},
         "dot1x_settings": {"type": Dot1xSettings},
         "enable_trunk_groups": {"type": bool, "default": False},
+        "eos_config_future": {"type": EosCliConfigGen.EosConfigFuture},
         "eos_designs_custom_templates": {"type": EosDesignsCustomTemplates},
         "eos_designs_documentation": {"type": EosDesignsDocumentation},
         "eos_designs_keep_tmp_files": {"type": bool, "default": False},
@@ -125611,6 +125583,11 @@ class EosDesigns(EosDesignsRootModel):
     avd_design_future: AvdDesignFuture
     """
     Opt-in to future AVD behaviors which will become default behaviors in a future AVD major version.
+    Individual flags are unset by default. Unset flags behave as `false`, unless `opt_in_through`
+    includes the release where the behavior was introduced.
+    Explicit individual values take precedence
+    over `opt_in_through`.
+
     Subclass of AvdModel.
     """
     avd_digital_twin_mode: bool
@@ -126312,6 +126289,15 @@ class EosDesigns(EosDesignsRootModel):
     See "Details on enable_trunk_groups" below before enabling this feature.
 
     Default value: `False`
+    """
+    eos_config_future: EosCliConfigGen.EosConfigFuture
+    """
+    Opt-in to future EOS CLI behaviors which will become default behaviors in a future AVD major
+    version.
+    Individual flags are unset by default. Unset flags behave as `false`, unless
+    `opt_in_through` includes the release where the behavior was introduced.
+    Explicit individual values
+    take precedence over `opt_in_through`.
     """
     eos_designs_custom_templates: EosDesignsCustomTemplates
     """Subclass of AvdList with `EosDesignsCustomTemplatesItem` items."""
@@ -128006,6 +127992,7 @@ class EosDesigns(EosDesignsRootModel):
             dns_settings_profiles: DnsSettingsProfiles | UndefinedType = Undefined,
             dot1x_settings: Dot1xSettings | UndefinedType = Undefined,
             enable_trunk_groups: bool | UndefinedType = Undefined,
+            eos_config_future: EosCliConfigGen.EosConfigFuture | UndefinedType = Undefined,
             eos_designs_custom_templates: EosDesignsCustomTemplates | UndefinedType = Undefined,
             eos_designs_documentation: EosDesignsDocumentation | UndefinedType = Undefined,
             eos_designs_keep_tmp_files: bool | UndefinedType = Undefined,
@@ -128200,6 +128187,11 @@ class EosDesigns(EosDesignsRootModel):
                 application_classification: Application traffic recognition configuration.
                 avd_design_future:
                    Opt-in to future AVD behaviors which will become default behaviors in a future AVD major version.
+                   Individual flags are unset by default. Unset flags behave as `false`, unless `opt_in_through`
+                   includes the release where the behavior was introduced.
+                   Explicit individual values take precedence
+                   over `opt_in_through`.
+
                    Subclass of AvdModel.
                 avd_digital_twin_mode:
                    PREVIEW: This option is marked as "preview", meaning the data models or generated configuration can
@@ -128740,6 +128732,13 @@ class EosDesigns(EosDesignsRootModel):
                    If trunk groups are not assigned to a trunk, no vlans will be
                    enabled on that trunk.
                    See "Details on enable_trunk_groups" below before enabling this feature.
+                eos_config_future:
+                   Opt-in to future EOS CLI behaviors which will become default behaviors in a future AVD major
+                   version.
+                   Individual flags are unset by default. Unset flags behave as `false`, unless
+                   `opt_in_through` includes the release where the behavior was introduced.
+                   Explicit individual values
+                   take precedence over `opt_in_through`.
                 eos_designs_custom_templates: Subclass of AvdList with `EosDesignsCustomTemplatesItem` items.
                 eos_designs_documentation:
                    Control fabric documentation generation.

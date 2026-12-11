@@ -2382,10 +2382,23 @@ See the [Node type settings](#node-type-settings) section for available keys.
 schemas/avd_design/docs/tables/devices.md
 --8<--
 
-## Future AVD Design Behaviors
+## Future AVD Behaviors
 
-Opt-in to future AVD behaviors which will become default behaviors in a future AVD major version.
+These flags preview AVD behaviors planned as defaults in a future major release.
+
+Set a namespace's `opt_in_through` to a supported AVD release to enable behaviors introduced in that release or earlier within that namespace.
+Explicit `true` or `false` values override the selector. Omitted or `null` flags follow the selector and stay disabled when it is unset.
+
+### AVD Design behaviors
 
 --8<--
 schemas/avd_design/docs/tables/avd-design-future.md
+--8<--
+
+### EOS CLI behaviors
+
+AVD Design carries `eos_config_future` into the generated structured configuration for use by `eos_cli_config_gen`.
+
+--8<--
+schemas/avd_design/docs/tables/eos-config-future.md
 --8<--
