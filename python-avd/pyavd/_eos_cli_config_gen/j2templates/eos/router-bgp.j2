@@ -1250,6 +1250,9 @@ router bgp {{ router_bgp.as }}
 {%                 endif %}
       {{ nexthop_v6_cli }}
 {%             endif %}
+{%             if peer_group.next_hop_self is arista.avd.defined(true) %}
+      neighbor {{ peer_group.name }} next-hop-self
+{%             endif %}
 {%             if peer_group.maximum_accepted_routes is arista.avd.defined %}
 {%                 set maximum_accepted_routes_cli = "neighbor " ~ peer_group.name ~ " maximum-accepted-routes " ~ peer_group.maximum_accepted_routes.limit %}
 {%                 if peer_group.maximum_accepted_routes.warning_limit.count is arista.avd.defined %}
@@ -2128,6 +2131,9 @@ router bgp {{ router_bgp.as }}
       {{ add_path_cli }}
 {%                     endif %}
 {%                 endif %}
+{%             endif %}
+{%             if peer_group.next_hop_self is arista.avd.defined(true) %}
+      neighbor {{ peer_group.name }} next-hop-self
 {%             endif %}
 {%             if peer_group.maximum_accepted_routes is arista.avd.defined %}
 {%                 set maximum_accepted_routes_cli = "neighbor " ~ peer_group.name ~ " maximum-accepted-routes " ~ peer_group.maximum_accepted_routes.limit %}
