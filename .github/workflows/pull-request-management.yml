@@ -205,12 +205,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
       - name: Install pyavd and Ansible requirements
         run: |
-          uv sync --locked --all-packages --no-install-workspace --no-default-groups --group dev --group coverage --group benchmark
+          uv sync --locked --all-packages --no-install-workspace --group dev --group coverage --group benchmark
       - name: PyRight static type checker
         # Specific SHA as allowed by github org admins
         uses: jakebailey/pyright-action@8ec14b5cfe41f26e5f41686a31eb6012758217ef # v3.0.2
@@ -290,17 +290,18 @@ jobs:
           name: pyavd
           path: /tmp/pyavd/
       - name: Set up uv and Python ${{ matrix.python_version }}
-        uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python_version }}
       - name: Install locked Molecule environment
-        if: matrix.ci_environment != ''
         env:
           CI_ENVIRONMENT: ${{ matrix.ci_environment }}
           UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/.venv
           WHEEL_FILE: /tmp/pyavd/${{ needs.build_pyavd.outputs.wheel_file }}
         run: |
           test -f "$WHEEL_FILE" || { echo "::error::Missing PyAVD wheel: $WHEEL_FILE"; exit 1; }
+          # The profile reads PyAVD's source requirements without installing its code.
+          # Install the built wheel separately with --no-deps to preserve the locked environment.
           uv sync --project "ci/envs/$CI_ENVIRONMENT" --locked --all-groups
           uv pip install --python .venv/bin/python --no-deps "$WHEEL_FILE"
           uv pip check --python .venv/bin/python
@@ -313,7 +314,7 @@ jobs:
       - name: Run molecule test
         working-directory: ansible_collections/arista/avd
         run: |
-          uv run --project "$GITHUB_WORKSPACE" --no-sync molecule test --scenario-name ${{ matrix.avd_scenario }}
+          uv run --no-sync molecule test --scenario-name ${{ matrix.avd_scenario }}
       - name: Check GIT status
         run: |
           sh .github/check-git-status.sh
@@ -355,11 +356,10 @@ jobs:
           name: pyavd
           path: /tmp/pyavd/
       - name: Set up uv and Python ${{ matrix.python_version }}
-        uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python_version }}
       - name: Install locked Molecule environment
-        if: matrix.ci_environment != ''
         env:
           CI_ENVIRONMENT: ${{ matrix.ci_environment }}
           UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/.venv
@@ -380,7 +380,7 @@ jobs:
         env:
           ANSIBLE_COLLECTIONS_ON_ANSIBLE_VERSION_MISMATCH: ignore
         run: |
-          uv run --project "$GITHUB_WORKSPACE" --no-sync molecule test --scenario-name ${{ matrix.avd_scenario }}
+          uv run --no-sync molecule test --scenario-name ${{ matrix.avd_scenario }}
       - name: Check GIT status
         run: |
           sh .github/check-git-status.sh
@@ -473,11 +473,10 @@ jobs:
           name: pyavd
           path: /tmp/pyavd/
       - name: Set up uv and Python ${{ matrix.python_version }}
-        uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python_version }}
       - name: Install locked Molecule environment
-        if: matrix.ci_environment != ''
         env:
           CI_ENVIRONMENT: ${{ matrix.ci_environment }}
           UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/.venv
@@ -496,7 +495,7 @@ jobs:
       - name: Run molecule test
         working-directory: ansible_collections/arista/avd
         run: |
-          uv run --project "$GITHUB_WORKSPACE" --no-sync molecule test --scenario-name ${{ matrix.avd_scenario }}
+          uv run --no-sync molecule test --scenario-name ${{ matrix.avd_scenario }}
       - name: Check GIT status
         run: |
           sh .github/check-git-status.sh
@@ -547,28 +546,24 @@ jobs:
         with:
           name: pyavd
           path: /tmp/pyavd/
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
-      - name: Install locked ansible-test controller
-        id: install
-        if: matrix.ci_environment != ''
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Install ansible-test controller
         env:
           CI_ENVIRONMENT: ${{ matrix.ci_environment }}
+          ANSIBLE_REQUIREMENT: ${{ matrix.pip_installation }}
           UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/.venv
           WHEEL_FILE: /tmp/pyavd/${{ needs.build_pyavd.outputs.wheel_file }}
         run: |
           test -f "$WHEEL_FILE" || { echo "::error::Missing PyAVD wheel: $WHEEL_FILE"; exit 1; }
-          uv sync --project "ci/envs/$CI_ENVIRONMENT" --locked --all-groups
-          uv pip install --python .venv/bin/python --no-deps "$WHEEL_FILE"
+          if [[ -n "$CI_ENVIRONMENT" ]]; then
+            uv sync --project "ci/envs/$CI_ENVIRONMENT" --locked --all-groups
+            uv pip install --python .venv/bin/python --no-deps "$WHEEL_FILE"
+          else
+            # Resolve the milestone branch on each run instead of locking it to a commit.
+            uv venv .venv
+            uv pip install --python .venv/bin/python "$ANSIBLE_REQUIREMENT" "$WHEEL_FILE[ansible-collection]"
+          fi
           uv pip check --python .venv/bin/python
-      - name: Install floating milestone controller
-        id: install_milestone
-        if: matrix.ci_environment == ''
-        env:
-          ANSIBLE_REQUIREMENT: ${{ matrix.pip_installation }}
-          WHEEL_FILE: /tmp/pyavd/${{ needs.build_pyavd.outputs.wheel_file }}
-        run: |
-          uv venv .venv
-          uv pip install --python .venv/bin/python "$ANSIBLE_REQUIREMENT" "$WHEEL_FILE[ansible-collection]"
       - name: Run ansible-test sanity
         working-directory: ansible_collections/arista/avd
         run: |
@@ -578,7 +573,7 @@ jobs:
     name: Run ansible-test unit and integration tests (${{ matrix.ansible_version }}, Python ${{ matrix.python_version }})
     runs-on: ubuntu-latest
     # build_collection prepares the external collection dependency cache.
-    needs: [build_collection, build_pyavd, file-changes]
+    needs: [build_collection, file-changes]
     strategy:
       fail-fast: false
       matrix:
@@ -630,33 +625,23 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python_version }}
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
-      - name: Download pyavd Artifact
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: pyavd
-          path: /tmp/pyavd/
-      - name: Install locked ansible-test controller
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Install ansible-test controller
         id: install
-        if: matrix.ci_environment != ''
         env:
           CI_ENVIRONMENT: ${{ matrix.ci_environment }}
-          UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/.venv
-          WHEEL_FILE: /tmp/pyavd/${{ needs.build_pyavd.outputs.wheel_file }}
-        run: |
-          test -f "$WHEEL_FILE" || { echo "::error::Missing PyAVD wheel: $WHEEL_FILE"; exit 1; }
-          uv sync --project "ci/envs/$CI_ENVIRONMENT" --locked --all-groups
-          uv pip install --python .venv/bin/python --no-deps "$WHEEL_FILE"
-          uv pip check --python .venv/bin/python
-      - name: Install floating milestone controller
-        id: install_milestone
-        if: matrix.ci_environment == ''
-        env:
           ANSIBLE_REQUIREMENT: ${{ matrix.pip_installation }}
-          WHEEL_FILE: /tmp/pyavd/${{ needs.build_pyavd.outputs.wheel_file }}
+          UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/.venv
         run: |
-          uv venv .venv
-          uv pip install --python .venv/bin/python "$ANSIBLE_REQUIREMENT" "$WHEEL_FILE[ansible-collection]"
+          if [[ -n "$CI_ENVIRONMENT" ]]; then
+            uv sync --project "ci/envs/$CI_ENVIRONMENT" --locked --all-groups
+            uv pip install --python .venv/bin/python --no-deps ./python-avd
+          else
+            # Resolve the milestone branch on each run instead of locking it to a commit.
+            uv venv .venv
+            uv pip install --python .venv/bin/python "$ANSIBLE_REQUIREMENT" "./python-avd[ansible-collection]"
+          fi
+          uv pip check --python .venv/bin/python
       - name: Run ansible-test units
         id: units
         if: matrix.run_units == true
@@ -664,7 +649,7 @@ jobs:
         run: uv run --project "$GITHUB_WORKSPACE" --no-sync ansible-test units --python "${{ matrix.python_version }}" --coverage --requirements -vv
       - name: Restore Ansible collection dependencies
         id: cache
-        if: ${{ !cancelled() && (steps.install.outcome == 'success' || steps.install_milestone.outcome == 'success') }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.ansible/collections
@@ -673,12 +658,12 @@ jobs:
       - name: Run ansible-test integration
         id: integration
         # A unit-test failure must not prevent integration tests from running.
-        if: ${{ !cancelled() && (steps.install.outcome == 'success' || steps.install_milestone.outcome == 'success') && steps.cache.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.cache.outcome == 'success' }}
         working-directory: ansible_collections/arista/avd
         run: uv run --project "$GITHUB_WORKSPACE" --no-sync ansible-test integration --python "${{ matrix.python_version }}" --coverage --requirements -vv ${{ matrix.integration_args }}
       - name: Generate separate unit and integration coverage reports
         id: coverage
-        if: ${{ !cancelled() && (steps.install.outcome == 'success' || steps.install_milestone.outcome == 'success') && (steps.units.outcome != 'skipped' || steps.integration.outcome != 'skipped') }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && (steps.units.outcome != 'skipped' || steps.integration.outcome != 'skipped') }}
         working-directory: ansible_collections/arista/avd
         env:
           RUN_UNITS: ${{ matrix.run_units }}
@@ -793,7 +778,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Install locked collection-build requirements
         env:
           UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/.venv
@@ -846,7 +831,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Install locked Galaxy importer requirements
         env:
           UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/.venv
@@ -887,7 +872,7 @@ jobs:
             3.13
             3.14
             3.15
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Download pyavd Artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -926,7 +911,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.13"
       - name: Install documentation dependencies
@@ -964,7 +949,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Set up Python ${{ matrix.python }}
-        uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python }}
       - name: Install locked E2E requirements
@@ -984,9 +969,7 @@ jobs:
         run: |
           uv run --no-sync ansible-galaxy collection install /tmp/avd-collection/arista-avd-*.tar.gz --no-deps
       - name: Run end-to-end tests
-        run: |
-          mapfile -t projects < <(find . -type f -name e2e-test.toml -print | sort)
-          uv run --no-sync python tools/e2e-test-avd.py "${projects[@]}"
+        run: make e2e E2E_RUNNER="uv run --no-sync python"
       - name: Print new end-to-end errors
         if: always()
         shell: bash
@@ -1023,7 +1006,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Set up Python 3.12
-        uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
       - name: Install end-to-end coverage requirements
