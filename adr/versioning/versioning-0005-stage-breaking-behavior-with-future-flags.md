@@ -18,6 +18,7 @@ Future flags let users adopt behavior planned for a major AVD release while keep
 
 - Each flag controls one behavior and documents the AVD release that introduced it. Each namespace has an independent `opt_in_through` selector with
   no default. A supported `major.minor.patch` value enables flags introduced in that release or earlier in that namespace.
+  Only minor releases in the current AVD major release are valid selector values.
 - An explicit `true` or `false` overrides the selector. An omitted or `null` flag follows the selector and stays off if the selector does not enable it.
 - Resolve `avd_design_future` when generating facts and structured configuration. Pass `eos_config_future` through to structured configuration and resolve
   it when rendering EOS CLI or device documentation. Resolve flags without mutating the caller's inputs.

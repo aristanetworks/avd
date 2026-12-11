@@ -2382,18 +2382,14 @@ See the [Node type settings](#node-type-settings) section for available keys.
 schemas/avd_design/docs/tables/devices.md
 --8<--
 
-## Future AVD Design Behaviors
+## Future AVD Behaviors
 
-Individual flags are unset by default. Unset flags behave as `false`, unless the corresponding `opt_in_through` selector includes the release where the behavior was introduced.
-Explicit individual values take precedence over the selector.
+These flags preview AVD behaviors planned as defaults in a future major release.
 
-Opt-in to future AVD behaviors which will become default behaviors in a future AVD major version.
+Set a namespace's `opt_in_through` to a supported AVD release to enable behaviors introduced in that release or earlier within that namespace.
+Explicit `true` or `false` values override the selector. Omitted or `null` flags follow the selector and stay disabled when it is unset.
 
 ### AVD Design behaviors
-
-Set `avd_design_future.opt_in_through` to a supported AVD release in `major.minor.patch` format to enable design behaviors introduced in that release or earlier.
-This selector only affects AVD Design. Omit it to keep legacy behavior unless individual settings enable future behavior.
-Explicit individual values take precedence, including `false`. A flag set to `null` is treated as unset and follows `opt_in_through`.
 
 --8<--
 schemas/avd_design/docs/tables/avd-design-future.md
@@ -2401,10 +2397,7 @@ schemas/avd_design/docs/tables/avd-design-future.md
 
 ### EOS CLI behaviors
 
-Set `eos_config_future.opt_in_through` independently to enable EOS CLI behaviors through the selected release.
-Explicit individual values take precedence, including `false`. A flag set to `null` is treated as unset and follows `opt_in_through`.
-AVD Design carries these settings into the generated structured configuration for use by `eos_cli_config_gen`.
-Setting the AVD Design selector does not enable EOS CLI behaviors, or vice versa.
+AVD Design carries `eos_config_future` into the generated structured configuration for use by `eos_cli_config_gen`.
 
 --8<--
 schemas/avd_design/docs/tables/eos-config-future.md

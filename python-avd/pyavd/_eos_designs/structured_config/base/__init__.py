@@ -90,7 +90,7 @@ class AvdStructuredConfigBaseProtocol(
     def eos_config_future(self) -> None:
         """Carry EOS Config future settings into the structured config for rendering."""
         if isinstance(future_settings := self.inputs._get_defined_attr("eos_config_future"), EosCliConfigGen.EosConfigFuture):
-            self.structured_config.eos_config_future = future_settings._cast_as(EosCliConfigGen.EosConfigFuture)
+            self.structured_config.eos_config_future = future_settings._deepcopy()
 
     @structured_config_contributor
     def static_routes(self) -> None:

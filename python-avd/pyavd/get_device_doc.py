@@ -55,7 +55,9 @@ def get_device_doc(structured_config: EOSConfig | dict, add_md_toc: bool = False
     if isinstance(structured_config, EOSConfig):
         structured_config = structured_config._as_dict()
 
-    eos_config_future = resolve_future_flags(structured_config.get("eos_config_future") or {}, "eos_config_future")
+    eos_config_future = structured_config.get("eos_config_future") or {}
+    if eos_config_future.get("opt_in_through") is not None:
+        eos_config_future = resolve_future_flags(eos_config_future, "eos_config_future")
     template_vars: ChainMap[str, Any] = ChainMap({"eos_config_future": eos_config_future}, structured_config)
     if configuration is not None and configuration.hide_passwords is not None:
         # Keep structured_config ahead of render options. This means a caller-provided

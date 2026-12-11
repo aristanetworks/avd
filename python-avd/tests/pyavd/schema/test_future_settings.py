@@ -58,6 +58,7 @@ def test_future_settings_match_schema(model: type[AVDDesign | EOSConfig], future
         version = schema["description"].splitlines()[0].removeprefix("Available from AVD ").removesuffix(".")
         expected[name] = tuple(int(part) for part in version.split("."))
     actual = {name: since for since, names in FUTURE_SETTINGS[future_key].items() for name in names}
+    assert len(actual) == sum(len(names) for names in FUTURE_SETTINGS[future_key].values())
     assert actual == expected
     assert all("default" not in field for field in model._fields[future_key]["type"]._fields.values())
 
@@ -125,7 +126,7 @@ def test_different_namespace_versions_and_overrides() -> None:
 def test_all_explicit_opt_outs(model: type[AVDDesign | EOSConfig], future_key: str, schema_name: str) -> None:
     """Every individual flag must be able to override the highest selector."""
     flags = create_store()[schema_name]["keys"][future_key]["keys"]
-    inputs = {future_key: {name: False for name in flags if name != "opt_in_through"} | {"opt_in_through": "6.6.0"}}
+    inputs = {future_key: {name: False for name in flags if name != "opt_in_through"} | {"opt_in_through": RELEASES[-1]}}
     loaded = model._from_dict(inputs)
     assert getattr(loaded, future_key)._as_dict() == inputs[future_key]
     if model is AVDDesign:
@@ -258,7 +259,7 @@ def test_version_validation(validator: Callable[..., ValidatedDataResult], futur
         assert future_key in diagnostics
         assert "opt_in_through" in diagnostics
         assert "6.1.0" in diagnostics
-        assert "6.6.0" in diagnostics
+        assert RELEASES[-1] in diagnostics
 
 
 @pytest.mark.parametrize(
@@ -310,6 +311,23 @@ def test_design_to_config_propagation(as_model: bool, future_key: str, override:
     # Render after a serialization boundary to exercise a separate rendering stage.
     assert "hostname testhost1" in get_device_config(config._as_dict())
     assert ("   spanning-tree portfast edge\n" in get_device_config(config)) is (future_key == "eos_config_future" and override is None)
+
+
+def test_eos_config_future_override_does_not_mutate_design_inputs() -> None:
+    """Merging custom EOS Config settings must preserve the input model's nested custom data."""
+    inputs = AVDDesign._from_dict(
+        {
+            "fabric_name": "FABRIC",
+            "devices": [{"name": "testhost1", "type": "l2leaf"}],
+            "eos_config_future": {"opt_in_through": "6.3.0", "_note": {"original": True}},
+            "custom_structured_configuration_eos_config_future": {"_note": {"added": True}},
+        }
+    )
+    facts = get_avd_facts({"testhost1": inputs})
+    config = get_device_structured_config("testhost1", inputs, facts)
+
+    assert config.eos_config_future._as_dict() == {"opt_in_through": "6.3.0", "_note": {"original": True, "added": True}}
+    assert inputs.eos_config_future._as_dict() == {"opt_in_through": "6.3.0", "_note": {"original": True}}
 
 
 @pytest.mark.parametrize("as_model", [False, True])
