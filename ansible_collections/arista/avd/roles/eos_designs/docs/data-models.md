@@ -401,6 +401,7 @@ router_id:
 
 - `{{ switch_id }}`
 - `{{ loopback_ipv4_pool }}`
+- `{{ router_id_pool }}`
 - `{{ loopback_ipv4_offset }}`
 - All group/hostvars
 
@@ -1029,6 +1030,87 @@ schemas/avd_design/docs/tables/wan-cv-pathfinder-zscaler-integration.md
 schemas/avd_design/docs/tables/aaa-settings.md
 --8<--
 
+AAA settings profiles can be selected from node type defaults, node groups, or nodes using `aaa_settings_profile`.
+Profiles without a `parent_profile` inherit from global `aaa_settings`; child profiles inherit their parent, and the chain falls back to global settings.
+Child profile values override matching values from their parent.
+For TACACS and RADIUS, `vrfs` entries merge by name across global settings and the profile chain; a more specific entry overrides matching fields.
+A defined `servers` list replaces the inherited list for that protocol, while an omitted list keeps the inherited servers.
+
+```yaml
+aaa_settings:
+  authentication:
+    login:
+      default: group tacacs+ local
+
+aaa_settings_profiles:
+  - profile: common_aaa
+    authorization:
+      exec:
+        default: group tacacs+ local
+
+  - profile: restricted_aaa
+    parent_profile: common_aaa
+    authorization:
+      exec:
+        default: local
+
+l3leaf:
+  defaults:
+    aaa_settings_profile: restricted_aaa
+```
+
+The effective `aaa_settings` after applying profiles are:
+
+```yaml
+aaa_settings:
+  authentication:
+    login:
+      default: group tacacs+ local
+    authorization:
+      exec:
+        default: local
+```
+
+!!! note
+
+    Exercise caution when changing a password through profile inheritance. If global or parent
+    settings define `aaa_settings.enable_password.password` and a profile sets
+    `aaa_settings.enable_password.cleartext_password`, inheritance retains both values.
+    `aaa_settings.enable_password.password` takes precedence over
+    `aaa_settings.enable_password.cleartext_password`, so the generated configuration keeps using the
+    old password and ignores the new cleartext password. For local users,
+    `aaa_settings.local_users[name=<username>].sha512_password` takes precedence over
+    `aaa_settings.local_users[name=<username>].cleartext_password` with the same result.
+
+    To override both credentials, explicitly clear the inherited hashes in the selected profile:
+
+    ```yaml
+    aaa_settings:
+      enable_password:
+        password: "<sha512-hash>"
+      local_users:
+        - name: rotating-user
+          sha512_password: "<sha512-hash>"
+
+    aaa_settings_profiles:
+      - profile: vaulted_passwords
+        enable_password:
+          password: null  # Overriding the value in base aaa_settings
+          cleartext_password: "<enable-password-from-vault>"
+        local_users:
+          - name: rotating-user
+            sha512_password: null  # Overriding the value in base aaa_settings
+            cleartext_password: "<local-user-password-from-vault>"
+
+    l3leaf:
+      defaults:
+        aaa_settings_profile: vaulted_passwords
+    ```
+
+--8<--
+schemas/avd_design/docs/tables/aaa-settings-profiles.md
+--8<--
+
 ### DNS
 
 --8<--
@@ -1533,8 +1615,13 @@ schemas/avd_design/docs/tables/default-connected-endpoints-description.md
 
 ### Network ports settings
 
-The `network_ports` data model is intended to be used with `port_profiles` and `parent_profiles` to keep the configuration generic and compact,
-but all features and keys supported under `connected_endpoints.adapters` are also supported directly under `network_ports`.
+The `network_ports` data model is intended to be used with `port_profiles` and `parent_profiles` to keep the configuration generic and compact.
+
+Settings shared through `port_profiles` are supported in both models.
+Per-port keys (`endpoint_ports`, `descriptions`) and `subinterfaces` exist only on connected endpoint adapters.
+`switch_ipv4_addresses` exists on connected endpoint adapters and network ports, but not in port profiles.
+`platforms` and `endpoint` exist only on network ports.
+`port_channel.subinterfaces` can be set in port profiles, but raises an error when the profile is used by a network port.
 
 To filter what switches to configure, match on a switch full hostname or platform type using regex patterns. When both criteria are used together, the switch must match both in order to generate the assigned port configuration.
 
@@ -1701,7 +1788,9 @@ schemas/avd_design/docs/tables/default-network-ports-description.md
 ### Port profiles settings
 
 Optional profiles to share common settings for connected_endpoints and/or network_ports.
-Keys are the same as used under endpoint adapters. Keys defined under endpoints adapters take precedence.
+Profiles support the shared settings of connected endpoint adapters and network ports.
+The per-port keys `switches`, `switch_ports`, `endpoint_ports`, `descriptions`, `switch_ipv4_addresses` and the adapter `subinterfaces` cannot be set in profiles.
+Keys defined under connected endpoint adapters or network ports take precedence.
 
 A port profile can refer to another port profile using `parent_profile` to inherit settings in up to two levels (adapter->profile->parent_profile).
 

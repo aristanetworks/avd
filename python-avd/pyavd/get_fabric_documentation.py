@@ -7,6 +7,7 @@ from ipaddress import ip_network
 from re import findall as re_findall
 from typing import TYPE_CHECKING, cast
 
+from pyavd._eos_designs.digital_twin import act_node_type_supports_feature
 from pyavd._utils.get import get
 from pyavd._utils.get_ip_from_ip_prefix import get_ip_from_ip_prefix
 from pyavd.api.fabric_documentation import (
@@ -14,6 +15,7 @@ from pyavd.api.fabric_documentation import (
     ActLinkSettings,
     ActNodeSettings,
     ActNodeTypeSettings,
+    ActSettings,
     ContainerlabDefaults,
     ContainerlabDigitalTwin,
     ContainerlabKind,
@@ -294,6 +296,13 @@ def _get_digital_twin_act(fabric_documentation_facts: FabricDocumentationFacts) 
             for device_structured_config in fabric_documentation_facts.structured_configs.values()
         ),
     )
+    act_legacy_eos_versioning = next(
+        (
+            get(device_structured_config, "metadata.digital_twin.act_legacy_eos_versioning")
+            for device_structured_config in fabric_documentation_facts.structured_configs.values()
+        ),
+    )
+    digital_twin_settings = ActSettings(legacy_eos_versioning=act_legacy_eos_versioning) if act_legacy_eos_versioning is not None else None
 
     digital_twin_node_types: dict[str, ActNodeTypeSettings | None] = {
         "cloudeos": None,
@@ -319,18 +328,23 @@ def _get_digital_twin_act(fabric_documentation_facts: FabricDocumentationFacts) 
                     node_type=digital_twin_node_type,
                     ip_addr=get(fabric_documentation_facts.structured_configs, f"{device}..metadata..digital_twin..ip_addr", separator=".."),
                     version=get(fabric_documentation_facts.structured_configs, f"{device}..metadata..digital_twin..version", separator=".."),
-                    # Set internet_access to None unless it is a cloudeos or veos node and its metadata.digital_twin.internet_access is True
-                    internet_access=internet_access
-                    if (
-                        (
-                            internet_access := get(
-                                fabric_documentation_facts.structured_configs, f"{device}..metadata..digital_twin..internet_access", separator=".."
-                            )
-                        )
-                        and digital_twin_node_type in ["cloudeos", "veos"]
-                    )
+                    instance_type=get(fabric_documentation_facts.structured_configs, f"{device}..metadata..digital_twin..act_instance_type", separator="..")
+                    if act_node_type_supports_feature(digital_twin_node_type, "instance_type")
+                    else None,
+                    serial_number=get(fabric_documentation_facts.structured_configs, f"{device}..metadata..serial_number", separator="..")
+                    if act_node_type_supports_feature(digital_twin_node_type, "serial_number")
+                    else None,
+                    system_mac_address=get(fabric_documentation_facts.structured_configs, f"{device}..metadata..system_mac_address", separator="..")
+                    if act_node_type_supports_feature(digital_twin_node_type, "system_mac_address")
+                    else None,
+                    ztp=get(fabric_documentation_facts.structured_configs, f"{device}..metadata..digital_twin..ztp", separator="..")
+                    if act_node_type_supports_feature(digital_twin_node_type, "ztp")
+                    else None,
+                    internet_access=get(fabric_documentation_facts.structured_configs, f"{device}..metadata..digital_twin..internet_access", separator="..")
+                    if act_node_type_supports_feature(digital_twin_node_type, "internet_access")
                     else None,
                     # Render Ethernet ports for veos node type devices (excluding subinterfaces).
+                    # ports are not derived from gated metadata therefore node type check is enforced here
                     ports=tuple(
                         sorted(
                             (
@@ -347,13 +361,14 @@ def _get_digital_twin_act(fabric_documentation_facts: FabricDocumentationFacts) 
                         )
                     )
                     or None
-                    if digital_twin_node_type == "veos"
+                    if act_node_type_supports_feature(digital_twin_node_type, "ports")
                     else None,
                 )
             }
         )
 
     return ACTDigitalTwin(
+        settings=digital_twin_settings,
         nodes=tuple(digital_twin_devices),
         links=tuple(
             ActLinkSettings(

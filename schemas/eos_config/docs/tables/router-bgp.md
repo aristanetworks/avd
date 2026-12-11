@@ -77,6 +77,9 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;remote_as</samp>](## "router_bgp.listen_ranges.[].remote_as") | String |  |  |  | BGP AS <1-4294967295> or AS number in asdot notation "<1-65535>.<0-65535>".<br>For asdot notation in YAML inputs, the value must be put in quotes, to prevent it from being interpreted as a float number. |
     | [<samp>&nbsp;&nbsp;neighbor_default</samp>](## "router_bgp.neighbor_default") | Dictionary |  |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;send_community</samp>](## "router_bgp.neighbor_default.send_community") | String |  |  | Valid Values:<br>- <code>all</code><br>- <code>large</code><br>- <code>extended</code><br>- <code>standard</code><br>- <code>extended large</code><br>- <code>standard large</code><br>- <code>standard extended</code><br>- <code>standard extended large</code> |  |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;received_attribute_discard</samp>](## "router_bgp.neighbor_default.received_attribute_discard") | Dictionary |  |  |  | Received path attribute configuration. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;disabled</samp>](## "router_bgp.neighbor_default.received_attribute_discard.disabled") | Boolean |  |  |  | Explicitly disable this configuration.<br>Mutually exclusive with `type_codes` and takes precedence over it. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;type_codes</samp>](## "router_bgp.neighbor_default.received_attribute_discard.type_codes") | String |  |  |  | BGP attribute type code(s) and/or range(s) of BGP attribute type codes.<br>Supported range 4-255. Mutually exclusive with `disabled`.<br>e.g. "4,5,6,7-10,11-20", "100-200", "10-20,24,25,30-40". |
     | [<samp>&nbsp;&nbsp;peer_groups</samp>](## "router_bgp.peer_groups") | List, items: Dictionary |  |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;name</samp>](## "router_bgp.peer_groups.[].name") | String | Required, Unique |  |  | Peer-group name. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;metadata</samp>](## "router_bgp.peer_groups.[].metadata") | Dictionary |  |  |  |  |
@@ -88,6 +91,9 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;as_path</samp>](## "router_bgp.peer_groups.[].as_path") | Dictionary |  |  |  | BGP AS-PATH options. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;remote_as_replace_out</samp>](## "router_bgp.peer_groups.[].as_path.remote_as_replace_out") | Boolean |  |  |  | Replace AS number with local AS number. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;prepend_own_disabled</samp>](## "router_bgp.peer_groups.[].as_path.prepend_own_disabled") | Boolean |  |  |  | Disable prepending own AS number to AS path. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;received_attribute_discard</samp>](## "router_bgp.peer_groups.[].received_attribute_discard") | Dictionary |  |  |  | Received path attribute configuration. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;disabled</samp>](## "router_bgp.peer_groups.[].received_attribute_discard.disabled") | Boolean |  |  |  | Explicitly disable this configuration.<br>Mutually exclusive with `type_codes` and takes precedence over it. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;type_codes</samp>](## "router_bgp.peer_groups.[].received_attribute_discard.type_codes") | String |  |  |  | BGP attribute type code(s) and/or range(s) of BGP attribute type codes.<br>Supported range 4-255. Mutually exclusive with `disabled`.<br>e.g. "4,5,6,7-10,11-20", "100-200", "10-20,24,25,30-40". |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;remove_private_as</samp>](## "router_bgp.peer_groups.[].remove_private_as") | Dictionary |  |  |  | Remove private AS numbers in outbound AS path. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;enabled</samp>](## "router_bgp.peer_groups.[].remove_private_as.enabled") | Boolean |  |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;all</samp>](## "router_bgp.peer_groups.[].remove_private_as.all") | Boolean |  |  |  |  |
@@ -183,6 +189,9 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;timers</samp>](## "router_bgp.neighbors.[].timers") | String |  |  |  | BGP Keepalive and Hold Timer values in seconds as string "<0-3600> <0-3600>". |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;route_map_in</samp>](## "router_bgp.neighbors.[].route_map_in") | String |  |  |  | Inbound route-map name. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;route_map_out</samp>](## "router_bgp.neighbors.[].route_map_out") | String |  |  |  | Outbound route-map name. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;received_attribute_discard</samp>](## "router_bgp.neighbors.[].received_attribute_discard") | Dictionary |  |  |  | Received path attribute configuration. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;disabled</samp>](## "router_bgp.neighbors.[].received_attribute_discard.disabled") | Boolean |  |  |  | Explicitly disable this configuration.<br>Mutually exclusive with `type_codes` and takes precedence over it. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;type_codes</samp>](## "router_bgp.neighbors.[].received_attribute_discard.type_codes") | String |  |  |  | BGP attribute type code(s) and/or range(s) of BGP attribute type codes.<br>Supported range 4-255. Mutually exclusive with `disabled`.<br>e.g. "4,5,6,7-10,11-20", "100-200", "10-20,24,25,30-40". |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_tag_in</samp>](## "router_bgp.neighbors.[].peer_tag_in") | String |  |  |  | Inbound peer tag name. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peer_tag_out_discard</samp>](## "router_bgp.neighbors.[].peer_tag_out_discard") | String |  |  |  | Outbound discard peer tag name. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;default_originate</samp>](## "router_bgp.neighbors.[].default_originate") | Dictionary |  |  |  |  |
@@ -515,6 +524,7 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;address_family_ipv6</samp>](## "router_bgp.address_family_ipv4.peer_groups.[].next_hop.address_family_ipv6") | Dictionary |  |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;enabled</samp>](## "router_bgp.address_family_ipv4.peer_groups.[].next_hop.address_family_ipv6.enabled") | Boolean | Required |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;originate</samp>](## "router_bgp.address_family_ipv4.peer_groups.[].next_hop.address_family_ipv6.originate") | Boolean |  |  |  |  |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;next_hop_self</samp>](## "router_bgp.address_family_ipv4.peer_groups.[].next_hop_self") | Boolean |  |  |  | Configuring `next-hop-self` within an address family requires EOS 4.29.0F or later.<br>On earlier releases, EOS silently moves the setting to global neighbor mode, affecting all address families. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;maximum_advertised_routes</samp>](## "router_bgp.address_family_ipv4.peer_groups.[].maximum_advertised_routes") | Integer |  |  | Min: 0<br>Max: 4294967294 | Maximum number of advertised routes (0 means unlimited). |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;maximum_advertised_routes_warning_limit</samp>](## "router_bgp.address_family_ipv4.peer_groups.[].maximum_advertised_routes_warning_limit") | String |  |  |  | Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means never warn) or<br>Percentage of maximum number of routes at which to warn ("<1-100> percent").<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;maximum_accepted_routes</samp>](## "router_bgp.address_family_ipv4.peer_groups.[].maximum_accepted_routes") | Dictionary |  |  |  |  |
@@ -855,6 +865,7 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;warning_limit</samp>](## "router_bgp.address_family_ipv6.peer_groups.[].maximum_accepted_routes.warning_limit") | Dictionary |  |  |  | Warning threshold for the maximum number of accepted routes. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;count</samp>](## "router_bgp.address_family_ipv6.peer_groups.[].maximum_accepted_routes.warning_limit.count") | Integer |  |  | Min: 0<br>Max: 4294967294 | Maximum number of routes after which a warning is issued (0 means never warn). Mutually exclusive with `percent`. `count` takes precedence. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;percent</samp>](## "router_bgp.address_family_ipv6.peer_groups.[].maximum_accepted_routes.warning_limit.percent") | Integer |  |  | Min: 1<br>Max: 100 | Percentage of the maximum number of accepted routes at which a warning is issued. Mutually exclusive with `count`. `count` takes precedence. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;next_hop_self</samp>](## "router_bgp.address_family_ipv6.peer_groups.[].next_hop_self") | Boolean |  |  |  | Configuring `next-hop-self` within an address family requires EOS 4.29.0F or later.<br>On earlier releases, EOS silently moves the setting to global neighbor mode, affecting all address families. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;neighbors</samp>](## "router_bgp.address_family_ipv6.neighbors") | List, items: Dictionary |  |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;ip_address</samp>](## "router_bgp.address_family_ipv6.neighbors.[].ip_address") | String | Required, Unique |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;activate</samp>](## "router_bgp.address_family_ipv6.neighbors.[].activate") | Boolean |  |  |  |  |
@@ -1229,6 +1240,9 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;remove_private_as_ingress</samp>](## "router_bgp.vrfs.[].neighbors.[].remove_private_as_ingress") | Dictionary |  |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;enabled</samp>](## "router_bgp.vrfs.[].neighbors.[].remove_private_as_ingress.enabled") | Boolean |  |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;replace_as</samp>](## "router_bgp.vrfs.[].neighbors.[].remove_private_as_ingress.replace_as") | Boolean |  |  |  |  |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;received_attribute_discard</samp>](## "router_bgp.vrfs.[].neighbors.[].received_attribute_discard") | Dictionary |  |  |  | Received path attribute configuration. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;disabled</samp>](## "router_bgp.vrfs.[].neighbors.[].received_attribute_discard.disabled") | Boolean |  |  |  | Explicitly disable this configuration.<br>Mutually exclusive with `type_codes` and takes precedence over it. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;type_codes</samp>](## "router_bgp.vrfs.[].neighbors.[].received_attribute_discard.type_codes") | String |  |  |  | BGP attribute type code(s) and/or range(s) of BGP attribute type codes.<br>Supported range 4-255. Mutually exclusive with `disabled`.<br>e.g. "4,5,6,7-10,11-20", "100-200", "10-20,24,25,30-40". |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;weight</samp>](## "router_bgp.vrfs.[].neighbors.[].weight") | Integer |  |  | Min: 0<br>Max: 65535 |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;local_as</samp>](## "router_bgp.vrfs.[].neighbors.[].local_as") | String |  |  |  | BGP AS <1-4294967295> or AS number in asdot notation "<1-65535>.<0-65535>".<br>For asdot notation in YAML inputs, the value must be put in quotes, to prevent it from being interpreted as a float number. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;as_path</samp>](## "router_bgp.vrfs.[].neighbors.[].as_path") | Dictionary |  |  |  | BGP AS-PATH options. |
@@ -1869,6 +1883,18 @@
           remote_as: <str>
       neighbor_default:
         send_community: <str; "all" | "large" | "extended" | "standard" | "extended large" | "standard large" | "standard extended" | "standard extended large">
+
+        # Received path attribute configuration.
+        received_attribute_discard:
+
+          # Explicitly disable this configuration.
+          # Mutually exclusive with `type_codes` and takes precedence over it.
+          disabled: <bool>
+
+          # BGP attribute type code(s) and/or range(s) of BGP attribute type codes.
+          # Supported range 4-255. Mutually exclusive with `disabled`.
+          # e.g. "4,5,6,7-10,11-20", "100-200", "10-20,24,25,30-40".
+          type_codes: <str>
       peer_groups:
 
           # Peer-group name.
@@ -1896,6 +1922,18 @@
 
             # Disable prepending own AS number to AS path.
             prepend_own_disabled: <bool>
+
+          # Received path attribute configuration.
+          received_attribute_discard:
+
+            # Explicitly disable this configuration.
+            # Mutually exclusive with `type_codes` and takes precedence over it.
+            disabled: <bool>
+
+            # BGP attribute type code(s) and/or range(s) of BGP attribute type codes.
+            # Supported range 4-255. Mutually exclusive with `disabled`.
+            # e.g. "4,5,6,7-10,11-20", "100-200", "10-20,24,25,30-40".
+            type_codes: <str>
 
           # Remove private AS numbers in outbound AS path.
           remove_private_as:
@@ -2103,6 +2141,18 @@
 
           # Outbound route-map name.
           route_map_out: <str>
+
+          # Received path attribute configuration.
+          received_attribute_discard:
+
+            # Explicitly disable this configuration.
+            # Mutually exclusive with `type_codes` and takes precedence over it.
+            disabled: <bool>
+
+            # BGP attribute type code(s) and/or range(s) of BGP attribute type codes.
+            # Supported range 4-255. Mutually exclusive with `disabled`.
+            # e.g. "4,5,6,7-10,11-20", "100-200", "10-20,24,25,30-40".
+            type_codes: <str>
 
           # Inbound peer tag name.
           peer_tag_in: <str>
@@ -2777,6 +2827,10 @@
               address_family_ipv6:
                 enabled: <bool; required>
                 originate: <bool>
+
+            # Configuring `next-hop-self` within an address family requires EOS 4.29.0F or later.
+            # On earlier releases, EOS silently moves the setting to global neighbor mode, affecting all address families.
+            next_hop_self: <bool>
 
             # Maximum number of advertised routes (0 means unlimited).
             maximum_advertised_routes: <int; 0-4294967294>
@@ -3547,6 +3601,10 @@
 
                 # Percentage of the maximum number of accepted routes at which a warning is issued. Mutually exclusive with `count`. `count` takes precedence.
                 percent: <int; 1-100>
+
+            # Configuring `next-hop-self` within an address family requires EOS 4.29.0F or later.
+            # On earlier releases, EOS silently moves the setting to global neighbor mode, affecting all address families.
+            next_hop_self: <bool>
         neighbors:
           - ip_address: <str; required; unique>
             activate: <bool>
@@ -4290,6 +4348,18 @@
               remove_private_as_ingress:
                 enabled: <bool>
                 replace_as: <bool>
+
+              # Received path attribute configuration.
+              received_attribute_discard:
+
+                # Explicitly disable this configuration.
+                # Mutually exclusive with `type_codes` and takes precedence over it.
+                disabled: <bool>
+
+                # BGP attribute type code(s) and/or range(s) of BGP attribute type codes.
+                # Supported range 4-255. Mutually exclusive with `disabled`.
+                # e.g. "4,5,6,7-10,11-20", "100-200", "10-20,24,25,30-40".
+                type_codes: <str>
               weight: <int; 0-65535>
 
               # BGP AS <1-4294967295> or AS number in asdot notation "<1-65535>.<0-65535>".

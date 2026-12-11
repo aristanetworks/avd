@@ -1,0 +1,24 @@
+---
+# Non-underlay nodes have no effective router ID, even with an explicit loopback address.
+# L3 BGP peers still trigger connected-route filtering, which must not render None/32.
+type: device
+node_type_keys:
+  - key: device
+    type: device
+    underlay_router: false
+
+overlay_routing_protocol: ebgp
+underlay_filter_redistribute_connected: true
+
+device:
+  nodes:
+    - name: missing-loopback-pool-for-connected-route-filter
+      id: 1
+      bgp_as: 65000
+      loopback_ipv4_address: 198.51.100.1
+      l3_interfaces:
+        - name: Ethernet1
+          ip_address: 192.0.2.0/31
+          peer_ip: 192.0.2.1
+          bgp:
+            peer_as: 65001

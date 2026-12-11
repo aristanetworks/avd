@@ -816,6 +816,826 @@ class EosDesigns(EosDesignsRootModel):
 
                 """
 
+    class AaaSettingsProfilesItem(AvdModel):
+        """Subclass of AvdModel."""
+
+        class EnablePassword(AvdModel):
+            """Subclass of AvdModel."""
+
+            PasswordType: TypeAlias = Literal["sha512"]
+            _fields: ClassVar[dict] = {"password": {"type": str}, "cleartext_password": {"type": str}, "password_type": {"type": str, "default": "sha512"}}
+            password: str | None
+            """
+            SHA512 hashed password.
+            Takes precedence over `cleartext_password`.
+            This variable is sensitive and
+            SHOULD be configured using some vault.
+            """
+            cleartext_password: str | None
+            """
+            Cleartext enable password.
+            Encrypted using `password_type` by AVD.
+            This variable is sensitive and
+            SHOULD be configured using some vault mechanism.
+            """
+            password_type: PasswordType
+            """Default value: `"sha512"`"""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    password: str | UndefinedType | None = Undefined,
+                    cleartext_password: str | UndefinedType | None = Undefined,
+                    password_type: PasswordType | UndefinedType = Undefined,
+                ) -> None:
+                    """
+                    EnablePassword.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        password:
+                           SHA512 hashed password.
+                           Takes precedence over `cleartext_password`.
+                           This variable is sensitive and
+                           SHOULD be configured using some vault.
+                        cleartext_password:
+                           Cleartext enable password.
+                           Encrypted using `password_type` by AVD.
+                           This variable is sensitive and
+                           SHOULD be configured using some vault mechanism.
+                        password_type: password_type
+
+                    """
+
+        class Tacacs(AvdModel):
+            """Subclass of AvdModel."""
+
+            class ServersItem(AvdModel):
+                """Subclass of AvdModel."""
+
+                class Groups(AvdList[str]):
+                    """Subclass of AvdList with `str` items."""
+
+                Groups._item_type = str
+
+                _fields: ClassVar[dict] = {
+                    "host": {"type": str},
+                    "groups": {"type": Groups},
+                    "vrf": {"type": str},
+                    "timeout": {"type": int},
+                    "key": {"type": str},
+                    "cleartext_key": {"type": str},
+                }
+                host: str
+                """
+                Host IP address or name.
+                Combination of `host` and `vrf` should be unique.
+                """
+                groups: Groups
+                """
+                List of Tacacs group names.
+                The group names 'radius', 'tacacs+' and 'ldap' are reserved by EOS and
+                must not be used.
+
+                Subclass of AvdList with `str` items.
+                """
+                vrf: str | None
+                """
+                VRF name.
+                The value will be interpreted according to these rules:
+                - `use_mgmt_interface_vrf` will
+                configure the TACACS host under the VRF set with `mgmt_interface_vrf`.
+                  An error will be raised if
+                `mgmt_ip` or `ipv6_mgmt_ip` are not configured for the device.
+                - `use_inband_mgmt_vrf` will
+                configure the TACACS host under the VRF set with `inband_mgmt_vrf`.
+                  An error will be raised if
+                inband management is not configured for the device.
+                - `use_default_mgmt_method_vrf` will configure
+                the VRF and source-interface for one of the two options above depending on the value of
+                `default_mgmt_method`.
+                - Any other string will be used directly as the VRF name.
+                """
+                timeout: int | None
+                """Timeout in seconds."""
+                key: str | None
+                """
+                Encrypted Type 7 key.
+                Takes precedence over `cleartext_key` if both are provided.
+                Either `key` or
+                `cleartext_key` must be set to render the configuration;
+                otherwise, an error will be raised.
+                """
+                cleartext_key: str | None
+                """
+                Plaintext password that will be encrypted to Type 7 by AVD.
+                To protect the password at rest it is
+                strongly recommended to make use of a vault or similar.
+                Either `key` or `cleartext_key` must be set
+                to render the configuration;
+                otherwise, an error will be raised.
+                """
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        host: str | UndefinedType = Undefined,
+                        groups: Groups | UndefinedType = Undefined,
+                        vrf: str | UndefinedType | None = Undefined,
+                        timeout: int | UndefinedType | None = Undefined,
+                        key: str | UndefinedType | None = Undefined,
+                        cleartext_key: str | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        ServersItem.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            host:
+                               Host IP address or name.
+                               Combination of `host` and `vrf` should be unique.
+                            groups:
+                               List of Tacacs group names.
+                               The group names 'radius', 'tacacs+' and 'ldap' are reserved by EOS and
+                               must not be used.
+
+                               Subclass of AvdList with `str` items.
+                            vrf:
+                               VRF name.
+                               The value will be interpreted according to these rules:
+                               - `use_mgmt_interface_vrf` will
+                               configure the TACACS host under the VRF set with `mgmt_interface_vrf`.
+                                 An error will be raised if
+                               `mgmt_ip` or `ipv6_mgmt_ip` are not configured for the device.
+                               - `use_inband_mgmt_vrf` will
+                               configure the TACACS host under the VRF set with `inband_mgmt_vrf`.
+                                 An error will be raised if
+                               inband management is not configured for the device.
+                               - `use_default_mgmt_method_vrf` will configure
+                               the VRF and source-interface for one of the two options above depending on the value of
+                               `default_mgmt_method`.
+                               - Any other string will be used directly as the VRF name.
+                            timeout: Timeout in seconds.
+                            key:
+                               Encrypted Type 7 key.
+                               Takes precedence over `cleartext_key` if both are provided.
+                               Either `key` or
+                               `cleartext_key` must be set to render the configuration;
+                               otherwise, an error will be raised.
+                            cleartext_key:
+                               Plaintext password that will be encrypted to Type 7 by AVD.
+                               To protect the password at rest it is
+                               strongly recommended to make use of a vault or similar.
+                               Either `key` or `cleartext_key` must be set
+                               to render the configuration;
+                               otherwise, an error will be raised.
+
+                        """
+
+            class Servers(AvdList[ServersItem]):
+                """Subclass of AvdList with `ServersItem` items."""
+
+            Servers._item_type = ServersItem
+
+            class VrfsItem(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"name": {"type": str}, "source_interface": {"type": str}}
+                name: str
+                """VRF Name."""
+                source_interface: str | None
+                """
+                Source interface to use for TACACS hosts in this VRF.
+                If not set, the source interface may be set
+                automatically when the TACACS server VRF is set to `use_mgmt_interface_vrf`, `use_inband_mgmt_vrf`
+                or `use_default_mgmt_method_vrf`.
+                If set for the VRFs defined by `mgmt_interface_vrf` or
+                `inband_mgmt_vrf`, this setting will take precedence.
+                """
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, name: str | UndefinedType = Undefined, source_interface: str | UndefinedType | None = Undefined) -> None:
+                        """
+                        VrfsItem.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            name: VRF Name.
+                            source_interface:
+                               Source interface to use for TACACS hosts in this VRF.
+                               If not set, the source interface may be set
+                               automatically when the TACACS server VRF is set to `use_mgmt_interface_vrf`, `use_inband_mgmt_vrf`
+                               or `use_default_mgmt_method_vrf`.
+                               If set for the VRFs defined by `mgmt_interface_vrf` or
+                               `inband_mgmt_vrf`, this setting will take precedence.
+
+                        """
+
+            class Vrfs(AvdIndexedList[str, VrfsItem]):
+                """Subclass of AvdIndexedList with `VrfsItem` items. Primary key is `name` (`str`)."""
+
+                _primary_key: ClassVar[str] = "name"
+
+            Vrfs._item_type = VrfsItem
+
+            class Policy(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"ignore_unknown_mandatory_attribute": {"type": bool, "default": False}}
+                ignore_unknown_mandatory_attribute: bool
+                """Default value: `False`"""
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, ignore_unknown_mandatory_attribute: bool | UndefinedType = Undefined) -> None:
+                        """
+                        Policy.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            ignore_unknown_mandatory_attribute: ignore_unknown_mandatory_attribute
+
+                        """
+
+            _fields: ClassVar[dict] = {"servers": {"type": Servers}, "vrfs": {"type": Vrfs}, "policy": {"type": Policy}}
+            servers: Servers
+            """Subclass of AvdList with `ServersItem` items."""
+            vrfs: Vrfs
+            """Subclass of AvdIndexedList with `VrfsItem` items. Primary key is `name` (`str`)."""
+            policy: Policy
+            """Subclass of AvdModel."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self, *, servers: Servers | UndefinedType = Undefined, vrfs: Vrfs | UndefinedType = Undefined, policy: Policy | UndefinedType = Undefined
+                ) -> None:
+                    """
+                    Tacacs.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        servers: Subclass of AvdList with `ServersItem` items.
+                        vrfs: Subclass of AvdIndexedList with `VrfsItem` items. Primary key is `name` (`str`).
+                        policy: Subclass of AvdModel.
+
+                    """
+
+        class Radius(AvdModel):
+            """Subclass of AvdModel."""
+
+            class ServersItem(AvdModel):
+                """Subclass of AvdModel."""
+
+                class Groups(AvdList[str]):
+                    """Subclass of AvdList with `str` items."""
+
+                Groups._item_type = str
+
+                _fields: ClassVar[dict] = {
+                    "host": {"type": str},
+                    "groups": {"type": Groups},
+                    "vrf": {"type": str},
+                    "timeout": {"type": int},
+                    "retransmit": {"type": int},
+                    "key": {"type": str},
+                    "cleartext_key": {"type": str},
+                    "tls": {"type": EosCliConfigGen.RadiusServer.ServersItem.Tls},
+                }
+                host: str
+                """
+                Host IP address or name.
+                Multiple servers with the same hostname/IP address can be configured for
+                TLS and no TLS.
+                """
+                groups: Groups
+                """
+                List of Radius group names.
+                The group names 'radius', 'tacacs+' and 'ldap' are reserved by EOS and
+                must not be used.
+
+                Subclass of AvdList with `str` items.
+                """
+                vrf: str | None
+                """
+                VRF name.
+                The value will be interpreted according to these rules:
+                - `use_mgmt_interface_vrf` will
+                configure the Radius host under the VRF set with `mgmt_interface_vrf`.
+                  An error will be raised if
+                `mgmt_ip` or `ipv6_mgmt_ip` are not configured for the device.
+                - `use_inband_mgmt_vrf` will
+                configure the Radius host under the VRF set with `inband_mgmt_vrf`.
+                  An error will be raised if
+                inband management is not configured for the device.
+                - `use_default_mgmt_method_vrf` will configure
+                the VRF and source-interface for one of the two options above depending on the value of
+                `default_mgmt_method`.
+                - Any other string will be used directly as the VRF name.
+                """
+                timeout: int | None
+                retransmit: int | None
+                key: str | None
+                """
+                Encrypted type-7 key.
+                Takes precedence over `cleartext_key`.
+                """
+                cleartext_key: str | None
+                """
+                Cleartext password.
+                Encrypted to Type 7 by AVD.
+                To protect the password at rest it is strongly
+                recommended to make use of a vault or similar.
+                """
+                tls: EosCliConfigGen.RadiusServer.ServersItem.Tls
+                """
+                When TLS is configured, `key` and `cleartext_key` are ignored.
+                For proper functionality to render
+                TLS settings on the
+                server group member entry, set `avd_design_future.fix_radius_server_group_tls:
+                true`.
+                """
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        host: str | UndefinedType = Undefined,
+                        groups: Groups | UndefinedType = Undefined,
+                        vrf: str | UndefinedType | None = Undefined,
+                        timeout: int | UndefinedType | None = Undefined,
+                        retransmit: int | UndefinedType | None = Undefined,
+                        key: str | UndefinedType | None = Undefined,
+                        cleartext_key: str | UndefinedType | None = Undefined,
+                        tls: EosCliConfigGen.RadiusServer.ServersItem.Tls | UndefinedType = Undefined,
+                    ) -> None:
+                        """
+                        ServersItem.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            host:
+                               Host IP address or name.
+                               Multiple servers with the same hostname/IP address can be configured for
+                               TLS and no TLS.
+                            groups:
+                               List of Radius group names.
+                               The group names 'radius', 'tacacs+' and 'ldap' are reserved by EOS and
+                               must not be used.
+
+                               Subclass of AvdList with `str` items.
+                            vrf:
+                               VRF name.
+                               The value will be interpreted according to these rules:
+                               - `use_mgmt_interface_vrf` will
+                               configure the Radius host under the VRF set with `mgmt_interface_vrf`.
+                                 An error will be raised if
+                               `mgmt_ip` or `ipv6_mgmt_ip` are not configured for the device.
+                               - `use_inband_mgmt_vrf` will
+                               configure the Radius host under the VRF set with `inband_mgmt_vrf`.
+                                 An error will be raised if
+                               inband management is not configured for the device.
+                               - `use_default_mgmt_method_vrf` will configure
+                               the VRF and source-interface for one of the two options above depending on the value of
+                               `default_mgmt_method`.
+                               - Any other string will be used directly as the VRF name.
+                            timeout: timeout
+                            retransmit: retransmit
+                            key:
+                               Encrypted type-7 key.
+                               Takes precedence over `cleartext_key`.
+                            cleartext_key:
+                               Cleartext password.
+                               Encrypted to Type 7 by AVD.
+                               To protect the password at rest it is strongly
+                               recommended to make use of a vault or similar.
+                            tls:
+                               When TLS is configured, `key` and `cleartext_key` are ignored.
+                               For proper functionality to render
+                               TLS settings on the
+                               server group member entry, set `avd_design_future.fix_radius_server_group_tls:
+                               true`.
+
+                        """
+
+            class Servers(AvdList[ServersItem]):
+                """Subclass of AvdList with `ServersItem` items."""
+
+            Servers._item_type = ServersItem
+
+            class VrfsItem(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"name": {"type": str}, "source_interface": {"type": str}}
+                name: str
+                """VRF Name."""
+                source_interface: str | None
+                """
+                Source interface to use for RADIUS hosts in this VRF.
+                If not set, the source interface may be set
+                automatically when the RADIUS server VRF is set to `use_mgmt_interface_vrf`, `use_inband_mgmt_vrf`
+                or `use_default_mgmt_method_vrf`.
+                If set for the VRFs defined by `mgmt_interface_vrf` or
+                `inband_mgmt_vrf`, this setting will take precedence.
+                """
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, name: str | UndefinedType = Undefined, source_interface: str | UndefinedType | None = Undefined) -> None:
+                        """
+                        VrfsItem.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            name: VRF Name.
+                            source_interface:
+                               Source interface to use for RADIUS hosts in this VRF.
+                               If not set, the source interface may be set
+                               automatically when the RADIUS server VRF is set to `use_mgmt_interface_vrf`, `use_inband_mgmt_vrf`
+                               or `use_default_mgmt_method_vrf`.
+                               If set for the VRFs defined by `mgmt_interface_vrf` or
+                               `inband_mgmt_vrf`, this setting will take precedence.
+
+                        """
+
+            class Vrfs(AvdIndexedList[str, VrfsItem]):
+                """Subclass of AvdIndexedList with `VrfsItem` items. Primary key is `name` (`str`)."""
+
+                _primary_key: ClassVar[str] = "name"
+
+            Vrfs._item_type = VrfsItem
+
+            _fields: ClassVar[dict] = {"servers": {"type": Servers}, "vrfs": {"type": Vrfs}}
+            servers: Servers
+            """Subclass of AvdList with `ServersItem` items."""
+            vrfs: Vrfs
+            """Subclass of AvdIndexedList with `VrfsItem` items. Primary key is `name` (`str`)."""
+
+            if TYPE_CHECKING:
+
+                def __init__(self, *, servers: Servers | UndefinedType = Undefined, vrfs: Vrfs | UndefinedType = Undefined) -> None:
+                    """
+                    Radius.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        servers: Subclass of AvdList with `ServersItem` items.
+                        vrfs: Subclass of AvdIndexedList with `VrfsItem` items. Primary key is `name` (`str`).
+
+                    """
+
+        class Authentication(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {
+                "login": {"type": EosCliConfigGen.AaaAuthentication.Login},
+                "enable": {"type": EosCliConfigGen.AaaAuthentication.Enable},
+                "policies": {"type": EosCliConfigGen.AaaAuthentication.Policies},
+            }
+            login: EosCliConfigGen.AaaAuthentication.Login
+            enable: EosCliConfigGen.AaaAuthentication.Enable
+            policies: EosCliConfigGen.AaaAuthentication.Policies
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    login: EosCliConfigGen.AaaAuthentication.Login | UndefinedType = Undefined,
+                    enable: EosCliConfigGen.AaaAuthentication.Enable | UndefinedType = Undefined,
+                    policies: EosCliConfigGen.AaaAuthentication.Policies | UndefinedType = Undefined,
+                ) -> None:
+                    """
+                    Authentication.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        login: login
+                        enable: enable
+                        policies: policies
+
+                    """
+
+        class Authorization(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {
+                "policy": {"type": EosCliConfigGen.AaaAuthorization.Policy},
+                "exec": {"type": EosCliConfigGen.AaaAuthorization.Exec},
+                "config_commands": {"type": bool},
+                "serial_console": {"type": bool},
+                "commands": {"type": EosCliConfigGen.AaaAuthorization.Commands},
+            }
+            policy: EosCliConfigGen.AaaAuthorization.Policy
+            exec: EosCliConfigGen.AaaAuthorization.Exec
+            config_commands: bool | None
+            serial_console: bool | None
+            commands: EosCliConfigGen.AaaAuthorization.Commands
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    policy: EosCliConfigGen.AaaAuthorization.Policy | UndefinedType = Undefined,
+                    exec: EosCliConfigGen.AaaAuthorization.Exec | UndefinedType = Undefined,
+                    config_commands: bool | UndefinedType | None = Undefined,
+                    serial_console: bool | UndefinedType | None = Undefined,
+                    commands: EosCliConfigGen.AaaAuthorization.Commands | UndefinedType = Undefined,
+                ) -> None:
+                    """
+                    Authorization.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        policy: policy
+                        exec: exec
+                        config_commands: config_commands
+                        serial_console: serial_console
+                        commands: commands
+
+                    """
+
+        class Accounting(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {
+                "exec": {"type": EosCliConfigGen.AaaAccounting.Exec},
+                "system": {"type": EosCliConfigGen.AaaAccounting.System},
+                "commands": {"type": EosCliConfigGen.AaaAccounting.Commands},
+            }
+            exec: EosCliConfigGen.AaaAccounting.Exec
+            system: EosCliConfigGen.AaaAccounting.System
+            commands: EosCliConfigGen.AaaAccounting.Commands
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    exec: EosCliConfigGen.AaaAccounting.Exec | UndefinedType = Undefined,
+                    system: EosCliConfigGen.AaaAccounting.System | UndefinedType = Undefined,
+                    commands: EosCliConfigGen.AaaAccounting.Commands | UndefinedType = Undefined,
+                ) -> None:
+                    """
+                    Accounting.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        exec: exec
+                        system: system
+                        commands: commands
+
+                    """
+
+        class RootLogin(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"enabled": {"type": bool, "default": False}, "sha512_password": {"type": str}}
+            enabled: bool
+            """Default value: `False`"""
+            sha512_password: str | None
+
+            if TYPE_CHECKING:
+
+                def __init__(self, *, enabled: bool | UndefinedType = Undefined, sha512_password: str | UndefinedType | None = Undefined) -> None:
+                    """
+                    RootLogin.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        enabled: enabled
+                        sha512_password: sha512_password
+
+                    """
+
+        class LocalUsersItem(AvdModel):
+            """Subclass of AvdModel."""
+
+            PasswordType: TypeAlias = Literal["sha512"]
+            Shell: TypeAlias = Literal["/bin/bash", "/bin/sh", "/sbin/nologin"]
+            _fields: ClassVar[dict] = {
+                "name": {"type": str},
+                "sha512_password": {"type": str},
+                "cleartext_password": {"type": str},
+                "password_type": {"type": str, "default": "sha512"},
+                "disabled": {"type": bool},
+                "privilege": {"type": int},
+                "role": {"type": str},
+                "no_password": {"type": bool},
+                "ssh_key": {"type": str},
+                "secondary_ssh_key": {"type": str},
+                "shell": {"type": str},
+            }
+            name: str
+            """Username."""
+            sha512_password: str | None
+            """
+            SHA512 Hash of Password.
+            Takes precedence over `cleartext_password`.
+            This variable is sensitive and
+            SHOULD be configured using some vault mechanism.
+            """
+            cleartext_password: str | None
+            """
+            Cleartext user password.
+            Encrypted using `password_type` by AVD.
+            This variable is sensitive and
+            SHOULD be configured using some vault mechanism.
+            """
+            password_type: PasswordType
+            """Default value: `"sha512"`"""
+            disabled: bool | None
+            """
+            If true, the user will be removed and all other settings are ignored.
+            Useful for removing the
+            default "admin" user.
+            """
+            privilege: int | None
+            """Initial privilege level with local EXEC authorization."""
+            role: str | None
+            """EOS RBAC Role to be assigned to the user such as "network-admin" or "network-operator"."""
+            no_password: bool | None
+            """
+            If set a password will not be configured for this user. "sha512_password" MUST not be defined for
+            this user.
+            """
+            ssh_key: str | None
+            secondary_ssh_key: str | None
+            shell: Shell | None
+            """Specify shell for the user."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    name: str | UndefinedType = Undefined,
+                    sha512_password: str | UndefinedType | None = Undefined,
+                    cleartext_password: str | UndefinedType | None = Undefined,
+                    password_type: PasswordType | UndefinedType = Undefined,
+                    disabled: bool | UndefinedType | None = Undefined,
+                    privilege: int | UndefinedType | None = Undefined,
+                    role: str | UndefinedType | None = Undefined,
+                    no_password: bool | UndefinedType | None = Undefined,
+                    ssh_key: str | UndefinedType | None = Undefined,
+                    secondary_ssh_key: str | UndefinedType | None = Undefined,
+                    shell: Shell | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    LocalUsersItem.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        name: Username.
+                        sha512_password:
+                           SHA512 Hash of Password.
+                           Takes precedence over `cleartext_password`.
+                           This variable is sensitive and
+                           SHOULD be configured using some vault mechanism.
+                        cleartext_password:
+                           Cleartext user password.
+                           Encrypted using `password_type` by AVD.
+                           This variable is sensitive and
+                           SHOULD be configured using some vault mechanism.
+                        password_type: password_type
+                        disabled:
+                           If true, the user will be removed and all other settings are ignored.
+                           Useful for removing the
+                           default "admin" user.
+                        privilege: Initial privilege level with local EXEC authorization.
+                        role: EOS RBAC Role to be assigned to the user such as "network-admin" or "network-operator".
+                        no_password:
+                           If set a password will not be configured for this user. "sha512_password" MUST not be defined for
+                           this user.
+                        ssh_key: ssh_key
+                        secondary_ssh_key: secondary_ssh_key
+                        shell: Specify shell for the user.
+
+                    """
+
+        class LocalUsers(AvdIndexedList[str, LocalUsersItem]):
+            """Subclass of AvdIndexedList with `LocalUsersItem` items. Primary key is `name` (`str`)."""
+
+            _primary_key: ClassVar[str] = "name"
+
+        LocalUsers._item_type = LocalUsersItem
+
+        _fields: ClassVar[dict] = {
+            "profile": {"type": str},
+            "parent_profile": {"type": str},
+            "enable_password": {"type": EnablePassword},
+            "tacacs": {"type": Tacacs},
+            "radius": {"type": Radius},
+            "authentication": {"type": Authentication},
+            "authorization": {"type": Authorization},
+            "accounting": {"type": Accounting},
+            "root_login": {"type": RootLogin},
+            "local_users": {"type": LocalUsers},
+        }
+        profile: str
+        """AAA settings profile name."""
+        parent_profile: str | None
+        """
+        Inherit settings from a parent profile defined under `aaa_settings_profiles`.
+        The settings from this
+        profile override settings inherited from the parent profile.
+        """
+        enable_password: EnablePassword
+        """Subclass of AvdModel."""
+        tacacs: Tacacs
+        """Subclass of AvdModel."""
+        radius: Radius
+        """Subclass of AvdModel."""
+        authentication: Authentication
+        """Subclass of AvdModel."""
+        authorization: Authorization
+        """Subclass of AvdModel."""
+        accounting: Accounting
+        """Subclass of AvdModel."""
+        root_login: RootLogin
+        """Subclass of AvdModel."""
+        local_users: LocalUsers
+        """Subclass of AvdIndexedList with `LocalUsersItem` items. Primary key is `name` (`str`)."""
+
+        if TYPE_CHECKING:
+
+            def __init__(
+                self,
+                *,
+                profile: str | UndefinedType = Undefined,
+                parent_profile: str | UndefinedType | None = Undefined,
+                enable_password: EnablePassword | UndefinedType = Undefined,
+                tacacs: Tacacs | UndefinedType = Undefined,
+                radius: Radius | UndefinedType = Undefined,
+                authentication: Authentication | UndefinedType = Undefined,
+                authorization: Authorization | UndefinedType = Undefined,
+                accounting: Accounting | UndefinedType = Undefined,
+                root_login: RootLogin | UndefinedType = Undefined,
+                local_users: LocalUsers | UndefinedType = Undefined,
+            ) -> None:
+                """
+                AaaSettingsProfilesItem.
+
+
+                Subclass of AvdModel.
+
+                Args:
+                    profile: AAA settings profile name.
+                    parent_profile:
+                       Inherit settings from a parent profile defined under `aaa_settings_profiles`.
+                       The settings from this
+                       profile override settings inherited from the parent profile.
+                    enable_password: Subclass of AvdModel.
+                    tacacs: Subclass of AvdModel.
+                    radius: Subclass of AvdModel.
+                    authentication: Subclass of AvdModel.
+                    authorization: Subclass of AvdModel.
+                    accounting: Subclass of AvdModel.
+                    root_login: Subclass of AvdModel.
+                    local_users: Subclass of AvdIndexedList with `LocalUsersItem` items. Primary key is `name` (`str`).
+
+                """
+
+    class AaaSettingsProfiles(AvdIndexedList[str, AaaSettingsProfilesItem]):
+        """Subclass of AvdIndexedList with `AaaSettingsProfilesItem` items. Primary key is `profile` (`str`)."""
+
+        _primary_key: ClassVar[str] = "profile"
+
+    AaaSettingsProfiles._item_type = AaaSettingsProfilesItem
+
     class AddressLockingSettings(AvdModel):
         """Subclass of AvdModel."""
 
@@ -950,6 +1770,7 @@ class EosDesigns(EosDesignsRootModel):
         _fields: ClassVar[dict] = {
             "local_interface": {"type": str},
             "dhcp_server_interfaces": {"type": DhcpServerInterfaces},
+            "auto_dhcp_server_interfaces": {"type": bool, "default": False},
             "dhcp_servers_ipv4": {"type": DhcpServersIpv4},
             "disabled": {"type": bool},
             "leases": {"type": Leases},
@@ -969,7 +1790,7 @@ class EosDesigns(EosDesignsRootModel):
           - Any other string will be used directly as the local interface.
         When
         `avd_design_future.fix_address_locking_dhcp_server_interfaces` is `true`, this setting is mutually
-        exclusive with `dhcp_server_interfaces`.
+        exclusive with `dhcp_server_interfaces` and `auto_dhcp_server_interfaces`.
         """
         dhcp_server_interfaces: DhcpServerInterfaces
         """
@@ -978,10 +1799,26 @@ class EosDesigns(EosDesignsRootModel):
         `avd_design_future.fix_address_locking_dhcp_server_interfaces: true`. Otherwise this setting is
         ignored.
         When enabled, this setting is mutually exclusive with `local_interface`.
-        Requires EOS
-        version 4.36 or later.
+        When
+        `auto_dhcp_server_interfaces` is also enabled, the interfaces from this list are merged with the
+        auto-detected interfaces.
+        Requires EOS version 4.36 or later.
 
         Subclass of AvdList with `str` items.
+        """
+        auto_dhcp_server_interfaces: bool
+        """
+        When enabled, automatically populates the DHCP server interfaces with all L2 uplinks (Ethernet or
+        Port-Channel) and the MLAG Port-Channel (if applicable).
+        Requires
+        `avd_design_future.fix_address_locking_dhcp_server_interfaces: true`. Otherwise this setting is
+        ignored.
+        When enabled, this setting is mutually exclusive with `local_interface`.
+        Any interfaces
+        manually specified in `dhcp_server_interfaces` are merged with the auto-detected interfaces.
+        Requires EOS version 4.36 or later.
+
+        Default value: `False`
         """
         dhcp_servers_ipv4: DhcpServersIpv4
         """Subclass of AvdList with `str` items."""
@@ -1001,6 +1838,7 @@ class EosDesigns(EosDesignsRootModel):
                 *,
                 local_interface: str | UndefinedType | None = Undefined,
                 dhcp_server_interfaces: DhcpServerInterfaces | UndefinedType = Undefined,
+                auto_dhcp_server_interfaces: bool | UndefinedType = Undefined,
                 dhcp_servers_ipv4: DhcpServersIpv4 | UndefinedType = Undefined,
                 disabled: bool | UndefinedType | None = Undefined,
                 leases: Leases | UndefinedType = Undefined,
@@ -1026,17 +1864,29 @@ class EosDesigns(EosDesignsRootModel):
                          - Any other string will be used directly as the local interface.
                        When
                        `avd_design_future.fix_address_locking_dhcp_server_interfaces` is `true`, this setting is mutually
-                       exclusive with `dhcp_server_interfaces`.
+                       exclusive with `dhcp_server_interfaces` and `auto_dhcp_server_interfaces`.
                     dhcp_server_interfaces:
                        The list of interfaces connected to the DHCP server.
                        Requires
                        `avd_design_future.fix_address_locking_dhcp_server_interfaces: true`. Otherwise this setting is
                        ignored.
                        When enabled, this setting is mutually exclusive with `local_interface`.
-                       Requires EOS
-                       version 4.36 or later.
+                       When
+                       `auto_dhcp_server_interfaces` is also enabled, the interfaces from this list are merged with the
+                       auto-detected interfaces.
+                       Requires EOS version 4.36 or later.
 
                        Subclass of AvdList with `str` items.
+                    auto_dhcp_server_interfaces:
+                       When enabled, automatically populates the DHCP server interfaces with all L2 uplinks (Ethernet or
+                       Port-Channel) and the MLAG Port-Channel (if applicable).
+                       Requires
+                       `avd_design_future.fix_address_locking_dhcp_server_interfaces: true`. Otherwise this setting is
+                       ignored.
+                       When enabled, this setting is mutually exclusive with `local_interface`.
+                       Any interfaces
+                       manually specified in `dhcp_server_interfaces` are merged with the auto-detected interfaces.
+                       Requires EOS version 4.36 or later.
                     dhcp_servers_ipv4: Subclass of AvdList with `str` items.
                     disabled: Disable IP locking on configured ports.
                     leases: Subclass of AvdList with `LeasesItem` items.
@@ -1054,6 +1904,8 @@ class EosDesigns(EosDesignsRootModel):
             "accept_dhcp_default_route_for_inband_mgmt_ip_dhcp": {"type": bool, "default": False},
             "allow_recursive_profile_inheritance": {"type": bool, "default": False},
             "configure_inband_mgmt_ipv6_vrf": {"type": bool, "default": False},
+            "configure_management_eapi_ipv4_acl_from_catalog": {"type": bool, "default": False},
+            "configure_snmp_settings_vrfs_ipv4_acl_from_catalog": {"type": bool, "default": False},
             "consistent_uplink_vlans": {"type": bool, "default": False},
             "fix_address_locking_dhcp_server_interfaces": {"type": bool, "default": False},
             "fix_match_ipv6_prefix_list_on_mlag_route_map": {"type": bool, "default": False},
@@ -1068,7 +1920,11 @@ class EosDesigns(EosDesignsRootModel):
             "raise_for_port_channels_without_members": {"type": bool, "default": False},
             "raise_for_underlay_router_with_uplink_type_port_channel": {"type": bool, "default": False},
             "remove_redundant_ipv4_unicast_for_peer_groups": {"type": bool, "default": False},
+            "sort_snmp_acls_and_local_interfaces_by_vrf": {"type": bool, "default": False},
             "only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used": {"type": bool, "default": False},
+            "configure_monitor_session_ipv4_acl_from_catalog": {"type": bool, "default": False},
+            "configure_monitor_session_mac_acl_from_catalog": {"type": bool, "default": False},
+            "configure_ssh_settings_vrfs_ipv4_acl_from_catalog": {"type": bool, "default": False},
         }
         accept_dhcp_default_route_for_mgmt_ip_dhcp: bool
         """
@@ -1109,6 +1965,31 @@ class EosDesigns(EosDesignsRootModel):
 
         Default value: `False`
         """
+        configure_management_eapi_ipv4_acl_from_catalog: bool
+        """
+        Available from AVD 6.6.0.
+        Configure ACLs referenced by `management_eapi.vrfs[].ipv4_acl` from
+        `ipv4_acls` for enabled eAPI VRFs.
+        An error will be raised if the referenced ACL is not defined
+        under `ipv4_acls`.
+        If the referenced ACL is a standard ACL, use
+        `management_eapi.vrfs[].ipv4_standard_acl` instead.
+
+        Default value: `False`
+        """
+        configure_snmp_settings_vrfs_ipv4_acl_from_catalog: bool
+        """
+        Available from AVD 6.6.0.
+        Configure ACLs referenced by `snmp_settings.vrfs[].ipv4_acl` from
+        `ipv4_acls`.
+        Applies to all VRFs where `snmp_settings.vrfs[].enable` is set.
+        An error will be raised
+        if the referenced ACL is not defined under `ipv4_acls`.
+        If the referenced ACL is a standard ACL, use
+        `snmp_settings.vrfs[].ipv4_standard_acl` instead.
+
+        Default value: `False`
+        """
         consistent_uplink_vlans: bool
         """
         Available from AVD 6.2.0.
@@ -1122,9 +2003,10 @@ class EosDesigns(EosDesignsRootModel):
         fix_address_locking_dhcp_server_interfaces: bool
         """
         Available from AVD 6.4.0.
-        Fix support for `address_locking_settings.dhcp_server_interfaces`.
-        When
-        enabled, `address_locking_settings.dhcp_server_interfaces` and
+        Fix support for `address_locking_settings.dhcp_server_interfaces` and
+        `address_locking_settings.auto_dhcp_server_interfaces`.
+        When enabled, `address_locking_settings.dhcp
+        _server_interfaces`/`address_locking_settings.auto_dhcp_server_interfaces` and
         `address_locking_settings.local_interface` are mutually exclusive.
 
         Default value: `False`
@@ -1259,6 +2141,14 @@ class EosDesigns(EosDesignsRootModel):
 
         Default value: `False`
         """
+        sort_snmp_acls_and_local_interfaces_by_vrf: bool
+        """
+        Available from AVD 6.5.0.
+        Sort SNMP ACLs and local interfaces by VRF name in the generated
+        configuration.
+
+        Default value: `False`
+        """
         only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used: bool
         """
         Available from AVD 6.5.0.
@@ -1275,6 +2165,38 @@ class EosDesigns(EosDesignsRootModel):
 
         Default value: `False`
         """
+        configure_monitor_session_ipv4_acl_from_catalog: bool
+        """
+        Available from AVD 6.6.0.
+        When enabled, raise an error if a monitor-session access group of type
+        `ip` references an ACL missing from `ipv4_acls`.
+        Configure the referenced ACL definition from
+        `ipv4_acls` for access groups of type `ip`.
+
+        Default value: `False`
+        """
+        configure_monitor_session_mac_acl_from_catalog: bool
+        """
+        Available from AVD 6.6.0.
+        When enabled, raise an error if a monitor-session access group of type
+        `mac` references an ACL missing from `mac_acls`.
+        Configure the referenced ACL definition from
+        `mac_acls` for access groups of type `mac`.
+
+        Default value: `False`
+        """
+        configure_ssh_settings_vrfs_ipv4_acl_from_catalog: bool
+        """
+        Available from AVD 6.6.0.
+        Configure ACLs referenced by `ssh_settings.vrfs[].ipv4_acl` from
+        `ipv4_acls` for enabled SSH VRFs.
+        An error will be raised if the referenced ACL is not defined under
+        `ipv4_acls`.
+        If the referenced ACL is a standard ACL, use `ssh_settings.vrfs[].ipv4_standard_acl`
+        instead.
+
+        Default value: `False`
+        """
 
         if TYPE_CHECKING:
 
@@ -1286,6 +2208,8 @@ class EosDesigns(EosDesignsRootModel):
                 accept_dhcp_default_route_for_inband_mgmt_ip_dhcp: bool | UndefinedType = Undefined,
                 allow_recursive_profile_inheritance: bool | UndefinedType = Undefined,
                 configure_inband_mgmt_ipv6_vrf: bool | UndefinedType = Undefined,
+                configure_management_eapi_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
+                configure_snmp_settings_vrfs_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
                 consistent_uplink_vlans: bool | UndefinedType = Undefined,
                 fix_address_locking_dhcp_server_interfaces: bool | UndefinedType = Undefined,
                 fix_match_ipv6_prefix_list_on_mlag_route_map: bool | UndefinedType = Undefined,
@@ -1300,7 +2224,11 @@ class EosDesigns(EosDesignsRootModel):
                 raise_for_port_channels_without_members: bool | UndefinedType = Undefined,
                 raise_for_underlay_router_with_uplink_type_port_channel: bool | UndefinedType = Undefined,
                 remove_redundant_ipv4_unicast_for_peer_groups: bool | UndefinedType = Undefined,
+                sort_snmp_acls_and_local_interfaces_by_vrf: bool | UndefinedType = Undefined,
                 only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used: bool | UndefinedType = Undefined,
+                configure_monitor_session_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
+                configure_monitor_session_mac_acl_from_catalog: bool | UndefinedType = Undefined,
+                configure_ssh_settings_vrfs_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
             ) -> None:
                 """
                 AvdDesignFuture.
@@ -1328,6 +2256,23 @@ class EosDesigns(EosDesignsRootModel):
                     configure_inband_mgmt_ipv6_vrf:
                        Available from AVD 6.2.0.
                        Configure `inband_mgmt_vrf` for IPv6 inband management.
+                    configure_management_eapi_ipv4_acl_from_catalog:
+                       Available from AVD 6.6.0.
+                       Configure ACLs referenced by `management_eapi.vrfs[].ipv4_acl` from
+                       `ipv4_acls` for enabled eAPI VRFs.
+                       An error will be raised if the referenced ACL is not defined
+                       under `ipv4_acls`.
+                       If the referenced ACL is a standard ACL, use
+                       `management_eapi.vrfs[].ipv4_standard_acl` instead.
+                    configure_snmp_settings_vrfs_ipv4_acl_from_catalog:
+                       Available from AVD 6.6.0.
+                       Configure ACLs referenced by `snmp_settings.vrfs[].ipv4_acl` from
+                       `ipv4_acls`.
+                       Applies to all VRFs where `snmp_settings.vrfs[].enable` is set.
+                       An error will be raised
+                       if the referenced ACL is not defined under `ipv4_acls`.
+                       If the referenced ACL is a standard ACL, use
+                       `snmp_settings.vrfs[].ipv4_standard_acl` instead.
                     consistent_uplink_vlans:
                        Available from AVD 6.2.0.
                        Always configure Port-Channel uplinks with consistent 'switchport trunk
@@ -1336,9 +2281,10 @@ class EosDesigns(EosDesignsRootModel):
                        'uplink_switches'.
                     fix_address_locking_dhcp_server_interfaces:
                        Available from AVD 6.4.0.
-                       Fix support for `address_locking_settings.dhcp_server_interfaces`.
-                       When
-                       enabled, `address_locking_settings.dhcp_server_interfaces` and
+                       Fix support for `address_locking_settings.dhcp_server_interfaces` and
+                       `address_locking_settings.auto_dhcp_server_interfaces`.
+                       When enabled, `address_locking_settings.dhcp
+                       _server_interfaces`/`address_locking_settings.auto_dhcp_server_interfaces` and
                        `address_locking_settings.local_interface` are mutually exclusive.
                     fix_match_ipv6_prefix_list_on_mlag_route_map:
                        Available from AVD 6.4.0.
@@ -1422,6 +2368,10 @@ class EosDesigns(EosDesignsRootModel):
                        Available from AVD 6.1.0.
                        Deactivate the IPv4 unicast Address Family for BGP Peer Groups only when
                        IPv4 is activated by default instead of always deactivating it.
+                    sort_snmp_acls_and_local_interfaces_by_vrf:
+                       Available from AVD 6.5.0.
+                       Sort SNMP ACLs and local interfaces by VRF name in the generated
+                       configuration.
                     only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used:
                        Available from AVD 6.5.0.
                        Configure OOB management VRF and OOB IPv4 static routes only when OOB
@@ -1434,6 +2384,26 @@ class EosDesigns(EosDesignsRootModel):
                        VRF.
                        - AVD renders OOB IPv4 static routes only when `mgmt_ip` is configured (and other existing
                        route prerequisites are met).
+                    configure_monitor_session_ipv4_acl_from_catalog:
+                       Available from AVD 6.6.0.
+                       When enabled, raise an error if a monitor-session access group of type
+                       `ip` references an ACL missing from `ipv4_acls`.
+                       Configure the referenced ACL definition from
+                       `ipv4_acls` for access groups of type `ip`.
+                    configure_monitor_session_mac_acl_from_catalog:
+                       Available from AVD 6.6.0.
+                       When enabled, raise an error if a monitor-session access group of type
+                       `mac` references an ACL missing from `mac_acls`.
+                       Configure the referenced ACL definition from
+                       `mac_acls` for access groups of type `mac`.
+                    configure_ssh_settings_vrfs_ipv4_acl_from_catalog:
+                       Available from AVD 6.6.0.
+                       Configure ACLs referenced by `ssh_settings.vrfs[].ipv4_acl` from
+                       `ipv4_acls` for enabled SSH VRFs.
+                       An error will be raised if the referenced ACL is not defined under
+                       `ipv4_acls`.
+                       If the referenced ACL is a standard ACL, use `ssh_settings.vrfs[].ipv4_standard_acl`
+                       instead.
 
                 """
 
@@ -2524,6 +3494,11 @@ class EosDesigns(EosDesignsRootModel):
 
             Descriptions._item_type = str
 
+            class SwitchIpv4Addresses(AvdList[str]):
+                """Subclass of AvdList with `str` items."""
+
+            SwitchIpv4Addresses._item_type = str
+
             class SubinterfacesItem(AvdModel):
                 """Subclass of AvdModel."""
 
@@ -3208,7 +4183,7 @@ class EosDesigns(EosDesignsRootModel):
                 "forced 40gfull",
                 "forced 50gfull",
             ]
-            Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone"]
+            Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone", "routed"]
             PhoneTrunkMode: TypeAlias = Literal["tagged", "untagged", "tagged phone", "untagged phone"]
 
             class TrunkGroups(AvdList[str]):
@@ -3392,270 +4367,50 @@ class EosDesigns(EosDesignsRootModel):
 
                 PortControl: TypeAlias = Literal["auto", "force-authorized", "force-unauthorized"]
 
-                class Pae(AvdModel):
-                    """Subclass of AvdModel."""
-
-                    Mode: TypeAlias = Literal["authenticator", "supplicant"]
-                    _fields: ClassVar[dict] = {"mode": {"type": str}, "supplicant_profile": {"type": str}}
-                    mode: Mode | None
-                    supplicant_profile: str | None
-                    """Supplicant profile name."""
-
-                    if TYPE_CHECKING:
-
-                        def __init__(
-                            self, *, mode: Mode | UndefinedType | None = Undefined, supplicant_profile: str | UndefinedType | None = Undefined
-                        ) -> None:
-                            """
-                            Pae.
-
-
-                            Subclass of AvdModel.
-
-                            Args:
-                                mode: mode
-                                supplicant_profile: Supplicant profile name.
-
-                            """
-
-                class HostMode(AvdModel):
-                    """Subclass of AvdModel."""
-
-                    Mode: TypeAlias = Literal["multi-host", "single-host"]
-                    _fields: ClassVar[dict] = {"mode": {"type": str}, "multi_host_authenticated": {"type": bool}}
-                    mode: Mode | None
-                    multi_host_authenticated: bool | None
-
-                    if TYPE_CHECKING:
-
-                        def __init__(
-                            self, *, mode: Mode | UndefinedType | None = Undefined, multi_host_authenticated: bool | UndefinedType | None = Undefined
-                        ) -> None:
-                            """
-                            HostMode.
-
-
-                            Subclass of AvdModel.
-
-                            Args:
-                                mode: mode
-                                multi_host_authenticated: multi_host_authenticated
-
-                            """
-
-                class MacBasedAuthentication(AvdModel):
-                    """Subclass of AvdModel."""
-
-                    _fields: ClassVar[dict] = {"enabled": {"type": bool}, "always": {"type": bool}, "host_mode_common": {"type": bool}}
-                    enabled: bool | None
-                    always: bool | None
-                    host_mode_common: bool | None
-
-                    if TYPE_CHECKING:
-
-                        def __init__(
-                            self,
-                            *,
-                            enabled: bool | UndefinedType | None = Undefined,
-                            always: bool | UndefinedType | None = Undefined,
-                            host_mode_common: bool | UndefinedType | None = Undefined,
-                        ) -> None:
-                            """
-                            MacBasedAuthentication.
-
-
-                            Subclass of AvdModel.
-
-                            Args:
-                                enabled: enabled
-                                always: always
-                                host_mode_common: host_mode_common
-
-                            """
-
-                class Timeout(AvdModel):
-                    """Subclass of AvdModel."""
-
-                    _fields: ClassVar[dict] = {
-                        "idle_host": {"type": int},
-                        "quiet_period": {"type": int},
-                        "reauth_period": {"type": str},
-                        "reauth_timeout_ignore": {"type": bool},
-                        "tx_period": {"type": int},
-                    }
-                    idle_host: int | None
-                    quiet_period: int | None
-                    reauth_period: str | None
-                    """Value can be 60-4294967295 or 'server'."""
-                    reauth_timeout_ignore: bool | None
-                    tx_period: int | None
-
-                    if TYPE_CHECKING:
-
-                        def __init__(
-                            self,
-                            *,
-                            idle_host: int | UndefinedType | None = Undefined,
-                            quiet_period: int | UndefinedType | None = Undefined,
-                            reauth_period: str | UndefinedType | None = Undefined,
-                            reauth_timeout_ignore: bool | UndefinedType | None = Undefined,
-                            tx_period: int | UndefinedType | None = Undefined,
-                        ) -> None:
-                            """
-                            Timeout.
-
-
-                            Subclass of AvdModel.
-
-                            Args:
-                                idle_host: idle_host
-                                quiet_period: quiet_period
-                                reauth_period: Value can be 60-4294967295 or 'server'.
-                                reauth_timeout_ignore: reauth_timeout_ignore
-                                tx_period: tx_period
-
-                            """
-
-                class Unauthorized(AvdModel):
-                    """Subclass of AvdModel."""
-
-                    _fields: ClassVar[dict] = {"access_vlan_membership_egress": {"type": bool}, "native_vlan_membership_egress": {"type": bool}}
-                    access_vlan_membership_egress: bool | None
-                    native_vlan_membership_egress: bool | None
-
-                    if TYPE_CHECKING:
-
-                        def __init__(
-                            self,
-                            *,
-                            access_vlan_membership_egress: bool | UndefinedType | None = Undefined,
-                            native_vlan_membership_egress: bool | UndefinedType | None = Undefined,
-                        ) -> None:
-                            """
-                            Unauthorized.
-
-
-                            Subclass of AvdModel.
-
-                            Args:
-                                access_vlan_membership_egress: access_vlan_membership_egress
-                                native_vlan_membership_egress: native_vlan_membership_egress
-
-                            """
-
-                class Eapol(AvdModel):
-                    """Subclass of AvdModel."""
-
-                    class AuthenticationFailureFallbackMba(AvdModel):
-                        """Subclass of AvdModel."""
-
-                        _fields: ClassVar[dict] = {"enabled": {"type": bool}, "timeout": {"type": int}}
-                        enabled: bool | None
-                        timeout: int | None
-
-                        if TYPE_CHECKING:
-
-                            def __init__(self, *, enabled: bool | UndefinedType | None = Undefined, timeout: int | UndefinedType | None = Undefined) -> None:
-                                """
-                                AuthenticationFailureFallbackMba.
-
-
-                                Subclass of AvdModel.
-
-                                Args:
-                                    enabled: enabled
-                                    timeout: timeout
-
-                                """
-
-                    _fields: ClassVar[dict] = {"disabled": {"type": bool}, "authentication_failure_fallback_mba": {"type": AuthenticationFailureFallbackMba}}
-                    disabled: bool | None
-                    authentication_failure_fallback_mba: AuthenticationFailureFallbackMba
-                    """Subclass of AvdModel."""
-
-                    if TYPE_CHECKING:
-
-                        def __init__(
-                            self,
-                            *,
-                            disabled: bool | UndefinedType | None = Undefined,
-                            authentication_failure_fallback_mba: AuthenticationFailureFallbackMba | UndefinedType = Undefined,
-                        ) -> None:
-                            """
-                            Eapol.
-
-
-                            Subclass of AvdModel.
-
-                            Args:
-                                disabled: disabled
-                                authentication_failure_fallback_mba: Subclass of AvdModel.
-
-                            """
-
                 class Aaa(AvdModel):
                     """Subclass of AvdModel."""
 
                     class Unresponsive(AvdModel):
                         """Subclass of AvdModel."""
 
-                        EapResponse: TypeAlias = Literal["success", "disabled"]
-
                         class Action(AvdModel):
                             """Subclass of AvdModel."""
 
-                            class CachedResultsTimeout(AvdModel):
-                                """Subclass of AvdModel."""
-
-                                TimeDurationUnit: TypeAlias = Literal["days", "hours", "minutes", "seconds"]
-                                _fields: ClassVar[dict] = {"time_duration": {"type": int}, "time_duration_unit": {"type": str}}
-                                time_duration: int
-                                """
-                                Enable caching for a specific duration -
-                                <1-10000>      duration in days
-                                <1-14400000>   duration in
-                                minutes
-                                <1-240000>     duration in hours
-                                <1-864000000>  duration in seconds
-                                """
-                                time_duration_unit: TimeDurationUnit
-
-                                if TYPE_CHECKING:
-
-                                    def __init__(
-                                        self,
-                                        *,
-                                        time_duration: int | UndefinedType = Undefined,
-                                        time_duration_unit: TimeDurationUnit | UndefinedType = Undefined,
-                                    ) -> None:
-                                        """
-                                        CachedResultsTimeout.
-
-
-                                        Subclass of AvdModel.
-
-                                        Args:
-                                            time_duration:
-                                               Enable caching for a specific duration -
-                                               <1-10000>      duration in days
-                                               <1-14400000>   duration in
-                                               minutes
-                                               <1-240000>     duration in hours
-                                               <1-864000000>  duration in seconds
-                                            time_duration_unit: time_duration_unit
-
-                                        """
-
                             _fields: ClassVar[dict] = {
+                                "traffic_allow_ipv4_acl": {"type": str},
+                                "traffic_allow_ipv4_standard_acl": {"type": str},
                                 "traffic_allow_access_list": {"type": str},
                                 "apply_alternate": {"type": bool},
                                 "traffic_allow_vlan": {"type": int},
                                 "apply_cached_results": {"type": bool},
-                                "cached_results_timeout": {"type": CachedResultsTimeout},
+                                "cached_results_timeout": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout},
                                 "traffic_allow": {"type": bool},
                             }
+                            traffic_allow_ipv4_acl: str | None
+                            """
+                            Name of the IPv4 extended access-list to apply when AAA times out.
+                            The access-list must be defined
+                            under `ipv4_acls` and its definition is configured on devices where it is referenced.
+                            Field
+                            substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                            Mutually exclusive
+                            with `traffic_allow_ipv4_standard_acl` or deprecated `traffic_allow_access_list`.
+                            Setting both
+                            raises an error.
+                            """
+                            traffic_allow_ipv4_standard_acl: str | None
+                            """
+                            Name of the IPv4 standard access-list to apply when AAA times out.
+                            The access-list must be defined
+                            under `ipv4_standard_acls` and its definition is configured on devices where it is referenced.
+                            Field
+                            substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                            Mutually exclusive
+                            with `traffic_allow_ipv4_acl` or `traffic_allow_access_list`.
+                            Setting both raises an error.
+                            """
                             traffic_allow_access_list: str | None
-                            """Name of standard access-list to apply when AAA times out."""
+                            """Name of IPv4 access-list to apply when AAA times out."""
                             apply_alternate: bool | None
                             """
                             Apply alternate action if primary action fails.
@@ -3665,8 +4420,7 @@ class EosDesigns(EosDesignsRootModel):
                             traffic_allow_vlan: int | None
                             apply_cached_results: bool | None
                             """Use results from a previous AAA response."""
-                            cached_results_timeout: CachedResultsTimeout
-                            """Subclass of AvdModel."""
+                            cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout
                             traffic_allow: bool | None
                             """Set action for supplicant traffic when AAA times out."""
 
@@ -3675,11 +4429,13 @@ class EosDesigns(EosDesignsRootModel):
                                 def __init__(
                                     self,
                                     *,
+                                    traffic_allow_ipv4_acl: str | UndefinedType | None = Undefined,
+                                    traffic_allow_ipv4_standard_acl: str | UndefinedType | None = Undefined,
                                     traffic_allow_access_list: str | UndefinedType | None = Undefined,
                                     apply_alternate: bool | UndefinedType | None = Undefined,
                                     traffic_allow_vlan: int | UndefinedType | None = Undefined,
                                     apply_cached_results: bool | UndefinedType | None = Undefined,
-                                    cached_results_timeout: CachedResultsTimeout | UndefinedType = Undefined,
+                                    cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout | UndefinedType = Undefined,
                                     traffic_allow: bool | UndefinedType | None = Undefined,
                                 ) -> None:
                                     """
@@ -3689,32 +4445,52 @@ class EosDesigns(EosDesignsRootModel):
                                     Subclass of AvdModel.
 
                                     Args:
-                                        traffic_allow_access_list: Name of standard access-list to apply when AAA times out.
+                                        traffic_allow_ipv4_acl:
+                                           Name of the IPv4 extended access-list to apply when AAA times out.
+                                           The access-list must be defined
+                                           under `ipv4_acls` and its definition is configured on devices where it is referenced.
+                                           Field
+                                           substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                                           Mutually exclusive
+                                           with `traffic_allow_ipv4_standard_acl` or deprecated `traffic_allow_access_list`.
+                                           Setting both
+                                           raises an error.
+                                        traffic_allow_ipv4_standard_acl:
+                                           Name of the IPv4 standard access-list to apply when AAA times out.
+                                           The access-list must be defined
+                                           under `ipv4_standard_acls` and its definition is configured on devices where it is referenced.
+                                           Field
+                                           substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                                           Mutually exclusive
+                                           with `traffic_allow_ipv4_acl` or `traffic_allow_access_list`.
+                                           Setting both raises an error.
+                                        traffic_allow_access_list: Name of IPv4 access-list to apply when AAA times out.
                                         apply_alternate:
                                            Apply alternate action if primary action fails.
                                            e.g. aaa unresponsive action apply cached-results
                                            else traffic allow
                                         traffic_allow_vlan: traffic_allow_vlan
                                         apply_cached_results: Use results from a previous AAA response.
-                                        cached_results_timeout: Subclass of AvdModel.
+                                        cached_results_timeout: cached_results_timeout
                                         traffic_allow: Set action for supplicant traffic when AAA times out.
 
                                     """
 
+                        EapResponse: TypeAlias = Literal["success", "disabled"]
                         _fields: ClassVar[dict] = {
-                            "eap_response": {"type": str},
                             "action": {"type": Action},
-                            "phone_action": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction},
+                            "eap_response": {"type": str},
+                            "phone_action": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction},
                         }
-                        eap_response: EapResponse | None
-                        """EAP response to send. EOS default is `success`."""
                         action: Action
                         """
                         Set action for supplicant when AAA times out.
 
                         Subclass of AvdModel.
                         """
-                        phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction
+                        eap_response: EapResponse | None
+                        """EAP response to send. EOS default is `success`."""
+                        phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction
                         """Set action for supplicant when AAA times out."""
 
                         if TYPE_CHECKING:
@@ -3722,9 +4498,9 @@ class EosDesigns(EosDesignsRootModel):
                             def __init__(
                                 self,
                                 *,
-                                eap_response: EapResponse | UndefinedType | None = Undefined,
                                 action: Action | UndefinedType = Undefined,
-                                phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
+                                eap_response: EapResponse | UndefinedType | None = Undefined,
+                                phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
                             ) -> None:
                                 """
                                 Unresponsive.
@@ -3733,11 +4509,11 @@ class EosDesigns(EosDesignsRootModel):
                                 Subclass of AvdModel.
 
                                 Args:
-                                    eap_response: EAP response to send. EOS default is `success`.
                                     action:
                                        Set action for supplicant when AAA times out.
 
                                        Subclass of AvdModel.
+                                    eap_response: EAP response to send. EOS default is `success`.
                                     phone_action: Set action for supplicant when AAA times out.
 
                                 """
@@ -3772,14 +4548,14 @@ class EosDesigns(EosDesignsRootModel):
                     "port_control": {"type": str},
                     "port_control_force_authorized_phone": {"type": bool},
                     "reauthentication": {"type": bool},
-                    "pae": {"type": Pae},
-                    "host_mode": {"type": HostMode},
-                    "mac_based_authentication": {"type": MacBasedAuthentication},
+                    "pae": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae},
+                    "host_mode": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode},
+                    "mac_based_authentication": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication},
                     "mac_based_access_list": {"type": bool},
-                    "timeout": {"type": Timeout},
+                    "timeout": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout},
                     "reauthorization_request_limit": {"type": int},
-                    "unauthorized": {"type": Unauthorized},
-                    "eapol": {"type": Eapol},
+                    "unauthorized": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized},
+                    "eapol": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol},
                     "aaa": {"type": Aaa},
                 }
                 authentication_failure: AuthenticationFailure
@@ -3787,21 +4563,15 @@ class EosDesigns(EosDesignsRootModel):
                 port_control: PortControl | None
                 port_control_force_authorized_phone: bool | None
                 reauthentication: bool | None
-                pae: Pae
-                """Subclass of AvdModel."""
-                host_mode: HostMode
-                """Subclass of AvdModel."""
-                mac_based_authentication: MacBasedAuthentication
-                """Subclass of AvdModel."""
+                pae: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae
+                host_mode: EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode
+                mac_based_authentication: EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication
                 mac_based_access_list: bool | None
                 """Operate interface in per-mac access-list mode."""
-                timeout: Timeout
-                """Subclass of AvdModel."""
+                timeout: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout
                 reauthorization_request_limit: int | None
-                unauthorized: Unauthorized
-                """Subclass of AvdModel."""
-                eapol: Eapol
-                """Subclass of AvdModel."""
+                unauthorized: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized
+                eapol: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol
                 aaa: Aaa
                 """Subclass of AvdModel."""
 
@@ -3814,14 +4584,14 @@ class EosDesigns(EosDesignsRootModel):
                         port_control: PortControl | UndefinedType | None = Undefined,
                         port_control_force_authorized_phone: bool | UndefinedType | None = Undefined,
                         reauthentication: bool | UndefinedType | None = Undefined,
-                        pae: Pae | UndefinedType = Undefined,
-                        host_mode: HostMode | UndefinedType = Undefined,
-                        mac_based_authentication: MacBasedAuthentication | UndefinedType = Undefined,
+                        pae: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae | UndefinedType = Undefined,
+                        host_mode: EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode | UndefinedType = Undefined,
+                        mac_based_authentication: EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication | UndefinedType = Undefined,
                         mac_based_access_list: bool | UndefinedType | None = Undefined,
-                        timeout: Timeout | UndefinedType = Undefined,
+                        timeout: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout | UndefinedType = Undefined,
                         reauthorization_request_limit: int | UndefinedType | None = Undefined,
-                        unauthorized: Unauthorized | UndefinedType = Undefined,
-                        eapol: Eapol | UndefinedType = Undefined,
+                        unauthorized: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized | UndefinedType = Undefined,
+                        eapol: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol | UndefinedType = Undefined,
                         aaa: Aaa | UndefinedType = Undefined,
                     ) -> None:
                         """
@@ -3835,14 +4605,14 @@ class EosDesigns(EosDesignsRootModel):
                             port_control: port_control
                             port_control_force_authorized_phone: port_control_force_authorized_phone
                             reauthentication: reauthentication
-                            pae: Subclass of AvdModel.
-                            host_mode: Subclass of AvdModel.
-                            mac_based_authentication: Subclass of AvdModel.
+                            pae: pae
+                            host_mode: host_mode
+                            mac_based_authentication: mac_based_authentication
                             mac_based_access_list: Operate interface in per-mac access-list mode.
-                            timeout: Subclass of AvdModel.
+                            timeout: timeout
                             reauthorization_request_limit: reauthorization_request_limit
-                            unauthorized: Subclass of AvdModel.
-                            eapol: Subclass of AvdModel.
+                            unauthorized: unauthorized
+                            eapol: eapol
                             aaa: Subclass of AvdModel.
 
                         """
@@ -4063,6 +4833,13 @@ class EosDesigns(EosDesignsRootModel):
                         Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                         _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}, "priority": {"type": int}}
                         type: Type | None
+                        """
+                        When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                        of type `ip` configure the referenced ACL from `ipv4_acls`.
+                        When
+                        `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                        `mac` configure the referenced ACL from `mac_acls`.
+                        """
                         name: str | None
                         """ACL name."""
                         priority: int | None
@@ -4083,7 +4860,12 @@ class EosDesigns(EosDesignsRootModel):
                                 Subclass of AvdModel.
 
                                 Args:
-                                    type: type
+                                    type:
+                                       When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                       of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                       When
+                                       `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                       `mac` configure the referenced ACL from `mac_acls`.
                                     name: ACL name.
                                     priority: priority
 
@@ -4127,6 +4909,13 @@ class EosDesigns(EosDesignsRootModel):
                         Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                         _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}}
                         type: Type | None
+                        """
+                        When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                        of type `ip` configure the referenced ACL from `ipv4_acls`.
+                        When
+                        `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                        `mac` configure the referenced ACL from `mac_acls`.
+                        """
                         name: str | None
                         """ACL name."""
 
@@ -4140,7 +4929,12 @@ class EosDesigns(EosDesignsRootModel):
                                 Subclass of AvdModel.
 
                                 Args:
-                                    type: type
+                                    type:
+                                       When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                       of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                       When
+                                       `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                       `mac` configure the referenced ACL from `mac_acls`.
                                     name: ACL name.
 
                                 """
@@ -4415,6 +5209,7 @@ class EosDesigns(EosDesignsRootModel):
                 "switches": {"type": Switches},
                 "endpoint_ports": {"type": EndpointPorts},
                 "descriptions": {"type": Descriptions},
+                "switch_ipv4_addresses": {"type": SwitchIpv4Addresses},
                 "subinterfaces": {"type": Subinterfaces},
                 "port_channel": {"type": PortChannel},
                 "speed": {"type": str},
@@ -4458,30 +5253,34 @@ class EosDesigns(EosDesignsRootModel):
             switch_ports: SwitchPorts
             """
             List of switch interfaces.
-            The lists `endpoint_ports`, `switch_ports`, and `switches` must have the
-            same length.
+            The lists `endpoint_ports`, `switch_ports`, `switches`, and
+            `switch_ipv4_addresses` (when used) must have the same length.
 
 
-            Subclass of AvdList with `str` items.
+            Subclass of AvdList with `str`
+            items.
             """
             switches: Switches
             """
             List of switches.
-            The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same
-            length.
+            The lists `endpoint_ports`, `switch_ports`, `switches`, and
+            `switch_ipv4_addresses` (when used) must have the same length.
 
 
-            Subclass of AvdList with `str` items.
+            Subclass of AvdList with `str`
+            items.
             """
             endpoint_ports: EndpointPorts
             """
             Endpoint ports is used for description, required unless `description` or `descriptions` is set.
             The
-            lists `endpoint_ports`, `switch_ports`, `descriptions` and `switches` must have the same length.
+            lists `endpoint_ports`, `switch_ports`, `descriptions`, `switches`, and `switch_ipv4_addresses`
+            (when used) must have the same length.
             Each list item is one switchport.
 
 
-            Subclass of AvdList with `str` items.
+            Subclass of AvdList with
+            `str` items.
             """
             descriptions: Descriptions
             """
@@ -4502,6 +5301,16 @@ class EosDesigns(EosDesignsRootModel):
 
             Subclass of AvdList with `str`
             items.
+            """
+            switch_ipv4_addresses: SwitchIpv4Addresses
+            """
+            List of IPv4 addresses for the switch ports.
+            Required with `mode: routed` and not supported with
+            other modes.
+            The lists `switch_ipv4_addresses`, `switch_ports`, and `switches` must have the same
+            length.
+
+            Subclass of AvdList with `str` items.
             """
             subinterfaces: Subinterfaces
             """
@@ -4555,7 +5364,22 @@ class EosDesigns(EosDesignsRootModel):
             Default value: `True`
             """
             mode: Mode | None
-            """Interface mode."""
+            """
+            Interface mode.
+            `routed` configures a routed port in the default VRF with the addresses from
+            `switch_ipv4_addresses`.
+            Routed ports are only supported on non-WAN nodes with:
+              -
+            `underlay_router: true`
+              - `overlay_routing_protocol: none`
+              - `underlay_routing_protocol` set to
+            `ebgp` or `ospf`
+              - `uplink_type` set to `p2p` or `p2p-vrfs`
+              - `underlay_routing_protocol: ebgp`
+            not combined with `underlay_ipv6_numbered: true`
+            L3 port-channels, L3 subinterfaces, and L2 settings
+            that do not apply to routed ports are not supported.
+            """
             mtu: int | None
             l2_mtu: int | None
             """"l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI."""
@@ -4722,6 +5546,7 @@ class EosDesigns(EosDesignsRootModel):
                     switches: Switches | UndefinedType = Undefined,
                     endpoint_ports: EndpointPorts | UndefinedType = Undefined,
                     descriptions: Descriptions | UndefinedType = Undefined,
+                    switch_ipv4_addresses: SwitchIpv4Addresses | UndefinedType = Undefined,
                     subinterfaces: Subinterfaces | UndefinedType = Undefined,
                     port_channel: PortChannel | UndefinedType = Undefined,
                     speed: Speed | UndefinedType | None = Undefined,
@@ -4771,26 +5596,30 @@ class EosDesigns(EosDesignsRootModel):
                     Args:
                         switch_ports:
                            List of switch interfaces.
-                           The lists `endpoint_ports`, `switch_ports`, and `switches` must have the
-                           same length.
+                           The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                           `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                           Subclass of AvdList with `str` items.
+                           Subclass of AvdList with `str`
+                           items.
                         switches:
                            List of switches.
-                           The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same
-                           length.
+                           The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                           `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                           Subclass of AvdList with `str` items.
+                           Subclass of AvdList with `str`
+                           items.
                         endpoint_ports:
                            Endpoint ports is used for description, required unless `description` or `descriptions` is set.
                            The
-                           lists `endpoint_ports`, `switch_ports`, `descriptions` and `switches` must have the same length.
+                           lists `endpoint_ports`, `switch_ports`, `descriptions`, `switches`, and `switch_ipv4_addresses`
+                           (when used) must have the same length.
                            Each list item is one switchport.
 
 
-                           Subclass of AvdList with `str` items.
+                           Subclass of AvdList with
+                           `str` items.
                         descriptions:
                            Unique description per port. When set, takes priority over description.
                            This can be a template using
@@ -4809,6 +5638,14 @@ class EosDesigns(EosDesignsRootModel):
 
                            Subclass of AvdList with `str`
                            items.
+                        switch_ipv4_addresses:
+                           List of IPv4 addresses for the switch ports.
+                           Required with `mode: routed` and not supported with
+                           other modes.
+                           The lists `switch_ipv4_addresses`, `switch_ports`, and `switches` must have the same
+                           length.
+
+                           Subclass of AvdList with `str` items.
                         subinterfaces:
                            L2 Subinterfaces
                            Subinterfaces are only supported on routed Ethernet interfaces, which means they
@@ -4847,7 +5684,21 @@ class EosDesigns(EosDesignsRootModel):
                         enabled:
                            Administrative state, setting to false will set the port to 'shutdown' in the intended
                            configuration.
-                        mode: Interface mode.
+                        mode:
+                           Interface mode.
+                           `routed` configures a routed port in the default VRF with the addresses from
+                           `switch_ipv4_addresses`.
+                           Routed ports are only supported on non-WAN nodes with:
+                             -
+                           `underlay_router: true`
+                             - `overlay_routing_protocol: none`
+                             - `underlay_routing_protocol` set to
+                           `ebgp` or `ospf`
+                             - `uplink_type` set to `p2p` or `p2p-vrfs`
+                             - `underlay_routing_protocol: ebgp`
+                           not combined with `underlay_ipv6_numbered: true`
+                           L3 port-channels, L3 subinterfaces, and L2 settings
+                           that do not apply to routed ports are not supported.
                         mtu: mtu
                         l2_mtu: "l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI.
                         l2_mru: "l2_mru" should only be defined for platforms supporting the "l2 mru" CLI.
@@ -10924,6 +11775,8 @@ class EosDesigns(EosDesignsRootModel):
                 "bgp": {"type": Bgp},
                 "ipv4_acl_in": {"type": str},
                 "ipv4_acl_out": {"type": str},
+                "ipv4_standard_acl_in": {"type": str},
+                "ipv4_standard_acl_out": {"type": str},
                 "ipv6_acl_in": {"type": str},
                 "ipv6_acl_out": {"type": str},
                 "static_routes": {"type": StaticRoutes},
@@ -10935,6 +11788,7 @@ class EosDesigns(EosDesignsRootModel):
                 "rx_queue": {"type": RxQueue},
                 "raw_eos_cli": {"type": str},
                 "flow_tracking": {"type": FlowTracking},
+                "sflow": {"type": bool},
                 "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
             }
             name: str
@@ -11041,13 +11895,38 @@ class EosDesigns(EosDesignsRootModel):
             defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
             Required
             for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-            `wan_carriers`.
+            `wan_carriers`, or `ipv4_standard_acl_in` is set.
+            Mutually exclusive with `ipv4_standard_acl_in`,
+            setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
             """
             ipv4_acl_out: str | None
             """
             Name of the IPv4 Access-list to be assigned in the egress direction.
             The access-list must be defined
             under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+            Mutually
+            exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+            raises an error.
+            """
+            ipv4_standard_acl_in: str | None
+            """
+            Name of the IPv4 standard access-list to be assigned in the ingress direction.
+            The access-list must
+            be defined under `ipv4_standard_acls`.
+            Required for all WAN interfaces (`wan_carrier` is set) unless
+            the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+            Mutually exclusive
+            with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+            `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+            """
+            ipv4_standard_acl_out: str | None
+            """
+            Name of the IPv4 standard access-list to be assigned in the egress direction.
+            The access-list must
+            be defined under `ipv4_standard_acls`.
+            Mutually exclusive with `ipv4_acl_out`, setting both
+            `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+            substitution for "interface_ip" or "peer_ip" is required.
             """
             ipv6_acl_in: str | None
             """
@@ -11082,7 +11961,7 @@ class EosDesigns(EosDesignsRootModel):
             This is used to infer the path-groups in which this
             interface should be configured.
             Unless the carrier is marked as 'trusted' under `wan_carriers`,
-            `ipv4_acl_in` is also required on all WAN interfaces.
+            `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
             """
             wan_circuit_id: str | None
             """
@@ -11118,6 +11997,8 @@ class EosDesigns(EosDesignsRootModel):
             Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
             Subclass of AvdModel.
             """
+            sflow: bool | None
+            """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
             structured_config: EosCliConfigGen.EthernetInterfacesItem
             """Custom structured config for the Ethernet interface."""
 
@@ -11146,6 +12027,8 @@ class EosDesigns(EosDesignsRootModel):
                     bgp: Bgp | UndefinedType = Undefined,
                     ipv4_acl_in: str | UndefinedType | None = Undefined,
                     ipv4_acl_out: str | UndefinedType | None = Undefined,
+                    ipv4_standard_acl_in: str | UndefinedType | None = Undefined,
+                    ipv4_standard_acl_out: str | UndefinedType | None = Undefined,
                     ipv6_acl_in: str | UndefinedType | None = Undefined,
                     ipv6_acl_out: str | UndefinedType | None = Undefined,
                     static_routes: StaticRoutes | UndefinedType = Undefined,
@@ -11157,6 +12040,7 @@ class EosDesigns(EosDesignsRootModel):
                     rx_queue: RxQueue | UndefinedType = Undefined,
                     raw_eos_cli: str | UndefinedType | None = Undefined,
                     flow_tracking: FlowTracking | UndefinedType = Undefined,
+                    sflow: bool | UndefinedType | None = Undefined,
                     structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                 ) -> None:
                     """
@@ -11233,11 +12117,32 @@ class EosDesigns(EosDesignsRootModel):
                            defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                            Required
                            for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                           `wan_carriers`.
+                           `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                           Mutually exclusive with `ipv4_standard_acl_in`,
+                           setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                         ipv4_acl_out:
                            Name of the IPv4 Access-list to be assigned in the egress direction.
                            The access-list must be defined
                            under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                           Mutually
+                           exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                           raises an error.
+                        ipv4_standard_acl_in:
+                           Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                           The access-list must
+                           be defined under `ipv4_standard_acls`.
+                           Required for all WAN interfaces (`wan_carrier` is set) unless
+                           the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                           Mutually exclusive
+                           with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                           `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                        ipv4_standard_acl_out:
+                           Name of the IPv4 standard access-list to be assigned in the egress direction.
+                           The access-list must
+                           be defined under `ipv4_standard_acls`.
+                           Mutually exclusive with `ipv4_acl_out`, setting both
+                           `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                           substitution for "interface_ip" or "peer_ip" is required.
                         ipv6_acl_in:
                            Name of the IPv6 access-list to be assigned in the ingress direction.
                            The access-list must be
@@ -11263,7 +12168,7 @@ class EosDesigns(EosDesignsRootModel):
                            This is used to infer the path-groups in which this
                            interface should be configured.
                            Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                           `ipv4_acl_in` is also required on all WAN interfaces.
+                           `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                         wan_circuit_id:
                            The WAN circuit ID for this interface.
                            This is not rendered in the configuration but used for WAN
@@ -11284,6 +12189,7 @@ class EosDesigns(EosDesignsRootModel):
                         flow_tracking:
                            Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                            Subclass of AvdModel.
+                        sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                         structured_config: Custom structured config for the Ethernet interface.
 
                     """
@@ -11696,6 +12602,8 @@ class EosDesigns(EosDesignsRootModel):
                 "bgp": {"type": Bgp},
                 "ipv4_acl_in": {"type": str},
                 "ipv4_acl_out": {"type": str},
+                "ipv4_standard_acl_in": {"type": str},
+                "ipv4_standard_acl_out": {"type": str},
                 "ipv6_acl_in": {"type": str},
                 "ipv6_acl_out": {"type": str},
                 "static_routes": {"type": StaticRoutes},
@@ -11810,13 +12718,38 @@ class EosDesigns(EosDesignsRootModel):
             defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
             Required
             for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-            `wan_carriers`.
+            `wan_carriers`, or `ipv4_standard_acl_in` is set.
+            Mutually exclusive with `ipv4_standard_acl_in`,
+            setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
             """
             ipv4_acl_out: str | None
             """
             Name of the IPv4 Access-list to be assigned in the egress direction.
             The access-list must be defined
             under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+            Mutually
+            exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+            raises an error.
+            """
+            ipv4_standard_acl_in: str | None
+            """
+            Name of the IPv4 standard access-list to be assigned in the ingress direction.
+            The access-list must
+            be defined under `ipv4_standard_acls`.
+            Required for all WAN interfaces (`wan_carrier` is set) unless
+            the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+            Mutually exclusive
+            with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+            `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+            """
+            ipv4_standard_acl_out: str | None
+            """
+            Name of the IPv4 standard access-list to be assigned in the egress direction.
+            The access-list must
+            be defined under `ipv4_standard_acls`.
+            Mutually exclusive with `ipv4_acl_out`, setting both
+            `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+            substitution for "interface_ip" or "peer_ip" is required.
             """
             ipv6_acl_in: str | None
             """
@@ -11851,7 +12784,7 @@ class EosDesigns(EosDesignsRootModel):
             This is used to infer the path-groups in which this
             interface should be configured.
             Unless the carrier is marked as 'trusted' under `wan_carriers`,
-            `ipv4_acl_in` is also required on all WAN interfaces.
+            `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
             """
             wan_circuit_id: str | None
             """
@@ -11900,6 +12833,8 @@ class EosDesigns(EosDesignsRootModel):
                     bgp: Bgp | UndefinedType = Undefined,
                     ipv4_acl_in: str | UndefinedType | None = Undefined,
                     ipv4_acl_out: str | UndefinedType | None = Undefined,
+                    ipv4_standard_acl_in: str | UndefinedType | None = Undefined,
+                    ipv4_standard_acl_out: str | UndefinedType | None = Undefined,
                     ipv6_acl_in: str | UndefinedType | None = Undefined,
                     ipv6_acl_out: str | UndefinedType | None = Undefined,
                     static_routes: StaticRoutes | UndefinedType = Undefined,
@@ -11984,11 +12919,32 @@ class EosDesigns(EosDesignsRootModel):
                            defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                            Required
                            for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                           `wan_carriers`.
+                           `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                           Mutually exclusive with `ipv4_standard_acl_in`,
+                           setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                         ipv4_acl_out:
                            Name of the IPv4 Access-list to be assigned in the egress direction.
                            The access-list must be defined
                            under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                           Mutually
+                           exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                           raises an error.
+                        ipv4_standard_acl_in:
+                           Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                           The access-list must
+                           be defined under `ipv4_standard_acls`.
+                           Required for all WAN interfaces (`wan_carrier` is set) unless
+                           the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                           Mutually exclusive
+                           with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                           `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                        ipv4_standard_acl_out:
+                           Name of the IPv4 standard access-list to be assigned in the egress direction.
+                           The access-list must
+                           be defined under `ipv4_standard_acls`.
+                           Mutually exclusive with `ipv4_acl_out`, setting both
+                           `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                           substitution for "interface_ip" or "peer_ip" is required.
                         ipv6_acl_in:
                            Name of the IPv6 access-list to be assigned in the ingress direction.
                            The access-list must be
@@ -12014,7 +12970,7 @@ class EosDesigns(EosDesignsRootModel):
                            This is used to infer the path-groups in which this
                            interface should be configured.
                            Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                           `ipv4_acl_in` is also required on all WAN interfaces.
+                           `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                         wan_circuit_id:
                            The WAN circuit ID for this interface.
                            This is not rendered in the configuration but used for WAN
@@ -12249,6 +13205,9 @@ class EosDesigns(EosDesignsRootModel):
                 "mgmt_ip": {"type": str},
                 "mgmt_gateway": {"type": str},
                 "act_internet_access": {"type": bool},
+                "serial_number": {"type": str},
+                "system_mac_address": {"type": str},
+                "ztp": {"type": bool},
             }
             act_os_version: str | None
             """
@@ -12280,6 +13239,55 @@ class EosDesigns(EosDesignsRootModel):
             Overrides
             global `digital_twin.fabric.act_internet_access` flag.
             """
+            serial_number: str | None
+            """
+            Serial number or AVD string formatter template for this ACT Digital Twin device.
+            Overrides the
+            global `digital_twin.fabric.serial_number_template` for this device.
+            When set, the rendered value is
+            written into the device metadata and provided as the serial number in the ACT topology.
+            Supports the
+            same AVD string formatter template syntax and variables as
+            `digital_twin.fabric.serial_number_template`.
+            The rendered value should be unique across all devices
+            in the fabric. AVD does not enforce uniqueness automatically.
+            Applies only to `veos` and `cloudeos`
+            node types. Ignored for all other ACT node types.
+            Ignored when `digital_twin.environment` is
+            `containerlab`.
+            """
+            system_mac_address: str | None
+            """
+            System MAC address or AVD string formatter template for this ACT Digital Twin device.
+            Overrides the
+            global `digital_twin.fabric.system_mac_address_template` for this device.
+            When set, the rendered
+            value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
+            device metadata, and provided as the system MAC address in the ACT topology.
+            Supports the same AVD
+            string formatter template syntax, variables, MAC address formats, and normalization as
+            `digital_twin.fabric.system_mac_address_template`.
+            The rendered value must be a unicast MAC address
+            in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
+            digit). The all-zero address is reserved and not accepted by EOS.
+            Regardless of the input format,
+            the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
+            The rendered value should be unique
+            across all devices in the fabric. AVD does not enforce uniqueness automatically.
+            Applies only to
+            `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+            Ignored when
+            `digital_twin.environment` is `containerlab`.
+            """
+            ztp: bool | None
+            """
+            Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
+            Supported Digital Twin
+            environments:
+            - `act`: Applies only to `veos` and `cloudeos` node types. Ignored for all other node
+            types.
+            Overrides global `digital_twin.fabric.ztp` when defined.
+            """
 
             if TYPE_CHECKING:
 
@@ -12290,6 +13298,9 @@ class EosDesigns(EosDesignsRootModel):
                     mgmt_ip: str | UndefinedType | None = Undefined,
                     mgmt_gateway: str | UndefinedType | None = Undefined,
                     act_internet_access: bool | UndefinedType | None = Undefined,
+                    serial_number: str | UndefinedType | None = Undefined,
+                    system_mac_address: str | UndefinedType | None = Undefined,
+                    ztp: bool | UndefinedType | None = Undefined,
                 ) -> None:
                     """
                     DigitalTwin.
@@ -12320,6 +13331,49 @@ class EosDesigns(EosDesignsRootModel):
                            ACT does not provide direct Internet access to cloudeos or veos devices by default.
                            Overrides
                            global `digital_twin.fabric.act_internet_access` flag.
+                        serial_number:
+                           Serial number or AVD string formatter template for this ACT Digital Twin device.
+                           Overrides the
+                           global `digital_twin.fabric.serial_number_template` for this device.
+                           When set, the rendered value is
+                           written into the device metadata and provided as the serial number in the ACT topology.
+                           Supports the
+                           same AVD string formatter template syntax and variables as
+                           `digital_twin.fabric.serial_number_template`.
+                           The rendered value should be unique across all devices
+                           in the fabric. AVD does not enforce uniqueness automatically.
+                           Applies only to `veos` and `cloudeos`
+                           node types. Ignored for all other ACT node types.
+                           Ignored when `digital_twin.environment` is
+                           `containerlab`.
+                        system_mac_address:
+                           System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                           Overrides the
+                           global `digital_twin.fabric.system_mac_address_template` for this device.
+                           When set, the rendered
+                           value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
+                           device metadata, and provided as the system MAC address in the ACT topology.
+                           Supports the same AVD
+                           string formatter template syntax, variables, MAC address formats, and normalization as
+                           `digital_twin.fabric.system_mac_address_template`.
+                           The rendered value must be a unicast MAC address
+                           in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
+                           digit). The all-zero address is reserved and not accepted by EOS.
+                           Regardless of the input format,
+                           the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
+                           The rendered value should be unique
+                           across all devices in the fabric. AVD does not enforce uniqueness automatically.
+                           Applies only to
+                           `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                           Ignored when
+                           `digital_twin.environment` is `containerlab`.
+                        ztp:
+                           Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
+                           Supported Digital Twin
+                           environments:
+                           - `act`: Applies only to `veos` and `cloudeos` node types. Ignored for all other node
+                           types.
+                           Overrides global `digital_twin.fabric.ztp` when defined.
 
                     """
 
@@ -12456,8 +13510,9 @@ class EosDesigns(EosDesignsRootModel):
             "cv_tags_topology_type": {"type": str},
             "digital_twin": {"type": DigitalTwin},
             "validation_profile": {"type": str},
-            "dns_settings_profile": {"type": str},
+            "aaa_settings_profile": {"type": str},
             "cv_settings_profile": {"type": str},
+            "dns_settings_profile": {"type": str},
             "ntp_settings_profile": {"type": str},
         }
         name: str
@@ -13472,13 +14527,13 @@ class EosDesigns(EosDesignsRootModel):
         Validation profiles define requirements (e.g., hardware and logging) used by
         the `anta_runner` role during post-deployment validation.
         """
-        dns_settings_profile: str | None
+        aaa_settings_profile: str | None
         """
-        Name of the DNS settings profile to apply to this device.
+        Name of the AAA settings profile to apply to this device.
         The profile must be defined under
-        `dns_settings_profiles`.
+        `aaa_settings_profiles`.
         The selected profile settings will be merged over the general
-        `dns_settings`.
+        `aaa_settings`.
         """
         cv_settings_profile: str | None
         """
@@ -13486,6 +14541,14 @@ class EosDesigns(EosDesignsRootModel):
         The profile must be defined under
         `cv_settings_profiles`.
         The selected profile settings will be merged over the general `cv_settings`.
+        """
+        dns_settings_profile: str | None
+        """
+        Name of the DNS settings profile to apply to this device.
+        The profile must be defined under
+        `dns_settings_profiles`.
+        The selected profile settings will be merged over the general
+        `dns_settings`.
         """
         ntp_settings_profile: str | None
         """
@@ -13633,8 +14696,9 @@ class EosDesigns(EosDesignsRootModel):
                 cv_tags_topology_type: str | UndefinedType | None = Undefined,
                 digital_twin: DigitalTwin | UndefinedType = Undefined,
                 validation_profile: str | UndefinedType | None = Undefined,
-                dns_settings_profile: str | UndefinedType | None = Undefined,
+                aaa_settings_profile: str | UndefinedType | None = Undefined,
                 cv_settings_profile: str | UndefinedType | None = Undefined,
+                dns_settings_profile: str | UndefinedType | None = Undefined,
                 ntp_settings_profile: str | UndefinedType | None = Undefined,
             ) -> None:
                 """
@@ -14367,17 +15431,23 @@ class EosDesigns(EosDesignsRootModel):
                        `validation_profiles`.
                        Validation profiles define requirements (e.g., hardware and logging) used by
                        the `anta_runner` role during post-deployment validation.
+                    aaa_settings_profile:
+                       Name of the AAA settings profile to apply to this device.
+                       The profile must be defined under
+                       `aaa_settings_profiles`.
+                       The selected profile settings will be merged over the general
+                       `aaa_settings`.
+                    cv_settings_profile:
+                       Name of the CloudVision settings profile to apply to this device.
+                       The profile must be defined under
+                       `cv_settings_profiles`.
+                       The selected profile settings will be merged over the general `cv_settings`.
                     dns_settings_profile:
                        Name of the DNS settings profile to apply to this device.
                        The profile must be defined under
                        `dns_settings_profiles`.
                        The selected profile settings will be merged over the general
                        `dns_settings`.
-                    cv_settings_profile:
-                       Name of the CloudVision settings profile to apply to this device.
-                       The profile must be defined under
-                       `cv_settings_profiles`.
-                       The selected profile settings will be merged over the general `cv_settings`.
                     ntp_settings_profile:
                        Name of the NTP settings profile to apply to this device.
                        The profile must be defined under
@@ -16620,6 +17690,8 @@ class EosDesigns(EosDesignsRootModel):
                 "bgp": {"type": Bgp},
                 "ipv4_acl_in": {"type": str},
                 "ipv4_acl_out": {"type": str},
+                "ipv4_standard_acl_in": {"type": str},
+                "ipv4_standard_acl_out": {"type": str},
                 "ipv6_acl_in": {"type": str},
                 "ipv6_acl_out": {"type": str},
                 "static_routes": {"type": StaticRoutes},
@@ -16631,6 +17703,7 @@ class EosDesigns(EosDesignsRootModel):
                 "rx_queue": {"type": RxQueue},
                 "raw_eos_cli": {"type": str},
                 "flow_tracking": {"type": FlowTracking},
+                "sflow": {"type": bool},
                 "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
             }
             name: str
@@ -16737,13 +17810,38 @@ class EosDesigns(EosDesignsRootModel):
             defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
             Required
             for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-            `wan_carriers`.
+            `wan_carriers`, or `ipv4_standard_acl_in` is set.
+            Mutually exclusive with `ipv4_standard_acl_in`,
+            setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
             """
             ipv4_acl_out: str | None
             """
             Name of the IPv4 Access-list to be assigned in the egress direction.
             The access-list must be defined
             under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+            Mutually
+            exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+            raises an error.
+            """
+            ipv4_standard_acl_in: str | None
+            """
+            Name of the IPv4 standard access-list to be assigned in the ingress direction.
+            The access-list must
+            be defined under `ipv4_standard_acls`.
+            Required for all WAN interfaces (`wan_carrier` is set) unless
+            the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+            Mutually exclusive
+            with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+            `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+            """
+            ipv4_standard_acl_out: str | None
+            """
+            Name of the IPv4 standard access-list to be assigned in the egress direction.
+            The access-list must
+            be defined under `ipv4_standard_acls`.
+            Mutually exclusive with `ipv4_acl_out`, setting both
+            `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+            substitution for "interface_ip" or "peer_ip" is required.
             """
             ipv6_acl_in: str | None
             """
@@ -16778,7 +17876,7 @@ class EosDesigns(EosDesignsRootModel):
             This is used to infer the path-groups in which this
             interface should be configured.
             Unless the carrier is marked as 'trusted' under `wan_carriers`,
-            `ipv4_acl_in` is also required on all WAN interfaces.
+            `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
             """
             wan_circuit_id: str | None
             """
@@ -16814,6 +17912,8 @@ class EosDesigns(EosDesignsRootModel):
             Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
             Subclass of AvdModel.
             """
+            sflow: bool | None
+            """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
             structured_config: EosCliConfigGen.EthernetInterfacesItem
             """Custom structured config for the Ethernet interface."""
 
@@ -16842,6 +17942,8 @@ class EosDesigns(EosDesignsRootModel):
                     bgp: Bgp | UndefinedType = Undefined,
                     ipv4_acl_in: str | UndefinedType | None = Undefined,
                     ipv4_acl_out: str | UndefinedType | None = Undefined,
+                    ipv4_standard_acl_in: str | UndefinedType | None = Undefined,
+                    ipv4_standard_acl_out: str | UndefinedType | None = Undefined,
                     ipv6_acl_in: str | UndefinedType | None = Undefined,
                     ipv6_acl_out: str | UndefinedType | None = Undefined,
                     static_routes: StaticRoutes | UndefinedType = Undefined,
@@ -16853,6 +17955,7 @@ class EosDesigns(EosDesignsRootModel):
                     rx_queue: RxQueue | UndefinedType = Undefined,
                     raw_eos_cli: str | UndefinedType | None = Undefined,
                     flow_tracking: FlowTracking | UndefinedType = Undefined,
+                    sflow: bool | UndefinedType | None = Undefined,
                     structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                 ) -> None:
                     """
@@ -16929,11 +18032,32 @@ class EosDesigns(EosDesignsRootModel):
                            defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                            Required
                            for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                           `wan_carriers`.
+                           `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                           Mutually exclusive with `ipv4_standard_acl_in`,
+                           setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                         ipv4_acl_out:
                            Name of the IPv4 Access-list to be assigned in the egress direction.
                            The access-list must be defined
                            under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                           Mutually
+                           exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                           raises an error.
+                        ipv4_standard_acl_in:
+                           Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                           The access-list must
+                           be defined under `ipv4_standard_acls`.
+                           Required for all WAN interfaces (`wan_carrier` is set) unless
+                           the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                           Mutually exclusive
+                           with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                           `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                        ipv4_standard_acl_out:
+                           Name of the IPv4 standard access-list to be assigned in the egress direction.
+                           The access-list must
+                           be defined under `ipv4_standard_acls`.
+                           Mutually exclusive with `ipv4_acl_out`, setting both
+                           `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                           substitution for "interface_ip" or "peer_ip" is required.
                         ipv6_acl_in:
                            Name of the IPv6 access-list to be assigned in the ingress direction.
                            The access-list must be
@@ -16959,7 +18083,7 @@ class EosDesigns(EosDesignsRootModel):
                            This is used to infer the path-groups in which this
                            interface should be configured.
                            Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                           `ipv4_acl_in` is also required on all WAN interfaces.
+                           `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                         wan_circuit_id:
                            The WAN circuit ID for this interface.
                            This is not rendered in the configuration but used for WAN
@@ -16980,6 +18104,7 @@ class EosDesigns(EosDesignsRootModel):
                         flow_tracking:
                            Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                            Subclass of AvdModel.
+                        sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                         structured_config: Custom structured config for the Ethernet interface.
 
                     """
@@ -17392,6 +18517,8 @@ class EosDesigns(EosDesignsRootModel):
                 "bgp": {"type": Bgp},
                 "ipv4_acl_in": {"type": str},
                 "ipv4_acl_out": {"type": str},
+                "ipv4_standard_acl_in": {"type": str},
+                "ipv4_standard_acl_out": {"type": str},
                 "ipv6_acl_in": {"type": str},
                 "ipv6_acl_out": {"type": str},
                 "static_routes": {"type": StaticRoutes},
@@ -17506,13 +18633,38 @@ class EosDesigns(EosDesignsRootModel):
             defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
             Required
             for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-            `wan_carriers`.
+            `wan_carriers`, or `ipv4_standard_acl_in` is set.
+            Mutually exclusive with `ipv4_standard_acl_in`,
+            setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
             """
             ipv4_acl_out: str | None
             """
             Name of the IPv4 Access-list to be assigned in the egress direction.
             The access-list must be defined
             under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+            Mutually
+            exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+            raises an error.
+            """
+            ipv4_standard_acl_in: str | None
+            """
+            Name of the IPv4 standard access-list to be assigned in the ingress direction.
+            The access-list must
+            be defined under `ipv4_standard_acls`.
+            Required for all WAN interfaces (`wan_carrier` is set) unless
+            the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+            Mutually exclusive
+            with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+            `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+            """
+            ipv4_standard_acl_out: str | None
+            """
+            Name of the IPv4 standard access-list to be assigned in the egress direction.
+            The access-list must
+            be defined under `ipv4_standard_acls`.
+            Mutually exclusive with `ipv4_acl_out`, setting both
+            `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+            substitution for "interface_ip" or "peer_ip" is required.
             """
             ipv6_acl_in: str | None
             """
@@ -17547,7 +18699,7 @@ class EosDesigns(EosDesignsRootModel):
             This is used to infer the path-groups in which this
             interface should be configured.
             Unless the carrier is marked as 'trusted' under `wan_carriers`,
-            `ipv4_acl_in` is also required on all WAN interfaces.
+            `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
             """
             wan_circuit_id: str | None
             """
@@ -17596,6 +18748,8 @@ class EosDesigns(EosDesignsRootModel):
                     bgp: Bgp | UndefinedType = Undefined,
                     ipv4_acl_in: str | UndefinedType | None = Undefined,
                     ipv4_acl_out: str | UndefinedType | None = Undefined,
+                    ipv4_standard_acl_in: str | UndefinedType | None = Undefined,
+                    ipv4_standard_acl_out: str | UndefinedType | None = Undefined,
                     ipv6_acl_in: str | UndefinedType | None = Undefined,
                     ipv6_acl_out: str | UndefinedType | None = Undefined,
                     static_routes: StaticRoutes | UndefinedType = Undefined,
@@ -17680,11 +18834,32 @@ class EosDesigns(EosDesignsRootModel):
                            defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                            Required
                            for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                           `wan_carriers`.
+                           `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                           Mutually exclusive with `ipv4_standard_acl_in`,
+                           setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                         ipv4_acl_out:
                            Name of the IPv4 Access-list to be assigned in the egress direction.
                            The access-list must be defined
                            under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                           Mutually
+                           exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                           raises an error.
+                        ipv4_standard_acl_in:
+                           Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                           The access-list must
+                           be defined under `ipv4_standard_acls`.
+                           Required for all WAN interfaces (`wan_carrier` is set) unless
+                           the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                           Mutually exclusive
+                           with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                           `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                        ipv4_standard_acl_out:
+                           Name of the IPv4 standard access-list to be assigned in the egress direction.
+                           The access-list must
+                           be defined under `ipv4_standard_acls`.
+                           Mutually exclusive with `ipv4_acl_out`, setting both
+                           `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                           substitution for "interface_ip" or "peer_ip" is required.
                         ipv6_acl_in:
                            Name of the IPv6 access-list to be assigned in the ingress direction.
                            The access-list must be
@@ -17710,7 +18885,7 @@ class EosDesigns(EosDesignsRootModel):
                            This is used to infer the path-groups in which this
                            interface should be configured.
                            Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                           `ipv4_acl_in` is also required on all WAN interfaces.
+                           `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                         wan_circuit_id:
                            The WAN circuit ID for this interface.
                            This is not rendered in the configuration but used for WAN
@@ -17945,6 +19120,9 @@ class EosDesigns(EosDesignsRootModel):
                 "mgmt_ip": {"type": str},
                 "mgmt_gateway": {"type": str},
                 "act_internet_access": {"type": bool},
+                "serial_number": {"type": str},
+                "system_mac_address": {"type": str},
+                "ztp": {"type": bool},
             }
             act_os_version: str | None
             """
@@ -17976,6 +19154,55 @@ class EosDesigns(EosDesignsRootModel):
             Overrides
             global `digital_twin.fabric.act_internet_access` flag.
             """
+            serial_number: str | None
+            """
+            Serial number or AVD string formatter template for this ACT Digital Twin device.
+            Overrides the
+            global `digital_twin.fabric.serial_number_template` for this device.
+            When set, the rendered value is
+            written into the device metadata and provided as the serial number in the ACT topology.
+            Supports the
+            same AVD string formatter template syntax and variables as
+            `digital_twin.fabric.serial_number_template`.
+            The rendered value should be unique across all devices
+            in the fabric. AVD does not enforce uniqueness automatically.
+            Applies only to `veos` and `cloudeos`
+            node types. Ignored for all other ACT node types.
+            Ignored when `digital_twin.environment` is
+            `containerlab`.
+            """
+            system_mac_address: str | None
+            """
+            System MAC address or AVD string formatter template for this ACT Digital Twin device.
+            Overrides the
+            global `digital_twin.fabric.system_mac_address_template` for this device.
+            When set, the rendered
+            value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
+            device metadata, and provided as the system MAC address in the ACT topology.
+            Supports the same AVD
+            string formatter template syntax, variables, MAC address formats, and normalization as
+            `digital_twin.fabric.system_mac_address_template`.
+            The rendered value must be a unicast MAC address
+            in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
+            digit). The all-zero address is reserved and not accepted by EOS.
+            Regardless of the input format,
+            the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
+            The rendered value should be unique
+            across all devices in the fabric. AVD does not enforce uniqueness automatically.
+            Applies only to
+            `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+            Ignored when
+            `digital_twin.environment` is `containerlab`.
+            """
+            ztp: bool | None
+            """
+            Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
+            Supported Digital Twin
+            environments:
+            - `act`: Applies only to `veos` and `cloudeos` node types. Ignored for all other node
+            types.
+            Overrides global `digital_twin.fabric.ztp` when defined.
+            """
 
             if TYPE_CHECKING:
 
@@ -17986,6 +19213,9 @@ class EosDesigns(EosDesignsRootModel):
                     mgmt_ip: str | UndefinedType | None = Undefined,
                     mgmt_gateway: str | UndefinedType | None = Undefined,
                     act_internet_access: bool | UndefinedType | None = Undefined,
+                    serial_number: str | UndefinedType | None = Undefined,
+                    system_mac_address: str | UndefinedType | None = Undefined,
+                    ztp: bool | UndefinedType | None = Undefined,
                 ) -> None:
                     """
                     DigitalTwin.
@@ -18016,6 +19246,49 @@ class EosDesigns(EosDesignsRootModel):
                            ACT does not provide direct Internet access to cloudeos or veos devices by default.
                            Overrides
                            global `digital_twin.fabric.act_internet_access` flag.
+                        serial_number:
+                           Serial number or AVD string formatter template for this ACT Digital Twin device.
+                           Overrides the
+                           global `digital_twin.fabric.serial_number_template` for this device.
+                           When set, the rendered value is
+                           written into the device metadata and provided as the serial number in the ACT topology.
+                           Supports the
+                           same AVD string formatter template syntax and variables as
+                           `digital_twin.fabric.serial_number_template`.
+                           The rendered value should be unique across all devices
+                           in the fabric. AVD does not enforce uniqueness automatically.
+                           Applies only to `veos` and `cloudeos`
+                           node types. Ignored for all other ACT node types.
+                           Ignored when `digital_twin.environment` is
+                           `containerlab`.
+                        system_mac_address:
+                           System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                           Overrides the
+                           global `digital_twin.fabric.system_mac_address_template` for this device.
+                           When set, the rendered
+                           value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
+                           device metadata, and provided as the system MAC address in the ACT topology.
+                           Supports the same AVD
+                           string formatter template syntax, variables, MAC address formats, and normalization as
+                           `digital_twin.fabric.system_mac_address_template`.
+                           The rendered value must be a unicast MAC address
+                           in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
+                           digit). The all-zero address is reserved and not accepted by EOS.
+                           Regardless of the input format,
+                           the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
+                           The rendered value should be unique
+                           across all devices in the fabric. AVD does not enforce uniqueness automatically.
+                           Applies only to
+                           `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                           Ignored when
+                           `digital_twin.environment` is `containerlab`.
+                        ztp:
+                           Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
+                           Supported Digital Twin
+                           environments:
+                           - `act`: Applies only to `veos` and `cloudeos` node types. Ignored for all other node
+                           types.
+                           Overrides global `digital_twin.fabric.ztp` when defined.
 
                     """
 
@@ -18153,8 +19426,9 @@ class EosDesigns(EosDesignsRootModel):
             "cv_tags_topology_type": {"type": str},
             "digital_twin": {"type": DigitalTwin},
             "validation_profile": {"type": str},
-            "dns_settings_profile": {"type": str},
+            "aaa_settings_profile": {"type": str},
             "cv_settings_profile": {"type": str},
+            "dns_settings_profile": {"type": str},
             "ntp_settings_profile": {"type": str},
         }
         name: str
@@ -19178,13 +20452,13 @@ class EosDesigns(EosDesignsRootModel):
         Validation profiles define requirements (e.g., hardware and logging) used by
         the `anta_runner` role during post-deployment validation.
         """
-        dns_settings_profile: str | None
+        aaa_settings_profile: str | None
         """
-        Name of the DNS settings profile to apply to this device.
+        Name of the AAA settings profile to apply to this device.
         The profile must be defined under
-        `dns_settings_profiles`.
+        `aaa_settings_profiles`.
         The selected profile settings will be merged over the general
-        `dns_settings`.
+        `aaa_settings`.
         """
         cv_settings_profile: str | None
         """
@@ -19192,6 +20466,14 @@ class EosDesigns(EosDesignsRootModel):
         The profile must be defined under
         `cv_settings_profiles`.
         The selected profile settings will be merged over the general `cv_settings`.
+        """
+        dns_settings_profile: str | None
+        """
+        Name of the DNS settings profile to apply to this device.
+        The profile must be defined under
+        `dns_settings_profiles`.
+        The selected profile settings will be merged over the general
+        `dns_settings`.
         """
         ntp_settings_profile: str | None
         """
@@ -19340,8 +20622,9 @@ class EosDesigns(EosDesignsRootModel):
                 cv_tags_topology_type: str | UndefinedType | None = Undefined,
                 digital_twin: DigitalTwin | UndefinedType = Undefined,
                 validation_profile: str | UndefinedType | None = Undefined,
-                dns_settings_profile: str | UndefinedType | None = Undefined,
+                aaa_settings_profile: str | UndefinedType | None = Undefined,
                 cv_settings_profile: str | UndefinedType | None = Undefined,
+                dns_settings_profile: str | UndefinedType | None = Undefined,
                 ntp_settings_profile: str | UndefinedType | None = Undefined,
             ) -> None:
                 """
@@ -20081,17 +21364,23 @@ class EosDesigns(EosDesignsRootModel):
                        `validation_profiles`.
                        Validation profiles define requirements (e.g., hardware and logging) used by
                        the `anta_runner` role during post-deployment validation.
+                    aaa_settings_profile:
+                       Name of the AAA settings profile to apply to this device.
+                       The profile must be defined under
+                       `aaa_settings_profiles`.
+                       The selected profile settings will be merged over the general
+                       `aaa_settings`.
+                    cv_settings_profile:
+                       Name of the CloudVision settings profile to apply to this device.
+                       The profile must be defined under
+                       `cv_settings_profiles`.
+                       The selected profile settings will be merged over the general `cv_settings`.
                     dns_settings_profile:
                        Name of the DNS settings profile to apply to this device.
                        The profile must be defined under
                        `dns_settings_profiles`.
                        The selected profile settings will be merged over the general
                        `dns_settings`.
-                    cv_settings_profile:
-                       Name of the CloudVision settings profile to apply to this device.
-                       The profile must be defined under
-                       `cv_settings_profiles`.
-                       The selected profile settings will be merged over the general `cv_settings`.
                     ntp_settings_profile:
                        Name of the NTP settings profile to apply to this device.
                        The profile must be defined under
@@ -20121,8 +21410,12 @@ class EosDesigns(EosDesignsRootModel):
                 "act_username": {"type": str, "default": "cvpadmin"},
                 "act_password": {"type": str, "default": "cvp123!"},
                 "act_internet_access": {"type": bool, "default": False},
+                "act_legacy_eos_versioning": {"type": bool},
                 "act_ensure_eapi_access": {"type": bool, "default": False},
                 "act_ensure_ssh_access": {"type": bool, "default": False},
+                "serial_number_template": {"type": str},
+                "system_mac_address_template": {"type": str},
+                "ztp": {"type": bool, "default": False},
             }
             act_os_version: str | None
             """OS version for ACT Digital Twin fabric devices."""
@@ -20148,6 +21441,8 @@ class EosDesigns(EosDesignsRootModel):
 
             Default value: `False`
             """
+            act_legacy_eos_versioning: bool | None
+            """Set the ACT `legacy_eos_versioning` topology setting."""
             act_ensure_eapi_access: bool
             """
             Ensures eAPI remains accessible for automation and testing via ACT.
@@ -20175,6 +21470,59 @@ class EosDesigns(EosDesignsRootModel):
 
             Default value: `False`
             """
+            serial_number_template: str | None
+            """
+            AVD string formatter template for generating the serial number of ACT Digital Twin devices.
+            When
+            set, the rendered value is written into the device metadata and provided as the serial number in the
+            ACT topology.
+            Can be overridden per device with `digital_twin.serial_number` at node level.
+            Supported template variables: `serial_number` (production serial number), `system_mac_address`
+            (resolved production system MAC address), `hostname`, `device_id`, `fabric_name`.
+            The rendered value
+            should be unique across all devices in the fabric. AVD does not enforce uniqueness automatically.
+            If
+            unset, no serial number is included in the metadata or the ACT topology.
+            Applies only to `veos` and
+            `cloudeos` node types. Ignored for all other ACT node types.
+            Ignored when `digital_twin.environment`
+            is `containerlab`.
+            """
+            system_mac_address_template: str | None
+            """
+            AVD string formatter template for generating the system MAC address of ACT Digital Twin devices.
+            When set, the rendered value is used throughout the device's EOS configuration (e.g., SNMPv3 engine
+            ID), written into the device metadata, and provided as the system MAC address in the ACT topology.
+            Can be overridden per device with `digital_twin.system_mac_address` at node level.
+            Supported
+            template variables: `serial_number` (production serial number), `system_mac_address` (production
+            system MAC address), `hostname`, `device_id`, `fabric_name`.
+            The rendered value must be a unicast
+            MAC address in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a
+            hexadecimal digit). The all-zero address is reserved and not accepted by EOS.
+            Regardless of the
+            input format, the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
+            The rendered value should
+            be unique across all devices in the fabric. AVD does not enforce uniqueness automatically.
+            If unset,
+            no system MAC address is included in the metadata or the ACT topology, and the production
+            `system_mac_address` is used for EOS configuration.
+            Applies only to `veos` and `cloudeos` node
+            types. Ignored for all other ACT node types.
+            Ignored when `digital_twin.environment` is
+            `containerlab`.
+            """
+            ztp: bool
+            """
+            Enable ZTP (Zero Touch Provisioning) mode for all Digital Twin devices.
+            Can be overridden by
+            `digital_twin.ztp` at node level.
+            Supported Digital Twin environments:
+            - `act`: Applies only to
+            `veos` and `cloudeos` node types. Ignored for all other node types.
+
+            Default value: `False`
+            """
 
             if TYPE_CHECKING:
 
@@ -20185,8 +21533,12 @@ class EosDesigns(EosDesignsRootModel):
                     act_username: str | UndefinedType = Undefined,
                     act_password: str | UndefinedType = Undefined,
                     act_internet_access: bool | UndefinedType = Undefined,
+                    act_legacy_eos_versioning: bool | UndefinedType | None = Undefined,
                     act_ensure_eapi_access: bool | UndefinedType = Undefined,
                     act_ensure_ssh_access: bool | UndefinedType = Undefined,
+                    serial_number_template: str | UndefinedType | None = Undefined,
+                    system_mac_address_template: str | UndefinedType | None = Undefined,
+                    ztp: bool | UndefinedType = Undefined,
                 ) -> None:
                     """
                     Fabric.
@@ -20204,6 +21556,7 @@ class EosDesigns(EosDesignsRootModel):
                            applies only to the 'cloudeos' and 'veos' node types and will be ignored for all other ACT node
                            types.
                            ACT does not provide direct Internet access to cloudeos or veos devices by default.
+                        act_legacy_eos_versioning: Set the ACT `legacy_eos_versioning` topology setting.
                         act_ensure_eapi_access:
                            Ensures eAPI remains accessible for automation and testing via ACT.
                            Clients connecting to device
@@ -20223,6 +21576,51 @@ class EosDesigns(EosDesignsRootModel):
                            default VRF and preserving this connectivity.
                            Any IPv4 ACL applied to SSH in the default VRF is
                            removed. IPv6 ACLs and SSH configuration for non-default VRFs are preserved.
+                        serial_number_template:
+                           AVD string formatter template for generating the serial number of ACT Digital Twin devices.
+                           When
+                           set, the rendered value is written into the device metadata and provided as the serial number in the
+                           ACT topology.
+                           Can be overridden per device with `digital_twin.serial_number` at node level.
+                           Supported template variables: `serial_number` (production serial number), `system_mac_address`
+                           (resolved production system MAC address), `hostname`, `device_id`, `fabric_name`.
+                           The rendered value
+                           should be unique across all devices in the fabric. AVD does not enforce uniqueness automatically.
+                           If
+                           unset, no serial number is included in the metadata or the ACT topology.
+                           Applies only to `veos` and
+                           `cloudeos` node types. Ignored for all other ACT node types.
+                           Ignored when `digital_twin.environment`
+                           is `containerlab`.
+                        system_mac_address_template:
+                           AVD string formatter template for generating the system MAC address of ACT Digital Twin devices.
+                           When set, the rendered value is used throughout the device's EOS configuration (e.g., SNMPv3 engine
+                           ID), written into the device metadata, and provided as the system MAC address in the ACT topology.
+                           Can be overridden per device with `digital_twin.system_mac_address` at node level.
+                           Supported
+                           template variables: `serial_number` (production serial number), `system_mac_address` (production
+                           system MAC address), `hostname`, `device_id`, `fabric_name`.
+                           The rendered value must be a unicast
+                           MAC address in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a
+                           hexadecimal digit). The all-zero address is reserved and not accepted by EOS.
+                           Regardless of the
+                           input format, the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
+                           The rendered value should
+                           be unique across all devices in the fabric. AVD does not enforce uniqueness automatically.
+                           If unset,
+                           no system MAC address is included in the metadata or the ACT topology, and the production
+                           `system_mac_address` is used for EOS configuration.
+                           Applies only to `veos` and `cloudeos` node
+                           types. Ignored for all other ACT node types.
+                           Ignored when `digital_twin.environment` is
+                           `containerlab`.
+                        ztp:
+                           Enable ZTP (Zero Touch Provisioning) mode for all Digital Twin devices.
+                           Can be overridden by
+                           `digital_twin.ztp` at node level.
+                           Supported Digital Twin environments:
+                           - `act`: Applies only to
+                           `veos` and `cloudeos` node types. Ignored for all other node types.
 
                     """
 
@@ -28463,6 +29861,8 @@ class EosDesigns(EosDesignsRootModel):
             "bgp": {"type": Bgp},
             "ipv4_acl_in": {"type": str},
             "ipv4_acl_out": {"type": str},
+            "ipv4_standard_acl_in": {"type": str},
+            "ipv4_standard_acl_out": {"type": str},
             "ipv6_acl_in": {"type": str},
             "ipv6_acl_out": {"type": str},
             "static_routes": {"type": StaticRoutes},
@@ -28474,6 +29874,7 @@ class EosDesigns(EosDesignsRootModel):
             "rx_queue": {"type": RxQueue},
             "raw_eos_cli": {"type": str},
             "flow_tracking": {"type": FlowTracking},
+            "sflow": {"type": bool},
             "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
         }
         profile: str
@@ -28583,13 +29984,38 @@ class EosDesigns(EosDesignsRootModel):
         defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
         Required
         for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-        `wan_carriers`.
+        `wan_carriers`, or `ipv4_standard_acl_in` is set.
+        Mutually exclusive with `ipv4_standard_acl_in`,
+        setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
         """
         ipv4_acl_out: str | None
         """
         Name of the IPv4 Access-list to be assigned in the egress direction.
         The access-list must be defined
         under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+        Mutually
+        exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+        raises an error.
+        """
+        ipv4_standard_acl_in: str | None
+        """
+        Name of the IPv4 standard access-list to be assigned in the ingress direction.
+        The access-list must
+        be defined under `ipv4_standard_acls`.
+        Required for all WAN interfaces (`wan_carrier` is set) unless
+        the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+        Mutually exclusive
+        with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+        `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+        """
+        ipv4_standard_acl_out: str | None
+        """
+        Name of the IPv4 standard access-list to be assigned in the egress direction.
+        The access-list must
+        be defined under `ipv4_standard_acls`.
+        Mutually exclusive with `ipv4_acl_out`, setting both
+        `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+        substitution for "interface_ip" or "peer_ip" is required.
         """
         ipv6_acl_in: str | None
         """
@@ -28624,7 +30050,7 @@ class EosDesigns(EosDesignsRootModel):
         This is used to infer the path-groups in which this
         interface should be configured.
         Unless the carrier is marked as 'trusted' under `wan_carriers`,
-        `ipv4_acl_in` is also required on all WAN interfaces.
+        `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
         """
         wan_circuit_id: str | None
         """
@@ -28660,6 +30086,8 @@ class EosDesigns(EosDesignsRootModel):
         Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
         Subclass of AvdModel.
         """
+        sflow: bool | None
+        """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
         structured_config: EosCliConfigGen.EthernetInterfacesItem
         """Custom structured config for the Ethernet interface."""
 
@@ -28688,6 +30116,8 @@ class EosDesigns(EosDesignsRootModel):
                 bgp: Bgp | UndefinedType = Undefined,
                 ipv4_acl_in: str | UndefinedType | None = Undefined,
                 ipv4_acl_out: str | UndefinedType | None = Undefined,
+                ipv4_standard_acl_in: str | UndefinedType | None = Undefined,
+                ipv4_standard_acl_out: str | UndefinedType | None = Undefined,
                 ipv6_acl_in: str | UndefinedType | None = Undefined,
                 ipv6_acl_out: str | UndefinedType | None = Undefined,
                 static_routes: StaticRoutes | UndefinedType = Undefined,
@@ -28699,6 +30129,7 @@ class EosDesigns(EosDesignsRootModel):
                 rx_queue: RxQueue | UndefinedType = Undefined,
                 raw_eos_cli: str | UndefinedType | None = Undefined,
                 flow_tracking: FlowTracking | UndefinedType = Undefined,
+                sflow: bool | UndefinedType | None = Undefined,
                 structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
             ) -> None:
                 """
@@ -28777,11 +30208,32 @@ class EosDesigns(EosDesignsRootModel):
                        defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                        Required
                        for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                       `wan_carriers`.
+                       `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                       Mutually exclusive with `ipv4_standard_acl_in`,
+                       setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                     ipv4_acl_out:
                        Name of the IPv4 Access-list to be assigned in the egress direction.
                        The access-list must be defined
                        under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                       Mutually
+                       exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                       raises an error.
+                    ipv4_standard_acl_in:
+                       Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                       The access-list must
+                       be defined under `ipv4_standard_acls`.
+                       Required for all WAN interfaces (`wan_carrier` is set) unless
+                       the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                       Mutually exclusive
+                       with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                       `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                    ipv4_standard_acl_out:
+                       Name of the IPv4 standard access-list to be assigned in the egress direction.
+                       The access-list must
+                       be defined under `ipv4_standard_acls`.
+                       Mutually exclusive with `ipv4_acl_out`, setting both
+                       `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                       substitution for "interface_ip" or "peer_ip" is required.
                     ipv6_acl_in:
                        Name of the IPv6 access-list to be assigned in the ingress direction.
                        The access-list must be
@@ -28807,7 +30259,7 @@ class EosDesigns(EosDesignsRootModel):
                        This is used to infer the path-groups in which this
                        interface should be configured.
                        Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                       `ipv4_acl_in` is also required on all WAN interfaces.
+                       `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                     wan_circuit_id:
                        The WAN circuit ID for this interface.
                        This is not rendered in the configuration but used for WAN
@@ -28828,6 +30280,7 @@ class EosDesigns(EosDesignsRootModel):
                     flow_tracking:
                        Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                        Subclass of AvdModel.
+                    sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                     structured_config: Custom structured config for the Ethernet interface.
 
                 """
@@ -29242,7 +30695,13 @@ class EosDesigns(EosDesignsRootModel):
         class VrfsItem(AvdModel):
             """Subclass of AvdModel."""
 
-            _fields: ClassVar[dict] = {"name": {"type": str}, "enabled": {"type": bool}, "ipv4_acl": {"type": str}, "ipv6_acl": {"type": str}}
+            _fields: ClassVar[dict] = {
+                "name": {"type": str},
+                "enabled": {"type": bool},
+                "ipv4_acl": {"type": str},
+                "ipv4_standard_acl": {"type": str},
+                "ipv6_acl": {"type": str},
+            }
             name: str
             """
             VRF name.
@@ -29263,7 +30722,24 @@ class EosDesigns(EosDesignsRootModel):
             enabled: bool
             """Enable/disable Management eAPI for this VRF."""
             ipv4_acl: str | None
-            """IPv4 access-list name."""
+            """
+            IPv4 extended access-list name.
+            For an enabled eAPI VRF, when
+            `avd_design_future.configure_management_eapi_ipv4_acl_from_catalog` is enabled, the access-list must
+            be defined under `ipv4_acls`.
+            Otherwise, no catalog entry is required.
+            An error will be raised if
+            both `ipv4_acl` and `ipv4_standard_acl` are set for an enabled eAPI VRF.
+            Field substitution is not
+            supported for eAPI references.
+            """
+            ipv4_standard_acl: str | None
+            """
+            IPv4 standard access-list name. For an enabled eAPI VRF, the access-list must be defined under
+            `ipv4_standard_acls`.
+            An error will be raised if both `ipv4_acl` and `ipv4_standard_acl` are set for
+            an enabled eAPI VRF.
+            """
             ipv6_acl: str | None
             """IPv6 access-list name."""
 
@@ -29275,6 +30751,7 @@ class EosDesigns(EosDesignsRootModel):
                     name: str | UndefinedType = Undefined,
                     enabled: bool | UndefinedType = Undefined,
                     ipv4_acl: str | UndefinedType | None = Undefined,
+                    ipv4_standard_acl: str | UndefinedType | None = Undefined,
                     ipv6_acl: str | UndefinedType | None = Undefined,
                 ) -> None:
                     """
@@ -29300,7 +30777,21 @@ class EosDesigns(EosDesignsRootModel):
                            - Any
                            other string will be used directly as the VRF name.
                         enabled: Enable/disable Management eAPI for this VRF.
-                        ipv4_acl: IPv4 access-list name.
+                        ipv4_acl:
+                           IPv4 extended access-list name.
+                           For an enabled eAPI VRF, when
+                           `avd_design_future.configure_management_eapi_ipv4_acl_from_catalog` is enabled, the access-list must
+                           be defined under `ipv4_acls`.
+                           Otherwise, no catalog entry is required.
+                           An error will be raised if
+                           both `ipv4_acl` and `ipv4_standard_acl` are set for an enabled eAPI VRF.
+                           Field substitution is not
+                           supported for eAPI references.
+                        ipv4_standard_acl:
+                           IPv4 standard access-list name. For an enabled eAPI VRF, the access-list must be defined under
+                           `ipv4_standard_acls`.
+                           An error will be raised if both `ipv4_acl` and `ipv4_standard_acl` are set for
+                           an enabled eAPI VRF.
                         ipv6_acl: IPv6 access-list name.
 
                     """
@@ -29390,6 +30881,8 @@ class EosDesigns(EosDesignsRootModel):
     class MgmtInterfaceSettings(AvdModel):
         """Subclass of AvdModel."""
 
+        Shutdown: TypeAlias = Literal["true", "false", "auto"]
+
         class Lldp(AvdModel):
             """Subclass of AvdModel."""
 
@@ -29428,6 +30921,7 @@ class EosDesigns(EosDesignsRootModel):
             "vrf": {"type": str, "default": "MGMT"},
             "vrf_routing": {"type": bool, "default": False},
             "interface": {"type": str, "default": "Management1"},
+            "shutdown": {"type": str, "default": "false"},
             "lldp": {"type": Lldp},
         }
         description: str
@@ -29454,6 +30948,22 @@ class EosDesigns(EosDesignsRootModel):
 
         Default value: `"Management1"`
         """
+        shutdown: Shutdown
+        """
+        Control the management interface shutdown state.
+        - "true": Always shut down the interface, even when
+        management addressing is configured.
+        - "false": Configure "no shutdown" when management addressing
+        is configured; otherwise, generate no interface configuration.
+        - "auto": Configure "no shutdown"
+        when management addressing is configured; otherwise, shut down the interface.
+        Management addressing
+        is determined by node `mgmt_ip` or `ipv6_mgmt_ip`, including DHCP and SLAAC.
+        When shutting down an
+        interface without node management addressing, only its name and shutdown state are configured.
+
+        Default value: `"false"`
+        """
         lldp: Lldp
         """
         LLDP settings for the management interface.
@@ -29470,6 +30980,7 @@ class EosDesigns(EosDesignsRootModel):
                 vrf: str | UndefinedType = Undefined,
                 vrf_routing: bool | UndefinedType = Undefined,
                 interface: str | UndefinedType = Undefined,
+                shutdown: Shutdown | UndefinedType = Undefined,
                 lldp: Lldp | UndefinedType = Undefined,
             ) -> None:
                 """
@@ -29483,6 +30994,18 @@ class EosDesigns(EosDesignsRootModel):
                     vrf: VRF name used for the management interface.
                     vrf_routing: Enable IP routing in the management VRF.
                     interface: Name of the management interface (e.g. Management0, Management1).
+                    shutdown:
+                       Control the management interface shutdown state.
+                       - "true": Always shut down the interface, even when
+                       management addressing is configured.
+                       - "false": Configure "no shutdown" when management addressing
+                       is configured; otherwise, generate no interface configuration.
+                       - "auto": Configure "no shutdown"
+                       when management addressing is configured; otherwise, shut down the interface.
+                       Management addressing
+                       is determined by node `mgmt_ip` or `ipv6_mgmt_ip`, including DHCP and SLAAC.
+                       When shutting down an
+                       interface without node management addressing, only its name and shutdown state are configured.
                     lldp:
                        LLDP settings for the management interface.
 
@@ -29953,6 +31476,11 @@ class EosDesigns(EosDesignsRootModel):
 
         SwitchPorts._item_type = str
 
+        class SwitchIpv4Addresses(AvdList[str]):
+            """Subclass of AvdList with `str` items."""
+
+        SwitchIpv4Addresses._item_type = str
+
         Speed: TypeAlias = Literal[
             "100full",
             "100g",
@@ -30037,7 +31565,7 @@ class EosDesigns(EosDesignsRootModel):
             "forced 40gfull",
             "forced 50gfull",
         ]
-        Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone"]
+        Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone", "routed"]
         PhoneTrunkMode: TypeAlias = Literal["tagged", "untagged", "tagged phone", "untagged phone"]
 
         class TrunkGroups(AvdList[str]):
@@ -30221,265 +31749,50 @@ class EosDesigns(EosDesignsRootModel):
 
             PortControl: TypeAlias = Literal["auto", "force-authorized", "force-unauthorized"]
 
-            class Pae(AvdModel):
-                """Subclass of AvdModel."""
-
-                Mode: TypeAlias = Literal["authenticator", "supplicant"]
-                _fields: ClassVar[dict] = {"mode": {"type": str}, "supplicant_profile": {"type": str}}
-                mode: Mode | None
-                supplicant_profile: str | None
-                """Supplicant profile name."""
-
-                if TYPE_CHECKING:
-
-                    def __init__(self, *, mode: Mode | UndefinedType | None = Undefined, supplicant_profile: str | UndefinedType | None = Undefined) -> None:
-                        """
-                        Pae.
-
-
-                        Subclass of AvdModel.
-
-                        Args:
-                            mode: mode
-                            supplicant_profile: Supplicant profile name.
-
-                        """
-
-            class HostMode(AvdModel):
-                """Subclass of AvdModel."""
-
-                Mode: TypeAlias = Literal["multi-host", "single-host"]
-                _fields: ClassVar[dict] = {"mode": {"type": str}, "multi_host_authenticated": {"type": bool}}
-                mode: Mode | None
-                multi_host_authenticated: bool | None
-
-                if TYPE_CHECKING:
-
-                    def __init__(
-                        self, *, mode: Mode | UndefinedType | None = Undefined, multi_host_authenticated: bool | UndefinedType | None = Undefined
-                    ) -> None:
-                        """
-                        HostMode.
-
-
-                        Subclass of AvdModel.
-
-                        Args:
-                            mode: mode
-                            multi_host_authenticated: multi_host_authenticated
-
-                        """
-
-            class MacBasedAuthentication(AvdModel):
-                """Subclass of AvdModel."""
-
-                _fields: ClassVar[dict] = {"enabled": {"type": bool}, "always": {"type": bool}, "host_mode_common": {"type": bool}}
-                enabled: bool | None
-                always: bool | None
-                host_mode_common: bool | None
-
-                if TYPE_CHECKING:
-
-                    def __init__(
-                        self,
-                        *,
-                        enabled: bool | UndefinedType | None = Undefined,
-                        always: bool | UndefinedType | None = Undefined,
-                        host_mode_common: bool | UndefinedType | None = Undefined,
-                    ) -> None:
-                        """
-                        MacBasedAuthentication.
-
-
-                        Subclass of AvdModel.
-
-                        Args:
-                            enabled: enabled
-                            always: always
-                            host_mode_common: host_mode_common
-
-                        """
-
-            class Timeout(AvdModel):
-                """Subclass of AvdModel."""
-
-                _fields: ClassVar[dict] = {
-                    "idle_host": {"type": int},
-                    "quiet_period": {"type": int},
-                    "reauth_period": {"type": str},
-                    "reauth_timeout_ignore": {"type": bool},
-                    "tx_period": {"type": int},
-                }
-                idle_host: int | None
-                quiet_period: int | None
-                reauth_period: str | None
-                """Value can be 60-4294967295 or 'server'."""
-                reauth_timeout_ignore: bool | None
-                tx_period: int | None
-
-                if TYPE_CHECKING:
-
-                    def __init__(
-                        self,
-                        *,
-                        idle_host: int | UndefinedType | None = Undefined,
-                        quiet_period: int | UndefinedType | None = Undefined,
-                        reauth_period: str | UndefinedType | None = Undefined,
-                        reauth_timeout_ignore: bool | UndefinedType | None = Undefined,
-                        tx_period: int | UndefinedType | None = Undefined,
-                    ) -> None:
-                        """
-                        Timeout.
-
-
-                        Subclass of AvdModel.
-
-                        Args:
-                            idle_host: idle_host
-                            quiet_period: quiet_period
-                            reauth_period: Value can be 60-4294967295 or 'server'.
-                            reauth_timeout_ignore: reauth_timeout_ignore
-                            tx_period: tx_period
-
-                        """
-
-            class Unauthorized(AvdModel):
-                """Subclass of AvdModel."""
-
-                _fields: ClassVar[dict] = {"access_vlan_membership_egress": {"type": bool}, "native_vlan_membership_egress": {"type": bool}}
-                access_vlan_membership_egress: bool | None
-                native_vlan_membership_egress: bool | None
-
-                if TYPE_CHECKING:
-
-                    def __init__(
-                        self,
-                        *,
-                        access_vlan_membership_egress: bool | UndefinedType | None = Undefined,
-                        native_vlan_membership_egress: bool | UndefinedType | None = Undefined,
-                    ) -> None:
-                        """
-                        Unauthorized.
-
-
-                        Subclass of AvdModel.
-
-                        Args:
-                            access_vlan_membership_egress: access_vlan_membership_egress
-                            native_vlan_membership_egress: native_vlan_membership_egress
-
-                        """
-
-            class Eapol(AvdModel):
-                """Subclass of AvdModel."""
-
-                class AuthenticationFailureFallbackMba(AvdModel):
-                    """Subclass of AvdModel."""
-
-                    _fields: ClassVar[dict] = {"enabled": {"type": bool}, "timeout": {"type": int}}
-                    enabled: bool | None
-                    timeout: int | None
-
-                    if TYPE_CHECKING:
-
-                        def __init__(self, *, enabled: bool | UndefinedType | None = Undefined, timeout: int | UndefinedType | None = Undefined) -> None:
-                            """
-                            AuthenticationFailureFallbackMba.
-
-
-                            Subclass of AvdModel.
-
-                            Args:
-                                enabled: enabled
-                                timeout: timeout
-
-                            """
-
-                _fields: ClassVar[dict] = {"disabled": {"type": bool}, "authentication_failure_fallback_mba": {"type": AuthenticationFailureFallbackMba}}
-                disabled: bool | None
-                authentication_failure_fallback_mba: AuthenticationFailureFallbackMba
-                """Subclass of AvdModel."""
-
-                if TYPE_CHECKING:
-
-                    def __init__(
-                        self,
-                        *,
-                        disabled: bool | UndefinedType | None = Undefined,
-                        authentication_failure_fallback_mba: AuthenticationFailureFallbackMba | UndefinedType = Undefined,
-                    ) -> None:
-                        """
-                        Eapol.
-
-
-                        Subclass of AvdModel.
-
-                        Args:
-                            disabled: disabled
-                            authentication_failure_fallback_mba: Subclass of AvdModel.
-
-                        """
-
             class Aaa(AvdModel):
                 """Subclass of AvdModel."""
 
                 class Unresponsive(AvdModel):
                     """Subclass of AvdModel."""
 
-                    EapResponse: TypeAlias = Literal["success", "disabled"]
-
                     class Action(AvdModel):
                         """Subclass of AvdModel."""
 
-                        class CachedResultsTimeout(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            TimeDurationUnit: TypeAlias = Literal["days", "hours", "minutes", "seconds"]
-                            _fields: ClassVar[dict] = {"time_duration": {"type": int}, "time_duration_unit": {"type": str}}
-                            time_duration: int
-                            """
-                            Enable caching for a specific duration -
-                            <1-10000>      duration in days
-                            <1-14400000>   duration in
-                            minutes
-                            <1-240000>     duration in hours
-                            <1-864000000>  duration in seconds
-                            """
-                            time_duration_unit: TimeDurationUnit
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self, *, time_duration: int | UndefinedType = Undefined, time_duration_unit: TimeDurationUnit | UndefinedType = Undefined
-                                ) -> None:
-                                    """
-                                    CachedResultsTimeout.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        time_duration:
-                                           Enable caching for a specific duration -
-                                           <1-10000>      duration in days
-                                           <1-14400000>   duration in
-                                           minutes
-                                           <1-240000>     duration in hours
-                                           <1-864000000>  duration in seconds
-                                        time_duration_unit: time_duration_unit
-
-                                    """
-
                         _fields: ClassVar[dict] = {
+                            "traffic_allow_ipv4_acl": {"type": str},
+                            "traffic_allow_ipv4_standard_acl": {"type": str},
                             "traffic_allow_access_list": {"type": str},
                             "apply_alternate": {"type": bool},
                             "traffic_allow_vlan": {"type": int},
                             "apply_cached_results": {"type": bool},
-                            "cached_results_timeout": {"type": CachedResultsTimeout},
+                            "cached_results_timeout": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout},
                             "traffic_allow": {"type": bool},
                         }
+                        traffic_allow_ipv4_acl: str | None
+                        """
+                        Name of the IPv4 extended access-list to apply when AAA times out.
+                        The access-list must be defined
+                        under `ipv4_acls` and its definition is configured on devices where it is referenced.
+                        Field
+                        substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                        Mutually exclusive
+                        with `traffic_allow_ipv4_standard_acl` or deprecated `traffic_allow_access_list`.
+                        Setting both
+                        raises an error.
+                        """
+                        traffic_allow_ipv4_standard_acl: str | None
+                        """
+                        Name of the IPv4 standard access-list to apply when AAA times out.
+                        The access-list must be defined
+                        under `ipv4_standard_acls` and its definition is configured on devices where it is referenced.
+                        Field
+                        substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                        Mutually exclusive
+                        with `traffic_allow_ipv4_acl` or `traffic_allow_access_list`.
+                        Setting both raises an error.
+                        """
                         traffic_allow_access_list: str | None
-                        """Name of standard access-list to apply when AAA times out."""
+                        """Name of IPv4 access-list to apply when AAA times out."""
                         apply_alternate: bool | None
                         """
                         Apply alternate action if primary action fails.
@@ -30489,8 +31802,7 @@ class EosDesigns(EosDesignsRootModel):
                         traffic_allow_vlan: int | None
                         apply_cached_results: bool | None
                         """Use results from a previous AAA response."""
-                        cached_results_timeout: CachedResultsTimeout
-                        """Subclass of AvdModel."""
+                        cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout
                         traffic_allow: bool | None
                         """Set action for supplicant traffic when AAA times out."""
 
@@ -30499,11 +31811,13 @@ class EosDesigns(EosDesignsRootModel):
                             def __init__(
                                 self,
                                 *,
+                                traffic_allow_ipv4_acl: str | UndefinedType | None = Undefined,
+                                traffic_allow_ipv4_standard_acl: str | UndefinedType | None = Undefined,
                                 traffic_allow_access_list: str | UndefinedType | None = Undefined,
                                 apply_alternate: bool | UndefinedType | None = Undefined,
                                 traffic_allow_vlan: int | UndefinedType | None = Undefined,
                                 apply_cached_results: bool | UndefinedType | None = Undefined,
-                                cached_results_timeout: CachedResultsTimeout | UndefinedType = Undefined,
+                                cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout | UndefinedType = Undefined,
                                 traffic_allow: bool | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
@@ -30513,32 +31827,52 @@ class EosDesigns(EosDesignsRootModel):
                                 Subclass of AvdModel.
 
                                 Args:
-                                    traffic_allow_access_list: Name of standard access-list to apply when AAA times out.
+                                    traffic_allow_ipv4_acl:
+                                       Name of the IPv4 extended access-list to apply when AAA times out.
+                                       The access-list must be defined
+                                       under `ipv4_acls` and its definition is configured on devices where it is referenced.
+                                       Field
+                                       substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                                       Mutually exclusive
+                                       with `traffic_allow_ipv4_standard_acl` or deprecated `traffic_allow_access_list`.
+                                       Setting both
+                                       raises an error.
+                                    traffic_allow_ipv4_standard_acl:
+                                       Name of the IPv4 standard access-list to apply when AAA times out.
+                                       The access-list must be defined
+                                       under `ipv4_standard_acls` and its definition is configured on devices where it is referenced.
+                                       Field
+                                       substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                                       Mutually exclusive
+                                       with `traffic_allow_ipv4_acl` or `traffic_allow_access_list`.
+                                       Setting both raises an error.
+                                    traffic_allow_access_list: Name of IPv4 access-list to apply when AAA times out.
                                     apply_alternate:
                                        Apply alternate action if primary action fails.
                                        e.g. aaa unresponsive action apply cached-results
                                        else traffic allow
                                     traffic_allow_vlan: traffic_allow_vlan
                                     apply_cached_results: Use results from a previous AAA response.
-                                    cached_results_timeout: Subclass of AvdModel.
+                                    cached_results_timeout: cached_results_timeout
                                     traffic_allow: Set action for supplicant traffic when AAA times out.
 
                                 """
 
+                    EapResponse: TypeAlias = Literal["success", "disabled"]
                     _fields: ClassVar[dict] = {
-                        "eap_response": {"type": str},
                         "action": {"type": Action},
-                        "phone_action": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction},
+                        "eap_response": {"type": str},
+                        "phone_action": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction},
                     }
-                    eap_response: EapResponse | None
-                    """EAP response to send. EOS default is `success`."""
                     action: Action
                     """
                     Set action for supplicant when AAA times out.
 
                     Subclass of AvdModel.
                     """
-                    phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction
+                    eap_response: EapResponse | None
+                    """EAP response to send. EOS default is `success`."""
+                    phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction
                     """Set action for supplicant when AAA times out."""
 
                     if TYPE_CHECKING:
@@ -30546,9 +31880,9 @@ class EosDesigns(EosDesignsRootModel):
                         def __init__(
                             self,
                             *,
-                            eap_response: EapResponse | UndefinedType | None = Undefined,
                             action: Action | UndefinedType = Undefined,
-                            phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
+                            eap_response: EapResponse | UndefinedType | None = Undefined,
+                            phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
                         ) -> None:
                             """
                             Unresponsive.
@@ -30557,11 +31891,11 @@ class EosDesigns(EosDesignsRootModel):
                             Subclass of AvdModel.
 
                             Args:
-                                eap_response: EAP response to send. EOS default is `success`.
                                 action:
                                    Set action for supplicant when AAA times out.
 
                                    Subclass of AvdModel.
+                                eap_response: EAP response to send. EOS default is `success`.
                                 phone_action: Set action for supplicant when AAA times out.
 
                             """
@@ -30596,14 +31930,14 @@ class EosDesigns(EosDesignsRootModel):
                 "port_control": {"type": str},
                 "port_control_force_authorized_phone": {"type": bool},
                 "reauthentication": {"type": bool},
-                "pae": {"type": Pae},
-                "host_mode": {"type": HostMode},
-                "mac_based_authentication": {"type": MacBasedAuthentication},
+                "pae": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae},
+                "host_mode": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode},
+                "mac_based_authentication": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication},
                 "mac_based_access_list": {"type": bool},
-                "timeout": {"type": Timeout},
+                "timeout": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout},
                 "reauthorization_request_limit": {"type": int},
-                "unauthorized": {"type": Unauthorized},
-                "eapol": {"type": Eapol},
+                "unauthorized": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized},
+                "eapol": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol},
                 "aaa": {"type": Aaa},
             }
             authentication_failure: AuthenticationFailure
@@ -30611,21 +31945,15 @@ class EosDesigns(EosDesignsRootModel):
             port_control: PortControl | None
             port_control_force_authorized_phone: bool | None
             reauthentication: bool | None
-            pae: Pae
-            """Subclass of AvdModel."""
-            host_mode: HostMode
-            """Subclass of AvdModel."""
-            mac_based_authentication: MacBasedAuthentication
-            """Subclass of AvdModel."""
+            pae: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae
+            host_mode: EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode
+            mac_based_authentication: EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication
             mac_based_access_list: bool | None
             """Operate interface in per-mac access-list mode."""
-            timeout: Timeout
-            """Subclass of AvdModel."""
+            timeout: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout
             reauthorization_request_limit: int | None
-            unauthorized: Unauthorized
-            """Subclass of AvdModel."""
-            eapol: Eapol
-            """Subclass of AvdModel."""
+            unauthorized: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized
+            eapol: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol
             aaa: Aaa
             """Subclass of AvdModel."""
 
@@ -30638,14 +31966,14 @@ class EosDesigns(EosDesignsRootModel):
                     port_control: PortControl | UndefinedType | None = Undefined,
                     port_control_force_authorized_phone: bool | UndefinedType | None = Undefined,
                     reauthentication: bool | UndefinedType | None = Undefined,
-                    pae: Pae | UndefinedType = Undefined,
-                    host_mode: HostMode | UndefinedType = Undefined,
-                    mac_based_authentication: MacBasedAuthentication | UndefinedType = Undefined,
+                    pae: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae | UndefinedType = Undefined,
+                    host_mode: EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode | UndefinedType = Undefined,
+                    mac_based_authentication: EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication | UndefinedType = Undefined,
                     mac_based_access_list: bool | UndefinedType | None = Undefined,
-                    timeout: Timeout | UndefinedType = Undefined,
+                    timeout: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout | UndefinedType = Undefined,
                     reauthorization_request_limit: int | UndefinedType | None = Undefined,
-                    unauthorized: Unauthorized | UndefinedType = Undefined,
-                    eapol: Eapol | UndefinedType = Undefined,
+                    unauthorized: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized | UndefinedType = Undefined,
+                    eapol: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol | UndefinedType = Undefined,
                     aaa: Aaa | UndefinedType = Undefined,
                 ) -> None:
                     """
@@ -30659,14 +31987,14 @@ class EosDesigns(EosDesignsRootModel):
                         port_control: port_control
                         port_control_force_authorized_phone: port_control_force_authorized_phone
                         reauthentication: reauthentication
-                        pae: Subclass of AvdModel.
-                        host_mode: Subclass of AvdModel.
-                        mac_based_authentication: Subclass of AvdModel.
+                        pae: pae
+                        host_mode: host_mode
+                        mac_based_authentication: mac_based_authentication
                         mac_based_access_list: Operate interface in per-mac access-list mode.
-                        timeout: Subclass of AvdModel.
+                        timeout: timeout
                         reauthorization_request_limit: reauthorization_request_limit
-                        unauthorized: Subclass of AvdModel.
-                        eapol: Subclass of AvdModel.
+                        unauthorized: unauthorized
+                        eapol: eapol
                         aaa: Subclass of AvdModel.
 
                     """
@@ -30887,6 +32215,13 @@ class EosDesigns(EosDesignsRootModel):
                     Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                     _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}, "priority": {"type": int}}
                     type: Type | None
+                    """
+                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                    When
+                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                    `mac` configure the referenced ACL from `mac_acls`.
+                    """
                     name: str | None
                     """ACL name."""
                     priority: int | None
@@ -30907,7 +32242,12 @@ class EosDesigns(EosDesignsRootModel):
                             Subclass of AvdModel.
 
                             Args:
-                                type: type
+                                type:
+                                   When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                   of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                   When
+                                   `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                   `mac` configure the referenced ACL from `mac_acls`.
                                 name: ACL name.
                                 priority: priority
 
@@ -30951,6 +32291,13 @@ class EosDesigns(EosDesignsRootModel):
                     Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                     _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}}
                     type: Type | None
+                    """
+                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                    When
+                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                    `mac` configure the referenced ACL from `mac_acls`.
+                    """
                     name: str | None
                     """ACL name."""
 
@@ -30964,7 +32311,12 @@ class EosDesigns(EosDesignsRootModel):
                             Subclass of AvdModel.
 
                             Args:
-                                type: type
+                                type:
+                                   When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                   of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                   When
+                                   `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                   `mac` configure the referenced ACL from `mac_acls`.
                                 name: ACL name.
 
                             """
@@ -31534,6 +32886,7 @@ class EosDesigns(EosDesignsRootModel):
             "switches": {"type": Switches},
             "platforms": {"type": Platforms},
             "switch_ports": {"type": SwitchPorts},
+            "switch_ipv4_addresses": {"type": SwitchIpv4Addresses},
             "description": {"type": str},
             "endpoint": {"type": str},
             "speed": {"type": str},
@@ -31622,6 +32975,18 @@ class EosDesigns(EosDesignsRootModel):
         Subclass of AvdList
         with `str` items.
         """
+        switch_ipv4_addresses: SwitchIpv4Addresses
+        """
+        List of IPv4 addresses for the switch ports.
+        Required with `mode: routed` and not supported with
+        other modes.
+        The list must contain one address per port of the expanded `switch_ports`, in the same
+        order.
+        The entry should target a single switch, because the same addresses are otherwise configured
+        on every matching switch.
+
+        Subclass of AvdList with `str` items.
+        """
         description: str | None
         """
         Description or description template to be used on all ports.
@@ -31658,7 +33023,22 @@ class EosDesigns(EosDesignsRootModel):
         Default value: `True`
         """
         mode: Mode | None
-        """Interface mode."""
+        """
+        Interface mode.
+        `routed` configures a routed port in the default VRF with the addresses from
+        `switch_ipv4_addresses`.
+        Routed ports are only supported on non-WAN nodes with:
+          -
+        `underlay_router: true`
+          - `overlay_routing_protocol: none`
+          - `underlay_routing_protocol` set to
+        `ebgp` or `ospf`
+          - `uplink_type` set to `p2p` or `p2p-vrfs`
+          - `underlay_routing_protocol: ebgp`
+        not combined with `underlay_ipv6_numbered: true`
+        L3 port-channels, L3 subinterfaces, and L2 settings
+        that do not apply to routed ports are not supported.
+        """
         mtu: int | None
         l2_mtu: int | None
         """"l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI."""
@@ -31830,6 +33210,7 @@ class EosDesigns(EosDesignsRootModel):
                 switches: Switches | UndefinedType = Undefined,
                 platforms: Platforms | UndefinedType = Undefined,
                 switch_ports: SwitchPorts | UndefinedType = Undefined,
+                switch_ipv4_addresses: SwitchIpv4Addresses | UndefinedType = Undefined,
                 description: str | UndefinedType | None = Undefined,
                 endpoint: str | UndefinedType | None = Undefined,
                 speed: Speed | UndefinedType | None = Undefined,
@@ -31919,6 +33300,16 @@ class EosDesigns(EosDesignsRootModel):
 
                        Subclass of AvdList
                        with `str` items.
+                    switch_ipv4_addresses:
+                       List of IPv4 addresses for the switch ports.
+                       Required with `mode: routed` and not supported with
+                       other modes.
+                       The list must contain one address per port of the expanded `switch_ports`, in the same
+                       order.
+                       The entry should target a single switch, because the same addresses are otherwise configured
+                       on every matching switch.
+
+                       Subclass of AvdList with `str` items.
                     description:
                        Description or description template to be used on all ports.
                        This can be a template using the AVD
@@ -31944,7 +33335,21 @@ class EosDesigns(EosDesignsRootModel):
                     enabled:
                        Administrative state, setting to false will set the port to 'shutdown' in the intended
                        configuration.
-                    mode: Interface mode.
+                    mode:
+                       Interface mode.
+                       `routed` configures a routed port in the default VRF with the addresses from
+                       `switch_ipv4_addresses`.
+                       Routed ports are only supported on non-WAN nodes with:
+                         -
+                       `underlay_router: true`
+                         - `overlay_routing_protocol: none`
+                         - `underlay_routing_protocol` set to
+                       `ebgp` or `ospf`
+                         - `uplink_type` set to `p2p` or `p2p-vrfs`
+                         - `underlay_routing_protocol: ebgp`
+                       not combined with `underlay_ipv6_numbered: true`
+                       L3 port-channels, L3 subinterfaces, and L2 settings
+                       that do not apply to routed ports are not supported.
                     mtu: mtu
                     l2_mtu: "l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI.
                     l2_mru: "l2_mru" should only be defined for platforms supporting the "l2 mru" CLI.
@@ -32779,6 +34184,7 @@ class EosDesigns(EosDesignsRootModel):
                 "description": {"type": str},
                 "shutdown": {"type": bool},
                 "as_path": {"type": AsPath},
+                "received_attribute_discard": {"type": EosCliConfigGen.RouterBgp.NeighborsItem.ReceivedAttributeDiscard},
                 "remove_private_as": {"type": RemovePrivateAs},
                 "remove_private_as_ingress": {"type": RemovePrivateAsIngress},
                 "next_hop_unchanged": {"type": bool},
@@ -32873,6 +34279,8 @@ class EosDesigns(EosDesignsRootModel):
 
             Subclass of AvdModel.
             """
+            received_attribute_discard: EosCliConfigGen.RouterBgp.NeighborsItem.ReceivedAttributeDiscard
+            """Received path attribute configuration."""
             remove_private_as: RemovePrivateAs
             """
             Remove private AS numbers in outbound AS path.
@@ -32972,6 +34380,7 @@ class EosDesigns(EosDesignsRootModel):
                     description: str | UndefinedType | None = Undefined,
                     shutdown: bool | UndefinedType | None = Undefined,
                     as_path: AsPath | UndefinedType = Undefined,
+                    received_attribute_discard: EosCliConfigGen.RouterBgp.NeighborsItem.ReceivedAttributeDiscard | UndefinedType = Undefined,
                     remove_private_as: RemovePrivateAs | UndefinedType = Undefined,
                     remove_private_as_ingress: RemovePrivateAsIngress | UndefinedType = Undefined,
                     next_hop_unchanged: bool | UndefinedType | None = Undefined,
@@ -33055,6 +34464,7 @@ class EosDesigns(EosDesignsRootModel):
                            BGP AS-PATH options.
 
                            Subclass of AvdModel.
+                        received_attribute_discard: Received path attribute configuration.
                         remove_private_as:
                            Remove private AS numbers in outbound AS path.
 
@@ -38028,6 +39438,13 @@ class EosDesigns(EosDesignsRootModel):
                             Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                             _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}, "priority": {"type": int}}
                             type: Type | None
+                            """
+                            When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                            of type `ip` configure the referenced ACL from `ipv4_acls`.
+                            When
+                            `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                            `mac` configure the referenced ACL from `mac_acls`.
+                            """
                             name: str | None
                             """ACL name."""
                             priority: int | None
@@ -38048,7 +39465,12 @@ class EosDesigns(EosDesignsRootModel):
                                     Subclass of AvdModel.
 
                                     Args:
-                                        type: type
+                                        type:
+                                           When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                           of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                           When
+                                           `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                           `mac` configure the referenced ACL from `mac_acls`.
                                         name: ACL name.
                                         priority: priority
 
@@ -38092,6 +39514,13 @@ class EosDesigns(EosDesignsRootModel):
                             Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                             _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}}
                             type: Type | None
+                            """
+                            When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                            of type `ip` configure the referenced ACL from `ipv4_acls`.
+                            When
+                            `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                            `mac` configure the referenced ACL from `mac_acls`.
+                            """
                             name: str | None
                             """ACL name."""
 
@@ -38105,7 +39534,12 @@ class EosDesigns(EosDesignsRootModel):
                                     Subclass of AvdModel.
 
                                     Args:
-                                        type: type
+                                        type:
+                                           When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                           of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                           When
+                                           `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                           `mac` configure the referenced ACL from `mac_acls`.
                                         name: ACL name.
 
                                     """
@@ -38283,6 +39717,8 @@ class EosDesigns(EosDesignsRootModel):
                     "mtu": {"type": int},
                     "ipv4_acl_in": {"type": str},
                     "ipv4_acl_out": {"type": str},
+                    "ipv4_standard_acl_in": {"type": str},
+                    "ipv4_standard_acl_out": {"type": str},
                     "ipv6_acl_in": {"type": str},
                     "ipv6_acl_out": {"type": str},
                     "ospf": {"type": Ospf},
@@ -38343,7 +39779,39 @@ class EosDesigns(EosDesignsRootModel):
                 """Default value: `True`"""
                 mtu: int | None
                 ipv4_acl_in: str | None
+                """
+                Name of the IPv4 access-list to be assigned in the ingress direction.
+                The access-list must be
+                defined under `ipv4_acls` and supports field substitution for "interface_ip".
+                Mutually exclusive
+                with `ipv4_standard_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
+                """
                 ipv4_acl_out: str | None
+                """
+                Name of the IPv4 access-list to be assigned in the egress direction.
+                The access-list must be defined
+                under `ipv4_acls` and supports field substitution for "interface_ip".
+                Mutually exclusive with
+                `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error.
+                """
+                ipv4_standard_acl_in: str | None
+                """
+                Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                The access-list must
+                be defined under `ipv4_standard_acls`.
+                Mutually exclusive with `ipv4_acl_in`, setting both
+                `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use `ipv4_acl_in` instead when field
+                substitution for "interface_ip" is required.
+                """
+                ipv4_standard_acl_out: str | None
+                """
+                Name of the IPv4 standard access-list to be assigned in the egress direction.
+                The access-list must
+                be defined under `ipv4_standard_acls`.
+                Mutually exclusive with `ipv4_acl_out`, setting both
+                `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                substitution for "interface_ip" is required.
+                """
                 ipv6_acl_in: str | None
                 """
                 Name of the IPv6 access-list to be assigned in the ingress direction.
@@ -38437,6 +39905,8 @@ class EosDesigns(EosDesignsRootModel):
                         mtu: int | UndefinedType | None = Undefined,
                         ipv4_acl_in: str | UndefinedType | None = Undefined,
                         ipv4_acl_out: str | UndefinedType | None = Undefined,
+                        ipv4_standard_acl_in: str | UndefinedType | None = Undefined,
+                        ipv4_standard_acl_out: str | UndefinedType | None = Undefined,
                         ipv6_acl_in: str | UndefinedType | None = Undefined,
                         ipv6_acl_out: str | UndefinedType | None = Undefined,
                         ospf: Ospf | UndefinedType = Undefined,
@@ -38488,8 +39958,32 @@ class EosDesigns(EosDesignsRootModel):
                                Subclass of AvdList with `str` items.
                             enabled: enabled
                             mtu: mtu
-                            ipv4_acl_in: ipv4_acl_in
-                            ipv4_acl_out: ipv4_acl_out
+                            ipv4_acl_in:
+                               Name of the IPv4 access-list to be assigned in the ingress direction.
+                               The access-list must be
+                               defined under `ipv4_acls` and supports field substitution for "interface_ip".
+                               Mutually exclusive
+                               with `ipv4_standard_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
+                            ipv4_acl_out:
+                               Name of the IPv4 access-list to be assigned in the egress direction.
+                               The access-list must be defined
+                               under `ipv4_acls` and supports field substitution for "interface_ip".
+                               Mutually exclusive with
+                               `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error.
+                            ipv4_standard_acl_in:
+                               Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                               The access-list must
+                               be defined under `ipv4_standard_acls`.
+                               Mutually exclusive with `ipv4_acl_in`, setting both
+                               `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use `ipv4_acl_in` instead when field
+                               substitution for "interface_ip" is required.
+                            ipv4_standard_acl_out:
+                               Name of the IPv4 standard access-list to be assigned in the egress direction.
+                               The access-list must
+                               be defined under `ipv4_standard_acls`.
+                               Mutually exclusive with `ipv4_acl_out`, setting both
+                               `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                               substitution for "interface_ip" is required.
                             ipv6_acl_in:
                                Name of the IPv6 access-list to be assigned in the ingress direction.
                                The access-list must be
@@ -39047,6 +40541,8 @@ class EosDesigns(EosDesignsRootModel):
                     "mtu": {"type": int},
                     "ipv4_acl_in": {"type": str},
                     "ipv4_acl_out": {"type": str},
+                    "ipv4_standard_acl_in": {"type": str},
+                    "ipv4_standard_acl_out": {"type": str},
                     "ipv6_acl_in": {"type": str},
                     "ipv6_acl_out": {"type": str},
                     "static_routes": {"type": StaticRoutes},
@@ -39117,9 +40613,39 @@ class EosDesigns(EosDesignsRootModel):
                 mtu: int | None
                 """MTU can only be set on the parent Port-Channel."""
                 ipv4_acl_in: str | None
-                """Name of the IPv4 access-list to be assigned in the ingress direction."""
+                """
+                Name of the IPv4 access-list to be assigned in the ingress direction.
+                The access-list must be
+                defined under `ipv4_acls` and supports field substitution for "interface_ip".
+                Mutually exclusive
+                with `ipv4_standard_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
+                """
                 ipv4_acl_out: str | None
-                """Name of the IPv4 Access-list to be assigned in the egress direction."""
+                """
+                Name of the IPv4 Access-list to be assigned in the egress direction.
+                The access-list must be defined
+                under `ipv4_acls` and supports field substitution for "interface_ip".
+                Mutually exclusive with
+                `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error.
+                """
+                ipv4_standard_acl_in: str | None
+                """
+                Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                The access-list must
+                be defined under `ipv4_standard_acls`.
+                Mutually exclusive with `ipv4_acl_in`, setting both
+                `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use `ipv4_acl_in` instead when field
+                substitution for "interface_ip" is required.
+                """
+                ipv4_standard_acl_out: str | None
+                """
+                Name of the IPv4 standard access-list to be assigned in the egress direction.
+                The access-list must
+                be defined under `ipv4_standard_acls`.
+                Mutually exclusive with `ipv4_acl_out`, setting both
+                `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                substitution for "interface_ip" is required.
+                """
                 ipv6_acl_in: str | None
                 """
                 Name of the IPv6 access-list to be assigned in the ingress direction.
@@ -39192,6 +40718,8 @@ class EosDesigns(EosDesignsRootModel):
                         mtu: int | UndefinedType | None = Undefined,
                         ipv4_acl_in: str | UndefinedType | None = Undefined,
                         ipv4_acl_out: str | UndefinedType | None = Undefined,
+                        ipv4_standard_acl_in: str | UndefinedType | None = Undefined,
+                        ipv4_standard_acl_out: str | UndefinedType | None = Undefined,
                         ipv6_acl_in: str | UndefinedType | None = Undefined,
                         ipv6_acl_out: str | UndefinedType | None = Undefined,
                         static_routes: StaticRoutes | UndefinedType = Undefined,
@@ -39242,8 +40770,32 @@ class EosDesigns(EosDesignsRootModel):
                             peer: The peer device name. Used for description and documentation.
                             peer_port_channel: The peer device port-channel interface. Used for description and documentation.
                             mtu: MTU can only be set on the parent Port-Channel.
-                            ipv4_acl_in: Name of the IPv4 access-list to be assigned in the ingress direction.
-                            ipv4_acl_out: Name of the IPv4 Access-list to be assigned in the egress direction.
+                            ipv4_acl_in:
+                               Name of the IPv4 access-list to be assigned in the ingress direction.
+                               The access-list must be
+                               defined under `ipv4_acls` and supports field substitution for "interface_ip".
+                               Mutually exclusive
+                               with `ipv4_standard_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
+                            ipv4_acl_out:
+                               Name of the IPv4 Access-list to be assigned in the egress direction.
+                               The access-list must be defined
+                               under `ipv4_acls` and supports field substitution for "interface_ip".
+                               Mutually exclusive with
+                               `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error.
+                            ipv4_standard_acl_in:
+                               Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                               The access-list must
+                               be defined under `ipv4_standard_acls`.
+                               Mutually exclusive with `ipv4_acl_in`, setting both
+                               `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use `ipv4_acl_in` instead when field
+                               substitution for "interface_ip" is required.
+                            ipv4_standard_acl_out:
+                               Name of the IPv4 standard access-list to be assigned in the egress direction.
+                               The access-list must
+                               be defined under `ipv4_standard_acls`.
+                               Mutually exclusive with `ipv4_acl_out`, setting both
+                               `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                               substitution for "interface_ip" is required.
                             ipv6_acl_in:
                                Name of the IPv6 access-list to be assigned in the ingress direction.
                                The access-list must be
@@ -39950,11 +41502,166 @@ class EosDesigns(EosDesignsRootModel):
 
                             """
 
+                class RedistributeOspf(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class Internal(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {"enabled": {"type": bool, "default": True}, "include_leaked": {"type": bool}, "route_map": {"type": str}}
+                        enabled: bool
+                        """
+                        Redistribute OSPF internal routes into BGP.
+
+                        Default value: `True`
+                        """
+                        include_leaked: bool | None
+                        """Include OSPF leaked routes into BGP."""
+                        route_map: str | None
+                        """Route-map name."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                enabled: bool | UndefinedType = Undefined,
+                                include_leaked: bool | UndefinedType | None = Undefined,
+                                route_map: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                Internal.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    enabled: Redistribute OSPF internal routes into BGP.
+                                    include_leaked: Include OSPF leaked routes into BGP.
+                                    route_map: Route-map name.
+
+                                """
+
+                    class External(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {"enabled": {"type": bool, "default": False}, "include_leaked": {"type": bool}, "route_map": {"type": str}}
+                        enabled: bool
+                        """
+                        Redistribute OSPF external routes into BGP.
+
+                        Default value: `False`
+                        """
+                        include_leaked: bool | None
+                        """Include OSPF leaked routes into BGP."""
+                        route_map: str | None
+                        """Route-map name."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                enabled: bool | UndefinedType = Undefined,
+                                include_leaked: bool | UndefinedType | None = Undefined,
+                                route_map: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                External.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    enabled: Redistribute OSPF external routes into BGP.
+                                    include_leaked: Include OSPF leaked routes into BGP.
+                                    route_map: Route-map name.
+
+                                """
+
+                    class NssaExternal(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        NssaType: TypeAlias = Literal[1, 2]
+                        _fields: ClassVar[dict] = {
+                            "enabled": {"type": bool, "default": False},
+                            "nssa_type": {"type": int},
+                            "include_leaked": {"type": bool},
+                            "route_map": {"type": str},
+                        }
+                        enabled: bool
+                        """
+                        Redistribute OSPF NSSA external routes into BGP.
+
+                        Default value: `False`
+                        """
+                        nssa_type: NssaType | None
+                        """NSSA type for the redistributed routes."""
+                        include_leaked: bool | None
+                        """Include OSPF leaked routes into BGP."""
+                        route_map: str | None
+                        """Route-map name."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                enabled: bool | UndefinedType = Undefined,
+                                nssa_type: NssaType | UndefinedType | None = Undefined,
+                                include_leaked: bool | UndefinedType | None = Undefined,
+                                route_map: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                NssaExternal.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    enabled: Redistribute OSPF NSSA external routes into BGP.
+                                    nssa_type: NSSA type for the redistributed routes.
+                                    include_leaked: Include OSPF leaked routes into BGP.
+                                    route_map: Route-map name.
+
+                                """
+
+                    _fields: ClassVar[dict] = {"internal": {"type": Internal}, "external": {"type": External}, "nssa_external": {"type": NssaExternal}}
+                    internal: Internal
+                    """Subclass of AvdModel."""
+                    external: External
+                    """Subclass of AvdModel."""
+                    nssa_external: NssaExternal
+                    """Subclass of AvdModel."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(
+                            self,
+                            *,
+                            internal: Internal | UndefinedType = Undefined,
+                            external: External | UndefinedType = Undefined,
+                            nssa_external: NssaExternal | UndefinedType = Undefined,
+                        ) -> None:
+                            """
+                            RedistributeOspf.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                internal: Subclass of AvdModel.
+                                external: Subclass of AvdModel.
+                                nssa_external: Subclass of AvdModel.
+
+                            """
+
                 _fields: ClassVar[dict] = {
                     "enabled": {"type": bool},
                     "router_id": {"type": str, "default": "main_router_id"},
                     "graceful_restart": {"type": GracefulRestart},
                     "redistribute_ospfv3": {"type": RedistributeOspfv3},
+                    "redistribute_ospf": {"type": RedistributeOspf},
                     "raw_eos_cli": {"type": str},
                     "structured_config": {"type": EosCliConfigGen.RouterBgp.VrfsItem},
                 }
@@ -40001,6 +41708,14 @@ class EosDesigns(EosDesignsRootModel):
 
                 Subclass of AvdModel.
                 """
+                redistribute_ospf: RedistributeOspf
+                """
+                Redistribution of OSPF routes into BGP for this VRF.
+                Ignored on devices where BGP is not configured
+                for this VRF or where the VRF has no OSPF instance.
+
+                Subclass of AvdModel.
+                """
                 raw_eos_cli: str | None
                 """EOS CLI rendered directly on the Router BGP, VRF definition in the final EOS configuration."""
                 structured_config: EosCliConfigGen.RouterBgp.VrfsItem
@@ -40015,6 +41730,7 @@ class EosDesigns(EosDesignsRootModel):
                         router_id: str | UndefinedType = Undefined,
                         graceful_restart: GracefulRestart | UndefinedType = Undefined,
                         redistribute_ospfv3: RedistributeOspfv3 | UndefinedType = Undefined,
+                        redistribute_ospf: RedistributeOspf | UndefinedType = Undefined,
                         raw_eos_cli: str | UndefinedType | None = Undefined,
                         structured_config: EosCliConfigGen.RouterBgp.VrfsItem | UndefinedType = Undefined,
                     ) -> None:
@@ -40056,6 +41772,12 @@ class EosDesigns(EosDesignsRootModel):
                                Redistribution of OSPFv3 routes into BGP for this VRF.
                                Ignored on devices where BGP is not
                                configured for this VRF or where the VRF has no OSPFv3 instance.
+
+                               Subclass of AvdModel.
+                            redistribute_ospf:
+                               Redistribution of OSPF routes into BGP for this VRF.
+                               Ignored on devices where BGP is not configured
+                               for this VRF or where the VRF has no OSPF instance.
 
                                Subclass of AvdModel.
                             raw_eos_cli: EOS CLI rendered directly on the Router BGP, VRF definition in the final EOS configuration.
@@ -40776,6 +42498,7 @@ class EosDesigns(EosDesignsRootModel):
                     "description": {"type": str},
                     "shutdown": {"type": bool},
                     "as_path": {"type": AsPath},
+                    "received_attribute_discard": {"type": EosCliConfigGen.RouterBgp.NeighborsItem.ReceivedAttributeDiscard},
                     "remove_private_as": {"type": RemovePrivateAs},
                     "remove_private_as_ingress": {"type": RemovePrivateAsIngress},
                     "next_hop_unchanged": {"type": bool},
@@ -40874,6 +42597,8 @@ class EosDesigns(EosDesignsRootModel):
 
                 Subclass of AvdModel.
                 """
+                received_attribute_discard: EosCliConfigGen.RouterBgp.NeighborsItem.ReceivedAttributeDiscard
+                """Received path attribute configuration."""
                 remove_private_as: RemovePrivateAs
                 """
                 Remove private AS numbers in outbound AS path.
@@ -40973,6 +42698,7 @@ class EosDesigns(EosDesignsRootModel):
                         description: str | UndefinedType | None = Undefined,
                         shutdown: bool | UndefinedType | None = Undefined,
                         as_path: AsPath | UndefinedType = Undefined,
+                        received_attribute_discard: EosCliConfigGen.RouterBgp.NeighborsItem.ReceivedAttributeDiscard | UndefinedType = Undefined,
                         remove_private_as: RemovePrivateAs | UndefinedType = Undefined,
                         remove_private_as_ingress: RemovePrivateAsIngress | UndefinedType = Undefined,
                         next_hop_unchanged: bool | UndefinedType | None = Undefined,
@@ -41060,6 +42786,7 @@ class EosDesigns(EosDesignsRootModel):
                                BGP AS-PATH options.
 
                                Subclass of AvdModel.
+                            received_attribute_discard: Received path attribute configuration.
                             remove_private_as:
                                Remove private AS numbers in outbound AS path.
 
@@ -41485,9 +43212,7 @@ class EosDesigns(EosDesignsRootModel):
             no nodes definition, the OSPF instance will be
             created on all leafs where the VRF is deployed. This
             will also cause automatic OSPF redistribution into BGP unless
-            explicitly turned off with
-            "redistribute_ospf: false".
-
+            `bgp.redistribute_ospf.internal.enabled` is set to `false`.
 
             Subclass of AvdModel.
             """
@@ -41829,9 +43554,7 @@ class EosDesigns(EosDesignsRootModel):
                            no nodes definition, the OSPF instance will be
                            created on all leafs where the VRF is deployed. This
                            will also cause automatic OSPF redistribution into BGP unless
-                           explicitly turned off with
-                           "redistribute_ospf: false".
-
+                           `bgp.redistribute_ospf.internal.enabled` is set to `false`.
 
                            Subclass of AvdModel.
                         ospfv3:
@@ -44529,6 +46252,7 @@ class EosDesigns(EosDesignsRootModel):
 
         _fields: ClassVar[dict] = {
             "server_vrf": {"type": str, "default": "use_default_mgmt_method_vrf"},
+            "local_interface": {"type": str},
             "set_first_ntp_server_as_preferred": {"type": bool, "default": True},
             "servers": {"type": Servers},
             "authenticate": {"type": bool},
@@ -44552,10 +46276,21 @@ class EosDesigns(EosDesignsRootModel):
         - `use_default_mgmt_method_vrf` will configure the VRF for NTP
         server(s) and local-interface for NTP depending on the value of `default_mgmt_method`.
         - Any other
-        string will be used directly as the VRF name but local interface must be set with
-        `custom_structured_configuration_ntp` if needed.
+        string will be used directly as the VRF name. Use `local_interface` to set the NTP local interface
+        when using a custom VRF.
 
         Default value: `"use_default_mgmt_method_vrf"`
+        """
+        local_interface: str | None
+        """
+        Override the NTP local interface. When set, this value takes precedence over the automatically
+        selected local interface for the VRF configured under `server_vrf`.
+
+        This can be used to:
+        - Set an
+        arbitrary L3 interface as the NTP source when using a custom VRF.
+        - Override the auto-selected local
+        interface when using predefined VRF keywords like `use_mgmt_interface_vrf` or `use_inband_mgmt_vrf`.
         """
         set_first_ntp_server_as_preferred: bool
         """
@@ -44587,6 +46322,7 @@ class EosDesigns(EosDesignsRootModel):
                 self,
                 *,
                 server_vrf: str | UndefinedType = Undefined,
+                local_interface: str | UndefinedType | None = Undefined,
                 set_first_ntp_server_as_preferred: bool | UndefinedType = Undefined,
                 servers: Servers | UndefinedType = Undefined,
                 authenticate: bool | UndefinedType | None = Undefined,
@@ -44616,8 +46352,17 @@ class EosDesigns(EosDesignsRootModel):
                        - `use_default_mgmt_method_vrf` will configure the VRF for NTP
                        server(s) and local-interface for NTP depending on the value of `default_mgmt_method`.
                        - Any other
-                       string will be used directly as the VRF name but local interface must be set with
-                       `custom_structured_configuration_ntp` if needed.
+                       string will be used directly as the VRF name. Use `local_interface` to set the NTP local interface
+                       when using a custom VRF.
+                    local_interface:
+                       Override the NTP local interface. When set, this value takes precedence over the automatically
+                       selected local interface for the VRF configured under `server_vrf`.
+
+                       This can be used to:
+                       - Set an
+                       arbitrary L3 interface as the NTP source when using a custom VRF.
+                       - Override the auto-selected local
+                       interface when using predefined VRF keywords like `use_mgmt_interface_vrf` or `use_inband_mgmt_vrf`.
                     set_first_ntp_server_as_preferred:
                        If 'true', AVD marks the first entry under 'ntp_settings.servers' as 'preferred'.
                        Set to 'false' to
@@ -44813,6 +46558,7 @@ class EosDesigns(EosDesignsRootModel):
             "profile": {"type": str},
             "parent_profile": {"type": str},
             "server_vrf": {"type": str, "default": "use_default_mgmt_method_vrf"},
+            "local_interface": {"type": str},
             "set_first_ntp_server_as_preferred": {"type": bool, "default": True},
             "servers": {"type": Servers},
             "authenticate": {"type": bool},
@@ -44844,10 +46590,21 @@ class EosDesigns(EosDesignsRootModel):
         - `use_default_mgmt_method_vrf` will configure the VRF for NTP
         server(s) and local-interface for NTP depending on the value of `default_mgmt_method`.
         - Any other
-        string will be used directly as the VRF name but local interface must be set with
-        `custom_structured_configuration_ntp` if needed.
+        string will be used directly as the VRF name. Use `local_interface` to set the NTP local interface
+        when using a custom VRF.
 
         Default value: `"use_default_mgmt_method_vrf"`
+        """
+        local_interface: str | None
+        """
+        Override the NTP local interface. When set, this value takes precedence over the automatically
+        selected local interface for the VRF configured under `server_vrf`.
+
+        This can be used to:
+        - Set an
+        arbitrary L3 interface as the NTP source when using a custom VRF.
+        - Override the auto-selected local
+        interface when using predefined VRF keywords like `use_mgmt_interface_vrf` or `use_inband_mgmt_vrf`.
         """
         set_first_ntp_server_as_preferred: bool
         """
@@ -44881,6 +46638,7 @@ class EosDesigns(EosDesignsRootModel):
                 profile: str | UndefinedType = Undefined,
                 parent_profile: str | UndefinedType | None = Undefined,
                 server_vrf: str | UndefinedType = Undefined,
+                local_interface: str | UndefinedType | None = Undefined,
                 set_first_ntp_server_as_preferred: bool | UndefinedType = Undefined,
                 servers: Servers | UndefinedType = Undefined,
                 authenticate: bool | UndefinedType | None = Undefined,
@@ -44915,8 +46673,17 @@ class EosDesigns(EosDesignsRootModel):
                        - `use_default_mgmt_method_vrf` will configure the VRF for NTP
                        server(s) and local-interface for NTP depending on the value of `default_mgmt_method`.
                        - Any other
-                       string will be used directly as the VRF name but local interface must be set with
-                       `custom_structured_configuration_ntp` if needed.
+                       string will be used directly as the VRF name. Use `local_interface` to set the NTP local interface
+                       when using a custom VRF.
+                    local_interface:
+                       Override the NTP local interface. When set, this value takes precedence over the automatically
+                       selected local interface for the VRF configured under `server_vrf`.
+
+                       This can be used to:
+                       - Set an
+                       arbitrary L3 interface as the NTP source when using a custom VRF.
+                       - Override the auto-selected local
+                       interface when using predefined VRF keywords like `use_mgmt_interface_vrf` or `use_inband_mgmt_vrf`.
                     set_first_ntp_server_as_preferred:
                        If 'true', AVD marks the first entry under 'ntp_settings.servers' as 'preferred'.
                        Set to 'false' to
@@ -46514,10 +48281,12 @@ class EosDesigns(EosDesignsRootModel):
 
             _fields: ClassVar[dict] = {
                 "dot1x_bpdu_bypass": {"type": bool, "default": True},
+                "dot1x_mac_based_access_list": {"type": bool, "default": True},
                 "address_locking": {"type": AddressLocking},
                 "queue_monitor": {"type": bool, "default": True},
                 "queue_monitor_length_notify": {"type": bool, "default": True},
                 "interface_storm_control": {"type": bool, "default": True},
+                "explicit_interface_speed_auto_mode": {"type": bool, "default": True},
                 "poe": {"type": bool, "default": False},
                 "subinterface_mtu": {"type": bool, "default": True},
                 "subinterface_monitor_session": {"type": bool, "default": True},
@@ -46547,6 +48316,14 @@ class EosDesigns(EosDesignsRootModel):
 
             Default value: `True`
             """
+            dot1x_mac_based_access_list: bool
+            """
+            Support for 802.1X Per-MAC ACL mode on the interfaces.
+            The feature will be ignored on platforms
+            where this is false.
+
+            Default value: `True`
+            """
             address_locking: AddressLocking
             """Subclass of AvdModel."""
             queue_monitor: bool
@@ -46568,6 +48345,15 @@ class EosDesigns(EosDesignsRootModel):
             """
             Support for storm-control.
             The feature will be ignored on platforms where this is false.
+
+            Default value: `True`
+            """
+            explicit_interface_speed_auto_mode: bool
+            """
+            Support for `speed sfp-1000baset auto 100full` and `speed auto <mode>` commands on Ethernet
+            interfaces.
+            When set to false, these commands are omitted while `speed auto`, `speed <mode>` and
+            `speed forced <mode>` commands are preserved.
 
             Default value: `True`
             """
@@ -46756,10 +48542,12 @@ class EosDesigns(EosDesignsRootModel):
                     self,
                     *,
                     dot1x_bpdu_bypass: bool | UndefinedType = Undefined,
+                    dot1x_mac_based_access_list: bool | UndefinedType = Undefined,
                     address_locking: AddressLocking | UndefinedType = Undefined,
                     queue_monitor: bool | UndefinedType = Undefined,
                     queue_monitor_length_notify: bool | UndefinedType = Undefined,
                     interface_storm_control: bool | UndefinedType = Undefined,
+                    explicit_interface_speed_auto_mode: bool | UndefinedType = Undefined,
                     poe: bool | UndefinedType = Undefined,
                     subinterface_mtu: bool | UndefinedType = Undefined,
                     subinterface_monitor_session: bool | UndefinedType = Undefined,
@@ -46792,6 +48580,10 @@ class EosDesigns(EosDesignsRootModel):
                         dot1x_bpdu_bypass:
                            Support for 802.1X BPDU bypass.
                            The feature will be ignored on platforms where this is false.
+                        dot1x_mac_based_access_list:
+                           Support for 802.1X Per-MAC ACL mode on the interfaces.
+                           The feature will be ignored on platforms
+                           where this is false.
                         address_locking: Subclass of AvdModel.
                         queue_monitor:
                            Support for LANZ.
@@ -46803,6 +48595,11 @@ class EosDesigns(EosDesignsRootModel):
                         interface_storm_control:
                            Support for storm-control.
                            The feature will be ignored on platforms where this is false.
+                        explicit_interface_speed_auto_mode:
+                           Support for `speed sfp-1000baset auto 100full` and `speed auto <mode>` commands on Ethernet
+                           interfaces.
+                           When set to false, these commands are omitted while `speed auto`, `speed <mode>` and
+                           `speed forced <mode>` commands are preserved.
                         poe:
                            Support for PoE.
                            The feature will be ignored on platforms where this is false.
@@ -46952,7 +48749,8 @@ class EosDesigns(EosDesignsRootModel):
             """Subclass of AvdModel."""
 
             ActNodeType: TypeAlias = Literal["cloudeos", "cvp", "generic", "third-party", "tools-server", "veos"]
-            _fields: ClassVar[dict] = {"platform": {"type": str}, "act_node_type": {"type": str}}
+            ActInstanceType: TypeAlias = Literal["medium", "large", "xlarge"]
+            _fields: ClassVar[dict] = {"platform": {"type": str}, "act_node_type": {"type": str}, "act_instance_type": {"type": str}}
             platform: str | None
             """
             Name of an alternate `platform_settings` platform used when running in Digital Twin mode.
@@ -46961,10 +48759,21 @@ class EosDesigns(EosDesignsRootModel):
             """
             act_node_type: ActNodeType | None
             """ACT node type."""
+            act_instance_type: ActInstanceType | None
+            """
+            ACT instance type to use for the ACT `instance_type`. ACT uses `medium` by default for all node
+            types.
+            """
 
             if TYPE_CHECKING:
 
-                def __init__(self, *, platform: str | UndefinedType | None = Undefined, act_node_type: ActNodeType | UndefinedType | None = Undefined) -> None:
+                def __init__(
+                    self,
+                    *,
+                    platform: str | UndefinedType | None = Undefined,
+                    act_node_type: ActNodeType | UndefinedType | None = Undefined,
+                    act_instance_type: ActInstanceType | UndefinedType | None = Undefined,
+                ) -> None:
                     """
                     DigitalTwin.
 
@@ -46977,6 +48786,9 @@ class EosDesigns(EosDesignsRootModel):
                            The
                            `platform_settings` for the regular `platform` is used if this is not set.
                         act_node_type: ACT node type.
+                        act_instance_type:
+                           ACT instance type to use for the ACT `instance_type`. ACT uses `medium` by default for all node
+                           types.
 
                     """
 
@@ -48411,10 +50223,12 @@ class EosDesigns(EosDesignsRootModel):
 
             _fields: ClassVar[dict] = {
                 "dot1x_bpdu_bypass": {"type": bool, "default": True},
+                "dot1x_mac_based_access_list": {"type": bool, "default": True},
                 "address_locking": {"type": AddressLocking},
                 "queue_monitor": {"type": bool, "default": True},
                 "queue_monitor_length_notify": {"type": bool, "default": True},
                 "interface_storm_control": {"type": bool, "default": True},
+                "explicit_interface_speed_auto_mode": {"type": bool, "default": True},
                 "poe": {"type": bool, "default": False},
                 "subinterface_mtu": {"type": bool, "default": True},
                 "subinterface_monitor_session": {"type": bool, "default": True},
@@ -48444,6 +50258,14 @@ class EosDesigns(EosDesignsRootModel):
 
             Default value: `True`
             """
+            dot1x_mac_based_access_list: bool
+            """
+            Support for 802.1X Per-MAC ACL mode on the interfaces.
+            The feature will be ignored on platforms
+            where this is false.
+
+            Default value: `True`
+            """
             address_locking: AddressLocking
             """Subclass of AvdModel."""
             queue_monitor: bool
@@ -48465,6 +50287,15 @@ class EosDesigns(EosDesignsRootModel):
             """
             Support for storm-control.
             The feature will be ignored on platforms where this is false.
+
+            Default value: `True`
+            """
+            explicit_interface_speed_auto_mode: bool
+            """
+            Support for `speed sfp-1000baset auto 100full` and `speed auto <mode>` commands on Ethernet
+            interfaces.
+            When set to false, these commands are omitted while `speed auto`, `speed <mode>` and
+            `speed forced <mode>` commands are preserved.
 
             Default value: `True`
             """
@@ -48653,10 +50484,12 @@ class EosDesigns(EosDesignsRootModel):
                     self,
                     *,
                     dot1x_bpdu_bypass: bool | UndefinedType = Undefined,
+                    dot1x_mac_based_access_list: bool | UndefinedType = Undefined,
                     address_locking: AddressLocking | UndefinedType = Undefined,
                     queue_monitor: bool | UndefinedType = Undefined,
                     queue_monitor_length_notify: bool | UndefinedType = Undefined,
                     interface_storm_control: bool | UndefinedType = Undefined,
+                    explicit_interface_speed_auto_mode: bool | UndefinedType = Undefined,
                     poe: bool | UndefinedType = Undefined,
                     subinterface_mtu: bool | UndefinedType = Undefined,
                     subinterface_monitor_session: bool | UndefinedType = Undefined,
@@ -48689,6 +50522,10 @@ class EosDesigns(EosDesignsRootModel):
                         dot1x_bpdu_bypass:
                            Support for 802.1X BPDU bypass.
                            The feature will be ignored on platforms where this is false.
+                        dot1x_mac_based_access_list:
+                           Support for 802.1X Per-MAC ACL mode on the interfaces.
+                           The feature will be ignored on platforms
+                           where this is false.
                         address_locking: Subclass of AvdModel.
                         queue_monitor:
                            Support for LANZ.
@@ -48700,6 +50537,11 @@ class EosDesigns(EosDesignsRootModel):
                         interface_storm_control:
                            Support for storm-control.
                            The feature will be ignored on platforms where this is false.
+                        explicit_interface_speed_auto_mode:
+                           Support for `speed sfp-1000baset auto 100full` and `speed auto <mode>` commands on Ethernet
+                           interfaces.
+                           When set to false, these commands are omitted while `speed auto`, `speed <mode>` and
+                           `speed forced <mode>` commands are preserved.
                         poe:
                            Support for PoE.
                            The feature will be ignored on platforms where this is false.
@@ -48849,7 +50691,8 @@ class EosDesigns(EosDesignsRootModel):
             """Subclass of AvdModel."""
 
             ActNodeType: TypeAlias = Literal["cloudeos", "cvp", "generic", "third-party", "tools-server", "veos"]
-            _fields: ClassVar[dict] = {"platform": {"type": str}, "act_node_type": {"type": str}}
+            ActInstanceType: TypeAlias = Literal["medium", "large", "xlarge"]
+            _fields: ClassVar[dict] = {"platform": {"type": str}, "act_node_type": {"type": str}, "act_instance_type": {"type": str}}
             platform: str | None
             """
             Name of an alternate `platform_settings` platform used when running in Digital Twin mode.
@@ -48858,10 +50701,21 @@ class EosDesigns(EosDesignsRootModel):
             """
             act_node_type: ActNodeType | None
             """ACT node type."""
+            act_instance_type: ActInstanceType | None
+            """
+            ACT instance type to use for the ACT `instance_type`. ACT uses `medium` by default for all node
+            types.
+            """
 
             if TYPE_CHECKING:
 
-                def __init__(self, *, platform: str | UndefinedType | None = Undefined, act_node_type: ActNodeType | UndefinedType | None = Undefined) -> None:
+                def __init__(
+                    self,
+                    *,
+                    platform: str | UndefinedType | None = Undefined,
+                    act_node_type: ActNodeType | UndefinedType | None = Undefined,
+                    act_instance_type: ActInstanceType | UndefinedType | None = Undefined,
+                ) -> None:
                     """
                     DigitalTwin.
 
@@ -48874,6 +50728,9 @@ class EosDesigns(EosDesignsRootModel):
                            The
                            `platform_settings` for the regular `platform` is used if this is not set.
                         act_node_type: ACT node type.
+                        act_instance_type:
+                           ACT instance type to use for the ACT `instance_type`. ACT uses `medium` by default for all node
+                           types.
 
                     """
 
@@ -49648,7 +51505,7 @@ class EosDesigns(EosDesignsRootModel):
             "forced 40gfull",
             "forced 50gfull",
         ]
-        Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone"]
+        Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone", "routed"]
         PhoneTrunkMode: TypeAlias = Literal["tagged", "untagged", "tagged phone", "untagged phone"]
 
         class TrunkGroups(AvdList[str]):
@@ -49832,265 +51689,50 @@ class EosDesigns(EosDesignsRootModel):
 
             PortControl: TypeAlias = Literal["auto", "force-authorized", "force-unauthorized"]
 
-            class Pae(AvdModel):
-                """Subclass of AvdModel."""
-
-                Mode: TypeAlias = Literal["authenticator", "supplicant"]
-                _fields: ClassVar[dict] = {"mode": {"type": str}, "supplicant_profile": {"type": str}}
-                mode: Mode | None
-                supplicant_profile: str | None
-                """Supplicant profile name."""
-
-                if TYPE_CHECKING:
-
-                    def __init__(self, *, mode: Mode | UndefinedType | None = Undefined, supplicant_profile: str | UndefinedType | None = Undefined) -> None:
-                        """
-                        Pae.
-
-
-                        Subclass of AvdModel.
-
-                        Args:
-                            mode: mode
-                            supplicant_profile: Supplicant profile name.
-
-                        """
-
-            class HostMode(AvdModel):
-                """Subclass of AvdModel."""
-
-                Mode: TypeAlias = Literal["multi-host", "single-host"]
-                _fields: ClassVar[dict] = {"mode": {"type": str}, "multi_host_authenticated": {"type": bool}}
-                mode: Mode | None
-                multi_host_authenticated: bool | None
-
-                if TYPE_CHECKING:
-
-                    def __init__(
-                        self, *, mode: Mode | UndefinedType | None = Undefined, multi_host_authenticated: bool | UndefinedType | None = Undefined
-                    ) -> None:
-                        """
-                        HostMode.
-
-
-                        Subclass of AvdModel.
-
-                        Args:
-                            mode: mode
-                            multi_host_authenticated: multi_host_authenticated
-
-                        """
-
-            class MacBasedAuthentication(AvdModel):
-                """Subclass of AvdModel."""
-
-                _fields: ClassVar[dict] = {"enabled": {"type": bool}, "always": {"type": bool}, "host_mode_common": {"type": bool}}
-                enabled: bool | None
-                always: bool | None
-                host_mode_common: bool | None
-
-                if TYPE_CHECKING:
-
-                    def __init__(
-                        self,
-                        *,
-                        enabled: bool | UndefinedType | None = Undefined,
-                        always: bool | UndefinedType | None = Undefined,
-                        host_mode_common: bool | UndefinedType | None = Undefined,
-                    ) -> None:
-                        """
-                        MacBasedAuthentication.
-
-
-                        Subclass of AvdModel.
-
-                        Args:
-                            enabled: enabled
-                            always: always
-                            host_mode_common: host_mode_common
-
-                        """
-
-            class Timeout(AvdModel):
-                """Subclass of AvdModel."""
-
-                _fields: ClassVar[dict] = {
-                    "idle_host": {"type": int},
-                    "quiet_period": {"type": int},
-                    "reauth_period": {"type": str},
-                    "reauth_timeout_ignore": {"type": bool},
-                    "tx_period": {"type": int},
-                }
-                idle_host: int | None
-                quiet_period: int | None
-                reauth_period: str | None
-                """Value can be 60-4294967295 or 'server'."""
-                reauth_timeout_ignore: bool | None
-                tx_period: int | None
-
-                if TYPE_CHECKING:
-
-                    def __init__(
-                        self,
-                        *,
-                        idle_host: int | UndefinedType | None = Undefined,
-                        quiet_period: int | UndefinedType | None = Undefined,
-                        reauth_period: str | UndefinedType | None = Undefined,
-                        reauth_timeout_ignore: bool | UndefinedType | None = Undefined,
-                        tx_period: int | UndefinedType | None = Undefined,
-                    ) -> None:
-                        """
-                        Timeout.
-
-
-                        Subclass of AvdModel.
-
-                        Args:
-                            idle_host: idle_host
-                            quiet_period: quiet_period
-                            reauth_period: Value can be 60-4294967295 or 'server'.
-                            reauth_timeout_ignore: reauth_timeout_ignore
-                            tx_period: tx_period
-
-                        """
-
-            class Unauthorized(AvdModel):
-                """Subclass of AvdModel."""
-
-                _fields: ClassVar[dict] = {"access_vlan_membership_egress": {"type": bool}, "native_vlan_membership_egress": {"type": bool}}
-                access_vlan_membership_egress: bool | None
-                native_vlan_membership_egress: bool | None
-
-                if TYPE_CHECKING:
-
-                    def __init__(
-                        self,
-                        *,
-                        access_vlan_membership_egress: bool | UndefinedType | None = Undefined,
-                        native_vlan_membership_egress: bool | UndefinedType | None = Undefined,
-                    ) -> None:
-                        """
-                        Unauthorized.
-
-
-                        Subclass of AvdModel.
-
-                        Args:
-                            access_vlan_membership_egress: access_vlan_membership_egress
-                            native_vlan_membership_egress: native_vlan_membership_egress
-
-                        """
-
-            class Eapol(AvdModel):
-                """Subclass of AvdModel."""
-
-                class AuthenticationFailureFallbackMba(AvdModel):
-                    """Subclass of AvdModel."""
-
-                    _fields: ClassVar[dict] = {"enabled": {"type": bool}, "timeout": {"type": int}}
-                    enabled: bool | None
-                    timeout: int | None
-
-                    if TYPE_CHECKING:
-
-                        def __init__(self, *, enabled: bool | UndefinedType | None = Undefined, timeout: int | UndefinedType | None = Undefined) -> None:
-                            """
-                            AuthenticationFailureFallbackMba.
-
-
-                            Subclass of AvdModel.
-
-                            Args:
-                                enabled: enabled
-                                timeout: timeout
-
-                            """
-
-                _fields: ClassVar[dict] = {"disabled": {"type": bool}, "authentication_failure_fallback_mba": {"type": AuthenticationFailureFallbackMba}}
-                disabled: bool | None
-                authentication_failure_fallback_mba: AuthenticationFailureFallbackMba
-                """Subclass of AvdModel."""
-
-                if TYPE_CHECKING:
-
-                    def __init__(
-                        self,
-                        *,
-                        disabled: bool | UndefinedType | None = Undefined,
-                        authentication_failure_fallback_mba: AuthenticationFailureFallbackMba | UndefinedType = Undefined,
-                    ) -> None:
-                        """
-                        Eapol.
-
-
-                        Subclass of AvdModel.
-
-                        Args:
-                            disabled: disabled
-                            authentication_failure_fallback_mba: Subclass of AvdModel.
-
-                        """
-
             class Aaa(AvdModel):
                 """Subclass of AvdModel."""
 
                 class Unresponsive(AvdModel):
                     """Subclass of AvdModel."""
 
-                    EapResponse: TypeAlias = Literal["success", "disabled"]
-
                     class Action(AvdModel):
                         """Subclass of AvdModel."""
 
-                        class CachedResultsTimeout(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            TimeDurationUnit: TypeAlias = Literal["days", "hours", "minutes", "seconds"]
-                            _fields: ClassVar[dict] = {"time_duration": {"type": int}, "time_duration_unit": {"type": str}}
-                            time_duration: int
-                            """
-                            Enable caching for a specific duration -
-                            <1-10000>      duration in days
-                            <1-14400000>   duration in
-                            minutes
-                            <1-240000>     duration in hours
-                            <1-864000000>  duration in seconds
-                            """
-                            time_duration_unit: TimeDurationUnit
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self, *, time_duration: int | UndefinedType = Undefined, time_duration_unit: TimeDurationUnit | UndefinedType = Undefined
-                                ) -> None:
-                                    """
-                                    CachedResultsTimeout.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        time_duration:
-                                           Enable caching for a specific duration -
-                                           <1-10000>      duration in days
-                                           <1-14400000>   duration in
-                                           minutes
-                                           <1-240000>     duration in hours
-                                           <1-864000000>  duration in seconds
-                                        time_duration_unit: time_duration_unit
-
-                                    """
-
                         _fields: ClassVar[dict] = {
+                            "traffic_allow_ipv4_acl": {"type": str},
+                            "traffic_allow_ipv4_standard_acl": {"type": str},
                             "traffic_allow_access_list": {"type": str},
                             "apply_alternate": {"type": bool},
                             "traffic_allow_vlan": {"type": int},
                             "apply_cached_results": {"type": bool},
-                            "cached_results_timeout": {"type": CachedResultsTimeout},
+                            "cached_results_timeout": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout},
                             "traffic_allow": {"type": bool},
                         }
+                        traffic_allow_ipv4_acl: str | None
+                        """
+                        Name of the IPv4 extended access-list to apply when AAA times out.
+                        The access-list must be defined
+                        under `ipv4_acls` and its definition is configured on devices where it is referenced.
+                        Field
+                        substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                        Mutually exclusive
+                        with `traffic_allow_ipv4_standard_acl` or deprecated `traffic_allow_access_list`.
+                        Setting both
+                        raises an error.
+                        """
+                        traffic_allow_ipv4_standard_acl: str | None
+                        """
+                        Name of the IPv4 standard access-list to apply when AAA times out.
+                        The access-list must be defined
+                        under `ipv4_standard_acls` and its definition is configured on devices where it is referenced.
+                        Field
+                        substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                        Mutually exclusive
+                        with `traffic_allow_ipv4_acl` or `traffic_allow_access_list`.
+                        Setting both raises an error.
+                        """
                         traffic_allow_access_list: str | None
-                        """Name of standard access-list to apply when AAA times out."""
+                        """Name of IPv4 access-list to apply when AAA times out."""
                         apply_alternate: bool | None
                         """
                         Apply alternate action if primary action fails.
@@ -50100,8 +51742,7 @@ class EosDesigns(EosDesignsRootModel):
                         traffic_allow_vlan: int | None
                         apply_cached_results: bool | None
                         """Use results from a previous AAA response."""
-                        cached_results_timeout: CachedResultsTimeout
-                        """Subclass of AvdModel."""
+                        cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout
                         traffic_allow: bool | None
                         """Set action for supplicant traffic when AAA times out."""
 
@@ -50110,11 +51751,13 @@ class EosDesigns(EosDesignsRootModel):
                             def __init__(
                                 self,
                                 *,
+                                traffic_allow_ipv4_acl: str | UndefinedType | None = Undefined,
+                                traffic_allow_ipv4_standard_acl: str | UndefinedType | None = Undefined,
                                 traffic_allow_access_list: str | UndefinedType | None = Undefined,
                                 apply_alternate: bool | UndefinedType | None = Undefined,
                                 traffic_allow_vlan: int | UndefinedType | None = Undefined,
                                 apply_cached_results: bool | UndefinedType | None = Undefined,
-                                cached_results_timeout: CachedResultsTimeout | UndefinedType = Undefined,
+                                cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout | UndefinedType = Undefined,
                                 traffic_allow: bool | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
@@ -50124,32 +51767,52 @@ class EosDesigns(EosDesignsRootModel):
                                 Subclass of AvdModel.
 
                                 Args:
-                                    traffic_allow_access_list: Name of standard access-list to apply when AAA times out.
+                                    traffic_allow_ipv4_acl:
+                                       Name of the IPv4 extended access-list to apply when AAA times out.
+                                       The access-list must be defined
+                                       under `ipv4_acls` and its definition is configured on devices where it is referenced.
+                                       Field
+                                       substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                                       Mutually exclusive
+                                       with `traffic_allow_ipv4_standard_acl` or deprecated `traffic_allow_access_list`.
+                                       Setting both
+                                       raises an error.
+                                    traffic_allow_ipv4_standard_acl:
+                                       Name of the IPv4 standard access-list to apply when AAA times out.
+                                       The access-list must be defined
+                                       under `ipv4_standard_acls` and its definition is configured on devices where it is referenced.
+                                       Field
+                                       substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                                       Mutually exclusive
+                                       with `traffic_allow_ipv4_acl` or `traffic_allow_access_list`.
+                                       Setting both raises an error.
+                                    traffic_allow_access_list: Name of IPv4 access-list to apply when AAA times out.
                                     apply_alternate:
                                        Apply alternate action if primary action fails.
                                        e.g. aaa unresponsive action apply cached-results
                                        else traffic allow
                                     traffic_allow_vlan: traffic_allow_vlan
                                     apply_cached_results: Use results from a previous AAA response.
-                                    cached_results_timeout: Subclass of AvdModel.
+                                    cached_results_timeout: cached_results_timeout
                                     traffic_allow: Set action for supplicant traffic when AAA times out.
 
                                 """
 
+                    EapResponse: TypeAlias = Literal["success", "disabled"]
                     _fields: ClassVar[dict] = {
-                        "eap_response": {"type": str},
                         "action": {"type": Action},
-                        "phone_action": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction},
+                        "eap_response": {"type": str},
+                        "phone_action": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction},
                     }
-                    eap_response: EapResponse | None
-                    """EAP response to send. EOS default is `success`."""
                     action: Action
                     """
                     Set action for supplicant when AAA times out.
 
                     Subclass of AvdModel.
                     """
-                    phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction
+                    eap_response: EapResponse | None
+                    """EAP response to send. EOS default is `success`."""
+                    phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction
                     """Set action for supplicant when AAA times out."""
 
                     if TYPE_CHECKING:
@@ -50157,9 +51820,9 @@ class EosDesigns(EosDesignsRootModel):
                         def __init__(
                             self,
                             *,
-                            eap_response: EapResponse | UndefinedType | None = Undefined,
                             action: Action | UndefinedType = Undefined,
-                            phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
+                            eap_response: EapResponse | UndefinedType | None = Undefined,
+                            phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
                         ) -> None:
                             """
                             Unresponsive.
@@ -50168,11 +51831,11 @@ class EosDesigns(EosDesignsRootModel):
                             Subclass of AvdModel.
 
                             Args:
-                                eap_response: EAP response to send. EOS default is `success`.
                                 action:
                                    Set action for supplicant when AAA times out.
 
                                    Subclass of AvdModel.
+                                eap_response: EAP response to send. EOS default is `success`.
                                 phone_action: Set action for supplicant when AAA times out.
 
                             """
@@ -50207,14 +51870,14 @@ class EosDesigns(EosDesignsRootModel):
                 "port_control": {"type": str},
                 "port_control_force_authorized_phone": {"type": bool},
                 "reauthentication": {"type": bool},
-                "pae": {"type": Pae},
-                "host_mode": {"type": HostMode},
-                "mac_based_authentication": {"type": MacBasedAuthentication},
+                "pae": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae},
+                "host_mode": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode},
+                "mac_based_authentication": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication},
                 "mac_based_access_list": {"type": bool},
-                "timeout": {"type": Timeout},
+                "timeout": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout},
                 "reauthorization_request_limit": {"type": int},
-                "unauthorized": {"type": Unauthorized},
-                "eapol": {"type": Eapol},
+                "unauthorized": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized},
+                "eapol": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol},
                 "aaa": {"type": Aaa},
             }
             authentication_failure: AuthenticationFailure
@@ -50222,21 +51885,15 @@ class EosDesigns(EosDesignsRootModel):
             port_control: PortControl | None
             port_control_force_authorized_phone: bool | None
             reauthentication: bool | None
-            pae: Pae
-            """Subclass of AvdModel."""
-            host_mode: HostMode
-            """Subclass of AvdModel."""
-            mac_based_authentication: MacBasedAuthentication
-            """Subclass of AvdModel."""
+            pae: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae
+            host_mode: EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode
+            mac_based_authentication: EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication
             mac_based_access_list: bool | None
             """Operate interface in per-mac access-list mode."""
-            timeout: Timeout
-            """Subclass of AvdModel."""
+            timeout: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout
             reauthorization_request_limit: int | None
-            unauthorized: Unauthorized
-            """Subclass of AvdModel."""
-            eapol: Eapol
-            """Subclass of AvdModel."""
+            unauthorized: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized
+            eapol: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol
             aaa: Aaa
             """Subclass of AvdModel."""
 
@@ -50249,14 +51906,14 @@ class EosDesigns(EosDesignsRootModel):
                     port_control: PortControl | UndefinedType | None = Undefined,
                     port_control_force_authorized_phone: bool | UndefinedType | None = Undefined,
                     reauthentication: bool | UndefinedType | None = Undefined,
-                    pae: Pae | UndefinedType = Undefined,
-                    host_mode: HostMode | UndefinedType = Undefined,
-                    mac_based_authentication: MacBasedAuthentication | UndefinedType = Undefined,
+                    pae: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae | UndefinedType = Undefined,
+                    host_mode: EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode | UndefinedType = Undefined,
+                    mac_based_authentication: EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication | UndefinedType = Undefined,
                     mac_based_access_list: bool | UndefinedType | None = Undefined,
-                    timeout: Timeout | UndefinedType = Undefined,
+                    timeout: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout | UndefinedType = Undefined,
                     reauthorization_request_limit: int | UndefinedType | None = Undefined,
-                    unauthorized: Unauthorized | UndefinedType = Undefined,
-                    eapol: Eapol | UndefinedType = Undefined,
+                    unauthorized: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized | UndefinedType = Undefined,
+                    eapol: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol | UndefinedType = Undefined,
                     aaa: Aaa | UndefinedType = Undefined,
                 ) -> None:
                     """
@@ -50270,14 +51927,14 @@ class EosDesigns(EosDesignsRootModel):
                         port_control: port_control
                         port_control_force_authorized_phone: port_control_force_authorized_phone
                         reauthentication: reauthentication
-                        pae: Subclass of AvdModel.
-                        host_mode: Subclass of AvdModel.
-                        mac_based_authentication: Subclass of AvdModel.
+                        pae: pae
+                        host_mode: host_mode
+                        mac_based_authentication: mac_based_authentication
                         mac_based_access_list: Operate interface in per-mac access-list mode.
-                        timeout: Subclass of AvdModel.
+                        timeout: timeout
                         reauthorization_request_limit: reauthorization_request_limit
-                        unauthorized: Subclass of AvdModel.
-                        eapol: Subclass of AvdModel.
+                        unauthorized: unauthorized
+                        eapol: eapol
                         aaa: Subclass of AvdModel.
 
                     """
@@ -50498,6 +52155,13 @@ class EosDesigns(EosDesignsRootModel):
                     Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                     _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}, "priority": {"type": int}}
                     type: Type | None
+                    """
+                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                    When
+                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                    `mac` configure the referenced ACL from `mac_acls`.
+                    """
                     name: str | None
                     """ACL name."""
                     priority: int | None
@@ -50518,7 +52182,12 @@ class EosDesigns(EosDesignsRootModel):
                             Subclass of AvdModel.
 
                             Args:
-                                type: type
+                                type:
+                                   When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                   of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                   When
+                                   `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                   `mac` configure the referenced ACL from `mac_acls`.
                                 name: ACL name.
                                 priority: priority
 
@@ -50562,6 +52231,13 @@ class EosDesigns(EosDesignsRootModel):
                     Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                     _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}}
                     type: Type | None
+                    """
+                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                    When
+                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                    `mac` configure the referenced ACL from `mac_acls`.
+                    """
                     name: str | None
                     """ACL name."""
 
@@ -50575,7 +52251,12 @@ class EosDesigns(EosDesignsRootModel):
                             Subclass of AvdModel.
 
                             Args:
-                                type: type
+                                type:
+                                   When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                   of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                   When
+                                   `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                   `mac` configure the referenced ACL from `mac_acls`.
                                 name: ACL name.
 
                             """
@@ -50937,7 +52618,22 @@ class EosDesigns(EosDesignsRootModel):
         Default value: `True`
         """
         mode: Mode | None
-        """Interface mode."""
+        """
+        Interface mode.
+        `routed` configures a routed port in the default VRF with the addresses from
+        `switch_ipv4_addresses`.
+        Routed ports are only supported on non-WAN nodes with:
+          -
+        `underlay_router: true`
+          - `overlay_routing_protocol: none`
+          - `underlay_routing_protocol` set to
+        `ebgp` or `ospf`
+          - `uplink_type` set to `p2p` or `p2p-vrfs`
+          - `underlay_routing_protocol: ebgp`
+        not combined with `underlay_ipv6_numbered: true`
+        L3 port-channels, L3 subinterfaces, and L2 settings
+        that do not apply to routed ports are not supported.
+        """
         mtu: int | None
         l2_mtu: int | None
         """"l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI."""
@@ -51184,7 +52880,21 @@ class EosDesigns(EosDesignsRootModel):
                     enabled:
                        Administrative state, setting to false will set the port to 'shutdown' in the intended
                        configuration.
-                    mode: Interface mode.
+                    mode:
+                       Interface mode.
+                       `routed` configures a routed port in the default VRF with the addresses from
+                       `switch_ipv4_addresses`.
+                       Routed ports are only supported on non-WAN nodes with:
+                         -
+                       `underlay_router: true`
+                         - `overlay_routing_protocol: none`
+                         - `underlay_routing_protocol` set to
+                       `ebgp` or `ospf`
+                         - `uplink_type` set to `p2p` or `p2p-vrfs`
+                         - `underlay_routing_protocol: ebgp`
+                       not combined with `underlay_ipv6_numbered: true`
+                       L3 port-channels, L3 subinterfaces, and L2 settings
+                       that do not apply to routed ports are not supported.
                     mtu: mtu
                     l2_mtu: "l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI.
                     l2_mru: "l2_mru" should only be defined for platforms supporting the "l2 mru" CLI.
@@ -51778,6 +53488,82 @@ class EosDesigns(EosDesignsRootModel):
 
                 """
 
+    class QueueMonitorStreaming(AvdModel):
+        """Subclass of AvdModel."""
+
+        _fields: ClassVar[dict] = {
+            "enable": {"type": bool},
+            "ip_access_group": {"type": str},
+            "ipv4_acl": {"type": str},
+            "ipv4_standard_acl": {"type": str},
+            "ipv6_access_group": {"type": str},
+            "max_connections": {"type": int},
+            "vrf": {"type": str},
+        }
+        enable: bool | None
+        ip_access_group: str | None
+        """Name of IP ACL."""
+        ipv4_acl: str | None
+        """
+        IPv4 extended access-list name. The access-list must be defined under `ipv4_acls`.
+        Field
+        substitution is not supported for queue-monitor streaming references.
+        Mutually exclusive with
+        `ipv4_standard_acl` and the deprecated `ip_access_group`.
+        """
+        ipv4_standard_acl: str | None
+        """
+        IPv4 standard access-list name. The access-list must be defined under `ipv4_standard_acls`.
+        Field
+        substitution is not supported for queue-monitor streaming references.
+        Mutually exclusive with
+        `ipv4_acl` and the deprecated `ip_access_group`.
+        """
+        ipv6_access_group: str | None
+        """Name of IPv6 ACL."""
+        max_connections: int | None
+        vrf: str | None
+
+        if TYPE_CHECKING:
+
+            def __init__(
+                self,
+                *,
+                enable: bool | UndefinedType | None = Undefined,
+                ip_access_group: str | UndefinedType | None = Undefined,
+                ipv4_acl: str | UndefinedType | None = Undefined,
+                ipv4_standard_acl: str | UndefinedType | None = Undefined,
+                ipv6_access_group: str | UndefinedType | None = Undefined,
+                max_connections: int | UndefinedType | None = Undefined,
+                vrf: str | UndefinedType | None = Undefined,
+            ) -> None:
+                """
+                QueueMonitorStreaming.
+
+
+                Subclass of AvdModel.
+
+                Args:
+                    enable: enable
+                    ip_access_group: Name of IP ACL.
+                    ipv4_acl:
+                       IPv4 extended access-list name. The access-list must be defined under `ipv4_acls`.
+                       Field
+                       substitution is not supported for queue-monitor streaming references.
+                       Mutually exclusive with
+                       `ipv4_standard_acl` and the deprecated `ip_access_group`.
+                    ipv4_standard_acl:
+                       IPv4 standard access-list name. The access-list must be defined under `ipv4_standard_acls`.
+                       Field
+                       substitution is not supported for queue-monitor streaming references.
+                       Mutually exclusive with
+                       `ipv4_acl` and the deprecated `ip_access_group`.
+                    ipv6_access_group: Name of IPv6 ACL.
+                    max_connections: max_connections
+                    vrf: vrf
+
+                """
+
     class Redundancy(AvdModel):
         """Subclass of AvdModel."""
 
@@ -52088,6 +53874,7 @@ class EosDesigns(EosDesignsRootModel):
                 "enable": {"type": bool},
                 "source_interface": {"type": str},
                 "ipv4_acl": {"type": str},
+                "ipv4_standard_acl": {"type": str},
                 "ipv6_acl": {"type": str},
             }
             name: str
@@ -52118,7 +53905,27 @@ class EosDesigns(EosDesignsRootModel):
             `inband_mgmt_vrf`, this setting will take precedence.
             """
             ipv4_acl: str | None
-            """IPv4 access-list name."""
+            """
+            IPv4 extended access-list name.
+            Requires `enable` to be explicitly set to `true` or `false`,
+            otherwise this ACL is not configured.
+            When
+            `avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog` is enabled, the access-list
+            must be defined under `ipv4_acls`.
+            Otherwise, no catalog entry is required.
+            An error will be raised
+            if both `ipv4_acl` and `ipv4_standard_acl` are set.
+            Field substitution is not supported for SNMP
+            references.
+            """
+            ipv4_standard_acl: str | None
+            """
+            IPv4 standard access-list name. The access-list must be defined under `ipv4_standard_acls`.
+            Requires
+            `enable` to be explicitly set to `true` or `false`, otherwise this ACL is not configured.
+            An error
+            will be raised if both `ipv4_acl` and `ipv4_standard_acl` are set.
+            """
             ipv6_acl: str | None
             """IPv6 access-list name."""
 
@@ -52131,6 +53938,7 @@ class EosDesigns(EosDesignsRootModel):
                     enable: bool | UndefinedType | None = Undefined,
                     source_interface: str | UndefinedType | None = Undefined,
                     ipv4_acl: str | UndefinedType | None = Undefined,
+                    ipv4_standard_acl: str | UndefinedType | None = Undefined,
                     ipv6_acl: str | UndefinedType | None = Undefined,
                 ) -> None:
                     """
@@ -52162,7 +53970,24 @@ class EosDesigns(EosDesignsRootModel):
                            `use_default_mgmt_method_vrf`.
                            If set for the VRFs defined by `mgmt_interface_vrf` or
                            `inband_mgmt_vrf`, this setting will take precedence.
-                        ipv4_acl: IPv4 access-list name.
+                        ipv4_acl:
+                           IPv4 extended access-list name.
+                           Requires `enable` to be explicitly set to `true` or `false`,
+                           otherwise this ACL is not configured.
+                           When
+                           `avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog` is enabled, the access-list
+                           must be defined under `ipv4_acls`.
+                           Otherwise, no catalog entry is required.
+                           An error will be raised
+                           if both `ipv4_acl` and `ipv4_standard_acl` are set.
+                           Field substitution is not supported for SNMP
+                           references.
+                        ipv4_standard_acl:
+                           IPv4 standard access-list name. The access-list must be defined under `ipv4_standard_acls`.
+                           Requires
+                           `enable` to be explicitly set to `true` or `false`, otherwise this ACL is not configured.
+                           An error
+                           will be raised if both `ipv4_acl` and `ipv4_standard_acl` are set.
                         ipv6_acl: IPv6 access-list name.
 
                     """
@@ -53027,7 +54852,13 @@ class EosDesigns(EosDesignsRootModel):
         class VrfsItem(AvdModel):
             """Subclass of AvdModel."""
 
-            _fields: ClassVar[dict] = {"name": {"type": str}, "enabled": {"type": bool}, "ipv4_acl": {"type": str}, "ipv6_acl": {"type": str}}
+            _fields: ClassVar[dict] = {
+                "name": {"type": str},
+                "enabled": {"type": bool},
+                "ipv4_acl": {"type": str},
+                "ipv4_standard_acl": {"type": str},
+                "ipv6_acl": {"type": str},
+            }
             name: str
             """
             VRF name.
@@ -53048,7 +54879,23 @@ class EosDesigns(EosDesignsRootModel):
             enabled: bool
             """Enable SSH in VRF."""
             ipv4_acl: str | None
-            """IPv4 access-list name."""
+            """
+            IPv4 extended access-list name.
+            For an enabled SSH VRF, when
+            `avd_design_future.configure_ssh_settings_vrfs_ipv4_acl_from_catalog` is enabled, the access-list
+            must be defined under `ipv4_acls`.
+            Otherwise, no catalog entry is required.
+            An error will be raised
+            if both `ipv4_acl` and `ipv4_standard_acl` are set.
+            Field substitution is not supported for SSH
+            references.
+            """
+            ipv4_standard_acl: str | None
+            """
+            IPv4 standard access-list name. For an enabled SSH VRF, the access-list must be defined under
+            `ipv4_standard_acls`.
+            An error will be raised if both `ipv4_acl` and `ipv4_standard_acl` are set.
+            """
             ipv6_acl: str | None
             """IPv6 access-list name."""
 
@@ -53060,6 +54907,7 @@ class EosDesigns(EosDesignsRootModel):
                     name: str | UndefinedType = Undefined,
                     enabled: bool | UndefinedType = Undefined,
                     ipv4_acl: str | UndefinedType | None = Undefined,
+                    ipv4_standard_acl: str | UndefinedType | None = Undefined,
                     ipv6_acl: str | UndefinedType | None = Undefined,
                 ) -> None:
                     """
@@ -53085,7 +54933,20 @@ class EosDesigns(EosDesignsRootModel):
                            - Any other string will be used directly as the VRF
                            name.
                         enabled: Enable SSH in VRF.
-                        ipv4_acl: IPv4 access-list name.
+                        ipv4_acl:
+                           IPv4 extended access-list name.
+                           For an enabled SSH VRF, when
+                           `avd_design_future.configure_ssh_settings_vrfs_ipv4_acl_from_catalog` is enabled, the access-list
+                           must be defined under `ipv4_acls`.
+                           Otherwise, no catalog entry is required.
+                           An error will be raised
+                           if both `ipv4_acl` and `ipv4_standard_acl` are set.
+                           Field substitution is not supported for SSH
+                           references.
+                        ipv4_standard_acl:
+                           IPv4 standard access-list name. For an enabled SSH VRF, the access-list must be defined under
+                           `ipv4_standard_acls`.
+                           An error will be raised if both `ipv4_acl` and `ipv4_standard_acl` are set.
                         ipv6_acl: IPv6 access-list name.
 
                     """
@@ -53172,7 +55033,13 @@ class EosDesigns(EosDesignsRootModel):
 
         ClientVrfs._item_type = ClientVrfsItem
 
-        _fields: ClassVar[dict] = {"enabled": {"type": bool}, "vrfs": {"type": Vrfs}, "idle_timeout": {"type": int}, "client_vrfs": {"type": ClientVrfs}}
+        _fields: ClassVar[dict] = {
+            "enabled": {"type": bool},
+            "vrfs": {"type": Vrfs},
+            "idle_timeout": {"type": int},
+            "login_timeout": {"type": int},
+            "client_vrfs": {"type": ClientVrfs},
+        }
         enabled: bool | None
         """
         Explicitly enable or disable management ssh for all VRFs. By default EOS enables management ssh for
@@ -53182,6 +55049,12 @@ class EosDesigns(EosDesignsRootModel):
         """Subclass of AvdIndexedList with `VrfsItem` items. Primary key is `name` (`str`)."""
         idle_timeout: int | None
         """Idle timeout in minutes."""
+        login_timeout: int | None
+        """
+        Time in seconds allowed for a user to complete the SSH login before the connection is closed.
+        `0`
+        disables the login timeout and renders `no login timeout`.
+        """
         client_vrfs: ClientVrfs
         """Subclass of AvdIndexedList with `ClientVrfsItem` items. Primary key is `name` (`str`)."""
 
@@ -53193,6 +55066,7 @@ class EosDesigns(EosDesignsRootModel):
                 enabled: bool | UndefinedType | None = Undefined,
                 vrfs: Vrfs | UndefinedType = Undefined,
                 idle_timeout: int | UndefinedType | None = Undefined,
+                login_timeout: int | UndefinedType | None = Undefined,
                 client_vrfs: ClientVrfs | UndefinedType = Undefined,
             ) -> None:
                 """
@@ -53207,6 +55081,10 @@ class EosDesigns(EosDesignsRootModel):
                        all VRFs.
                     vrfs: Subclass of AvdIndexedList with `VrfsItem` items. Primary key is `name` (`str`).
                     idle_timeout: Idle timeout in minutes.
+                    login_timeout:
+                       Time in seconds allowed for a user to complete the SSH login before the connection is closed.
+                       `0`
+                       disables the login timeout and renders `no login timeout`.
                     client_vrfs: Subclass of AvdIndexedList with `ClientVrfsItem` items. Primary key is `name` (`str`).
 
                 """
@@ -60967,6 +62845,8 @@ class EosDesigns(EosDesignsRootModel):
                             "bgp": {"type": Bgp},
                             "ipv4_acl_in": {"type": str},
                             "ipv4_acl_out": {"type": str},
+                            "ipv4_standard_acl_in": {"type": str},
+                            "ipv4_standard_acl_out": {"type": str},
                             "ipv6_acl_in": {"type": str},
                             "ipv6_acl_out": {"type": str},
                             "static_routes": {"type": StaticRoutes},
@@ -60978,6 +62858,7 @@ class EosDesigns(EosDesignsRootModel):
                             "rx_queue": {"type": RxQueue},
                             "raw_eos_cli": {"type": str},
                             "flow_tracking": {"type": FlowTracking},
+                            "sflow": {"type": bool},
                             "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
                         }
                         name: str
@@ -61084,13 +62965,38 @@ class EosDesigns(EosDesignsRootModel):
                         defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                         Required
                         for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                        `wan_carriers`.
+                        `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                        Mutually exclusive with `ipv4_standard_acl_in`,
+                        setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                         """
                         ipv4_acl_out: str | None
                         """
                         Name of the IPv4 Access-list to be assigned in the egress direction.
                         The access-list must be defined
                         under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                        Mutually
+                        exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                        raises an error.
+                        """
+                        ipv4_standard_acl_in: str | None
+                        """
+                        Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                        The access-list must
+                        be defined under `ipv4_standard_acls`.
+                        Required for all WAN interfaces (`wan_carrier` is set) unless
+                        the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                        Mutually exclusive
+                        with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                        `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                        """
+                        ipv4_standard_acl_out: str | None
+                        """
+                        Name of the IPv4 standard access-list to be assigned in the egress direction.
+                        The access-list must
+                        be defined under `ipv4_standard_acls`.
+                        Mutually exclusive with `ipv4_acl_out`, setting both
+                        `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                        substitution for "interface_ip" or "peer_ip" is required.
                         """
                         ipv6_acl_in: str | None
                         """
@@ -61125,7 +63031,7 @@ class EosDesigns(EosDesignsRootModel):
                         This is used to infer the path-groups in which this
                         interface should be configured.
                         Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                        `ipv4_acl_in` is also required on all WAN interfaces.
+                        `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                         """
                         wan_circuit_id: str | None
                         """
@@ -61161,6 +63067,8 @@ class EosDesigns(EosDesignsRootModel):
                         Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                         Subclass of AvdModel.
                         """
+                        sflow: bool | None
+                        """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
                         structured_config: EosCliConfigGen.EthernetInterfacesItem
                         """Custom structured config for the Ethernet interface."""
 
@@ -61189,6 +63097,8 @@ class EosDesigns(EosDesignsRootModel):
                                 bgp: Bgp | UndefinedType = Undefined,
                                 ipv4_acl_in: str | UndefinedType | None = Undefined,
                                 ipv4_acl_out: str | UndefinedType | None = Undefined,
+                                ipv4_standard_acl_in: str | UndefinedType | None = Undefined,
+                                ipv4_standard_acl_out: str | UndefinedType | None = Undefined,
                                 ipv6_acl_in: str | UndefinedType | None = Undefined,
                                 ipv6_acl_out: str | UndefinedType | None = Undefined,
                                 static_routes: StaticRoutes | UndefinedType = Undefined,
@@ -61200,6 +63110,7 @@ class EosDesigns(EosDesignsRootModel):
                                 rx_queue: RxQueue | UndefinedType = Undefined,
                                 raw_eos_cli: str | UndefinedType | None = Undefined,
                                 flow_tracking: FlowTracking | UndefinedType = Undefined,
+                                sflow: bool | UndefinedType | None = Undefined,
                                 structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                             ) -> None:
                                 """
@@ -61276,11 +63187,32 @@ class EosDesigns(EosDesignsRootModel):
                                        defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                                        Required
                                        for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                                       `wan_carriers`.
+                                       `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                                       Mutually exclusive with `ipv4_standard_acl_in`,
+                                       setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                                     ipv4_acl_out:
                                        Name of the IPv4 Access-list to be assigned in the egress direction.
                                        The access-list must be defined
                                        under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                                       Mutually
+                                       exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                                       raises an error.
+                                    ipv4_standard_acl_in:
+                                       Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                                       The access-list must
+                                       be defined under `ipv4_standard_acls`.
+                                       Required for all WAN interfaces (`wan_carrier` is set) unless
+                                       the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                                       Mutually exclusive
+                                       with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                                       `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                                    ipv4_standard_acl_out:
+                                       Name of the IPv4 standard access-list to be assigned in the egress direction.
+                                       The access-list must
+                                       be defined under `ipv4_standard_acls`.
+                                       Mutually exclusive with `ipv4_acl_out`, setting both
+                                       `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                                       substitution for "interface_ip" or "peer_ip" is required.
                                     ipv6_acl_in:
                                        Name of the IPv6 access-list to be assigned in the ingress direction.
                                        The access-list must be
@@ -61306,7 +63238,7 @@ class EosDesigns(EosDesignsRootModel):
                                        This is used to infer the path-groups in which this
                                        interface should be configured.
                                        Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                                       `ipv4_acl_in` is also required on all WAN interfaces.
+                                       `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                                     wan_circuit_id:
                                        The WAN circuit ID for this interface.
                                        This is not rendered in the configuration but used for WAN
@@ -61327,6 +63259,7 @@ class EosDesigns(EosDesignsRootModel):
                                     flow_tracking:
                                        Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                                        Subclass of AvdModel.
+                                    sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                                     structured_config: Custom structured config for the Ethernet interface.
 
                                 """
@@ -61739,6 +63672,8 @@ class EosDesigns(EosDesignsRootModel):
                             "bgp": {"type": Bgp},
                             "ipv4_acl_in": {"type": str},
                             "ipv4_acl_out": {"type": str},
+                            "ipv4_standard_acl_in": {"type": str},
+                            "ipv4_standard_acl_out": {"type": str},
                             "ipv6_acl_in": {"type": str},
                             "ipv6_acl_out": {"type": str},
                             "static_routes": {"type": StaticRoutes},
@@ -61853,13 +63788,38 @@ class EosDesigns(EosDesignsRootModel):
                         defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                         Required
                         for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                        `wan_carriers`.
+                        `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                        Mutually exclusive with `ipv4_standard_acl_in`,
+                        setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                         """
                         ipv4_acl_out: str | None
                         """
                         Name of the IPv4 Access-list to be assigned in the egress direction.
                         The access-list must be defined
                         under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                        Mutually
+                        exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                        raises an error.
+                        """
+                        ipv4_standard_acl_in: str | None
+                        """
+                        Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                        The access-list must
+                        be defined under `ipv4_standard_acls`.
+                        Required for all WAN interfaces (`wan_carrier` is set) unless
+                        the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                        Mutually exclusive
+                        with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                        `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                        """
+                        ipv4_standard_acl_out: str | None
+                        """
+                        Name of the IPv4 standard access-list to be assigned in the egress direction.
+                        The access-list must
+                        be defined under `ipv4_standard_acls`.
+                        Mutually exclusive with `ipv4_acl_out`, setting both
+                        `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                        substitution for "interface_ip" or "peer_ip" is required.
                         """
                         ipv6_acl_in: str | None
                         """
@@ -61894,7 +63854,7 @@ class EosDesigns(EosDesignsRootModel):
                         This is used to infer the path-groups in which this
                         interface should be configured.
                         Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                        `ipv4_acl_in` is also required on all WAN interfaces.
+                        `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                         """
                         wan_circuit_id: str | None
                         """
@@ -61943,6 +63903,8 @@ class EosDesigns(EosDesignsRootModel):
                                 bgp: Bgp | UndefinedType = Undefined,
                                 ipv4_acl_in: str | UndefinedType | None = Undefined,
                                 ipv4_acl_out: str | UndefinedType | None = Undefined,
+                                ipv4_standard_acl_in: str | UndefinedType | None = Undefined,
+                                ipv4_standard_acl_out: str | UndefinedType | None = Undefined,
                                 ipv6_acl_in: str | UndefinedType | None = Undefined,
                                 ipv6_acl_out: str | UndefinedType | None = Undefined,
                                 static_routes: StaticRoutes | UndefinedType = Undefined,
@@ -62027,11 +63989,32 @@ class EosDesigns(EosDesignsRootModel):
                                        defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                                        Required
                                        for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                                       `wan_carriers`.
+                                       `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                                       Mutually exclusive with `ipv4_standard_acl_in`,
+                                       setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                                     ipv4_acl_out:
                                        Name of the IPv4 Access-list to be assigned in the egress direction.
                                        The access-list must be defined
                                        under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                                       Mutually
+                                       exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                                       raises an error.
+                                    ipv4_standard_acl_in:
+                                       Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                                       The access-list must
+                                       be defined under `ipv4_standard_acls`.
+                                       Required for all WAN interfaces (`wan_carrier` is set) unless
+                                       the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                                       Mutually exclusive
+                                       with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                                       `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                                    ipv4_standard_acl_out:
+                                       Name of the IPv4 standard access-list to be assigned in the egress direction.
+                                       The access-list must
+                                       be defined under `ipv4_standard_acls`.
+                                       Mutually exclusive with `ipv4_acl_out`, setting both
+                                       `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                                       substitution for "interface_ip" or "peer_ip" is required.
                                     ipv6_acl_in:
                                        Name of the IPv6 access-list to be assigned in the ingress direction.
                                        The access-list must be
@@ -62057,7 +64040,7 @@ class EosDesigns(EosDesignsRootModel):
                                        This is used to infer the path-groups in which this
                                        interface should be configured.
                                        Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                                       `ipv4_acl_in` is also required on all WAN interfaces.
+                                       `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                                     wan_circuit_id:
                                        The WAN circuit ID for this interface.
                                        This is not rendered in the configuration but used for WAN
@@ -62292,6 +64275,9 @@ class EosDesigns(EosDesignsRootModel):
                             "mgmt_ip": {"type": str},
                             "mgmt_gateway": {"type": str},
                             "act_internet_access": {"type": bool},
+                            "serial_number": {"type": str},
+                            "system_mac_address": {"type": str},
+                            "ztp": {"type": bool},
                         }
                         act_os_version: str | None
                         """
@@ -62323,6 +64309,55 @@ class EosDesigns(EosDesignsRootModel):
                         Overrides
                         global `digital_twin.fabric.act_internet_access` flag.
                         """
+                        serial_number: str | None
+                        """
+                        Serial number or AVD string formatter template for this ACT Digital Twin device.
+                        Overrides the
+                        global `digital_twin.fabric.serial_number_template` for this device.
+                        When set, the rendered value is
+                        written into the device metadata and provided as the serial number in the ACT topology.
+                        Supports the
+                        same AVD string formatter template syntax and variables as
+                        `digital_twin.fabric.serial_number_template`.
+                        The rendered value should be unique across all devices
+                        in the fabric. AVD does not enforce uniqueness automatically.
+                        Applies only to `veos` and `cloudeos`
+                        node types. Ignored for all other ACT node types.
+                        Ignored when `digital_twin.environment` is
+                        `containerlab`.
+                        """
+                        system_mac_address: str | None
+                        """
+                        System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                        Overrides the
+                        global `digital_twin.fabric.system_mac_address_template` for this device.
+                        When set, the rendered
+                        value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
+                        device metadata, and provided as the system MAC address in the ACT topology.
+                        Supports the same AVD
+                        string formatter template syntax, variables, MAC address formats, and normalization as
+                        `digital_twin.fabric.system_mac_address_template`.
+                        The rendered value must be a unicast MAC address
+                        in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
+                        digit). The all-zero address is reserved and not accepted by EOS.
+                        Regardless of the input format,
+                        the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
+                        The rendered value should be unique
+                        across all devices in the fabric. AVD does not enforce uniqueness automatically.
+                        Applies only to
+                        `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                        Ignored when
+                        `digital_twin.environment` is `containerlab`.
+                        """
+                        ztp: bool | None
+                        """
+                        Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
+                        Supported Digital Twin
+                        environments:
+                        - `act`: Applies only to `veos` and `cloudeos` node types. Ignored for all other node
+                        types.
+                        Overrides global `digital_twin.fabric.ztp` when defined.
+                        """
 
                         if TYPE_CHECKING:
 
@@ -62333,6 +64368,9 @@ class EosDesigns(EosDesignsRootModel):
                                 mgmt_ip: str | UndefinedType | None = Undefined,
                                 mgmt_gateway: str | UndefinedType | None = Undefined,
                                 act_internet_access: bool | UndefinedType | None = Undefined,
+                                serial_number: str | UndefinedType | None = Undefined,
+                                system_mac_address: str | UndefinedType | None = Undefined,
+                                ztp: bool | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
                                 DigitalTwin.
@@ -62363,6 +64401,49 @@ class EosDesigns(EosDesignsRootModel):
                                        ACT does not provide direct Internet access to cloudeos or veos devices by default.
                                        Overrides
                                        global `digital_twin.fabric.act_internet_access` flag.
+                                    serial_number:
+                                       Serial number or AVD string formatter template for this ACT Digital Twin device.
+                                       Overrides the
+                                       global `digital_twin.fabric.serial_number_template` for this device.
+                                       When set, the rendered value is
+                                       written into the device metadata and provided as the serial number in the ACT topology.
+                                       Supports the
+                                       same AVD string formatter template syntax and variables as
+                                       `digital_twin.fabric.serial_number_template`.
+                                       The rendered value should be unique across all devices
+                                       in the fabric. AVD does not enforce uniqueness automatically.
+                                       Applies only to `veos` and `cloudeos`
+                                       node types. Ignored for all other ACT node types.
+                                       Ignored when `digital_twin.environment` is
+                                       `containerlab`.
+                                    system_mac_address:
+                                       System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                                       Overrides the
+                                       global `digital_twin.fabric.system_mac_address_template` for this device.
+                                       When set, the rendered
+                                       value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
+                                       device metadata, and provided as the system MAC address in the ACT topology.
+                                       Supports the same AVD
+                                       string formatter template syntax, variables, MAC address formats, and normalization as
+                                       `digital_twin.fabric.system_mac_address_template`.
+                                       The rendered value must be a unicast MAC address
+                                       in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
+                                       digit). The all-zero address is reserved and not accepted by EOS.
+                                       Regardless of the input format,
+                                       the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
+                                       The rendered value should be unique
+                                       across all devices in the fabric. AVD does not enforce uniqueness automatically.
+                                       Applies only to
+                                       `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                                       Ignored when
+                                       `digital_twin.environment` is `containerlab`.
+                                    ztp:
+                                       Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
+                                       Supported Digital Twin
+                                       environments:
+                                       - `act`: Applies only to `veos` and `cloudeos` node types. Ignored for all other node
+                                       types.
+                                       Overrides global `digital_twin.fabric.ztp` when defined.
 
                                 """
 
@@ -62495,8 +64576,9 @@ class EosDesigns(EosDesignsRootModel):
                         "cv_tags_topology_type": {"type": str},
                         "digital_twin": {"type": DigitalTwin},
                         "validation_profile": {"type": str},
-                        "dns_settings_profile": {"type": str},
+                        "aaa_settings_profile": {"type": str},
                         "cv_settings_profile": {"type": str},
+                        "dns_settings_profile": {"type": str},
                         "ntp_settings_profile": {"type": str},
                     }
                     id: int | None
@@ -63486,13 +65568,13 @@ class EosDesigns(EosDesignsRootModel):
                     Validation profiles define requirements (e.g., hardware and logging) used by
                     the `anta_runner` role during post-deployment validation.
                     """
-                    dns_settings_profile: str | None
+                    aaa_settings_profile: str | None
                     """
-                    Name of the DNS settings profile to apply to this device.
+                    Name of the AAA settings profile to apply to this device.
                     The profile must be defined under
-                    `dns_settings_profiles`.
+                    `aaa_settings_profiles`.
                     The selected profile settings will be merged over the general
-                    `dns_settings`.
+                    `aaa_settings`.
                     """
                     cv_settings_profile: str | None
                     """
@@ -63500,6 +65582,14 @@ class EosDesigns(EosDesignsRootModel):
                     The profile must be defined under
                     `cv_settings_profiles`.
                     The selected profile settings will be merged over the general `cv_settings`.
+                    """
+                    dns_settings_profile: str | None
+                    """
+                    Name of the DNS settings profile to apply to this device.
+                    The profile must be defined under
+                    `dns_settings_profiles`.
+                    The selected profile settings will be merged over the general
+                    `dns_settings`.
                     """
                     ntp_settings_profile: str | None
                     """
@@ -63644,8 +65734,9 @@ class EosDesigns(EosDesignsRootModel):
                             cv_tags_topology_type: str | UndefinedType | None = Undefined,
                             digital_twin: DigitalTwin | UndefinedType = Undefined,
                             validation_profile: str | UndefinedType | None = Undefined,
-                            dns_settings_profile: str | UndefinedType | None = Undefined,
+                            aaa_settings_profile: str | UndefinedType | None = Undefined,
                             cv_settings_profile: str | UndefinedType | None = Undefined,
+                            dns_settings_profile: str | UndefinedType | None = Undefined,
                             ntp_settings_profile: str | UndefinedType | None = Undefined,
                         ) -> None:
                             """
@@ -64360,17 +66451,23 @@ class EosDesigns(EosDesignsRootModel):
                                    `validation_profiles`.
                                    Validation profiles define requirements (e.g., hardware and logging) used by
                                    the `anta_runner` role during post-deployment validation.
+                                aaa_settings_profile:
+                                   Name of the AAA settings profile to apply to this device.
+                                   The profile must be defined under
+                                   `aaa_settings_profiles`.
+                                   The selected profile settings will be merged over the general
+                                   `aaa_settings`.
+                                cv_settings_profile:
+                                   Name of the CloudVision settings profile to apply to this device.
+                                   The profile must be defined under
+                                   `cv_settings_profiles`.
+                                   The selected profile settings will be merged over the general `cv_settings`.
                                 dns_settings_profile:
                                    Name of the DNS settings profile to apply to this device.
                                    The profile must be defined under
                                    `dns_settings_profiles`.
                                    The selected profile settings will be merged over the general
                                    `dns_settings`.
-                                cv_settings_profile:
-                                   Name of the CloudVision settings profile to apply to this device.
-                                   The profile must be defined under
-                                   `cv_settings_profiles`.
-                                   The selected profile settings will be merged over the general `cv_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -66639,6 +68736,8 @@ class EosDesigns(EosDesignsRootModel):
                                 "bgp": {"type": Bgp},
                                 "ipv4_acl_in": {"type": str},
                                 "ipv4_acl_out": {"type": str},
+                                "ipv4_standard_acl_in": {"type": str},
+                                "ipv4_standard_acl_out": {"type": str},
                                 "ipv6_acl_in": {"type": str},
                                 "ipv6_acl_out": {"type": str},
                                 "static_routes": {"type": StaticRoutes},
@@ -66650,6 +68749,7 @@ class EosDesigns(EosDesignsRootModel):
                                 "rx_queue": {"type": RxQueue},
                                 "raw_eos_cli": {"type": str},
                                 "flow_tracking": {"type": FlowTracking},
+                                "sflow": {"type": bool},
                                 "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
                             }
                             name: str
@@ -66756,13 +68856,38 @@ class EosDesigns(EosDesignsRootModel):
                             defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                             Required
                             for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                            `wan_carriers`.
+                            `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                            Mutually exclusive with `ipv4_standard_acl_in`,
+                            setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                             """
                             ipv4_acl_out: str | None
                             """
                             Name of the IPv4 Access-list to be assigned in the egress direction.
                             The access-list must be defined
                             under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                            Mutually
+                            exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                            raises an error.
+                            """
+                            ipv4_standard_acl_in: str | None
+                            """
+                            Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                            The access-list must
+                            be defined under `ipv4_standard_acls`.
+                            Required for all WAN interfaces (`wan_carrier` is set) unless
+                            the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                            Mutually exclusive
+                            with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                            `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                            """
+                            ipv4_standard_acl_out: str | None
+                            """
+                            Name of the IPv4 standard access-list to be assigned in the egress direction.
+                            The access-list must
+                            be defined under `ipv4_standard_acls`.
+                            Mutually exclusive with `ipv4_acl_out`, setting both
+                            `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                            substitution for "interface_ip" or "peer_ip" is required.
                             """
                             ipv6_acl_in: str | None
                             """
@@ -66797,7 +68922,7 @@ class EosDesigns(EosDesignsRootModel):
                             This is used to infer the path-groups in which this
                             interface should be configured.
                             Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                            `ipv4_acl_in` is also required on all WAN interfaces.
+                            `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                             """
                             wan_circuit_id: str | None
                             """
@@ -66833,6 +68958,8 @@ class EosDesigns(EosDesignsRootModel):
                             Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                             Subclass of AvdModel.
                             """
+                            sflow: bool | None
+                            """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
                             structured_config: EosCliConfigGen.EthernetInterfacesItem
                             """Custom structured config for the Ethernet interface."""
 
@@ -66861,6 +68988,8 @@ class EosDesigns(EosDesignsRootModel):
                                     bgp: Bgp | UndefinedType = Undefined,
                                     ipv4_acl_in: str | UndefinedType | None = Undefined,
                                     ipv4_acl_out: str | UndefinedType | None = Undefined,
+                                    ipv4_standard_acl_in: str | UndefinedType | None = Undefined,
+                                    ipv4_standard_acl_out: str | UndefinedType | None = Undefined,
                                     ipv6_acl_in: str | UndefinedType | None = Undefined,
                                     ipv6_acl_out: str | UndefinedType | None = Undefined,
                                     static_routes: StaticRoutes | UndefinedType = Undefined,
@@ -66872,6 +69001,7 @@ class EosDesigns(EosDesignsRootModel):
                                     rx_queue: RxQueue | UndefinedType = Undefined,
                                     raw_eos_cli: str | UndefinedType | None = Undefined,
                                     flow_tracking: FlowTracking | UndefinedType = Undefined,
+                                    sflow: bool | UndefinedType | None = Undefined,
                                     structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                                 ) -> None:
                                     """
@@ -66948,11 +69078,32 @@ class EosDesigns(EosDesignsRootModel):
                                            defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                                            Required
                                            for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                                           `wan_carriers`.
+                                           `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                                           Mutually exclusive with `ipv4_standard_acl_in`,
+                                           setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                                         ipv4_acl_out:
                                            Name of the IPv4 Access-list to be assigned in the egress direction.
                                            The access-list must be defined
                                            under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                                           Mutually
+                                           exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                                           raises an error.
+                                        ipv4_standard_acl_in:
+                                           Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                                           The access-list must
+                                           be defined under `ipv4_standard_acls`.
+                                           Required for all WAN interfaces (`wan_carrier` is set) unless
+                                           the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                                           Mutually exclusive
+                                           with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                                           `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                                        ipv4_standard_acl_out:
+                                           Name of the IPv4 standard access-list to be assigned in the egress direction.
+                                           The access-list must
+                                           be defined under `ipv4_standard_acls`.
+                                           Mutually exclusive with `ipv4_acl_out`, setting both
+                                           `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                                           substitution for "interface_ip" or "peer_ip" is required.
                                         ipv6_acl_in:
                                            Name of the IPv6 access-list to be assigned in the ingress direction.
                                            The access-list must be
@@ -66978,7 +69129,7 @@ class EosDesigns(EosDesignsRootModel):
                                            This is used to infer the path-groups in which this
                                            interface should be configured.
                                            Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                                           `ipv4_acl_in` is also required on all WAN interfaces.
+                                           `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                                         wan_circuit_id:
                                            The WAN circuit ID for this interface.
                                            This is not rendered in the configuration but used for WAN
@@ -66999,6 +69150,7 @@ class EosDesigns(EosDesignsRootModel):
                                         flow_tracking:
                                            Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                                            Subclass of AvdModel.
+                                        sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                                         structured_config: Custom structured config for the Ethernet interface.
 
                                     """
@@ -67413,6 +69565,8 @@ class EosDesigns(EosDesignsRootModel):
                                 "bgp": {"type": Bgp},
                                 "ipv4_acl_in": {"type": str},
                                 "ipv4_acl_out": {"type": str},
+                                "ipv4_standard_acl_in": {"type": str},
+                                "ipv4_standard_acl_out": {"type": str},
                                 "ipv6_acl_in": {"type": str},
                                 "ipv6_acl_out": {"type": str},
                                 "static_routes": {"type": StaticRoutes},
@@ -67527,13 +69681,38 @@ class EosDesigns(EosDesignsRootModel):
                             defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                             Required
                             for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                            `wan_carriers`.
+                            `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                            Mutually exclusive with `ipv4_standard_acl_in`,
+                            setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                             """
                             ipv4_acl_out: str | None
                             """
                             Name of the IPv4 Access-list to be assigned in the egress direction.
                             The access-list must be defined
                             under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                            Mutually
+                            exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                            raises an error.
+                            """
+                            ipv4_standard_acl_in: str | None
+                            """
+                            Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                            The access-list must
+                            be defined under `ipv4_standard_acls`.
+                            Required for all WAN interfaces (`wan_carrier` is set) unless
+                            the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                            Mutually exclusive
+                            with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                            `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                            """
+                            ipv4_standard_acl_out: str | None
+                            """
+                            Name of the IPv4 standard access-list to be assigned in the egress direction.
+                            The access-list must
+                            be defined under `ipv4_standard_acls`.
+                            Mutually exclusive with `ipv4_acl_out`, setting both
+                            `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                            substitution for "interface_ip" or "peer_ip" is required.
                             """
                             ipv6_acl_in: str | None
                             """
@@ -67568,7 +69747,7 @@ class EosDesigns(EosDesignsRootModel):
                             This is used to infer the path-groups in which this
                             interface should be configured.
                             Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                            `ipv4_acl_in` is also required on all WAN interfaces.
+                            `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                             """
                             wan_circuit_id: str | None
                             """
@@ -67617,6 +69796,8 @@ class EosDesigns(EosDesignsRootModel):
                                     bgp: Bgp | UndefinedType = Undefined,
                                     ipv4_acl_in: str | UndefinedType | None = Undefined,
                                     ipv4_acl_out: str | UndefinedType | None = Undefined,
+                                    ipv4_standard_acl_in: str | UndefinedType | None = Undefined,
+                                    ipv4_standard_acl_out: str | UndefinedType | None = Undefined,
                                     ipv6_acl_in: str | UndefinedType | None = Undefined,
                                     ipv6_acl_out: str | UndefinedType | None = Undefined,
                                     static_routes: StaticRoutes | UndefinedType = Undefined,
@@ -67701,11 +69882,32 @@ class EosDesigns(EosDesignsRootModel):
                                            defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                                            Required
                                            for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                                           `wan_carriers`.
+                                           `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                                           Mutually exclusive with `ipv4_standard_acl_in`,
+                                           setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                                         ipv4_acl_out:
                                            Name of the IPv4 Access-list to be assigned in the egress direction.
                                            The access-list must be defined
                                            under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                                           Mutually
+                                           exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                                           raises an error.
+                                        ipv4_standard_acl_in:
+                                           Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                                           The access-list must
+                                           be defined under `ipv4_standard_acls`.
+                                           Required for all WAN interfaces (`wan_carrier` is set) unless
+                                           the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                                           Mutually exclusive
+                                           with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                                           `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                                        ipv4_standard_acl_out:
+                                           Name of the IPv4 standard access-list to be assigned in the egress direction.
+                                           The access-list must
+                                           be defined under `ipv4_standard_acls`.
+                                           Mutually exclusive with `ipv4_acl_out`, setting both
+                                           `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                                           substitution for "interface_ip" or "peer_ip" is required.
                                         ipv6_acl_in:
                                            Name of the IPv6 access-list to be assigned in the ingress direction.
                                            The access-list must be
@@ -67731,7 +69933,7 @@ class EosDesigns(EosDesignsRootModel):
                                            This is used to infer the path-groups in which this
                                            interface should be configured.
                                            Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                                           `ipv4_acl_in` is also required on all WAN interfaces.
+                                           `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                                         wan_circuit_id:
                                            The WAN circuit ID for this interface.
                                            This is not rendered in the configuration but used for WAN
@@ -67966,6 +70168,9 @@ class EosDesigns(EosDesignsRootModel):
                                 "mgmt_ip": {"type": str},
                                 "mgmt_gateway": {"type": str},
                                 "act_internet_access": {"type": bool},
+                                "serial_number": {"type": str},
+                                "system_mac_address": {"type": str},
+                                "ztp": {"type": bool},
                             }
                             act_os_version: str | None
                             """
@@ -67997,6 +70202,55 @@ class EosDesigns(EosDesignsRootModel):
                             Overrides
                             global `digital_twin.fabric.act_internet_access` flag.
                             """
+                            serial_number: str | None
+                            """
+                            Serial number or AVD string formatter template for this ACT Digital Twin device.
+                            Overrides the
+                            global `digital_twin.fabric.serial_number_template` for this device.
+                            When set, the rendered value is
+                            written into the device metadata and provided as the serial number in the ACT topology.
+                            Supports the
+                            same AVD string formatter template syntax and variables as
+                            `digital_twin.fabric.serial_number_template`.
+                            The rendered value should be unique across all devices
+                            in the fabric. AVD does not enforce uniqueness automatically.
+                            Applies only to `veos` and `cloudeos`
+                            node types. Ignored for all other ACT node types.
+                            Ignored when `digital_twin.environment` is
+                            `containerlab`.
+                            """
+                            system_mac_address: str | None
+                            """
+                            System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                            Overrides the
+                            global `digital_twin.fabric.system_mac_address_template` for this device.
+                            When set, the rendered
+                            value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
+                            device metadata, and provided as the system MAC address in the ACT topology.
+                            Supports the same AVD
+                            string formatter template syntax, variables, MAC address formats, and normalization as
+                            `digital_twin.fabric.system_mac_address_template`.
+                            The rendered value must be a unicast MAC address
+                            in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
+                            digit). The all-zero address is reserved and not accepted by EOS.
+                            Regardless of the input format,
+                            the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
+                            The rendered value should be unique
+                            across all devices in the fabric. AVD does not enforce uniqueness automatically.
+                            Applies only to
+                            `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                            Ignored when
+                            `digital_twin.environment` is `containerlab`.
+                            """
+                            ztp: bool | None
+                            """
+                            Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
+                            Supported Digital Twin
+                            environments:
+                            - `act`: Applies only to `veos` and `cloudeos` node types. Ignored for all other node
+                            types.
+                            Overrides global `digital_twin.fabric.ztp` when defined.
+                            """
 
                             if TYPE_CHECKING:
 
@@ -68007,6 +70261,9 @@ class EosDesigns(EosDesignsRootModel):
                                     mgmt_ip: str | UndefinedType | None = Undefined,
                                     mgmt_gateway: str | UndefinedType | None = Undefined,
                                     act_internet_access: bool | UndefinedType | None = Undefined,
+                                    serial_number: str | UndefinedType | None = Undefined,
+                                    system_mac_address: str | UndefinedType | None = Undefined,
+                                    ztp: bool | UndefinedType | None = Undefined,
                                 ) -> None:
                                     """
                                     DigitalTwin.
@@ -68037,6 +70294,49 @@ class EosDesigns(EosDesignsRootModel):
                                            ACT does not provide direct Internet access to cloudeos or veos devices by default.
                                            Overrides
                                            global `digital_twin.fabric.act_internet_access` flag.
+                                        serial_number:
+                                           Serial number or AVD string formatter template for this ACT Digital Twin device.
+                                           Overrides the
+                                           global `digital_twin.fabric.serial_number_template` for this device.
+                                           When set, the rendered value is
+                                           written into the device metadata and provided as the serial number in the ACT topology.
+                                           Supports the
+                                           same AVD string formatter template syntax and variables as
+                                           `digital_twin.fabric.serial_number_template`.
+                                           The rendered value should be unique across all devices
+                                           in the fabric. AVD does not enforce uniqueness automatically.
+                                           Applies only to `veos` and `cloudeos`
+                                           node types. Ignored for all other ACT node types.
+                                           Ignored when `digital_twin.environment` is
+                                           `containerlab`.
+                                        system_mac_address:
+                                           System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                                           Overrides the
+                                           global `digital_twin.fabric.system_mac_address_template` for this device.
+                                           When set, the rendered
+                                           value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
+                                           device metadata, and provided as the system MAC address in the ACT topology.
+                                           Supports the same AVD
+                                           string formatter template syntax, variables, MAC address formats, and normalization as
+                                           `digital_twin.fabric.system_mac_address_template`.
+                                           The rendered value must be a unicast MAC address
+                                           in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
+                                           digit). The all-zero address is reserved and not accepted by EOS.
+                                           Regardless of the input format,
+                                           the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
+                                           The rendered value should be unique
+                                           across all devices in the fabric. AVD does not enforce uniqueness automatically.
+                                           Applies only to
+                                           `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                                           Ignored when
+                                           `digital_twin.environment` is `containerlab`.
+                                        ztp:
+                                           Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
+                                           Supported Digital Twin
+                                           environments:
+                                           - `act`: Applies only to `veos` and `cloudeos` node types. Ignored for all other node
+                                           types.
+                                           Overrides global `digital_twin.fabric.ztp` when defined.
 
                                     """
 
@@ -68171,8 +70471,9 @@ class EosDesigns(EosDesignsRootModel):
                             "cv_tags_topology_type": {"type": str},
                             "digital_twin": {"type": DigitalTwin},
                             "validation_profile": {"type": str},
-                            "dns_settings_profile": {"type": str},
+                            "aaa_settings_profile": {"type": str},
                             "cv_settings_profile": {"type": str},
+                            "dns_settings_profile": {"type": str},
                             "ntp_settings_profile": {"type": str},
                         }
                         name: str
@@ -69172,13 +71473,13 @@ class EosDesigns(EosDesignsRootModel):
                         Validation profiles define requirements (e.g., hardware and logging) used by
                         the `anta_runner` role during post-deployment validation.
                         """
-                        dns_settings_profile: str | None
+                        aaa_settings_profile: str | None
                         """
-                        Name of the DNS settings profile to apply to this device.
+                        Name of the AAA settings profile to apply to this device.
                         The profile must be defined under
-                        `dns_settings_profiles`.
+                        `aaa_settings_profiles`.
                         The selected profile settings will be merged over the general
-                        `dns_settings`.
+                        `aaa_settings`.
                         """
                         cv_settings_profile: str | None
                         """
@@ -69186,6 +71487,14 @@ class EosDesigns(EosDesignsRootModel):
                         The profile must be defined under
                         `cv_settings_profiles`.
                         The selected profile settings will be merged over the general `cv_settings`.
+                        """
+                        dns_settings_profile: str | None
+                        """
+                        Name of the DNS settings profile to apply to this device.
+                        The profile must be defined under
+                        `dns_settings_profiles`.
+                        The selected profile settings will be merged over the general
+                        `dns_settings`.
                         """
                         ntp_settings_profile: str | None
                         """
@@ -69332,8 +71641,9 @@ class EosDesigns(EosDesignsRootModel):
                                 cv_tags_topology_type: str | UndefinedType | None = Undefined,
                                 digital_twin: DigitalTwin | UndefinedType = Undefined,
                                 validation_profile: str | UndefinedType | None = Undefined,
-                                dns_settings_profile: str | UndefinedType | None = Undefined,
+                                aaa_settings_profile: str | UndefinedType | None = Undefined,
                                 cv_settings_profile: str | UndefinedType | None = Undefined,
+                                dns_settings_profile: str | UndefinedType | None = Undefined,
                                 ntp_settings_profile: str | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
@@ -70055,17 +72365,23 @@ class EosDesigns(EosDesignsRootModel):
                                        `validation_profiles`.
                                        Validation profiles define requirements (e.g., hardware and logging) used by
                                        the `anta_runner` role during post-deployment validation.
+                                    aaa_settings_profile:
+                                       Name of the AAA settings profile to apply to this device.
+                                       The profile must be defined under
+                                       `aaa_settings_profiles`.
+                                       The selected profile settings will be merged over the general
+                                       `aaa_settings`.
+                                    cv_settings_profile:
+                                       Name of the CloudVision settings profile to apply to this device.
+                                       The profile must be defined under
+                                       `cv_settings_profiles`.
+                                       The selected profile settings will be merged over the general `cv_settings`.
                                     dns_settings_profile:
                                        Name of the DNS settings profile to apply to this device.
                                        The profile must be defined under
                                        `dns_settings_profiles`.
                                        The selected profile settings will be merged over the general
                                        `dns_settings`.
-                                    cv_settings_profile:
-                                       Name of the CloudVision settings profile to apply to this device.
-                                       The profile must be defined under
-                                       `cv_settings_profiles`.
-                                       The selected profile settings will be merged over the general `cv_settings`.
                                     ntp_settings_profile:
                                        Name of the NTP settings profile to apply to this device.
                                        The profile must be defined under
@@ -72252,6 +74568,8 @@ class EosDesigns(EosDesignsRootModel):
                             "bgp": {"type": Bgp},
                             "ipv4_acl_in": {"type": str},
                             "ipv4_acl_out": {"type": str},
+                            "ipv4_standard_acl_in": {"type": str},
+                            "ipv4_standard_acl_out": {"type": str},
                             "ipv6_acl_in": {"type": str},
                             "ipv6_acl_out": {"type": str},
                             "static_routes": {"type": StaticRoutes},
@@ -72263,6 +74581,7 @@ class EosDesigns(EosDesignsRootModel):
                             "rx_queue": {"type": RxQueue},
                             "raw_eos_cli": {"type": str},
                             "flow_tracking": {"type": FlowTracking},
+                            "sflow": {"type": bool},
                             "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
                         }
                         name: str
@@ -72369,13 +74688,38 @@ class EosDesigns(EosDesignsRootModel):
                         defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                         Required
                         for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                        `wan_carriers`.
+                        `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                        Mutually exclusive with `ipv4_standard_acl_in`,
+                        setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                         """
                         ipv4_acl_out: str | None
                         """
                         Name of the IPv4 Access-list to be assigned in the egress direction.
                         The access-list must be defined
                         under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                        Mutually
+                        exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                        raises an error.
+                        """
+                        ipv4_standard_acl_in: str | None
+                        """
+                        Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                        The access-list must
+                        be defined under `ipv4_standard_acls`.
+                        Required for all WAN interfaces (`wan_carrier` is set) unless
+                        the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                        Mutually exclusive
+                        with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                        `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                        """
+                        ipv4_standard_acl_out: str | None
+                        """
+                        Name of the IPv4 standard access-list to be assigned in the egress direction.
+                        The access-list must
+                        be defined under `ipv4_standard_acls`.
+                        Mutually exclusive with `ipv4_acl_out`, setting both
+                        `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                        substitution for "interface_ip" or "peer_ip" is required.
                         """
                         ipv6_acl_in: str | None
                         """
@@ -72410,7 +74754,7 @@ class EosDesigns(EosDesignsRootModel):
                         This is used to infer the path-groups in which this
                         interface should be configured.
                         Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                        `ipv4_acl_in` is also required on all WAN interfaces.
+                        `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                         """
                         wan_circuit_id: str | None
                         """
@@ -72446,6 +74790,8 @@ class EosDesigns(EosDesignsRootModel):
                         Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                         Subclass of AvdModel.
                         """
+                        sflow: bool | None
+                        """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
                         structured_config: EosCliConfigGen.EthernetInterfacesItem
                         """Custom structured config for the Ethernet interface."""
 
@@ -72474,6 +74820,8 @@ class EosDesigns(EosDesignsRootModel):
                                 bgp: Bgp | UndefinedType = Undefined,
                                 ipv4_acl_in: str | UndefinedType | None = Undefined,
                                 ipv4_acl_out: str | UndefinedType | None = Undefined,
+                                ipv4_standard_acl_in: str | UndefinedType | None = Undefined,
+                                ipv4_standard_acl_out: str | UndefinedType | None = Undefined,
                                 ipv6_acl_in: str | UndefinedType | None = Undefined,
                                 ipv6_acl_out: str | UndefinedType | None = Undefined,
                                 static_routes: StaticRoutes | UndefinedType = Undefined,
@@ -72485,6 +74833,7 @@ class EosDesigns(EosDesignsRootModel):
                                 rx_queue: RxQueue | UndefinedType = Undefined,
                                 raw_eos_cli: str | UndefinedType | None = Undefined,
                                 flow_tracking: FlowTracking | UndefinedType = Undefined,
+                                sflow: bool | UndefinedType | None = Undefined,
                                 structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                             ) -> None:
                                 """
@@ -72561,11 +74910,32 @@ class EosDesigns(EosDesignsRootModel):
                                        defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                                        Required
                                        for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                                       `wan_carriers`.
+                                       `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                                       Mutually exclusive with `ipv4_standard_acl_in`,
+                                       setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                                     ipv4_acl_out:
                                        Name of the IPv4 Access-list to be assigned in the egress direction.
                                        The access-list must be defined
                                        under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                                       Mutually
+                                       exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                                       raises an error.
+                                    ipv4_standard_acl_in:
+                                       Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                                       The access-list must
+                                       be defined under `ipv4_standard_acls`.
+                                       Required for all WAN interfaces (`wan_carrier` is set) unless
+                                       the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                                       Mutually exclusive
+                                       with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                                       `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                                    ipv4_standard_acl_out:
+                                       Name of the IPv4 standard access-list to be assigned in the egress direction.
+                                       The access-list must
+                                       be defined under `ipv4_standard_acls`.
+                                       Mutually exclusive with `ipv4_acl_out`, setting both
+                                       `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                                       substitution for "interface_ip" or "peer_ip" is required.
                                     ipv6_acl_in:
                                        Name of the IPv6 access-list to be assigned in the ingress direction.
                                        The access-list must be
@@ -72591,7 +74961,7 @@ class EosDesigns(EosDesignsRootModel):
                                        This is used to infer the path-groups in which this
                                        interface should be configured.
                                        Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                                       `ipv4_acl_in` is also required on all WAN interfaces.
+                                       `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                                     wan_circuit_id:
                                        The WAN circuit ID for this interface.
                                        This is not rendered in the configuration but used for WAN
@@ -72612,6 +74982,7 @@ class EosDesigns(EosDesignsRootModel):
                                     flow_tracking:
                                        Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                                        Subclass of AvdModel.
+                                    sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                                     structured_config: Custom structured config for the Ethernet interface.
 
                                 """
@@ -73024,6 +75395,8 @@ class EosDesigns(EosDesignsRootModel):
                             "bgp": {"type": Bgp},
                             "ipv4_acl_in": {"type": str},
                             "ipv4_acl_out": {"type": str},
+                            "ipv4_standard_acl_in": {"type": str},
+                            "ipv4_standard_acl_out": {"type": str},
                             "ipv6_acl_in": {"type": str},
                             "ipv6_acl_out": {"type": str},
                             "static_routes": {"type": StaticRoutes},
@@ -73138,13 +75511,38 @@ class EosDesigns(EosDesignsRootModel):
                         defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                         Required
                         for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                        `wan_carriers`.
+                        `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                        Mutually exclusive with `ipv4_standard_acl_in`,
+                        setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                         """
                         ipv4_acl_out: str | None
                         """
                         Name of the IPv4 Access-list to be assigned in the egress direction.
                         The access-list must be defined
                         under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                        Mutually
+                        exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                        raises an error.
+                        """
+                        ipv4_standard_acl_in: str | None
+                        """
+                        Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                        The access-list must
+                        be defined under `ipv4_standard_acls`.
+                        Required for all WAN interfaces (`wan_carrier` is set) unless
+                        the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                        Mutually exclusive
+                        with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                        `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                        """
+                        ipv4_standard_acl_out: str | None
+                        """
+                        Name of the IPv4 standard access-list to be assigned in the egress direction.
+                        The access-list must
+                        be defined under `ipv4_standard_acls`.
+                        Mutually exclusive with `ipv4_acl_out`, setting both
+                        `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                        substitution for "interface_ip" or "peer_ip" is required.
                         """
                         ipv6_acl_in: str | None
                         """
@@ -73179,7 +75577,7 @@ class EosDesigns(EosDesignsRootModel):
                         This is used to infer the path-groups in which this
                         interface should be configured.
                         Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                        `ipv4_acl_in` is also required on all WAN interfaces.
+                        `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                         """
                         wan_circuit_id: str | None
                         """
@@ -73228,6 +75626,8 @@ class EosDesigns(EosDesignsRootModel):
                                 bgp: Bgp | UndefinedType = Undefined,
                                 ipv4_acl_in: str | UndefinedType | None = Undefined,
                                 ipv4_acl_out: str | UndefinedType | None = Undefined,
+                                ipv4_standard_acl_in: str | UndefinedType | None = Undefined,
+                                ipv4_standard_acl_out: str | UndefinedType | None = Undefined,
                                 ipv6_acl_in: str | UndefinedType | None = Undefined,
                                 ipv6_acl_out: str | UndefinedType | None = Undefined,
                                 static_routes: StaticRoutes | UndefinedType = Undefined,
@@ -73312,11 +75712,32 @@ class EosDesigns(EosDesignsRootModel):
                                        defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                                        Required
                                        for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                                       `wan_carriers`.
+                                       `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                                       Mutually exclusive with `ipv4_standard_acl_in`,
+                                       setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                                     ipv4_acl_out:
                                        Name of the IPv4 Access-list to be assigned in the egress direction.
                                        The access-list must be defined
                                        under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                                       Mutually
+                                       exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                                       raises an error.
+                                    ipv4_standard_acl_in:
+                                       Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                                       The access-list must
+                                       be defined under `ipv4_standard_acls`.
+                                       Required for all WAN interfaces (`wan_carrier` is set) unless
+                                       the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                                       Mutually exclusive
+                                       with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                                       `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                                    ipv4_standard_acl_out:
+                                       Name of the IPv4 standard access-list to be assigned in the egress direction.
+                                       The access-list must
+                                       be defined under `ipv4_standard_acls`.
+                                       Mutually exclusive with `ipv4_acl_out`, setting both
+                                       `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                                       substitution for "interface_ip" or "peer_ip" is required.
                                     ipv6_acl_in:
                                        Name of the IPv6 access-list to be assigned in the ingress direction.
                                        The access-list must be
@@ -73342,7 +75763,7 @@ class EosDesigns(EosDesignsRootModel):
                                        This is used to infer the path-groups in which this
                                        interface should be configured.
                                        Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                                       `ipv4_acl_in` is also required on all WAN interfaces.
+                                       `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                                     wan_circuit_id:
                                        The WAN circuit ID for this interface.
                                        This is not rendered in the configuration but used for WAN
@@ -73577,6 +75998,9 @@ class EosDesigns(EosDesignsRootModel):
                             "mgmt_ip": {"type": str},
                             "mgmt_gateway": {"type": str},
                             "act_internet_access": {"type": bool},
+                            "serial_number": {"type": str},
+                            "system_mac_address": {"type": str},
+                            "ztp": {"type": bool},
                         }
                         act_os_version: str | None
                         """
@@ -73608,6 +76032,55 @@ class EosDesigns(EosDesignsRootModel):
                         Overrides
                         global `digital_twin.fabric.act_internet_access` flag.
                         """
+                        serial_number: str | None
+                        """
+                        Serial number or AVD string formatter template for this ACT Digital Twin device.
+                        Overrides the
+                        global `digital_twin.fabric.serial_number_template` for this device.
+                        When set, the rendered value is
+                        written into the device metadata and provided as the serial number in the ACT topology.
+                        Supports the
+                        same AVD string formatter template syntax and variables as
+                        `digital_twin.fabric.serial_number_template`.
+                        The rendered value should be unique across all devices
+                        in the fabric. AVD does not enforce uniqueness automatically.
+                        Applies only to `veos` and `cloudeos`
+                        node types. Ignored for all other ACT node types.
+                        Ignored when `digital_twin.environment` is
+                        `containerlab`.
+                        """
+                        system_mac_address: str | None
+                        """
+                        System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                        Overrides the
+                        global `digital_twin.fabric.system_mac_address_template` for this device.
+                        When set, the rendered
+                        value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
+                        device metadata, and provided as the system MAC address in the ACT topology.
+                        Supports the same AVD
+                        string formatter template syntax, variables, MAC address formats, and normalization as
+                        `digital_twin.fabric.system_mac_address_template`.
+                        The rendered value must be a unicast MAC address
+                        in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
+                        digit). The all-zero address is reserved and not accepted by EOS.
+                        Regardless of the input format,
+                        the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
+                        The rendered value should be unique
+                        across all devices in the fabric. AVD does not enforce uniqueness automatically.
+                        Applies only to
+                        `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                        Ignored when
+                        `digital_twin.environment` is `containerlab`.
+                        """
+                        ztp: bool | None
+                        """
+                        Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
+                        Supported Digital Twin
+                        environments:
+                        - `act`: Applies only to `veos` and `cloudeos` node types. Ignored for all other node
+                        types.
+                        Overrides global `digital_twin.fabric.ztp` when defined.
+                        """
 
                         if TYPE_CHECKING:
 
@@ -73618,6 +76091,9 @@ class EosDesigns(EosDesignsRootModel):
                                 mgmt_ip: str | UndefinedType | None = Undefined,
                                 mgmt_gateway: str | UndefinedType | None = Undefined,
                                 act_internet_access: bool | UndefinedType | None = Undefined,
+                                serial_number: str | UndefinedType | None = Undefined,
+                                system_mac_address: str | UndefinedType | None = Undefined,
+                                ztp: bool | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
                                 DigitalTwin.
@@ -73648,6 +76124,49 @@ class EosDesigns(EosDesignsRootModel):
                                        ACT does not provide direct Internet access to cloudeos or veos devices by default.
                                        Overrides
                                        global `digital_twin.fabric.act_internet_access` flag.
+                                    serial_number:
+                                       Serial number or AVD string formatter template for this ACT Digital Twin device.
+                                       Overrides the
+                                       global `digital_twin.fabric.serial_number_template` for this device.
+                                       When set, the rendered value is
+                                       written into the device metadata and provided as the serial number in the ACT topology.
+                                       Supports the
+                                       same AVD string formatter template syntax and variables as
+                                       `digital_twin.fabric.serial_number_template`.
+                                       The rendered value should be unique across all devices
+                                       in the fabric. AVD does not enforce uniqueness automatically.
+                                       Applies only to `veos` and `cloudeos`
+                                       node types. Ignored for all other ACT node types.
+                                       Ignored when `digital_twin.environment` is
+                                       `containerlab`.
+                                    system_mac_address:
+                                       System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                                       Overrides the
+                                       global `digital_twin.fabric.system_mac_address_template` for this device.
+                                       When set, the rendered
+                                       value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
+                                       device metadata, and provided as the system MAC address in the ACT topology.
+                                       Supports the same AVD
+                                       string formatter template syntax, variables, MAC address formats, and normalization as
+                                       `digital_twin.fabric.system_mac_address_template`.
+                                       The rendered value must be a unicast MAC address
+                                       in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
+                                       digit). The all-zero address is reserved and not accepted by EOS.
+                                       Regardless of the input format,
+                                       the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
+                                       The rendered value should be unique
+                                       across all devices in the fabric. AVD does not enforce uniqueness automatically.
+                                       Applies only to
+                                       `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                                       Ignored when
+                                       `digital_twin.environment` is `containerlab`.
+                                    ztp:
+                                       Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
+                                       Supported Digital Twin
+                                       environments:
+                                       - `act`: Applies only to `veos` and `cloudeos` node types. Ignored for all other node
+                                       types.
+                                       Overrides global `digital_twin.fabric.ztp` when defined.
 
                                 """
 
@@ -73782,8 +76301,9 @@ class EosDesigns(EosDesignsRootModel):
                         "cv_tags_topology_type": {"type": str},
                         "digital_twin": {"type": DigitalTwin},
                         "validation_profile": {"type": str},
-                        "dns_settings_profile": {"type": str},
+                        "aaa_settings_profile": {"type": str},
                         "cv_settings_profile": {"type": str},
+                        "dns_settings_profile": {"type": str},
                         "ntp_settings_profile": {"type": str},
                     }
                     group: str
@@ -74786,13 +77306,13 @@ class EosDesigns(EosDesignsRootModel):
                     Validation profiles define requirements (e.g., hardware and logging) used by
                     the `anta_runner` role during post-deployment validation.
                     """
-                    dns_settings_profile: str | None
+                    aaa_settings_profile: str | None
                     """
-                    Name of the DNS settings profile to apply to this device.
+                    Name of the AAA settings profile to apply to this device.
                     The profile must be defined under
-                    `dns_settings_profiles`.
+                    `aaa_settings_profiles`.
                     The selected profile settings will be merged over the general
-                    `dns_settings`.
+                    `aaa_settings`.
                     """
                     cv_settings_profile: str | None
                     """
@@ -74800,6 +77320,14 @@ class EosDesigns(EosDesignsRootModel):
                     The profile must be defined under
                     `cv_settings_profiles`.
                     The selected profile settings will be merged over the general `cv_settings`.
+                    """
+                    dns_settings_profile: str | None
+                    """
+                    Name of the DNS settings profile to apply to this device.
+                    The profile must be defined under
+                    `dns_settings_profiles`.
+                    The selected profile settings will be merged over the general
+                    `dns_settings`.
                     """
                     ntp_settings_profile: str | None
                     """
@@ -74946,8 +77474,9 @@ class EosDesigns(EosDesignsRootModel):
                             cv_tags_topology_type: str | UndefinedType | None = Undefined,
                             digital_twin: DigitalTwin | UndefinedType = Undefined,
                             validation_profile: str | UndefinedType | None = Undefined,
-                            dns_settings_profile: str | UndefinedType | None = Undefined,
+                            aaa_settings_profile: str | UndefinedType | None = Undefined,
                             cv_settings_profile: str | UndefinedType | None = Undefined,
+                            dns_settings_profile: str | UndefinedType | None = Undefined,
                             ntp_settings_profile: str | UndefinedType | None = Undefined,
                         ) -> None:
                             """
@@ -75671,17 +78200,23 @@ class EosDesigns(EosDesignsRootModel):
                                    `validation_profiles`.
                                    Validation profiles define requirements (e.g., hardware and logging) used by
                                    the `anta_runner` role during post-deployment validation.
+                                aaa_settings_profile:
+                                   Name of the AAA settings profile to apply to this device.
+                                   The profile must be defined under
+                                   `aaa_settings_profiles`.
+                                   The selected profile settings will be merged over the general
+                                   `aaa_settings`.
+                                cv_settings_profile:
+                                   Name of the CloudVision settings profile to apply to this device.
+                                   The profile must be defined under
+                                   `cv_settings_profiles`.
+                                   The selected profile settings will be merged over the general `cv_settings`.
                                 dns_settings_profile:
                                    Name of the DNS settings profile to apply to this device.
                                    The profile must be defined under
                                    `dns_settings_profiles`.
                                    The selected profile settings will be merged over the general
                                    `dns_settings`.
-                                cv_settings_profile:
-                                   Name of the CloudVision settings profile to apply to this device.
-                                   The profile must be defined under
-                                   `cv_settings_profiles`.
-                                   The selected profile settings will be merged over the general `cv_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -77943,6 +80478,8 @@ class EosDesigns(EosDesignsRootModel):
                             "bgp": {"type": Bgp},
                             "ipv4_acl_in": {"type": str},
                             "ipv4_acl_out": {"type": str},
+                            "ipv4_standard_acl_in": {"type": str},
+                            "ipv4_standard_acl_out": {"type": str},
                             "ipv6_acl_in": {"type": str},
                             "ipv6_acl_out": {"type": str},
                             "static_routes": {"type": StaticRoutes},
@@ -77954,6 +80491,7 @@ class EosDesigns(EosDesignsRootModel):
                             "rx_queue": {"type": RxQueue},
                             "raw_eos_cli": {"type": str},
                             "flow_tracking": {"type": FlowTracking},
+                            "sflow": {"type": bool},
                             "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
                         }
                         name: str
@@ -78060,13 +80598,38 @@ class EosDesigns(EosDesignsRootModel):
                         defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                         Required
                         for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                        `wan_carriers`.
+                        `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                        Mutually exclusive with `ipv4_standard_acl_in`,
+                        setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                         """
                         ipv4_acl_out: str | None
                         """
                         Name of the IPv4 Access-list to be assigned in the egress direction.
                         The access-list must be defined
                         under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                        Mutually
+                        exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                        raises an error.
+                        """
+                        ipv4_standard_acl_in: str | None
+                        """
+                        Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                        The access-list must
+                        be defined under `ipv4_standard_acls`.
+                        Required for all WAN interfaces (`wan_carrier` is set) unless
+                        the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                        Mutually exclusive
+                        with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                        `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                        """
+                        ipv4_standard_acl_out: str | None
+                        """
+                        Name of the IPv4 standard access-list to be assigned in the egress direction.
+                        The access-list must
+                        be defined under `ipv4_standard_acls`.
+                        Mutually exclusive with `ipv4_acl_out`, setting both
+                        `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                        substitution for "interface_ip" or "peer_ip" is required.
                         """
                         ipv6_acl_in: str | None
                         """
@@ -78101,7 +80664,7 @@ class EosDesigns(EosDesignsRootModel):
                         This is used to infer the path-groups in which this
                         interface should be configured.
                         Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                        `ipv4_acl_in` is also required on all WAN interfaces.
+                        `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                         """
                         wan_circuit_id: str | None
                         """
@@ -78137,6 +80700,8 @@ class EosDesigns(EosDesignsRootModel):
                         Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                         Subclass of AvdModel.
                         """
+                        sflow: bool | None
+                        """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
                         structured_config: EosCliConfigGen.EthernetInterfacesItem
                         """Custom structured config for the Ethernet interface."""
 
@@ -78165,6 +80730,8 @@ class EosDesigns(EosDesignsRootModel):
                                 bgp: Bgp | UndefinedType = Undefined,
                                 ipv4_acl_in: str | UndefinedType | None = Undefined,
                                 ipv4_acl_out: str | UndefinedType | None = Undefined,
+                                ipv4_standard_acl_in: str | UndefinedType | None = Undefined,
+                                ipv4_standard_acl_out: str | UndefinedType | None = Undefined,
                                 ipv6_acl_in: str | UndefinedType | None = Undefined,
                                 ipv6_acl_out: str | UndefinedType | None = Undefined,
                                 static_routes: StaticRoutes | UndefinedType = Undefined,
@@ -78176,6 +80743,7 @@ class EosDesigns(EosDesignsRootModel):
                                 rx_queue: RxQueue | UndefinedType = Undefined,
                                 raw_eos_cli: str | UndefinedType | None = Undefined,
                                 flow_tracking: FlowTracking | UndefinedType = Undefined,
+                                sflow: bool | UndefinedType | None = Undefined,
                                 structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                             ) -> None:
                                 """
@@ -78252,11 +80820,32 @@ class EosDesigns(EosDesignsRootModel):
                                        defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                                        Required
                                        for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                                       `wan_carriers`.
+                                       `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                                       Mutually exclusive with `ipv4_standard_acl_in`,
+                                       setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                                     ipv4_acl_out:
                                        Name of the IPv4 Access-list to be assigned in the egress direction.
                                        The access-list must be defined
                                        under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                                       Mutually
+                                       exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                                       raises an error.
+                                    ipv4_standard_acl_in:
+                                       Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                                       The access-list must
+                                       be defined under `ipv4_standard_acls`.
+                                       Required for all WAN interfaces (`wan_carrier` is set) unless
+                                       the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                                       Mutually exclusive
+                                       with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                                       `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                                    ipv4_standard_acl_out:
+                                       Name of the IPv4 standard access-list to be assigned in the egress direction.
+                                       The access-list must
+                                       be defined under `ipv4_standard_acls`.
+                                       Mutually exclusive with `ipv4_acl_out`, setting both
+                                       `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                                       substitution for "interface_ip" or "peer_ip" is required.
                                     ipv6_acl_in:
                                        Name of the IPv6 access-list to be assigned in the ingress direction.
                                        The access-list must be
@@ -78282,7 +80871,7 @@ class EosDesigns(EosDesignsRootModel):
                                        This is used to infer the path-groups in which this
                                        interface should be configured.
                                        Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                                       `ipv4_acl_in` is also required on all WAN interfaces.
+                                       `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                                     wan_circuit_id:
                                        The WAN circuit ID for this interface.
                                        This is not rendered in the configuration but used for WAN
@@ -78303,6 +80892,7 @@ class EosDesigns(EosDesignsRootModel):
                                     flow_tracking:
                                        Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                                        Subclass of AvdModel.
+                                    sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                                     structured_config: Custom structured config for the Ethernet interface.
 
                                 """
@@ -78715,6 +81305,8 @@ class EosDesigns(EosDesignsRootModel):
                             "bgp": {"type": Bgp},
                             "ipv4_acl_in": {"type": str},
                             "ipv4_acl_out": {"type": str},
+                            "ipv4_standard_acl_in": {"type": str},
+                            "ipv4_standard_acl_out": {"type": str},
                             "ipv6_acl_in": {"type": str},
                             "ipv6_acl_out": {"type": str},
                             "static_routes": {"type": StaticRoutes},
@@ -78829,13 +81421,38 @@ class EosDesigns(EosDesignsRootModel):
                         defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                         Required
                         for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                        `wan_carriers`.
+                        `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                        Mutually exclusive with `ipv4_standard_acl_in`,
+                        setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                         """
                         ipv4_acl_out: str | None
                         """
                         Name of the IPv4 Access-list to be assigned in the egress direction.
                         The access-list must be defined
                         under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                        Mutually
+                        exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                        raises an error.
+                        """
+                        ipv4_standard_acl_in: str | None
+                        """
+                        Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                        The access-list must
+                        be defined under `ipv4_standard_acls`.
+                        Required for all WAN interfaces (`wan_carrier` is set) unless
+                        the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                        Mutually exclusive
+                        with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                        `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                        """
+                        ipv4_standard_acl_out: str | None
+                        """
+                        Name of the IPv4 standard access-list to be assigned in the egress direction.
+                        The access-list must
+                        be defined under `ipv4_standard_acls`.
+                        Mutually exclusive with `ipv4_acl_out`, setting both
+                        `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                        substitution for "interface_ip" or "peer_ip" is required.
                         """
                         ipv6_acl_in: str | None
                         """
@@ -78870,7 +81487,7 @@ class EosDesigns(EosDesignsRootModel):
                         This is used to infer the path-groups in which this
                         interface should be configured.
                         Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                        `ipv4_acl_in` is also required on all WAN interfaces.
+                        `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                         """
                         wan_circuit_id: str | None
                         """
@@ -78919,6 +81536,8 @@ class EosDesigns(EosDesignsRootModel):
                                 bgp: Bgp | UndefinedType = Undefined,
                                 ipv4_acl_in: str | UndefinedType | None = Undefined,
                                 ipv4_acl_out: str | UndefinedType | None = Undefined,
+                                ipv4_standard_acl_in: str | UndefinedType | None = Undefined,
+                                ipv4_standard_acl_out: str | UndefinedType | None = Undefined,
                                 ipv6_acl_in: str | UndefinedType | None = Undefined,
                                 ipv6_acl_out: str | UndefinedType | None = Undefined,
                                 static_routes: StaticRoutes | UndefinedType = Undefined,
@@ -79003,11 +81622,32 @@ class EosDesigns(EosDesignsRootModel):
                                        defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                                        Required
                                        for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                                       `wan_carriers`.
+                                       `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                                       Mutually exclusive with `ipv4_standard_acl_in`,
+                                       setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                                     ipv4_acl_out:
                                        Name of the IPv4 Access-list to be assigned in the egress direction.
                                        The access-list must be defined
                                        under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                                       Mutually
+                                       exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                                       raises an error.
+                                    ipv4_standard_acl_in:
+                                       Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                                       The access-list must
+                                       be defined under `ipv4_standard_acls`.
+                                       Required for all WAN interfaces (`wan_carrier` is set) unless
+                                       the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                                       Mutually exclusive
+                                       with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                                       `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                                    ipv4_standard_acl_out:
+                                       Name of the IPv4 standard access-list to be assigned in the egress direction.
+                                       The access-list must
+                                       be defined under `ipv4_standard_acls`.
+                                       Mutually exclusive with `ipv4_acl_out`, setting both
+                                       `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                                       substitution for "interface_ip" or "peer_ip" is required.
                                     ipv6_acl_in:
                                        Name of the IPv6 access-list to be assigned in the ingress direction.
                                        The access-list must be
@@ -79033,7 +81673,7 @@ class EosDesigns(EosDesignsRootModel):
                                        This is used to infer the path-groups in which this
                                        interface should be configured.
                                        Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                                       `ipv4_acl_in` is also required on all WAN interfaces.
+                                       `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                                     wan_circuit_id:
                                        The WAN circuit ID for this interface.
                                        This is not rendered in the configuration but used for WAN
@@ -79268,6 +81908,9 @@ class EosDesigns(EosDesignsRootModel):
                             "mgmt_ip": {"type": str},
                             "mgmt_gateway": {"type": str},
                             "act_internet_access": {"type": bool},
+                            "serial_number": {"type": str},
+                            "system_mac_address": {"type": str},
+                            "ztp": {"type": bool},
                         }
                         act_os_version: str | None
                         """
@@ -79299,6 +81942,55 @@ class EosDesigns(EosDesignsRootModel):
                         Overrides
                         global `digital_twin.fabric.act_internet_access` flag.
                         """
+                        serial_number: str | None
+                        """
+                        Serial number or AVD string formatter template for this ACT Digital Twin device.
+                        Overrides the
+                        global `digital_twin.fabric.serial_number_template` for this device.
+                        When set, the rendered value is
+                        written into the device metadata and provided as the serial number in the ACT topology.
+                        Supports the
+                        same AVD string formatter template syntax and variables as
+                        `digital_twin.fabric.serial_number_template`.
+                        The rendered value should be unique across all devices
+                        in the fabric. AVD does not enforce uniqueness automatically.
+                        Applies only to `veos` and `cloudeos`
+                        node types. Ignored for all other ACT node types.
+                        Ignored when `digital_twin.environment` is
+                        `containerlab`.
+                        """
+                        system_mac_address: str | None
+                        """
+                        System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                        Overrides the
+                        global `digital_twin.fabric.system_mac_address_template` for this device.
+                        When set, the rendered
+                        value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
+                        device metadata, and provided as the system MAC address in the ACT topology.
+                        Supports the same AVD
+                        string formatter template syntax, variables, MAC address formats, and normalization as
+                        `digital_twin.fabric.system_mac_address_template`.
+                        The rendered value must be a unicast MAC address
+                        in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
+                        digit). The all-zero address is reserved and not accepted by EOS.
+                        Regardless of the input format,
+                        the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
+                        The rendered value should be unique
+                        across all devices in the fabric. AVD does not enforce uniqueness automatically.
+                        Applies only to
+                        `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                        Ignored when
+                        `digital_twin.environment` is `containerlab`.
+                        """
+                        ztp: bool | None
+                        """
+                        Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
+                        Supported Digital Twin
+                        environments:
+                        - `act`: Applies only to `veos` and `cloudeos` node types. Ignored for all other node
+                        types.
+                        Overrides global `digital_twin.fabric.ztp` when defined.
+                        """
 
                         if TYPE_CHECKING:
 
@@ -79309,6 +82001,9 @@ class EosDesigns(EosDesignsRootModel):
                                 mgmt_ip: str | UndefinedType | None = Undefined,
                                 mgmt_gateway: str | UndefinedType | None = Undefined,
                                 act_internet_access: bool | UndefinedType | None = Undefined,
+                                serial_number: str | UndefinedType | None = Undefined,
+                                system_mac_address: str | UndefinedType | None = Undefined,
+                                ztp: bool | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
                                 DigitalTwin.
@@ -79339,6 +82034,49 @@ class EosDesigns(EosDesignsRootModel):
                                        ACT does not provide direct Internet access to cloudeos or veos devices by default.
                                        Overrides
                                        global `digital_twin.fabric.act_internet_access` flag.
+                                    serial_number:
+                                       Serial number or AVD string formatter template for this ACT Digital Twin device.
+                                       Overrides the
+                                       global `digital_twin.fabric.serial_number_template` for this device.
+                                       When set, the rendered value is
+                                       written into the device metadata and provided as the serial number in the ACT topology.
+                                       Supports the
+                                       same AVD string formatter template syntax and variables as
+                                       `digital_twin.fabric.serial_number_template`.
+                                       The rendered value should be unique across all devices
+                                       in the fabric. AVD does not enforce uniqueness automatically.
+                                       Applies only to `veos` and `cloudeos`
+                                       node types. Ignored for all other ACT node types.
+                                       Ignored when `digital_twin.environment` is
+                                       `containerlab`.
+                                    system_mac_address:
+                                       System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                                       Overrides the
+                                       global `digital_twin.fabric.system_mac_address_template` for this device.
+                                       When set, the rendered
+                                       value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
+                                       device metadata, and provided as the system MAC address in the ACT topology.
+                                       Supports the same AVD
+                                       string formatter template syntax, variables, MAC address formats, and normalization as
+                                       `digital_twin.fabric.system_mac_address_template`.
+                                       The rendered value must be a unicast MAC address
+                                       in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
+                                       digit). The all-zero address is reserved and not accepted by EOS.
+                                       Regardless of the input format,
+                                       the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
+                                       The rendered value should be unique
+                                       across all devices in the fabric. AVD does not enforce uniqueness automatically.
+                                       Applies only to
+                                       `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                                       Ignored when
+                                       `digital_twin.environment` is `containerlab`.
+                                    ztp:
+                                       Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
+                                       Supported Digital Twin
+                                       environments:
+                                       - `act`: Applies only to `veos` and `cloudeos` node types. Ignored for all other node
+                                       types.
+                                       Overrides global `digital_twin.fabric.ztp` when defined.
 
                                 """
 
@@ -79473,8 +82211,9 @@ class EosDesigns(EosDesignsRootModel):
                         "cv_tags_topology_type": {"type": str},
                         "digital_twin": {"type": DigitalTwin},
                         "validation_profile": {"type": str},
-                        "dns_settings_profile": {"type": str},
+                        "aaa_settings_profile": {"type": str},
                         "cv_settings_profile": {"type": str},
+                        "dns_settings_profile": {"type": str},
                         "ntp_settings_profile": {"type": str},
                     }
                     name: str
@@ -80474,13 +83213,13 @@ class EosDesigns(EosDesignsRootModel):
                     Validation profiles define requirements (e.g., hardware and logging) used by
                     the `anta_runner` role during post-deployment validation.
                     """
-                    dns_settings_profile: str | None
+                    aaa_settings_profile: str | None
                     """
-                    Name of the DNS settings profile to apply to this device.
+                    Name of the AAA settings profile to apply to this device.
                     The profile must be defined under
-                    `dns_settings_profiles`.
+                    `aaa_settings_profiles`.
                     The selected profile settings will be merged over the general
-                    `dns_settings`.
+                    `aaa_settings`.
                     """
                     cv_settings_profile: str | None
                     """
@@ -80488,6 +83227,14 @@ class EosDesigns(EosDesignsRootModel):
                     The profile must be defined under
                     `cv_settings_profiles`.
                     The selected profile settings will be merged over the general `cv_settings`.
+                    """
+                    dns_settings_profile: str | None
+                    """
+                    Name of the DNS settings profile to apply to this device.
+                    The profile must be defined under
+                    `dns_settings_profiles`.
+                    The selected profile settings will be merged over the general
+                    `dns_settings`.
                     """
                     ntp_settings_profile: str | None
                     """
@@ -80634,8 +83381,9 @@ class EosDesigns(EosDesignsRootModel):
                             cv_tags_topology_type: str | UndefinedType | None = Undefined,
                             digital_twin: DigitalTwin | UndefinedType = Undefined,
                             validation_profile: str | UndefinedType | None = Undefined,
-                            dns_settings_profile: str | UndefinedType | None = Undefined,
+                            aaa_settings_profile: str | UndefinedType | None = Undefined,
                             cv_settings_profile: str | UndefinedType | None = Undefined,
+                            dns_settings_profile: str | UndefinedType | None = Undefined,
                             ntp_settings_profile: str | UndefinedType | None = Undefined,
                         ) -> None:
                             """
@@ -81357,17 +84105,23 @@ class EosDesigns(EosDesignsRootModel):
                                    `validation_profiles`.
                                    Validation profiles define requirements (e.g., hardware and logging) used by
                                    the `anta_runner` role during post-deployment validation.
+                                aaa_settings_profile:
+                                   Name of the AAA settings profile to apply to this device.
+                                   The profile must be defined under
+                                   `aaa_settings_profiles`.
+                                   The selected profile settings will be merged over the general
+                                   `aaa_settings`.
+                                cv_settings_profile:
+                                   Name of the CloudVision settings profile to apply to this device.
+                                   The profile must be defined under
+                                   `cv_settings_profiles`.
+                                   The selected profile settings will be merged over the general `cv_settings`.
                                 dns_settings_profile:
                                    Name of the DNS settings profile to apply to this device.
                                    The profile must be defined under
                                    `dns_settings_profiles`.
                                    The selected profile settings will be merged over the general
                                    `dns_settings`.
-                                cv_settings_profile:
-                                   Name of the CloudVision settings profile to apply to this device.
-                                   The profile must be defined under
-                                   `cv_settings_profiles`.
-                                   The selected profile settings will be merged over the general `cv_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -81491,6 +84245,11 @@ class EosDesigns(EosDesignsRootModel):
                         """Subclass of AvdList with `str` items."""
 
                     Descriptions._item_type = str
+
+                    class SwitchIpv4Addresses(AvdList[str]):
+                        """Subclass of AvdList with `str` items."""
+
+                    SwitchIpv4Addresses._item_type = str
 
                     class SubinterfacesItem(AvdModel):
                         """Subclass of AvdModel."""
@@ -82183,7 +84942,7 @@ class EosDesigns(EosDesignsRootModel):
                         "forced 40gfull",
                         "forced 50gfull",
                     ]
-                    Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone"]
+                    Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone", "routed"]
                     PhoneTrunkMode: TypeAlias = Literal["tagged", "untagged", "tagged phone", "untagged phone"]
 
                     class TrunkGroups(AvdList[str]):
@@ -82367,275 +85126,50 @@ class EosDesigns(EosDesignsRootModel):
 
                         PortControl: TypeAlias = Literal["auto", "force-authorized", "force-unauthorized"]
 
-                        class Pae(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            Mode: TypeAlias = Literal["authenticator", "supplicant"]
-                            _fields: ClassVar[dict] = {"mode": {"type": str}, "supplicant_profile": {"type": str}}
-                            mode: Mode | None
-                            supplicant_profile: str | None
-                            """Supplicant profile name."""
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self, *, mode: Mode | UndefinedType | None = Undefined, supplicant_profile: str | UndefinedType | None = Undefined
-                                ) -> None:
-                                    """
-                                    Pae.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        mode: mode
-                                        supplicant_profile: Supplicant profile name.
-
-                                    """
-
-                        class HostMode(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            Mode: TypeAlias = Literal["multi-host", "single-host"]
-                            _fields: ClassVar[dict] = {"mode": {"type": str}, "multi_host_authenticated": {"type": bool}}
-                            mode: Mode | None
-                            multi_host_authenticated: bool | None
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self, *, mode: Mode | UndefinedType | None = Undefined, multi_host_authenticated: bool | UndefinedType | None = Undefined
-                                ) -> None:
-                                    """
-                                    HostMode.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        mode: mode
-                                        multi_host_authenticated: multi_host_authenticated
-
-                                    """
-
-                        class MacBasedAuthentication(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            _fields: ClassVar[dict] = {"enabled": {"type": bool}, "always": {"type": bool}, "host_mode_common": {"type": bool}}
-                            enabled: bool | None
-                            always: bool | None
-                            host_mode_common: bool | None
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self,
-                                    *,
-                                    enabled: bool | UndefinedType | None = Undefined,
-                                    always: bool | UndefinedType | None = Undefined,
-                                    host_mode_common: bool | UndefinedType | None = Undefined,
-                                ) -> None:
-                                    """
-                                    MacBasedAuthentication.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        enabled: enabled
-                                        always: always
-                                        host_mode_common: host_mode_common
-
-                                    """
-
-                        class Timeout(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            _fields: ClassVar[dict] = {
-                                "idle_host": {"type": int},
-                                "quiet_period": {"type": int},
-                                "reauth_period": {"type": str},
-                                "reauth_timeout_ignore": {"type": bool},
-                                "tx_period": {"type": int},
-                            }
-                            idle_host: int | None
-                            quiet_period: int | None
-                            reauth_period: str | None
-                            """Value can be 60-4294967295 or 'server'."""
-                            reauth_timeout_ignore: bool | None
-                            tx_period: int | None
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self,
-                                    *,
-                                    idle_host: int | UndefinedType | None = Undefined,
-                                    quiet_period: int | UndefinedType | None = Undefined,
-                                    reauth_period: str | UndefinedType | None = Undefined,
-                                    reauth_timeout_ignore: bool | UndefinedType | None = Undefined,
-                                    tx_period: int | UndefinedType | None = Undefined,
-                                ) -> None:
-                                    """
-                                    Timeout.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        idle_host: idle_host
-                                        quiet_period: quiet_period
-                                        reauth_period: Value can be 60-4294967295 or 'server'.
-                                        reauth_timeout_ignore: reauth_timeout_ignore
-                                        tx_period: tx_period
-
-                                    """
-
-                        class Unauthorized(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            _fields: ClassVar[dict] = {"access_vlan_membership_egress": {"type": bool}, "native_vlan_membership_egress": {"type": bool}}
-                            access_vlan_membership_egress: bool | None
-                            native_vlan_membership_egress: bool | None
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self,
-                                    *,
-                                    access_vlan_membership_egress: bool | UndefinedType | None = Undefined,
-                                    native_vlan_membership_egress: bool | UndefinedType | None = Undefined,
-                                ) -> None:
-                                    """
-                                    Unauthorized.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        access_vlan_membership_egress: access_vlan_membership_egress
-                                        native_vlan_membership_egress: native_vlan_membership_egress
-
-                                    """
-
-                        class Eapol(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            class AuthenticationFailureFallbackMba(AvdModel):
-                                """Subclass of AvdModel."""
-
-                                _fields: ClassVar[dict] = {"enabled": {"type": bool}, "timeout": {"type": int}}
-                                enabled: bool | None
-                                timeout: int | None
-
-                                if TYPE_CHECKING:
-
-                                    def __init__(
-                                        self, *, enabled: bool | UndefinedType | None = Undefined, timeout: int | UndefinedType | None = Undefined
-                                    ) -> None:
-                                        """
-                                        AuthenticationFailureFallbackMba.
-
-
-                                        Subclass of AvdModel.
-
-                                        Args:
-                                            enabled: enabled
-                                            timeout: timeout
-
-                                        """
-
-                            _fields: ClassVar[dict] = {
-                                "disabled": {"type": bool},
-                                "authentication_failure_fallback_mba": {"type": AuthenticationFailureFallbackMba},
-                            }
-                            disabled: bool | None
-                            authentication_failure_fallback_mba: AuthenticationFailureFallbackMba
-                            """Subclass of AvdModel."""
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self,
-                                    *,
-                                    disabled: bool | UndefinedType | None = Undefined,
-                                    authentication_failure_fallback_mba: AuthenticationFailureFallbackMba | UndefinedType = Undefined,
-                                ) -> None:
-                                    """
-                                    Eapol.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        disabled: disabled
-                                        authentication_failure_fallback_mba: Subclass of AvdModel.
-
-                                    """
-
                         class Aaa(AvdModel):
                             """Subclass of AvdModel."""
 
                             class Unresponsive(AvdModel):
                                 """Subclass of AvdModel."""
 
-                                EapResponse: TypeAlias = Literal["success", "disabled"]
-
                                 class Action(AvdModel):
                                     """Subclass of AvdModel."""
 
-                                    class CachedResultsTimeout(AvdModel):
-                                        """Subclass of AvdModel."""
-
-                                        TimeDurationUnit: TypeAlias = Literal["days", "hours", "minutes", "seconds"]
-                                        _fields: ClassVar[dict] = {"time_duration": {"type": int}, "time_duration_unit": {"type": str}}
-                                        time_duration: int
-                                        """
-                                        Enable caching for a specific duration -
-                                        <1-10000>      duration in days
-                                        <1-14400000>   duration in
-                                        minutes
-                                        <1-240000>     duration in hours
-                                        <1-864000000>  duration in seconds
-                                        """
-                                        time_duration_unit: TimeDurationUnit
-
-                                        if TYPE_CHECKING:
-
-                                            def __init__(
-                                                self,
-                                                *,
-                                                time_duration: int | UndefinedType = Undefined,
-                                                time_duration_unit: TimeDurationUnit | UndefinedType = Undefined,
-                                            ) -> None:
-                                                """
-                                                CachedResultsTimeout.
-
-
-                                                Subclass of AvdModel.
-
-                                                Args:
-                                                    time_duration:
-                                                       Enable caching for a specific duration -
-                                                       <1-10000>      duration in days
-                                                       <1-14400000>   duration in
-                                                       minutes
-                                                       <1-240000>     duration in hours
-                                                       <1-864000000>  duration in seconds
-                                                    time_duration_unit: time_duration_unit
-
-                                                """
-
                                     _fields: ClassVar[dict] = {
+                                        "traffic_allow_ipv4_acl": {"type": str},
+                                        "traffic_allow_ipv4_standard_acl": {"type": str},
                                         "traffic_allow_access_list": {"type": str},
                                         "apply_alternate": {"type": bool},
                                         "traffic_allow_vlan": {"type": int},
                                         "apply_cached_results": {"type": bool},
-                                        "cached_results_timeout": {"type": CachedResultsTimeout},
+                                        "cached_results_timeout": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout},
                                         "traffic_allow": {"type": bool},
                                     }
+                                    traffic_allow_ipv4_acl: str | None
+                                    """
+                                    Name of the IPv4 extended access-list to apply when AAA times out.
+                                    The access-list must be defined
+                                    under `ipv4_acls` and its definition is configured on devices where it is referenced.
+                                    Field
+                                    substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                                    Mutually exclusive
+                                    with `traffic_allow_ipv4_standard_acl` or deprecated `traffic_allow_access_list`.
+                                    Setting both
+                                    raises an error.
+                                    """
+                                    traffic_allow_ipv4_standard_acl: str | None
+                                    """
+                                    Name of the IPv4 standard access-list to apply when AAA times out.
+                                    The access-list must be defined
+                                    under `ipv4_standard_acls` and its definition is configured on devices where it is referenced.
+                                    Field
+                                    substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                                    Mutually exclusive
+                                    with `traffic_allow_ipv4_acl` or `traffic_allow_access_list`.
+                                    Setting both raises an error.
+                                    """
                                     traffic_allow_access_list: str | None
-                                    """Name of standard access-list to apply when AAA times out."""
+                                    """Name of IPv4 access-list to apply when AAA times out."""
                                     apply_alternate: bool | None
                                     """
                                     Apply alternate action if primary action fails.
@@ -82645,8 +85179,7 @@ class EosDesigns(EosDesignsRootModel):
                                     traffic_allow_vlan: int | None
                                     apply_cached_results: bool | None
                                     """Use results from a previous AAA response."""
-                                    cached_results_timeout: CachedResultsTimeout
-                                    """Subclass of AvdModel."""
+                                    cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout
                                     traffic_allow: bool | None
                                     """Set action for supplicant traffic when AAA times out."""
 
@@ -82655,11 +85188,14 @@ class EosDesigns(EosDesignsRootModel):
                                         def __init__(
                                             self,
                                             *,
+                                            traffic_allow_ipv4_acl: str | UndefinedType | None = Undefined,
+                                            traffic_allow_ipv4_standard_acl: str | UndefinedType | None = Undefined,
                                             traffic_allow_access_list: str | UndefinedType | None = Undefined,
                                             apply_alternate: bool | UndefinedType | None = Undefined,
                                             traffic_allow_vlan: int | UndefinedType | None = Undefined,
                                             apply_cached_results: bool | UndefinedType | None = Undefined,
-                                            cached_results_timeout: CachedResultsTimeout | UndefinedType = Undefined,
+                                            cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout
+                                            | UndefinedType = Undefined,
                                             traffic_allow: bool | UndefinedType | None = Undefined,
                                         ) -> None:
                                             """
@@ -82669,32 +85205,52 @@ class EosDesigns(EosDesignsRootModel):
                                             Subclass of AvdModel.
 
                                             Args:
-                                                traffic_allow_access_list: Name of standard access-list to apply when AAA times out.
+                                                traffic_allow_ipv4_acl:
+                                                   Name of the IPv4 extended access-list to apply when AAA times out.
+                                                   The access-list must be defined
+                                                   under `ipv4_acls` and its definition is configured on devices where it is referenced.
+                                                   Field
+                                                   substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                                                   Mutually exclusive
+                                                   with `traffic_allow_ipv4_standard_acl` or deprecated `traffic_allow_access_list`.
+                                                   Setting both
+                                                   raises an error.
+                                                traffic_allow_ipv4_standard_acl:
+                                                   Name of the IPv4 standard access-list to apply when AAA times out.
+                                                   The access-list must be defined
+                                                   under `ipv4_standard_acls` and its definition is configured on devices where it is referenced.
+                                                   Field
+                                                   substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                                                   Mutually exclusive
+                                                   with `traffic_allow_ipv4_acl` or `traffic_allow_access_list`.
+                                                   Setting both raises an error.
+                                                traffic_allow_access_list: Name of IPv4 access-list to apply when AAA times out.
                                                 apply_alternate:
                                                    Apply alternate action if primary action fails.
                                                    e.g. aaa unresponsive action apply cached-results
                                                    else traffic allow
                                                 traffic_allow_vlan: traffic_allow_vlan
                                                 apply_cached_results: Use results from a previous AAA response.
-                                                cached_results_timeout: Subclass of AvdModel.
+                                                cached_results_timeout: cached_results_timeout
                                                 traffic_allow: Set action for supplicant traffic when AAA times out.
 
                                             """
 
+                                EapResponse: TypeAlias = Literal["success", "disabled"]
                                 _fields: ClassVar[dict] = {
-                                    "eap_response": {"type": str},
                                     "action": {"type": Action},
-                                    "phone_action": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction},
+                                    "eap_response": {"type": str},
+                                    "phone_action": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction},
                                 }
-                                eap_response: EapResponse | None
-                                """EAP response to send. EOS default is `success`."""
                                 action: Action
                                 """
                                 Set action for supplicant when AAA times out.
 
                                 Subclass of AvdModel.
                                 """
-                                phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction
+                                eap_response: EapResponse | None
+                                """EAP response to send. EOS default is `success`."""
+                                phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction
                                 """Set action for supplicant when AAA times out."""
 
                                 if TYPE_CHECKING:
@@ -82702,9 +85258,9 @@ class EosDesigns(EosDesignsRootModel):
                                     def __init__(
                                         self,
                                         *,
-                                        eap_response: EapResponse | UndefinedType | None = Undefined,
                                         action: Action | UndefinedType = Undefined,
-                                        phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
+                                        eap_response: EapResponse | UndefinedType | None = Undefined,
+                                        phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
                                     ) -> None:
                                         """
                                         Unresponsive.
@@ -82713,11 +85269,11 @@ class EosDesigns(EosDesignsRootModel):
                                         Subclass of AvdModel.
 
                                         Args:
-                                            eap_response: EAP response to send. EOS default is `success`.
                                             action:
                                                Set action for supplicant when AAA times out.
 
                                                Subclass of AvdModel.
+                                            eap_response: EAP response to send. EOS default is `success`.
                                             phone_action: Set action for supplicant when AAA times out.
 
                                         """
@@ -82752,14 +85308,14 @@ class EosDesigns(EosDesignsRootModel):
                             "port_control": {"type": str},
                             "port_control_force_authorized_phone": {"type": bool},
                             "reauthentication": {"type": bool},
-                            "pae": {"type": Pae},
-                            "host_mode": {"type": HostMode},
-                            "mac_based_authentication": {"type": MacBasedAuthentication},
+                            "pae": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae},
+                            "host_mode": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode},
+                            "mac_based_authentication": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication},
                             "mac_based_access_list": {"type": bool},
-                            "timeout": {"type": Timeout},
+                            "timeout": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout},
                             "reauthorization_request_limit": {"type": int},
-                            "unauthorized": {"type": Unauthorized},
-                            "eapol": {"type": Eapol},
+                            "unauthorized": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized},
+                            "eapol": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol},
                             "aaa": {"type": Aaa},
                         }
                         authentication_failure: AuthenticationFailure
@@ -82767,21 +85323,15 @@ class EosDesigns(EosDesignsRootModel):
                         port_control: PortControl | None
                         port_control_force_authorized_phone: bool | None
                         reauthentication: bool | None
-                        pae: Pae
-                        """Subclass of AvdModel."""
-                        host_mode: HostMode
-                        """Subclass of AvdModel."""
-                        mac_based_authentication: MacBasedAuthentication
-                        """Subclass of AvdModel."""
+                        pae: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae
+                        host_mode: EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode
+                        mac_based_authentication: EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication
                         mac_based_access_list: bool | None
                         """Operate interface in per-mac access-list mode."""
-                        timeout: Timeout
-                        """Subclass of AvdModel."""
+                        timeout: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout
                         reauthorization_request_limit: int | None
-                        unauthorized: Unauthorized
-                        """Subclass of AvdModel."""
-                        eapol: Eapol
-                        """Subclass of AvdModel."""
+                        unauthorized: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized
+                        eapol: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol
                         aaa: Aaa
                         """Subclass of AvdModel."""
 
@@ -82794,14 +85344,14 @@ class EosDesigns(EosDesignsRootModel):
                                 port_control: PortControl | UndefinedType | None = Undefined,
                                 port_control_force_authorized_phone: bool | UndefinedType | None = Undefined,
                                 reauthentication: bool | UndefinedType | None = Undefined,
-                                pae: Pae | UndefinedType = Undefined,
-                                host_mode: HostMode | UndefinedType = Undefined,
-                                mac_based_authentication: MacBasedAuthentication | UndefinedType = Undefined,
+                                pae: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae | UndefinedType = Undefined,
+                                host_mode: EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode | UndefinedType = Undefined,
+                                mac_based_authentication: EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication | UndefinedType = Undefined,
                                 mac_based_access_list: bool | UndefinedType | None = Undefined,
-                                timeout: Timeout | UndefinedType = Undefined,
+                                timeout: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout | UndefinedType = Undefined,
                                 reauthorization_request_limit: int | UndefinedType | None = Undefined,
-                                unauthorized: Unauthorized | UndefinedType = Undefined,
-                                eapol: Eapol | UndefinedType = Undefined,
+                                unauthorized: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized | UndefinedType = Undefined,
+                                eapol: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol | UndefinedType = Undefined,
                                 aaa: Aaa | UndefinedType = Undefined,
                             ) -> None:
                                 """
@@ -82815,14 +85365,14 @@ class EosDesigns(EosDesignsRootModel):
                                     port_control: port_control
                                     port_control_force_authorized_phone: port_control_force_authorized_phone
                                     reauthentication: reauthentication
-                                    pae: Subclass of AvdModel.
-                                    host_mode: Subclass of AvdModel.
-                                    mac_based_authentication: Subclass of AvdModel.
+                                    pae: pae
+                                    host_mode: host_mode
+                                    mac_based_authentication: mac_based_authentication
                                     mac_based_access_list: Operate interface in per-mac access-list mode.
-                                    timeout: Subclass of AvdModel.
+                                    timeout: timeout
                                     reauthorization_request_limit: reauthorization_request_limit
-                                    unauthorized: Subclass of AvdModel.
-                                    eapol: Subclass of AvdModel.
+                                    unauthorized: unauthorized
+                                    eapol: eapol
                                     aaa: Subclass of AvdModel.
 
                                 """
@@ -83043,6 +85593,13 @@ class EosDesigns(EosDesignsRootModel):
                                 Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                                 _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}, "priority": {"type": int}}
                                 type: Type | None
+                                """
+                                When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                When
+                                `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                `mac` configure the referenced ACL from `mac_acls`.
+                                """
                                 name: str | None
                                 """ACL name."""
                                 priority: int | None
@@ -83063,7 +85620,12 @@ class EosDesigns(EosDesignsRootModel):
                                         Subclass of AvdModel.
 
                                         Args:
-                                            type: type
+                                            type:
+                                               When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                               of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                               When
+                                               `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                               `mac` configure the referenced ACL from `mac_acls`.
                                             name: ACL name.
                                             priority: priority
 
@@ -83107,6 +85669,13 @@ class EosDesigns(EosDesignsRootModel):
                                 Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                                 _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}}
                                 type: Type | None
+                                """
+                                When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                When
+                                `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                `mac` configure the referenced ACL from `mac_acls`.
+                                """
                                 name: str | None
                                 """ACL name."""
 
@@ -83120,7 +85689,12 @@ class EosDesigns(EosDesignsRootModel):
                                         Subclass of AvdModel.
 
                                         Args:
-                                            type: type
+                                            type:
+                                               When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                               of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                               When
+                                               `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                               `mac` configure the referenced ACL from `mac_acls`.
                                             name: ACL name.
 
                                         """
@@ -83397,6 +85971,7 @@ class EosDesigns(EosDesignsRootModel):
                         "switches": {"type": Switches},
                         "endpoint_ports": {"type": EndpointPorts},
                         "descriptions": {"type": Descriptions},
+                        "switch_ipv4_addresses": {"type": SwitchIpv4Addresses},
                         "subinterfaces": {"type": Subinterfaces},
                         "port_channel": {"type": PortChannel},
                         "speed": {"type": str},
@@ -83440,30 +86015,34 @@ class EosDesigns(EosDesignsRootModel):
                     switch_ports: SwitchPorts
                     """
                     List of switch interfaces.
-                    The lists `endpoint_ports`, `switch_ports`, and `switches` must have the
-                    same length.
+                    The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                    `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                    Subclass of AvdList with `str` items.
+                    Subclass of AvdList with `str`
+                    items.
                     """
                     switches: Switches
                     """
                     List of switches.
-                    The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same
-                    length.
+                    The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                    `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                    Subclass of AvdList with `str` items.
+                    Subclass of AvdList with `str`
+                    items.
                     """
                     endpoint_ports: EndpointPorts
                     """
                     Endpoint ports is used for description, required unless `description` or `descriptions` is set.
                     The
-                    lists `endpoint_ports`, `switch_ports`, `descriptions` and `switches` must have the same length.
+                    lists `endpoint_ports`, `switch_ports`, `descriptions`, `switches`, and `switch_ipv4_addresses`
+                    (when used) must have the same length.
                     Each list item is one switchport.
 
 
-                    Subclass of AvdList with `str` items.
+                    Subclass of AvdList with
+                    `str` items.
                     """
                     descriptions: Descriptions
                     """
@@ -83484,6 +86063,16 @@ class EosDesigns(EosDesignsRootModel):
 
                     Subclass of AvdList with `str`
                     items.
+                    """
+                    switch_ipv4_addresses: SwitchIpv4Addresses
+                    """
+                    List of IPv4 addresses for the switch ports.
+                    Required with `mode: routed` and not supported with
+                    other modes.
+                    The lists `switch_ipv4_addresses`, `switch_ports`, and `switches` must have the same
+                    length.
+
+                    Subclass of AvdList with `str` items.
                     """
                     subinterfaces: Subinterfaces
                     """
@@ -83537,7 +86126,22 @@ class EosDesigns(EosDesignsRootModel):
                     Default value: `True`
                     """
                     mode: Mode | None
-                    """Interface mode."""
+                    """
+                    Interface mode.
+                    `routed` configures a routed port in the default VRF with the addresses from
+                    `switch_ipv4_addresses`.
+                    Routed ports are only supported on non-WAN nodes with:
+                      -
+                    `underlay_router: true`
+                      - `overlay_routing_protocol: none`
+                      - `underlay_routing_protocol` set to
+                    `ebgp` or `ospf`
+                      - `uplink_type` set to `p2p` or `p2p-vrfs`
+                      - `underlay_routing_protocol: ebgp`
+                    not combined with `underlay_ipv6_numbered: true`
+                    L3 port-channels, L3 subinterfaces, and L2 settings
+                    that do not apply to routed ports are not supported.
+                    """
                     mtu: int | None
                     l2_mtu: int | None
                     """"l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI."""
@@ -83704,6 +86308,7 @@ class EosDesigns(EosDesignsRootModel):
                             switches: Switches | UndefinedType = Undefined,
                             endpoint_ports: EndpointPorts | UndefinedType = Undefined,
                             descriptions: Descriptions | UndefinedType = Undefined,
+                            switch_ipv4_addresses: SwitchIpv4Addresses | UndefinedType = Undefined,
                             subinterfaces: Subinterfaces | UndefinedType = Undefined,
                             port_channel: PortChannel | UndefinedType = Undefined,
                             speed: Speed | UndefinedType | None = Undefined,
@@ -83753,26 +86358,30 @@ class EosDesigns(EosDesignsRootModel):
                             Args:
                                 switch_ports:
                                    List of switch interfaces.
-                                   The lists `endpoint_ports`, `switch_ports`, and `switches` must have the
-                                   same length.
+                                   The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                                   `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                                   Subclass of AvdList with `str` items.
+                                   Subclass of AvdList with `str`
+                                   items.
                                 switches:
                                    List of switches.
-                                   The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same
-                                   length.
+                                   The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                                   `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                                   Subclass of AvdList with `str` items.
+                                   Subclass of AvdList with `str`
+                                   items.
                                 endpoint_ports:
                                    Endpoint ports is used for description, required unless `description` or `descriptions` is set.
                                    The
-                                   lists `endpoint_ports`, `switch_ports`, `descriptions` and `switches` must have the same length.
+                                   lists `endpoint_ports`, `switch_ports`, `descriptions`, `switches`, and `switch_ipv4_addresses`
+                                   (when used) must have the same length.
                                    Each list item is one switchport.
 
 
-                                   Subclass of AvdList with `str` items.
+                                   Subclass of AvdList with
+                                   `str` items.
                                 descriptions:
                                    Unique description per port. When set, takes priority over description.
                                    This can be a template using
@@ -83791,6 +86400,14 @@ class EosDesigns(EosDesignsRootModel):
 
                                    Subclass of AvdList with `str`
                                    items.
+                                switch_ipv4_addresses:
+                                   List of IPv4 addresses for the switch ports.
+                                   Required with `mode: routed` and not supported with
+                                   other modes.
+                                   The lists `switch_ipv4_addresses`, `switch_ports`, and `switches` must have the same
+                                   length.
+
+                                   Subclass of AvdList with `str` items.
                                 subinterfaces:
                                    L2 Subinterfaces
                                    Subinterfaces are only supported on routed Ethernet interfaces, which means they
@@ -83829,7 +86446,21 @@ class EosDesigns(EosDesignsRootModel):
                                 enabled:
                                    Administrative state, setting to false will set the port to 'shutdown' in the intended
                                    configuration.
-                                mode: Interface mode.
+                                mode:
+                                   Interface mode.
+                                   `routed` configures a routed port in the default VRF with the addresses from
+                                   `switch_ipv4_addresses`.
+                                   Routed ports are only supported on non-WAN nodes with:
+                                     -
+                                   `underlay_router: true`
+                                     - `overlay_routing_protocol: none`
+                                     - `underlay_routing_protocol` set to
+                                   `ebgp` or `ospf`
+                                     - `uplink_type` set to `p2p` or `p2p-vrfs`
+                                     - `underlay_routing_protocol: ebgp`
+                                   not combined with `underlay_ipv6_numbered: true`
+                                   L3 port-channels, L3 subinterfaces, and L2 settings
+                                   that do not apply to routed ports are not supported.
                                 mtu: mtu
                                 l2_mtu: "l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI.
                                 l2_mru: "l2_mru" should only be defined for platforms supporting the "l2 mru" CLI.
@@ -84063,6 +86694,11 @@ class EosDesigns(EosDesignsRootModel):
 
                     Descriptions._item_type = str
 
+                    class SwitchIpv4Addresses(AvdList[str]):
+                        """Subclass of AvdList with `str` items."""
+
+                    SwitchIpv4Addresses._item_type = str
+
                     class SubinterfacesItem(AvdModel):
                         """Subclass of AvdModel."""
 
@@ -84754,7 +87390,7 @@ class EosDesigns(EosDesignsRootModel):
                         "forced 40gfull",
                         "forced 50gfull",
                     ]
-                    Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone"]
+                    Mode: TypeAlias = Literal["access", "dot1q-tunnel", "trunk", "trunk phone", "routed"]
                     PhoneTrunkMode: TypeAlias = Literal["tagged", "untagged", "tagged phone", "untagged phone"]
 
                     class TrunkGroups(AvdList[str]):
@@ -84938,275 +87574,50 @@ class EosDesigns(EosDesignsRootModel):
 
                         PortControl: TypeAlias = Literal["auto", "force-authorized", "force-unauthorized"]
 
-                        class Pae(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            Mode: TypeAlias = Literal["authenticator", "supplicant"]
-                            _fields: ClassVar[dict] = {"mode": {"type": str}, "supplicant_profile": {"type": str}}
-                            mode: Mode | None
-                            supplicant_profile: str | None
-                            """Supplicant profile name."""
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self, *, mode: Mode | UndefinedType | None = Undefined, supplicant_profile: str | UndefinedType | None = Undefined
-                                ) -> None:
-                                    """
-                                    Pae.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        mode: mode
-                                        supplicant_profile: Supplicant profile name.
-
-                                    """
-
-                        class HostMode(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            Mode: TypeAlias = Literal["multi-host", "single-host"]
-                            _fields: ClassVar[dict] = {"mode": {"type": str}, "multi_host_authenticated": {"type": bool}}
-                            mode: Mode | None
-                            multi_host_authenticated: bool | None
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self, *, mode: Mode | UndefinedType | None = Undefined, multi_host_authenticated: bool | UndefinedType | None = Undefined
-                                ) -> None:
-                                    """
-                                    HostMode.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        mode: mode
-                                        multi_host_authenticated: multi_host_authenticated
-
-                                    """
-
-                        class MacBasedAuthentication(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            _fields: ClassVar[dict] = {"enabled": {"type": bool}, "always": {"type": bool}, "host_mode_common": {"type": bool}}
-                            enabled: bool | None
-                            always: bool | None
-                            host_mode_common: bool | None
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self,
-                                    *,
-                                    enabled: bool | UndefinedType | None = Undefined,
-                                    always: bool | UndefinedType | None = Undefined,
-                                    host_mode_common: bool | UndefinedType | None = Undefined,
-                                ) -> None:
-                                    """
-                                    MacBasedAuthentication.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        enabled: enabled
-                                        always: always
-                                        host_mode_common: host_mode_common
-
-                                    """
-
-                        class Timeout(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            _fields: ClassVar[dict] = {
-                                "idle_host": {"type": int},
-                                "quiet_period": {"type": int},
-                                "reauth_period": {"type": str},
-                                "reauth_timeout_ignore": {"type": bool},
-                                "tx_period": {"type": int},
-                            }
-                            idle_host: int | None
-                            quiet_period: int | None
-                            reauth_period: str | None
-                            """Value can be 60-4294967295 or 'server'."""
-                            reauth_timeout_ignore: bool | None
-                            tx_period: int | None
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self,
-                                    *,
-                                    idle_host: int | UndefinedType | None = Undefined,
-                                    quiet_period: int | UndefinedType | None = Undefined,
-                                    reauth_period: str | UndefinedType | None = Undefined,
-                                    reauth_timeout_ignore: bool | UndefinedType | None = Undefined,
-                                    tx_period: int | UndefinedType | None = Undefined,
-                                ) -> None:
-                                    """
-                                    Timeout.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        idle_host: idle_host
-                                        quiet_period: quiet_period
-                                        reauth_period: Value can be 60-4294967295 or 'server'.
-                                        reauth_timeout_ignore: reauth_timeout_ignore
-                                        tx_period: tx_period
-
-                                    """
-
-                        class Unauthorized(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            _fields: ClassVar[dict] = {"access_vlan_membership_egress": {"type": bool}, "native_vlan_membership_egress": {"type": bool}}
-                            access_vlan_membership_egress: bool | None
-                            native_vlan_membership_egress: bool | None
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self,
-                                    *,
-                                    access_vlan_membership_egress: bool | UndefinedType | None = Undefined,
-                                    native_vlan_membership_egress: bool | UndefinedType | None = Undefined,
-                                ) -> None:
-                                    """
-                                    Unauthorized.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        access_vlan_membership_egress: access_vlan_membership_egress
-                                        native_vlan_membership_egress: native_vlan_membership_egress
-
-                                    """
-
-                        class Eapol(AvdModel):
-                            """Subclass of AvdModel."""
-
-                            class AuthenticationFailureFallbackMba(AvdModel):
-                                """Subclass of AvdModel."""
-
-                                _fields: ClassVar[dict] = {"enabled": {"type": bool}, "timeout": {"type": int}}
-                                enabled: bool | None
-                                timeout: int | None
-
-                                if TYPE_CHECKING:
-
-                                    def __init__(
-                                        self, *, enabled: bool | UndefinedType | None = Undefined, timeout: int | UndefinedType | None = Undefined
-                                    ) -> None:
-                                        """
-                                        AuthenticationFailureFallbackMba.
-
-
-                                        Subclass of AvdModel.
-
-                                        Args:
-                                            enabled: enabled
-                                            timeout: timeout
-
-                                        """
-
-                            _fields: ClassVar[dict] = {
-                                "disabled": {"type": bool},
-                                "authentication_failure_fallback_mba": {"type": AuthenticationFailureFallbackMba},
-                            }
-                            disabled: bool | None
-                            authentication_failure_fallback_mba: AuthenticationFailureFallbackMba
-                            """Subclass of AvdModel."""
-
-                            if TYPE_CHECKING:
-
-                                def __init__(
-                                    self,
-                                    *,
-                                    disabled: bool | UndefinedType | None = Undefined,
-                                    authentication_failure_fallback_mba: AuthenticationFailureFallbackMba | UndefinedType = Undefined,
-                                ) -> None:
-                                    """
-                                    Eapol.
-
-
-                                    Subclass of AvdModel.
-
-                                    Args:
-                                        disabled: disabled
-                                        authentication_failure_fallback_mba: Subclass of AvdModel.
-
-                                    """
-
                         class Aaa(AvdModel):
                             """Subclass of AvdModel."""
 
                             class Unresponsive(AvdModel):
                                 """Subclass of AvdModel."""
 
-                                EapResponse: TypeAlias = Literal["success", "disabled"]
-
                                 class Action(AvdModel):
                                     """Subclass of AvdModel."""
 
-                                    class CachedResultsTimeout(AvdModel):
-                                        """Subclass of AvdModel."""
-
-                                        TimeDurationUnit: TypeAlias = Literal["days", "hours", "minutes", "seconds"]
-                                        _fields: ClassVar[dict] = {"time_duration": {"type": int}, "time_duration_unit": {"type": str}}
-                                        time_duration: int
-                                        """
-                                        Enable caching for a specific duration -
-                                        <1-10000>      duration in days
-                                        <1-14400000>   duration in
-                                        minutes
-                                        <1-240000>     duration in hours
-                                        <1-864000000>  duration in seconds
-                                        """
-                                        time_duration_unit: TimeDurationUnit
-
-                                        if TYPE_CHECKING:
-
-                                            def __init__(
-                                                self,
-                                                *,
-                                                time_duration: int | UndefinedType = Undefined,
-                                                time_duration_unit: TimeDurationUnit | UndefinedType = Undefined,
-                                            ) -> None:
-                                                """
-                                                CachedResultsTimeout.
-
-
-                                                Subclass of AvdModel.
-
-                                                Args:
-                                                    time_duration:
-                                                       Enable caching for a specific duration -
-                                                       <1-10000>      duration in days
-                                                       <1-14400000>   duration in
-                                                       minutes
-                                                       <1-240000>     duration in hours
-                                                       <1-864000000>  duration in seconds
-                                                    time_duration_unit: time_duration_unit
-
-                                                """
-
                                     _fields: ClassVar[dict] = {
+                                        "traffic_allow_ipv4_acl": {"type": str},
+                                        "traffic_allow_ipv4_standard_acl": {"type": str},
                                         "traffic_allow_access_list": {"type": str},
                                         "apply_alternate": {"type": bool},
                                         "traffic_allow_vlan": {"type": int},
                                         "apply_cached_results": {"type": bool},
-                                        "cached_results_timeout": {"type": CachedResultsTimeout},
+                                        "cached_results_timeout": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout},
                                         "traffic_allow": {"type": bool},
                                     }
+                                    traffic_allow_ipv4_acl: str | None
+                                    """
+                                    Name of the IPv4 extended access-list to apply when AAA times out.
+                                    The access-list must be defined
+                                    under `ipv4_acls` and its definition is configured on devices where it is referenced.
+                                    Field
+                                    substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                                    Mutually exclusive
+                                    with `traffic_allow_ipv4_standard_acl` or deprecated `traffic_allow_access_list`.
+                                    Setting both
+                                    raises an error.
+                                    """
+                                    traffic_allow_ipv4_standard_acl: str | None
+                                    """
+                                    Name of the IPv4 standard access-list to apply when AAA times out.
+                                    The access-list must be defined
+                                    under `ipv4_standard_acls` and its definition is configured on devices where it is referenced.
+                                    Field
+                                    substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                                    Mutually exclusive
+                                    with `traffic_allow_ipv4_acl` or `traffic_allow_access_list`.
+                                    Setting both raises an error.
+                                    """
                                     traffic_allow_access_list: str | None
-                                    """Name of standard access-list to apply when AAA times out."""
+                                    """Name of IPv4 access-list to apply when AAA times out."""
                                     apply_alternate: bool | None
                                     """
                                     Apply alternate action if primary action fails.
@@ -85216,8 +87627,7 @@ class EosDesigns(EosDesignsRootModel):
                                     traffic_allow_vlan: int | None
                                     apply_cached_results: bool | None
                                     """Use results from a previous AAA response."""
-                                    cached_results_timeout: CachedResultsTimeout
-                                    """Subclass of AvdModel."""
+                                    cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout
                                     traffic_allow: bool | None
                                     """Set action for supplicant traffic when AAA times out."""
 
@@ -85226,11 +87636,14 @@ class EosDesigns(EosDesignsRootModel):
                                         def __init__(
                                             self,
                                             *,
+                                            traffic_allow_ipv4_acl: str | UndefinedType | None = Undefined,
+                                            traffic_allow_ipv4_standard_acl: str | UndefinedType | None = Undefined,
                                             traffic_allow_access_list: str | UndefinedType | None = Undefined,
                                             apply_alternate: bool | UndefinedType | None = Undefined,
                                             traffic_allow_vlan: int | UndefinedType | None = Undefined,
                                             apply_cached_results: bool | UndefinedType | None = Undefined,
-                                            cached_results_timeout: CachedResultsTimeout | UndefinedType = Undefined,
+                                            cached_results_timeout: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction.CachedResultsTimeout
+                                            | UndefinedType = Undefined,
                                             traffic_allow: bool | UndefinedType | None = Undefined,
                                         ) -> None:
                                             """
@@ -85240,32 +87653,52 @@ class EosDesigns(EosDesignsRootModel):
                                             Subclass of AvdModel.
 
                                             Args:
-                                                traffic_allow_access_list: Name of standard access-list to apply when AAA times out.
+                                                traffic_allow_ipv4_acl:
+                                                   Name of the IPv4 extended access-list to apply when AAA times out.
+                                                   The access-list must be defined
+                                                   under `ipv4_acls` and its definition is configured on devices where it is referenced.
+                                                   Field
+                                                   substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                                                   Mutually exclusive
+                                                   with `traffic_allow_ipv4_standard_acl` or deprecated `traffic_allow_access_list`.
+                                                   Setting both
+                                                   raises an error.
+                                                traffic_allow_ipv4_standard_acl:
+                                                   Name of the IPv4 standard access-list to apply when AAA times out.
+                                                   The access-list must be defined
+                                                   under `ipv4_standard_acls` and its definition is configured on devices where it is referenced.
+                                                   Field
+                                                   substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+                                                   Mutually exclusive
+                                                   with `traffic_allow_ipv4_acl` or `traffic_allow_access_list`.
+                                                   Setting both raises an error.
+                                                traffic_allow_access_list: Name of IPv4 access-list to apply when AAA times out.
                                                 apply_alternate:
                                                    Apply alternate action if primary action fails.
                                                    e.g. aaa unresponsive action apply cached-results
                                                    else traffic allow
                                                 traffic_allow_vlan: traffic_allow_vlan
                                                 apply_cached_results: Use results from a previous AAA response.
-                                                cached_results_timeout: Subclass of AvdModel.
+                                                cached_results_timeout: cached_results_timeout
                                                 traffic_allow: Set action for supplicant traffic when AAA times out.
 
                                             """
 
+                                EapResponse: TypeAlias = Literal["success", "disabled"]
                                 _fields: ClassVar[dict] = {
-                                    "eap_response": {"type": str},
                                     "action": {"type": Action},
-                                    "phone_action": {"type": EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction},
+                                    "eap_response": {"type": str},
+                                    "phone_action": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction},
                                 }
-                                eap_response: EapResponse | None
-                                """EAP response to send. EOS default is `success`."""
                                 action: Action
                                 """
                                 Set action for supplicant when AAA times out.
 
                                 Subclass of AvdModel.
                                 """
-                                phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction
+                                eap_response: EapResponse | None
+                                """EAP response to send. EOS default is `success`."""
+                                phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction
                                 """Set action for supplicant when AAA times out."""
 
                                 if TYPE_CHECKING:
@@ -85273,9 +87706,9 @@ class EosDesigns(EosDesignsRootModel):
                                     def __init__(
                                         self,
                                         *,
-                                        eap_response: EapResponse | UndefinedType | None = Undefined,
                                         action: Action | UndefinedType = Undefined,
-                                        phone_action: EosCliConfigGen.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
+                                        eap_response: EapResponse | UndefinedType | None = Undefined,
+                                        phone_action: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Aaa.Unresponsive.PhoneAction | UndefinedType = Undefined,
                                     ) -> None:
                                         """
                                         Unresponsive.
@@ -85284,11 +87717,11 @@ class EosDesigns(EosDesignsRootModel):
                                         Subclass of AvdModel.
 
                                         Args:
-                                            eap_response: EAP response to send. EOS default is `success`.
                                             action:
                                                Set action for supplicant when AAA times out.
 
                                                Subclass of AvdModel.
+                                            eap_response: EAP response to send. EOS default is `success`.
                                             phone_action: Set action for supplicant when AAA times out.
 
                                         """
@@ -85323,14 +87756,14 @@ class EosDesigns(EosDesignsRootModel):
                             "port_control": {"type": str},
                             "port_control_force_authorized_phone": {"type": bool},
                             "reauthentication": {"type": bool},
-                            "pae": {"type": Pae},
-                            "host_mode": {"type": HostMode},
-                            "mac_based_authentication": {"type": MacBasedAuthentication},
+                            "pae": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae},
+                            "host_mode": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode},
+                            "mac_based_authentication": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication},
                             "mac_based_access_list": {"type": bool},
-                            "timeout": {"type": Timeout},
+                            "timeout": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout},
                             "reauthorization_request_limit": {"type": int},
-                            "unauthorized": {"type": Unauthorized},
-                            "eapol": {"type": Eapol},
+                            "unauthorized": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized},
+                            "eapol": {"type": EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol},
                             "aaa": {"type": Aaa},
                         }
                         authentication_failure: AuthenticationFailure
@@ -85338,21 +87771,15 @@ class EosDesigns(EosDesignsRootModel):
                         port_control: PortControl | None
                         port_control_force_authorized_phone: bool | None
                         reauthentication: bool | None
-                        pae: Pae
-                        """Subclass of AvdModel."""
-                        host_mode: HostMode
-                        """Subclass of AvdModel."""
-                        mac_based_authentication: MacBasedAuthentication
-                        """Subclass of AvdModel."""
+                        pae: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae
+                        host_mode: EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode
+                        mac_based_authentication: EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication
                         mac_based_access_list: bool | None
                         """Operate interface in per-mac access-list mode."""
-                        timeout: Timeout
-                        """Subclass of AvdModel."""
+                        timeout: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout
                         reauthorization_request_limit: int | None
-                        unauthorized: Unauthorized
-                        """Subclass of AvdModel."""
-                        eapol: Eapol
-                        """Subclass of AvdModel."""
+                        unauthorized: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized
+                        eapol: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol
                         aaa: Aaa
                         """Subclass of AvdModel."""
 
@@ -85365,14 +87792,14 @@ class EosDesigns(EosDesignsRootModel):
                                 port_control: PortControl | UndefinedType | None = Undefined,
                                 port_control_force_authorized_phone: bool | UndefinedType | None = Undefined,
                                 reauthentication: bool | UndefinedType | None = Undefined,
-                                pae: Pae | UndefinedType = Undefined,
-                                host_mode: HostMode | UndefinedType = Undefined,
-                                mac_based_authentication: MacBasedAuthentication | UndefinedType = Undefined,
+                                pae: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Pae | UndefinedType = Undefined,
+                                host_mode: EosCliConfigGen.EthernetInterfacesItem.Dot1x.HostMode | UndefinedType = Undefined,
+                                mac_based_authentication: EosCliConfigGen.EthernetInterfacesItem.Dot1x.MacBasedAuthentication | UndefinedType = Undefined,
                                 mac_based_access_list: bool | UndefinedType | None = Undefined,
-                                timeout: Timeout | UndefinedType = Undefined,
+                                timeout: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Timeout | UndefinedType = Undefined,
                                 reauthorization_request_limit: int | UndefinedType | None = Undefined,
-                                unauthorized: Unauthorized | UndefinedType = Undefined,
-                                eapol: Eapol | UndefinedType = Undefined,
+                                unauthorized: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Unauthorized | UndefinedType = Undefined,
+                                eapol: EosCliConfigGen.EthernetInterfacesItem.Dot1x.Eapol | UndefinedType = Undefined,
                                 aaa: Aaa | UndefinedType = Undefined,
                             ) -> None:
                                 """
@@ -85386,14 +87813,14 @@ class EosDesigns(EosDesignsRootModel):
                                     port_control: port_control
                                     port_control_force_authorized_phone: port_control_force_authorized_phone
                                     reauthentication: reauthentication
-                                    pae: Subclass of AvdModel.
-                                    host_mode: Subclass of AvdModel.
-                                    mac_based_authentication: Subclass of AvdModel.
+                                    pae: pae
+                                    host_mode: host_mode
+                                    mac_based_authentication: mac_based_authentication
                                     mac_based_access_list: Operate interface in per-mac access-list mode.
-                                    timeout: Subclass of AvdModel.
+                                    timeout: timeout
                                     reauthorization_request_limit: reauthorization_request_limit
-                                    unauthorized: Subclass of AvdModel.
-                                    eapol: Subclass of AvdModel.
+                                    unauthorized: unauthorized
+                                    eapol: eapol
                                     aaa: Subclass of AvdModel.
 
                                 """
@@ -85614,6 +88041,13 @@ class EosDesigns(EosDesignsRootModel):
                                 Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                                 _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}, "priority": {"type": int}}
                                 type: Type | None
+                                """
+                                When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                When
+                                `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                `mac` configure the referenced ACL from `mac_acls`.
+                                """
                                 name: str | None
                                 """ACL name."""
                                 priority: int | None
@@ -85634,7 +88068,12 @@ class EosDesigns(EosDesignsRootModel):
                                         Subclass of AvdModel.
 
                                         Args:
-                                            type: type
+                                            type:
+                                               When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                               of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                               When
+                                               `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                               `mac` configure the referenced ACL from `mac_acls`.
                                             name: ACL name.
                                             priority: priority
 
@@ -85678,6 +88117,13 @@ class EosDesigns(EosDesignsRootModel):
                                 Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                                 _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}}
                                 type: Type | None
+                                """
+                                When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                When
+                                `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                `mac` configure the referenced ACL from `mac_acls`.
+                                """
                                 name: str | None
                                 """ACL name."""
 
@@ -85691,7 +88137,12 @@ class EosDesigns(EosDesignsRootModel):
                                         Subclass of AvdModel.
 
                                         Args:
-                                            type: type
+                                            type:
+                                               When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                               of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                               When
+                                               `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                               `mac` configure the referenced ACL from `mac_acls`.
                                             name: ACL name.
 
                                         """
@@ -85968,6 +88419,7 @@ class EosDesigns(EosDesignsRootModel):
                         "switches": {"type": Switches},
                         "endpoint_ports": {"type": EndpointPorts},
                         "descriptions": {"type": Descriptions},
+                        "switch_ipv4_addresses": {"type": SwitchIpv4Addresses},
                         "subinterfaces": {"type": Subinterfaces},
                         "port_channel": {"type": PortChannel},
                         "speed": {"type": str},
@@ -86011,30 +88463,34 @@ class EosDesigns(EosDesignsRootModel):
                     switch_ports: SwitchPorts
                     """
                     List of switch interfaces.
-                    The lists `endpoint_ports`, `switch_ports`, and `switches` must have the
-                    same length.
+                    The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                    `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                    Subclass of AvdList with `str` items.
+                    Subclass of AvdList with `str`
+                    items.
                     """
                     switches: Switches
                     """
                     List of switches.
-                    The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same
-                    length.
+                    The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                    `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                    Subclass of AvdList with `str` items.
+                    Subclass of AvdList with `str`
+                    items.
                     """
                     endpoint_ports: EndpointPorts
                     """
                     Endpoint ports is used for description, required unless `description` or `descriptions` is set.
                     The
-                    lists `endpoint_ports`, `switch_ports`, `descriptions` and `switches` must have the same length.
+                    lists `endpoint_ports`, `switch_ports`, `descriptions`, `switches`, and `switch_ipv4_addresses`
+                    (when used) must have the same length.
                     Each list item is one switchport.
 
 
-                    Subclass of AvdList with `str` items.
+                    Subclass of AvdList with
+                    `str` items.
                     """
                     descriptions: Descriptions
                     """
@@ -86055,6 +88511,16 @@ class EosDesigns(EosDesignsRootModel):
 
                     Subclass of AvdList with `str`
                     items.
+                    """
+                    switch_ipv4_addresses: SwitchIpv4Addresses
+                    """
+                    List of IPv4 addresses for the switch ports.
+                    Required with `mode: routed` and not supported with
+                    other modes.
+                    The lists `switch_ipv4_addresses`, `switch_ports`, and `switches` must have the same
+                    length.
+
+                    Subclass of AvdList with `str` items.
                     """
                     subinterfaces: Subinterfaces
                     """
@@ -86108,7 +88574,22 @@ class EosDesigns(EosDesignsRootModel):
                     Default value: `True`
                     """
                     mode: Mode | None
-                    """Interface mode."""
+                    """
+                    Interface mode.
+                    `routed` configures a routed port in the default VRF with the addresses from
+                    `switch_ipv4_addresses`.
+                    Routed ports are only supported on non-WAN nodes with:
+                      -
+                    `underlay_router: true`
+                      - `overlay_routing_protocol: none`
+                      - `underlay_routing_protocol` set to
+                    `ebgp` or `ospf`
+                      - `uplink_type` set to `p2p` or `p2p-vrfs`
+                      - `underlay_routing_protocol: ebgp`
+                    not combined with `underlay_ipv6_numbered: true`
+                    L3 port-channels, L3 subinterfaces, and L2 settings
+                    that do not apply to routed ports are not supported.
+                    """
                     mtu: int | None
                     l2_mtu: int | None
                     """"l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI."""
@@ -86275,6 +88756,7 @@ class EosDesigns(EosDesignsRootModel):
                             switches: Switches | UndefinedType = Undefined,
                             endpoint_ports: EndpointPorts | UndefinedType = Undefined,
                             descriptions: Descriptions | UndefinedType = Undefined,
+                            switch_ipv4_addresses: SwitchIpv4Addresses | UndefinedType = Undefined,
                             subinterfaces: Subinterfaces | UndefinedType = Undefined,
                             port_channel: PortChannel | UndefinedType = Undefined,
                             speed: Speed | UndefinedType | None = Undefined,
@@ -86324,26 +88806,30 @@ class EosDesigns(EosDesignsRootModel):
                             Args:
                                 switch_ports:
                                    List of switch interfaces.
-                                   The lists `endpoint_ports`, `switch_ports`, and `switches` must have the
-                                   same length.
+                                   The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                                   `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                                   Subclass of AvdList with `str` items.
+                                   Subclass of AvdList with `str`
+                                   items.
                                 switches:
                                    List of switches.
-                                   The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same
-                                   length.
+                                   The lists `endpoint_ports`, `switch_ports`, `switches`, and
+                                   `switch_ipv4_addresses` (when used) must have the same length.
 
 
-                                   Subclass of AvdList with `str` items.
+                                   Subclass of AvdList with `str`
+                                   items.
                                 endpoint_ports:
                                    Endpoint ports is used for description, required unless `description` or `descriptions` is set.
                                    The
-                                   lists `endpoint_ports`, `switch_ports`, `descriptions` and `switches` must have the same length.
+                                   lists `endpoint_ports`, `switch_ports`, `descriptions`, `switches`, and `switch_ipv4_addresses`
+                                   (when used) must have the same length.
                                    Each list item is one switchport.
 
 
-                                   Subclass of AvdList with `str` items.
+                                   Subclass of AvdList with
+                                   `str` items.
                                 descriptions:
                                    Unique description per port. When set, takes priority over description.
                                    This can be a template using
@@ -86362,6 +88848,14 @@ class EosDesigns(EosDesignsRootModel):
 
                                    Subclass of AvdList with `str`
                                    items.
+                                switch_ipv4_addresses:
+                                   List of IPv4 addresses for the switch ports.
+                                   Required with `mode: routed` and not supported with
+                                   other modes.
+                                   The lists `switch_ipv4_addresses`, `switch_ports`, and `switches` must have the same
+                                   length.
+
+                                   Subclass of AvdList with `str` items.
                                 subinterfaces:
                                    L2 Subinterfaces
                                    Subinterfaces are only supported on routed Ethernet interfaces, which means they
@@ -86400,7 +88894,21 @@ class EosDesigns(EosDesignsRootModel):
                                 enabled:
                                    Administrative state, setting to false will set the port to 'shutdown' in the intended
                                    configuration.
-                                mode: Interface mode.
+                                mode:
+                                   Interface mode.
+                                   `routed` configures a routed port in the default VRF with the addresses from
+                                   `switch_ipv4_addresses`.
+                                   Routed ports are only supported on non-WAN nodes with:
+                                     -
+                                   `underlay_router: true`
+                                     - `overlay_routing_protocol: none`
+                                     - `underlay_routing_protocol` set to
+                                   `ebgp` or `ospf`
+                                     - `uplink_type` set to `p2p` or `p2p-vrfs`
+                                     - `underlay_routing_protocol: ebgp`
+                                   not combined with `underlay_ipv6_numbered: true`
+                                   L3 port-channels, L3 subinterfaces, and L2 settings
+                                   that do not apply to routed ports are not supported.
                                 mtu: mtu
                                 l2_mtu: "l2_mtu" should only be defined for platforms supporting the "l2 mtu" CLI.
                                 l2_mru: "l2_mru" should only be defined for platforms supporting the "l2 mru" CLI.
@@ -87326,6 +89834,7 @@ class EosDesigns(EosDesignsRootModel):
                         "description": {"type": str},
                         "shutdown": {"type": bool},
                         "as_path": {"type": AsPath},
+                        "received_attribute_discard": {"type": EosCliConfigGen.RouterBgp.NeighborsItem.ReceivedAttributeDiscard},
                         "remove_private_as": {"type": RemovePrivateAs},
                         "remove_private_as_ingress": {"type": RemovePrivateAsIngress},
                         "next_hop_unchanged": {"type": bool},
@@ -87420,6 +89929,8 @@ class EosDesigns(EosDesignsRootModel):
 
                     Subclass of AvdModel.
                     """
+                    received_attribute_discard: EosCliConfigGen.RouterBgp.NeighborsItem.ReceivedAttributeDiscard
+                    """Received path attribute configuration."""
                     remove_private_as: RemovePrivateAs
                     """
                     Remove private AS numbers in outbound AS path.
@@ -87519,6 +90030,7 @@ class EosDesigns(EosDesignsRootModel):
                             description: str | UndefinedType | None = Undefined,
                             shutdown: bool | UndefinedType | None = Undefined,
                             as_path: AsPath | UndefinedType = Undefined,
+                            received_attribute_discard: EosCliConfigGen.RouterBgp.NeighborsItem.ReceivedAttributeDiscard | UndefinedType = Undefined,
                             remove_private_as: RemovePrivateAs | UndefinedType = Undefined,
                             remove_private_as_ingress: RemovePrivateAsIngress | UndefinedType = Undefined,
                             next_hop_unchanged: bool | UndefinedType | None = Undefined,
@@ -87602,6 +90114,7 @@ class EosDesigns(EosDesignsRootModel):
                                    BGP AS-PATH options.
 
                                    Subclass of AvdModel.
+                                received_attribute_discard: Received path attribute configuration.
                                 remove_private_as:
                                    Remove private AS numbers in outbound AS path.
 
@@ -92602,6 +95115,13 @@ class EosDesigns(EosDesignsRootModel):
                                     Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                                     _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}, "priority": {"type": int}}
                                     type: Type | None
+                                    """
+                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                    When
+                                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                    `mac` configure the referenced ACL from `mac_acls`.
+                                    """
                                     name: str | None
                                     """ACL name."""
                                     priority: int | None
@@ -92622,7 +95142,12 @@ class EosDesigns(EosDesignsRootModel):
                                             Subclass of AvdModel.
 
                                             Args:
-                                                type: type
+                                                type:
+                                                   When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                                   of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                                   When
+                                                   `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                                   `mac` configure the referenced ACL from `mac_acls`.
                                                 name: ACL name.
                                                 priority: priority
 
@@ -92666,6 +95191,13 @@ class EosDesigns(EosDesignsRootModel):
                                     Type: TypeAlias = Literal["ip", "ipv6", "mac"]
                                     _fields: ClassVar[dict] = {"type": {"type": str}, "name": {"type": str}}
                                     type: Type | None
+                                    """
+                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                    When
+                                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                    `mac` configure the referenced ACL from `mac_acls`.
+                                    """
                                     name: str | None
                                     """ACL name."""
 
@@ -92681,7 +95213,12 @@ class EosDesigns(EosDesignsRootModel):
                                             Subclass of AvdModel.
 
                                             Args:
-                                                type: type
+                                                type:
+                                                   When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
+                                                   of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                                   When
+                                                   `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                                   `mac` configure the referenced ACL from `mac_acls`.
                                                 name: ACL name.
 
                                             """
@@ -92861,6 +95398,8 @@ class EosDesigns(EosDesignsRootModel):
                             "mtu": {"type": int},
                             "ipv4_acl_in": {"type": str},
                             "ipv4_acl_out": {"type": str},
+                            "ipv4_standard_acl_in": {"type": str},
+                            "ipv4_standard_acl_out": {"type": str},
                             "ipv6_acl_in": {"type": str},
                             "ipv6_acl_out": {"type": str},
                             "ospf": {"type": Ospf},
@@ -92921,7 +95460,39 @@ class EosDesigns(EosDesignsRootModel):
                         """Default value: `True`"""
                         mtu: int | None
                         ipv4_acl_in: str | None
+                        """
+                        Name of the IPv4 access-list to be assigned in the ingress direction.
+                        The access-list must be
+                        defined under `ipv4_acls` and supports field substitution for "interface_ip".
+                        Mutually exclusive
+                        with `ipv4_standard_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
+                        """
                         ipv4_acl_out: str | None
+                        """
+                        Name of the IPv4 access-list to be assigned in the egress direction.
+                        The access-list must be defined
+                        under `ipv4_acls` and supports field substitution for "interface_ip".
+                        Mutually exclusive with
+                        `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error.
+                        """
+                        ipv4_standard_acl_in: str | None
+                        """
+                        Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                        The access-list must
+                        be defined under `ipv4_standard_acls`.
+                        Mutually exclusive with `ipv4_acl_in`, setting both
+                        `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use `ipv4_acl_in` instead when field
+                        substitution for "interface_ip" is required.
+                        """
+                        ipv4_standard_acl_out: str | None
+                        """
+                        Name of the IPv4 standard access-list to be assigned in the egress direction.
+                        The access-list must
+                        be defined under `ipv4_standard_acls`.
+                        Mutually exclusive with `ipv4_acl_out`, setting both
+                        `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                        substitution for "interface_ip" is required.
+                        """
                         ipv6_acl_in: str | None
                         """
                         Name of the IPv6 access-list to be assigned in the ingress direction.
@@ -93015,6 +95586,8 @@ class EosDesigns(EosDesignsRootModel):
                                 mtu: int | UndefinedType | None = Undefined,
                                 ipv4_acl_in: str | UndefinedType | None = Undefined,
                                 ipv4_acl_out: str | UndefinedType | None = Undefined,
+                                ipv4_standard_acl_in: str | UndefinedType | None = Undefined,
+                                ipv4_standard_acl_out: str | UndefinedType | None = Undefined,
                                 ipv6_acl_in: str | UndefinedType | None = Undefined,
                                 ipv6_acl_out: str | UndefinedType | None = Undefined,
                                 ospf: Ospf | UndefinedType = Undefined,
@@ -93066,8 +95639,32 @@ class EosDesigns(EosDesignsRootModel):
                                        Subclass of AvdList with `str` items.
                                     enabled: enabled
                                     mtu: mtu
-                                    ipv4_acl_in: ipv4_acl_in
-                                    ipv4_acl_out: ipv4_acl_out
+                                    ipv4_acl_in:
+                                       Name of the IPv4 access-list to be assigned in the ingress direction.
+                                       The access-list must be
+                                       defined under `ipv4_acls` and supports field substitution for "interface_ip".
+                                       Mutually exclusive
+                                       with `ipv4_standard_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
+                                    ipv4_acl_out:
+                                       Name of the IPv4 access-list to be assigned in the egress direction.
+                                       The access-list must be defined
+                                       under `ipv4_acls` and supports field substitution for "interface_ip".
+                                       Mutually exclusive with
+                                       `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error.
+                                    ipv4_standard_acl_in:
+                                       Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                                       The access-list must
+                                       be defined under `ipv4_standard_acls`.
+                                       Mutually exclusive with `ipv4_acl_in`, setting both
+                                       `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use `ipv4_acl_in` instead when field
+                                       substitution for "interface_ip" is required.
+                                    ipv4_standard_acl_out:
+                                       Name of the IPv4 standard access-list to be assigned in the egress direction.
+                                       The access-list must
+                                       be defined under `ipv4_standard_acls`.
+                                       Mutually exclusive with `ipv4_acl_out`, setting both
+                                       `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                                       substitution for "interface_ip" is required.
                                     ipv6_acl_in:
                                        Name of the IPv6 access-list to be assigned in the ingress direction.
                                        The access-list must be
@@ -93625,6 +96222,8 @@ class EosDesigns(EosDesignsRootModel):
                             "mtu": {"type": int},
                             "ipv4_acl_in": {"type": str},
                             "ipv4_acl_out": {"type": str},
+                            "ipv4_standard_acl_in": {"type": str},
+                            "ipv4_standard_acl_out": {"type": str},
                             "ipv6_acl_in": {"type": str},
                             "ipv6_acl_out": {"type": str},
                             "static_routes": {"type": StaticRoutes},
@@ -93695,9 +96294,39 @@ class EosDesigns(EosDesignsRootModel):
                         mtu: int | None
                         """MTU can only be set on the parent Port-Channel."""
                         ipv4_acl_in: str | None
-                        """Name of the IPv4 access-list to be assigned in the ingress direction."""
+                        """
+                        Name of the IPv4 access-list to be assigned in the ingress direction.
+                        The access-list must be
+                        defined under `ipv4_acls` and supports field substitution for "interface_ip".
+                        Mutually exclusive
+                        with `ipv4_standard_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
+                        """
                         ipv4_acl_out: str | None
-                        """Name of the IPv4 Access-list to be assigned in the egress direction."""
+                        """
+                        Name of the IPv4 Access-list to be assigned in the egress direction.
+                        The access-list must be defined
+                        under `ipv4_acls` and supports field substitution for "interface_ip".
+                        Mutually exclusive with
+                        `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error.
+                        """
+                        ipv4_standard_acl_in: str | None
+                        """
+                        Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                        The access-list must
+                        be defined under `ipv4_standard_acls`.
+                        Mutually exclusive with `ipv4_acl_in`, setting both
+                        `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use `ipv4_acl_in` instead when field
+                        substitution for "interface_ip" is required.
+                        """
+                        ipv4_standard_acl_out: str | None
+                        """
+                        Name of the IPv4 standard access-list to be assigned in the egress direction.
+                        The access-list must
+                        be defined under `ipv4_standard_acls`.
+                        Mutually exclusive with `ipv4_acl_out`, setting both
+                        `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                        substitution for "interface_ip" is required.
+                        """
                         ipv6_acl_in: str | None
                         """
                         Name of the IPv6 access-list to be assigned in the ingress direction.
@@ -93770,6 +96399,8 @@ class EosDesigns(EosDesignsRootModel):
                                 mtu: int | UndefinedType | None = Undefined,
                                 ipv4_acl_in: str | UndefinedType | None = Undefined,
                                 ipv4_acl_out: str | UndefinedType | None = Undefined,
+                                ipv4_standard_acl_in: str | UndefinedType | None = Undefined,
+                                ipv4_standard_acl_out: str | UndefinedType | None = Undefined,
                                 ipv6_acl_in: str | UndefinedType | None = Undefined,
                                 ipv6_acl_out: str | UndefinedType | None = Undefined,
                                 static_routes: StaticRoutes | UndefinedType = Undefined,
@@ -93820,8 +96451,32 @@ class EosDesigns(EosDesignsRootModel):
                                     peer: The peer device name. Used for description and documentation.
                                     peer_port_channel: The peer device port-channel interface. Used for description and documentation.
                                     mtu: MTU can only be set on the parent Port-Channel.
-                                    ipv4_acl_in: Name of the IPv4 access-list to be assigned in the ingress direction.
-                                    ipv4_acl_out: Name of the IPv4 Access-list to be assigned in the egress direction.
+                                    ipv4_acl_in:
+                                       Name of the IPv4 access-list to be assigned in the ingress direction.
+                                       The access-list must be
+                                       defined under `ipv4_acls` and supports field substitution for "interface_ip".
+                                       Mutually exclusive
+                                       with `ipv4_standard_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
+                                    ipv4_acl_out:
+                                       Name of the IPv4 Access-list to be assigned in the egress direction.
+                                       The access-list must be defined
+                                       under `ipv4_acls` and supports field substitution for "interface_ip".
+                                       Mutually exclusive with
+                                       `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error.
+                                    ipv4_standard_acl_in:
+                                       Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                                       The access-list must
+                                       be defined under `ipv4_standard_acls`.
+                                       Mutually exclusive with `ipv4_acl_in`, setting both
+                                       `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use `ipv4_acl_in` instead when field
+                                       substitution for "interface_ip" is required.
+                                    ipv4_standard_acl_out:
+                                       Name of the IPv4 standard access-list to be assigned in the egress direction.
+                                       The access-list must
+                                       be defined under `ipv4_standard_acls`.
+                                       Mutually exclusive with `ipv4_acl_out`, setting both
+                                       `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                                       substitution for "interface_ip" is required.
                                     ipv6_acl_in:
                                        Name of the IPv6 access-list to be assigned in the ingress direction.
                                        The access-list must be
@@ -94528,11 +97183,174 @@ class EosDesigns(EosDesignsRootModel):
 
                                     """
 
+                        class RedistributeOspf(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            class Internal(AvdModel):
+                                """Subclass of AvdModel."""
+
+                                _fields: ClassVar[dict] = {
+                                    "enabled": {"type": bool, "default": True},
+                                    "include_leaked": {"type": bool},
+                                    "route_map": {"type": str},
+                                }
+                                enabled: bool
+                                """
+                                Redistribute OSPF internal routes into BGP.
+
+                                Default value: `True`
+                                """
+                                include_leaked: bool | None
+                                """Include OSPF leaked routes into BGP."""
+                                route_map: str | None
+                                """Route-map name."""
+
+                                if TYPE_CHECKING:
+
+                                    def __init__(
+                                        self,
+                                        *,
+                                        enabled: bool | UndefinedType = Undefined,
+                                        include_leaked: bool | UndefinedType | None = Undefined,
+                                        route_map: str | UndefinedType | None = Undefined,
+                                    ) -> None:
+                                        """
+                                        Internal.
+
+
+                                        Subclass of AvdModel.
+
+                                        Args:
+                                            enabled: Redistribute OSPF internal routes into BGP.
+                                            include_leaked: Include OSPF leaked routes into BGP.
+                                            route_map: Route-map name.
+
+                                        """
+
+                            class External(AvdModel):
+                                """Subclass of AvdModel."""
+
+                                _fields: ClassVar[dict] = {
+                                    "enabled": {"type": bool, "default": False},
+                                    "include_leaked": {"type": bool},
+                                    "route_map": {"type": str},
+                                }
+                                enabled: bool
+                                """
+                                Redistribute OSPF external routes into BGP.
+
+                                Default value: `False`
+                                """
+                                include_leaked: bool | None
+                                """Include OSPF leaked routes into BGP."""
+                                route_map: str | None
+                                """Route-map name."""
+
+                                if TYPE_CHECKING:
+
+                                    def __init__(
+                                        self,
+                                        *,
+                                        enabled: bool | UndefinedType = Undefined,
+                                        include_leaked: bool | UndefinedType | None = Undefined,
+                                        route_map: str | UndefinedType | None = Undefined,
+                                    ) -> None:
+                                        """
+                                        External.
+
+
+                                        Subclass of AvdModel.
+
+                                        Args:
+                                            enabled: Redistribute OSPF external routes into BGP.
+                                            include_leaked: Include OSPF leaked routes into BGP.
+                                            route_map: Route-map name.
+
+                                        """
+
+                            class NssaExternal(AvdModel):
+                                """Subclass of AvdModel."""
+
+                                NssaType: TypeAlias = Literal[1, 2]
+                                _fields: ClassVar[dict] = {
+                                    "enabled": {"type": bool, "default": False},
+                                    "nssa_type": {"type": int},
+                                    "include_leaked": {"type": bool},
+                                    "route_map": {"type": str},
+                                }
+                                enabled: bool
+                                """
+                                Redistribute OSPF NSSA external routes into BGP.
+
+                                Default value: `False`
+                                """
+                                nssa_type: NssaType | None
+                                """NSSA type for the redistributed routes."""
+                                include_leaked: bool | None
+                                """Include OSPF leaked routes into BGP."""
+                                route_map: str | None
+                                """Route-map name."""
+
+                                if TYPE_CHECKING:
+
+                                    def __init__(
+                                        self,
+                                        *,
+                                        enabled: bool | UndefinedType = Undefined,
+                                        nssa_type: NssaType | UndefinedType | None = Undefined,
+                                        include_leaked: bool | UndefinedType | None = Undefined,
+                                        route_map: str | UndefinedType | None = Undefined,
+                                    ) -> None:
+                                        """
+                                        NssaExternal.
+
+
+                                        Subclass of AvdModel.
+
+                                        Args:
+                                            enabled: Redistribute OSPF NSSA external routes into BGP.
+                                            nssa_type: NSSA type for the redistributed routes.
+                                            include_leaked: Include OSPF leaked routes into BGP.
+                                            route_map: Route-map name.
+
+                                        """
+
+                            _fields: ClassVar[dict] = {"internal": {"type": Internal}, "external": {"type": External}, "nssa_external": {"type": NssaExternal}}
+                            internal: Internal
+                            """Subclass of AvdModel."""
+                            external: External
+                            """Subclass of AvdModel."""
+                            nssa_external: NssaExternal
+                            """Subclass of AvdModel."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(
+                                    self,
+                                    *,
+                                    internal: Internal | UndefinedType = Undefined,
+                                    external: External | UndefinedType = Undefined,
+                                    nssa_external: NssaExternal | UndefinedType = Undefined,
+                                ) -> None:
+                                    """
+                                    RedistributeOspf.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        internal: Subclass of AvdModel.
+                                        external: Subclass of AvdModel.
+                                        nssa_external: Subclass of AvdModel.
+
+                                    """
+
                         _fields: ClassVar[dict] = {
                             "enabled": {"type": bool},
                             "router_id": {"type": str, "default": "main_router_id"},
                             "graceful_restart": {"type": GracefulRestart},
                             "redistribute_ospfv3": {"type": RedistributeOspfv3},
+                            "redistribute_ospf": {"type": RedistributeOspf},
                             "raw_eos_cli": {"type": str},
                             "structured_config": {"type": EosCliConfigGen.RouterBgp.VrfsItem},
                         }
@@ -94579,6 +97397,14 @@ class EosDesigns(EosDesignsRootModel):
 
                         Subclass of AvdModel.
                         """
+                        redistribute_ospf: RedistributeOspf
+                        """
+                        Redistribution of OSPF routes into BGP for this VRF.
+                        Ignored on devices where BGP is not configured
+                        for this VRF or where the VRF has no OSPF instance.
+
+                        Subclass of AvdModel.
+                        """
                         raw_eos_cli: str | None
                         """EOS CLI rendered directly on the Router BGP, VRF definition in the final EOS configuration."""
                         structured_config: EosCliConfigGen.RouterBgp.VrfsItem
@@ -94593,6 +97419,7 @@ class EosDesigns(EosDesignsRootModel):
                                 router_id: str | UndefinedType = Undefined,
                                 graceful_restart: GracefulRestart | UndefinedType = Undefined,
                                 redistribute_ospfv3: RedistributeOspfv3 | UndefinedType = Undefined,
+                                redistribute_ospf: RedistributeOspf | UndefinedType = Undefined,
                                 raw_eos_cli: str | UndefinedType | None = Undefined,
                                 structured_config: EosCliConfigGen.RouterBgp.VrfsItem | UndefinedType = Undefined,
                             ) -> None:
@@ -94634,6 +97461,12 @@ class EosDesigns(EosDesignsRootModel):
                                        Redistribution of OSPFv3 routes into BGP for this VRF.
                                        Ignored on devices where BGP is not
                                        configured for this VRF or where the VRF has no OSPFv3 instance.
+
+                                       Subclass of AvdModel.
+                                    redistribute_ospf:
+                                       Redistribution of OSPF routes into BGP for this VRF.
+                                       Ignored on devices where BGP is not configured
+                                       for this VRF or where the VRF has no OSPF instance.
 
                                        Subclass of AvdModel.
                                     raw_eos_cli: EOS CLI rendered directly on the Router BGP, VRF definition in the final EOS configuration.
@@ -95362,6 +98195,7 @@ class EosDesigns(EosDesignsRootModel):
                             "description": {"type": str},
                             "shutdown": {"type": bool},
                             "as_path": {"type": AsPath},
+                            "received_attribute_discard": {"type": EosCliConfigGen.RouterBgp.NeighborsItem.ReceivedAttributeDiscard},
                             "remove_private_as": {"type": RemovePrivateAs},
                             "remove_private_as_ingress": {"type": RemovePrivateAsIngress},
                             "next_hop_unchanged": {"type": bool},
@@ -95460,6 +98294,8 @@ class EosDesigns(EosDesignsRootModel):
 
                         Subclass of AvdModel.
                         """
+                        received_attribute_discard: EosCliConfigGen.RouterBgp.NeighborsItem.ReceivedAttributeDiscard
+                        """Received path attribute configuration."""
                         remove_private_as: RemovePrivateAs
                         """
                         Remove private AS numbers in outbound AS path.
@@ -95559,6 +98395,7 @@ class EosDesigns(EosDesignsRootModel):
                                 description: str | UndefinedType | None = Undefined,
                                 shutdown: bool | UndefinedType | None = Undefined,
                                 as_path: AsPath | UndefinedType = Undefined,
+                                received_attribute_discard: EosCliConfigGen.RouterBgp.NeighborsItem.ReceivedAttributeDiscard | UndefinedType = Undefined,
                                 remove_private_as: RemovePrivateAs | UndefinedType = Undefined,
                                 remove_private_as_ingress: RemovePrivateAsIngress | UndefinedType = Undefined,
                                 next_hop_unchanged: bool | UndefinedType | None = Undefined,
@@ -95646,6 +98483,7 @@ class EosDesigns(EosDesignsRootModel):
                                        BGP AS-PATH options.
 
                                        Subclass of AvdModel.
+                                    received_attribute_discard: Received path attribute configuration.
                                     remove_private_as:
                                        Remove private AS numbers in outbound AS path.
 
@@ -96076,9 +98914,7 @@ class EosDesigns(EosDesignsRootModel):
                     no nodes definition, the OSPF instance will be
                     created on all leafs where the VRF is deployed. This
                     will also cause automatic OSPF redistribution into BGP unless
-                    explicitly turned off with
-                    "redistribute_ospf: false".
-
+                    `bgp.redistribute_ospf.internal.enabled` is set to `false`.
 
                     Subclass of AvdModel.
                     """
@@ -96420,9 +99256,7 @@ class EosDesigns(EosDesignsRootModel):
                                    no nodes definition, the OSPF instance will be
                                    created on all leafs where the VRF is deployed. This
                                    will also cause automatic OSPF redistribution into BGP unless
-                                   explicitly turned off with
-                                   "redistribute_ospf: false".
-
+                                   `bgp.redistribute_ospf.internal.enabled` is set to `false`.
 
                                    Subclass of AvdModel.
                                 ospfv3:
@@ -100032,6 +102866,8 @@ class EosDesigns(EosDesignsRootModel):
                             "bgp": {"type": Bgp},
                             "ipv4_acl_in": {"type": str},
                             "ipv4_acl_out": {"type": str},
+                            "ipv4_standard_acl_in": {"type": str},
+                            "ipv4_standard_acl_out": {"type": str},
                             "ipv6_acl_in": {"type": str},
                             "ipv6_acl_out": {"type": str},
                             "static_routes": {"type": StaticRoutes},
@@ -100043,6 +102879,7 @@ class EosDesigns(EosDesignsRootModel):
                             "rx_queue": {"type": RxQueue},
                             "raw_eos_cli": {"type": str},
                             "flow_tracking": {"type": FlowTracking},
+                            "sflow": {"type": bool},
                             "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
                         }
                         name: str
@@ -100149,13 +102986,38 @@ class EosDesigns(EosDesignsRootModel):
                         defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                         Required
                         for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                        `wan_carriers`.
+                        `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                        Mutually exclusive with `ipv4_standard_acl_in`,
+                        setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                         """
                         ipv4_acl_out: str | None
                         """
                         Name of the IPv4 Access-list to be assigned in the egress direction.
                         The access-list must be defined
                         under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                        Mutually
+                        exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                        raises an error.
+                        """
+                        ipv4_standard_acl_in: str | None
+                        """
+                        Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                        The access-list must
+                        be defined under `ipv4_standard_acls`.
+                        Required for all WAN interfaces (`wan_carrier` is set) unless
+                        the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                        Mutually exclusive
+                        with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                        `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                        """
+                        ipv4_standard_acl_out: str | None
+                        """
+                        Name of the IPv4 standard access-list to be assigned in the egress direction.
+                        The access-list must
+                        be defined under `ipv4_standard_acls`.
+                        Mutually exclusive with `ipv4_acl_out`, setting both
+                        `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                        substitution for "interface_ip" or "peer_ip" is required.
                         """
                         ipv6_acl_in: str | None
                         """
@@ -100190,7 +103052,7 @@ class EosDesigns(EosDesignsRootModel):
                         This is used to infer the path-groups in which this
                         interface should be configured.
                         Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                        `ipv4_acl_in` is also required on all WAN interfaces.
+                        `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                         """
                         wan_circuit_id: str | None
                         """
@@ -100226,6 +103088,8 @@ class EosDesigns(EosDesignsRootModel):
                         Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                         Subclass of AvdModel.
                         """
+                        sflow: bool | None
+                        """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
                         structured_config: EosCliConfigGen.EthernetInterfacesItem
                         """Custom structured config for the Ethernet interface."""
 
@@ -100254,6 +103118,8 @@ class EosDesigns(EosDesignsRootModel):
                                 bgp: Bgp | UndefinedType = Undefined,
                                 ipv4_acl_in: str | UndefinedType | None = Undefined,
                                 ipv4_acl_out: str | UndefinedType | None = Undefined,
+                                ipv4_standard_acl_in: str | UndefinedType | None = Undefined,
+                                ipv4_standard_acl_out: str | UndefinedType | None = Undefined,
                                 ipv6_acl_in: str | UndefinedType | None = Undefined,
                                 ipv6_acl_out: str | UndefinedType | None = Undefined,
                                 static_routes: StaticRoutes | UndefinedType = Undefined,
@@ -100265,6 +103131,7 @@ class EosDesigns(EosDesignsRootModel):
                                 rx_queue: RxQueue | UndefinedType = Undefined,
                                 raw_eos_cli: str | UndefinedType | None = Undefined,
                                 flow_tracking: FlowTracking | UndefinedType = Undefined,
+                                sflow: bool | UndefinedType | None = Undefined,
                                 structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                             ) -> None:
                                 """
@@ -100341,11 +103208,32 @@ class EosDesigns(EosDesignsRootModel):
                                        defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                                        Required
                                        for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                                       `wan_carriers`.
+                                       `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                                       Mutually exclusive with `ipv4_standard_acl_in`,
+                                       setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                                     ipv4_acl_out:
                                        Name of the IPv4 Access-list to be assigned in the egress direction.
                                        The access-list must be defined
                                        under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                                       Mutually
+                                       exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                                       raises an error.
+                                    ipv4_standard_acl_in:
+                                       Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                                       The access-list must
+                                       be defined under `ipv4_standard_acls`.
+                                       Required for all WAN interfaces (`wan_carrier` is set) unless
+                                       the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                                       Mutually exclusive
+                                       with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                                       `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                                    ipv4_standard_acl_out:
+                                       Name of the IPv4 standard access-list to be assigned in the egress direction.
+                                       The access-list must
+                                       be defined under `ipv4_standard_acls`.
+                                       Mutually exclusive with `ipv4_acl_out`, setting both
+                                       `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                                       substitution for "interface_ip" or "peer_ip" is required.
                                     ipv6_acl_in:
                                        Name of the IPv6 access-list to be assigned in the ingress direction.
                                        The access-list must be
@@ -100371,7 +103259,7 @@ class EosDesigns(EosDesignsRootModel):
                                        This is used to infer the path-groups in which this
                                        interface should be configured.
                                        Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                                       `ipv4_acl_in` is also required on all WAN interfaces.
+                                       `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                                     wan_circuit_id:
                                        The WAN circuit ID for this interface.
                                        This is not rendered in the configuration but used for WAN
@@ -100392,6 +103280,7 @@ class EosDesigns(EosDesignsRootModel):
                                     flow_tracking:
                                        Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                                        Subclass of AvdModel.
+                                    sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                                     structured_config: Custom structured config for the Ethernet interface.
 
                                 """
@@ -100804,6 +103693,8 @@ class EosDesigns(EosDesignsRootModel):
                             "bgp": {"type": Bgp},
                             "ipv4_acl_in": {"type": str},
                             "ipv4_acl_out": {"type": str},
+                            "ipv4_standard_acl_in": {"type": str},
+                            "ipv4_standard_acl_out": {"type": str},
                             "ipv6_acl_in": {"type": str},
                             "ipv6_acl_out": {"type": str},
                             "static_routes": {"type": StaticRoutes},
@@ -100918,13 +103809,38 @@ class EosDesigns(EosDesignsRootModel):
                         defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                         Required
                         for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                        `wan_carriers`.
+                        `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                        Mutually exclusive with `ipv4_standard_acl_in`,
+                        setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                         """
                         ipv4_acl_out: str | None
                         """
                         Name of the IPv4 Access-list to be assigned in the egress direction.
                         The access-list must be defined
                         under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                        Mutually
+                        exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                        raises an error.
+                        """
+                        ipv4_standard_acl_in: str | None
+                        """
+                        Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                        The access-list must
+                        be defined under `ipv4_standard_acls`.
+                        Required for all WAN interfaces (`wan_carrier` is set) unless
+                        the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                        Mutually exclusive
+                        with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                        `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                        """
+                        ipv4_standard_acl_out: str | None
+                        """
+                        Name of the IPv4 standard access-list to be assigned in the egress direction.
+                        The access-list must
+                        be defined under `ipv4_standard_acls`.
+                        Mutually exclusive with `ipv4_acl_out`, setting both
+                        `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                        substitution for "interface_ip" or "peer_ip" is required.
                         """
                         ipv6_acl_in: str | None
                         """
@@ -100959,7 +103875,7 @@ class EosDesigns(EosDesignsRootModel):
                         This is used to infer the path-groups in which this
                         interface should be configured.
                         Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                        `ipv4_acl_in` is also required on all WAN interfaces.
+                        `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                         """
                         wan_circuit_id: str | None
                         """
@@ -101008,6 +103924,8 @@ class EosDesigns(EosDesignsRootModel):
                                 bgp: Bgp | UndefinedType = Undefined,
                                 ipv4_acl_in: str | UndefinedType | None = Undefined,
                                 ipv4_acl_out: str | UndefinedType | None = Undefined,
+                                ipv4_standard_acl_in: str | UndefinedType | None = Undefined,
+                                ipv4_standard_acl_out: str | UndefinedType | None = Undefined,
                                 ipv6_acl_in: str | UndefinedType | None = Undefined,
                                 ipv6_acl_out: str | UndefinedType | None = Undefined,
                                 static_routes: StaticRoutes | UndefinedType = Undefined,
@@ -101092,11 +104010,32 @@ class EosDesigns(EosDesignsRootModel):
                                        defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                                        Required
                                        for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                                       `wan_carriers`.
+                                       `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                                       Mutually exclusive with `ipv4_standard_acl_in`,
+                                       setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                                     ipv4_acl_out:
                                        Name of the IPv4 Access-list to be assigned in the egress direction.
                                        The access-list must be defined
                                        under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                                       Mutually
+                                       exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                                       raises an error.
+                                    ipv4_standard_acl_in:
+                                       Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                                       The access-list must
+                                       be defined under `ipv4_standard_acls`.
+                                       Required for all WAN interfaces (`wan_carrier` is set) unless
+                                       the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                                       Mutually exclusive
+                                       with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                                       `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                                    ipv4_standard_acl_out:
+                                       Name of the IPv4 standard access-list to be assigned in the egress direction.
+                                       The access-list must
+                                       be defined under `ipv4_standard_acls`.
+                                       Mutually exclusive with `ipv4_acl_out`, setting both
+                                       `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                                       substitution for "interface_ip" or "peer_ip" is required.
                                     ipv6_acl_in:
                                        Name of the IPv6 access-list to be assigned in the ingress direction.
                                        The access-list must be
@@ -101122,7 +104061,7 @@ class EosDesigns(EosDesignsRootModel):
                                        This is used to infer the path-groups in which this
                                        interface should be configured.
                                        Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                                       `ipv4_acl_in` is also required on all WAN interfaces.
+                                       `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                                     wan_circuit_id:
                                        The WAN circuit ID for this interface.
                                        This is not rendered in the configuration but used for WAN
@@ -101357,6 +104296,9 @@ class EosDesigns(EosDesignsRootModel):
                             "mgmt_ip": {"type": str},
                             "mgmt_gateway": {"type": str},
                             "act_internet_access": {"type": bool},
+                            "serial_number": {"type": str},
+                            "system_mac_address": {"type": str},
+                            "ztp": {"type": bool},
                         }
                         act_os_version: str | None
                         """
@@ -101388,6 +104330,55 @@ class EosDesigns(EosDesignsRootModel):
                         Overrides
                         global `digital_twin.fabric.act_internet_access` flag.
                         """
+                        serial_number: str | None
+                        """
+                        Serial number or AVD string formatter template for this ACT Digital Twin device.
+                        Overrides the
+                        global `digital_twin.fabric.serial_number_template` for this device.
+                        When set, the rendered value is
+                        written into the device metadata and provided as the serial number in the ACT topology.
+                        Supports the
+                        same AVD string formatter template syntax and variables as
+                        `digital_twin.fabric.serial_number_template`.
+                        The rendered value should be unique across all devices
+                        in the fabric. AVD does not enforce uniqueness automatically.
+                        Applies only to `veos` and `cloudeos`
+                        node types. Ignored for all other ACT node types.
+                        Ignored when `digital_twin.environment` is
+                        `containerlab`.
+                        """
+                        system_mac_address: str | None
+                        """
+                        System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                        Overrides the
+                        global `digital_twin.fabric.system_mac_address_template` for this device.
+                        When set, the rendered
+                        value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
+                        device metadata, and provided as the system MAC address in the ACT topology.
+                        Supports the same AVD
+                        string formatter template syntax, variables, MAC address formats, and normalization as
+                        `digital_twin.fabric.system_mac_address_template`.
+                        The rendered value must be a unicast MAC address
+                        in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
+                        digit). The all-zero address is reserved and not accepted by EOS.
+                        Regardless of the input format,
+                        the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
+                        The rendered value should be unique
+                        across all devices in the fabric. AVD does not enforce uniqueness automatically.
+                        Applies only to
+                        `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                        Ignored when
+                        `digital_twin.environment` is `containerlab`.
+                        """
+                        ztp: bool | None
+                        """
+                        Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
+                        Supported Digital Twin
+                        environments:
+                        - `act`: Applies only to `veos` and `cloudeos` node types. Ignored for all other node
+                        types.
+                        Overrides global `digital_twin.fabric.ztp` when defined.
+                        """
 
                         if TYPE_CHECKING:
 
@@ -101398,6 +104389,9 @@ class EosDesigns(EosDesignsRootModel):
                                 mgmt_ip: str | UndefinedType | None = Undefined,
                                 mgmt_gateway: str | UndefinedType | None = Undefined,
                                 act_internet_access: bool | UndefinedType | None = Undefined,
+                                serial_number: str | UndefinedType | None = Undefined,
+                                system_mac_address: str | UndefinedType | None = Undefined,
+                                ztp: bool | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
                                 DigitalTwin.
@@ -101428,6 +104422,49 @@ class EosDesigns(EosDesignsRootModel):
                                        ACT does not provide direct Internet access to cloudeos or veos devices by default.
                                        Overrides
                                        global `digital_twin.fabric.act_internet_access` flag.
+                                    serial_number:
+                                       Serial number or AVD string formatter template for this ACT Digital Twin device.
+                                       Overrides the
+                                       global `digital_twin.fabric.serial_number_template` for this device.
+                                       When set, the rendered value is
+                                       written into the device metadata and provided as the serial number in the ACT topology.
+                                       Supports the
+                                       same AVD string formatter template syntax and variables as
+                                       `digital_twin.fabric.serial_number_template`.
+                                       The rendered value should be unique across all devices
+                                       in the fabric. AVD does not enforce uniqueness automatically.
+                                       Applies only to `veos` and `cloudeos`
+                                       node types. Ignored for all other ACT node types.
+                                       Ignored when `digital_twin.environment` is
+                                       `containerlab`.
+                                    system_mac_address:
+                                       System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                                       Overrides the
+                                       global `digital_twin.fabric.system_mac_address_template` for this device.
+                                       When set, the rendered
+                                       value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
+                                       device metadata, and provided as the system MAC address in the ACT topology.
+                                       Supports the same AVD
+                                       string formatter template syntax, variables, MAC address formats, and normalization as
+                                       `digital_twin.fabric.system_mac_address_template`.
+                                       The rendered value must be a unicast MAC address
+                                       in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
+                                       digit). The all-zero address is reserved and not accepted by EOS.
+                                       Regardless of the input format,
+                                       the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
+                                       The rendered value should be unique
+                                       across all devices in the fabric. AVD does not enforce uniqueness automatically.
+                                       Applies only to
+                                       `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                                       Ignored when
+                                       `digital_twin.environment` is `containerlab`.
+                                    ztp:
+                                       Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
+                                       Supported Digital Twin
+                                       environments:
+                                       - `act`: Applies only to `veos` and `cloudeos` node types. Ignored for all other node
+                                       types.
+                                       Overrides global `digital_twin.fabric.ztp` when defined.
 
                                 """
 
@@ -101560,8 +104597,9 @@ class EosDesigns(EosDesignsRootModel):
                         "cv_tags_topology_type": {"type": str},
                         "digital_twin": {"type": DigitalTwin},
                         "validation_profile": {"type": str},
-                        "dns_settings_profile": {"type": str},
+                        "aaa_settings_profile": {"type": str},
                         "cv_settings_profile": {"type": str},
+                        "dns_settings_profile": {"type": str},
                         "ntp_settings_profile": {"type": str},
                     }
                     id: int | None
@@ -102551,13 +105589,13 @@ class EosDesigns(EosDesignsRootModel):
                     Validation profiles define requirements (e.g., hardware and logging) used by
                     the `anta_runner` role during post-deployment validation.
                     """
-                    dns_settings_profile: str | None
+                    aaa_settings_profile: str | None
                     """
-                    Name of the DNS settings profile to apply to this device.
+                    Name of the AAA settings profile to apply to this device.
                     The profile must be defined under
-                    `dns_settings_profiles`.
+                    `aaa_settings_profiles`.
                     The selected profile settings will be merged over the general
-                    `dns_settings`.
+                    `aaa_settings`.
                     """
                     cv_settings_profile: str | None
                     """
@@ -102565,6 +105603,14 @@ class EosDesigns(EosDesignsRootModel):
                     The profile must be defined under
                     `cv_settings_profiles`.
                     The selected profile settings will be merged over the general `cv_settings`.
+                    """
+                    dns_settings_profile: str | None
+                    """
+                    Name of the DNS settings profile to apply to this device.
+                    The profile must be defined under
+                    `dns_settings_profiles`.
+                    The selected profile settings will be merged over the general
+                    `dns_settings`.
                     """
                     ntp_settings_profile: str | None
                     """
@@ -102709,8 +105755,9 @@ class EosDesigns(EosDesignsRootModel):
                             cv_tags_topology_type: str | UndefinedType | None = Undefined,
                             digital_twin: DigitalTwin | UndefinedType = Undefined,
                             validation_profile: str | UndefinedType | None = Undefined,
-                            dns_settings_profile: str | UndefinedType | None = Undefined,
+                            aaa_settings_profile: str | UndefinedType | None = Undefined,
                             cv_settings_profile: str | UndefinedType | None = Undefined,
+                            dns_settings_profile: str | UndefinedType | None = Undefined,
                             ntp_settings_profile: str | UndefinedType | None = Undefined,
                         ) -> None:
                             """
@@ -103425,17 +106472,23 @@ class EosDesigns(EosDesignsRootModel):
                                    `validation_profiles`.
                                    Validation profiles define requirements (e.g., hardware and logging) used by
                                    the `anta_runner` role during post-deployment validation.
+                                aaa_settings_profile:
+                                   Name of the AAA settings profile to apply to this device.
+                                   The profile must be defined under
+                                   `aaa_settings_profiles`.
+                                   The selected profile settings will be merged over the general
+                                   `aaa_settings`.
+                                cv_settings_profile:
+                                   Name of the CloudVision settings profile to apply to this device.
+                                   The profile must be defined under
+                                   `cv_settings_profiles`.
+                                   The selected profile settings will be merged over the general `cv_settings`.
                                 dns_settings_profile:
                                    Name of the DNS settings profile to apply to this device.
                                    The profile must be defined under
                                    `dns_settings_profiles`.
                                    The selected profile settings will be merged over the general
                                    `dns_settings`.
-                                cv_settings_profile:
-                                   Name of the CloudVision settings profile to apply to this device.
-                                   The profile must be defined under
-                                   `cv_settings_profiles`.
-                                   The selected profile settings will be merged over the general `cv_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -105704,6 +108757,8 @@ class EosDesigns(EosDesignsRootModel):
                                 "bgp": {"type": Bgp},
                                 "ipv4_acl_in": {"type": str},
                                 "ipv4_acl_out": {"type": str},
+                                "ipv4_standard_acl_in": {"type": str},
+                                "ipv4_standard_acl_out": {"type": str},
                                 "ipv6_acl_in": {"type": str},
                                 "ipv6_acl_out": {"type": str},
                                 "static_routes": {"type": StaticRoutes},
@@ -105715,6 +108770,7 @@ class EosDesigns(EosDesignsRootModel):
                                 "rx_queue": {"type": RxQueue},
                                 "raw_eos_cli": {"type": str},
                                 "flow_tracking": {"type": FlowTracking},
+                                "sflow": {"type": bool},
                                 "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
                             }
                             name: str
@@ -105821,13 +108877,38 @@ class EosDesigns(EosDesignsRootModel):
                             defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                             Required
                             for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                            `wan_carriers`.
+                            `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                            Mutually exclusive with `ipv4_standard_acl_in`,
+                            setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                             """
                             ipv4_acl_out: str | None
                             """
                             Name of the IPv4 Access-list to be assigned in the egress direction.
                             The access-list must be defined
                             under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                            Mutually
+                            exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                            raises an error.
+                            """
+                            ipv4_standard_acl_in: str | None
+                            """
+                            Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                            The access-list must
+                            be defined under `ipv4_standard_acls`.
+                            Required for all WAN interfaces (`wan_carrier` is set) unless
+                            the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                            Mutually exclusive
+                            with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                            `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                            """
+                            ipv4_standard_acl_out: str | None
+                            """
+                            Name of the IPv4 standard access-list to be assigned in the egress direction.
+                            The access-list must
+                            be defined under `ipv4_standard_acls`.
+                            Mutually exclusive with `ipv4_acl_out`, setting both
+                            `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                            substitution for "interface_ip" or "peer_ip" is required.
                             """
                             ipv6_acl_in: str | None
                             """
@@ -105862,7 +108943,7 @@ class EosDesigns(EosDesignsRootModel):
                             This is used to infer the path-groups in which this
                             interface should be configured.
                             Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                            `ipv4_acl_in` is also required on all WAN interfaces.
+                            `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                             """
                             wan_circuit_id: str | None
                             """
@@ -105898,6 +108979,8 @@ class EosDesigns(EosDesignsRootModel):
                             Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                             Subclass of AvdModel.
                             """
+                            sflow: bool | None
+                            """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
                             structured_config: EosCliConfigGen.EthernetInterfacesItem
                             """Custom structured config for the Ethernet interface."""
 
@@ -105926,6 +109009,8 @@ class EosDesigns(EosDesignsRootModel):
                                     bgp: Bgp | UndefinedType = Undefined,
                                     ipv4_acl_in: str | UndefinedType | None = Undefined,
                                     ipv4_acl_out: str | UndefinedType | None = Undefined,
+                                    ipv4_standard_acl_in: str | UndefinedType | None = Undefined,
+                                    ipv4_standard_acl_out: str | UndefinedType | None = Undefined,
                                     ipv6_acl_in: str | UndefinedType | None = Undefined,
                                     ipv6_acl_out: str | UndefinedType | None = Undefined,
                                     static_routes: StaticRoutes | UndefinedType = Undefined,
@@ -105937,6 +109022,7 @@ class EosDesigns(EosDesignsRootModel):
                                     rx_queue: RxQueue | UndefinedType = Undefined,
                                     raw_eos_cli: str | UndefinedType | None = Undefined,
                                     flow_tracking: FlowTracking | UndefinedType = Undefined,
+                                    sflow: bool | UndefinedType | None = Undefined,
                                     structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                                 ) -> None:
                                     """
@@ -106013,11 +109099,32 @@ class EosDesigns(EosDesignsRootModel):
                                            defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                                            Required
                                            for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                                           `wan_carriers`.
+                                           `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                                           Mutually exclusive with `ipv4_standard_acl_in`,
+                                           setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                                         ipv4_acl_out:
                                            Name of the IPv4 Access-list to be assigned in the egress direction.
                                            The access-list must be defined
                                            under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                                           Mutually
+                                           exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                                           raises an error.
+                                        ipv4_standard_acl_in:
+                                           Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                                           The access-list must
+                                           be defined under `ipv4_standard_acls`.
+                                           Required for all WAN interfaces (`wan_carrier` is set) unless
+                                           the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                                           Mutually exclusive
+                                           with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                                           `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                                        ipv4_standard_acl_out:
+                                           Name of the IPv4 standard access-list to be assigned in the egress direction.
+                                           The access-list must
+                                           be defined under `ipv4_standard_acls`.
+                                           Mutually exclusive with `ipv4_acl_out`, setting both
+                                           `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                                           substitution for "interface_ip" or "peer_ip" is required.
                                         ipv6_acl_in:
                                            Name of the IPv6 access-list to be assigned in the ingress direction.
                                            The access-list must be
@@ -106043,7 +109150,7 @@ class EosDesigns(EosDesignsRootModel):
                                            This is used to infer the path-groups in which this
                                            interface should be configured.
                                            Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                                           `ipv4_acl_in` is also required on all WAN interfaces.
+                                           `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                                         wan_circuit_id:
                                            The WAN circuit ID for this interface.
                                            This is not rendered in the configuration but used for WAN
@@ -106064,6 +109171,7 @@ class EosDesigns(EosDesignsRootModel):
                                         flow_tracking:
                                            Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                                            Subclass of AvdModel.
+                                        sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                                         structured_config: Custom structured config for the Ethernet interface.
 
                                     """
@@ -106478,6 +109586,8 @@ class EosDesigns(EosDesignsRootModel):
                                 "bgp": {"type": Bgp},
                                 "ipv4_acl_in": {"type": str},
                                 "ipv4_acl_out": {"type": str},
+                                "ipv4_standard_acl_in": {"type": str},
+                                "ipv4_standard_acl_out": {"type": str},
                                 "ipv6_acl_in": {"type": str},
                                 "ipv6_acl_out": {"type": str},
                                 "static_routes": {"type": StaticRoutes},
@@ -106592,13 +109702,38 @@ class EosDesigns(EosDesignsRootModel):
                             defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                             Required
                             for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                            `wan_carriers`.
+                            `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                            Mutually exclusive with `ipv4_standard_acl_in`,
+                            setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                             """
                             ipv4_acl_out: str | None
                             """
                             Name of the IPv4 Access-list to be assigned in the egress direction.
                             The access-list must be defined
                             under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                            Mutually
+                            exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                            raises an error.
+                            """
+                            ipv4_standard_acl_in: str | None
+                            """
+                            Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                            The access-list must
+                            be defined under `ipv4_standard_acls`.
+                            Required for all WAN interfaces (`wan_carrier` is set) unless
+                            the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                            Mutually exclusive
+                            with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                            `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                            """
+                            ipv4_standard_acl_out: str | None
+                            """
+                            Name of the IPv4 standard access-list to be assigned in the egress direction.
+                            The access-list must
+                            be defined under `ipv4_standard_acls`.
+                            Mutually exclusive with `ipv4_acl_out`, setting both
+                            `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                            substitution for "interface_ip" or "peer_ip" is required.
                             """
                             ipv6_acl_in: str | None
                             """
@@ -106633,7 +109768,7 @@ class EosDesigns(EosDesignsRootModel):
                             This is used to infer the path-groups in which this
                             interface should be configured.
                             Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                            `ipv4_acl_in` is also required on all WAN interfaces.
+                            `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                             """
                             wan_circuit_id: str | None
                             """
@@ -106682,6 +109817,8 @@ class EosDesigns(EosDesignsRootModel):
                                     bgp: Bgp | UndefinedType = Undefined,
                                     ipv4_acl_in: str | UndefinedType | None = Undefined,
                                     ipv4_acl_out: str | UndefinedType | None = Undefined,
+                                    ipv4_standard_acl_in: str | UndefinedType | None = Undefined,
+                                    ipv4_standard_acl_out: str | UndefinedType | None = Undefined,
                                     ipv6_acl_in: str | UndefinedType | None = Undefined,
                                     ipv6_acl_out: str | UndefinedType | None = Undefined,
                                     static_routes: StaticRoutes | UndefinedType = Undefined,
@@ -106766,11 +109903,32 @@ class EosDesigns(EosDesignsRootModel):
                                            defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                                            Required
                                            for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                                           `wan_carriers`.
+                                           `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                                           Mutually exclusive with `ipv4_standard_acl_in`,
+                                           setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                                         ipv4_acl_out:
                                            Name of the IPv4 Access-list to be assigned in the egress direction.
                                            The access-list must be defined
                                            under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                                           Mutually
+                                           exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                                           raises an error.
+                                        ipv4_standard_acl_in:
+                                           Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                                           The access-list must
+                                           be defined under `ipv4_standard_acls`.
+                                           Required for all WAN interfaces (`wan_carrier` is set) unless
+                                           the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                                           Mutually exclusive
+                                           with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                                           `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                                        ipv4_standard_acl_out:
+                                           Name of the IPv4 standard access-list to be assigned in the egress direction.
+                                           The access-list must
+                                           be defined under `ipv4_standard_acls`.
+                                           Mutually exclusive with `ipv4_acl_out`, setting both
+                                           `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                                           substitution for "interface_ip" or "peer_ip" is required.
                                         ipv6_acl_in:
                                            Name of the IPv6 access-list to be assigned in the ingress direction.
                                            The access-list must be
@@ -106796,7 +109954,7 @@ class EosDesigns(EosDesignsRootModel):
                                            This is used to infer the path-groups in which this
                                            interface should be configured.
                                            Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                                           `ipv4_acl_in` is also required on all WAN interfaces.
+                                           `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                                         wan_circuit_id:
                                            The WAN circuit ID for this interface.
                                            This is not rendered in the configuration but used for WAN
@@ -107031,6 +110189,9 @@ class EosDesigns(EosDesignsRootModel):
                                 "mgmt_ip": {"type": str},
                                 "mgmt_gateway": {"type": str},
                                 "act_internet_access": {"type": bool},
+                                "serial_number": {"type": str},
+                                "system_mac_address": {"type": str},
+                                "ztp": {"type": bool},
                             }
                             act_os_version: str | None
                             """
@@ -107062,6 +110223,55 @@ class EosDesigns(EosDesignsRootModel):
                             Overrides
                             global `digital_twin.fabric.act_internet_access` flag.
                             """
+                            serial_number: str | None
+                            """
+                            Serial number or AVD string formatter template for this ACT Digital Twin device.
+                            Overrides the
+                            global `digital_twin.fabric.serial_number_template` for this device.
+                            When set, the rendered value is
+                            written into the device metadata and provided as the serial number in the ACT topology.
+                            Supports the
+                            same AVD string formatter template syntax and variables as
+                            `digital_twin.fabric.serial_number_template`.
+                            The rendered value should be unique across all devices
+                            in the fabric. AVD does not enforce uniqueness automatically.
+                            Applies only to `veos` and `cloudeos`
+                            node types. Ignored for all other ACT node types.
+                            Ignored when `digital_twin.environment` is
+                            `containerlab`.
+                            """
+                            system_mac_address: str | None
+                            """
+                            System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                            Overrides the
+                            global `digital_twin.fabric.system_mac_address_template` for this device.
+                            When set, the rendered
+                            value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
+                            device metadata, and provided as the system MAC address in the ACT topology.
+                            Supports the same AVD
+                            string formatter template syntax, variables, MAC address formats, and normalization as
+                            `digital_twin.fabric.system_mac_address_template`.
+                            The rendered value must be a unicast MAC address
+                            in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
+                            digit). The all-zero address is reserved and not accepted by EOS.
+                            Regardless of the input format,
+                            the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
+                            The rendered value should be unique
+                            across all devices in the fabric. AVD does not enforce uniqueness automatically.
+                            Applies only to
+                            `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                            Ignored when
+                            `digital_twin.environment` is `containerlab`.
+                            """
+                            ztp: bool | None
+                            """
+                            Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
+                            Supported Digital Twin
+                            environments:
+                            - `act`: Applies only to `veos` and `cloudeos` node types. Ignored for all other node
+                            types.
+                            Overrides global `digital_twin.fabric.ztp` when defined.
+                            """
 
                             if TYPE_CHECKING:
 
@@ -107072,6 +110282,9 @@ class EosDesigns(EosDesignsRootModel):
                                     mgmt_ip: str | UndefinedType | None = Undefined,
                                     mgmt_gateway: str | UndefinedType | None = Undefined,
                                     act_internet_access: bool | UndefinedType | None = Undefined,
+                                    serial_number: str | UndefinedType | None = Undefined,
+                                    system_mac_address: str | UndefinedType | None = Undefined,
+                                    ztp: bool | UndefinedType | None = Undefined,
                                 ) -> None:
                                     """
                                     DigitalTwin.
@@ -107102,6 +110315,49 @@ class EosDesigns(EosDesignsRootModel):
                                            ACT does not provide direct Internet access to cloudeos or veos devices by default.
                                            Overrides
                                            global `digital_twin.fabric.act_internet_access` flag.
+                                        serial_number:
+                                           Serial number or AVD string formatter template for this ACT Digital Twin device.
+                                           Overrides the
+                                           global `digital_twin.fabric.serial_number_template` for this device.
+                                           When set, the rendered value is
+                                           written into the device metadata and provided as the serial number in the ACT topology.
+                                           Supports the
+                                           same AVD string formatter template syntax and variables as
+                                           `digital_twin.fabric.serial_number_template`.
+                                           The rendered value should be unique across all devices
+                                           in the fabric. AVD does not enforce uniqueness automatically.
+                                           Applies only to `veos` and `cloudeos`
+                                           node types. Ignored for all other ACT node types.
+                                           Ignored when `digital_twin.environment` is
+                                           `containerlab`.
+                                        system_mac_address:
+                                           System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                                           Overrides the
+                                           global `digital_twin.fabric.system_mac_address_template` for this device.
+                                           When set, the rendered
+                                           value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
+                                           device metadata, and provided as the system MAC address in the ACT topology.
+                                           Supports the same AVD
+                                           string formatter template syntax, variables, MAC address formats, and normalization as
+                                           `digital_twin.fabric.system_mac_address_template`.
+                                           The rendered value must be a unicast MAC address
+                                           in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
+                                           digit). The all-zero address is reserved and not accepted by EOS.
+                                           Regardless of the input format,
+                                           the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
+                                           The rendered value should be unique
+                                           across all devices in the fabric. AVD does not enforce uniqueness automatically.
+                                           Applies only to
+                                           `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                                           Ignored when
+                                           `digital_twin.environment` is `containerlab`.
+                                        ztp:
+                                           Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
+                                           Supported Digital Twin
+                                           environments:
+                                           - `act`: Applies only to `veos` and `cloudeos` node types. Ignored for all other node
+                                           types.
+                                           Overrides global `digital_twin.fabric.ztp` when defined.
 
                                     """
 
@@ -107236,8 +110492,9 @@ class EosDesigns(EosDesignsRootModel):
                             "cv_tags_topology_type": {"type": str},
                             "digital_twin": {"type": DigitalTwin},
                             "validation_profile": {"type": str},
-                            "dns_settings_profile": {"type": str},
+                            "aaa_settings_profile": {"type": str},
                             "cv_settings_profile": {"type": str},
+                            "dns_settings_profile": {"type": str},
                             "ntp_settings_profile": {"type": str},
                         }
                         name: str
@@ -108237,13 +111494,13 @@ class EosDesigns(EosDesignsRootModel):
                         Validation profiles define requirements (e.g., hardware and logging) used by
                         the `anta_runner` role during post-deployment validation.
                         """
-                        dns_settings_profile: str | None
+                        aaa_settings_profile: str | None
                         """
-                        Name of the DNS settings profile to apply to this device.
+                        Name of the AAA settings profile to apply to this device.
                         The profile must be defined under
-                        `dns_settings_profiles`.
+                        `aaa_settings_profiles`.
                         The selected profile settings will be merged over the general
-                        `dns_settings`.
+                        `aaa_settings`.
                         """
                         cv_settings_profile: str | None
                         """
@@ -108251,6 +111508,14 @@ class EosDesigns(EosDesignsRootModel):
                         The profile must be defined under
                         `cv_settings_profiles`.
                         The selected profile settings will be merged over the general `cv_settings`.
+                        """
+                        dns_settings_profile: str | None
+                        """
+                        Name of the DNS settings profile to apply to this device.
+                        The profile must be defined under
+                        `dns_settings_profiles`.
+                        The selected profile settings will be merged over the general
+                        `dns_settings`.
                         """
                         ntp_settings_profile: str | None
                         """
@@ -108397,8 +111662,9 @@ class EosDesigns(EosDesignsRootModel):
                                 cv_tags_topology_type: str | UndefinedType | None = Undefined,
                                 digital_twin: DigitalTwin | UndefinedType = Undefined,
                                 validation_profile: str | UndefinedType | None = Undefined,
-                                dns_settings_profile: str | UndefinedType | None = Undefined,
+                                aaa_settings_profile: str | UndefinedType | None = Undefined,
                                 cv_settings_profile: str | UndefinedType | None = Undefined,
+                                dns_settings_profile: str | UndefinedType | None = Undefined,
                                 ntp_settings_profile: str | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
@@ -109120,17 +112386,23 @@ class EosDesigns(EosDesignsRootModel):
                                        `validation_profiles`.
                                        Validation profiles define requirements (e.g., hardware and logging) used by
                                        the `anta_runner` role during post-deployment validation.
+                                    aaa_settings_profile:
+                                       Name of the AAA settings profile to apply to this device.
+                                       The profile must be defined under
+                                       `aaa_settings_profiles`.
+                                       The selected profile settings will be merged over the general
+                                       `aaa_settings`.
+                                    cv_settings_profile:
+                                       Name of the CloudVision settings profile to apply to this device.
+                                       The profile must be defined under
+                                       `cv_settings_profiles`.
+                                       The selected profile settings will be merged over the general `cv_settings`.
                                     dns_settings_profile:
                                        Name of the DNS settings profile to apply to this device.
                                        The profile must be defined under
                                        `dns_settings_profiles`.
                                        The selected profile settings will be merged over the general
                                        `dns_settings`.
-                                    cv_settings_profile:
-                                       Name of the CloudVision settings profile to apply to this device.
-                                       The profile must be defined under
-                                       `cv_settings_profiles`.
-                                       The selected profile settings will be merged over the general `cv_settings`.
                                     ntp_settings_profile:
                                        Name of the NTP settings profile to apply to this device.
                                        The profile must be defined under
@@ -111317,6 +114589,8 @@ class EosDesigns(EosDesignsRootModel):
                             "bgp": {"type": Bgp},
                             "ipv4_acl_in": {"type": str},
                             "ipv4_acl_out": {"type": str},
+                            "ipv4_standard_acl_in": {"type": str},
+                            "ipv4_standard_acl_out": {"type": str},
                             "ipv6_acl_in": {"type": str},
                             "ipv6_acl_out": {"type": str},
                             "static_routes": {"type": StaticRoutes},
@@ -111328,6 +114602,7 @@ class EosDesigns(EosDesignsRootModel):
                             "rx_queue": {"type": RxQueue},
                             "raw_eos_cli": {"type": str},
                             "flow_tracking": {"type": FlowTracking},
+                            "sflow": {"type": bool},
                             "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
                         }
                         name: str
@@ -111434,13 +114709,38 @@ class EosDesigns(EosDesignsRootModel):
                         defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                         Required
                         for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                        `wan_carriers`.
+                        `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                        Mutually exclusive with `ipv4_standard_acl_in`,
+                        setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                         """
                         ipv4_acl_out: str | None
                         """
                         Name of the IPv4 Access-list to be assigned in the egress direction.
                         The access-list must be defined
                         under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                        Mutually
+                        exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                        raises an error.
+                        """
+                        ipv4_standard_acl_in: str | None
+                        """
+                        Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                        The access-list must
+                        be defined under `ipv4_standard_acls`.
+                        Required for all WAN interfaces (`wan_carrier` is set) unless
+                        the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                        Mutually exclusive
+                        with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                        `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                        """
+                        ipv4_standard_acl_out: str | None
+                        """
+                        Name of the IPv4 standard access-list to be assigned in the egress direction.
+                        The access-list must
+                        be defined under `ipv4_standard_acls`.
+                        Mutually exclusive with `ipv4_acl_out`, setting both
+                        `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                        substitution for "interface_ip" or "peer_ip" is required.
                         """
                         ipv6_acl_in: str | None
                         """
@@ -111475,7 +114775,7 @@ class EosDesigns(EosDesignsRootModel):
                         This is used to infer the path-groups in which this
                         interface should be configured.
                         Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                        `ipv4_acl_in` is also required on all WAN interfaces.
+                        `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                         """
                         wan_circuit_id: str | None
                         """
@@ -111511,6 +114811,8 @@ class EosDesigns(EosDesignsRootModel):
                         Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                         Subclass of AvdModel.
                         """
+                        sflow: bool | None
+                        """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
                         structured_config: EosCliConfigGen.EthernetInterfacesItem
                         """Custom structured config for the Ethernet interface."""
 
@@ -111539,6 +114841,8 @@ class EosDesigns(EosDesignsRootModel):
                                 bgp: Bgp | UndefinedType = Undefined,
                                 ipv4_acl_in: str | UndefinedType | None = Undefined,
                                 ipv4_acl_out: str | UndefinedType | None = Undefined,
+                                ipv4_standard_acl_in: str | UndefinedType | None = Undefined,
+                                ipv4_standard_acl_out: str | UndefinedType | None = Undefined,
                                 ipv6_acl_in: str | UndefinedType | None = Undefined,
                                 ipv6_acl_out: str | UndefinedType | None = Undefined,
                                 static_routes: StaticRoutes | UndefinedType = Undefined,
@@ -111550,6 +114854,7 @@ class EosDesigns(EosDesignsRootModel):
                                 rx_queue: RxQueue | UndefinedType = Undefined,
                                 raw_eos_cli: str | UndefinedType | None = Undefined,
                                 flow_tracking: FlowTracking | UndefinedType = Undefined,
+                                sflow: bool | UndefinedType | None = Undefined,
                                 structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                             ) -> None:
                                 """
@@ -111626,11 +114931,32 @@ class EosDesigns(EosDesignsRootModel):
                                        defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                                        Required
                                        for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                                       `wan_carriers`.
+                                       `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                                       Mutually exclusive with `ipv4_standard_acl_in`,
+                                       setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                                     ipv4_acl_out:
                                        Name of the IPv4 Access-list to be assigned in the egress direction.
                                        The access-list must be defined
                                        under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                                       Mutually
+                                       exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                                       raises an error.
+                                    ipv4_standard_acl_in:
+                                       Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                                       The access-list must
+                                       be defined under `ipv4_standard_acls`.
+                                       Required for all WAN interfaces (`wan_carrier` is set) unless
+                                       the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                                       Mutually exclusive
+                                       with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                                       `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                                    ipv4_standard_acl_out:
+                                       Name of the IPv4 standard access-list to be assigned in the egress direction.
+                                       The access-list must
+                                       be defined under `ipv4_standard_acls`.
+                                       Mutually exclusive with `ipv4_acl_out`, setting both
+                                       `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                                       substitution for "interface_ip" or "peer_ip" is required.
                                     ipv6_acl_in:
                                        Name of the IPv6 access-list to be assigned in the ingress direction.
                                        The access-list must be
@@ -111656,7 +114982,7 @@ class EosDesigns(EosDesignsRootModel):
                                        This is used to infer the path-groups in which this
                                        interface should be configured.
                                        Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                                       `ipv4_acl_in` is also required on all WAN interfaces.
+                                       `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                                     wan_circuit_id:
                                        The WAN circuit ID for this interface.
                                        This is not rendered in the configuration but used for WAN
@@ -111677,6 +115003,7 @@ class EosDesigns(EosDesignsRootModel):
                                     flow_tracking:
                                        Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                                        Subclass of AvdModel.
+                                    sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                                     structured_config: Custom structured config for the Ethernet interface.
 
                                 """
@@ -112089,6 +115416,8 @@ class EosDesigns(EosDesignsRootModel):
                             "bgp": {"type": Bgp},
                             "ipv4_acl_in": {"type": str},
                             "ipv4_acl_out": {"type": str},
+                            "ipv4_standard_acl_in": {"type": str},
+                            "ipv4_standard_acl_out": {"type": str},
                             "ipv6_acl_in": {"type": str},
                             "ipv6_acl_out": {"type": str},
                             "static_routes": {"type": StaticRoutes},
@@ -112203,13 +115532,38 @@ class EosDesigns(EosDesignsRootModel):
                         defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                         Required
                         for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                        `wan_carriers`.
+                        `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                        Mutually exclusive with `ipv4_standard_acl_in`,
+                        setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                         """
                         ipv4_acl_out: str | None
                         """
                         Name of the IPv4 Access-list to be assigned in the egress direction.
                         The access-list must be defined
                         under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                        Mutually
+                        exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                        raises an error.
+                        """
+                        ipv4_standard_acl_in: str | None
+                        """
+                        Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                        The access-list must
+                        be defined under `ipv4_standard_acls`.
+                        Required for all WAN interfaces (`wan_carrier` is set) unless
+                        the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                        Mutually exclusive
+                        with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                        `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                        """
+                        ipv4_standard_acl_out: str | None
+                        """
+                        Name of the IPv4 standard access-list to be assigned in the egress direction.
+                        The access-list must
+                        be defined under `ipv4_standard_acls`.
+                        Mutually exclusive with `ipv4_acl_out`, setting both
+                        `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                        substitution for "interface_ip" or "peer_ip" is required.
                         """
                         ipv6_acl_in: str | None
                         """
@@ -112244,7 +115598,7 @@ class EosDesigns(EosDesignsRootModel):
                         This is used to infer the path-groups in which this
                         interface should be configured.
                         Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                        `ipv4_acl_in` is also required on all WAN interfaces.
+                        `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                         """
                         wan_circuit_id: str | None
                         """
@@ -112293,6 +115647,8 @@ class EosDesigns(EosDesignsRootModel):
                                 bgp: Bgp | UndefinedType = Undefined,
                                 ipv4_acl_in: str | UndefinedType | None = Undefined,
                                 ipv4_acl_out: str | UndefinedType | None = Undefined,
+                                ipv4_standard_acl_in: str | UndefinedType | None = Undefined,
+                                ipv4_standard_acl_out: str | UndefinedType | None = Undefined,
                                 ipv6_acl_in: str | UndefinedType | None = Undefined,
                                 ipv6_acl_out: str | UndefinedType | None = Undefined,
                                 static_routes: StaticRoutes | UndefinedType = Undefined,
@@ -112377,11 +115733,32 @@ class EosDesigns(EosDesignsRootModel):
                                        defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                                        Required
                                        for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                                       `wan_carriers`.
+                                       `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                                       Mutually exclusive with `ipv4_standard_acl_in`,
+                                       setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                                     ipv4_acl_out:
                                        Name of the IPv4 Access-list to be assigned in the egress direction.
                                        The access-list must be defined
                                        under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                                       Mutually
+                                       exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                                       raises an error.
+                                    ipv4_standard_acl_in:
+                                       Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                                       The access-list must
+                                       be defined under `ipv4_standard_acls`.
+                                       Required for all WAN interfaces (`wan_carrier` is set) unless
+                                       the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                                       Mutually exclusive
+                                       with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                                       `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                                    ipv4_standard_acl_out:
+                                       Name of the IPv4 standard access-list to be assigned in the egress direction.
+                                       The access-list must
+                                       be defined under `ipv4_standard_acls`.
+                                       Mutually exclusive with `ipv4_acl_out`, setting both
+                                       `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                                       substitution for "interface_ip" or "peer_ip" is required.
                                     ipv6_acl_in:
                                        Name of the IPv6 access-list to be assigned in the ingress direction.
                                        The access-list must be
@@ -112407,7 +115784,7 @@ class EosDesigns(EosDesignsRootModel):
                                        This is used to infer the path-groups in which this
                                        interface should be configured.
                                        Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                                       `ipv4_acl_in` is also required on all WAN interfaces.
+                                       `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                                     wan_circuit_id:
                                        The WAN circuit ID for this interface.
                                        This is not rendered in the configuration but used for WAN
@@ -112642,6 +116019,9 @@ class EosDesigns(EosDesignsRootModel):
                             "mgmt_ip": {"type": str},
                             "mgmt_gateway": {"type": str},
                             "act_internet_access": {"type": bool},
+                            "serial_number": {"type": str},
+                            "system_mac_address": {"type": str},
+                            "ztp": {"type": bool},
                         }
                         act_os_version: str | None
                         """
@@ -112673,6 +116053,55 @@ class EosDesigns(EosDesignsRootModel):
                         Overrides
                         global `digital_twin.fabric.act_internet_access` flag.
                         """
+                        serial_number: str | None
+                        """
+                        Serial number or AVD string formatter template for this ACT Digital Twin device.
+                        Overrides the
+                        global `digital_twin.fabric.serial_number_template` for this device.
+                        When set, the rendered value is
+                        written into the device metadata and provided as the serial number in the ACT topology.
+                        Supports the
+                        same AVD string formatter template syntax and variables as
+                        `digital_twin.fabric.serial_number_template`.
+                        The rendered value should be unique across all devices
+                        in the fabric. AVD does not enforce uniqueness automatically.
+                        Applies only to `veos` and `cloudeos`
+                        node types. Ignored for all other ACT node types.
+                        Ignored when `digital_twin.environment` is
+                        `containerlab`.
+                        """
+                        system_mac_address: str | None
+                        """
+                        System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                        Overrides the
+                        global `digital_twin.fabric.system_mac_address_template` for this device.
+                        When set, the rendered
+                        value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
+                        device metadata, and provided as the system MAC address in the ACT topology.
+                        Supports the same AVD
+                        string formatter template syntax, variables, MAC address formats, and normalization as
+                        `digital_twin.fabric.system_mac_address_template`.
+                        The rendered value must be a unicast MAC address
+                        in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
+                        digit). The all-zero address is reserved and not accepted by EOS.
+                        Regardless of the input format,
+                        the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
+                        The rendered value should be unique
+                        across all devices in the fabric. AVD does not enforce uniqueness automatically.
+                        Applies only to
+                        `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                        Ignored when
+                        `digital_twin.environment` is `containerlab`.
+                        """
+                        ztp: bool | None
+                        """
+                        Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
+                        Supported Digital Twin
+                        environments:
+                        - `act`: Applies only to `veos` and `cloudeos` node types. Ignored for all other node
+                        types.
+                        Overrides global `digital_twin.fabric.ztp` when defined.
+                        """
 
                         if TYPE_CHECKING:
 
@@ -112683,6 +116112,9 @@ class EosDesigns(EosDesignsRootModel):
                                 mgmt_ip: str | UndefinedType | None = Undefined,
                                 mgmt_gateway: str | UndefinedType | None = Undefined,
                                 act_internet_access: bool | UndefinedType | None = Undefined,
+                                serial_number: str | UndefinedType | None = Undefined,
+                                system_mac_address: str | UndefinedType | None = Undefined,
+                                ztp: bool | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
                                 DigitalTwin.
@@ -112713,6 +116145,49 @@ class EosDesigns(EosDesignsRootModel):
                                        ACT does not provide direct Internet access to cloudeos or veos devices by default.
                                        Overrides
                                        global `digital_twin.fabric.act_internet_access` flag.
+                                    serial_number:
+                                       Serial number or AVD string formatter template for this ACT Digital Twin device.
+                                       Overrides the
+                                       global `digital_twin.fabric.serial_number_template` for this device.
+                                       When set, the rendered value is
+                                       written into the device metadata and provided as the serial number in the ACT topology.
+                                       Supports the
+                                       same AVD string formatter template syntax and variables as
+                                       `digital_twin.fabric.serial_number_template`.
+                                       The rendered value should be unique across all devices
+                                       in the fabric. AVD does not enforce uniqueness automatically.
+                                       Applies only to `veos` and `cloudeos`
+                                       node types. Ignored for all other ACT node types.
+                                       Ignored when `digital_twin.environment` is
+                                       `containerlab`.
+                                    system_mac_address:
+                                       System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                                       Overrides the
+                                       global `digital_twin.fabric.system_mac_address_template` for this device.
+                                       When set, the rendered
+                                       value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
+                                       device metadata, and provided as the system MAC address in the ACT topology.
+                                       Supports the same AVD
+                                       string formatter template syntax, variables, MAC address formats, and normalization as
+                                       `digital_twin.fabric.system_mac_address_template`.
+                                       The rendered value must be a unicast MAC address
+                                       in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
+                                       digit). The all-zero address is reserved and not accepted by EOS.
+                                       Regardless of the input format,
+                                       the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
+                                       The rendered value should be unique
+                                       across all devices in the fabric. AVD does not enforce uniqueness automatically.
+                                       Applies only to
+                                       `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                                       Ignored when
+                                       `digital_twin.environment` is `containerlab`.
+                                    ztp:
+                                       Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
+                                       Supported Digital Twin
+                                       environments:
+                                       - `act`: Applies only to `veos` and `cloudeos` node types. Ignored for all other node
+                                       types.
+                                       Overrides global `digital_twin.fabric.ztp` when defined.
 
                                 """
 
@@ -112847,8 +116322,9 @@ class EosDesigns(EosDesignsRootModel):
                         "cv_tags_topology_type": {"type": str},
                         "digital_twin": {"type": DigitalTwin},
                         "validation_profile": {"type": str},
-                        "dns_settings_profile": {"type": str},
+                        "aaa_settings_profile": {"type": str},
                         "cv_settings_profile": {"type": str},
+                        "dns_settings_profile": {"type": str},
                         "ntp_settings_profile": {"type": str},
                     }
                     group: str
@@ -113851,13 +117327,13 @@ class EosDesigns(EosDesignsRootModel):
                     Validation profiles define requirements (e.g., hardware and logging) used by
                     the `anta_runner` role during post-deployment validation.
                     """
-                    dns_settings_profile: str | None
+                    aaa_settings_profile: str | None
                     """
-                    Name of the DNS settings profile to apply to this device.
+                    Name of the AAA settings profile to apply to this device.
                     The profile must be defined under
-                    `dns_settings_profiles`.
+                    `aaa_settings_profiles`.
                     The selected profile settings will be merged over the general
-                    `dns_settings`.
+                    `aaa_settings`.
                     """
                     cv_settings_profile: str | None
                     """
@@ -113865,6 +117341,14 @@ class EosDesigns(EosDesignsRootModel):
                     The profile must be defined under
                     `cv_settings_profiles`.
                     The selected profile settings will be merged over the general `cv_settings`.
+                    """
+                    dns_settings_profile: str | None
+                    """
+                    Name of the DNS settings profile to apply to this device.
+                    The profile must be defined under
+                    `dns_settings_profiles`.
+                    The selected profile settings will be merged over the general
+                    `dns_settings`.
                     """
                     ntp_settings_profile: str | None
                     """
@@ -114011,8 +117495,9 @@ class EosDesigns(EosDesignsRootModel):
                             cv_tags_topology_type: str | UndefinedType | None = Undefined,
                             digital_twin: DigitalTwin | UndefinedType = Undefined,
                             validation_profile: str | UndefinedType | None = Undefined,
-                            dns_settings_profile: str | UndefinedType | None = Undefined,
+                            aaa_settings_profile: str | UndefinedType | None = Undefined,
                             cv_settings_profile: str | UndefinedType | None = Undefined,
+                            dns_settings_profile: str | UndefinedType | None = Undefined,
                             ntp_settings_profile: str | UndefinedType | None = Undefined,
                         ) -> None:
                             """
@@ -114736,17 +118221,23 @@ class EosDesigns(EosDesignsRootModel):
                                    `validation_profiles`.
                                    Validation profiles define requirements (e.g., hardware and logging) used by
                                    the `anta_runner` role during post-deployment validation.
+                                aaa_settings_profile:
+                                   Name of the AAA settings profile to apply to this device.
+                                   The profile must be defined under
+                                   `aaa_settings_profiles`.
+                                   The selected profile settings will be merged over the general
+                                   `aaa_settings`.
+                                cv_settings_profile:
+                                   Name of the CloudVision settings profile to apply to this device.
+                                   The profile must be defined under
+                                   `cv_settings_profiles`.
+                                   The selected profile settings will be merged over the general `cv_settings`.
                                 dns_settings_profile:
                                    Name of the DNS settings profile to apply to this device.
                                    The profile must be defined under
                                    `dns_settings_profiles`.
                                    The selected profile settings will be merged over the general
                                    `dns_settings`.
-                                cv_settings_profile:
-                                   Name of the CloudVision settings profile to apply to this device.
-                                   The profile must be defined under
-                                   `cv_settings_profiles`.
-                                   The selected profile settings will be merged over the general `cv_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -117008,6 +120499,8 @@ class EosDesigns(EosDesignsRootModel):
                             "bgp": {"type": Bgp},
                             "ipv4_acl_in": {"type": str},
                             "ipv4_acl_out": {"type": str},
+                            "ipv4_standard_acl_in": {"type": str},
+                            "ipv4_standard_acl_out": {"type": str},
                             "ipv6_acl_in": {"type": str},
                             "ipv6_acl_out": {"type": str},
                             "static_routes": {"type": StaticRoutes},
@@ -117019,6 +120512,7 @@ class EosDesigns(EosDesignsRootModel):
                             "rx_queue": {"type": RxQueue},
                             "raw_eos_cli": {"type": str},
                             "flow_tracking": {"type": FlowTracking},
+                            "sflow": {"type": bool},
                             "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
                         }
                         name: str
@@ -117125,13 +120619,38 @@ class EosDesigns(EosDesignsRootModel):
                         defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                         Required
                         for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                        `wan_carriers`.
+                        `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                        Mutually exclusive with `ipv4_standard_acl_in`,
+                        setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                         """
                         ipv4_acl_out: str | None
                         """
                         Name of the IPv4 Access-list to be assigned in the egress direction.
                         The access-list must be defined
                         under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                        Mutually
+                        exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                        raises an error.
+                        """
+                        ipv4_standard_acl_in: str | None
+                        """
+                        Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                        The access-list must
+                        be defined under `ipv4_standard_acls`.
+                        Required for all WAN interfaces (`wan_carrier` is set) unless
+                        the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                        Mutually exclusive
+                        with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                        `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                        """
+                        ipv4_standard_acl_out: str | None
+                        """
+                        Name of the IPv4 standard access-list to be assigned in the egress direction.
+                        The access-list must
+                        be defined under `ipv4_standard_acls`.
+                        Mutually exclusive with `ipv4_acl_out`, setting both
+                        `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                        substitution for "interface_ip" or "peer_ip" is required.
                         """
                         ipv6_acl_in: str | None
                         """
@@ -117166,7 +120685,7 @@ class EosDesigns(EosDesignsRootModel):
                         This is used to infer the path-groups in which this
                         interface should be configured.
                         Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                        `ipv4_acl_in` is also required on all WAN interfaces.
+                        `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                         """
                         wan_circuit_id: str | None
                         """
@@ -117202,6 +120721,8 @@ class EosDesigns(EosDesignsRootModel):
                         Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                         Subclass of AvdModel.
                         """
+                        sflow: bool | None
+                        """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
                         structured_config: EosCliConfigGen.EthernetInterfacesItem
                         """Custom structured config for the Ethernet interface."""
 
@@ -117230,6 +120751,8 @@ class EosDesigns(EosDesignsRootModel):
                                 bgp: Bgp | UndefinedType = Undefined,
                                 ipv4_acl_in: str | UndefinedType | None = Undefined,
                                 ipv4_acl_out: str | UndefinedType | None = Undefined,
+                                ipv4_standard_acl_in: str | UndefinedType | None = Undefined,
+                                ipv4_standard_acl_out: str | UndefinedType | None = Undefined,
                                 ipv6_acl_in: str | UndefinedType | None = Undefined,
                                 ipv6_acl_out: str | UndefinedType | None = Undefined,
                                 static_routes: StaticRoutes | UndefinedType = Undefined,
@@ -117241,6 +120764,7 @@ class EosDesigns(EosDesignsRootModel):
                                 rx_queue: RxQueue | UndefinedType = Undefined,
                                 raw_eos_cli: str | UndefinedType | None = Undefined,
                                 flow_tracking: FlowTracking | UndefinedType = Undefined,
+                                sflow: bool | UndefinedType | None = Undefined,
                                 structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                             ) -> None:
                                 """
@@ -117317,11 +120841,32 @@ class EosDesigns(EosDesignsRootModel):
                                        defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                                        Required
                                        for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                                       `wan_carriers`.
+                                       `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                                       Mutually exclusive with `ipv4_standard_acl_in`,
+                                       setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                                     ipv4_acl_out:
                                        Name of the IPv4 Access-list to be assigned in the egress direction.
                                        The access-list must be defined
                                        under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                                       Mutually
+                                       exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                                       raises an error.
+                                    ipv4_standard_acl_in:
+                                       Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                                       The access-list must
+                                       be defined under `ipv4_standard_acls`.
+                                       Required for all WAN interfaces (`wan_carrier` is set) unless
+                                       the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                                       Mutually exclusive
+                                       with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                                       `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                                    ipv4_standard_acl_out:
+                                       Name of the IPv4 standard access-list to be assigned in the egress direction.
+                                       The access-list must
+                                       be defined under `ipv4_standard_acls`.
+                                       Mutually exclusive with `ipv4_acl_out`, setting both
+                                       `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                                       substitution for "interface_ip" or "peer_ip" is required.
                                     ipv6_acl_in:
                                        Name of the IPv6 access-list to be assigned in the ingress direction.
                                        The access-list must be
@@ -117347,7 +120892,7 @@ class EosDesigns(EosDesignsRootModel):
                                        This is used to infer the path-groups in which this
                                        interface should be configured.
                                        Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                                       `ipv4_acl_in` is also required on all WAN interfaces.
+                                       `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                                     wan_circuit_id:
                                        The WAN circuit ID for this interface.
                                        This is not rendered in the configuration but used for WAN
@@ -117368,6 +120913,7 @@ class EosDesigns(EosDesignsRootModel):
                                     flow_tracking:
                                        Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                                        Subclass of AvdModel.
+                                    sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                                     structured_config: Custom structured config for the Ethernet interface.
 
                                 """
@@ -117780,6 +121326,8 @@ class EosDesigns(EosDesignsRootModel):
                             "bgp": {"type": Bgp},
                             "ipv4_acl_in": {"type": str},
                             "ipv4_acl_out": {"type": str},
+                            "ipv4_standard_acl_in": {"type": str},
+                            "ipv4_standard_acl_out": {"type": str},
                             "ipv6_acl_in": {"type": str},
                             "ipv6_acl_out": {"type": str},
                             "static_routes": {"type": StaticRoutes},
@@ -117894,13 +121442,38 @@ class EosDesigns(EosDesignsRootModel):
                         defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                         Required
                         for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                        `wan_carriers`.
+                        `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                        Mutually exclusive with `ipv4_standard_acl_in`,
+                        setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                         """
                         ipv4_acl_out: str | None
                         """
                         Name of the IPv4 Access-list to be assigned in the egress direction.
                         The access-list must be defined
                         under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                        Mutually
+                        exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                        raises an error.
+                        """
+                        ipv4_standard_acl_in: str | None
+                        """
+                        Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                        The access-list must
+                        be defined under `ipv4_standard_acls`.
+                        Required for all WAN interfaces (`wan_carrier` is set) unless
+                        the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                        Mutually exclusive
+                        with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                        `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                        """
+                        ipv4_standard_acl_out: str | None
+                        """
+                        Name of the IPv4 standard access-list to be assigned in the egress direction.
+                        The access-list must
+                        be defined under `ipv4_standard_acls`.
+                        Mutually exclusive with `ipv4_acl_out`, setting both
+                        `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                        substitution for "interface_ip" or "peer_ip" is required.
                         """
                         ipv6_acl_in: str | None
                         """
@@ -117935,7 +121508,7 @@ class EosDesigns(EosDesignsRootModel):
                         This is used to infer the path-groups in which this
                         interface should be configured.
                         Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                        `ipv4_acl_in` is also required on all WAN interfaces.
+                        `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                         """
                         wan_circuit_id: str | None
                         """
@@ -117984,6 +121557,8 @@ class EosDesigns(EosDesignsRootModel):
                                 bgp: Bgp | UndefinedType = Undefined,
                                 ipv4_acl_in: str | UndefinedType | None = Undefined,
                                 ipv4_acl_out: str | UndefinedType | None = Undefined,
+                                ipv4_standard_acl_in: str | UndefinedType | None = Undefined,
+                                ipv4_standard_acl_out: str | UndefinedType | None = Undefined,
                                 ipv6_acl_in: str | UndefinedType | None = Undefined,
                                 ipv6_acl_out: str | UndefinedType | None = Undefined,
                                 static_routes: StaticRoutes | UndefinedType = Undefined,
@@ -118068,11 +121643,32 @@ class EosDesigns(EosDesignsRootModel):
                                        defined under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
                                        Required
                                        for all WAN interfaces (`wan_carrier` is set) unless the carrier is marked as 'trusted' under
-                                       `wan_carriers`.
+                                       `wan_carriers`, or `ipv4_standard_acl_in` is set.
+                                       Mutually exclusive with `ipv4_standard_acl_in`,
+                                       setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error.
                                     ipv4_acl_out:
                                        Name of the IPv4 Access-list to be assigned in the egress direction.
                                        The access-list must be defined
                                        under `ipv4_acls` and supports field substitution for "interface_ip" and "peer_ip".
+                                       Mutually
+                                       exclusive with `ipv4_standard_acl_out`, setting both `ipv4_acl_out` and `ipv4_standard_acl_out`
+                                       raises an error.
+                                    ipv4_standard_acl_in:
+                                       Name of the IPv4 standard access-list to be assigned in the ingress direction.
+                                       The access-list must
+                                       be defined under `ipv4_standard_acls`.
+                                       Required for all WAN interfaces (`wan_carrier` is set) unless
+                                       the carrier is marked as 'trusted' under `wan_carriers`, or `ipv4_acl_in` is set.
+                                       Mutually exclusive
+                                       with `ipv4_acl_in`, setting both `ipv4_acl_in` and `ipv4_standard_acl_in` raises an error. Use
+                                       `ipv4_acl_in` instead when field substitution for "interface_ip" or "peer_ip" is required.
+                                    ipv4_standard_acl_out:
+                                       Name of the IPv4 standard access-list to be assigned in the egress direction.
+                                       The access-list must
+                                       be defined under `ipv4_standard_acls`.
+                                       Mutually exclusive with `ipv4_acl_out`, setting both
+                                       `ipv4_acl_out` and `ipv4_standard_acl_out` raises an error. Use `ipv4_acl_out` instead when field
+                                       substitution for "interface_ip" or "peer_ip" is required.
                                     ipv6_acl_in:
                                        Name of the IPv6 access-list to be assigned in the ingress direction.
                                        The access-list must be
@@ -118098,7 +121694,7 @@ class EosDesigns(EosDesignsRootModel):
                                        This is used to infer the path-groups in which this
                                        interface should be configured.
                                        Unless the carrier is marked as 'trusted' under `wan_carriers`,
-                                       `ipv4_acl_in` is also required on all WAN interfaces.
+                                       `ipv4_acl_in` or `ipv4_standard_acl_in` is also required on all WAN interfaces.
                                     wan_circuit_id:
                                        The WAN circuit ID for this interface.
                                        This is not rendered in the configuration but used for WAN
@@ -118333,6 +121929,9 @@ class EosDesigns(EosDesignsRootModel):
                             "mgmt_ip": {"type": str},
                             "mgmt_gateway": {"type": str},
                             "act_internet_access": {"type": bool},
+                            "serial_number": {"type": str},
+                            "system_mac_address": {"type": str},
+                            "ztp": {"type": bool},
                         }
                         act_os_version: str | None
                         """
@@ -118364,6 +121963,55 @@ class EosDesigns(EosDesignsRootModel):
                         Overrides
                         global `digital_twin.fabric.act_internet_access` flag.
                         """
+                        serial_number: str | None
+                        """
+                        Serial number or AVD string formatter template for this ACT Digital Twin device.
+                        Overrides the
+                        global `digital_twin.fabric.serial_number_template` for this device.
+                        When set, the rendered value is
+                        written into the device metadata and provided as the serial number in the ACT topology.
+                        Supports the
+                        same AVD string formatter template syntax and variables as
+                        `digital_twin.fabric.serial_number_template`.
+                        The rendered value should be unique across all devices
+                        in the fabric. AVD does not enforce uniqueness automatically.
+                        Applies only to `veos` and `cloudeos`
+                        node types. Ignored for all other ACT node types.
+                        Ignored when `digital_twin.environment` is
+                        `containerlab`.
+                        """
+                        system_mac_address: str | None
+                        """
+                        System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                        Overrides the
+                        global `digital_twin.fabric.system_mac_address_template` for this device.
+                        When set, the rendered
+                        value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
+                        device metadata, and provided as the system MAC address in the ACT topology.
+                        Supports the same AVD
+                        string formatter template syntax, variables, MAC address formats, and normalization as
+                        `digital_twin.fabric.system_mac_address_template`.
+                        The rendered value must be a unicast MAC address
+                        in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
+                        digit). The all-zero address is reserved and not accepted by EOS.
+                        Regardless of the input format,
+                        the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
+                        The rendered value should be unique
+                        across all devices in the fabric. AVD does not enforce uniqueness automatically.
+                        Applies only to
+                        `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                        Ignored when
+                        `digital_twin.environment` is `containerlab`.
+                        """
+                        ztp: bool | None
+                        """
+                        Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
+                        Supported Digital Twin
+                        environments:
+                        - `act`: Applies only to `veos` and `cloudeos` node types. Ignored for all other node
+                        types.
+                        Overrides global `digital_twin.fabric.ztp` when defined.
+                        """
 
                         if TYPE_CHECKING:
 
@@ -118374,6 +122022,9 @@ class EosDesigns(EosDesignsRootModel):
                                 mgmt_ip: str | UndefinedType | None = Undefined,
                                 mgmt_gateway: str | UndefinedType | None = Undefined,
                                 act_internet_access: bool | UndefinedType | None = Undefined,
+                                serial_number: str | UndefinedType | None = Undefined,
+                                system_mac_address: str | UndefinedType | None = Undefined,
+                                ztp: bool | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
                                 DigitalTwin.
@@ -118404,6 +122055,49 @@ class EosDesigns(EosDesignsRootModel):
                                        ACT does not provide direct Internet access to cloudeos or veos devices by default.
                                        Overrides
                                        global `digital_twin.fabric.act_internet_access` flag.
+                                    serial_number:
+                                       Serial number or AVD string formatter template for this ACT Digital Twin device.
+                                       Overrides the
+                                       global `digital_twin.fabric.serial_number_template` for this device.
+                                       When set, the rendered value is
+                                       written into the device metadata and provided as the serial number in the ACT topology.
+                                       Supports the
+                                       same AVD string formatter template syntax and variables as
+                                       `digital_twin.fabric.serial_number_template`.
+                                       The rendered value should be unique across all devices
+                                       in the fabric. AVD does not enforce uniqueness automatically.
+                                       Applies only to `veos` and `cloudeos`
+                                       node types. Ignored for all other ACT node types.
+                                       Ignored when `digital_twin.environment` is
+                                       `containerlab`.
+                                    system_mac_address:
+                                       System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                                       Overrides the
+                                       global `digital_twin.fabric.system_mac_address_template` for this device.
+                                       When set, the rendered
+                                       value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
+                                       device metadata, and provided as the system MAC address in the ACT topology.
+                                       Supports the same AVD
+                                       string formatter template syntax, variables, MAC address formats, and normalization as
+                                       `digital_twin.fabric.system_mac_address_template`.
+                                       The rendered value must be a unicast MAC address
+                                       in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
+                                       digit). The all-zero address is reserved and not accepted by EOS.
+                                       Regardless of the input format,
+                                       the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
+                                       The rendered value should be unique
+                                       across all devices in the fabric. AVD does not enforce uniqueness automatically.
+                                       Applies only to
+                                       `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                                       Ignored when
+                                       `digital_twin.environment` is `containerlab`.
+                                    ztp:
+                                       Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
+                                       Supported Digital Twin
+                                       environments:
+                                       - `act`: Applies only to `veos` and `cloudeos` node types. Ignored for all other node
+                                       types.
+                                       Overrides global `digital_twin.fabric.ztp` when defined.
 
                                 """
 
@@ -118538,8 +122232,9 @@ class EosDesigns(EosDesignsRootModel):
                         "cv_tags_topology_type": {"type": str},
                         "digital_twin": {"type": DigitalTwin},
                         "validation_profile": {"type": str},
-                        "dns_settings_profile": {"type": str},
+                        "aaa_settings_profile": {"type": str},
                         "cv_settings_profile": {"type": str},
+                        "dns_settings_profile": {"type": str},
                         "ntp_settings_profile": {"type": str},
                     }
                     name: str
@@ -119539,13 +123234,13 @@ class EosDesigns(EosDesignsRootModel):
                     Validation profiles define requirements (e.g., hardware and logging) used by
                     the `anta_runner` role during post-deployment validation.
                     """
-                    dns_settings_profile: str | None
+                    aaa_settings_profile: str | None
                     """
-                    Name of the DNS settings profile to apply to this device.
+                    Name of the AAA settings profile to apply to this device.
                     The profile must be defined under
-                    `dns_settings_profiles`.
+                    `aaa_settings_profiles`.
                     The selected profile settings will be merged over the general
-                    `dns_settings`.
+                    `aaa_settings`.
                     """
                     cv_settings_profile: str | None
                     """
@@ -119553,6 +123248,14 @@ class EosDesigns(EosDesignsRootModel):
                     The profile must be defined under
                     `cv_settings_profiles`.
                     The selected profile settings will be merged over the general `cv_settings`.
+                    """
+                    dns_settings_profile: str | None
+                    """
+                    Name of the DNS settings profile to apply to this device.
+                    The profile must be defined under
+                    `dns_settings_profiles`.
+                    The selected profile settings will be merged over the general
+                    `dns_settings`.
                     """
                     ntp_settings_profile: str | None
                     """
@@ -119699,8 +123402,9 @@ class EosDesigns(EosDesignsRootModel):
                             cv_tags_topology_type: str | UndefinedType | None = Undefined,
                             digital_twin: DigitalTwin | UndefinedType = Undefined,
                             validation_profile: str | UndefinedType | None = Undefined,
-                            dns_settings_profile: str | UndefinedType | None = Undefined,
+                            aaa_settings_profile: str | UndefinedType | None = Undefined,
                             cv_settings_profile: str | UndefinedType | None = Undefined,
+                            dns_settings_profile: str | UndefinedType | None = Undefined,
                             ntp_settings_profile: str | UndefinedType | None = Undefined,
                         ) -> None:
                             """
@@ -120422,17 +124126,23 @@ class EosDesigns(EosDesignsRootModel):
                                    `validation_profiles`.
                                    Validation profiles define requirements (e.g., hardware and logging) used by
                                    the `anta_runner` role during post-deployment validation.
+                                aaa_settings_profile:
+                                   Name of the AAA settings profile to apply to this device.
+                                   The profile must be defined under
+                                   `aaa_settings_profiles`.
+                                   The selected profile settings will be merged over the general
+                                   `aaa_settings`.
+                                cv_settings_profile:
+                                   Name of the CloudVision settings profile to apply to this device.
+                                   The profile must be defined under
+                                   `cv_settings_profiles`.
+                                   The selected profile settings will be merged over the general `cv_settings`.
                                 dns_settings_profile:
                                    Name of the DNS settings profile to apply to this device.
                                    The profile must be defined under
                                    `dns_settings_profiles`.
                                    The selected profile settings will be merged over the general
                                    `dns_settings`.
-                                cv_settings_profile:
-                                   Name of the CloudVision settings profile to apply to this device.
-                                   The profile must be defined under
-                                   `cv_settings_profiles`.
-                                   The selected profile settings will be merged over the general `cv_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -120583,6 +124293,7 @@ class EosDesigns(EosDesignsRootModel):
 
     _fields: ClassVar[dict] = {
         "aaa_settings": {"type": AaaSettings},
+        "aaa_settings_profiles": {"type": AaaSettingsProfiles},
         "address_locking_settings": {"type": AddressLockingSettings},
         "application_classification": {"type": EosCliConfigGen.ApplicationTrafficRecognition},
         "avd_design_future": {"type": AvdDesignFuture},
@@ -121558,9 +125269,11 @@ class EosDesigns(EosDesignsRootModel):
                     {
                         "platforms": ["VEOS", "VEOS-LAB", "vEOS", "vEOS-lab"],
                         "feature_support": {
+                            "dot1x_mac_based_access_list": False,
                             "bgp_update_wait_for_convergence": False,
                             "bgp_update_wait_install": False,
                             "interface_storm_control": False,
+                            "explicit_interface_speed_auto_mode": False,
                             "queue_monitor_length_notify": False,
                             "subinterface_mtu": False,
                             "per_interface_l2_mtu": False,
@@ -121600,9 +125313,11 @@ class EosDesigns(EosDesignsRootModel):
                     {
                         "platforms": ["CEOS", "cEOS", "ceos", "cEOSLab"],
                         "feature_support": {
+                            "dot1x_mac_based_access_list": False,
                             "bgp_update_wait_for_convergence": False,
                             "bgp_update_wait_install": False,
                             "interface_storm_control": False,
+                            "explicit_interface_speed_auto_mode": False,
                             "queue_monitor_length_notify": False,
                             "subinterface_mtu": False,
                             "per_interface_l2_mtu": False,
@@ -121643,8 +125358,10 @@ class EosDesigns(EosDesignsRootModel):
                     {
                         "platforms": ["CloudEOS"],
                         "feature_support": {
+                            "dot1x_mac_based_access_list": False,
                             "bgp_update_wait_install": False,
                             "interface_storm_control": False,
+                            "explicit_interface_speed_auto_mode": False,
                             "per_interface_l2_mru": False,
                             "queue_monitor_length_notify": False,
                             "sflow": False,
@@ -121807,7 +125524,7 @@ class EosDesigns(EosDesignsRootModel):
         },
         "ptp_settings": {"type": PtpSettings},
         "queue_monitor_length": {"type": QueueMonitorLength},
-        "queue_monitor_streaming": {"type": EosCliConfigGen.QueueMonitorStreaming},
+        "queue_monitor_streaming": {"type": QueueMonitorStreaming},
         "redundancy": {"type": Redundancy},
         "router_id_loopback_description": {"type": str, "default": "ROUTER_ID"},
         "serial_number": {"type": str},
@@ -121872,6 +125589,21 @@ class EosDesigns(EosDesignsRootModel):
     _allow_other_keys: ClassVar[bool] = True
     aaa_settings: AaaSettings
     """Subclass of AvdModel."""
+    aaa_settings_profiles: AaaSettingsProfiles
+    """
+    List of AAA settings profiles that can be applied to devices using `aaa_settings_profile` under node
+    definitions.
+    Profiles support inheritance using `parent_profile`, allowing common AAA settings to be
+    shared and selectively overridden per profile.
+    Note: For TACACS and RADIUS, `vrfs` entries merge by
+    `name` across global settings and the profile chain, with the most specific settings taking
+    precedence.
+    A defined `servers` list replaces the inherited list for that protocol; if omitted, the
+    inherited list is retained.
+
+    Subclass of AvdIndexedList with `AaaSettingsProfilesItem` items.
+    Primary key is `profile` (`str`).
+    """
     address_locking_settings: AddressLockingSettings
     """Subclass of AvdModel."""
     application_classification: EosCliConfigGen.ApplicationTrafficRecognition
@@ -122866,30 +126598,54 @@ class EosDesigns(EosDesignsRootModel):
     or using
     `dot1x.authentication_failure.allow_access_list` under connected endpoints, network ports, and port
     profiles.
-    They will only be configured on devices where they are in use.
-
-    The substitution is useful
-    when assigning the same access-list on multiple interfaces where certain fields require unique
-    values.
-    When using substitution, the interface name will be appended to the ACL name.
+    They can also be referenced using `dot1x.aaa.unresponsive.action.traffic_allow_ipv4_acl`
+    under connected endpoints, network ports, and port profiles.
+    Field substitution is not supported for
+    `dot1x.aaa.unresponsive.action` references.
+    They will only be configured on devices where they are
+    in use.
+    They can also be referenced using `management_eapi.vrfs[].ipv4_acl` when
+    `avd_design_future.configure_management_eapi_ipv4_acl_from_catalog` is enabled.
+    Field substitution
+    is not supported for eAPI references.
+    They can also be referenced using
+    `ssh_settings.vrfs[].ipv4_acl` when
+    `avd_design_future.configure_ssh_settings_vrfs_ipv4_acl_from_catalog` is enabled.
+    Field substitution
+    is not supported for `ssh_settings` references.
+    They can also be referenced using
+    `snmp_settings.vrfs[].ipv4_acl` when
+    `avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog` is enabled.
+    Field
+    substitution is not supported for `snmp_settings` references.
+    Monitor sessions can also reference
+    these access-lists via `source_settings.access_group` or `session_settings.access_group` when
+    `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled and the access-group
+    `type` is `ip`.
+    Field substitution is not supported for `monitor_sessions` references.
 
     The
-    "interface_ip" substitution field is resolved per interface type:
-    - For SVIs: resolved from
-    `ip_address`. If not set, `ip_address_virtual` is used as a fallback.
-    - For network services L3
-    interfaces: resolved from the node's entry in `ip_addresses`.
-    - For network services L3 port-
-    channels: resolved from `ip_address`.
-    - For node type L3 interfaces and L3 port-channels: resolved
-    from `ip_address`. If set to "dhcp" and `dhcp_ip` is set for the interface, `dhcp_ip` is used.
-    If
-    the required field is not set, the substitution will fail with an error.
+    substitution is useful when assigning the same access-list on multiple interfaces where certain
+    fields require unique values.
+    When using substitution, the interface name will be appended to the
+    ACL name.
 
-    The "peer_ip" substitution
-    field is resolved per interface type:
-    - For SVIs: not supported. Substitution will fail with an
-    error if used.
+    The "interface_ip" substitution field is resolved per interface type:
+    - For SVIs:
+    resolved from `ip_address`. If not set, `ip_address_virtual` is used as a fallback.
+    - For network
+    services L3 interfaces: resolved from the node's entry in `ip_addresses`.
+    - For network services L3
+    port-channels: resolved from `ip_address`.
+    - For node type L3 interfaces and L3 port-channels:
+    resolved from `ip_address`. If set to "dhcp" and `dhcp_ip` is set for the interface, `dhcp_ip` is
+    used.
+    If the required field is not set, the substitution will fail with an error.
+
+    The "peer_ip"
+    substitution field is resolved per interface type:
+    - For SVIs: not supported. Substitution will fail
+    with an error if used.
     - For network services L3 interfaces and L3 port-channels: not supported.
     Substitution will fail with an error if used.
     - For node type L3 interfaces and L3 port-channels:
@@ -122918,9 +126674,10 @@ class EosDesigns(EosDesignsRootModel):
     IPv4 standard access-lists catalog.
     These access-lists will only be configured on devices where they
     are in use.
+    Field substitution is not supported.
 
-    Subclass of AvdIndexedList with `Ipv4StandardAclsItem` items. Primary key is `name`
-    (`str`).
+    Subclass of AvdIndexedList with
+    `Ipv4StandardAclsItem` items. Primary key is `name` (`str`).
     """
     ipv6_acls: Ipv6Acls
     """
@@ -123081,11 +126838,15 @@ class EosDesigns(EosDesignsRootModel):
     """
     MAC access-lists.
     These can be referenced under `network_ports/connected_endpoints`.
-    A MAC ACL is
-    only configured when it is referenced.
+    Monitor
+    sessions can also reference MAC access-lists via `source_settings.access_group` or
+    `session_settings.access_group` when
+    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled and the access-group
+    `type` is `mac`.
+    A MAC ACL is only configured when it is referenced.
 
-    Subclass of AvdIndexedList with `MacAclsItem` items. Primary
-    key is `name` (`str`).
+    Subclass of AvdIndexedList
+    with `MacAclsItem` items. Primary key is `name` (`str`).
     """
     mac_address_table: EosCliConfigGen.MacAddressTable
     management_eapi: ManagementEapi
@@ -123611,7 +127372,7 @@ class EosDesigns(EosDesignsRootModel):
 
     Subclass of AvdList with `PlatformSettingsItem` items.
 
-    Default value: `lambda cls: coerce_type([{"platforms": ["default"], "feature_support": {"queue_monitor_length_notify": False}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7050X3"], "feature_support": {"queue_monitor_length_notify": False, "sflow_subinterfaces": False, "subinterface_mtu": False, "per_interface_l2_mru": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "trident_forwarding_table_partition": "flexible exact-match 16384 l2-shared 98304 l3-shared 131072", "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720XP"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "sflow_subinterfaces": False, "subinterface_mtu": False, "per_interface_l2_mru": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "trident_forwarding_table_partition": "flexible exact-match 16000 l2-shared 18000 l3-shared 22000", "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["750", "755", "758"], "management_interface": "Management0", "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DP", "720DP-24S"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DP-48S"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["722XP"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["710P"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DP-24ZS", "720DP-48ZS"], "feature_support": {"queue_monitor_length_notify": False, "poe": True, "subinterface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DF"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DT", "720DT-48S", "7010TX"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "tap_port_init": {"recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DT-24S"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7060X5"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mru": False, "hardware_counter_features": {"acl": False, "decap_group": False, "directflow": False, "ecn": False, "flow_spec": False, "mpls_interface": False, "mpls_lfib": False, "mpls_tunnel": False, "multicast": False, "nexthop": False, "pbr": False, "pdp": False, "policing_interface": False, "qos": False, "qos_dual_rate_policer": False, "route": False, "routed_port": False, "segment_security": False, "tapagg": False, "traffic_class": False, "traffic_policy": False, "vlan": False}, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7280R"], "lag_hardware_only": True, "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7280R2"], "lag_hardware_only": True, "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7020R"], "lag_hardware_only": True, "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7280R3"], "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "transceiver_adapter": {"detection": False, "recovery": False}}, "subinterface_monitor_session": False}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7388X5"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mru": False, "hardware_counter_features": {"acl": False, "decap_group": False, "directflow": False, "ecn": False, "flow_spec": False, "mpls_interface": False, "mpls_lfib": False, "mpls_tunnel": False, "multicast": False, "nexthop": False, "pbr": False, "pdp": False, "policing_interface": False, "qos": False, "qos_dual_rate_policer": False, "route": False, "routed_port": False, "segment_security": False, "tapagg": False, "traffic_class": False, "traffic_policy": False, "vlan": False}, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}}, "management_interface": "Management0", "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7500R"], "lag_hardware_only": True, "management_interface": "Management0", "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7500R2"], "lag_hardware_only": True, "management_interface": "Management0", "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7500R3"], "management_interface": "Management0", "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"per_interface_l2_mtu": False, "evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}, "subinterface_monitor_session": False}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7800R3"], "management_interface": "Management0", "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"per_interface_l2_mtu": False, "evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}, "subinterface_monitor_session": False}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7358X4"], "management_interface": "Management1/1", "reload_delay": {"mlag": 300, "non_mlag": 330}, "feature_support": {"queue_monitor_length_notify": False, "interface_storm_control": True, "subinterface_mtu": False, "per_interface_l2_mru": False, "bgp_update_wait_for_convergence": True, "bgp_update_wait_install": True, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7368X4"], "management_interface": "Management0", "reload_delay": {"mlag": 300, "non_mlag": 330}, "feature_support": {"subinterface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7300X3"], "management_interface": "Management0", "reload_delay": {"mlag": 1200, "non_mlag": 1320}, "feature_support": {"subinterface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}, "xcvr_misconfigured": {"detection": False, "recovery": False}, "xcvr_overheat": {"detection": False, "recovery": False}, "xcvr_power_unsupported": {"detection": False, "recovery": False}, "xcvr_unsupported": {"recovery": False}}}, "trident_forwarding_table_partition": "flexible exact-match 16384 l2-shared 98304 l3-shared 131072", "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["VEOS", "VEOS-LAB", "vEOS", "vEOS-lab"], "feature_support": {"bgp_update_wait_for_convergence": False, "bgp_update_wait_install": False, "interface_storm_control": False, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_l2_mtu": False, "per_interface_l2_mru": False, "evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "sflow_subinterfaces": False, "hardware_validation": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}, "xcvr_misconfigured": {"detection": False, "recovery": False}, "xcvr_overheat": {"detection": False, "recovery": False}, "xcvr_power_unsupported": {"detection": False, "recovery": False}, "xcvr_unsupported": {"recovery": False}}, "subinterface_monitor_session": False}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"act_node_type": "veos"}}, {"platforms": ["CEOS", "cEOS", "ceos", "cEOSLab"], "feature_support": {"bgp_update_wait_for_convergence": False, "bgp_update_wait_install": False, "interface_storm_control": False, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_l2_mtu": False, "per_interface_l2_mru": False, "evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "sflow_subinterfaces": False, "hardware_validation": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}, "xcvr_misconfigured": {"detection": False, "recovery": False}, "xcvr_overheat": {"detection": False, "recovery": False}, "xcvr_power_unsupported": {"detection": False, "recovery": False}, "xcvr_unsupported": {"recovery": False}}, "subinterface_monitor_session": False}, "management_interface": "Management1", "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"act_node_type": "veos"}}, {"platforms": ["CloudEOS"], "feature_support": {"bgp_update_wait_install": False, "interface_storm_control": False, "per_interface_l2_mru": False, "queue_monitor_length_notify": False, "sflow": False, "hardware_validation": False, "errdisable_causes": {"acl": {"detection": False, "recovery": False}, "dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}, "xcvr_misconfigured": {"detection": False, "recovery": False}, "xcvr_overheat": {"detection": False, "recovery": False}, "xcvr_power_unsupported": {"detection": False, "recovery": False}, "xcvr_unsupported": {"recovery": False}}, "subinterface_monitor_session": False}, "p2p_uplinks_mtu": 9194, "digital_twin": {"act_node_type": "cloudeos"}}, {"platforms": ["AWE-5310", "AWE-7230R"], "feature_support": {"bgp_update_wait_for_convergence": True, "bgp_update_wait_install": False, "interface_storm_control": False, "queue_monitor_length_notify": False, "subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mru": False, "platform_sfe_interface_profile": {"supported": True, "max_rx_queues": 6}, "sflow": False, "errdisable_causes": {"acl": {"detection": False, "recovery": False}, "dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "management_interface": "Management1/1", "p2p_uplinks_mtu": 9194, "digital_twin": {"platform": "CloudEOS"}}, {"platforms": ["AWE-5510", "AWE-7250R"], "feature_support": {"bgp_update_wait_for_convergence": True, "bgp_update_wait_install": False, "interface_storm_control": False, "queue_monitor_length_notify": False, "subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mru": False, "platform_sfe_interface_profile": {"supported": True, "max_rx_queues": 16}, "sflow": False, "errdisable_causes": {"acl": {"detection": False, "recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "management_interface": "Management1/1", "p2p_uplinks_mtu": 9194, "digital_twin": {"platform": "CloudEOS"}}, {"platforms": ["AWE-7220R"], "feature_support": {"bgp_update_wait_for_convergence": True, "bgp_update_wait_install": False, "interface_storm_control": False, "queue_monitor_length_notify": False, "poe": True, "per_interface_l2_mru": False, "sflow": False, "errdisable_causes": {"acl": {"detection": False, "recovery": False}, "dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}, "subinterface_monitor_session": False}, "management_interface": "Management1", "p2p_uplinks_mtu": 9194, "digital_twin": {"platform": "CloudEOS"}}], target_type=cls)`
+    Default value: `lambda cls: coerce_type([{"platforms": ["default"], "feature_support": {"queue_monitor_length_notify": False}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7050X3"], "feature_support": {"queue_monitor_length_notify": False, "sflow_subinterfaces": False, "subinterface_mtu": False, "per_interface_l2_mru": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "trident_forwarding_table_partition": "flexible exact-match 16384 l2-shared 98304 l3-shared 131072", "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720XP"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "sflow_subinterfaces": False, "subinterface_mtu": False, "per_interface_l2_mru": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "trident_forwarding_table_partition": "flexible exact-match 16000 l2-shared 18000 l3-shared 22000", "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["750", "755", "758"], "management_interface": "Management0", "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DP", "720DP-24S"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DP-48S"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["722XP"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["710P"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DP-24ZS", "720DP-48ZS"], "feature_support": {"queue_monitor_length_notify": False, "poe": True, "subinterface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DF"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DT", "720DT-48S", "7010TX"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "tap_port_init": {"recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DT-24S"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7060X5"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mru": False, "hardware_counter_features": {"acl": False, "decap_group": False, "directflow": False, "ecn": False, "flow_spec": False, "mpls_interface": False, "mpls_lfib": False, "mpls_tunnel": False, "multicast": False, "nexthop": False, "pbr": False, "pdp": False, "policing_interface": False, "qos": False, "qos_dual_rate_policer": False, "route": False, "routed_port": False, "segment_security": False, "tapagg": False, "traffic_class": False, "traffic_policy": False, "vlan": False}, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7280R"], "lag_hardware_only": True, "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7280R2"], "lag_hardware_only": True, "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7020R"], "lag_hardware_only": True, "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7280R3"], "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "transceiver_adapter": {"detection": False, "recovery": False}}, "subinterface_monitor_session": False}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7388X5"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mru": False, "hardware_counter_features": {"acl": False, "decap_group": False, "directflow": False, "ecn": False, "flow_spec": False, "mpls_interface": False, "mpls_lfib": False, "mpls_tunnel": False, "multicast": False, "nexthop": False, "pbr": False, "pdp": False, "policing_interface": False, "qos": False, "qos_dual_rate_policer": False, "route": False, "routed_port": False, "segment_security": False, "tapagg": False, "traffic_class": False, "traffic_policy": False, "vlan": False}, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}}, "management_interface": "Management0", "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7500R"], "lag_hardware_only": True, "management_interface": "Management0", "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7500R2"], "lag_hardware_only": True, "management_interface": "Management0", "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7500R3"], "management_interface": "Management0", "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"per_interface_l2_mtu": False, "evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}, "subinterface_monitor_session": False}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7800R3"], "management_interface": "Management0", "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"per_interface_l2_mtu": False, "evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}, "subinterface_monitor_session": False}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7358X4"], "management_interface": "Management1/1", "reload_delay": {"mlag": 300, "non_mlag": 330}, "feature_support": {"queue_monitor_length_notify": False, "interface_storm_control": True, "subinterface_mtu": False, "per_interface_l2_mru": False, "bgp_update_wait_for_convergence": True, "bgp_update_wait_install": True, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7368X4"], "management_interface": "Management0", "reload_delay": {"mlag": 300, "non_mlag": 330}, "feature_support": {"subinterface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7300X3"], "management_interface": "Management0", "reload_delay": {"mlag": 1200, "non_mlag": 1320}, "feature_support": {"subinterface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}, "xcvr_misconfigured": {"detection": False, "recovery": False}, "xcvr_overheat": {"detection": False, "recovery": False}, "xcvr_power_unsupported": {"detection": False, "recovery": False}, "xcvr_unsupported": {"recovery": False}}}, "trident_forwarding_table_partition": "flexible exact-match 16384 l2-shared 98304 l3-shared 131072", "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["VEOS", "VEOS-LAB", "vEOS", "vEOS-lab"], "feature_support": {"dot1x_mac_based_access_list": False, "bgp_update_wait_for_convergence": False, "bgp_update_wait_install": False, "interface_storm_control": False, "explicit_interface_speed_auto_mode": False, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_l2_mtu": False, "per_interface_l2_mru": False, "evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "sflow_subinterfaces": False, "hardware_validation": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}, "xcvr_misconfigured": {"detection": False, "recovery": False}, "xcvr_overheat": {"detection": False, "recovery": False}, "xcvr_power_unsupported": {"detection": False, "recovery": False}, "xcvr_unsupported": {"recovery": False}}, "subinterface_monitor_session": False}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"act_node_type": "veos"}}, {"platforms": ["CEOS", "cEOS", "ceos", "cEOSLab"], "feature_support": {"dot1x_mac_based_access_list": False, "bgp_update_wait_for_convergence": False, "bgp_update_wait_install": False, "interface_storm_control": False, "explicit_interface_speed_auto_mode": False, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_l2_mtu": False, "per_interface_l2_mru": False, "evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "sflow_subinterfaces": False, "hardware_validation": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}, "xcvr_misconfigured": {"detection": False, "recovery": False}, "xcvr_overheat": {"detection": False, "recovery": False}, "xcvr_power_unsupported": {"detection": False, "recovery": False}, "xcvr_unsupported": {"recovery": False}}, "subinterface_monitor_session": False}, "management_interface": "Management1", "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"act_node_type": "veos"}}, {"platforms": ["CloudEOS"], "feature_support": {"dot1x_mac_based_access_list": False, "bgp_update_wait_install": False, "interface_storm_control": False, "explicit_interface_speed_auto_mode": False, "per_interface_l2_mru": False, "queue_monitor_length_notify": False, "sflow": False, "hardware_validation": False, "errdisable_causes": {"acl": {"detection": False, "recovery": False}, "dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}, "xcvr_misconfigured": {"detection": False, "recovery": False}, "xcvr_overheat": {"detection": False, "recovery": False}, "xcvr_power_unsupported": {"detection": False, "recovery": False}, "xcvr_unsupported": {"recovery": False}}, "subinterface_monitor_session": False}, "p2p_uplinks_mtu": 9194, "digital_twin": {"act_node_type": "cloudeos"}}, {"platforms": ["AWE-5310", "AWE-7230R"], "feature_support": {"bgp_update_wait_for_convergence": True, "bgp_update_wait_install": False, "interface_storm_control": False, "queue_monitor_length_notify": False, "subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mru": False, "platform_sfe_interface_profile": {"supported": True, "max_rx_queues": 6}, "sflow": False, "errdisable_causes": {"acl": {"detection": False, "recovery": False}, "dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "management_interface": "Management1/1", "p2p_uplinks_mtu": 9194, "digital_twin": {"platform": "CloudEOS"}}, {"platforms": ["AWE-5510", "AWE-7250R"], "feature_support": {"bgp_update_wait_for_convergence": True, "bgp_update_wait_install": False, "interface_storm_control": False, "queue_monitor_length_notify": False, "subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mru": False, "platform_sfe_interface_profile": {"supported": True, "max_rx_queues": 16}, "sflow": False, "errdisable_causes": {"acl": {"detection": False, "recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "management_interface": "Management1/1", "p2p_uplinks_mtu": 9194, "digital_twin": {"platform": "CloudEOS"}}, {"platforms": ["AWE-7220R"], "feature_support": {"bgp_update_wait_for_convergence": True, "bgp_update_wait_install": False, "interface_storm_control": False, "queue_monitor_length_notify": False, "poe": True, "per_interface_l2_mru": False, "sflow": False, "errdisable_causes": {"acl": {"detection": False, "recovery": False}, "dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}, "subinterface_monitor_session": False}, "management_interface": "Management1", "p2p_uplinks_mtu": 9194, "digital_twin": {"platform": "CloudEOS"}}], target_type=cls)`
     """
     platform_speed_groups: PlatformSpeedGroups
     """
@@ -123635,9 +127396,17 @@ class EosDesigns(EosDesignsRootModel):
     port_profiles: PortProfiles
     """
     Optional profiles to share common settings for connected_endpoints and/or network_ports.
-    Keys are
-    the same used under endpoints adapters. Keys defined under endpoints adapters take precedence.
-    Subclass of AvdIndexedList with `PortProfilesItem` items. Primary key is `profile` (`str`).
+    Profiles
+    support the shared settings of connected endpoint adapters and network ports.
+    The per-port keys
+    `switches`, `switch_ports`, `endpoint_ports`, `descriptions`, `switch_ipv4_addresses` and the
+    adapter `subinterfaces` cannot be set in profiles.
+    Keys defined under connected endpoint adapters or
+    network ports take precedence.
+
+
+    Subclass of AvdIndexedList with `PortProfilesItem` items. Primary
+    key is `profile` (`str`).
     """
     ptp_profiles: PtpProfiles
     """
@@ -123653,7 +127422,8 @@ class EosDesigns(EosDesignsRootModel):
     """
     queue_monitor_length: QueueMonitorLength
     """Subclass of AvdModel."""
-    queue_monitor_streaming: EosCliConfigGen.QueueMonitorStreaming
+    queue_monitor_streaming: QueueMonitorStreaming
+    """Subclass of AvdModel."""
     redundancy: Redundancy
     """
     Redundancy for chassis platforms with dual supervisors | Optional.
@@ -124164,6 +127934,7 @@ class EosDesigns(EosDesignsRootModel):
             self,
             *,
             aaa_settings: AaaSettings | UndefinedType = Undefined,
+            aaa_settings_profiles: AaaSettingsProfiles | UndefinedType = Undefined,
             address_locking_settings: AddressLockingSettings | UndefinedType = Undefined,
             application_classification: EosCliConfigGen.ApplicationTrafficRecognition | UndefinedType = Undefined,
             avd_design_future: AvdDesignFuture | UndefinedType = Undefined,
@@ -124333,7 +128104,7 @@ class EosDesigns(EosDesignsRootModel):
             ptp_profiles: PtpProfiles | UndefinedType = Undefined,
             ptp_settings: PtpSettings | UndefinedType = Undefined,
             queue_monitor_length: QueueMonitorLength | UndefinedType = Undefined,
-            queue_monitor_streaming: EosCliConfigGen.QueueMonitorStreaming | UndefinedType = Undefined,
+            queue_monitor_streaming: QueueMonitorStreaming | UndefinedType = Undefined,
             redundancy: Redundancy | UndefinedType = Undefined,
             router_id_loopback_description: str | UndefinedType = Undefined,
             serial_number: str | UndefinedType | None = Undefined,
@@ -124403,6 +128174,19 @@ class EosDesigns(EosDesignsRootModel):
 
             Args:
                 aaa_settings: Subclass of AvdModel.
+                aaa_settings_profiles:
+                   List of AAA settings profiles that can be applied to devices using `aaa_settings_profile` under node
+                   definitions.
+                   Profiles support inheritance using `parent_profile`, allowing common AAA settings to be
+                   shared and selectively overridden per profile.
+                   Note: For TACACS and RADIUS, `vrfs` entries merge by
+                   `name` across global settings and the profile chain, with the most specific settings taking
+                   precedence.
+                   A defined `servers` list replaces the inherited list for that protocol; if omitted, the
+                   inherited list is retained.
+
+                   Subclass of AvdIndexedList with `AaaSettingsProfilesItem` items.
+                   Primary key is `profile` (`str`).
                 address_locking_settings: Subclass of AvdModel.
                 application_classification: Application traffic recognition configuration.
                 avd_design_future:
@@ -125138,30 +128922,54 @@ class EosDesigns(EosDesignsRootModel):
                    or using
                    `dot1x.authentication_failure.allow_access_list` under connected endpoints, network ports, and port
                    profiles.
-                   They will only be configured on devices where they are in use.
-
-                   The substitution is useful
-                   when assigning the same access-list on multiple interfaces where certain fields require unique
-                   values.
-                   When using substitution, the interface name will be appended to the ACL name.
+                   They can also be referenced using `dot1x.aaa.unresponsive.action.traffic_allow_ipv4_acl`
+                   under connected endpoints, network ports, and port profiles.
+                   Field substitution is not supported for
+                   `dot1x.aaa.unresponsive.action` references.
+                   They will only be configured on devices where they are
+                   in use.
+                   They can also be referenced using `management_eapi.vrfs[].ipv4_acl` when
+                   `avd_design_future.configure_management_eapi_ipv4_acl_from_catalog` is enabled.
+                   Field substitution
+                   is not supported for eAPI references.
+                   They can also be referenced using
+                   `ssh_settings.vrfs[].ipv4_acl` when
+                   `avd_design_future.configure_ssh_settings_vrfs_ipv4_acl_from_catalog` is enabled.
+                   Field substitution
+                   is not supported for `ssh_settings` references.
+                   They can also be referenced using
+                   `snmp_settings.vrfs[].ipv4_acl` when
+                   `avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog` is enabled.
+                   Field
+                   substitution is not supported for `snmp_settings` references.
+                   Monitor sessions can also reference
+                   these access-lists via `source_settings.access_group` or `session_settings.access_group` when
+                   `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled and the access-group
+                   `type` is `ip`.
+                   Field substitution is not supported for `monitor_sessions` references.
 
                    The
-                   "interface_ip" substitution field is resolved per interface type:
-                   - For SVIs: resolved from
-                   `ip_address`. If not set, `ip_address_virtual` is used as a fallback.
-                   - For network services L3
-                   interfaces: resolved from the node's entry in `ip_addresses`.
-                   - For network services L3 port-
-                   channels: resolved from `ip_address`.
-                   - For node type L3 interfaces and L3 port-channels: resolved
-                   from `ip_address`. If set to "dhcp" and `dhcp_ip` is set for the interface, `dhcp_ip` is used.
-                   If
-                   the required field is not set, the substitution will fail with an error.
+                   substitution is useful when assigning the same access-list on multiple interfaces where certain
+                   fields require unique values.
+                   When using substitution, the interface name will be appended to the
+                   ACL name.
 
-                   The "peer_ip" substitution
-                   field is resolved per interface type:
-                   - For SVIs: not supported. Substitution will fail with an
-                   error if used.
+                   The "interface_ip" substitution field is resolved per interface type:
+                   - For SVIs:
+                   resolved from `ip_address`. If not set, `ip_address_virtual` is used as a fallback.
+                   - For network
+                   services L3 interfaces: resolved from the node's entry in `ip_addresses`.
+                   - For network services L3
+                   port-channels: resolved from `ip_address`.
+                   - For node type L3 interfaces and L3 port-channels:
+                   resolved from `ip_address`. If set to "dhcp" and `dhcp_ip` is set for the interface, `dhcp_ip` is
+                   used.
+                   If the required field is not set, the substitution will fail with an error.
+
+                   The "peer_ip"
+                   substitution field is resolved per interface type:
+                   - For SVIs: not supported. Substitution will fail
+                   with an error if used.
                    - For network services L3 interfaces and L3 port-channels: not supported.
                    Substitution will fail with an error if used.
                    - For node type L3 interfaces and L3 port-channels:
@@ -125186,9 +128994,10 @@ class EosDesigns(EosDesignsRootModel):
                    IPv4 standard access-lists catalog.
                    These access-lists will only be configured on devices where they
                    are in use.
+                   Field substitution is not supported.
 
-                   Subclass of AvdIndexedList with `Ipv4StandardAclsItem` items. Primary key is `name`
-                   (`str`).
+                   Subclass of AvdIndexedList with
+                   `Ipv4StandardAclsItem` items. Primary key is `name` (`str`).
                 ipv6_acls:
                    IPv6 extended access-lists supporting substitution on certain fields.
                    These access-lists can be
@@ -125307,11 +129116,15 @@ class EosDesigns(EosDesignsRootModel):
                 mac_acls:
                    MAC access-lists.
                    These can be referenced under `network_ports/connected_endpoints`.
-                   A MAC ACL is
-                   only configured when it is referenced.
+                   Monitor
+                   sessions can also reference MAC access-lists via `source_settings.access_group` or
+                   `session_settings.access_group` when
+                   `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled and the access-group
+                   `type` is `mac`.
+                   A MAC ACL is only configured when it is referenced.
 
-                   Subclass of AvdIndexedList with `MacAclsItem` items. Primary
-                   key is `name` (`str`).
+                   Subclass of AvdIndexedList
+                   with `MacAclsItem` items. Primary key is `name` (`str`).
                 mac_address_table: mac_address_table
                 management_eapi:
                    Default is HTTPS management eAPI enabled.
@@ -125720,16 +129533,24 @@ class EosDesigns(EosDesignsRootModel):
                    Leafs within a POD (One l3ls topology).
                 port_profiles:
                    Optional profiles to share common settings for connected_endpoints and/or network_ports.
-                   Keys are
-                   the same used under endpoints adapters. Keys defined under endpoints adapters take precedence.
-                   Subclass of AvdIndexedList with `PortProfilesItem` items. Primary key is `profile` (`str`).
+                   Profiles
+                   support the shared settings of connected endpoint adapters and network ports.
+                   The per-port keys
+                   `switches`, `switch_ports`, `endpoint_ports`, `descriptions`, `switch_ipv4_addresses` and the
+                   adapter `subinterfaces` cannot be set in profiles.
+                   Keys defined under connected endpoint adapters or
+                   network ports take precedence.
+
+
+                   Subclass of AvdIndexedList with `PortProfilesItem` items. Primary
+                   key is `profile` (`str`).
                 ptp_profiles: Subclass of AvdIndexedList with `PtpProfilesItem` items. Primary key is `profile` (`str`).
                 ptp_settings:
                    Common PTP settings.
 
                    Subclass of AvdModel.
                 queue_monitor_length: Subclass of AvdModel.
-                queue_monitor_streaming: queue_monitor_streaming
+                queue_monitor_streaming: Subclass of AvdModel.
                 redundancy:
                    Redundancy for chassis platforms with dual supervisors | Optional.
 
