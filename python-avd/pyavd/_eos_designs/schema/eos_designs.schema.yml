@@ -540,6 +540,19 @@ keys:
           If the referenced ACL is a standard ACL, use `management_eapi.vrfs[].ipv4_standard_acl`
           instead.'
         default: false
+      configure_snmp_settings_vrfs_ipv4_acl_from_catalog:
+        type: bool
+        description: 'Available from AVD 6.6.0.
+
+          Configure ACLs referenced by `snmp_settings.vrfs[].ipv4_acl` from `ipv4_acls`.
+
+          Applies to all VRFs where `snmp_settings.vrfs[].enable` is set.
+
+          An error will be raised if the referenced ACL is not defined under `ipv4_acls`.
+
+          If the referenced ACL is a standard ACL, use `snmp_settings.vrfs[].ipv4_standard_acl`
+          instead.'
+        default: false
       consistent_uplink_vlans:
         type: bool
         description: 'Available from AVD 6.2.0.
@@ -706,6 +719,16 @@ keys:
 
           Configure the referenced ACL definition from `ipv4_acls` for access groups
           of type `ip`.'
+        default: false
+      configure_monitor_session_mac_acl_from_catalog:
+        type: bool
+        description: 'Available from AVD 6.6.0.
+
+          When enabled, raise an error if a monitor-session access group of type `mac`
+          references an ACL missing from `mac_acls`.
+
+          Configure the referenced ACL definition from `mac_acls` for access groups
+          of type `mac`.'
         default: false
       configure_ssh_settings_vrfs_ipv4_acl_from_catalog:
         type: bool
@@ -1430,8 +1453,8 @@ keys:
                 required: true
                 description: 'List of switch interfaces.
 
-                  The lists `endpoint_ports`, `switch_ports`, and `switches` must
-                  have the same length.
+                  The lists `endpoint_ports`, `switch_ports`, `switches`, and `switch_ipv4_addresses`
+                  (when used) must have the same length.
 
                   '
                 items:
@@ -1442,8 +1465,8 @@ keys:
                 required: true
                 description: 'List of switches.
 
-                  The lists `endpoint_ports`, `switch_ports`, and `switches` must
-                  have the same length.
+                  The lists `endpoint_ports`, `switch_ports`, `switches`, and `switch_ipv4_addresses`
+                  (when used) must have the same length.
 
                   '
                 items:
@@ -1454,8 +1477,8 @@ keys:
                 description: 'Endpoint ports is used for description, required unless
                   `description` or `descriptions` is set.
 
-                  The lists `endpoint_ports`, `switch_ports`, `descriptions` and `switches`
-                  must have the same length.
+                  The lists `endpoint_ports`, `switch_ports`, `descriptions`, `switches`,
+                  and `switch_ipv4_addresses` (when used) must have the same length.
 
                   Each list item is one switchport.
 
@@ -1476,6 +1499,17 @@ keys:
                   \ - `port_channel_id`: The port-channel number for the switch."
                 items:
                   type: str
+              switch_ipv4_addresses:
+                type: list
+                description: 'List of IPv4 addresses for the switch ports.
+
+                  Required with `mode: routed` and not supported with other modes.
+
+                  The lists `switch_ipv4_addresses`, `switch_ports`, and `switches`
+                  must have the same length.'
+                items:
+                  type: str
+                  description: IPv4 address with prefix length, for example `10.0.0.0/31`.
               subinterfaces:
                 type: list
                 description: 'L2 Subinterfaces
@@ -2660,6 +2694,9 @@ keys:
 
               ACT does not provide direct Internet access to cloudeos or veos devices
               by default.'
+          act_legacy_eos_versioning:
+            type: bool
+            description: Set the ACT `legacy_eos_versioning` topology setting.
           act_ensure_eapi_access:
             type: bool
             description: 'Ensures eAPI remains accessible for automation and testing
@@ -4269,6 +4306,11 @@ keys:
       or using `dot1x.authentication_failure.allow_access_list` under connected endpoints,
       network ports, and port profiles.
 
+      They can also be referenced using `dot1x.aaa.unresponsive.action.traffic_allow_ipv4_acl`
+      under connected endpoints, network ports, and port profiles.
+
+      Field substitution is not supported for `dot1x.aaa.unresponsive.action` references.
+
       They will only be configured on devices where they are in use.
 
       They can also be referenced using `management_eapi.vrfs[].ipv4_acl` when `avd_design_future.configure_management_eapi_ipv4_acl_from_catalog`
@@ -4280,6 +4322,11 @@ keys:
       is enabled.
 
       Field substitution is not supported for `ssh_settings` references.
+
+      They can also be referenced using `snmp_settings.vrfs[].ipv4_acl` when `avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog`
+      is enabled.
+
+      Field substitution is not supported for `snmp_settings` references.
 
       Monitor sessions can also reference these access-lists via `source_settings.access_group`
       or `session_settings.access_group` when `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog`
@@ -4881,6 +4928,10 @@ keys:
     description: 'MAC access-lists.
 
       These can be referenced under `network_ports/connected_endpoints`.
+
+      Monitor sessions can also reference MAC access-lists via `source_settings.access_group`
+      or `session_settings.access_group` when `avd_design_future.configure_monitor_session_mac_acl_from_catalog`
+      is enabled and the access-group `type` is `mac`.
 
       A MAC ACL is only configured when it is referenced.'
     items:
@@ -5519,6 +5570,20 @@ keys:
             of the `range_expand` syntax, see the [`arista.avd.range_expand` documentation](../../../../../../docs/plugins/Filter_plugins/range_expand.md).\n"
           items:
             type: str
+        switch_ipv4_addresses:
+          type: list
+          description: 'List of IPv4 addresses for the switch ports.
+
+            Required with `mode: routed` and not supported with other modes.
+
+            The list must contain one address per port of the expanded `switch_ports`,
+            in the same order.
+
+            The entry should target a single switch, because the same addresses are
+            otherwise configured on every matching switch.'
+          items:
+            type: str
+            description: IPv4 address with prefix length, for example `10.0.0.0/31`.
         description:
           type: str
           description: "Description or description template to be used on all ports.\nThis
@@ -8355,8 +8420,21 @@ keys:
           \ An error will be raised if inband management is not configured for the
           device.\n- `use_default_mgmt_method_vrf` will configure the VRF for NTP
           server(s) and local-interface for NTP depending on the value of `default_mgmt_method`.\n-
-          Any other string will be used directly as the VRF name but local interface
-          must be set with `custom_structured_configuration_ntp` if needed."
+          Any other string will be used directly as the VRF name. Use `local_interface`
+          to set the NTP local interface when using a custom VRF."
+      local_interface:
+        type: str
+        description: 'Override the NTP local interface. When set, this value takes
+          precedence over the automatically selected local interface for the VRF configured
+          under `server_vrf`.
+
+
+          This can be used to:
+
+          - Set an arbitrary L3 interface as the NTP source when using a custom VRF.
+
+          - Override the auto-selected local interface when using predefined VRF keywords
+          like `use_mgmt_interface_vrf` or `use_inband_mgmt_vrf`.'
       set_first_ntp_server_as_preferred:
         type: bool
         description: 'If ''true'', AVD marks the first entry under ''ntp_settings.servers''
@@ -10498,8 +10576,13 @@ keys:
     description: 'Optional profiles to share common settings for connected_endpoints
       and/or network_ports.
 
-      Keys are the same used under endpoints adapters. Keys defined under endpoints
-      adapters take precedence.
+      Profiles support the shared settings of connected endpoint adapters and network
+      ports.
+
+      The per-port keys `switches`, `switch_ports`, `endpoint_ports`, `descriptions`,
+      `switch_ipv4_addresses` and the adapter `subinterfaces` cannot be set in profiles.
+
+      Keys defined under connected endpoint adapters or network ports take precedence.
 
       '
     items:
@@ -10963,7 +11046,30 @@ keys:
                 this setting will take precedence.'
             ipv4_acl:
               type: str
-              description: IPv4 access-list name.
+              description: 'IPv4 extended access-list name.
+
+                Requires `enable` to be explicitly set to `true` or `false`, otherwise
+                this ACL is not configured.
+
+                When `avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog`
+                is enabled, the access-list must be defined under `ipv4_acls`.
+
+                Otherwise, no catalog entry is required.
+
+                An error will be raised if both `ipv4_acl` and `ipv4_standard_acl`
+                are set.
+
+                Field substitution is not supported for SNMP references.'
+            ipv4_standard_acl:
+              type: str
+              description: 'IPv4 standard access-list name. The access-list must be
+                defined under `ipv4_standard_acls`.
+
+                Requires `enable` to be explicitly set to `true` or `false`, otherwise
+                this ACL is not configured.
+
+                An error will be raised if both `ipv4_acl` and `ipv4_standard_acl`
+                are set.'
             ipv6_acl:
               type: str
               description: IPv6 access-list name.
@@ -12675,7 +12781,14 @@ $defs:
         - dot1q-tunnel
         - trunk
         - trunk phone
-        description: Interface mode.
+        - routed
+        description: "Interface mode.\n`routed` configures a routed port in the default
+          VRF with the addresses from `switch_ipv4_addresses`.\nRouted ports are only
+          supported on non-WAN nodes with:\n  - `underlay_router: true`\n  - `overlay_routing_protocol:
+          none`\n  - `underlay_routing_protocol` set to `ebgp` or `ospf`\n  - `uplink_type`
+          set to `p2p` or `p2p-vrfs`\n  - `underlay_routing_protocol: ebgp` not combined
+          with `underlay_ipv6_numbered: true`\nL3 port-channels, L3 subinterfaces,
+          and L2 settings that do not apply to routed ports are not supported."
       mtu:
         type: int
         min: 68
@@ -12857,14 +12970,14 @@ $defs:
               '
       dot1x:
         type: dict
-        $ref: eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x
+        description: 802.1x
         keys:
           authentication_failure:
             type: dict
-            $ref: eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/authentication_failure
             keys:
               allow_access_list:
                 type: str
+                $ref: eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/authentication_failure/keys/allow_access_list
                 description: 'Name of the IPv4 and/or IPv6 extended access list to
                   apply to unauthenticated traffic.
 
@@ -12873,6 +12986,115 @@ $defs:
 
                   On EOS, the access list is only applied when `dot1x.mac_based_access_list`
                   is enabled on the interface.'
+              action:
+                type: str
+                $ref: eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/authentication_failure/keys/action
+              allow_vlan:
+                type: int
+                $ref: eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/authentication_failure/keys/allow_vlan
+          port_control:
+            type: str
+            $ref: eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/port_control
+          port_control_force_authorized_phone:
+            type: bool
+            $ref: eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/port_control_force_authorized_phone
+          reauthentication:
+            type: bool
+            $ref: eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/reauthentication
+          pae:
+            type: dict
+            $ref: eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/pae
+          host_mode:
+            type: dict
+            $ref: eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/host_mode
+          mac_based_authentication:
+            type: dict
+            $ref: eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/mac_based_authentication
+          mac_based_access_list:
+            type: bool
+            $ref: eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/mac_based_access_list
+          timeout:
+            type: dict
+            $ref: eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/timeout
+          reauthorization_request_limit:
+            type: int
+            $ref: eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/reauthorization_request_limit
+          unauthorized:
+            type: dict
+            $ref: eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/unauthorized
+          eapol:
+            type: dict
+            $ref: eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/eapol
+          aaa:
+            type: dict
+            keys:
+              unresponsive:
+                type: dict
+                description: Configure AAA timeout options.
+                keys:
+                  action:
+                    type: dict
+                    description: Set action for supplicant when AAA times out.
+                    keys:
+                      traffic_allow_ipv4_acl:
+                        type: str
+                        description: 'Name of the IPv4 extended access-list to apply
+                          when AAA times out.
+
+                          The access-list must be defined under `ipv4_acls` and its
+                          definition is configured on devices where it is referenced.
+
+                          Field substitution is not supported for `dot1x.aaa.unresponsive.action`
+                          references.
+
+                          Mutually exclusive with `traffic_allow_ipv4_standard_acl`
+                          or deprecated `traffic_allow_access_list`.
+
+                          Setting both raises an error.'
+                      traffic_allow_ipv4_standard_acl:
+                        type: str
+                        description: 'Name of the IPv4 standard access-list to apply
+                          when AAA times out.
+
+                          The access-list must be defined under `ipv4_standard_acls`
+                          and its definition is configured on devices where it is
+                          referenced.
+
+                          Field substitution is not supported for `dot1x.aaa.unresponsive.action`
+                          references.
+
+                          Mutually exclusive with `traffic_allow_ipv4_acl` or `traffic_allow_access_list`.
+
+                          Setting both raises an error.'
+                      traffic_allow_access_list:
+                        type: str
+                        $ref: eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/aaa/keys/unresponsive/keys/action/keys/traffic_allow_access_list
+                        deprecation:
+                          warning: true
+                          removed: false
+                          remove_in_version: 7.0.0
+                          new_key: traffic_allow_ipv4_acl or traffic_allow_ipv4_standard_acl
+                      apply_alternate:
+                        type: bool
+                        $ref: eos_cli_config_gen#/keys/dot1x/keys/aaa/keys/unresponsive/keys/action/keys/apply_alternate
+                      traffic_allow_vlan:
+                        type: int
+                        $ref: eos_cli_config_gen#/keys/dot1x/keys/aaa/keys/unresponsive/keys/action/keys/traffic_allow_vlan
+                      apply_cached_results:
+                        type: bool
+                        $ref: eos_cli_config_gen#/keys/dot1x/keys/aaa/keys/unresponsive/keys/phone_action/keys/apply_cached_results
+                      cached_results_timeout:
+                        type: dict
+                        $ref: eos_cli_config_gen#/keys/dot1x/keys/aaa/keys/unresponsive/keys/phone_action/keys/cached_results_timeout
+                      traffic_allow:
+                        type: bool
+                        $ref: eos_cli_config_gen#/keys/dot1x/keys/aaa/keys/unresponsive/keys/phone_action/keys/traffic_allow
+                  eap_response:
+                    type: str
+                    $ref: eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/aaa/keys/unresponsive/keys/eap_response
+                  phone_action:
+                    type: dict
+                    $ref: eos_cli_config_gen#/keys/ethernet_interfaces/items/keys/dot1x/keys/aaa/keys/unresponsive/keys/phone_action
       address_locking:
         type: dict
         description: Address locking settings applied on the port.
@@ -13543,9 +13765,13 @@ $defs:
               keys:
                 type:
                   type: str
-                  description: When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog`
+                  description: 'When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog`
                     is enabled, access groups of type `ip` configure the referenced
                     ACL from `ipv4_acls`.
+
+                    When `avd_design_future.configure_monitor_session_mac_acl_from_catalog`
+                    is enabled, access groups of type `mac` configure the referenced
+                    ACL from `mac_acls`.'
                   valid_values:
                   - ip
                   - ipv6
@@ -13573,9 +13799,13 @@ $defs:
               keys:
                 type:
                   type: str
-                  description: When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog`
+                  description: 'When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog`
                     is enabled, access groups of type `ip` configure the referenced
                     ACL from `ipv4_acls`.
+
+                    When `avd_design_future.configure_monitor_session_mac_acl_from_catalog`
+                    is enabled, access groups of type `mac` configure the referenced
+                    ACL from `mac_acls`.'
                   valid_values:
                   - ip
                   - ipv6
@@ -17910,6 +18140,14 @@ $defs:
               - third-party
               - tools-server
               - veos
+            act_instance_type:
+              type: str
+              description: ACT instance type to use for the ACT `instance_type`. ACT
+                uses `medium` by default for all node types.
+              valid_values:
+              - medium
+              - large
+              - xlarge
         structured_config:
           type: dict
           relaxed_validation: true

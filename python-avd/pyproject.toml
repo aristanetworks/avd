@@ -41,7 +41,7 @@ repository = "https://github.com/aristanetworks/avd"
 
 [project.optional-dependencies]
 ansible = [
-    "ansible-core>=2.16.0,<2.23.0",
+    "ansible-core>=2.16.0,<2.23.0,!=2.17.*,!=2.19.*",
     "pyavd[ansible-collection]",
 ]
 ansible-collection = [
