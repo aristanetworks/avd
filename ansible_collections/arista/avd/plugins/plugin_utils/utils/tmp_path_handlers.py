@@ -88,3 +88,29 @@ def get_tmp_paths(tmp_dir: str, clean: bool = False) -> tuple[Path, Path]:
             path.mkdir(parents=True, exist_ok=True)
 
     return templated_path, validated_path
+
+
+def get_validated_inputs_path(tmp_dir: str, hostname: str) -> Path:
+    """
+    Locate inputs written by validate_inputs and raise when the required file is missing.
+
+    Args:
+        tmp_dir: Path to the AVD temporary directory.
+        hostname: Inventory hostname.
+
+    Returns:
+        Path to the host's validated inputs JSON file.
+
+    Raises:
+        FileNotFoundError: If the host's validated inputs file is missing.
+    """
+    _templated_path, validated_path = get_tmp_paths(tmp_dir)
+    file_path = validated_path / f"{hostname}.json"
+    if not file_path.exists():
+        msg = (
+            f"Missing validated inputs for host '{hostname}'. "
+            "Ensure the 'arista.avd.validate_inputs' task ran successfully for this host and that no validation errors occurred."
+        )
+        raise FileNotFoundError(msg)
+
+    return file_path

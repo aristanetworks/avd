@@ -21676,6 +21676,1140 @@ class EosDesigns(EosDesignsRootModel):
 
                 """
 
+    class DigitalTwinActCustomConfiguration(AvdModel):
+        """Subclass of AvdModel."""
+
+        class Settings(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"legacy_eos_versioning": {"type": bool}}
+            _allow_other_keys: ClassVar[bool] = True
+            legacy_eos_versioning: bool | None
+
+            if TYPE_CHECKING:
+
+                def __init__(self, *, legacy_eos_versioning: bool | UndefinedType | None = Undefined) -> None:
+                    """
+                    Settings.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        legacy_eos_versioning: legacy_eos_versioning
+
+                    """
+
+        class Veos(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {
+                "username": {"type": str},
+                "password": {"type": str},
+                "version": {"type": str},
+                "switchport_default_mode_routed": {"type": bool},
+                "internet_access": {"type": bool},
+            }
+            _allow_other_keys: ClassVar[bool] = True
+            username: str
+            """Username of the user created at deployment time on all `veos` nodes. Can not be set to `root`."""
+            password: str
+            """Password of the user created at deployment time on all `veos` nodes."""
+            version: str | None
+            """EOS version."""
+            switchport_default_mode_routed: bool | None
+            """
+            Set `switchport default mode` for all ports to `routed` by default.
+            Defaults to "False" on ACT.
+            """
+            internet_access: bool | None
+            """
+            Deploy all `veos` nodes with direct access to the Internet via an internal `cloud` network
+            interface.
+            Enabling internet access reserves the IP address range 100.127.255.252/30 for internal
+            usage.
+            Defaults to "False" on ACT.
+            """
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    username: str | UndefinedType = Undefined,
+                    password: str | UndefinedType = Undefined,
+                    version: str | UndefinedType | None = Undefined,
+                    switchport_default_mode_routed: bool | UndefinedType | None = Undefined,
+                    internet_access: bool | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    Veos.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        username: Username of the user created at deployment time on all `veos` nodes. Can not be set to `root`.
+                        password: Password of the user created at deployment time on all `veos` nodes.
+                        version: EOS version.
+                        switchport_default_mode_routed:
+                           Set `switchport default mode` for all ports to `routed` by default.
+                           Defaults to "False" on ACT.
+                        internet_access:
+                           Deploy all `veos` nodes with direct access to the Internet via an internal `cloud` network
+                           interface.
+                           Enabling internet access reserves the IP address range 100.127.255.252/30 for internal
+                           usage.
+                           Defaults to "False" on ACT.
+
+                    """
+
+        class Cloudeos(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"username": {"type": str}, "password": {"type": str}, "version": {"type": str}, "internet_access": {"type": bool}}
+            _allow_other_keys: ClassVar[bool] = True
+            username: str
+            """Username of the user created at deployment time on all `cloudeos` nodes. Can not be set to `root`."""
+            password: str
+            """Password of the user created at deployment time on all `cloudeos` nodes."""
+            version: str | None
+            """EOS version."""
+            internet_access: bool | None
+            """
+            Deploy all `cloudeos` nodes with direct access to the Internet via an internal `cloud` network
+            interface.
+            Enabling internet access reserves the IP address range 100.127.255.252/30 for internal
+            usage.
+            Defaults to "False" on ACT.
+            """
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    username: str | UndefinedType = Undefined,
+                    password: str | UndefinedType = Undefined,
+                    version: str | UndefinedType | None = Undefined,
+                    internet_access: bool | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    Cloudeos.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        username: Username of the user created at deployment time on all `cloudeos` nodes. Can not be set to `root`.
+                        password: Password of the user created at deployment time on all `cloudeos` nodes.
+                        version: EOS version.
+                        internet_access:
+                           Deploy all `cloudeos` nodes with direct access to the Internet via an internal `cloud` network
+                           interface.
+                           Enabling internet access reserves the IP address range 100.127.255.252/30 for internal
+                           usage.
+                           Defaults to "False" on ACT.
+
+                    """
+
+        class Cvp(AvdModel):
+            """Subclass of AvdModel."""
+
+            Instance: TypeAlias = Literal["singlenode"]
+            _fields: ClassVar[dict] = {"username": {"type": str}, "password": {"type": str}, "version": {"type": str}, "instance": {"type": str}}
+            _allow_other_keys: ClassVar[bool] = True
+            username: str
+            """Username of the user created at deployment time on all `cvp` nodes. Can not be set to `cvpadmin`."""
+            password: str
+            """Password of the user created at deployment time on all `cvp` nodes."""
+            version: str | None
+            """CVP version."""
+            instance: Instance | None
+            """
+            CVP deployment mode.
+            Defaults to "singlenode" on ACT.
+            """
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    username: str | UndefinedType = Undefined,
+                    password: str | UndefinedType = Undefined,
+                    version: str | UndefinedType | None = Undefined,
+                    instance: Instance | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    Cvp.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        username: Username of the user created at deployment time on all `cvp` nodes. Can not be set to `cvpadmin`.
+                        password: Password of the user created at deployment time on all `cvp` nodes.
+                        version: CVP version.
+                        instance:
+                           CVP deployment mode.
+                           Defaults to "singlenode" on ACT.
+
+                    """
+
+        class Generic(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"username": {"type": str}, "password": {"type": str}, "version": {"type": str}}
+            _allow_other_keys: ClassVar[bool] = True
+            username: str
+            """Username of the user created at deployment time on all `generic` nodes. Can not be set to `root`."""
+            password: str
+            """Password of the user created at deployment time on all `generic` nodes."""
+            version: str | None
+            """Release version."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    username: str | UndefinedType = Undefined,
+                    password: str | UndefinedType = Undefined,
+                    version: str | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    Generic.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        username: Username of the user created at deployment time on all `generic` nodes. Can not be set to `root`.
+                        password: Password of the user created at deployment time on all `generic` nodes.
+                        version: Release version.
+
+                    """
+
+        class ThirdParty(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"username": {"type": str}, "password": {"type": str}, "version": {"type": str}}
+            _allow_other_keys: ClassVar[bool] = True
+            username: str
+            """
+            Username of the user created at deployment time on all `third-party` nodes. Can not be set to
+            `root`.
+            """
+            password: str
+            """Password of the user created at deployment time on all `third-party` nodes."""
+            version: str | None
+            """Release version."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    username: str | UndefinedType = Undefined,
+                    password: str | UndefinedType = Undefined,
+                    version: str | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    ThirdParty.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        username:
+                           Username of the user created at deployment time on all `third-party` nodes. Can not be set to
+                           `root`.
+                        password: Password of the user created at deployment time on all `third-party` nodes.
+                        version: Release version.
+
+                    """
+
+        class ToolsServer(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"username": {"type": str}, "password": {"type": str}, "version": {"type": str}}
+            _allow_other_keys: ClassVar[bool] = True
+            username: str
+            """
+            Username of the user created at deployment time on all `tools-server` nodes. Can not be set to
+            `root`.
+            """
+            password: str
+            """Password of the user created at deployment time on all `tools-server` nodes."""
+            version: str | None
+            """Release version."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    username: str | UndefinedType = Undefined,
+                    password: str | UndefinedType = Undefined,
+                    version: str | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    ToolsServer.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        username:
+                           Username of the user created at deployment time on all `tools-server` nodes. Can not be set to
+                           `root`.
+                        password: Password of the user created at deployment time on all `tools-server` nodes.
+                        version: Release version.
+
+                    """
+
+        class Dmf(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"password": {"type": str}, "version": {"type": str}}
+            _allow_other_keys: ClassVar[bool] = True
+            password: str
+            """Password of the `admin` user created at deployment time on all DMF controller nodes."""
+            version: str | None
+            """DMF release version."""
+
+            if TYPE_CHECKING:
+
+                def __init__(self, *, password: str | UndefinedType = Undefined, version: str | UndefinedType | None = Undefined) -> None:
+                    """
+                    Dmf.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        password: Password of the `admin` user created at deployment time on all DMF controller nodes.
+                        version: DMF release version.
+
+                    """
+
+        class Nodes(AvdModel):
+            """Subclass of AvdModel."""
+
+            class VeosItem(AvdModel):
+                """Subclass of AvdModel."""
+
+                class Ports(AvdList[str]):
+                    """Subclass of AvdList with `str` items."""
+
+                Ports._item_type = str
+
+                InstanceType: TypeAlias = Literal["medium", "large", "xlarge"]
+                _fields: ClassVar[dict] = {
+                    "name": {"type": str},
+                    "device_model": {"type": str},
+                    "version": {"type": str},
+                    "ip_addr": {"type": str},
+                    "system_mac_address": {"type": str},
+                    "serial_number": {"type": str},
+                    "ztp": {"type": bool},
+                    "internet_access": {"type": bool},
+                    "ports": {"type": Ports},
+                    "instance_type": {"type": str},
+                }
+                _allow_other_keys: ClassVar[bool] = True
+                name: str
+                """Name of the node. Must be unique across all nodes (of all types)."""
+                device_model: str | None
+                """Device model (SKU)."""
+                version: str | None
+                """
+                EOS version.
+                Overrides node-type version set by `veos.version`.
+                """
+                ip_addr: str | None
+                """IPv4 management address to be assigned to the node at deployment time."""
+                system_mac_address: str | None
+                """
+                Node's system MAC address (defaults on ACT to a randomly generated value).
+                Must be defined as Colon-
+                hexadecimal notation (e.g. ab:cd:ef:12:34:56).
+                """
+                serial_number: str | None
+                """Node's serial number (defaults on ACT to a randomly generated value)."""
+                ztp: bool | None
+                """Deploy node in ZTP mode."""
+                internet_access: bool | None
+                """
+                Grant direct access to the Internet via an internal `cloud` network interface.
+                Overrides node-type
+                version set by `veos.internet_access`.
+                """
+                ports: Ports
+                """
+                List of interfaces/ports, or interface ranges, defined for the veos node.
+
+                Subclass of AvdList with
+                `str` items.
+                """
+                instance_type: InstanceType | None
+                """Instance size of the node."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        name: str | UndefinedType = Undefined,
+                        device_model: str | UndefinedType | None = Undefined,
+                        version: str | UndefinedType | None = Undefined,
+                        ip_addr: str | UndefinedType | None = Undefined,
+                        system_mac_address: str | UndefinedType | None = Undefined,
+                        serial_number: str | UndefinedType | None = Undefined,
+                        ztp: bool | UndefinedType | None = Undefined,
+                        internet_access: bool | UndefinedType | None = Undefined,
+                        ports: Ports | UndefinedType = Undefined,
+                        instance_type: InstanceType | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        VeosItem.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            name: Name of the node. Must be unique across all nodes (of all types).
+                            device_model: Device model (SKU).
+                            version:
+                               EOS version.
+                               Overrides node-type version set by `veos.version`.
+                            ip_addr: IPv4 management address to be assigned to the node at deployment time.
+                            system_mac_address:
+                               Node's system MAC address (defaults on ACT to a randomly generated value).
+                               Must be defined as Colon-
+                               hexadecimal notation (e.g. ab:cd:ef:12:34:56).
+                            serial_number: Node's serial number (defaults on ACT to a randomly generated value).
+                            ztp: Deploy node in ZTP mode.
+                            internet_access:
+                               Grant direct access to the Internet via an internal `cloud` network interface.
+                               Overrides node-type
+                               version set by `veos.internet_access`.
+                            ports:
+                               List of interfaces/ports, or interface ranges, defined for the veos node.
+
+                               Subclass of AvdList with
+                               `str` items.
+                            instance_type: Instance size of the node.
+
+                        """
+
+            class Veos(AvdIndexedList[str, VeosItem]):
+                """Subclass of AvdIndexedList with `VeosItem` items. Primary key is `name` (`str`)."""
+
+                _primary_key: ClassVar[str] = "name"
+
+            Veos._item_type = VeosItem
+
+            class CloudeosItem(AvdModel):
+                """Subclass of AvdModel."""
+
+                InstanceType: TypeAlias = Literal["medium", "large", "xlarge"]
+                _fields: ClassVar[dict] = {
+                    "name": {"type": str},
+                    "device_model": {"type": str},
+                    "version": {"type": str},
+                    "ip_addr": {"type": str},
+                    "system_mac_address": {"type": str},
+                    "serial_number": {"type": str},
+                    "ztp": {"type": bool},
+                    "ztx_mode": {"type": bool},
+                    "internet_access": {"type": bool},
+                    "instance_type": {"type": str},
+                }
+                _allow_other_keys: ClassVar[bool] = True
+                name: str
+                """Name of the node. Must be unique across all nodes (of all types)."""
+                device_model: str | None
+                """Device model (SKU)."""
+                version: str | None
+                """
+                EOS version.
+                Overrides node-type version set by `cloudeos.version`.
+                """
+                ip_addr: str | None
+                """IPv4 management address to be assigned to the node at deployment time."""
+                system_mac_address: str | None
+                """
+                Node's system MAC address (defaults on ACT to a randomly generated value).
+                Must be defined as Colon-
+                hexadecimal notation (e.g. ab:cd:ef:12:34:56).
+                """
+                serial_number: str | None
+                """Node's serial number (defaults on ACT to a randomly generated value)."""
+                ztp: bool | None
+                """Deploy node in ZTP mode."""
+                ztx_mode: bool | None
+                """Enable ZTX commands on cloudeos node."""
+                internet_access: bool | None
+                """
+                Grant direct access to the Internet via an internal `cloud` network interface.
+                Overrides node-type
+                version set by `cloudeos.internet_access`.
+                """
+                instance_type: InstanceType | None
+                """Instance size of the node."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        name: str | UndefinedType = Undefined,
+                        device_model: str | UndefinedType | None = Undefined,
+                        version: str | UndefinedType | None = Undefined,
+                        ip_addr: str | UndefinedType | None = Undefined,
+                        system_mac_address: str | UndefinedType | None = Undefined,
+                        serial_number: str | UndefinedType | None = Undefined,
+                        ztp: bool | UndefinedType | None = Undefined,
+                        ztx_mode: bool | UndefinedType | None = Undefined,
+                        internet_access: bool | UndefinedType | None = Undefined,
+                        instance_type: InstanceType | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        CloudeosItem.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            name: Name of the node. Must be unique across all nodes (of all types).
+                            device_model: Device model (SKU).
+                            version:
+                               EOS version.
+                               Overrides node-type version set by `cloudeos.version`.
+                            ip_addr: IPv4 management address to be assigned to the node at deployment time.
+                            system_mac_address:
+                               Node's system MAC address (defaults on ACT to a randomly generated value).
+                               Must be defined as Colon-
+                               hexadecimal notation (e.g. ab:cd:ef:12:34:56).
+                            serial_number: Node's serial number (defaults on ACT to a randomly generated value).
+                            ztp: Deploy node in ZTP mode.
+                            ztx_mode: Enable ZTX commands on cloudeos node.
+                            internet_access:
+                               Grant direct access to the Internet via an internal `cloud` network interface.
+                               Overrides node-type
+                               version set by `cloudeos.internet_access`.
+                            instance_type: Instance size of the node.
+
+                        """
+
+            class Cloudeos(AvdIndexedList[str, CloudeosItem]):
+                """Subclass of AvdIndexedList with `CloudeosItem` items. Primary key is `name` (`str`)."""
+
+                _primary_key: ClassVar[str] = "name"
+
+            Cloudeos._item_type = CloudeosItem
+
+            class CvpItem(AvdModel):
+                """Subclass of AvdModel."""
+
+                class ZtpDhcp(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    _fields: ClassVar[dict] = {"enabled": {"type": bool}}
+                    enabled: bool | None
+                    """Configure CVP as the DHCP server for automatic onboarding of switches in ZTP mode."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, enabled: bool | UndefinedType | None = Undefined) -> None:
+                            """
+                            ZtpDhcp.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                enabled: Configure CVP as the DHCP server for automatic onboarding of switches in ZTP mode.
+
+                            """
+
+                InstanceType: TypeAlias = Literal["medium", "large", "xlarge"]
+                _fields: ClassVar[dict] = {
+                    "name": {"type": str},
+                    "version": {"type": str},
+                    "ip_addr": {"type": str},
+                    "ztp_dhcp": {"type": ZtpDhcp},
+                    "auto_configuration": {"type": bool},
+                    "onboard_device": {"type": bool},
+                    "ntp_ip": {"type": str},
+                    "firstname": {"type": str},
+                    "lastname": {"type": str},
+                    "email": {"type": str},
+                    "instance_type": {"type": str},
+                }
+                _allow_other_keys: ClassVar[bool] = True
+                name: str
+                """Name of the node. Must be unique across all nodes (of all types)."""
+                version: str | None
+                """
+                EOS version.
+                Overrides node-type version set by `cvp.version`.
+                """
+                ip_addr: str | None
+                """IPv4 management address to be assigned to the node at deployment time."""
+                ztp_dhcp: ZtpDhcp
+                """Subclass of AvdModel."""
+                auto_configuration: bool | None
+                """Autoconfigure CVP during the initial provisioning."""
+                onboard_device: bool | None
+                """
+                Onboard veos devices to the CVP during the initial provisioning.
+                Defaults to `True` on ACT.
+                """
+                ntp_ip: str | None
+                """QFDN of the NTP server used by CVP."""
+                firstname: str | None
+                """
+                First name of user created for login account in CVP.
+                Defaults to `Act` on ACT.
+                """
+                lastname: str | None
+                """
+                Last name of user created for login account in CVP.
+                Defaults to `AutoConfig` on ACT.
+                """
+                email: str | None
+                """
+                Email address of user created for login account in CVP.
+                Defaults to 'auto_config_act@arista.com' on
+                ACT.
+                """
+                instance_type: InstanceType | None
+                """Instance size of the node."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        name: str | UndefinedType = Undefined,
+                        version: str | UndefinedType | None = Undefined,
+                        ip_addr: str | UndefinedType | None = Undefined,
+                        ztp_dhcp: ZtpDhcp | UndefinedType = Undefined,
+                        auto_configuration: bool | UndefinedType | None = Undefined,
+                        onboard_device: bool | UndefinedType | None = Undefined,
+                        ntp_ip: str | UndefinedType | None = Undefined,
+                        firstname: str | UndefinedType | None = Undefined,
+                        lastname: str | UndefinedType | None = Undefined,
+                        email: str | UndefinedType | None = Undefined,
+                        instance_type: InstanceType | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        CvpItem.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            name: Name of the node. Must be unique across all nodes (of all types).
+                            version:
+                               EOS version.
+                               Overrides node-type version set by `cvp.version`.
+                            ip_addr: IPv4 management address to be assigned to the node at deployment time.
+                            ztp_dhcp: Subclass of AvdModel.
+                            auto_configuration: Autoconfigure CVP during the initial provisioning.
+                            onboard_device:
+                               Onboard veos devices to the CVP during the initial provisioning.
+                               Defaults to `True` on ACT.
+                            ntp_ip: QFDN of the NTP server used by CVP.
+                            firstname:
+                               First name of user created for login account in CVP.
+                               Defaults to `Act` on ACT.
+                            lastname:
+                               Last name of user created for login account in CVP.
+                               Defaults to `AutoConfig` on ACT.
+                            email:
+                               Email address of user created for login account in CVP.
+                               Defaults to 'auto_config_act@arista.com' on
+                               ACT.
+                            instance_type: Instance size of the node.
+
+                        """
+
+            class Cvp(AvdIndexedList[str, CvpItem]):
+                """Subclass of AvdIndexedList with `CvpItem` items. Primary key is `name` (`str`)."""
+
+                _primary_key: ClassVar[str] = "name"
+
+            Cvp._item_type = CvpItem
+
+            class GenericItem(AvdModel):
+                """Subclass of AvdModel."""
+
+                InstanceType: TypeAlias = Literal["medium", "large", "xlarge"]
+                _fields: ClassVar[dict] = {"name": {"type": str}, "version": {"type": str}, "ip_addr": {"type": str}, "instance_type": {"type": str}}
+                _allow_other_keys: ClassVar[bool] = True
+                name: str
+                """Name of the node. Must be unique across all nodes (of all types)."""
+                version: str | None
+                """
+                Release version.
+                Overrides node-type version set by `generic.version`.
+                """
+                ip_addr: str
+                """IPv4 management address to be assigned to the node at deployment time."""
+                instance_type: InstanceType | None
+                """Instance size of the node."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        name: str | UndefinedType = Undefined,
+                        version: str | UndefinedType | None = Undefined,
+                        ip_addr: str | UndefinedType = Undefined,
+                        instance_type: InstanceType | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        GenericItem.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            name: Name of the node. Must be unique across all nodes (of all types).
+                            version:
+                               Release version.
+                               Overrides node-type version set by `generic.version`.
+                            ip_addr: IPv4 management address to be assigned to the node at deployment time.
+                            instance_type: Instance size of the node.
+
+                        """
+
+            class Generic(AvdIndexedList[str, GenericItem]):
+                """Subclass of AvdIndexedList with `GenericItem` items. Primary key is `name` (`str`)."""
+
+                _primary_key: ClassVar[str] = "name"
+
+            Generic._item_type = GenericItem
+
+            class ThirdPartyItem(AvdModel):
+                """Subclass of AvdModel."""
+
+                InstanceType: TypeAlias = Literal["medium", "large", "xlarge"]
+                _fields: ClassVar[dict] = {"name": {"type": str}, "version": {"type": str}, "ip_addr": {"type": str}, "instance_type": {"type": str}}
+                _allow_other_keys: ClassVar[bool] = True
+                name: str
+                """Name of the node. Must be unique across all nodes (of all types)."""
+                version: str | None
+                """
+                Release version.
+                Overrides node-type version set by `third-party.version`.
+                """
+                ip_addr: str
+                """IPv4 management address to be assigned to the node at deployment time."""
+                instance_type: InstanceType | None
+                """Instance size of the node."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        name: str | UndefinedType = Undefined,
+                        version: str | UndefinedType | None = Undefined,
+                        ip_addr: str | UndefinedType = Undefined,
+                        instance_type: InstanceType | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        ThirdPartyItem.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            name: Name of the node. Must be unique across all nodes (of all types).
+                            version:
+                               Release version.
+                               Overrides node-type version set by `third-party.version`.
+                            ip_addr: IPv4 management address to be assigned to the node at deployment time.
+                            instance_type: Instance size of the node.
+
+                        """
+
+            class ThirdParty(AvdIndexedList[str, ThirdPartyItem]):
+                """Subclass of AvdIndexedList with `ThirdPartyItem` items. Primary key is `name` (`str`)."""
+
+                _primary_key: ClassVar[str] = "name"
+
+            ThirdParty._item_type = ThirdPartyItem
+
+            class ToolsServerItem(AvdModel):
+                """Subclass of AvdModel."""
+
+                InstanceType: TypeAlias = Literal["medium", "large", "xlarge"]
+                _fields: ClassVar[dict] = {"name": {"type": str}, "version": {"type": str}, "ip_addr": {"type": str}, "instance_type": {"type": str}}
+                _allow_other_keys: ClassVar[bool] = True
+                name: str
+                """Name of the node. Must be unique across all nodes (of all types)."""
+                version: str | None
+                """
+                Release version.
+                Overrides node-type version set by `tools-server.version`.
+                """
+                ip_addr: str
+                """IPv4 management address to be assigned to the node at deployment time."""
+                instance_type: InstanceType | None
+                """Instance size of the node."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        name: str | UndefinedType = Undefined,
+                        version: str | UndefinedType | None = Undefined,
+                        ip_addr: str | UndefinedType = Undefined,
+                        instance_type: InstanceType | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        ToolsServerItem.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            name: Name of the node. Must be unique across all nodes (of all types).
+                            version:
+                               Release version.
+                               Overrides node-type version set by `tools-server.version`.
+                            ip_addr: IPv4 management address to be assigned to the node at deployment time.
+                            instance_type: Instance size of the node.
+
+                        """
+
+            class ToolsServer(AvdIndexedList[str, ToolsServerItem]):
+                """Subclass of AvdIndexedList with `ToolsServerItem` items. Primary key is `name` (`str`)."""
+
+                _primary_key: ClassVar[str] = "name"
+
+            ToolsServer._item_type = ToolsServerItem
+
+            class DmfItem(AvdModel):
+                """Subclass of AvdModel."""
+
+                class Fabric(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    _fields: ClassVar[dict] = {"core": {"type": str}, "filter": {"type": str}, "delivery": {"type": str}}
+                    core: str
+                    filter: str
+                    delivery: str
+
+                    if TYPE_CHECKING:
+
+                        def __init__(
+                            self, *, core: str | UndefinedType = Undefined, filter: str | UndefinedType = Undefined, delivery: str | UndefinedType = Undefined
+                        ) -> None:
+                            """
+                            Fabric.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                core: core
+                                filter: filter
+                                delivery: delivery
+
+                            """
+
+                _fields: ClassVar[dict] = {
+                    "name": {"type": str},
+                    "version": {"type": str},
+                    "ip_addr": {"type": str},
+                    "fabric": {"type": Fabric},
+                    "cluster": {"type": str},
+                }
+                _allow_other_keys: ClassVar[bool] = True
+                name: str
+                """Name of the node. Must be unique across all nodes (of all types)."""
+                version: str | None
+                """
+                Release version.
+                Overrides node-type version set by `dmf.version`.
+                """
+                ip_addr: str
+                """IPv4 management address to be assigned to the node at deployment time."""
+                fabric: Fabric
+                """Subclass of AvdModel."""
+                cluster: str | None
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        name: str | UndefinedType = Undefined,
+                        version: str | UndefinedType | None = Undefined,
+                        ip_addr: str | UndefinedType = Undefined,
+                        fabric: Fabric | UndefinedType = Undefined,
+                        cluster: str | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        DmfItem.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            name: Name of the node. Must be unique across all nodes (of all types).
+                            version:
+                               Release version.
+                               Overrides node-type version set by `dmf.version`.
+                            ip_addr: IPv4 management address to be assigned to the node at deployment time.
+                            fabric: Subclass of AvdModel.
+                            cluster: cluster
+
+                        """
+
+            class Dmf(AvdIndexedList[str, DmfItem]):
+                """Subclass of AvdIndexedList with `DmfItem` items. Primary key is `name` (`str`)."""
+
+                _primary_key: ClassVar[str] = "name"
+
+            Dmf._item_type = DmfItem
+
+            _fields: ClassVar[dict] = {
+                "veos": {"type": Veos},
+                "cloudeos": {"type": Cloudeos},
+                "cvp": {"type": Cvp},
+                "generic": {"type": Generic},
+                "third_party": {"type": ThirdParty},
+                "tools_server": {"type": ToolsServer},
+                "dmf": {"type": Dmf},
+            }
+            _allow_other_keys: ClassVar[bool] = True
+            veos: Veos
+            """Subclass of AvdIndexedList with `VeosItem` items. Primary key is `name` (`str`)."""
+            cloudeos: Cloudeos
+            """Subclass of AvdIndexedList with `CloudeosItem` items. Primary key is `name` (`str`)."""
+            cvp: Cvp
+            """Subclass of AvdIndexedList with `CvpItem` items. Primary key is `name` (`str`)."""
+            generic: Generic
+            """Subclass of AvdIndexedList with `GenericItem` items. Primary key is `name` (`str`)."""
+            third_party: ThirdParty
+            """Subclass of AvdIndexedList with `ThirdPartyItem` items. Primary key is `name` (`str`)."""
+            tools_server: ToolsServer
+            """Subclass of AvdIndexedList with `ToolsServerItem` items. Primary key is `name` (`str`)."""
+            dmf: Dmf
+            """Subclass of AvdIndexedList with `DmfItem` items. Primary key is `name` (`str`)."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    veos: Veos | UndefinedType = Undefined,
+                    cloudeos: Cloudeos | UndefinedType = Undefined,
+                    cvp: Cvp | UndefinedType = Undefined,
+                    generic: Generic | UndefinedType = Undefined,
+                    third_party: ThirdParty | UndefinedType = Undefined,
+                    tools_server: ToolsServer | UndefinedType = Undefined,
+                    dmf: Dmf | UndefinedType = Undefined,
+                ) -> None:
+                    """
+                    Nodes.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        veos: Subclass of AvdIndexedList with `VeosItem` items. Primary key is `name` (`str`).
+                        cloudeos: Subclass of AvdIndexedList with `CloudeosItem` items. Primary key is `name` (`str`).
+                        cvp: Subclass of AvdIndexedList with `CvpItem` items. Primary key is `name` (`str`).
+                        generic: Subclass of AvdIndexedList with `GenericItem` items. Primary key is `name` (`str`).
+                        third_party: Subclass of AvdIndexedList with `ThirdPartyItem` items. Primary key is `name` (`str`).
+                        tools_server: Subclass of AvdIndexedList with `ToolsServerItem` items. Primary key is `name` (`str`).
+                        dmf: Subclass of AvdIndexedList with `DmfItem` items. Primary key is `name` (`str`).
+
+                    """
+
+        class LinksItem(AvdModel):
+            """Subclass of AvdModel."""
+
+            class Connection(AvdList[str]):
+                """Subclass of AvdList with `str` items."""
+
+            Connection._item_type = str
+
+            _fields: ClassVar[dict] = {"connection": {"type": Connection}}
+            _allow_other_keys: ClassVar[bool] = True
+            connection: Connection
+            """Subclass of AvdList with `str` items."""
+
+            if TYPE_CHECKING:
+
+                def __init__(self, *, connection: Connection | UndefinedType = Undefined) -> None:
+                    """
+                    LinksItem.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        connection: Subclass of AvdList with `str` items.
+
+                    """
+
+        class Links(AvdList[LinksItem]):
+            """Subclass of AvdList with `LinksItem` items."""
+
+        Links._item_type = LinksItem
+
+        _fields: ClassVar[dict] = {
+            "settings": {"type": Settings},
+            "veos": {"type": Veos},
+            "cloudeos": {"type": Cloudeos},
+            "cvp": {"type": Cvp},
+            "generic": {"type": Generic},
+            "third_party": {"type": ThirdParty},
+            "tools_server": {"type": ToolsServer},
+            "dmf": {"type": Dmf},
+            "nodes": {"type": Nodes},
+            "links": {"type": Links},
+        }
+        _allow_other_keys: ClassVar[bool] = True
+        settings: Settings
+        """
+        General ACT settings.
+
+        Subclass of AvdModel.
+        """
+        veos: Veos
+        """
+        Common settings for all nodes of `veos` type.
+
+        Subclass of AvdModel.
+        """
+        cloudeos: Cloudeos
+        """
+        Common settings for nodes of `cloudeos` type.
+
+        Subclass of AvdModel.
+        """
+        cvp: Cvp
+        """
+        Common settings for all nodes of `cvp` type.
+
+        Subclass of AvdModel.
+        """
+        generic: Generic
+        """
+        Common settings for all nodes of `generic` (Linux) type.
+
+        Subclass of AvdModel.
+        """
+        third_party: ThirdParty
+        """
+        Common settings for all nodes of `third-party` type.
+
+        Subclass of AvdModel.
+        """
+        tools_server: ToolsServer
+        """
+        Common settings for all nodes of `tools-server` type.
+
+        Subclass of AvdModel.
+        """
+        dmf: Dmf
+        """
+        Common settings for all nodes of `dmf` type.
+
+        Subclass of AvdModel.
+        """
+        nodes: Nodes
+        """
+        Individual definitions of the ACT nodes.
+
+        Subclass of AvdModel.
+        """
+        links: Links
+        """
+        Inter-node links.
+
+        Subclass of AvdList with `LinksItem` items.
+        """
+
+        if TYPE_CHECKING:
+
+            def __init__(
+                self,
+                *,
+                settings: Settings | UndefinedType = Undefined,
+                veos: Veos | UndefinedType = Undefined,
+                cloudeos: Cloudeos | UndefinedType = Undefined,
+                cvp: Cvp | UndefinedType = Undefined,
+                generic: Generic | UndefinedType = Undefined,
+                third_party: ThirdParty | UndefinedType = Undefined,
+                tools_server: ToolsServer | UndefinedType = Undefined,
+                dmf: Dmf | UndefinedType = Undefined,
+                nodes: Nodes | UndefinedType = Undefined,
+                links: Links | UndefinedType = Undefined,
+            ) -> None:
+                """
+                DigitalTwinActCustomConfiguration.
+
+
+                Subclass of AvdModel.
+
+                Args:
+                    settings:
+                       General ACT settings.
+
+                       Subclass of AvdModel.
+                    veos:
+                       Common settings for all nodes of `veos` type.
+
+                       Subclass of AvdModel.
+                    cloudeos:
+                       Common settings for nodes of `cloudeos` type.
+
+                       Subclass of AvdModel.
+                    cvp:
+                       Common settings for all nodes of `cvp` type.
+
+                       Subclass of AvdModel.
+                    generic:
+                       Common settings for all nodes of `generic` (Linux) type.
+
+                       Subclass of AvdModel.
+                    third_party:
+                       Common settings for all nodes of `third-party` type.
+
+                       Subclass of AvdModel.
+                    tools_server:
+                       Common settings for all nodes of `tools-server` type.
+
+                       Subclass of AvdModel.
+                    dmf:
+                       Common settings for all nodes of `dmf` type.
+
+                       Subclass of AvdModel.
+                    nodes:
+                       Individual definitions of the ACT nodes.
+
+                       Subclass of AvdModel.
+                    links:
+                       Inter-node links.
+
+                       Subclass of AvdList with `LinksItem` items.
+
+                """
+
     class DnsSettings(AvdModel):
         """Subclass of AvdModel."""
 
@@ -124374,6 +125508,7 @@ class EosDesigns(EosDesignsRootModel):
         "device_profiles": {"type": DeviceProfiles},
         "devices": {"type": Devices},
         "digital_twin": {"type": DigitalTwin},
+        "digital_twin_act_custom_configuration": {"type": DigitalTwinActCustomConfiguration},
         "dns_settings": {"type": DnsSettings},
         "dns_settings_profiles": {"type": DnsSettingsProfiles},
         "dot1x_settings": {"type": Dot1xSettings},
@@ -126269,6 +127404,24 @@ class EosDesigns(EosDesignsRootModel):
     Subclass of
     AvdModel.
     """
+    digital_twin_act_custom_configuration: DigitalTwinActCustomConfiguration
+    """
+    Custom configuration merged into the ACT topology generated by AVD.
+    Define this configuration at the
+    fabric group level and keep its resolved value consistent across all fabric devices.
+    AVD reads this
+    configuration from the validated inputs of the host running the fabric documentation task.
+    Custom
+    values override native values. Nodes merge by name, and other lists append without deduplication.
+    Use `null` to clear a generated value. Empty values are removed after merging. Values of `false` and
+    `0` are kept.
+    Partial overrides are allowed. When custom configuration is provided, the merged
+    result is validated with required-key checks enabled.
+    Additional ACT fields are preserved without
+    validation.
+
+    Subclass of AvdModel.
+    """
     dns_settings: DnsSettings
     """
     DNS settings
@@ -127993,6 +129146,7 @@ class EosDesigns(EosDesignsRootModel):
             device_profiles: DeviceProfiles | UndefinedType = Undefined,
             devices: Devices | UndefinedType = Undefined,
             digital_twin: DigitalTwin | UndefinedType = Undefined,
+            digital_twin_act_custom_configuration: DigitalTwinActCustomConfiguration | UndefinedType = Undefined,
             dns_settings: DnsSettings | UndefinedType = Undefined,
             dns_settings_profiles: DnsSettingsProfiles | UndefinedType = Undefined,
             dot1x_settings: Dot1xSettings | UndefinedType = Undefined,
@@ -128697,6 +129851,22 @@ class EosDesigns(EosDesignsRootModel):
 
                    Subclass of
                    AvdModel.
+                digital_twin_act_custom_configuration:
+                   Custom configuration merged into the ACT topology generated by AVD.
+                   Define this configuration at the
+                   fabric group level and keep its resolved value consistent across all fabric devices.
+                   AVD reads this
+                   configuration from the validated inputs of the host running the fabric documentation task.
+                   Custom
+                   values override native values. Nodes merge by name, and other lists append without deduplication.
+                   Use `null` to clear a generated value. Empty values are removed after merging. Values of `false` and
+                   `0` are kept.
+                   Partial overrides are allowed. When custom configuration is provided, the merged
+                   result is validated with required-key checks enabled.
+                   Additional ACT fields are preserved without
+                   validation.
+
+                   Subclass of AvdModel.
                 dns_settings:
                    DNS settings
 

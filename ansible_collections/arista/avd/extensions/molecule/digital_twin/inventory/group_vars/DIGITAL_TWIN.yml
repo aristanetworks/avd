@@ -3,3 +3,131 @@ fabric_name: DIGITAL_TWIN
 
 management_eapi:
   enabled: true
+
+digital_twin:
+  fabric: {}
+
+digital_twin_act_custom_configuration:
+  settings:
+    legacy_eos_versioning: false
+    extra_setting:
+      enabled: false
+      count: 0
+      values: [second, first, second]
+      empty_list: []
+      empty_mapping: {}
+      empty_string: ""
+      null_value: null
+      empty_nested:
+        values: [null, "", {}, []]
+      mixed_values: [null, "", [], {}, false, 0, second, first, second]
+  nodes:
+    tools_server:
+      - name: digital-twin-custom-nodes-tests-tools-server-2
+        ip_addr: 192.168.2.32/32
+        extra_setting:
+          nested_key: custom-value
+          empty_list: []
+      - name: digital-twin-custom-nodes-tests-tools-server-1
+        ip_addr: 192.168.2.31/32
+    veos:
+      - name: digital-twin-default-interfaces-digital-twin-platform
+        version: 4.34.1F
+        ports: [Ethernet9, Ethernet2]
+        internet_access: false
+        extra_setting:
+          enabled: false
+          count: 0
+          empty_mapping: {}
+      - name: digital-twin-custom-nodes-tests-veos-1
+        ip_addr: 192.168.2.22/32
+        ztp: false
+        ports: [Ethernet3, Ethernet1]
+    cvp:
+      - name: digital-twin-custom-nodes-tests-cvp-1
+        ip_addr: 192.168.2.40/32
+        version: 2025.1.0
+        auto_configuration: false
+        onboard_device: false
+        ztp_dhcp:
+          enabled: false
+    generic:
+      - name: digital-twin-custom-nodes-tests-generic-1
+        ip_addr: 192.168.2.50/32
+        instance_type: medium
+    third_party:
+      - name: digital-twin-custom-nodes-tests-third-party-1
+        ip_addr: 192.168.2.60/32
+      # The native node supplies the required management address.
+      - name: digital-twin-ethernet-ports-3
+        version: byod
+    cloudeos:
+      - name: digital-twin-custom-nodes-tests-cloudeos-1
+        ztx_mode: false
+    dmf:
+      - name: digital-twin-custom-nodes-tests-dmf-1
+        ip_addr: 192.168.2.70/32
+        cluster: act-cluster
+    future_node_type:
+      - name: digital-twin-custom-nodes-tests-future-1
+        ip_addr: 192.168.2.80/32
+        extra_setting:
+          enabled: false
+          count: 0
+  links:
+    - connection:
+        - digital-twin-default-interfaces-digital-twin-platform:Ethernet9
+        - digital-twin-custom-nodes-tests-tools-server-2:eth1
+      extra_setting:
+        enabled: false
+        count: 0
+        values: [second, first, second]
+        empty_list: []
+        empty_mapping: {}
+    - connection:
+        - digital-twin-custom-nodes-tests-veos-1:Ethernet3
+        - digital-twin-custom-nodes-tests-tools-server-1:eth1
+  veos:
+    username: custom-eos-user
+    password: custom-eos-password
+    version: 4.34.0F
+    switchport_default_mode_routed: true
+    internet_access: false
+    extra_setting:
+      enabled: false
+      count: 0
+      values: [second, first, second]
+      empty_list: []
+      empty_mapping: {}
+  cloudeos:
+    username: cloudeos-user
+    password: cloudeos-password
+    version: 4.33.2F
+    internet_access: false
+  cvp:
+    username: actadmin
+    password: cvp-password
+    version: 2024.3.2
+    instance: singlenode
+  generic:
+    username: linux-user
+    password: linux-password
+    version: ubuntu-2204-lts
+  third_party:
+    username: vendor-user
+    password: vendor-password
+    version: byod
+    extra_setting:
+      nested_key: custom-value
+  tools_server:
+    username: tools-user
+    password: tools-password
+    version: ubuntu-2204-lts
+  dmf:
+    password: dmf-password
+    version: 8.6.0
+  future_node_type:
+    username: future-user
+    password: future-password
+    extra_setting:
+      enabled: false

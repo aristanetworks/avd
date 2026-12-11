@@ -106,7 +106,7 @@ keys:
         type: bool
         default: false
         description: |-
-           In Digital Twin mode, AVD can either use the default interfaces of the original or the digital twin platform (as set in `platform_settings.[].digital_twin.platform`).
+          In Digital Twin mode, AVD can either use the default interfaces of the original or the digital twin platform (as set in `platform_settings.[].digital_twin.platform`).
       # TODO: Add this in a separate PR.
       # endpoints:
       #   type: dict
