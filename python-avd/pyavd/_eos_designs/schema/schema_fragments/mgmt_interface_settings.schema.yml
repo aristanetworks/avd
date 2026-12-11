@@ -60,3 +60,37 @@ keys:
           ztp_vlan:
             type: int
             description: VLAN ID advertised via LLDP for Zero Touch Provisioning (ZTP).
+      ipv4:
+        type: dict
+        keys:
+          default_dhcp:
+            type: bool
+            default: false
+            description: |-
+              Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when the node's `mgmt_ip` is unset.
+              An explicit node `mgmt_ip`, including `dhcp`, takes precedence.
+          dhcp_accept_default_route:
+            type: bool
+            default: true
+            description: |-
+              Accept the default route learned through DHCP.
+              When node `mgmt_ip` is set to `dhcp`, this also requires `avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true`.
+              That requirement does not apply when DHCP is enabled through `default_dhcp`.
+              When default-route acceptance is enabled, `mgmt_gateway` and `mgmt_destination_networks` are ignored.
+      ipv6:
+        type: dict
+        keys:
+          default_auto_config:
+            type: bool
+            default: false
+            description: |-
+              Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when the node's `ipv6_mgmt_ip` is unset.
+              An explicit node `ipv6_mgmt_ip`, including `auto-config`, takes precedence.
+          auto_config_accept_default_route:
+            type: bool
+            default: true
+            description: |-
+              Accept the default route and honor route preferences from Router Advertisements when using SLAAC.
+              When node `ipv6_mgmt_ip` is set to `auto-config`, this also requires `avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true`.
+              That requirement does not apply when IPv6 autoconfiguration (SLAAC) is enabled through `default_auto_config`.
+              When default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks` are ignored.

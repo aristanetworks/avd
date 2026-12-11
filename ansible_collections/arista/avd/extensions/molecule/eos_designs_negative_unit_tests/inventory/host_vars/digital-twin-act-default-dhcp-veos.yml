@@ -1,0 +1,18 @@
+---
+# Optional ACT management addressing does not allow DHCP selected through the fallback.
+type: l2leaf
+
+mgmt_interface_settings:
+  ipv4:
+    default_dhcp: true
+
+l2leaf:
+  nodes:
+    - name: digital-twin-act-default-dhcp-veos
+      platform: vEOS-lab
+
+platform_settings:
+  - platforms: [vEOS-lab]
+    digital_twin:
+      platform: vEOS-lab
+      act_node_type: veos
