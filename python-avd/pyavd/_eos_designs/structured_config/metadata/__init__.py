@@ -3,7 +3,8 @@
 # that can be found in the LICENSE file.
 from __future__ import annotations
 
-from typing import Protocol
+from ipaddress import IPv4Interface
+from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_designs.schema import EosCliConfigGen
 from pyavd._eos_designs.structured_config.structured_config_generator import (
@@ -11,11 +12,15 @@ from pyavd._eos_designs.structured_config.structured_config_generator import (
     StructuredConfigGeneratorProtocol,
     structured_config_contributor,
 )
+from pyavd._errors import AristaAvdInvalidInputsError
 
 from .cv_pathfinder import CvPathfinderMixin
 from .cv_tags import CvTagsMixin
 from .digital_twin import DigitalTwinMixin
 from .utils import UtilsMixin
+
+if TYPE_CHECKING:
+    from pyavd._eos_designs.schema import EosDesigns
 
 
 class AvdStructuredConfigMetadataProtocol(CvTagsMixin, CvPathfinderMixin, DigitalTwinMixin, UtilsMixin, StructuredConfigGeneratorProtocol, Protocol):
@@ -44,6 +49,7 @@ class AvdStructuredConfigMetadataProtocol(CvTagsMixin, CvPathfinderMixin, Digita
         if not self.shared_utils.node_config.validation_profile:
             return
         resolved_profile = self.get_resolved_validation_profile(self.shared_utils.node_config.validation_profile)
+        self._set_anta_host(resolved_profile)
         if self.shared_utils.platform_settings.feature_support.hardware_validation:
             self.structured_config.metadata.validate_hardware = resolved_profile.hardware._cast_as(
                 EosCliConfigGen.Metadata.ValidateHardware, ignore_extra_keys=True
@@ -54,6 +60,47 @@ class AvdStructuredConfigMetadataProtocol(CvTagsMixin, CvPathfinderMixin, Digita
         if resolved_profile.interfaces.errdisable.only_avd_interfaces:
             self.structured_config.metadata.interfaces.errdisable.only_avd_interfaces = True
         self.structured_config.metadata.bgp = resolved_profile.bgp
+
+    def _set_anta_host(self, validation_profile: EosDesigns.ValidationProfilesItem) -> None:
+        """Set the ANTA connection IPv4 address in metadata."""
+        anta_host = validation_profile.anta_host
+        if anta_host == "use_ansible_host":
+            return
+
+        context = f"validation_profiles[name={validation_profile.name}].anta_host"
+        node_config = self.shared_utils.node_config
+        management_method = self.inputs.default_mgmt_method if anta_host == "use_default_mgmt_method_ip" else None
+        if self.shared_utils.digital_twin and node_config.digital_twin.mgmt_ip is not None:
+            ip_prefix = node_config.digital_twin.mgmt_ip
+            missing_variable = "digital_twin.mgmt_ip"
+        elif anta_host == "use_mgmt_ip" or management_method == "oob":
+            ip_prefix = self.shared_utils.oob_mgmt_ip
+            missing_variable = "mgmt_ip"
+        elif anta_host == "use_inband_mgmt_ip" or management_method == "inband":
+            ip_prefix = self.shared_utils.inband_mgmt_ip
+            missing_variable = "inband_mgmt_ip"
+        else:
+            msg = (
+                f"'{context}' is set to '{anta_host}' but 'default_mgmt_method' is set to 'none'. "
+                "Select 'oob' or 'inband' to resolve the ANTA connection address."
+            )
+            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+
+        if ip_prefix is None:
+            msg = f"'{context}' is set to '{anta_host}' but this node is missing '{missing_variable}'."
+            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+
+        if ip_prefix == "dhcp":
+            msg = f"'{context}' is set to '{anta_host}' but '{missing_variable}' is set to 'dhcp'. A static IPv4 address is required for the ANTA connection."
+            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+
+        try:
+            resolved_ip = str(IPv4Interface(ip_prefix).ip)
+        except ValueError as error:
+            msg = f"'{context}' is set to '{anta_host}' but '{missing_variable}' is set to '{ip_prefix}', which is not a valid static IPv4 address."
+            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname) from error
+
+        self.structured_config.metadata.anta_host = resolved_ip
 
 
 class AvdStructuredConfigMetadata(StructuredConfigGenerator, AvdStructuredConfigMetadataProtocol):

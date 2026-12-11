@@ -1,5 +1,25 @@
 ---
 nodes:
+- anta-host-ansible:
+    node_type: veos
+    ip_addr: 198.51.100.11/24
+    version: 4.33.1.1F
+- anta-host-child-override:
+    node_type: veos
+    ip_addr: 198.51.100.12/24
+    version: 4.33.1.1F
+- anta-host-default-inband:
+    node_type: veos
+    ip_addr: 198.51.100.13/24
+    version: 4.33.1.1F
+- anta-host-inband:
+    node_type: veos
+    ip_addr: 198.51.100.15/24
+    version: 4.33.1.1F
+- anta-host-inband-calculated:
+    node_type: veos
+    ip_addr: 192.0.2.16/24
+    version: 4.33.1.1F
 - digital-twin-adjust-oob-mgmt-1:
     node_type: veos
     ip_addr: 192.168.10.1/32
@@ -10,7 +30,7 @@ nodes:
     version: 4.33.1.1F
 - digital-twin-adjust-oob-mgmt-3:
     node_type: veos
-    ip_addr: 192.168.1.3/32
+    ip_addr: 192.168.10.3/32
     version: 4.33.1.1F
 - digital-twin-adjust-oob-mgmt-4:
     node_type: third-party

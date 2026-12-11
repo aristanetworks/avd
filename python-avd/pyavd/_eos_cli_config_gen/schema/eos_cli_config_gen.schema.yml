@@ -10114,6 +10114,14 @@ keys:
 
       It will not affect the generated EOS configuration.'
     keys:
+      anta_host:
+        type: str
+        format: ipv4
+        description: 'Resolved connection IPv4 address used by the `anta_runner` role,
+          without a subnet prefix.
+
+          Takes precedence over the inventory variables `ansible_host` and `inventory_hostname`
+          when structured configurations are loaded.'
       is_deployed:
         description: Key only used for documentation or validation purposes.
         type: bool

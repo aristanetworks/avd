@@ -287,6 +287,9 @@ class ActionModule(AVDActionPlugin):
         if generate_avd_catalogs:
             STRUCTURED_CONFIGS = load_structured_configs(deployed_devices, structured_config_dir, get(PLUGIN_ARGS, "avd_catalogs.structured_config_suffix"))
             FABRIC_DATA = AVDFabricData.from_structured_configs(STRUCTURED_CONFIGS)
+        else:
+            STRUCTURED_CONFIGS = None
+            FABRIC_DATA = None
 
         # TODO: Remove this suppression when ANTA multiprocessing moves from fork-inherited state
         # to forkserver with explicit, picklable worker initialization in a follow-up change.
@@ -607,11 +610,14 @@ def get_device_catalog_filters(device: str, avd_catalogs_filters: list[dict[str,
 
 
 def build_anta_device(device: str) -> AsyncEOSDevice:
-    """Build the ANTA device object for a device using the provided Ansible inventory variables."""
+    """Build the ANTA device object using structured-config metadata and Ansible inventory variables."""
     # Required settings to create the AsyncEOSDevice object
     required_settings = ["host", "username", "password"]
 
     device_vars = ANSIBLE_VARS[device]
+    anta_host = get(STRUCTURED_CONFIGS.get(device, {}), "metadata.anta_host") if STRUCTURED_CONFIGS is not None else None
+    if anta_host is not None:
+        LOGGER.debug("<%s> ANTA connection address %s selected from metadata.anta_host", device, anta_host)
     username = default(get(device_vars, "anta_user"), get(device_vars, "ansible_user"))
     password = default(
         get(device_vars, "anta_password"),
@@ -627,7 +633,7 @@ def build_anta_device(device: str) -> AsyncEOSDevice:
 
     device_settings = {
         "name": device,
-        "host": get(device_vars, "ansible_host", default=get(device_vars, "inventory_hostname")),
+        "host": default(anta_host, get(device_vars, "ansible_host"), get(device_vars, "inventory_hostname")),
         "username": username,
         "password": password,
         "enable": enable_mode,

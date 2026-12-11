@@ -19,6 +19,7 @@ management_interfaces:
   type: oob
   gateway: 192.168.1.254
 metadata:
+  anta_host: 192.168.1.2
   is_deployed: true
   fabric_name: DIGITAL_TWIN
 service_routing_protocols_model: multi-agent

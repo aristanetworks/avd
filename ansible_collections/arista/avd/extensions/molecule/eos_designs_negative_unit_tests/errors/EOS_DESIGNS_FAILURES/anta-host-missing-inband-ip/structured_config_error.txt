@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdInvalidInputsError: 'validation_profiles[name=validation].anta_host' is set to 'use_inband_mgmt_ip' but this node is missing 'inband_mgmt_ip'.

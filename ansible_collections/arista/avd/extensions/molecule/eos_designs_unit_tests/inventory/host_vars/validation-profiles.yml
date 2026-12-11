@@ -19,6 +19,7 @@ validation_profiles:
       transceiver_manufacturers:
         - Third-party vendor profile1
   - name: profile2
+    anta_host: use_mgmt_ip
     hardware:
       min_fans: 4
       min_power_supplies: 4

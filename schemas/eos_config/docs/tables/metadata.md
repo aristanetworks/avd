@@ -8,6 +8,7 @@
     | Variable | Type | Required | Default | Value Restrictions | Description |
     | -------- | ---- | -------- | ------- | ------------------ | ----------- |
     | [<samp>metadata</samp>](## "metadata") | Dictionary |  |  |  | The data under `metadata` is used for documentation, validation or integration purposes.<br>It will not affect the generated EOS configuration. |
+    | [<samp>&nbsp;&nbsp;anta_host</samp>](## "metadata.anta_host") | String |  |  | Format: ipv4 | Resolved connection IPv4 address used by the `anta_runner` role, without a subnet prefix.<br>Takes precedence over the inventory variables `ansible_host` and `inventory_hostname` when structured configurations are loaded. |
     | [<samp>&nbsp;&nbsp;is_deployed</samp>](## "metadata.is_deployed") | Boolean |  |  |  | Key only used for documentation or validation purposes. |
     | [<samp>&nbsp;&nbsp;platform</samp>](## "metadata.platform") | String |  |  |  |  |
     | [<samp>&nbsp;&nbsp;system_mac_address</samp>](## "metadata.system_mac_address") | String |  |  |  |  |
@@ -161,6 +162,10 @@
     # The data under `metadata` is used for documentation, validation or integration purposes.
     # It will not affect the generated EOS configuration.
     metadata:
+
+      # Resolved connection IPv4 address used by the `anta_runner` role, without a subnet prefix.
+      # Takes precedence over the inventory variables `ansible_host` and `inventory_hostname` when structured configurations are loaded.
+      anta_host: <str>
 
       # Key only used for documentation or validation purposes.
       is_deployed: <bool>

@@ -6,9 +6,24 @@ l2leaf:
     # Verify Containerlab ignores ACT identity overrides and retains the production values in metadata.
     - name: digital-twin-hardware-identity-containerlab-tests-l2leaf
       platform: cEOSLab
+      validation_profile: default-method
       mgmt_ip: 172.16.1.103/24
       serial_number: PRODCONTAINERLAB03
       system_mac_address: 02:1c:73:00:00:03
       digital_twin:
+        mgmt_ip: 172.16.1.103/24
         serial_number: DTCONTAINERLAB03
         system_mac_address: 021c.7301.0003
+
+# An explicit Digital Twin address takes precedence over default_mgmt_method: none.
+default_mgmt_method: none
+validation_profiles:
+  - name: default-method
+    anta_host: use_default_mgmt_method_ip
+
+# Keep eAPI on the management VRF without resolving the default management method.
+management_eapi:
+  enabled: true
+  vrfs:
+    - name: use_mgmt_interface_vrf
+      enabled: true

@@ -126,6 +126,9 @@ The role connects to EOS devices via eAPI using HTTP/HTTPS, so the devices must 
 The connection is managed by ANTA HTTP client. For flexibility, connection parameters can be defined using `anta_`
 prefixed variables, which take precedence over standard Ansible connection variables.
 
+When structured configurations are loaded, `metadata.anta_host` takes precedence over inventory addresses.
+See [Connection Address Selection](#connection-address-selection) for selecting a management IP through a validation profile.
+
 ```yaml
 # The IP/name of the target host to use instead of inventory_hostname.
 ansible_host: <str>
@@ -477,6 +480,51 @@ spine:
   defaults:
     validation_profile: spine_profile
 ```
+
+#### Connection Address Selection
+
+Use `validation_profiles[].anta_host` to select a management IPv4 address for ANTA connections without duplicating it in `ansible_host`:
+
+```yaml
+validation_profiles:
+  - name: management_validation
+    anta_host: use_mgmt_ip
+
+l3leaf:
+  nodes:
+    - name: DC1-LEAF1A
+      validation_profile: management_validation
+      mgmt_ip: 192.0.2.10/24
+      digital_twin:
+        mgmt_ip: 198.51.100.10/24
+```
+
+| Value | Address source |
+| ----- | -------------- |
+| `use_ansible_host` (default) | `ansible_host`, falling back to `inventory_hostname`. |
+| `use_mgmt_ip` | Node's out-of-band `mgmt_ip`. |
+| `use_inband_mgmt_ip` | Explicit `inband_mgmt_ip` or address calculated from `inband_mgmt_subnet`, node ID, and subnet offset. |
+| `use_default_mgmt_method_ip` | Out-of-band or in-band address according to `default_mgmt_method` (`oob` or `inband`). |
+
+For all three IP-based options, an explicit node-level `digital_twin.mgmt_ip` takes precedence when `avd_digital_twin_mode` is enabled.
+In the example above, production rendering selects `192.0.2.10` and Digital Twin rendering selects `198.51.100.10`.
+Without an explicit Digital Twin override, the selected normal management address is used.
+
+`eos_designs` stores the resolved address without its subnet prefix in `metadata.anta_host`:
+
+```yaml
+# Digital Twin structured configuration
+metadata:
+  anta_host: 198.51.100.10
+```
+
+The connection address precedence is `metadata.anta_host` -> `ansible_host` -> `inventory_hostname`. Device names in reports remain the inventory names.
+For `use_ansible_host`, `eos_designs` omits `metadata.anta_host` and retains inventory-based address selection.
+
+A static IPv4 address is required for IP-based options. Generation fails for missing addresses, DHCP, invalid IPv4 addresses or prefixes, or `default_mgmt_method: none` without an applicable Digital Twin override.
+
+Generate the production or Digital Twin structured configurations from the same inventory and point `anta_runner` at the corresponding structured configuration directory.
+This metadata is consumed when `avd_catalogs_enabled: true`. Runs with only user-defined catalogs do not load structured configurations and retain inventory-based addressing.
 
 #### Hardware Validation
 

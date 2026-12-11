@@ -1,0 +1,21 @@
+---
+type: l2leaf
+default_mgmt_method: none
+management_eapi:
+  enabled: false
+
+l2leaf:
+  nodes:
+    - name: anta-host-dhcp-inband-ip
+      id: 1
+      validation_profile: validation
+      mgmt_ip: 192.0.2.10/24
+      inband_mgmt_ip: dhcp
+
+validation_profiles:
+  - name: validation
+    anta_host: use_inband_mgmt_ip
+
+expected_error_message: >-
+  'validation_profiles[name=validation].anta_host' is set to 'use_inband_mgmt_ip' but 'inband_mgmt_ip' is set to 'dhcp'.
+  A static IPv4 address is required for the ANTA connection.
