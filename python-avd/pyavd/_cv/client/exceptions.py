@@ -48,6 +48,10 @@ class CVChangeControlFailed(CVClientException):
     """CloudVision ChangeControl failed during execution."""
 
 
+class CVDecommissionFailed(CVClientException):
+    """CloudVision device decommission staging failed."""
+
+
 class CVMessageSizeExceeded(CVClientException):
     """GRPC message to CloudVision exceeded the allowed message size."""
 

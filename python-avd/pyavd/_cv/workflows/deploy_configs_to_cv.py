@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, cast
 if TYPE_CHECKING:
     from pyavd._cv.client import CVClient
 
-    from .models import CVDeviceDeployment, CVEosConfig, DeployToCvResult
+    from .models import CVDevice, CVDeviceDeployment, CVEosConfig, DeployToCvResult
 
 LOGGER = getLogger(__name__)
 
@@ -176,11 +176,11 @@ async def delete_configs_from_cv(device_deployments: list[CVDeviceDeployment], r
     """
     Delete leftovers device configurations from a previous `deploy_configs_to_cv` run.
 
-    For devices with `use_static_config_manifest=True`, the device configuration is expected to be deployed
+    For devices targeted for deployment with `use_static_config_manifest=True`, the device configuration is expected to be deployed
     via the static config manifest instead of the flat "AVD Configurations" layout. This function removes
     the corresponding container (avd-<serial>) and configlet for these devices if they exist.
 
-    If all children are removed, the root container itself is deleted and unregistered from the Studio
+    If all children are removed, the root container itself is deleted and unregistered from the Studio.
     """
     workspace_id = result.workspace.id
 
@@ -188,8 +188,9 @@ async def delete_configs_from_cv(device_deployments: list[CVDeviceDeployment], r
     target_ids = [
         f"{CONFIGLET_ID_PREFIX}{device_deployment.device.serial_number}"
         for device_deployment in device_deployments
-        if device_deployment.use_static_config_manifest and device_deployment.device.serial_number
+        if device_deployment.device.action != "decommission" and device_deployment.use_static_config_manifest and device_deployment.device.serial_number
     ]
+
     if not target_ids:
         return
     target_ids_set = set(target_ids)
@@ -239,6 +240,16 @@ async def delete_configs_from_cv(device_deployments: list[CVDeviceDeployment], r
 
     # No remaining children, delete the root container and unregister from studio roots.
     LOGGER.info("delete_configs_from_cv: All device containers removed. Cleaning up root container.")
+    await _delete_flat_root_container_from_cv(workspace_id=workspace_id, cv_client=cv_client)
+
+
+async def _delete_flat_root_container_from_cv(workspace_id: str, cv_client: CVClient) -> None:
+    """
+    Delete the flat-layout root container and unregister it from the Static Configuration Studio.
+
+    Callers are responsible for deciding whether the root should be removed.
+    Other root assignments are preserved in their existing order.
+    """
     await cv_client.delete_configlet_container(workspace_id=workspace_id, assignment_id=CONFIGLET_CONTAINER_ID)
 
     root_containers: list = await cv_client.get_studio_inputs_with_path(
@@ -255,3 +266,44 @@ async def delete_configs_from_cv(device_deployments: list[CVDeviceDeployment], r
             input_path=["configletAssignmentRoots"],
             inputs=root_containers,
         )
+
+
+async def delete_flat_root_container_from_cv_if_empty(result: DeployToCvResult, cv_client: CVClient) -> None:
+    """
+    Delete and unregister an empty flat-layout root container.
+
+    A root is empty when it has neither child containers nor directly assigned configlets.
+    Run after configuration deployment and per-device cleanup so the check reflects the final workspace state,
+    including any new flat-layout devices deployed in the same run.
+    """
+    root_containers = await cv_client.get_configlet_containers(workspace_id=result.workspace.id, container_ids=[CONFIGLET_CONTAINER_ID])
+    if not root_containers:
+        return
+
+    root_container = root_containers[0]
+    if root_container.child_assignment_ids.values or root_container.configlet_ids.values:
+        return
+
+    LOGGER.info(
+        "delete_flat_root_container_from_cv_if_empty: Removing empty flat-layout root container '%s' (id=%s).",
+        root_container.display_name or CONFIGLET_CONTAINER_ID,
+        CONFIGLET_CONTAINER_ID,
+    )
+    await _delete_flat_root_container_from_cv(workspace_id=result.workspace.id, cv_client=cv_client)
+
+
+async def delete_decommissioned_device_configlets_from_cv(devices: list[CVDevice], result: DeployToCvResult, cv_client: CVClient) -> None:
+    """Delete flat-layout configlets left behind for successfully staged decommission devices, including devices using a manifest."""
+    configlet_ids = [f"{CONFIGLET_ID_PREFIX}{device.serial_number}" for device in devices if device.serial_number]
+    if not configlet_ids:
+        return
+
+    existing_configlets = await cv_client.get_configlets(workspace_id=result.workspace.id, configlet_ids=configlet_ids)
+    if not existing_configlets:
+        return
+
+    existing_configlet_ids = [cast("str", configlet.key.configlet_id) for configlet in existing_configlets]
+    LOGGER.info("delete_decommissioned_device_configlets_from_cv: Removing %s configlets.", len(existing_configlet_ids))
+    # TODO: Investigate if it makes sense to check side assignments of the flat-model configlet (to other containers) prior to deletion
+    await cv_client.delete_configlets(workspace_id=result.workspace.id, configlet_ids=existing_configlet_ids)
+    result.removed_configs.extend(cast("str", configlet.display_name) for configlet in existing_configlets)

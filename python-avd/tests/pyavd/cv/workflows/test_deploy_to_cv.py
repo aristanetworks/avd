@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import tempfile
 from contextlib import nullcontext as does_not_raise
-from logging import DEBUG, getLogger
+from logging import DEBUG, INFO, getLogger
 from os import environ
 from typing import TYPE_CHECKING, Literal
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -14,10 +14,14 @@ from uuid import uuid4
 
 import pytest
 
+from pyavd._cv.api.arista.studio.v1 import InputSchema, Studio
+from pyavd._cv.api.arista.studio_topology.v1 import Decommission, DecommissionStatus, DeviceKey
 from pyavd._cv.api.arista.workspace.v1 import ResponseCode, ResponseStatus
 from pyavd._cv.client import CVClient
 from pyavd._cv.client.constants import DEFAULT_API_TIMEOUT
 from pyavd._cv.client.exceptions import (
+    CVClientBulkAPIError,
+    CVDecommissionFailed,
     CVInvalidInputsError,
     CVResourceNotFound,
     CVWorkspaceSubmitFailedInactiveDevices,
@@ -28,6 +32,7 @@ from pyavd._cv.client.versioning import CvVersion
 from pyavd._cv.workflows.deploy_to_cv import _finalize_change_control, deploy_to_cv
 from pyavd._cv.workflows.models import (
     AvdChangeControl,
+    AvdContainer,
     AvdDevice,
     AvdManifest,
     AvdWorkspace,
@@ -40,6 +45,7 @@ from pyavd._cv.workflows.models import (
     CVEosConfig,
     CVGRPCChannelConfiguration,
     CVGRPCKeepalives,
+    CVPathfinderMetadata,
     CVWorkspace,
     DeployToCvResult,
 )
@@ -52,6 +58,8 @@ from tests.pyavd.cv.constants import (
     MOCKED_WORKSPACE_REQUESTED_STATE_SUBMITTED,
 )
 from tests.pyavd.cv.mockery import mocked_cvdevices
+
+from .helpers import create_grpc_container
 
 LOGGER = getLogger(__name__)
 
@@ -320,6 +328,480 @@ async def test_deploy_to_cv_abandons_workspace_when_device_is_missing() -> None:
     assert result.errors == [error]
     assert result.workspace.state == "abandoned"
     mock_cv_client.abandon_workspace.assert_called_once_with(workspace_id="test-workspace")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("deploy_avd_device", "decommission_avd_device"),
+    [
+        pytest.param(
+            AvdDevice(hostname="leaf1", serial_number="SN1"),
+            AvdDevice(hostname="old-leaf1", serial_number="SN1"),
+            id="DUPLICATE_SERIAL_NUMBER",
+        ),
+        pytest.param(
+            AvdDevice(hostname="leaf1", system_mac_address="00:1c:73:00:00:01"),
+            AvdDevice(hostname="old-leaf1", system_mac_address="00:1c:73:00:00:01"),
+            id="DUPLICATE_SYSTEM_MAC_WITHOUT_SERIAL_NUMBER",
+        ),
+    ],
+)
+async def test_deploy_to_cv_rejects_duplicate_identity_across_deploy_and_decommission(
+    deploy_avd_device: AvdDevice,
+    decommission_avd_device: AvdDevice,
+) -> None:
+    """Test that one physical device cannot be targeted by both deploy and decommission actions."""
+    mock_cv_client = AsyncMock()
+    deploy_device = CVDevice(avd_device=deploy_avd_device)
+    decommission_device = CVDevice(avd_device=decommission_avd_device, action="decommission")
+
+    with (
+        patch("pyavd._cv.workflows.deploy_to_cv.CVClient", return_value=mock_cv_client),
+        patch("pyavd._cv.workflows.deploy_to_cv.create_workspace_on_cv", new_callable=AsyncMock),
+    ):
+        result = await deploy_to_cv(
+            cloudvision=CloudVision(
+                servers="www.arista.io",
+                token="test-token",  # noqa: S106
+                username=None,
+                password=None,
+                verify_certs=True,
+                proxy_host=None,
+                proxy_port=None,
+                proxy_username=None,
+                proxy_password=None,
+            ),
+            device_deployments=[CVDeviceDeployment(device=deploy_device), CVDeviceDeployment(device=decommission_device)],
+        )
+
+    assert result.failed
+    assert len(result.errors) == 1
+    assert "Duplicated devices found in inventory" in str(result.errors[0])
+    mock_cv_client.get_inventory_devices.assert_not_called()
+    mock_cv_client.stage_devices_for_decommission.assert_not_called()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("device_actions", "static_config_manifest", "expected_manifest_device_count"),
+    [
+        pytest.param(["decommission"], None, 0, id="DECOMMISSION_ONLY"),
+        pytest.param(["deploy"], None, 1, id="DEPLOY_ONLY"),
+        pytest.param(["deploy", "decommission"], None, 1, id="MIXED_ACTIONS"),
+        pytest.param(["deploy", "decommission"], AvdManifest(), 0, id="MANIFEST_PROVIDED"),
+    ],
+)
+async def test_missing_manifest_warning_only_counts_deploy_devices(
+    device_actions: list[Literal["deploy", "decommission"]], static_config_manifest: AvdManifest | None, expected_manifest_device_count: int
+) -> None:
+    """Test that missing-manifest warnings apply only to devices targeted for deployment and the decomm devices are ignored."""
+    mock_cv_client = AsyncMock()
+    mock_cv_client.__aenter__.return_value = mock_cv_client
+    device_deployments = [
+        CVDeviceDeployment(
+            device=CVDevice(avd_device=AvdDevice(hostname=f"leaf{index}", serial_number=f"SN{index}"), action=action),
+            use_static_config_manifest=True,
+        )
+        for index, action in enumerate(device_actions, start=1)
+    ]
+
+    with (
+        patch("pyavd._cv.workflows.deploy_to_cv.CVClient", return_value=mock_cv_client),
+        patch("pyavd._cv.workflows.deploy_to_cv.create_workspace_on_cv", new_callable=AsyncMock),
+        patch("pyavd._cv.workflows.deploy_to_cv.verify_devices_on_cv", new_callable=AsyncMock),
+        patch("pyavd._cv.workflows.deploy_to_cv.verify_devices_in_cloudvision_inventory", new_callable=AsyncMock),
+        patch("pyavd._cv.workflows.deploy_to_cv._execute_deployment_steps", new_callable=AsyncMock),
+        patch("pyavd._cv.workflows.deploy_to_cv.finalize_workspace_on_cv", new_callable=AsyncMock),
+    ):
+        result = await deploy_to_cv(
+            cloudvision=CloudVision(
+                servers="www.arista.io",
+                token="test-token",  # noqa: S106
+                username=None,
+                password=None,
+                verify_certs=True,
+                proxy_host=None,
+                proxy_port=None,
+                proxy_username=None,
+                proxy_password=None,
+            ),
+            workspace=CVWorkspace(avd_workspace=AvdWorkspace(name="pytest", id="pytest")),
+            device_deployments=device_deployments,
+            static_config_manifest=static_config_manifest,
+        )
+
+    assert not result.failed
+    assert not result.errors
+    if expected_manifest_device_count:
+        assert result.warnings == [
+            (
+                f"{expected_manifest_device_count} device(s) have 'cv_use_static_config_manifest' set to 'true' but no static config manifest was provided. "
+                "These devices will not have their configuration deployed to CloudVision."
+            )
+        ]
+    else:
+        assert not result.warnings
+
+
+@pytest.mark.asyncio
+async def test_decommission_devices_already_missing_from_cv_are_skipped(caplog: pytest.LogCaptureFixture) -> None:
+    """Test that decommission devices already missing from CloudVision are skipped without warnings."""
+    mock_cv_client = AsyncMock()
+    mock_cv_client.__aenter__.return_value = mock_cv_client
+    mock_cv_client.get_inventory_devices.return_value = []
+    device = CVDevice(avd_device=AvdDevice(hostname="leaf1", serial_number="SN1"), action="decommission")
+
+    with (
+        caplog.at_level(INFO),
+        patch("pyavd._cv.workflows.deploy_to_cv.CVClient", return_value=mock_cv_client),
+        patch("pyavd._cv.workflows.deploy_to_cv.create_workspace_on_cv", new_callable=AsyncMock),
+        patch("pyavd._cv.workflows.deploy_to_cv.finalize_workspace_on_cv", new_callable=AsyncMock),
+    ):
+        result = await deploy_to_cv(
+            cloudvision=CloudVision(
+                servers="www.arista.io",
+                token="test-token",  # noqa: S106
+                username=None,
+                password=None,
+                verify_certs=True,
+                proxy_host=None,
+                proxy_port=None,
+                proxy_username=None,
+                proxy_password=None,
+            ),
+            workspace=CVWorkspace(avd_workspace=AvdWorkspace(name="pytest", id="pytest")),
+            device_deployments=[CVDeviceDeployment(device=device)],
+        )
+
+    mock_cv_client.get_inventory_devices.assert_called_once_with(devices={("SN1", None, None)})
+    assert device.exists_on_cv is False
+    assert not result.warnings
+    assert "deploy_to_cv: Skipping decommission for 1 device(s) absent from CloudVision inventory: leaf1." in caplog.messages
+    mock_cv_client.stage_devices_for_decommission.assert_not_called()
+    mock_cv_client.wait_for_device_decommission_staging.assert_not_called()
+    mock_cv_client.get_configlets.assert_not_called()
+    mock_cv_client.get_configlet_containers.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_staging_flat_layout_device_for_decommission_only_cleans_up_configlet() -> None:
+    """Test that AVD only cleans up the configlet after staging a flat-layout device for decommission."""
+    mock_cv_client = AsyncMock()
+    mock_cv_client.__aenter__.return_value = mock_cv_client
+    device = CVDevice(avd_device=AvdDevice(hostname="leaf1", serial_number="SN1"), exists_on_cv=True, action="decommission")
+    device_tag = CVDeviceTag(label="role", value="leaf", device=device)
+    mock_cv_client.get_configlet_containers.return_value = []
+    mock_cv_client.stage_devices_for_decommission.return_value = []
+    mock_cv_client.wait_for_device_decommission_staging.return_value = [
+        Decommission(key=DeviceKey(device_id="SN1", workspace_id="pytest"), status=DecommissionStatus.SUCCESS)
+    ]
+
+    with (
+        patch("pyavd._cv.workflows.deploy_to_cv.CVClient", return_value=mock_cv_client),
+        patch("pyavd._cv.workflows.deploy_to_cv.create_workspace_on_cv", new_callable=AsyncMock),
+        patch("pyavd._cv.workflows.deploy_to_cv.verify_devices_in_cloudvision_inventory", new=AsyncMock(return_value=[device])) as inventory_mock,
+        patch("pyavd._cv.workflows.deploy_to_cv.delete_decommissioned_device_configlets_from_cv", new_callable=AsyncMock) as configlet_cleanup_mock,
+        patch("pyavd._cv.workflows.deploy_to_cv.finalize_workspace_on_cv", new_callable=AsyncMock),
+    ):
+        result = await deploy_to_cv(
+            cloudvision=CloudVision(
+                servers="www.arista.io",
+                token="test-token",  # noqa: S106
+                username=None,
+                password=None,
+                verify_certs=True,
+                proxy_host=None,
+                proxy_port=None,
+                proxy_username=None,
+                proxy_password=None,
+            ),
+            workspace=CVWorkspace(avd_workspace=AvdWorkspace(name="pytest", id="pytest")),
+            device_deployments=[CVDeviceDeployment(device=device, device_tags=[device_tag])],
+        )
+
+    configlet_cleanup_mock.assert_called_once()
+    assert configlet_cleanup_mock.call_args.kwargs["devices"] == [device]
+    assert inventory_mock.call_args.kwargs["warn_on_missing_devices"] is False
+    mock_cv_client.get_configlet_containers.assert_called_once_with(workspace_id="pytest", container_ids=["avd-configlets"])
+    mock_cv_client.delete_configlet_container.assert_not_called()
+    mock_cv_client.set_configlet_container.assert_not_called()
+    mock_cv_client.set_configlet_containers.assert_not_called()
+    mock_cv_client.set_studio_inputs.assert_not_called()
+    mock_cv_client.get_tags.assert_not_called()
+    mock_cv_client.set_tags.assert_not_called()
+    mock_cv_client.get_tag_assignments.assert_not_called()
+    mock_cv_client.set_tag_assignments.assert_not_called()
+    mock_cv_client.delete_tag_assignments.assert_not_called()
+    assert result.skipped_device_tags == [device_tag]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "failure_stage",
+    [
+        pytest.param("request", id="STAGING_REQUEST"),
+        pytest.param("completion", id="STAGING_COMPLETION"),
+    ],
+)
+async def test_decommission_failure_abandons_workspace_before_deployment(failure_stage: str) -> None:
+    """Any failed decommission must stop cleanup and deployment even when Workspace submission is requested."""
+    mock_cv_client = AsyncMock()
+    mock_cv_client.__aenter__.return_value = mock_cv_client
+    decommission_devices = [
+        CVDevice(avd_device=AvdDevice(hostname="leaf1", serial_number="SN1"), exists_on_cv=True, action="decommission"),
+        CVDevice(avd_device=AvdDevice(hostname="leaf2", serial_number="SN2"), exists_on_cv=True, action="decommission"),
+    ]
+    deploy_device = CVDevice(avd_device=AvdDevice(hostname="leaf3", serial_number="SN3"), exists_on_cv=True)
+    device_deployments = [CVDeviceDeployment(device=device) for device in decommission_devices]
+    device_deployments.append(CVDeviceDeployment(device=deploy_device, eos_config=CVEosConfig(file="leaf3.cfg", device=deploy_device)))
+    request_error = CVClientBulkAPIError("stage_devices_for_decommission", 1)
+    if failure_stage == "request":
+        mock_cv_client.stage_devices_for_decommission.side_effect = request_error
+    else:
+        mock_cv_client.stage_devices_for_decommission.return_value = []
+        mock_cv_client.wait_for_device_decommission_staging.return_value = [
+            Decommission(key=DeviceKey(device_id="SN1", workspace_id="pytest"), status=DecommissionStatus.SUCCESS),
+            Decommission(key=DeviceKey(device_id="SN2", workspace_id="pytest"), status=DecommissionStatus.FAILURE),
+        ]
+
+    with (
+        patch("pyavd._cv.workflows.deploy_to_cv.CVClient", return_value=mock_cv_client),
+        patch("pyavd._cv.workflows.deploy_to_cv.create_workspace_on_cv", new_callable=AsyncMock),
+        patch("pyavd._cv.workflows.deploy_to_cv.verify_devices_on_cv", new_callable=AsyncMock),
+        patch("pyavd._cv.workflows.deploy_to_cv.verify_devices_in_cloudvision_inventory", new=AsyncMock(return_value=decommission_devices)),
+        patch("pyavd._cv.workflows.deploy_to_cv.delete_decommissioned_device_configlets_from_cv", new_callable=AsyncMock) as cleanup_mock,
+        patch("pyavd._cv.workflows.deploy_to_cv.deploy_tags_to_cv", new_callable=AsyncMock) as tags_mock,
+        patch("pyavd._cv.workflows.deploy_to_cv.deploy_configs_to_cv", new_callable=AsyncMock) as configs_mock,
+        patch("pyavd._cv.workflows.deploy_to_cv.deploy_static_config_studio_manifest_to_cv", new_callable=AsyncMock) as manifest_mock,
+        patch("pyavd._cv.workflows.deploy_to_cv.deploy_studio_inputs_to_cv", new_callable=AsyncMock) as studio_inputs_mock,
+        patch("pyavd._cv.workflows.deploy_to_cv.deploy_cv_pathfinder_metadata_to_cv", new_callable=AsyncMock) as metadata_mock,
+        patch("pyavd._cv.workflows.deploy_to_cv.delete_configs_from_cv", new_callable=AsyncMock) as migration_cleanup_mock,
+        patch("pyavd._cv.workflows.deploy_to_cv.finalize_workspace_on_cv", new_callable=AsyncMock) as finalize_mock,
+    ):
+        result = await deploy_to_cv(
+            cloudvision=CloudVision(
+                servers="www.arista.io",
+                token="test-token",  # noqa: S106
+                username=None,
+                password=None,
+                verify_certs=True,
+                proxy_host=None,
+                proxy_port=None,
+                proxy_username=None,
+                proxy_password=None,
+            ),
+            workspace=CVWorkspace(avd_workspace=AvdWorkspace(name="pytest", id="pytest", requested_state="submitted")),
+            device_deployments=device_deployments,
+            static_config_manifest=AvdManifest(containers=(AvdContainer(name="test-root", tag_query="device:*"),)),
+        )
+
+    assert result.failed
+    assert len(result.errors) == 1
+    assert not result.warnings
+    assert not result.removed_devices
+    assert result.workspace.state == "abandoned"
+    mock_cv_client.abandon_workspace.assert_awaited_once_with(workspace_id="pytest")
+    mock_cv_client.stage_devices_for_decommission.assert_awaited_once_with(workspace_id="pytest", device_ids=["SN1", "SN2"])
+    if failure_stage == "request":
+        assert result.errors == [request_error]
+        mock_cv_client.wait_for_device_decommission_staging.assert_not_awaited()
+    else:
+        assert isinstance(result.errors[0], CVDecommissionFailed)
+        assert "SN2" in str(result.errors[0])
+        mock_cv_client.wait_for_device_decommission_staging.assert_awaited_once_with(workspace_id="pytest", device_ids=["SN1", "SN2"])
+    for workflow_mock in (cleanup_mock, tags_mock, configs_mock, manifest_mock, studio_inputs_mock, metadata_mock, migration_cleanup_mock, finalize_mock):
+        workflow_mock.assert_not_awaited()
+    mock_cv_client.get_configlet_containers.assert_not_called()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "deploy_new_flat_device",
+    [
+        pytest.param(False, id="LAST_FLAT_DEVICE_DECOMMISSIONED"),
+        pytest.param(True, id="NEW_FLAT_DEVICE_DEPLOYED"),
+    ],
+)
+async def test_decommission_cleanup_uses_final_flat_root_state(deploy_new_flat_device: bool) -> None:
+    """Root cleanup must run after deployment so a new flat-layout device can reuse the root."""
+    mock_cv_client = AsyncMock()
+    mock_cv_client.__aenter__.return_value = mock_cv_client
+    decommission_device = CVDevice(avd_device=AvdDevice(hostname="leaf1", serial_number="SN1"), exists_on_cv=True, action="decommission")
+    device_deployments = [CVDeviceDeployment(device=decommission_device)]
+    empty_root = create_grpc_container(container_id="avd-configlets", name="AVD Configurations", description="", query="device:*")
+    mock_cv_client.get_configlet_containers.side_effect = [[empty_root]]
+    if deploy_new_flat_device:
+        deploy_device = CVDevice(avd_device=AvdDevice(hostname="leaf2", serial_number="SN2"), exists_on_cv=True)
+        device_deployments.append(CVDeviceDeployment(device=deploy_device, eos_config=CVEosConfig(file="leaf2.cfg", device=deploy_device)))
+        populated_root = create_grpc_container(
+            container_id="avd-configlets", name="AVD Configurations", description="", query="device:*", child_ids=["avd-SN2"]
+        )
+        mock_cv_client.get_configlet_containers.side_effect = [[empty_root], [populated_root]]
+
+    mock_cv_client.stage_devices_for_decommission.return_value = []
+    mock_cv_client.wait_for_device_decommission_staging.return_value = [
+        Decommission(key=DeviceKey(device_id="SN1", workspace_id="pytest"), status=DecommissionStatus.SUCCESS)
+    ]
+    mock_cv_client.get_configlets.return_value = []
+    mock_cv_client.get_studio_inputs_with_path.return_value = ["first-root", "avd-configlets", "last-root"]
+
+    with (
+        patch("pyavd._cv.workflows.deploy_to_cv.CVClient", return_value=mock_cv_client),
+        patch("pyavd._cv.workflows.deploy_to_cv.create_workspace_on_cv", new_callable=AsyncMock),
+        patch("pyavd._cv.workflows.deploy_to_cv.verify_devices_on_cv", new_callable=AsyncMock),
+        patch("pyavd._cv.workflows.deploy_to_cv.verify_devices_in_cloudvision_inventory", new=AsyncMock(return_value=[decommission_device])),
+        patch("pyavd._cv.workflows.deploy_to_cv.finalize_workspace_on_cv", new_callable=AsyncMock),
+    ):
+        result = await deploy_to_cv(
+            cloudvision=CloudVision(
+                servers="www.arista.io",
+                token="test-token",  # noqa: S106
+                username=None,
+                password=None,
+                verify_certs=True,
+                proxy_host=None,
+                proxy_port=None,
+                proxy_username=None,
+                proxy_password=None,
+            ),
+            workspace=CVWorkspace(avd_workspace=AvdWorkspace(name="pytest", id="pytest")),
+            device_deployments=device_deployments,
+        )
+
+    assert not result.failed
+    assert not result.errors
+    assert not result.warnings
+    assert result.removed_devices == [decommission_device]
+    assert mock_cv_client.get_configlet_containers.call_count == (2 if deploy_new_flat_device else 1)
+    if deploy_new_flat_device:
+        assert [config.device.hostname for config in result.deployed_configs] == ["leaf2"]
+        mock_cv_client.delete_configlet_container.assert_not_called()
+        mock_cv_client.set_studio_inputs.assert_not_called()
+        mock_cv_client.set_configlet_container.assert_called_once_with(workspace_id="pytest", container_id="avd-configlets", child_assignment_ids=["avd-SN2"])
+    else:
+        assert not result.deployed_configs
+        mock_cv_client.delete_configlet_container.assert_called_once_with(workspace_id="pytest", assignment_id="avd-configlets")
+        mock_cv_client.set_studio_inputs.assert_called_once_with(
+            studio_id="studio-static-configlet", workspace_id="pytest", input_path=["configletAssignmentRoots"], inputs=["first-root", "last-root"]
+        )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "include_deploy_device",
+    [
+        pytest.param(False, id="DECOMMISSION_ONLY"),
+        pytest.param(True, id="MIXED_ACTIONS"),
+    ],
+)
+async def test_deploy_to_cv_excludes_decommission_pathfinder_metadata(include_deploy_device: bool) -> None:
+    """Decommission metadata supplied directly to the Python workflow must not be written to the metadata Studio."""
+    mock_cv_client = AsyncMock()
+    mock_cv_client.__aenter__.return_value = mock_cv_client
+    decommission_device = CVDevice(avd_device=AvdDevice(hostname="edge1", serial_number="SN1"), exists_on_cv=True, action="decommission")
+    deploy_device = CVDevice(avd_device=AvdDevice(hostname="edge2", serial_number="SN2"), exists_on_cv=True)
+    decommission_metadata = CVPathfinderMetadata(metadata={"role": "edge", "vtep_ip": "192.0.2.1"}, device=decommission_device)
+    deploy_metadata = CVPathfinderMetadata(metadata={"role": "edge", "vtep_ip": "192.0.2.2"}, device=deploy_device)
+    device_deployments = [CVDeviceDeployment(device=decommission_device, cv_pathfinder_metadata=decommission_metadata)]
+    if include_deploy_device:
+        device_deployments.append(CVDeviceDeployment(device=deploy_device, cv_pathfinder_metadata=deploy_metadata))
+
+    mock_cv_client.stage_devices_for_decommission.return_value = []
+    mock_cv_client.wait_for_device_decommission_staging.return_value = [
+        Decommission(key=DeviceKey(device_id="SN1", workspace_id="pytest"), status=DecommissionStatus.SUCCESS)
+    ]
+    mock_cv_client.get_configlets.return_value = []
+    mock_cv_client.get_configlet_containers.return_value = []
+    mock_cv_client.get_studio.return_value = Studio(input_schema=InputSchema())
+    mock_cv_client.get_studio_inputs.return_value = {"routers": []}
+
+    with (
+        patch("pyavd._cv.workflows.deploy_to_cv.CVClient", return_value=mock_cv_client),
+        patch("pyavd._cv.workflows.deploy_to_cv.create_workspace_on_cv", new_callable=AsyncMock),
+        patch("pyavd._cv.workflows.deploy_to_cv.verify_devices_on_cv", new_callable=AsyncMock),
+        patch("pyavd._cv.workflows.deploy_to_cv.verify_devices_in_cloudvision_inventory", new=AsyncMock(return_value=[decommission_device])),
+        patch("pyavd._cv.workflows.deploy_to_cv.finalize_workspace_on_cv", new_callable=AsyncMock),
+    ):
+        result = await deploy_to_cv(
+            cloudvision=CloudVision(
+                servers="www.arista.io",
+                token="test-token",  # noqa: S106
+                username=None,
+                password=None,
+                verify_certs=True,
+                proxy_host=None,
+                proxy_port=None,
+                proxy_username=None,
+                proxy_password=None,
+            ),
+            workspace=CVWorkspace(avd_workspace=AvdWorkspace(name="pytest", id="pytest")),
+            device_deployments=device_deployments,
+        )
+
+    assert not result.failed
+    assert not result.errors
+    assert not result.warnings
+    assert result.removed_devices == [decommission_device]
+    if include_deploy_device:
+        assert result.deployed_cv_pathfinder_metadata == [deploy_metadata]
+        mock_cv_client.set_studio_inputs.assert_awaited_once()
+        studio_inputs_call = mock_cv_client.set_studio_inputs.call_args.kwargs
+        assert studio_inputs_call["studio_id"] == "studio-avd-pathfinder-metadata"
+        assert studio_inputs_call["workspace_id"] == "pytest"
+        routers = studio_inputs_call["inputs"]["routers"]
+        assert [router["tags"]["query"] for router in routers] == ["device:SN2"]
+        assert routers[0]["inputs"]["router"]["vtepIp"] == "192.0.2.2"
+    else:
+        assert not result.deployed_cv_pathfinder_metadata
+        mock_cv_client.get_studio.assert_not_awaited()
+        mock_cv_client.get_studio_inputs.assert_not_awaited()
+        mock_cv_client.set_studio_inputs.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_manifest_is_deployed_and_flat_configlet_is_cleaned_up_after_staging_device_for_decommission() -> None:
+    """Test that manifest deployment and flat-configlet cleanup both run after staging a device for decommission."""
+    mock_cv_client = AsyncMock()
+    mock_cv_client.__aenter__.return_value = mock_cv_client
+    device = CVDevice(avd_device=AvdDevice(hostname="leaf1", serial_number="SN1"), exists_on_cv=True, action="decommission")
+    manifest = AvdManifest(containers=(AvdContainer(name="leaf1", tag_query="device:SN1"),))
+    mock_cv_client.get_configlet_containers.return_value = []
+    mock_cv_client.stage_devices_for_decommission.return_value = []
+    mock_cv_client.wait_for_device_decommission_staging.return_value = [
+        Decommission(key=DeviceKey(device_id="SN1", workspace_id="pytest"), status=DecommissionStatus.SUCCESS)
+    ]
+
+    with (
+        patch("pyavd._cv.workflows.deploy_to_cv.CVClient", return_value=mock_cv_client),
+        patch("pyavd._cv.workflows.deploy_to_cv.create_workspace_on_cv", new_callable=AsyncMock),
+        patch("pyavd._cv.workflows.deploy_to_cv.verify_devices_in_cloudvision_inventory", new=AsyncMock(return_value=[device])),
+        patch("pyavd._cv.workflows.deploy_to_cv.deploy_static_config_studio_manifest_to_cv", new_callable=AsyncMock) as manifest_mock,
+        patch("pyavd._cv.workflows.deploy_to_cv.delete_decommissioned_device_configlets_from_cv", new_callable=AsyncMock) as configlet_cleanup_mock,
+        patch("pyavd._cv.workflows.deploy_to_cv.finalize_workspace_on_cv", new_callable=AsyncMock),
+    ):
+        await deploy_to_cv(
+            cloudvision=CloudVision(
+                servers="www.arista.io",
+                token="test-token",  # noqa: S106
+                username=None,
+                password=None,
+                verify_certs=True,
+                proxy_host=None,
+                proxy_port=None,
+                proxy_username=None,
+                proxy_password=None,
+            ),
+            workspace=CVWorkspace(avd_workspace=AvdWorkspace(name="pytest", id="pytest")),
+            device_deployments=[CVDeviceDeployment(device=device, use_static_config_manifest=True)],
+            static_config_manifest=manifest,
+        )
+
+    mock_cv_client.stage_devices_for_decommission.assert_called_once_with(workspace_id="pytest", device_ids=["SN1"])
+    manifest_mock.assert_called_once()
+    assert manifest_mock.call_args.kwargs["manifest"] is manifest
+    assert manifest_mock.call_args.kwargs["cv_client"] is mock_cv_client
+    configlet_cleanup_mock.assert_called_once()
+    assert configlet_cleanup_mock.call_args.kwargs["devices"] == [device]
 
 
 @pytest.mark.asyncio
