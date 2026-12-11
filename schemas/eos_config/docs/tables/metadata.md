@@ -146,6 +146,7 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;internet_access</samp>](## "metadata.digital_twin.internet_access") | Boolean |  |  |  | Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.<br>This option applies only to the `cloudeos` and `veos` node types and will be ignored for all other ACT node types.<br>ACT does not provide direct Internet access to `cloudeos` or `veos` devices by default. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;act_legacy_eos_versioning</samp>](## "metadata.digital_twin.act_legacy_eos_versioning") | Boolean |  |  |  | ACT legacy EOS versioning fabric setting. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ztp</samp>](## "metadata.digital_twin.ztp") | Boolean |  |  |  | Enable ZTP (Zero Touch Provisioning) mode for the Digital Twin device when supported by the Digital Twin environment.<br>Supported Digital Twin environments:<br>- `act`: Applies only to `veos` and `cloudeos` node types. |
+    | [<samp>&nbsp;&nbsp;skip_anta_tests</samp>](## "metadata.skip_anta_tests") | Boolean |  |  |  | Skip all tests on this device when running the `anta_runner` role.<br>The device is still available as a destination target for tests from other devices.<br>This setting only applies when `avd_catalogs_enabled` is enabled. |
     | [<samp>&nbsp;&nbsp;validate_no_errors_period</samp>](## "metadata.validate_no_errors_period") | Integer |  |  |  | Threshold (in minutes) defining how far back to check the logging buffer for error-level logs during the validation performed by the `anta_runner` role. |
     | [<samp>&nbsp;&nbsp;exclude_as_extra_fabric_validation_target</samp>](## "metadata.exclude_as_extra_fabric_validation_target") | Boolean |  |  |  | Exclude this node from being used as a destination target from other fabric devices in the extra fabric validation tests performed by the `anta_runner` role.<br> |
     | [<samp>&nbsp;&nbsp;interfaces</samp>](## "metadata.interfaces") | Dictionary |  |  |  | Interface validation settings. |
@@ -365,6 +366,11 @@
         # Supported Digital Twin environments:
         # - `act`: Applies only to `veos` and `cloudeos` node types.
         ztp: <bool>
+
+      # Skip all tests on this device when running the `anta_runner` role.
+      # The device is still available as a destination target for tests from other devices.
+      # This setting only applies when `avd_catalogs_enabled` is enabled.
+      skip_anta_tests: <bool>
 
       # Threshold (in minutes) defining how far back to check the logging buffer for error-level logs during the validation performed by the `anta_runner` role.
       validate_no_errors_period: <int>
