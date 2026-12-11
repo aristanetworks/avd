@@ -1,4 +1,6 @@
 inventory_file = "inventory/hosts.yml"
+# Exercise later-stage failures alongside devices with invalid inputs.
+continue_on_input_errors = true
 avd_design = false
 
 [documentation]

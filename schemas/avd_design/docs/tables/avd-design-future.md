@@ -14,6 +14,7 @@
     | [<samp>&nbsp;&nbsp;allow_recursive_profile_inheritance</samp>](## "avd_design_future.allow_recursive_profile_inheritance") | Boolean |  | `False` |  | Available from AVD 6.5.0.<br>Allow `parent_profile` to inherit from its own `parent_profile` in `port_profiles`, `device_profiles`, `svi_profiles` and `l2vlan_profiles`. |
     | [<samp>&nbsp;&nbsp;configure_inband_mgmt_ipv6_vrf</samp>](## "avd_design_future.configure_inband_mgmt_ipv6_vrf") | Boolean |  | `False` |  | Available from AVD 6.2.0.<br>Configure `inband_mgmt_vrf` for IPv6 inband management. |
     | [<samp>&nbsp;&nbsp;configure_management_eapi_ipv4_acl_from_catalog</samp>](## "avd_design_future.configure_management_eapi_ipv4_acl_from_catalog") | Boolean |  | `False` |  | Available from AVD 6.6.0.<br>Configure ACLs referenced by `management_eapi.vrfs[].ipv4_acl` from `ipv4_acls` for enabled eAPI VRFs.<br>An error will be raised if the referenced ACL is not defined under `ipv4_acls`.<br>If the referenced ACL is a standard ACL, use `management_eapi.vrfs[].ipv4_standard_acl` instead. |
+    | [<samp>&nbsp;&nbsp;configure_snmp_settings_vrfs_ipv4_acl_from_catalog</samp>](## "avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog") | Boolean |  | `False` |  | Available from AVD 6.6.0.<br>Configure ACLs referenced by `snmp_settings.vrfs[].ipv4_acl` from `ipv4_acls`.<br>Applies to all VRFs where `snmp_settings.vrfs[].enable` is set.<br>An error will be raised if the referenced ACL is not defined under `ipv4_acls`.<br>If the referenced ACL is a standard ACL, use `snmp_settings.vrfs[].ipv4_standard_acl` instead. |
     | [<samp>&nbsp;&nbsp;consistent_uplink_vlans</samp>](## "avd_design_future.consistent_uplink_vlans") | Boolean |  | `False` |  | Available from AVD 6.2.0.<br>Always configure Port-Channel uplinks with consistent 'switchport trunk allowed' on both ends<br>and on all 'uplink_switches' even when available VLANs differ between the 'uplink_switches'. |
     | [<samp>&nbsp;&nbsp;fix_address_locking_dhcp_server_interfaces</samp>](## "avd_design_future.fix_address_locking_dhcp_server_interfaces") | Boolean |  | `False` |  | Available from AVD 6.4.0.<br>Fix support for `address_locking_settings.dhcp_server_interfaces` and `address_locking_settings.auto_dhcp_server_interfaces`.<br>When enabled, `address_locking_settings.dhcp_server_interfaces`/`address_locking_settings.auto_dhcp_server_interfaces` and `address_locking_settings.local_interface` are mutually exclusive. |
     | [<samp>&nbsp;&nbsp;fix_match_ipv6_prefix_list_on_mlag_route_map</samp>](## "avd_design_future.fix_match_ipv6_prefix_list_on_mlag_route_map") | Boolean |  | `False` |  | Available from AVD 6.4.0.<br>Fix to properly configure the `RM-CONN-2-BGP-VRFS` route-map with `match ipv6 address prefix-list`<br>instead of `match ip address prefix-list` when using `underlay_ipv6_numbered`. |
@@ -31,6 +32,7 @@
     | [<samp>&nbsp;&nbsp;sort_snmp_acls_and_local_interfaces_by_vrf</samp>](## "avd_design_future.sort_snmp_acls_and_local_interfaces_by_vrf") | Boolean |  | `False` |  | Available from AVD 6.5.0.<br>Sort SNMP ACLs and local interfaces by VRF name in the generated configuration. |
     | [<samp>&nbsp;&nbsp;only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used</samp>](## "avd_design_future.only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used") | Boolean |  | `False` |  | Available from AVD 6.5.0.<br>Configure OOB management VRF and OOB IPv4 static routes only when OOB management is actually used.<br>When enabled:<br>- AVD renders the OOB management VRF only if `default_mgmt_method` is `oob`, or if `mgmt_ip` / `ipv6_mgmt_ip` is configured.<br>- Setting only `mgmt_interface_vrf` or `mgmt_interface_settings.vrf` does not by itself render the OOB management VRF.<br>- AVD renders OOB IPv4 static routes only when `mgmt_ip` is configured (and other existing route prerequisites are met). |
     | [<samp>&nbsp;&nbsp;configure_monitor_session_ipv4_acl_from_catalog</samp>](## "avd_design_future.configure_monitor_session_ipv4_acl_from_catalog") | Boolean |  | `False` |  | Available from AVD 6.6.0.<br>When enabled, raise an error if a monitor-session access group of type `ip` references an ACL missing from `ipv4_acls`.<br>Configure the referenced ACL definition from `ipv4_acls` for access groups of type `ip`. |
+    | [<samp>&nbsp;&nbsp;configure_monitor_session_mac_acl_from_catalog</samp>](## "avd_design_future.configure_monitor_session_mac_acl_from_catalog") | Boolean |  | `False` |  | Available from AVD 6.6.0.<br>When enabled, raise an error if a monitor-session access group of type `mac` references an ACL missing from `mac_acls`.<br>Configure the referenced ACL definition from `mac_acls` for access groups of type `mac`. |
     | [<samp>&nbsp;&nbsp;configure_ssh_settings_vrfs_ipv4_acl_from_catalog</samp>](## "avd_design_future.configure_ssh_settings_vrfs_ipv4_acl_from_catalog") | Boolean |  | `False` |  | Available from AVD 6.6.0.<br>Configure ACLs referenced by `ssh_settings.vrfs[].ipv4_acl` from `ipv4_acls` for enabled SSH VRFs.<br>An error will be raised if the referenced ACL is not defined under `ipv4_acls`.<br>If the referenced ACL is a standard ACL, use `ssh_settings.vrfs[].ipv4_standard_acl` instead. |
 
 === "YAML"
@@ -64,6 +66,13 @@
       # An error will be raised if the referenced ACL is not defined under `ipv4_acls`.
       # If the referenced ACL is a standard ACL, use `management_eapi.vrfs[].ipv4_standard_acl` instead.
       configure_management_eapi_ipv4_acl_from_catalog: <bool; default=False>
+
+      # Available from AVD 6.6.0.
+      # Configure ACLs referenced by `snmp_settings.vrfs[].ipv4_acl` from `ipv4_acls`.
+      # Applies to all VRFs where `snmp_settings.vrfs[].enable` is set.
+      # An error will be raised if the referenced ACL is not defined under `ipv4_acls`.
+      # If the referenced ACL is a standard ACL, use `snmp_settings.vrfs[].ipv4_standard_acl` instead.
+      configure_snmp_settings_vrfs_ipv4_acl_from_catalog: <bool; default=False>
 
       # Available from AVD 6.2.0.
       # Always configure Port-Channel uplinks with consistent 'switchport trunk allowed' on both ends
@@ -157,6 +166,11 @@
       # When enabled, raise an error if a monitor-session access group of type `ip` references an ACL missing from `ipv4_acls`.
       # Configure the referenced ACL definition from `ipv4_acls` for access groups of type `ip`.
       configure_monitor_session_ipv4_acl_from_catalog: <bool; default=False>
+
+      # Available from AVD 6.6.0.
+      # When enabled, raise an error if a monitor-session access group of type `mac` references an ACL missing from `mac_acls`.
+      # Configure the referenced ACL definition from `mac_acls` for access groups of type `mac`.
+      configure_monitor_session_mac_acl_from_catalog: <bool; default=False>
 
       # Available from AVD 6.6.0.
       # Configure ACLs referenced by `ssh_settings.vrfs[].ipv4_acl` from `ipv4_acls` for enabled SSH VRFs.

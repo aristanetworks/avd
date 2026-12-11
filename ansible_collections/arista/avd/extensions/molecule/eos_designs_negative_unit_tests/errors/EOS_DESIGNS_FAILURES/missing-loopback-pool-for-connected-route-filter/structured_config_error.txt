@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdInvalidInputsError: Cannot build 'PL-LOOPBACKS-EVPN-OVERLAY': 'loopback_ipv4_pool' is required because no effective router ID is available.

@@ -43,6 +43,8 @@ uv run --no-project tools/e2e-test-avd.py \
   ansible_collections/arista/avd/extensions/molecule/eos_designs_unit_tests
 ```
 
+The `eos_designs_unit_tests` inventory runs through PyAVD E2E. Separate [Ansible role integration tests](../development-tooling.md#role-integration-tests) cover role execution and compatibility.
+
 The path may instead point directly to the configuration file:
 
 ```shell
@@ -65,6 +67,8 @@ Some projects under `ansible_collections/arista/avd/extensions/molecule` run onl
 ### Negative cases
 
 When adding a negative case, update the project's inventory and host or group variables, run the tool, and review the generated diagnostics under `errors/` and any successful helper outputs under `intended/`. Confirm that the case fails at the intended stage with the expected diagnostic before committing the artifacts. Review additions, modifications, and deletions: deleted error files and newly generated configurations may indicate an unexpected success.
+
+By default, any device input validation error skips the remaining build stages for that fabric. Other fabrics and projects still run. Set `continue_on_input_errors = true` for a project, scenario, or fabric that intentionally mixes input validation failures with later-stage cases. Only devices with valid inputs proceed; input validation diagnostics are still written. A fabric with no valid devices is always skipped.
 
 Facts generation runs per fabric. Give independent cases that fail during facts generation separate `fabric_name` groups so one failure does not prevent another case from running. Keep hosts together when their test depends on peer relationships. Structured configuration generation runs per host, so independent structured configuration failures can share a fabric.
 
@@ -117,6 +121,7 @@ The remaining build settings may also be overridden per fabric.
 | Setting | Default | Description |
 | ------- | ------- | ----------- |
 | `avd_design` | `true` | Validate AVD design inputs and generate facts, structured configurations, device configurations, and requested documentation. When `false`, treat inventory host variables as EOS structured configuration and skip fabric-wide design and documentation stages. |
+| `continue_on_input_errors` | `false` | Continue building devices with valid inputs when another device in the fabric fails input validation. Useful for mixed negative-test fixtures. |
 | `device_configs` | `true` | Generate an EOS CLI configuration for each successfully built device. |
 | `digital_twin` | `false` | Build with PyAVD digital-twin behavior and generate digital-twin topology data during fabric documentation. |
 | `output_dir` | `"intended"` | Parent directory for `configs`, `structured_configs`, and pool data. |
