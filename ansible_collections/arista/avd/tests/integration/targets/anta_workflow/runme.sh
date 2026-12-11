@@ -6,6 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 export ANSIBLE_NOCOLOR=1
+export ANSIBLE_PIPELINING=true
 export ANSIBLE_ACTION_WARNINGS=true
 export ANSIBLE_STDOUT_CALLBACK=default
 
