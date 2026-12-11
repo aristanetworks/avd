@@ -132,7 +132,7 @@ class PortChannelInterfacesMixin(Protocol):
                 msg = f"L3 Port-Channel '{l3_port_channels_without_members[0]}' must have at least one member interface defined."
             else:
                 port_channel_names = ", ".join(repr(name) for name in l3_port_channels_without_members)
-                msg = f"L3 Port-Channels {port_channel_names} must each have at least one member interface defined."
+                msg = f"Each of the L3 Port-Channels {port_channel_names} must have at least one member interface defined."
             warnings.warn(
                 AristaAvdFutureBehaviorWarning(f"Host '{self.shared_utils.hostname}': {msg}", version="7.0.0"),
                 stacklevel=2,
