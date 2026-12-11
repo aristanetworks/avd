@@ -1,0 +1,16 @@
+---
+type: "spine"
+rack: "A03"
+dc_name: "dc1"
+pod_name: "pod101"
+
+spine:
+  defaults:
+    bgp_as: "65001-65100"
+    loopback_ipv4_pool: "192.168.1.0/24"
+
+fabric_numbering:
+  node_id:
+    algorithm: "pool_manager"
+
+fabric_numbering_node_id_pool: "fabric_name={fabric_name}{dc_name?</dc_name=}{pod_name?</pod_name=}{type?</type=}{rack?</rack=}"

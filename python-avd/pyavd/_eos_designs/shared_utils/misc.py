@@ -133,6 +133,26 @@ class MiscMixin(Protocol):
         return default(self.node_config.serial_number, self.inputs.serial_number)
 
     @cached_property
+    def site(self: SharedUtilsProtocol) -> str | None:
+        return default(self.node_config.site, self.inputs.site)
+
+    @cached_property
+    def location(self: SharedUtilsProtocol) -> str | None:
+        return default(self.node_config.location, self.inputs.location)
+
+    @cached_property
+    def row(self: SharedUtilsProtocol) -> str | None:
+        return default(self.node_config.row, self.inputs.row)
+
+    @cached_property
+    def rack(self: SharedUtilsProtocol) -> str | None:
+        return default(self.node_config.rack, self.inputs.rack)
+
+    @cached_property
+    def rack_unit(self: SharedUtilsProtocol) -> str | None:
+        return default(self.node_config.rack_unit, self.inputs.rack_unit)
+
+    @cached_property
     def max_uplink_switches(self: SharedUtilsProtocol) -> int:
         """max_uplink_switches will default to the length of uplink_switches."""
         return default(self.node_config.max_uplink_switches, len(self.uplink_switches))
