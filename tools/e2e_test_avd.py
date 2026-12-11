@@ -37,7 +37,7 @@ from ansible.vars.hostvars import HostVars
 from ansible.vars.manager import VariableManager
 from yaml import CLoader as YamlLoader
 
-from pyavd._errors import AvdFutureBehaviorWarning
+from pyavd._errors import AristaAvdFutureBehaviorWarning
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
@@ -687,7 +687,7 @@ class AvdV6Build:
         captured_warnings: list[warnings.WarningMessage] = []
         try:
             with warnings.catch_warnings(record=True) as captured_warnings:
-                warnings.simplefilter("always", AvdFutureBehaviorWarning)
+                warnings.simplefilter("always", AristaAvdFutureBehaviorWarning)
                 avd_facts = get_avd_facts_for_fabric(self.config, self._loaded_avd_designs, self._validated_inputs_dict, pool_manager)
         except Exception as e:
             if captured_warnings:
@@ -958,7 +958,8 @@ def build_validate_and_render_for_one_device(
         captured_warnings: list[warnings.WarningMessage] = []
         try:
             with warnings.catch_warnings(record=True) as captured_warnings:
-                warnings.simplefilter("always", AvdFutureBehaviorWarning)
+                warnings.simplefilter("always", AristaAvdWarning)
+                warnings.simplefilter("always", AristaAvdFutureBehaviorWarning)
                 eos_config = get_structured_config_for_device(device, device_avd_validated_inputs, device_avd_validated_inputs_dict, avd_facts, config)
         except Exception as e:
             if captured_warnings:
@@ -1100,7 +1101,7 @@ def dump_deprecations(deprecations: list[pyavd_utils.validation.Deprecation], co
 
 def dump_future_behavior_warnings(captured_warnings: list[warnings.WarningMessage], config: FabricConfig, stage: str, device: str | None = None) -> None:
     """Write future-behavior warnings to the E2E diagnostics directory."""
-    future_behavior_warnings = [warning for warning in captured_warnings if warning.category is AvdFutureBehaviorWarning]
+    future_behavior_warnings = [warning for warning in captured_warnings if warning.category is AristaAvdFutureBehaviorWarning]
     if not future_behavior_warnings:
         return
 
@@ -1108,7 +1109,7 @@ def dump_future_behavior_warnings(captured_warnings: list[warnings.WarningMessag
     error_dir = error_dir.joinpath(device) if device else error_dir
     error_dir.mkdir(parents=True, exist_ok=True)
     err_lines = [
-        f"{warning.category.__module__}.{warning.category.__name__}: {typing.cast('AvdFutureBehaviorWarning', warning.message).detailed_message}"
+        f"{warning.category.__module__}.{warning.category.__name__}: {typing.cast('AristaAvdFutureBehaviorWarning', warning.message).detailed_message}"
         for warning in future_behavior_warnings
     ]
     error_dir.joinpath(f"{stage}_future_behavior_warnings.txt").write_text("\n".join(err_lines) + "\n")

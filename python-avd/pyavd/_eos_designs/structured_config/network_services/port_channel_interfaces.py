@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._eos_designs.structured_config.structured_config_generator import structured_config_contributor
-from pyavd._errors import AristaAvdInvalidInputsError, AristaAvdMissingVariableError, AvdFutureBehaviorWarning
+from pyavd._errors import AristaAvdFutureBehaviorWarning, AristaAvdInvalidInputsError, AristaAvdMissingVariableError
 from pyavd._utils.default import default
 from pyavd._utils.get_ip_from_ip_prefix import get_ip_from_ip_prefix
 from pyavd._utils.short_esi_to_route_target import short_esi_to_route_target
@@ -55,7 +55,7 @@ class PortChannelInterfacesMixin(Protocol):
                     f"L3 Port-Channels at paths {', '.join(repr(path) for path in l3_port_channel_paths)} must each have at least one member interface defined."
                 )
             warnings.warn(
-                AvdFutureBehaviorWarning(f"Host '{self.shared_utils.hostname}': {msg}", version="7.0.0"),
+                AristaAvdFutureBehaviorWarning(f"Host '{self.shared_utils.hostname}': {msg}", version="7.0.0"),
                 stacklevel=2,
             )
 

@@ -25,11 +25,11 @@ if TYPE_CHECKING:
 _future_behavior_warning: type[Warning] | None = None
 
 try:
-    from pyavd._errors import AvdFutureBehaviorWarning
+    from pyavd._errors import AristaAvdFutureBehaviorWarning
 except ImportError:
     pass
 else:
-    _future_behavior_warning = AvdFutureBehaviorWarning
+    _future_behavior_warning = AristaAvdFutureBehaviorWarning
 
 
 def _handle_captured_warnings(captured_warnings: list[warnings.WarningMessage] | list[WarningEvent], result: dict[str, Any]) -> None:

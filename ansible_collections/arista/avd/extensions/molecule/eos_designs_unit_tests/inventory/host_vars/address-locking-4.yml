@@ -12,6 +12,8 @@ l3leaf:
       bgp_as: 101
 
 address_locking_settings:
+  # Testing that auto_dhcp_server_interfaces is ignored without the future knob when local_interface is set.
+  auto_dhcp_server_interfaces: true
   dhcp_servers_ipv4:
     - 1.1.1.1
   # Testing any interface

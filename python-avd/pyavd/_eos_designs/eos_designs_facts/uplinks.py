@@ -9,7 +9,7 @@ from functools import cached_property
 from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_designs.eos_designs_facts.schema import EosDesignsFactsProtocol
-from pyavd._errors import AristaAvdError, AristaAvdHostError, AristaAvdInvalidInputsError, AvdFutureBehaviorWarning
+from pyavd._errors import AristaAvdError, AristaAvdFutureBehaviorWarning, AristaAvdHostError, AristaAvdInvalidInputsError
 from pyavd._utils.remove_cached_property_type import remove_cached_property_type
 from pyavd.j2filters import list_compress, natural_sort, range_expand
 
@@ -133,7 +133,7 @@ class UplinksMixin(EosDesignsFactsProtocol, Protocol):
                     if self.inputs.avd_design_future.raise_for_underlay_router_with_uplink_type_port_channel:
                         raise AristaAvdInvalidInputsError(msg)
                     warnings.warn(
-                        AvdFutureBehaviorWarning(
+                        AristaAvdFutureBehaviorWarning(
                             f"Host '{self.shared_utils.hostname}': The combination of effective settings "
                             "'underlay_router: true' and 'uplink_type: port-channel' is not supported.",
                             version="7.0.0",

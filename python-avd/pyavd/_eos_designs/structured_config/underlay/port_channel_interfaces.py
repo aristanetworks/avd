@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._eos_designs.structured_config.structured_config_generator import structured_config_contributor
-from pyavd._errors import AristaAvdError, AristaAvdInvalidInputsError, AvdFutureBehaviorWarning
+from pyavd._errors import AristaAvdError, AristaAvdFutureBehaviorWarning, AristaAvdInvalidInputsError
 from pyavd._utils.default import default
 from pyavd._utils.short_esi_to_route_target import short_esi_to_route_target
 from pyavd.api.interface_descriptions import InterfaceDescriptionData
@@ -117,28 +117,26 @@ class PortChannelInterfacesMixin(Protocol):
 
         # Support l3_port_channels including sub-interfaces
         l3_port_channels = self.shared_utils.node_config.l3_port_channels
-        if not self.inputs.avd_design_future.raise_for_port_channels_without_members:
-            node_config_path = f"{self.shared_utils.node_type_key_data.key}.nodes[name={self.shared_utils.hostname}]"
-            l3_port_channel_paths_without_members = [
-                f"{node_config_path}.l3_port_channels[name={l3_port_channel.name}]"
-                for l3_port_channel in l3_port_channels
-                if "." not in l3_port_channel.name and not l3_port_channel.member_interfaces
-            ]
-            if l3_port_channel_paths_without_members:
-                if len(l3_port_channel_paths_without_members) == 1:
-                    msg = f"L3 Port-Channel at path '{l3_port_channel_paths_without_members[0]}' must have at least one member interface defined."
-                else:
-                    msg = (
-                        f"L3 Port-Channels at paths {', '.join(repr(path) for path in l3_port_channel_paths_without_members)} "
-                        "must each have at least one member interface defined."
-                    )
-                warnings.warn(
-                    AvdFutureBehaviorWarning(f"Host '{self.shared_utils.hostname}': {msg}", version="7.0.0"),
-                    stacklevel=2,
-                )
-
+        l3_port_channels_without_members: list[str] = []
         for l3_port_channel in l3_port_channels:
+            if (
+                not self.inputs.avd_design_future.raise_for_port_channels_without_members
+                and "." not in l3_port_channel.name
+                and not l3_port_channel.member_interfaces
+            ):
+                l3_port_channels_without_members.append(l3_port_channel.name)
             self._set_l3_port_channel(l3_port_channel)
+
+        if l3_port_channels_without_members:
+            if len(l3_port_channels_without_members) == 1:
+                msg = f"L3 Port-Channel '{l3_port_channels_without_members[0]}' must have at least one member interface defined."
+            else:
+                port_channel_names = ", ".join(repr(name) for name in l3_port_channels_without_members)
+                msg = f"L3 Port-Channels {port_channel_names} must each have at least one member interface defined."
+            warnings.warn(
+                AristaAvdFutureBehaviorWarning(f"Host '{self.shared_utils.hostname}': {msg}", version="7.0.0"),
+                stacklevel=2,
+            )
 
         # WAN HA interface for direct connection
         self._set_direct_ha_port_channel_interface()

@@ -19,7 +19,7 @@ from ansible.utils.display import Display
 
 from ansible_collections.arista.avd.plugins.plugin_utils.utils.avd_action_plugin import AVDActionPlugin, AVDLoggingConfig
 from ansible_collections.arista.avd.plugins.plugin_utils.utils.avd_action_plugin.log_handlers import AnsibleDisplayHandler, LoggingOutcome, log_context
-from pyavd._errors import AvdDeprecationWarning, AvdFutureBehaviorWarning
+from pyavd._errors import AristaAvdFutureBehaviorWarning, AvdDeprecationWarning
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator
@@ -595,12 +595,12 @@ class TestAVDActionPlugin:
                 id="deprecation_warning",
             ),
             pytest.param(
-                AvdFutureBehaviorWarning("This is a future behavior warning."),
+                AristaAvdFutureBehaviorWarning("This is a future behavior warning."),
                 {"warnings": ["This is a future behavior warning."], "deprecations": []},
                 id="future_behavior_warning",
             ),
             pytest.param(
-                AvdFutureBehaviorWarning("This is a future behavior warning.", version="7.0.0"),
+                AristaAvdFutureBehaviorWarning("This is a future behavior warning.", version="7.0.0"),
                 {"warnings": ["This is a future behavior warning."], "deprecations": []},
                 id="future_behavior_warning_with_version",
             ),
@@ -703,11 +703,11 @@ class TestAVDActionPlugin:
         class ActionModule(AVDActionPlugin):
             def main(self, task_vars: dict[str, Any]) -> None:
                 _task_vars = task_vars
-                warnings.warn("This is a future behavior warning.", AvdFutureBehaviorWarning, stacklevel=1)
+                warnings.warn("This is a future behavior warning.", AristaAvdFutureBehaviorWarning, stacklevel=1)
 
         plugin = action_module(ActionModule)
         with warnings.catch_warnings():
-            warnings.simplefilter("ignore", AvdFutureBehaviorWarning)
+            warnings.simplefilter("ignore", AristaAvdFutureBehaviorWarning)
             result = plugin.run()
 
         assert result["warnings"] == ["This is a future behavior warning."]

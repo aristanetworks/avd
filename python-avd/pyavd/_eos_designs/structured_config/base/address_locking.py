@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._eos_designs.structured_config.structured_config_generator import structured_config_contributor
-from pyavd._errors import AristaAvdInvalidInputsError, AvdFutureBehaviorWarning
+from pyavd._errors import AristaAvdFutureBehaviorWarning, AristaAvdInvalidInputsError
 from pyavd._utils.undefined import Undefined
 
 if TYPE_CHECKING:
@@ -28,15 +28,31 @@ class AddressLockingMixin(Protocol):
         if not (address_locking_settings := self.inputs.address_locking_settings) or not feature_support.address_locking.supported:
             return
 
+        conflicting_dhcp_settings = []
+        if address_locking_settings.dhcp_server_interfaces:
+            conflicting_dhcp_settings.append("'address_locking_settings.dhcp_server_interfaces'")
+        if address_locking_settings.auto_dhcp_server_interfaces:
+            conflicting_dhcp_settings.append("'address_locking_settings.auto_dhcp_server_interfaces'")
+
         if (
             address_locking_settings.local_interface
-            and address_locking_settings.dhcp_server_interfaces
+            and conflicting_dhcp_settings
             and not self.inputs.avd_design_future.fix_address_locking_dhcp_server_interfaces
         ):
+            local_interface_setting = "'address_locking_settings.local_interface'"
+            if len(conflicting_dhcp_settings) == 1:
+                msg = (
+                    f"Setting both {local_interface_setting} and {conflicting_dhcp_settings[0]} is not supported. "
+                    "Only one of these settings should be configured."
+                )
+            else:
+                msg = (
+                    f"Setting {local_interface_setting} together with {' and '.join(conflicting_dhcp_settings)} is not supported. "
+                    f"{local_interface_setting} cannot be combined with either of these settings."
+                )
             warnings.warn(
-                AvdFutureBehaviorWarning(
-                    f"Host '{self.shared_utils.hostname}': Setting both 'address_locking_settings.local_interface' and "
-                    "'address_locking_settings.dhcp_server_interfaces' is not supported. Only one of these settings should be configured.",
+                AristaAvdFutureBehaviorWarning(
+                    f"Host '{self.shared_utils.hostname}': {msg}",
                     version="7.0.0",
                 ),
                 stacklevel=2,
