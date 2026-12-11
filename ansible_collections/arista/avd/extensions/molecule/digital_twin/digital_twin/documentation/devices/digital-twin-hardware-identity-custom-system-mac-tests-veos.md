@@ -4,7 +4,6 @@ Serial Number: DT021C73000014
 
 ## Table of Contents
 
-- [Table of Contents](#table-of-contents)
 - [Management](#management)
   - [Management Interfaces](#management-interfaces)
   - [System MAC Address](#system-mac-address)

@@ -78,7 +78,7 @@ You can place the Ansible builder dependencies with your current project or leve
         python_path: /usr/bin/python3.11
 
       ansible_core: #(4)
-        package_pip: ansible-core<2.17.0
+        package_pip: ansible-core>=2.16.19,<2.17.0
 
       ansible_runner: #(5)
         package_pip: ansible-runner

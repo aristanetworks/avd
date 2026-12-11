@@ -7,7 +7,7 @@
 
     | Variable | Type | Required | Default | Value Restrictions | Description |
     | -------- | ---- | -------- | ------- | ------------------ | ----------- |
-    | [<samp>mac_acls</samp>](## "mac_acls") | List, items: Dictionary |  |  |  | MAC access-lists.<br>These can be referenced under `network_ports/connected_endpoints`.<br>A MAC ACL is only configured when it is referenced. |
+    | [<samp>mac_acls</samp>](## "mac_acls") | List, items: Dictionary |  |  |  | MAC access-lists.<br>These can be referenced under `network_ports/connected_endpoints`.<br>Monitor sessions can also reference MAC access-lists via `source_settings.access_group` or `session_settings.access_group` when `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled and the access-group `type` is `mac`.<br>A MAC ACL is only configured when it is referenced. |
     | [<samp>&nbsp;&nbsp;-&nbsp;name</samp>](## "mac_acls.[].name") | String | Required, Unique |  |  | Access-list name. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;counters_per_entry</samp>](## "mac_acls.[].counters_per_entry") | Boolean |  |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;entries</samp>](## "mac_acls.[].entries") | List, items: Dictionary |  |  |  | For each entry action or remark must be set. |
@@ -24,6 +24,7 @@
     ```yaml
     # MAC access-lists.
     # These can be referenced under `network_ports/connected_endpoints`.
+    # Monitor sessions can also reference MAC access-lists via `source_settings.access_group` or `session_settings.access_group` when `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled and the access-group `type` is `mac`.
     # A MAC ACL is only configured when it is referenced.
     mac_acls:
 
