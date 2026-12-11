@@ -6,8 +6,13 @@ l2leaf:
   nodes:
     - name: digital-twin-adjust-oob-mgmt-2
       id: 1
+      validation_profile: default-method
       mgmt_ip: 192.168.1.2/32
       # Verify fallback to the regular gateway when digital_twin.mgmt_gateway is not set.
       mgmt_gateway: 192.168.1.254
       # Force OOB MGMT interface to be Ma0
       mgmt_interface: Management0
+
+validation_profiles:
+  - name: default-method
+    anta_host: use_default_mgmt_method_ip

@@ -538,6 +538,40 @@ def test_action_module_run_raises_on_invalid_args(
         module.run(task_vars={})
 
 
+def test_user_catalog_only_run_uses_inventory_address_after_metadata_run(action_module: Callable[..., ActionModule], monkeypatch: pytest.MonkeyPatch) -> None:
+    """A user-catalog-only invocation uses its inventory address after a metadata-based invocation."""
+    module = action_module(ActionModule)
+    monkeypatch.setattr(anta_module, "STRUCTURED_CONFIGS", {"leaf1": {"metadata": {"anta_host": "198.51.100.10"}}})
+    monkeypatch.setattr(anta_module, "FABRIC_DATA", MagicMock())
+    monkeypatch.setattr(anta_module, "PLUGIN_ARGS", None)
+    monkeypatch.setattr(anta_module, "ANSIBLE_VARS", None)
+    monkeypatch.setattr(anta_module, "USER_CATALOG", None)
+    validated_args = {
+        "device_list": ["leaf1"],
+        "avd_catalogs": {"enabled": False},
+        "user_catalogs": {"enabled": True, "input_dir": "/some/catalogs"},
+        "runner": {"batch_size": 1, "dry_run": True},
+        "report": {"sorting": {"sort_fields": ["device"], "status_priority": ["success"]}},
+    }
+    device_vars = {"inventory_hostname": "leaf1", "ansible_host": "192.0.2.10", "ansible_user": "admin", "ansible_password": "secret"}
+    with (
+        patch(f"{MODULE_PATH}.setup_anta_debug_mode"),
+        patch.object(module, "validate_argument_spec", return_value=(MagicMock(), validated_args)),
+        patch(f"{MODULE_PATH}.get_ansible_vars", return_value={"leaf1": device_vars}),
+        patch(f"{MODULE_PATH}.ActionPluginVars"),
+        patch(f"{MODULE_PATH}.load_user_catalogs", return_value=MagicMock(tests=["ExampleTest"])),
+        patch(f"{MODULE_PATH}.load_structured_configs") as load_configs,
+        patch(f"{MODULE_PATH}.ProcessPoolExecutor") as executor,
+        patch(f"{MODULE_PATH}.AsyncEOSDevice") as mock_device,
+    ):
+        executor.return_value.__enter__.return_value.map.return_value = iter([])
+        module.main({})
+        build_anta_device("leaf1")
+
+    assert mock_device.call_args.kwargs["host"] == "192.0.2.10"
+    load_configs.assert_not_called()
+
+
 def test_action_module_run_wraps_unexpected_exception(
     action_module: Callable[..., ActionModule],
 ) -> None:
@@ -756,6 +790,40 @@ def test_build_anta_device_passes_use_session_auth(
     with patch(f"{MODULE_PATH}.AsyncEOSDevice") as mock_device:
         build_anta_device("leaf1")
     assert mock_device.call_args.kwargs["use_session_auth"] is expected_use_session_auth
+
+
+@pytest.mark.parametrize(
+    ("structured_configs", "ansible_host", "expected_host"),
+    [
+        pytest.param({"leaf1.example.com": {"metadata": {"anta_host": "198.51.100.10"}}}, "192.0.2.10", "198.51.100.10", id="metadata_overrides_inventory"),
+        pytest.param({"leaf1.example.com": {"metadata": {"anta_host": "198.51.100.10"}}}, None, "198.51.100.10", id="metadata_without_ansible_host"),
+        pytest.param({"leaf1.example.com": {}}, "192.0.2.10", "192.0.2.10", id="legacy_structured_config"),
+        pytest.param(None, "192.0.2.10", "192.0.2.10", id="without_structured_configs"),
+        pytest.param(None, None, "leaf1.example.com", id="inventory_hostname_fallback"),
+    ],
+)
+def test_build_anta_device_selects_connection_address(
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    structured_configs: dict | None,
+    ansible_host: str | None,
+    expected_host: str,
+) -> None:
+    """Metadata selects the connection address while retaining the device name used in reports."""
+    device_name = "leaf1.example.com"
+    device_vars = {"inventory_hostname": device_name, "ansible_host": ansible_host, "ansible_user": "admin", "ansible_password": "secret"}
+    monkeypatch.setattr(anta_module, "STRUCTURED_CONFIGS", structured_configs)
+    monkeypatch.setattr(anta_module, "ANSIBLE_VARS", {device_name: device_vars})
+    monkeypatch.setattr(anta_module, "PLUGIN_ARGS", {})
+
+    with patch(f"{MODULE_PATH}.AsyncEOSDevice") as mock_device, caplog.at_level(logging.DEBUG, logger=AVD_LOGGER_NAME):
+        build_anta_device(device_name)
+
+    assert mock_device.call_args.kwargs["host"] == expected_host
+    assert mock_device.call_args.kwargs["name"] == device_name
+    assert device_vars["ansible_host"] == ansible_host
+    if expected_host == "198.51.100.10":
+        assert f"<{device_name}> ANTA connection address {expected_host} selected from metadata.anta_host" in caplog.messages
 
 
 def test_build_anta_device_raises_when_required_settings_missing(monkeypatch: pytest.MonkeyPatch) -> None:

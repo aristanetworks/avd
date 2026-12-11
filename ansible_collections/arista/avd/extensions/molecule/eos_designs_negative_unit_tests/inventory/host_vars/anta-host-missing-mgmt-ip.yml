@@ -1,0 +1,18 @@
+---
+type: l2leaf
+default_mgmt_method: none
+management_eapi:
+  enabled: false
+
+l2leaf:
+  nodes:
+    - name: anta-host-missing-mgmt-ip
+      id: 1
+      validation_profile: validation
+
+validation_profiles:
+  - name: validation
+    anta_host: use_mgmt_ip
+
+expected_error_message: >-
+  'validation_profiles[name=validation].anta_host' is set to 'use_mgmt_ip' but this node is missing 'mgmt_ip'.

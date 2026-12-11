@@ -19,6 +19,7 @@ management_interfaces:
   type: oob
   gateway: 172.16.1.1
 metadata:
+  anta_host: 172.16.1.103
   is_deployed: true
   platform: cEOSLab
   system_mac_address: 02:1c:73:00:00:03

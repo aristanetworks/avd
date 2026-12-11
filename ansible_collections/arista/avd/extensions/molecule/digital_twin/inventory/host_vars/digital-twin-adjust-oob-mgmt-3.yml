@@ -6,9 +6,14 @@ l2leaf:
   nodes:
     - name: digital-twin-adjust-oob-mgmt-3
       id: 1
+      validation_profile: inband
       digital_twin:
-        mgmt_ip: 192.168.1.3/32
+        mgmt_ip: 192.168.10.3/32
       inband_mgmt_ip: 192.168.1.3/32
       inband_mgmt_vrf: INBAND_MGMT
 
 default_mgmt_method: inband
+
+validation_profiles:
+  - name: inband
+    anta_host: use_inband_mgmt_ip

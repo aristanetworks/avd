@@ -1,0 +1,54 @@
+---
+type: l2leaf
+
+validation_profiles:
+  - name: inventory
+  - name: oob
+    anta_host: use_mgmt_ip
+  - name: inband
+    anta_host: use_inband_mgmt_ip
+  - name: default-method
+    anta_host: use_default_mgmt_method_ip
+  - name: inventory-override
+    parent_profile: oob
+    anta_host: use_ansible_host
+
+l2leaf:
+  defaults:
+    platform: vEOS-lab
+  nodes:
+    # No opt-in: Digital Twin metadata must not change the connection address.
+    - name: anta-host-ansible
+      id: 1
+      validation_profile: inventory
+      mgmt_ip: 192.0.2.11/24
+      digital_twin:
+        mgmt_ip: 198.51.100.11/24
+    # An explicit default value on the child overrides the parent's IP selection.
+    - name: anta-host-child-override
+      id: 2
+      validation_profile: inventory-override
+      mgmt_ip: 192.0.2.12/24
+      digital_twin:
+        mgmt_ip: 198.51.100.12/24
+    - name: anta-host-default-inband
+      id: 3
+      validation_profile: default-method
+      mgmt_ip: 192.0.2.13/24
+      inband_mgmt_ip: 10.99.0.13/24
+      digital_twin:
+        mgmt_ip: 198.51.100.13/24
+    - name: anta-host-inband
+      id: 5
+      validation_profile: inband
+      mgmt_ip: 192.0.2.15/24
+      inband_mgmt_ip: 10.99.0.15/24
+      digital_twin:
+        mgmt_ip: 198.51.100.15/24
+    # Without an explicit Digital Twin override, retain the calculated in-band IP.
+    - name: anta-host-inband-calculated
+      id: 6
+      validation_profile: inband
+      mgmt_ip: 192.0.2.16/24
+      inband_mgmt_subnet: 10.99.0.0/24
+      inband_mgmt_subnet_offset: 10

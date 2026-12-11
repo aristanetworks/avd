@@ -1,0 +1,19 @@
+---
+type: l2leaf
+default_mgmt_method: none
+management_eapi:
+  enabled: false
+
+l2leaf:
+  nodes:
+    - name: anta-host-ipv6-mgmt-ip
+      id: 1
+      validation_profile: validation
+      mgmt_ip: 2001:db8::10/64
+
+validation_profiles:
+  - name: validation
+    anta_host: use_mgmt_ip
+
+expected_error_message: >-
+  'validation_profiles[name=validation].anta_host' is set to 'use_mgmt_ip' but 'mgmt_ip' is set to '2001:db8::10/64', which is not a valid static IPv4 address.

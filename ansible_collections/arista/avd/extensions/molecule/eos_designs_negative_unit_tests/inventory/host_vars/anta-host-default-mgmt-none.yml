@@ -1,0 +1,20 @@
+---
+type: l2leaf
+default_mgmt_method: none
+management_eapi:
+  enabled: false
+
+l2leaf:
+  nodes:
+    - name: anta-host-default-mgmt-none
+      id: 1
+      validation_profile: validation
+      mgmt_ip: 192.0.2.10/24
+
+validation_profiles:
+  - name: validation
+    anta_host: use_default_mgmt_method_ip
+
+expected_error_message: >-
+  'validation_profiles[name=validation].anta_host' is set to 'use_default_mgmt_method_ip' but 'default_mgmt_method' is set to 'none'.
+  Select 'oob' or 'inband' to resolve the ANTA connection address.
