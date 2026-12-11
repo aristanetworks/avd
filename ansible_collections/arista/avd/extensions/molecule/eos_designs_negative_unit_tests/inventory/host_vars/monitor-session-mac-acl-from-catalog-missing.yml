@@ -1,0 +1,24 @@
+loopback_ipv4_pool: 192.168.1.0/24
+
+type: l2leaf
+l2leaf:
+  defaults:
+  nodes:
+    - name: monitor-session-mac-acl-from-catalog-missing
+
+avd_design_future:
+  configure_monitor_session_mac_acl_from_catalog: true
+
+servers:
+  - name: server1
+    adapters:
+      - switches: [monitor-session-mac-acl-from-catalog-missing]
+        switch_ports: [Ethernet1]
+        monitor_sessions:
+          - name: ACL-NOT-FOUND
+            role: source
+            source_settings:
+              direction: rx
+              access_group:
+                type: mac
+                name: MAC-ACL-MISSING

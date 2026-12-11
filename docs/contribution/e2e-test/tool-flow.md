@@ -106,9 +106,12 @@ Each discovered fabric is built in turn. A matching entry from the scenario's `f
 ```mermaid
 flowchart TD
   Start[Fabric devices] --> Validate[Validate device inputs]
-  Validate --> AnyValid{Any valid devices?}
-  AnyValid -->|No| Stop[Stop this fabric]
-  AnyValid -->|Yes| Design{avd_design?}
+  Validate --> Result{Validation result}
+  Result -->|All devices valid| Design{avd_design?}
+  Result -->|No valid devices| Stop[Stop this fabric]
+  Result -->|Mixed results| Continue{continue_on_input_errors?}
+  Continue -->|Yes| Design
+  Continue -->|No, the default| Stop
   Design -->|Yes| Facts[Build common AVD facts]
   Facts --> FactsOK{Facts succeeded?}
   FactsOK -->|No| Stop
@@ -128,8 +131,9 @@ flowchart TD
 - With `avd_design = true`, inputs are validated against the AVD design schema.
 - With `avd_design = false`, inputs are validated as EOS structured configuration.
 - Deprecations and violations are written per device.
-- Only devices with valid inputs proceed to later stages.
-- If every device fails, the remaining stages for the fabric are skipped.
+- By default, any input validation error stops the remaining stages for the fabric.
+- With `continue_on_input_errors = true`, only devices with valid inputs proceed.
+- A fabric with no valid devices always stops after input validation.
 
 Validated data is retained in both serialized and dictionary form in the main process for the common and device stages.
 
@@ -239,9 +243,8 @@ Because output paths may be shared, configuration order matters:
 
 Validation deprecations and violations, along with AVD warnings emitted during structured-config generation, are written as text files. Exceptions from selected build stages are written either as exception summaries or full tracebacks according to `dump_tracebacks`. Diagnostics are grouped under the configured error directory by fabric and, where applicable, device.
 
-Captured stage failures are local:
+After [input validation](#input-validation), captured failures remain local:
 
-- an invalid device is removed from later processing;
 - a device build failure stops that device but not other devices;
 - a common-facts failure stops the remaining stages for that fabric; and
 - processing then continues with later fabrics, scenarios, or projects where possible.

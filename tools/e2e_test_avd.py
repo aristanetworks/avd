@@ -24,7 +24,6 @@ from functools import cached_property, lru_cache
 from itertools import repeat
 from multiprocessing import get_context, shared_memory
 
-import git
 import pyavd_utils
 import yaml
 from ansible.cli import CLI
@@ -42,6 +41,7 @@ if typing.TYPE_CHECKING:
     from collections.abc import Generator
     from typing import Self, TypeVar
 
+    import git
     from ansible.inventory.host import Host
 
     from pyavd._utils.avd_templar import AVDTemplar
@@ -148,6 +148,7 @@ class FabricConfigOverrides:
 
     avd_design: bool | None = None
     clean: bool | None = None
+    continue_on_input_errors: bool | None = None
     device_configs: bool | None = None
     digital_twin: bool | None = None
     docs_dir: str | None = None
@@ -166,6 +167,7 @@ class ProjectConfig:
     project_dir: pathlib.Path
     avd_design: bool = True
     clean: bool = True
+    continue_on_input_errors: bool = False
     custom_templates: bool = False
     custom_path: str | None = None
     device_configs: bool = True
@@ -196,6 +198,7 @@ class ScenarioConfig:
     # Base config which may override the settings project level.
     avd_design: bool
     clean: bool
+    continue_on_input_errors: bool
     device_configs: bool
     digital_twin: bool
     docs_dir: str
@@ -223,6 +226,7 @@ class ScenarioConfig:
             inventory_file=default(overrides.inventory_file, project.inventory_file),
             avd_design=default(overrides.avd_design, project.avd_design),
             clean=default(overrides.clean, project.clean),
+            continue_on_input_errors=default(overrides.continue_on_input_errors, project.continue_on_input_errors),
             device_configs=default(overrides.device_configs, project.device_configs),
             digital_twin=default(overrides.digital_twin, project.digital_twin),
             docs_dir=default(overrides.docs_dir, project.docs_dir),
@@ -288,6 +292,7 @@ class FabricConfig:
     # Base config which may override the settings project level,
     # except clean which is local for the fabric level.
     avd_design: bool
+    continue_on_input_errors: bool
     device_configs: bool
     digital_twin: bool
     docs_dir: str
@@ -313,6 +318,7 @@ class FabricConfig:
             scenario=scenario,
             clean=overrides.clean if overrides.clean is not None else False,
             avd_design=default(overrides.avd_design, scenario.avd_design),
+            continue_on_input_errors=default(overrides.continue_on_input_errors, scenario.continue_on_input_errors),
             device_configs=default(overrides.device_configs, scenario.device_configs),
             digital_twin=default(overrides.digital_twin, scenario.digital_twin),
             docs_dir=default(overrides.docs_dir, scenario.docs_dir),
@@ -386,7 +392,7 @@ class AnsibleInventory:  # pylint: disable=too-few-public-methods
         self.inventory_path = inventory_path
         self.data_loader = data_loader if data_loader is not None else DataLoader()
         if sys.version_info < (3, 12):
-            # Python 3.11 resolves Ansible Core 2.19, whose host_group_vars plugin caches the first path resolved for "." across inventories.
+            # Python 3.11 resolves Ansible Core 2.18, whose host_group_vars plugin caches the first path resolved for "." across inventories.
             # Use an absolute base directory so changing cwd between projects cannot reuse variables from the previous project.
             self.data_loader.set_basedir(inventory_path.parent.as_posix())
         if vault_ids:
@@ -1257,7 +1263,10 @@ def build(scenario: Scenario) -> None:
             try:
                 validation_result = list(build.validation_stage())
                 if not any(validation_result):
-                    # All devices failed validation so skip the rest
+                    # No devices passed validation so skip the rest of this fabric
+                    continue
+                if not all(validation_result) and not fabric_config.continue_on_input_errors:
+                    # A device failed validation so skip the rest of this fabric
                     continue
 
                 if fabric_config.avd_design and not build.common_build_stage():
@@ -1279,6 +1288,8 @@ def get_git_repo(path: pathlib.Path) -> git.Repo:
 
     Raises if no repo was found.
     """
+    import git
+
     # search_parent_directories=True walks up from subdir_path until it finds .git
     return git.Repo(path, search_parent_directories=True)
 

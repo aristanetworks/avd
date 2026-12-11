@@ -8599,6 +8599,8 @@ keys:
               - aes256-gcm-xpn
             connection_keys:
               type: list
+              description: 'EOS renders up to two connection keys per profile: one
+                primary key and one fallback key.'
               primary_key: id
               items:
                 type: dict
@@ -8610,6 +8612,13 @@ keys:
                     required: true
                   fallback:
                     type: bool
+                  key_type:
+                    type: str
+                    valid_values:
+                    - '0'
+                    - '7'
+                    - 8a
+                    default: '7'
             mka:
               type: dict
               keys:
@@ -17340,6 +17349,13 @@ keys:
                           required: true
                         originate:
                           type: bool
+                next_hop_self:
+                  type: bool
+                  description: 'Configuring `next-hop-self` within an address family
+                    requires EOS 4.29.0F or later.
+
+                    On earlier releases, EOS silently moves the setting to global
+                    neighbor mode, affecting all address families.'
                 maximum_advertised_routes:
                   type: int
                   description: Maximum number of advertised routes (0 means unlimited).
@@ -18472,6 +18488,13 @@ keys:
                 maximum_accepted_routes:
                   type: dict
                   $ref: eos_cli_config_gen#/$defs/maximum_accepted_routes
+                next_hop_self:
+                  type: bool
+                  description: 'Configuring `next-hop-self` within an address family
+                    requires EOS 4.29.0F or later.
+
+                    On earlier releases, EOS silently moves the setting to global
+                    neighbor mode, affecting all address families.'
           neighbors:
             type: list
             primary_key: ip_address
