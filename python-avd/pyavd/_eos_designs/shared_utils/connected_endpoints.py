@@ -104,7 +104,7 @@ class ConnectedEndpointsMixin(Protocol):
 
         Used to resolve "vlan_tags" on connected endpoints adapters, network_ports and port_profiles.
         """
-        if not self.any_network_services:
+        if not self.network_services_l2:
             return {}
 
         tenant_filter = set(self.node_config.filter.tenants)
