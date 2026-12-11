@@ -5,6 +5,8 @@ l3leaf:
   defaults:
     loopback_ipv4_pool: 10.10.0.0/24
     vtep_loopback_ipv4_pool: 10.11.0.0/24
+    # Added this to test vtep_loopback_ipv4_pool takes precedence over vtep_loopback_ipv4_address when both are defined.
+    vtep_loopback_ipv4_address: 10.11.0.3
     vtep_loopback: Loopback1
     evpn_services_l2_only: false
   nodes:
