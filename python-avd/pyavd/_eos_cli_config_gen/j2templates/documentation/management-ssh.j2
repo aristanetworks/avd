@@ -43,16 +43,17 @@
 
 #### Other SSH Settings
 
-| Idle Timeout | Connection Limit | Max from a single Host | Ciphers | Key-exchange methods | MAC algorithms | Hostkey server algorithms |
-| ------------ | ---------------- | ---------------------- | ------- | -------------------- | -------------- | ------------------------- |
+| Idle Timeout | Login Timeout | Connection Limit | Max from a single Host | Ciphers | Key-exchange methods | MAC algorithms | Hostkey server algorithms |
+| ------------ | ------------- | ---------------- | ---------------------- | ------- | -------------------- | -------------- | ------------------------- |
 {%     set _idle_timeout = management_ssh.idle_timeout | arista.avd.default('default') %}
+{%     set _login_timeout = management_ssh.login_timeout | arista.avd.default('default') %}
 {%     set _conn_limit = management_ssh.connection.limit | arista.avd.default('-') %}
 {%     set _per_host = management_ssh.connection.per_host | arista.avd.default('-') %}
 {%     set _ciphers = management_ssh.cipher | arista.avd.default(['default']) | join(", ") %}
 {%     set _key_ex = management_ssh.key_exchange | arista.avd.default(['default']) | join(", ") %}
 {%     set _mac = management_ssh.mac | arista.avd.default(['default']) | join(", ") %}
 {%     set _hostkey = management_ssh.hostkey.server | arista.avd.default(['default']) | join(", ") %}
-| {{ _idle_timeout }} | {{ _conn_limit }} | {{ _per_host }} | {{ _ciphers }} | {{ _key_ex }} | {{ _mac }} | {{ _hostkey }} |
+| {{ _idle_timeout }} | {{ _login_timeout }} | {{ _conn_limit }} | {{ _per_host }} | {{ _ciphers }} | {{ _key_ex }} | {{ _mac }} | {{ _hostkey }} |
 
 #### Management SSH Device Configuration
 

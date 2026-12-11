@@ -299,16 +299,16 @@ class AvdIpAddressingProtocol(UtilsMixin, AvdFactsProtocol, Protocol):
         if self._loopback_ipv4_address:
             return self._loopback_ipv4_address
 
-        loopback_pool = self._loopback_ipv4_pool if not self.shared_utils.underlay_ipv6_numbered else self._router_id_pool
-
         if template_path := self.shared_utils.node_type_key_data.ip_addressing.router_id:
             return self._template(
                 template_path,
                 switch_id=self._id,
-                loopback_ipv4_pool=self._loopback_ipv4_pool,
+                loopback_ipv4_pool=self.shared_utils.node_config.loopback_ipv4_pool,
+                router_id_pool=self.shared_utils.node_config.router_id_pool,
                 loopback_ipv4_offset=self._loopback_ipv4_offset,
             )
 
+        loopback_pool = self._loopback_ipv4_pool if not self.shared_utils.underlay_ipv6_numbered else self._router_id_pool
         offset = self._id + self._loopback_ipv4_offset
         return get_ip_from_pool(loopback_pool, 32, offset, 0)
 
