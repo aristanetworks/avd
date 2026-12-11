@@ -125966,6 +125966,15 @@ class EosDesigns(EosDesignsRootModel):
     cv_settings: CvSettings
     """
     Settings for CloudVision telemetry streaming and provisioning.
+    After resolving profile and global
+    settings, each device with at least one CVaaS or on-premises CloudVision cluster must have at least
+    one server
+    in `ntp_settings.servers`.
+    At least one server in `dns_settings.servers` is also required
+    if the device has a CVaaS cluster or if any on-premises server is configured with a
+    DNS name.
+    AVD
+    uses `cvaas.clusters` only when `cvaas.enabled` is `true`.
 
     Subclass of AvdModel.
     """
@@ -128458,6 +128467,15 @@ class EosDesigns(EosDesignsRootModel):
                    in a common group_vars file.
                 cv_settings:
                    Settings for CloudVision telemetry streaming and provisioning.
+                   After resolving profile and global
+                   settings, each device with at least one CVaaS or on-premises CloudVision cluster must have at least
+                   one server
+                   in `ntp_settings.servers`.
+                   At least one server in `dns_settings.servers` is also required
+                   if the device has a CVaaS cluster or if any on-premises server is configured with a
+                   DNS name.
+                   AVD
+                   uses `cvaas.clusters` only when `cvaas.enabled` is `true`.
 
                    Subclass of AvdModel.
                 cv_settings_profiles:
