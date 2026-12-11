@@ -102,7 +102,7 @@ to refresh all dependencies, subject to the repository's release-age settings.
 
 The PyAVD test matrix runs `uv sync --locked` to validate the shared lock against both manifests and install locked dependencies.
 The local coverage plugin is installed separately without resolving its dependencies again.
-Other `pip install` and `uv pip install` commands resolve dependencies independently and do not install from this lock.
+Other `pip install` and `uv pip install` commands resolve dependencies independently unless they use `--no-deps` to install only a local package.
 
 Stable Molecule and ansible-test controller jobs use separate projects and lockfiles under `ci/envs/`.
 Each profile constrains its Python versions and Ansible release train without constraining the development workspace.

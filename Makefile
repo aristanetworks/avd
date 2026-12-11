@@ -2,6 +2,8 @@ CURRENT_DIR = $(shell pwd)
 # option to run ansible-test sanity: must be either venv or docker (default is venv)
 ANSIBLE_TEST_MODE ?= venv
 MUFFET_TIMEOUT ?= 60
+# CI overrides this to use its prepared locked environment.
+E2E_RUNNER ?= uv run --no-project
 
 .PHONY: help
 help: ## Display help message
@@ -155,7 +157,7 @@ docs-serve-docker: ## Same as docs-serve, but inside the webdoc_avd container (n
 
 .PHONY: e2e
 e2e: ## Run end-to-end tests, regenerating all outputs and capturing errors to files.
-	@uv run --no-project tools/e2e-test-avd.py $$(find . -type f -name e2e-test.toml -print | sort)
+	@$(E2E_RUNNER) tools/e2e-test-avd.py $$(find . -type f -name e2e-test.toml -print | sort)
 
 # Find all e2e-test.toml files recursively
 # NOTE we only look under ansible_collections for now to avoid other local paths which might contain such files.
@@ -179,4 +181,4 @@ $(SHORT_TARGETS):
 		exit 1; \
 	fi; \
 	$(eval ACTUAL_FILES := $(foreach pair,$(MATCHED_PAIRS),$(word 2,$(subst :, ,$(pair))))) \
-	uv run --no-project tools/e2e-test-avd.py $(ACTUAL_FILES)
+	$(E2E_RUNNER) tools/e2e-test-avd.py $(ACTUAL_FILES)
