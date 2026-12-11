@@ -131,6 +131,7 @@ jobs:
               - '.codecov.yml'
               - 'pyproject.toml'
               - 'uv.lock'
+              - 'ci/envs/**'
               - 'python-avd/pyproject.toml'
               - 'ansible_collections/arista/avd/requirements.txt'
               - 'ansible_collections/arista/avd/meta/runtime.yml'
@@ -204,12 +205,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
       - name: Install pyavd and Ansible requirements
         run: |
-          pip install --group dev --group coverage --group benchmark --upgrade
+          uv sync --locked --all-packages --no-install-workspace --group dev --group coverage --group benchmark
       - name: PyRight static type checker
         # Specific SHA as allowed by github org admins
         uses: jakebailey/pyright-action@8ec14b5cfe41f26e5f41686a31eb6012758217ef # v3.0.2
@@ -270,14 +271,14 @@ jobs:
         avd_scenario:
           - "eos_cli_config_gen"
           - "eos_cli_config_gen_deprecated_vars"
-        ansible_version:
-          - "ansible-core>=2.22.0,<2.23.0"
+        ci_environment:
+          - "ansible222-py315"
         python_version:
           - "3.15"
         # Test the oldest supported Ansible Core series on a patched release.
         include:
           - avd_scenario: "eos_cli_config_gen"
-            ansible_version: "ansible-core==2.16.19"
+            ci_environment: "ansible216-min-py311"
             python_version: "3.11"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -288,15 +289,22 @@ jobs:
         with:
           name: pyavd
           path: /tmp/pyavd/
-      - name: Set up Python ${{ matrix.python_version }}
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Set up uv and Python ${{ matrix.python_version }}
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python_version }}
-      - name: Install pyavd and Ansible requirements
+      - name: Install locked Molecule environment
         env:
+          CI_ENVIRONMENT: ${{ matrix.ci_environment }}
+          UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/.venv
           WHEEL_FILE: /tmp/pyavd/${{ needs.build_pyavd.outputs.wheel_file }}
         run: |
-          python -m pip install "${{ matrix.ansible_version}}" "$WHEEL_FILE[ansible-collection]" --group molecule
+          test -f "$WHEEL_FILE" || { echo "::error::Missing PyAVD wheel: $WHEEL_FILE"; exit 1; }
+          # The profile reads PyAVD's source requirements without installing its code.
+          # Install the built wheel separately with --no-deps to preserve the locked environment.
+          uv sync --project "ci/envs/$CI_ENVIRONMENT" --locked --all-groups
+          uv pip install --python .venv/bin/python --no-deps "$WHEEL_FILE"
+          uv pip check --python .venv/bin/python
       - name: Restore Ansible collection dependencies
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -306,7 +314,7 @@ jobs:
       - name: Run molecule test
         working-directory: ansible_collections/arista/avd
         run: |
-          molecule test --scenario-name ${{ matrix.avd_scenario }}
+          uv run --no-sync molecule test --scenario-name ${{ matrix.avd_scenario }}
       - name: Check GIT status
         run: |
           sh .github/check-git-status.sh
@@ -333,8 +341,8 @@ jobs:
           - "digital_twin_containerlab_negative_tests"
           - "example-cv-pathfinder"
           - "howto"
-        ansible_version:
-          - "ansible-core>=2.22.0,<2.23.0"
+        ci_environment:
+          - "ansible222-py315"
         python_version:
           - "3.15"
 
@@ -347,15 +355,20 @@ jobs:
         with:
           name: pyavd
           path: /tmp/pyavd/
-      - name: Set up Python ${{ matrix.python_version }}
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Set up uv and Python ${{ matrix.python_version }}
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python_version }}
-      - name: Install pyavd and Ansible requirements
+      - name: Install locked Molecule environment
         env:
+          CI_ENVIRONMENT: ${{ matrix.ci_environment }}
+          UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/.venv
           WHEEL_FILE: /tmp/pyavd/${{ needs.build_pyavd.outputs.wheel_file }}
         run: |
-          python -m pip install "${{ matrix.ansible_version}}" "$WHEEL_FILE[ansible-collection]" --group molecule
+          test -f "$WHEEL_FILE" || { echo "::error::Missing PyAVD wheel: $WHEEL_FILE"; exit 1; }
+          uv sync --project "ci/envs/$CI_ENVIRONMENT" --locked --all-groups
+          uv pip install --python .venv/bin/python --no-deps "$WHEEL_FILE"
+          uv pip check --python .venv/bin/python
       - name: Restore Ansible collection dependencies
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -367,7 +380,7 @@ jobs:
         env:
           ANSIBLE_COLLECTIONS_ON_ANSIBLE_VERSION_MISMATCH: ignore
         run: |
-          molecule test --scenario-name ${{ matrix.avd_scenario }}
+          uv run --no-sync molecule test --scenario-name ${{ matrix.avd_scenario }}
       - name: Check GIT status
         run: |
           sh .github/check-git-status.sh
@@ -442,13 +455,13 @@ jobs:
       matrix:
         avd_scenario:
           - "anta_runner"
-        ansible_version:
-          - "ansible-core>=2.22.0,<2.23.0"
+        ci_environment:
+          - "ansible222-py315"
         python_version:
           - "3.15"
         include:
           - avd_scenario: "anta_runner"
-            ansible_version: "ansible-core==2.16.19"
+            ci_environment: "ansible216-min-py311"
             python_version: "3.11"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -459,15 +472,20 @@ jobs:
         with:
           name: pyavd
           path: /tmp/pyavd/
-      - name: Set up Python ${{ matrix.python_version }}
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Set up uv and Python ${{ matrix.python_version }}
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python_version }}
-      - name: Install pyavd and Ansible requirements
+      - name: Install locked Molecule environment
         env:
+          CI_ENVIRONMENT: ${{ matrix.ci_environment }}
+          UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/.venv
           WHEEL_FILE: /tmp/pyavd/${{ needs.build_pyavd.outputs.wheel_file }}
         run: |
-          python -m pip install "${{ matrix.ansible_version}}" "$WHEEL_FILE[ansible-collection]" --group molecule
+          test -f "$WHEEL_FILE" || { echo "::error::Missing PyAVD wheel: $WHEEL_FILE"; exit 1; }
+          uv sync --project "ci/envs/$CI_ENVIRONMENT" --locked --all-groups
+          uv pip install --python .venv/bin/python --no-deps "$WHEEL_FILE"
+          uv pip check --python .venv/bin/python
       - name: Restore Ansible collection dependencies
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -477,7 +495,7 @@ jobs:
       - name: Run molecule test
         working-directory: ansible_collections/arista/avd
         run: |
-          molecule test --scenario-name ${{ matrix.avd_scenario }}
+          uv run --no-sync molecule test --scenario-name ${{ matrix.avd_scenario }}
       - name: Check GIT status
         run: |
           sh .github/check-git-status.sh
@@ -494,16 +512,16 @@ jobs:
       matrix:
         include:
           - ansible_version: first_stable
-            pip_installation: "ansible-core>=2.16.19,<2.17.0"
+            ci_environment: "ansible-test216"
             python_version: |
               3.11
               3.12
           # Ansible 2.21 is the newest supported version for Python 3.12.
           - ansible_version: ansible_core_2_21
-            pip_installation: "ansible-core>=2.21.1,<2.22.0"
+            ci_environment: "ansible-test221"
             python_version: "3.12"
           - ansible_version: latest_stable
-            pip_installation: "ansible-core>=2.22.0,<2.23.0"
+            ci_environment: "ansible-test222"
             python_version: |
               3.13
               3.14
@@ -528,15 +546,28 @@ jobs:
         with:
           name: pyavd
           path: /tmp/pyavd/
-      - name: Install pyavd and Ansible requirements
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Install ansible-test controller
         env:
+          CI_ENVIRONMENT: ${{ matrix.ci_environment }}
+          ANSIBLE_REQUIREMENT: ${{ matrix.pip_installation }}
+          UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/.venv
           WHEEL_FILE: /tmp/pyavd/${{ needs.build_pyavd.outputs.wheel_file }}
         run: |
-          pip install "${{ matrix.pip_installation }}" "$WHEEL_FILE[ansible-collection]"
+          test -f "$WHEEL_FILE" || { echo "::error::Missing PyAVD wheel: $WHEEL_FILE"; exit 1; }
+          if [[ -n "$CI_ENVIRONMENT" ]]; then
+            uv sync --project "ci/envs/$CI_ENVIRONMENT" --locked --all-groups
+            uv pip install --python .venv/bin/python --no-deps "$WHEEL_FILE"
+          else
+            # Resolve the milestone branch on each run instead of locking it to a commit.
+            uv venv .venv
+            uv pip install --python .venv/bin/python "$ANSIBLE_REQUIREMENT" "$WHEEL_FILE[ansible-collection]"
+          fi
+          uv pip check --python .venv/bin/python
       - name: Run ansible-test sanity
         working-directory: ansible_collections/arista/avd
         run: |
-          ansible-test sanity --color yes -v ${{ matrix.skip_test }}
+          uv run --project "$GITHUB_WORKSPACE" --no-sync ansible-test sanity --color yes -v ${{ matrix.skip_test }}
 
   ansible_test:
     name: Run ansible-test unit and integration tests (${{ matrix.ansible_version }}, Python ${{ matrix.python_version }})
@@ -550,7 +581,7 @@ jobs:
         python_version: ["3.13", "3.14", "3.15"]
         include:
           - ansible_version: latest_stable
-            pip_installation: "ansible-core>=2.22.0,<2.23.0"
+            ci_environment: "ansible-test222"
             integration_args: ""
           - ansible_version: latest_stable
             python_version: "3.14"
@@ -558,28 +589,28 @@ jobs:
           # Ansible 2.21 is the newest supported version for Python 3.12.
           - ansible_version: ansible_core_2_21
             python_version: "3.12"
-            pip_installation: "ansible-core>=2.21.1,<2.22.0"
+            ci_environment: "ansible-test221"
             integration_args: ""
           # Exercise the minimum Python version with a patched controller from the oldest supported series.
           - ansible_version: first_stable
             python_version: "3.11"
-            pip_installation: "ansible-core>=2.16.19,<2.17.0"
+            ci_environment: "ansible-test216"
             # Log warnings are not returned in result["warnings"] on ansible-core <2.19.
             integration_args: "--exclude eos_designs_documentation"
           - ansible_version: ansible_core_2_18
             python_version: "3.11"
-            pip_installation: "ansible-core>=2.18.18,<2.19.0"
+            ci_environment: "ansible-test218"
             integration_args: "--exclude eos_designs_documentation"
           - ansible_version: ansible_core_2_18
             python_version: "3.12"
-            pip_installation: "ansible-core>=2.18.18,<2.19.0"
+            ci_environment: "ansible-test218"
             run_units: true
             # TODO: Remove this exclusion once AVDActionPlugin stores log warnings in result["warnings"] for ansible-core <2.19.
             integration_args: "--exclude eos_designs_documentation"
           # Preserve role compatibility coverage for Ansible Core 2.20.
           - ansible_version: ansible_core_2_20
             python_version: "3.12"
-            pip_installation: "ansible-core>=2.20.7,<2.21.0"
+            ci_environment: "ansible-test220"
             integration_args: "eos_designs_role"
           # Exercise the design action plugins and complete roles against the Ansible milestone branch.
           - ansible_version: devel
@@ -594,15 +625,28 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python_version }}
-      - name: Install pyavd and Ansible requirements
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Install ansible-test controller
         id: install
+        env:
+          CI_ENVIRONMENT: ${{ matrix.ci_environment }}
+          ANSIBLE_REQUIREMENT: ${{ matrix.pip_installation }}
+          UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/.venv
         run: |
-          pip install "${{ matrix.pip_installation }}" "./python-avd[ansible-collection]" --upgrade
+          if [[ -n "$CI_ENVIRONMENT" ]]; then
+            uv sync --project "ci/envs/$CI_ENVIRONMENT" --locked --all-groups
+            uv pip install --python .venv/bin/python --no-deps ./python-avd
+          else
+            # Resolve the milestone branch on each run instead of locking it to a commit.
+            uv venv .venv
+            uv pip install --python .venv/bin/python "$ANSIBLE_REQUIREMENT" "./python-avd[ansible-collection]"
+          fi
+          uv pip check --python .venv/bin/python
       - name: Run ansible-test units
         id: units
         if: matrix.run_units == true
         working-directory: ansible_collections/arista/avd
-        run: ansible-test units --python "${{ matrix.python_version }}" --coverage --requirements -vv
+        run: uv run --project "$GITHUB_WORKSPACE" --no-sync ansible-test units --python "${{ matrix.python_version }}" --coverage --requirements -vv
       - name: Restore Ansible collection dependencies
         id: cache
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
@@ -616,7 +660,7 @@ jobs:
         # A unit-test failure must not prevent integration tests from running.
         if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.cache.outcome == 'success' }}
         working-directory: ansible_collections/arista/avd
-        run: ansible-test integration --python "${{ matrix.python_version }}" --coverage --requirements -vv ${{ matrix.integration_args }}
+        run: uv run --project "$GITHUB_WORKSPACE" --no-sync ansible-test integration --python "${{ matrix.python_version }}" --coverage --requirements -vv ${{ matrix.integration_args }}
       - name: Generate separate unit and integration coverage reports
         id: coverage
         if: ${{ !cancelled() && steps.install.outcome == 'success' && (steps.units.outcome != 'skipped' || steps.integration.outcome != 'skipped') }}
@@ -627,8 +671,8 @@ jobs:
           REPORT_SUFFIX: ${{ matrix.ansible_version }}-${{ matrix.python_version }}
         run: |
           set -euo pipefail
-          ansible-test coverage report --group-by command --show-missing
-          ansible-test coverage xml --group-by command
+          uv run --project "$GITHUB_WORKSPACE" --no-sync ansible-test coverage report --group-by command --show-missing
+          uv run --project "$GITHUB_WORKSPACE" --no-sync ansible-test coverage xml --group-by command
           if [[ "$RUN_UNITS" == "true" ]]; then
             test -s tests/output/reports/coverage=units.xml
             mv tests/output/reports/coverage=units.xml "./units-coverage-$REPORT_SUFFIX.xml"
@@ -734,9 +778,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install Python & Ansible requirements
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Install locked collection-build requirements
+        env:
+          UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/.venv
         run: |
-          pip install "ansible-core>=2.22.0,<2.23.0" --upgrade
+          uv sync --project "ci/envs/collection-build" --locked --all-groups
+          uv pip check --python .venv/bin/python
       - name: Set Ansible collection cache key
         id: collection_cache_key
         env:
@@ -751,8 +799,8 @@ jobs:
       - name: Install Ansible collection dependencies
         if: steps.restore_collection_cache.outputs.cache-hit != 'true'
         run: |
-          ansible-galaxy collection install --requirements-file ansible_collections/arista/avd/requirements.yml
-          ansible-galaxy collection install ansible.utils
+          uv run --no-sync ansible-galaxy collection install --requirements-file ansible_collections/arista/avd/requirements.yml
+          uv run --no-sync ansible-galaxy collection install ansible.utils
       - name: Save Ansible collection dependencies
         if: steps.restore_collection_cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -761,7 +809,7 @@ jobs:
           key: ${{ steps.collection_cache_key.outputs.value }}
       - name: Build Ansible collection
         run: |
-          ansible-galaxy collection build -vvv --force ansible_collections/arista/avd
+          uv run --no-sync ansible-galaxy collection build -vvv --force ansible_collections/arista/avd
       - name: Upload collection
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -783,21 +831,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install Python & Ansible requirements
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Install locked Galaxy importer requirements
+        env:
+          UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/.venv
         run: |
-          pip install "ansible-core==2.16.19"
+          uv sync --project "ci/envs/galaxy-importer" --locked --all-groups
+          uv pip check --python .venv/bin/python
       - name: Download collection
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: avd-collection
-      - name: Install galaxy-importer
-        # Install the specific version of galaxy-importer used on galaxy.ansible.com
-        # The version conflicts with our requirements,
-        # so we let the galaxy-importer version resolve remaining requirements.
-        run: |
-          pip install "galaxy-importer==0.4.39"
       - name: Run galaxy-importer checks
-        run: python -m galaxy_importer.main *.tar.gz
+        run: uv run --no-sync python -m galaxy_importer.main *.tar.gz
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: importer-logs
@@ -826,6 +872,7 @@ jobs:
             3.13
             3.14
             3.15
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Download pyavd Artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -835,7 +882,9 @@ jobs:
         env:
           WHEEL_FILE: /tmp/pyavd/${{ needs.build_pyavd.outputs.wheel_file }}
         run: |
-          pip install "$WHEEL_FILE[ansible-collection]" --group dev --upgrade
+          uv sync --locked --python 3.15 --all-packages --extra ansible-collection --no-install-package pyavd --no-default-groups --group dev
+          uv pip install --python .venv/bin/python --no-deps "$WHEEL_FILE"
+          uv pip check --python .venv/bin/python
       - name: Download collection
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -847,7 +896,7 @@ jobs:
       - name: Run ansible-lint
         working-directory: collections
         run: |
-          ansible-lint --force-color --strict -v
+          uv run --project "$GITHUB_WORKSPACE" --no-sync ansible-lint --force-color --strict -v
 
   # ----------------------------------- #
   # Check links in built docs
@@ -856,21 +905,21 @@ jobs:
     name: Check links in built documentation
     runs-on: ubuntu-latest
     needs: [file-changes]
-    if: needs.file-changes.outputs.docs == 'true' || github.event_name == 'merge_group'
+    if: needs.file-changes.outputs.docs == 'true' || needs.file-changes.outputs.requirements == 'true' || github.event_name == 'merge_group'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.13"
       - name: Install documentation dependencies
-        run: pip install --group doc --upgrade
+        run: uv sync --locked --no-install-workspace --no-default-groups --group doc
       - name: Build documentation
-        run: mkdocs build --strict --clean --site-dir /tmp/avd-doc-site
+        run: uv run --no-sync mkdocs build --strict --clean --site-dir /tmp/avd-doc-site
       - name: Check internal links in built documentation
-        run: python development/check_built_docs_links.py /tmp/avd-doc-site
+        run: uv run --no-sync python development/check_built_docs_links.py /tmp/avd-doc-site
 
   # ----------------------------------- #
   # End-to-end tests
@@ -900,11 +949,11 @@ jobs:
         with:
           persist-credentials: false
       - name: Set up Python ${{ matrix.python }}
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python }}
-      - name: Install uv
-        run: python -m pip install uv
+      - name: Install locked E2E requirements
+        run: uv sync --locked --all-packages --extra ansible --no-default-groups --group e2e
       - name: Download AVD collection
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -918,10 +967,9 @@ jobs:
           fail-on-cache-miss: true
       - name: Install AVD collection
         run: |
-          uv run --no-project --with-requirements tools/e2e-test-avd.py \
-            ansible-galaxy collection install /tmp/avd-collection/arista-avd-*.tar.gz --no-deps
+          uv run --no-sync ansible-galaxy collection install /tmp/avd-collection/arista-avd-*.tar.gz --no-deps
       - name: Run end-to-end tests
-        run: make e2e
+        run: make e2e E2E_RUNNER="uv run --no-sync python"
       - name: Print new end-to-end errors
         if: always()
         shell: bash
@@ -958,15 +1006,13 @@ jobs:
         with:
           persist-credentials: false
       - name: Set up Python 3.12
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
       - name: Install end-to-end coverage requirements
         run: |
-          python -m pip install --group coverage \
-            -e "python-avd[ansible]" \
-            -e development/coverage_plugins \
-            "gitpython>=3.1.57"
+          uv sync --locked --all-packages --extra ansible --no-default-groups --group e2e --group coverage
+          uv pip install --python .venv/bin/python --no-deps -e development/coverage_plugins
       - name: Download AVD collection
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -979,13 +1025,13 @@ jobs:
           key: ${{ needs.build_collection.outputs.collection_cache_key }}
           fail-on-cache-miss: true
       - name: Install AVD collection
-        run: ansible-galaxy collection install /tmp/avd-collection/arista-avd-*.tar.gz --no-deps
+        run: uv run --no-sync ansible-galaxy collection install /tmp/avd-collection/arista-avd-*.tar.gz --no-deps
       - name: Run end-to-end tests with coverage
         run: |
-          coverage run tools/e2e-test-avd.py ${{ matrix.e2e_test_project.path }}
+          uv run --no-sync coverage run tools/e2e-test-avd.py ${{ matrix.e2e_test_project.path }}
           # Workers inherit each E2E project's working directory, so collect their parallel data files recursively.
           mapfile -t coverage_files < <(find . -type f -name '.coverage.*' -print | sort)
-          coverage combine "${coverage_files[@]}"
+          uv run --no-sync coverage combine "${coverage_files[@]}"
       - name: Print new end-to-end errors
         if: always()
         shell: bash

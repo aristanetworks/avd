@@ -26,7 +26,7 @@
   "gitIgnoredAuthors": [
     "114827586+autofix-ci[bot]@users.noreply.github.com"
   ],
-  // The pep621 manager maintains the shared root uv.lock once PR #7201 adds it.
+  // Maintain the development workspace and each independent CI environment lock.
   "lockFileMaintenance": {
     "enabled": true,
     "schedule": ["before 5am on monday"],
@@ -121,6 +121,15 @@
       "matchManagers": ["pep621", "pre-commit"],
       "matchPackageNames": ["ansible-core"],
       "rangeStrategy": "widen"
+    },
+    {
+      "description": "Refresh CI environments without widening their compatibility boundaries",
+      "matchManagers": ["pep621"],
+      "matchFileNames": ["ci/envs/*/pyproject.toml"],
+      "rangeStrategy": "in-range-only",
+      "groupName": "Python CI environments",
+      "groupSlug": "python-ci-environments",
+      "commitMessagePrefix": "CI(requirements): "
     },
     // Keep the doc extractor on compatible 2.18.x releases until its newer-Ansible issues are fixed.
     // See https://github.com/xlab-steampunk/ansible-doc-extractor/issues/34.

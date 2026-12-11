@@ -1,0 +1,17 @@
+[project]
+name = "avd-ci-ansible-test216"
+version = "0"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "ansible-core>=2.16.19,<2.17.0",
+    "pyavd[ansible-collection]",
+]
+
+[tool.uv]
+package = false
+required-version = ">=0.9.17"
+exclude-newer = "7 days"
+
+[tool.uv.sources]
+# Read runtime requirements; CI installs PyAVD separately from source or a wheel.
+pyavd = { path = "../../../python-avd", package = false }
