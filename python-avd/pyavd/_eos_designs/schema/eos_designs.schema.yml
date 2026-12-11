@@ -742,6 +742,13 @@ keys:
 
           If the referenced ACL is a standard ACL, use `ssh_settings.vrfs[].ipv4_standard_acl`
           instead.'
+      allow_mlag_in_shared_node_groups:
+        type: bool
+        description: 'Available from AVD 6.6.0.
+
+          Allow MLAG pairing for exactly two nodes with `mlag: true` inside a node_group
+          containing more than two nodes.'
+        default: false
   avd_digital_twin_mode:
     documentation_options:
       table: role-settings
@@ -14951,8 +14958,12 @@ $defs:
           mlag:
             documentation_options:
               table: node-type-l2-mlag-configuration
-            description: Enable / Disable auto MLAG, when two nodes are defined in
-              node group.
+            description: "Enable / Disable auto MLAG for nodes in a node group.\nWhen
+              using shared node groups with `avd_design_future.allow_mlag_in_shared_node_groups:
+              true`,\n  the order of `node_groups[].nodes` determines MLAG role assignment
+              for the two nodes with effective `mlag: true`;\n  nodes with effective
+              `mlag: false` are ignored:\n  - The first node is the MLAG primary.\n
+              \ - The second node is the MLAG secondary."
             type: bool
             default: true
           mlag_dual_primary_detection:

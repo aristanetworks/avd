@@ -34,6 +34,7 @@
     | [<samp>&nbsp;&nbsp;configure_monitor_session_ipv4_acl_from_catalog</samp>](## "avd_design_future.configure_monitor_session_ipv4_acl_from_catalog") | Boolean |  | `False` |  | Available from AVD 6.6.0.<br>When enabled, raise an error if a monitor-session access group of type `ip` references an ACL missing from `ipv4_acls`.<br>Configure the referenced ACL definition from `ipv4_acls` for access groups of type `ip`. |
     | [<samp>&nbsp;&nbsp;configure_monitor_session_mac_acl_from_catalog</samp>](## "avd_design_future.configure_monitor_session_mac_acl_from_catalog") | Boolean |  | `False` |  | Available from AVD 6.6.0.<br>When enabled, raise an error if a monitor-session access group of type `mac` references an ACL missing from `mac_acls`.<br>Configure the referenced ACL definition from `mac_acls` for access groups of type `mac`. |
     | [<samp>&nbsp;&nbsp;configure_ssh_settings_vrfs_ipv4_acl_from_catalog</samp>](## "avd_design_future.configure_ssh_settings_vrfs_ipv4_acl_from_catalog") | Boolean |  | `False` |  | Available from AVD 6.6.0.<br>Configure ACLs referenced by `ssh_settings.vrfs[].ipv4_acl` from `ipv4_acls` for enabled SSH VRFs.<br>An error will be raised if the referenced ACL is not defined under `ipv4_acls`.<br>If the referenced ACL is a standard ACL, use `ssh_settings.vrfs[].ipv4_standard_acl` instead. |
+    | [<samp>&nbsp;&nbsp;allow_mlag_in_shared_node_groups</samp>](## "avd_design_future.allow_mlag_in_shared_node_groups") | Boolean |  | `False` |  | Available from AVD 6.6.0.<br>Allow MLAG pairing for exactly two nodes with `mlag: true` inside a node_group containing more than two nodes. |
 
 === "YAML"
 
@@ -177,4 +178,8 @@
       # An error will be raised if the referenced ACL is not defined under `ipv4_acls`.
       # If the referenced ACL is a standard ACL, use `ssh_settings.vrfs[].ipv4_standard_acl` instead.
       configure_ssh_settings_vrfs_ipv4_acl_from_catalog: <bool; default=False>
+
+      # Available from AVD 6.6.0.
+      # Allow MLAG pairing for exactly two nodes with `mlag: true` inside a node_group containing more than two nodes.
+      allow_mlag_in_shared_node_groups: <bool; default=False>
     ```

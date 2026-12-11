@@ -118,9 +118,10 @@ class NodeConfigMixin(Protocol):
     @cached_property
     def node_group_is_primary_and_peer_hostname(self: SharedUtilsProtocol) -> tuple[bool, str] | None:
         """
-        Node group position and peer used for MLAG and WAN HA.
+        Node group position and peer used for two-member MLAG groups and WAN HA.
 
-        Returns None if the device is not in a node_group with exactly two devices.
+        Returns None unless the node_group contains exactly two devices.
+
         Returns True, <peer> if this device is the first one in the node_group.
         Returns False, <peer> if this device is the second one in the node_group.
         """

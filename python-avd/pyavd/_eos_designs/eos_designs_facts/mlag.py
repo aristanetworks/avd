@@ -25,6 +25,18 @@ class MlagMixin(EosDesignsFactsProtocol, Protocol):
 
     @remove_cached_property_type
     @cached_property
+    def mlag_enabled(self: EosDesignsFactsGeneratorProtocol) -> bool:
+        """Return the inherited MLAG setting without depending on peer selection."""
+        return self.shared_utils.node_config.mlag
+
+    @remove_cached_property_type
+    @cached_property
+    def allow_mlag_in_shared_node_groups(self: EosDesignsFactsGeneratorProtocol) -> bool:
+        """Return whether this device allows MLAG in shared node groups."""
+        return self.inputs.avd_design_future.allow_mlag_in_shared_node_groups
+
+    @remove_cached_property_type
+    @cached_property
     def mlag_peer(self: EosDesignsFactsGeneratorProtocol) -> str | None:
         """
         Set this device as mlag_peer in the facts of the mlag_peer.
@@ -34,8 +46,8 @@ class MlagMixin(EosDesignsFactsProtocol, Protocol):
         if not self.shared_utils.mlag:
             return None
 
-        if self.shared_utils.node_group_is_primary_and_peer_hostname:
-            return self.shared_utils.node_group_is_primary_and_peer_hostname[1]
+        if self.shared_utils.mlag_node_group_is_primary_and_peer_hostname:
+            return self.shared_utils.mlag_node_group_is_primary_and_peer_hostname[1]
 
         if self.shared_utils.device_config and (mlag_group := self.shared_utils.device_config.mlag_group):
             mlag_group_members = self._mlag_groups[mlag_group]
