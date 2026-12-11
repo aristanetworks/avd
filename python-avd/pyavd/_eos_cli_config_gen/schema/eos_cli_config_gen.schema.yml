@@ -2421,6 +2421,14 @@ keys:
             ipv6:
               type: str
               description: Prefix-list name.
+  eapol:
+    type: dict
+    display_name: EAPoL
+    keys:
+      mac_destination_rx_physical:
+        type: bool
+        description: Enable receiving EAPoL frames addressed to the physical interface
+          MAC address.
   enable_password:
     type: dict
     keys:
@@ -8597,6 +8605,17 @@ keys:
               - aes128-gcm-xpn
               - aes256-gcm
               - aes256-gcm-xpn
+            eapol_mac_destination:
+              type: dict
+              keys:
+                rx_physical_only:
+                  type: bool
+                  description: Restrict EAPoL reception for this MAC security profile
+                    to frames addressed to the physical interface MAC address.
+                tx:
+                  type: str
+                  format: mac
+                  description: Destination MAC address for transmitted EAPoL frames.
             connection_keys:
               type: list
               description: 'EOS renders up to two connection keys per profile: one

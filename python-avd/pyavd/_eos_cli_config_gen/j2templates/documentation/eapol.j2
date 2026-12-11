@@ -1,0 +1,20 @@
+{#
+ Copyright (c) 2026 Arista Networks, Inc.
+ Use of this source code is governed by the Apache License 2.0
+ that can be found in the LICENSE file.
+#}
+{# doc - eapol #}
+{% if eapol.mac_destination_rx_physical is arista.avd.defined(true) %}
+
+## EAPoL
+
+### EAPoL Summary
+
+Receiving EAPoL frames addressed to the physical interface MAC address is enabled globally.
+
+### EAPoL Device Configuration
+
+```eos
+{%     include 'eos/eapol.j2' %}
+```
+{% endif %}

@@ -37,6 +37,16 @@ keys:
                 - aes128-gcm-xpn
                 - aes256-gcm
                 - aes256-gcm-xpn
+            eapol_mac_destination:
+              type: dict
+              keys:
+                rx_physical_only:
+                  type: bool
+                  description: Restrict EAPoL reception for this MAC security profile to frames addressed to the physical interface MAC address.
+                tx:
+                  type: str
+                  format: mac
+                  description: Destination MAC address for transmitted EAPoL frames.
             # TODO 7.0: Set max_length to 2.
             connection_keys:
               type: list

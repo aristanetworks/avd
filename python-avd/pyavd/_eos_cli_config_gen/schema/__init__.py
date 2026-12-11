@@ -6601,6 +6601,27 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
     DynamicPrefixLists._item_type = DynamicPrefixListsItem
 
+    class Eapol(AvdModel):
+        """Subclass of AvdModel."""
+
+        _fields: ClassVar[dict] = {"mac_destination_rx_physical": {"type": bool}}
+        mac_destination_rx_physical: bool | None
+        """Enable receiving EAPoL frames addressed to the physical interface MAC address."""
+
+        if TYPE_CHECKING:
+
+            def __init__(self, *, mac_destination_rx_physical: bool | UndefinedType | None = Undefined) -> None:
+                """
+                Eapol.
+
+
+                Subclass of AvdModel.
+
+                Args:
+                    mac_destination_rx_physical: Enable receiving EAPoL frames addressed to the physical interface MAC address.
+
+                """
+
     class EnablePassword(AvdModel):
         """Subclass of AvdModel."""
 
@@ -24087,6 +24108,35 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
             Cipher: TypeAlias = Literal["aes128-gcm", "aes128-gcm-xpn", "aes256-gcm", "aes256-gcm-xpn"]
 
+            class EapolMacDestination(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"rx_physical_only": {"type": bool}, "tx": {"type": str}}
+                rx_physical_only: bool | None
+                """
+                Restrict EAPoL reception for this MAC security profile to frames addressed to the physical interface
+                MAC address.
+                """
+                tx: str | None
+                """Destination MAC address for transmitted EAPoL frames."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, rx_physical_only: bool | UndefinedType | None = Undefined, tx: str | UndefinedType | None = Undefined) -> None:
+                        """
+                        EapolMacDestination.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            rx_physical_only:
+                               Restrict EAPoL reception for this MAC security profile to frames addressed to the physical interface
+                               MAC address.
+                            tx: Destination MAC address for transmitted EAPoL frames.
+
+                        """
+
             class ConnectionKeysItem(AvdModel):
                 """Subclass of AvdModel."""
 
@@ -24298,6 +24348,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             _fields: ClassVar[dict] = {
                 "name": {"type": str},
                 "cipher": {"type": str},
+                "eapol_mac_destination": {"type": EapolMacDestination},
                 "connection_keys": {"type": ConnectionKeys},
                 "mka": {"type": Mka},
                 "sci": {"type": bool},
@@ -24308,6 +24359,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             name: str
             """Profile-Name."""
             cipher: Cipher | None
+            eapol_mac_destination: EapolMacDestination
+            """Subclass of AvdModel."""
             connection_keys: ConnectionKeys
             """
             EOS renders up to two connection keys per profile: one primary key and one fallback key.
@@ -24332,6 +24385,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     *,
                     name: str | UndefinedType = Undefined,
                     cipher: Cipher | UndefinedType | None = Undefined,
+                    eapol_mac_destination: EapolMacDestination | UndefinedType = Undefined,
                     connection_keys: ConnectionKeys | UndefinedType = Undefined,
                     mka: Mka | UndefinedType = Undefined,
                     sci: bool | UndefinedType | None = Undefined,
@@ -24348,6 +24402,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     Args:
                         name: Profile-Name.
                         cipher: cipher
+                        eapol_mac_destination: Subclass of AvdModel.
                         connection_keys:
                            EOS renders up to two connection keys per profile: one primary key and one fallback key.
 
@@ -82983,6 +83038,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         "dot1x": {"type": Dot1x},
         "dps_interfaces": {"type": DpsInterfaces},
         "dynamic_prefix_lists": {"type": DynamicPrefixLists},
+        "eapol": {"type": Eapol},
         "enable_password": {"type": EnablePassword},
         "environment_fan_speed": {"type": EnvironmentFanSpeed},
         "eos_cli": {"type": str},
@@ -83328,6 +83384,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
     """Subclass of AvdIndexedList with `DpsInterfacesItem` items. Primary key is `name` (`str`)."""
     dynamic_prefix_lists: DynamicPrefixLists
     """Subclass of AvdIndexedList with `DynamicPrefixListsItem` items. Primary key is `name` (`str`)."""
+    eapol: Eapol
+    """Subclass of AvdModel."""
     enable_password: EnablePassword
     """Subclass of AvdModel."""
     environment_fan_speed: EnvironmentFanSpeed
@@ -83871,6 +83929,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             dot1x: Dot1x | UndefinedType = Undefined,
             dps_interfaces: DpsInterfaces | UndefinedType = Undefined,
             dynamic_prefix_lists: DynamicPrefixLists | UndefinedType = Undefined,
+            eapol: Eapol | UndefinedType = Undefined,
             enable_password: EnablePassword | UndefinedType = Undefined,
             environment_fan_speed: EnvironmentFanSpeed | UndefinedType = Undefined,
             eos_cli: str | UndefinedType | None = Undefined,
@@ -84170,6 +84229,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 dot1x: Subclass of AvdModel.
                 dps_interfaces: Subclass of AvdIndexedList with `DpsInterfacesItem` items. Primary key is `name` (`str`).
                 dynamic_prefix_lists: Subclass of AvdIndexedList with `DynamicPrefixListsItem` items. Primary key is `name` (`str`).
+                eapol: Subclass of AvdModel.
                 enable_password: Subclass of AvdModel.
                 environment_fan_speed:
                    Environment fan-speed settings.

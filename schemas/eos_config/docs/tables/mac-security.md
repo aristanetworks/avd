@@ -15,6 +15,9 @@
     | [<samp>&nbsp;&nbsp;profiles</samp>](## "mac_security.profiles") | List, items: Dictionary |  |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;name</samp>](## "mac_security.profiles.[].name") | String | Required, Unique |  |  | Profile-Name. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cipher</samp>](## "mac_security.profiles.[].cipher") | String |  |  | Valid Values:<br>- <code>aes128-gcm</code><br>- <code>aes128-gcm-xpn</code><br>- <code>aes256-gcm</code><br>- <code>aes256-gcm-xpn</code> |  |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;eapol_mac_destination</samp>](## "mac_security.profiles.[].eapol_mac_destination") | Dictionary |  |  |  |  |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rx_physical_only</samp>](## "mac_security.profiles.[].eapol_mac_destination.rx_physical_only") | Boolean |  |  |  | Restrict EAPoL reception for this MAC security profile to frames addressed to the physical interface MAC address. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;tx</samp>](## "mac_security.profiles.[].eapol_mac_destination.tx") | String |  |  | Format: mac | Destination MAC address for transmitted EAPoL frames. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;connection_keys</samp>](## "mac_security.profiles.[].connection_keys") | List, items: Dictionary |  |  |  | EOS renders up to two connection keys per profile: one primary key and one fallback key. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;id</samp>](## "mac_security.profiles.[].connection_keys.[].id") | String | Required, Unique |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;encrypted_key</samp>](## "mac_security.profiles.[].connection_keys.[].encrypted_key") | String | Required |  |  |  |
@@ -50,6 +53,13 @@
           # Profile-Name.
         - name: <str; required; unique>
           cipher: <str; "aes128-gcm" | "aes128-gcm-xpn" | "aes256-gcm" | "aes256-gcm-xpn">
+          eapol_mac_destination:
+
+            # Restrict EAPoL reception for this MAC security profile to frames addressed to the physical interface MAC address.
+            rx_physical_only: <bool>
+
+            # Destination MAC address for transmitted EAPoL frames.
+            tx: <str>
 
           # EOS renders up to two connection keys per profile: one primary key and one fallback key.
           connection_keys:
