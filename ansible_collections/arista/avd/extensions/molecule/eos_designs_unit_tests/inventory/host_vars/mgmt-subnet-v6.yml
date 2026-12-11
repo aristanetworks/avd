@@ -1,0 +1,14 @@
+---
+# IPv6-only generated management must work for all management address consumers.
+ntp_settings:
+  server_vrf: use_mgmt_interface_vrf
+  servers:
+    - name: 2001:db8:ffff::123
+      source_address: use_mgmt_interface_ipv6
+snmp_settings:
+  compute_local_engineid: true
+  compute_local_engineid_source: rfc3411_type5
+  local_engineid_ip: use_mgmt_interface
+ssh_settings:
+  client_vrfs:
+    - name: use_mgmt_interface_vrf

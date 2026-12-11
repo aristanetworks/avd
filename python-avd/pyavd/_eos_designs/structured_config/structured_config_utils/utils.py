@@ -3,10 +3,12 @@
 # that can be found in the LICENSE file.
 from __future__ import annotations
 
+from functools import cached_property
 from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._errors import AristaAvdInvalidInputsError, AristaAvdMissingVariableError
+from pyavd._utils.default import default
 from pyavd._utils.run_once import run_once_method
 from pyavd._utils.undefined import Undefined, UndefinedType
 
@@ -17,6 +19,16 @@ if TYPE_CHECKING:
 
 
 class UtilsMixin(Protocol):
+    @cached_property
+    def oob_mgmt_gateway(self: StructuredConfigUtilsProtocol) -> str | None:
+        """Use the ACT gateway override when facts contain an OOB IPv4 management address."""
+        regular_mgmt_gateway = default(self.shared_utils.node_config.mgmt_gateway, self.inputs.mgmt_gateway)
+
+        if self.shared_utils.is_act_digital_twin and self.shared_utils.switch_facts.mgmt_ip is not None:
+            return default(self.shared_utils.node_config.digital_twin.mgmt_gateway, regular_mgmt_gateway)
+
+        return regular_mgmt_gateway
+
     def get_interface_speed(
         self: StructuredConfigUtilsProtocol, configured_speed: EosCliConfigGen.EthernetInterfacesItem.Speed | None
     ) -> EosCliConfigGen.EthernetInterfacesItem.Speed | None:
@@ -132,7 +144,7 @@ class UtilsMixin(Protocol):
         """Set OOB management VRF once when required."""
         vrf_settings = EosCliConfigGen.VrfsItem(name=self.shared_utils.mgmt_interface_vrf, ip_routing=self.shared_utils.mgmt_vrf_routing)
 
-        if self.shared_utils.node_config.ipv6_mgmt_ip is not None:
+        if self.shared_utils.switch_facts.ipv6_mgmt_ip is not None:
             vrf_settings.ipv6_routing = self.shared_utils.mgmt_vrf_routing
         self.structured_config.vrfs.append(vrf_settings)
 
