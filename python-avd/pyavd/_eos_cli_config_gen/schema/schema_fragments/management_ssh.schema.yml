@@ -25,21 +25,22 @@ keys:
             description: Allowed SSH authentication methods.
       ip_access_group_in:
         type: str
-        description: Standard ACL Name.
-        convert_types:
-          - int
+        description: IPv4 standard or extended ACL Name.
       ipv6_access_group_in:
         type: str
-        description: Standard IPv6 ACL Name.
-        convert_types:
-          - int
+        description: IPv6 standard or extended ACL Name.
       idle_timeout:
         type: int
-        convert_types:
-          - str
         min: 0
         max: 86400
         description: Idle timeout in minutes.
+      login_timeout:
+        type: int
+        min: 0
+        max: 600
+        description: |-
+          Time in seconds allowed for a user to complete the SSH login before the connection is closed.
+          `0` disables the login timeout and renders `no login timeout`.
       cipher:
         description: Cryptographic ciphers for SSH to use.
         type: list
@@ -80,15 +81,11 @@ keys:
         keys:
           limit:
             type: int
-            convert_types:
-              - str
             min: 1
             max: 100
             description: Maximum total number of SSH sessions to device.
           per_host:
             type: int
-            convert_types:
-              - str
             min: 1
             max: 20
             description: Maximum number of SSH sessions to device from a single host.
@@ -102,26 +99,19 @@ keys:
               type: str
               description: |-
                 VRF Name.
-              convert_types:
-                - int
             enable:
               description: Enable SSH in VRF.
               type: bool
             ip_access_group_in:
               type: str
               description: |-
-                Standard ACL Name.
+                IPv4 standard or extended ACL Name.
                 This should not be set for VRF 'default'. Use `management_ssh.ip_access_group_in` instead.
-              convert_types:
-                - int
             ipv6_access_group_in:
               type: str
               description: |-
-                Standard IPv6 ACL Name.
+                IPv6 standard or extended ACL Name.
                 This should not be set for VRF 'default'. Use `management_ssh.ipv6_access_group_in` instead.
-
-              convert_types:
-                - int
       log_level:
         type: str
         description: SSH daemon log level.
@@ -130,15 +120,11 @@ keys:
         keys:
           count_max:
             type: int
-            convert_types:
-              - str
             min: 1
             max: 1000
             description: Number of keep-alive packets that can be sent without a response before the connection is assumed dead.
           interval:
             type: int
-            convert_types:
-              - str
             min: 1
             max: 1000
             description: Time period (in seconds) to send SSH keep-alive packets.

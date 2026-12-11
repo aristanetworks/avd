@@ -6,6 +6,12 @@ enable_password:
 hostname: ssh-settings-1
 ip_igmp_snooping:
   globally_enabled: true
+ip_ssh_client:
+  vrfs:
+  - name: MGMT
+    source_interface: Loopback1
+  - name: VRF10
+    source_interface: Ethernet1
 management_interfaces:
 - name: Management1
   description: OOB_MANAGEMENT
@@ -18,6 +24,7 @@ management_ssh:
   ip_access_group_in: IPv4-ACL-SSH-VRF-DEFAULT
   ipv6_access_group_in: ACL-SSH-VRF-DEFAULT
   idle_timeout: 15
+  login_timeout: 30
   enable: false
   vrfs:
   - name: default
@@ -27,16 +34,26 @@ management_ssh:
     ip_access_group_in: ACL-SSH-MGMT-INTERFACE
   - name: VRF10
     enable: true
+    ip_access_group_in: ACL-SSH-STANDARD
     ipv6_access_group_in: ACL-SSH6
   - name: VRF12
     enable: false
   - name: VRF20
     enable: true
     ip_access_group_in: ACL-SSH
+  - name: VRF21
+    enable: true
+    ip_access_group_in: ACL-SSH
 metadata:
   is_deployed: true
   fabric_name: EOS_DESIGNS_UNIT_TESTS
 service_routing_protocols_model: multi-agent
+standard_access_lists:
+- name: ACL-SSH-STANDARD
+  entries:
+  - sequence: 10
+    action: permit
+    source: any
 static_routes:
 - vrf: MGMT
   prefix: 0.0.0.0/0

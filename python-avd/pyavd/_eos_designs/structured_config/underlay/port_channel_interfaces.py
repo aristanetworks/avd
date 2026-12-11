@@ -8,7 +8,8 @@ from typing import TYPE_CHECKING, Protocol
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._eos_designs.structured_config.structured_config_generator import structured_config_contributor
 from pyavd._errors import AristaAvdError, AristaAvdInvalidInputsError
-from pyavd._utils import default, short_esi_to_route_target
+from pyavd._utils.default import default
+from pyavd._utils.short_esi_to_route_target import short_esi_to_route_target
 from pyavd.api.interface_descriptions import InterfaceDescriptionData
 
 if TYPE_CHECKING:
@@ -182,8 +183,9 @@ class PortChannelInterfacesMixin(Protocol):
             and (wan_carrier_name not in self.inputs.wan_carriers or not self.inputs.wan_carriers[wan_carrier_name].trusted)
         ):
             msg = (
-                "'ipv4_acl_in' must be set on WAN interfaces where 'wan_carrier' is set, unless the carrier is configured as 'trusted' "
-                f"under 'wan_carriers'. 'ipv4_acl_in' is missing on L3 Port-Channel '{l3_port_channel.name}'."
+                "'ipv4_acl_in' or 'ipv4_standard_acl_in' must be set on WAN interfaces where 'wan_carrier' is set, "
+                "unless the carrier is configured as 'trusted' "
+                f"under 'wan_carriers'. Neither is set on L3 Port-Channel '{l3_port_channel.name}'."
             )
             raise AristaAvdError(msg)
 

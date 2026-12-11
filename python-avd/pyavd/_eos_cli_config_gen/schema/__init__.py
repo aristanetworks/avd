@@ -13,7 +13,7 @@ from pyavd._schema.models.avd_model import AvdModel
 from pyavd._schema.models.eos_cli_config_gen_root_model import EosCliConfigGenRootModel
 
 if TYPE_CHECKING:
-    from pyavd._utils import Undefined, UndefinedType
+    from pyavd._utils.undefined import Undefined, UndefinedType
 
 
 class EosCliConfigGen(EosCliConfigGenRootModel):
@@ -1362,6 +1362,58 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                     """
 
+        class Logging(AvdModel):
+            """Subclass of AvdModel."""
+
+            class Event(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"denied_address_drop": {"type": bool}, "dhcp_server_drop": {"type": bool}}
+                denied_address_drop: bool | None
+                """Log events for denied address drops."""
+                dhcp_server_drop: bool | None
+                """
+                Log events for DHCP server to client packet drops.
+                Requires EOS version 4.36.2F or later.
+                """
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self, *, denied_address_drop: bool | UndefinedType | None = Undefined, dhcp_server_drop: bool | UndefinedType | None = Undefined
+                    ) -> None:
+                        """
+                        Event.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            denied_address_drop: Log events for denied address drops.
+                            dhcp_server_drop:
+                               Log events for DHCP server to client packet drops.
+                               Requires EOS version 4.36.2F or later.
+
+                        """
+
+            _fields: ClassVar[dict] = {"event": {"type": Event}}
+            event: Event
+            """Subclass of AvdModel."""
+
+            if TYPE_CHECKING:
+
+                def __init__(self, *, event: Event | UndefinedType = Undefined) -> None:
+                    """
+                    Logging.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        event: Subclass of AvdModel.
+
+                    """
+
         _fields: ClassVar[dict] = {
             "dhcp_servers_ipv4": {"type": DhcpServersIpv4},
             "dhcp_server_interfaces": {"type": DhcpServerInterfaces},
@@ -1369,6 +1421,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             "leases": {"type": Leases},
             "local_interface": {"type": str},
             "locked_address": {"type": LockedAddress},
+            "logging": {"type": Logging},
         }
         dhcp_servers_ipv4: DhcpServersIpv4
         """Subclass of AvdList with `str` items."""
@@ -1387,6 +1440,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         local_interface: str | None
         locked_address: LockedAddress
         """Subclass of AvdModel."""
+        logging: Logging
+        """Subclass of AvdModel."""
 
         if TYPE_CHECKING:
 
@@ -1399,6 +1454,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 leases: Leases | UndefinedType = Undefined,
                 local_interface: str | UndefinedType | None = Undefined,
                 locked_address: LockedAddress | UndefinedType = Undefined,
+                logging: Logging | UndefinedType = Undefined,
             ) -> None:
                 """
                 AddressLocking.
@@ -1418,6 +1474,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     leases: Subclass of AvdList with `LeasesItem` items.
                     local_interface: local_interface
                     locked_address: Subclass of AvdModel.
+                    logging: Subclass of AvdModel.
 
                 """
 
@@ -1768,9 +1825,14 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 `udp_src_port_set_name` and for `tcp_dest_port_set_name`
                 and `udp_dest_port_set_name`
                 if set in order to generate valid configuration in EOS.
+                When source or
+                destination port field-sets are configured, the application
+                must match only TCP and/or UDP. This
+                restriction also applies to protocols
+                specified through protocol_ranges.
 
-                Subclass of
-                AvdList with `str` items.
+                Subclass of AvdList with
+                `str` items.
                 """
                 protocol_ranges: ProtocolRanges
                 """
@@ -1857,9 +1919,14 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                                `udp_src_port_set_name` and for `tcp_dest_port_set_name`
                                and `udp_dest_port_set_name`
                                if set in order to generate valid configuration in EOS.
+                               When source or
+                               destination port field-sets are configured, the application
+                               must match only TCP and/or UDP. This
+                               restriction also applies to protocols
+                               specified through protocol_ranges.
 
-                               Subclass of
-                               AvdList with `str` items.
+                               Subclass of AvdList with
+                               `str` items.
                             protocol_ranges:
                                Accept protocol value(s) or range(s).
                                Protocol values can be between 1 and 255.
@@ -1933,9 +2000,14 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 `udp_src_port_set_name` and for `tcp_dest_port_set_name`
                 and `udp_dest_port_set_name`
                 if set in order to generate valid configuration in EOS.
+                When source or
+                destination port field-sets are configured, the application
+                must match only TCP and/or UDP. This
+                restriction also applies to protocols
+                specified through protocol_ranges.
 
-                Subclass of
-                AvdList with `str` items.
+                Subclass of AvdList with
+                `str` items.
                 """
                 protocol_ranges: ProtocolRanges
                 """
@@ -2007,9 +2079,14 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                                `udp_src_port_set_name` and for `tcp_dest_port_set_name`
                                and `udp_dest_port_set_name`
                                if set in order to generate valid configuration in EOS.
+                               When source or
+                               destination port field-sets are configured, the application
+                               must match only TCP and/or UDP. This
+                               restriction also applies to protocols
+                               specified through protocol_ranges.
 
-                               Subclass of
-                               AvdList with `str` items.
+                               Subclass of AvdList with
+                               `str` items.
                             protocol_ranges:
                                Accept protocol value(s) or range(s).
                                Protocol values can be between 1 and 255.
@@ -4216,6 +4293,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             "grpcreadonly": {"type": bool},
             "ingestexclude": {"type": str},
             "smashexcludes": {"type": str},
+            "sysdbexcludes": {"type": str},
             "taillogs": {"type": str},
             "ecodhcpaddr": {"type": str},
             "ipfix": {"type": bool},
@@ -4296,6 +4374,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         """
         Exclude paths from the shared memory table.
         e.g. "ale,flexCounter,hardware,kni,pulse,strata"
+        """
+        sysdbexcludes: str | None
+        """
+        Exclude paths from Sysdb.
+        e.g.
+        "/Sysdb/mcs/v1/fromCvx/deviceConfig/senderPolicy,/Sysdb/mcs/v1/activeflows/route"
         """
         taillogs: str | None
         """
@@ -4381,6 +4465,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 grpcreadonly: bool | UndefinedType | None = Undefined,
                 ingestexclude: str | UndefinedType | None = Undefined,
                 smashexcludes: str | UndefinedType | None = Undefined,
+                sysdbexcludes: str | UndefinedType | None = Undefined,
                 taillogs: str | UndefinedType | None = Undefined,
                 ecodhcpaddr: str | UndefinedType | None = Undefined,
                 ipfix: bool | UndefinedType | None = Undefined,
@@ -4446,6 +4531,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     smashexcludes:
                        Exclude paths from the shared memory table.
                        e.g. "ale,flexCounter,hardware,kni,pulse,strata"
+                    sysdbexcludes:
+                       Exclude paths from Sysdb.
+                       e.g.
+                       "/Sysdb/mcs/v1/fromCvx/deviceConfig/senderPolicy,/Sysdb/mcs/v1/activeflows/route"
                     taillogs:
                        Enable log file collection; /var/log/messages is streamed by default if no path is set.
                        e.g.
@@ -4573,6 +4662,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             "tunnel_requests_disabled": {"type": bool},
             "mlag_peerlink_requests_disabled": {"type": bool},
             "client_requests": {"type": ClientRequests},
+            "reply_source_address_validation": {"type": bool},
         }
         servers: Servers
         """Subclass of AvdList with `str` items."""
@@ -4584,6 +4674,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
         Subclass of AvdModel.
         """
+        reply_source_address_validation: bool | None
+        """
+        Validate reply source address matches configured server.
+        Supported starting with 4.33.10M, 4.34.8M,
+        4.35.6M, and 4.36.2F.
+        """
 
         if TYPE_CHECKING:
 
@@ -4594,6 +4690,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 tunnel_requests_disabled: bool | UndefinedType | None = Undefined,
                 mlag_peerlink_requests_disabled: bool | UndefinedType | None = Undefined,
                 client_requests: ClientRequests | UndefinedType = Undefined,
+                reply_source_address_validation: bool | UndefinedType | None = Undefined,
             ) -> None:
                 """
                 DhcpRelay.
@@ -4609,6 +4706,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                        Configure DHCP client request settings.
 
                        Subclass of AvdModel.
+                    reply_source_address_validation:
+                       Validate reply source address matches configured server.
+                       Supported starting with 4.33.10M, 4.34.8M,
+                       4.35.6M, and 4.36.2F.
 
                 """
 
@@ -5993,7 +6094,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             start_limit_infinite: bool | None
             """Set captive-portal start limit to infinite."""
             access_list_ipv4: str | None
-            """Standard access-list name."""
+            """Extended access-list name."""
 
             if TYPE_CHECKING:
 
@@ -6020,7 +6121,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                              - https: https://<hostname>[:<port>]
                         ssl_profile: ssl_profile
                         start_limit_infinite: Set captive-portal start limit to infinite.
-                        access_list_ipv4: Standard access-list name.
+                        access_list_ipv4: Extended access-list name.
 
                     """
 
@@ -6656,6 +6757,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             "render_monitor_layer1_without_enabled": {"type": bool, "default": False},
             "render_spanning_tree_portfast_edge": {"type": bool, "default": False},
             "only_render_separator_with_boot_secret_key": {"type": bool, "default": False},
+            "new_bgp_peer_group_cli_order": {"type": bool, "default": False},
+            "only_render_address_locking_with_settings": {"type": bool, "default": False},
         }
         always_render_ip_routing_separator: bool
         """
@@ -6745,6 +6848,27 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
         Default value: `False`
         """
+        new_bgp_peer_group_cli_order: bool
+        """
+        Available from AVD 6.5.0.
+        When `true`, renders BGP peer groups globally and under address families
+        in case-sensitive natural order, matching EOS CLI ordering.
+        When `false` (default), preserves the
+        legacy case-insensitive natural order for BGP peer groups globally and under address families.
+
+        Default value: `False`
+        """
+        only_render_address_locking_with_settings: bool
+        """
+        Available from AVD 6.6.0.
+        When `true`, only renders the `address locking` CLI block when at least
+        one `address_locking.*` setting renders a command.
+        When `false` (default), renders `address locking`
+        whenever `address_locking` is defined, even if no sub-setting renders a command (for example when
+        all `address_locking.*` booleans are `false`).
+
+        Default value: `False`
+        """
 
         if TYPE_CHECKING:
 
@@ -6759,6 +6883,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 render_monitor_layer1_without_enabled: bool | UndefinedType = Undefined,
                 render_spanning_tree_portfast_edge: bool | UndefinedType = Undefined,
                 only_render_separator_with_boot_secret_key: bool | UndefinedType = Undefined,
+                new_bgp_peer_group_cli_order: bool | UndefinedType = Undefined,
+                only_render_address_locking_with_settings: bool | UndefinedType = Undefined,
             ) -> None:
                 """
                 EosConfigFuture.
@@ -6823,6 +6949,19 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                        `boot.secret.key` is provided.
                        When `false` (default), the '!' separator is always rendered when
                        `boot.secret` is defined, even if `boot.secret.key` is missing, for backward compatibility.
+                    new_bgp_peer_group_cli_order:
+                       Available from AVD 6.5.0.
+                       When `true`, renders BGP peer groups globally and under address families
+                       in case-sensitive natural order, matching EOS CLI ordering.
+                       When `false` (default), preserves the
+                       legacy case-insensitive natural order for BGP peer groups globally and under address families.
+                    only_render_address_locking_with_settings:
+                       Available from AVD 6.6.0.
+                       When `true`, only renders the `address locking` CLI block when at least
+                       one `address_locking.*` setting renders a command.
+                       When `false` (default), renders `address locking`
+                       whenever `address_locking` is defined, even if no sub-setting renders a command (for example when
+                       all `address_locking.*` booleans are `false`).
 
                 """
 
@@ -9729,7 +9868,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                     _fields: ClassVar[dict] = {"boundary": {"type": str}, "out": {"type": bool}}
                     boundary: str | None
-                    """ACL name or multicast IP subnet."""
+                    """Standard IPv4 access-list name or IPv4 multicast group prefix with mask."""
                     out: bool | None
 
                     if TYPE_CHECKING:
@@ -9742,7 +9881,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             Subclass of AvdModel.
 
                             Args:
-                                boundary: ACL name or multicast IP subnet.
+                                boundary: Standard IPv4 access-list name or IPv4 multicast group prefix with mask.
                                 out: out
 
                             """
@@ -9780,7 +9919,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                     _fields: ClassVar[dict] = {"boundary": {"type": str}}
                     boundary: str | None
-                    """ACL name or multicast IP subnet."""
+                    """Standard IPv6 access-list name or IPv6 multicast group prefix with mask."""
 
                     if TYPE_CHECKING:
 
@@ -9792,7 +9931,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             Subclass of AvdModel.
 
                             Args:
-                                boundary: ACL name or multicast IP subnet.
+                                boundary: Standard IPv6 access-list name or IPv6 multicast group prefix with mask.
 
                             """
 
@@ -9892,6 +10031,142 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             _primary_key: ClassVar[str] = "id"
 
         OspfMessageDigestKeys._item_type = OspfMessageDigestKeysItem
+
+        class Ospfv3(AvdModel):
+            """Subclass of AvdModel."""
+
+            class Ipv4(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"bfd": {"type": bool}, "area": {"type": str}, "cost": {"type": int}}
+                bfd: bool | None
+                """Enable/Disable BFD for OSPFv3 IPv4 on the interface."""
+                area: str | None
+                """OSPF area ID in IPv4 address or decimal format (range: 0 to 4294967295)."""
+                cost: int | None
+                """Set OSPFv3 IPv4 cost on the interface."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        bfd: bool | UndefinedType | None = Undefined,
+                        area: str | UndefinedType | None = Undefined,
+                        cost: int | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        Ipv4.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            bfd: Enable/Disable BFD for OSPFv3 IPv4 on the interface.
+                            area: OSPF area ID in IPv4 address or decimal format (range: 0 to 4294967295).
+                            cost: Set OSPFv3 IPv4 cost on the interface.
+
+                        """
+
+            class Ipv6(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"bfd": {"type": bool}, "area": {"type": str}, "cost": {"type": int}}
+                bfd: bool | None
+                """Enable/Disable BFD for OSPFv3 IPv6 on the interface."""
+                area: str | None
+                """OSPF area ID in IPv4 address or decimal format (range: 0 to 4294967295)."""
+                cost: int | None
+                """Set OSPFv3 IPv6 cost on the interface."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        bfd: bool | UndefinedType | None = Undefined,
+                        area: str | UndefinedType | None = Undefined,
+                        cost: int | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        Ipv6.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            bfd: Enable/Disable BFD for OSPFv3 IPv6 on the interface.
+                            area: OSPF area ID in IPv4 address or decimal format (range: 0 to 4294967295).
+                            cost: Set OSPFv3 IPv6 cost on the interface.
+
+                        """
+
+            _fields: ClassVar[dict] = {
+                "ipv4": {"type": Ipv4},
+                "ipv6": {"type": Ipv6},
+                "cost": {"type": int},
+                "passive_interface": {"type": bool},
+                "no_passive_interface": {"type": bool},
+                "network_point_to_point": {"type": bool},
+                "bfd": {"type": bool},
+            }
+            ipv4: Ipv4
+            """Subclass of AvdModel."""
+            ipv6: Ipv6
+            """Subclass of AvdModel."""
+            cost: int | None
+            """
+            Set OSPFv3 cost on the interface for both IPv4 and IPv6 address families.
+            Mutually exclusive with
+            `ipv4.cost` / `ipv6.cost`, so it is ignored if either is set.
+            """
+            passive_interface: bool | None
+            """Include interface but without actively running OSPF. Takes precedence over `no_passive_interface`."""
+            no_passive_interface: bool | None
+            """Disable passive interface mode."""
+            network_point_to_point: bool | None
+            bfd: bool | None
+            """
+            Enable/Disable BFD for OSPFv3 on the interface for both address families.
+            If either `ipv4.bfd` or
+            `ipv6.bfd` is defined, this setting is ignored.
+            """
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    ipv4: Ipv4 | UndefinedType = Undefined,
+                    ipv6: Ipv6 | UndefinedType = Undefined,
+                    cost: int | UndefinedType | None = Undefined,
+                    passive_interface: bool | UndefinedType | None = Undefined,
+                    no_passive_interface: bool | UndefinedType | None = Undefined,
+                    network_point_to_point: bool | UndefinedType | None = Undefined,
+                    bfd: bool | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    Ospfv3.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        ipv4: Subclass of AvdModel.
+                        ipv6: Subclass of AvdModel.
+                        cost:
+                           Set OSPFv3 cost on the interface for both IPv4 and IPv6 address families.
+                           Mutually exclusive with
+                           `ipv4.cost` / `ipv6.cost`, so it is ignored if either is set.
+                        passive_interface: Include interface but without actively running OSPF. Takes precedence over `no_passive_interface`.
+                        no_passive_interface: Disable passive interface mode.
+                        network_point_to_point: network_point_to_point
+                        bfd:
+                           Enable/Disable BFD for OSPFv3 on the interface for both address families.
+                           If either `ipv4.bfd` or
+                           `ipv6.bfd` is defined, this setting is ignored.
+
+                    """
 
         class Pim(AvdModel):
             """Subclass of AvdModel."""
@@ -11336,13 +11611,21 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 """Subclass of AvdModel."""
 
                 Action: TypeAlias = Literal["allow", "drop"]
-                _fields: ClassVar[dict] = {"action": {"type": str}, "allow_vlan": {"type": int}}
+                _fields: ClassVar[dict] = {"action": {"type": str}, "allow_vlan": {"type": int}, "allow_access_list": {"type": str}}
                 action: Action | None
                 allow_vlan: int | None
+                allow_access_list: str | None
+                """Name of the IPv4/IPv6 standard/extended access list to be applied to unauthenticated traffic."""
 
                 if TYPE_CHECKING:
 
-                    def __init__(self, *, action: Action | UndefinedType | None = Undefined, allow_vlan: int | UndefinedType | None = Undefined) -> None:
+                    def __init__(
+                        self,
+                        *,
+                        action: Action | UndefinedType | None = Undefined,
+                        allow_vlan: int | UndefinedType | None = Undefined,
+                        allow_access_list: str | UndefinedType | None = Undefined,
+                    ) -> None:
                         """
                         AuthenticationFailure.
 
@@ -11352,6 +11635,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         Args:
                             action: action
                             allow_vlan: allow_vlan
+                            allow_access_list: Name of the IPv4/IPv6 standard/extended access list to be applied to unauthenticated traffic.
 
                         """
 
@@ -11589,7 +11873,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             "traffic_allow": {"type": bool},
                         }
                         traffic_allow_access_list: str | None
-                        """Name of standard access-list to apply when AAA times out."""
+                        """Name of IPv4 access-list to apply when AAA times out."""
                         apply_alternate: bool | None
                         """
                         Apply alternate action if primary action fails.
@@ -11623,7 +11907,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                                 Subclass of AvdModel.
 
                                 Args:
-                                    traffic_allow_access_list: Name of standard access-list to apply when AAA times out.
+                                    traffic_allow_access_list: Name of IPv4 access-list to apply when AAA times out.
                                     apply_alternate:
                                        Apply alternate action if primary action fails.
                                        e.g. aaa unresponsive action apply cached-results
@@ -14974,6 +15258,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             "ospf_authentication_key": {"type": str},
             "ospf_authentication_key_type": {"type": str, "default": "7"},
             "ospf_message_digest_keys": {"type": OspfMessageDigestKeys},
+            "ospfv3": {"type": Ospfv3},
             "pim": {"type": Pim},
             "mac_security": {"type": MacSecurity},
             "ntp_serve": {"type": bool},
@@ -15135,8 +15420,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         """MAC access list name."""
         multicast: Multicast
         """
-        Boundaries can be either 1 ACL or a list of multicast IP address_range(s)/prefix but not combination
-        of both.
+        Boundaries can be either list of ACLs or multicast IP address_range(s)/prefix but not combination of
+        both.
 
         Subclass of AvdModel.
         """
@@ -15154,6 +15439,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         """
         ospf_message_digest_keys: OspfMessageDigestKeys
         """Subclass of AvdIndexedList with `OspfMessageDigestKeysItem` items. Primary key is `id` (`int`)."""
+        ospfv3: Ospfv3
+        """
+        OSPFv3 configuration.
+
+        Subclass of AvdModel.
+        """
         pim: Pim
         """Subclass of AvdModel."""
         mac_security: MacSecurity
@@ -15332,6 +15623,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 ospf_authentication_key: str | UndefinedType | None = Undefined,
                 ospf_authentication_key_type: OspfAuthenticationKeyType | UndefinedType = Undefined,
                 ospf_message_digest_keys: OspfMessageDigestKeys | UndefinedType = Undefined,
+                ospfv3: Ospfv3 | UndefinedType = Undefined,
                 pim: Pim | UndefinedType = Undefined,
                 mac_security: MacSecurity | UndefinedType = Undefined,
                 ntp_serve: bool | UndefinedType | None = Undefined,
@@ -15455,8 +15747,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     mac_access_group_in: MAC access list name.
                     mac_access_group_out: MAC access list name.
                     multicast:
-                       Boundaries can be either 1 ACL or a list of multicast IP address_range(s)/prefix but not combination
-                       of both.
+                       Boundaries can be either list of ACLs or multicast IP address_range(s)/prefix but not combination of
+                       both.
 
                        Subclass of AvdModel.
                     ospf_network_point_to_point: ospf_network_point_to_point
@@ -15466,6 +15758,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     ospf_authentication_key: Encrypted password.
                     ospf_authentication_key_type: Authentication key type.
                     ospf_message_digest_keys: Subclass of AvdIndexedList with `OspfMessageDigestKeysItem` items. Primary key is `id` (`int`).
+                    ospfv3:
+                       OSPFv3 configuration.
+
+                       Subclass of AvdModel.
                     pim: Subclass of AvdModel.
                     mac_security: Subclass of AvdModel.
                     ntp_serve: Enable/disable serving NTP to clients.
@@ -17238,6 +17534,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 "destination_ports_match": {"type": str, "default": "eq"},
                 "destination_ports": {"type": DestinationPorts},
                 "tcp_flags": {"type": TcpFlags},
+                "copy_captive_portal": {"type": bool},
                 "log": {"type": bool},
                 "icmp_type": {"type": str},
                 "icmp_code": {"type": str},
@@ -17302,8 +17599,19 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             """Subclass of AvdList with `str` items."""
             tcp_flags: TcpFlags
             """Subclass of AvdList with `str` items."""
+            copy_captive_portal: bool | None
+            """
+            Copy packet to CPU queue for dot1x captive-portal.
+            Only supported with deny entries.
+            For deny
+            entries, mutually exclusive with `log`. `copy_captive_portal` takes precedence.
+            """
             log: bool | None
-            """Log matches against this rule."""
+            """
+            Log matches against this rule.
+            For deny entries, mutually exclusive with `copy_captive_portal`.
+            `copy_captive_portal` takes precedence.
+            """
             icmp_type: str | None
             """Message type name/number for ICMP packets."""
             icmp_code: str | None
@@ -17341,6 +17649,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     destination_ports_match: DestinationPortsMatch | UndefinedType = Undefined,
                     destination_ports: DestinationPorts | UndefinedType = Undefined,
                     tcp_flags: TcpFlags | UndefinedType = Undefined,
+                    copy_captive_portal: bool | UndefinedType | None = Undefined,
                     log: bool | UndefinedType | None = Undefined,
                     icmp_type: str | UndefinedType | None = Undefined,
                     icmp_code: str | UndefinedType | None = Undefined,
@@ -17389,7 +17698,15 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         destination_ports_match: destination_ports_match
                         destination_ports: Subclass of AvdList with `str` items.
                         tcp_flags: Subclass of AvdList with `str` items.
-                        log: Log matches against this rule.
+                        copy_captive_portal:
+                           Copy packet to CPU queue for dot1x captive-portal.
+                           Only supported with deny entries.
+                           For deny
+                           entries, mutually exclusive with `log`. `copy_captive_portal` takes precedence.
+                        log:
+                           Log matches against this rule.
+                           For deny entries, mutually exclusive with `copy_captive_portal`.
+                           `copy_captive_portal` takes precedence.
                         icmp_type: Message type name/number for ICMP packets.
                         icmp_code: Message code for ICMP packets.
                         nexthop_group: nexthop-group name.
@@ -20098,6 +20415,63 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                 """
 
+    class IpSoftwareForwarding(AvdModel):
+        """Subclass of AvdModel."""
+
+        class Mtu(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"size": {"type": int}, "exceed_action_drop": {"type": bool}}
+            size: int | None
+            """
+            IPv4 software-forwarding MTU threshold in bytes.
+            Defaults to 1500 on EOS.
+            """
+            exceed_action_drop: bool | None
+            """
+            Drop IPv4 packets larger than `mtu.size` in software.
+            Supported starting EOS 4.36.1F, 4.35.4M,
+            4.34.6M, 4.33.8M, 4.32.11M.
+            """
+
+            if TYPE_CHECKING:
+
+                def __init__(self, *, size: int | UndefinedType | None = Undefined, exceed_action_drop: bool | UndefinedType | None = Undefined) -> None:
+                    """
+                    Mtu.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        size:
+                           IPv4 software-forwarding MTU threshold in bytes.
+                           Defaults to 1500 on EOS.
+                        exceed_action_drop:
+                           Drop IPv4 packets larger than `mtu.size` in software.
+                           Supported starting EOS 4.36.1F, 4.35.4M,
+                           4.34.6M, 4.33.8M, 4.32.11M.
+
+                    """
+
+        _fields: ClassVar[dict] = {"mtu": {"type": Mtu}}
+        mtu: Mtu
+        """Subclass of AvdModel."""
+
+        if TYPE_CHECKING:
+
+            def __init__(self, *, mtu: Mtu | UndefinedType = Undefined) -> None:
+                """
+                IpSoftwareForwarding.
+
+
+                Subclass of AvdModel.
+
+                Args:
+                    mtu: Subclass of AvdModel.
+
+                """
+
     class IpSshClient(AvdModel):
         """Subclass of AvdModel."""
 
@@ -20416,6 +20790,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 "destination_ports_match": {"type": str, "default": "eq"},
                 "destination_ports": {"type": DestinationPorts},
                 "tcp_flags": {"type": TcpFlags},
+                "copy_captive_portal": {"type": bool},
                 "log": {"type": bool},
                 "icmp_type": {"type": str},
                 "icmp_code": {"type": str},
@@ -20472,8 +20847,19 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             """Subclass of AvdList with `str` items."""
             tcp_flags: TcpFlags
             """Subclass of AvdList with `str` items."""
+            copy_captive_portal: bool | None
+            """
+            Copy packet to CPU queue for dot1x captive-portal.
+            Only supported with deny entries.
+            For deny
+            entries, mutually exclusive with `log`. `copy_captive_portal` takes precedence.
+            """
             log: bool | None
-            """Log matches against this rule."""
+            """
+            Log matches against this rule.
+            For deny entries, mutually exclusive with `copy_captive_portal`.
+            `copy_captive_portal` takes precedence.
+            """
             icmp_type: str | None
             """Message type name/number for ICMP packets."""
             icmp_code: str | None
@@ -20510,6 +20896,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     destination_ports_match: DestinationPortsMatch | UndefinedType = Undefined,
                     destination_ports: DestinationPorts | UndefinedType = Undefined,
                     tcp_flags: TcpFlags | UndefinedType = Undefined,
+                    copy_captive_portal: bool | UndefinedType | None = Undefined,
                     log: bool | UndefinedType | None = Undefined,
                     icmp_type: str | UndefinedType | None = Undefined,
                     icmp_code: str | UndefinedType | None = Undefined,
@@ -20554,7 +20941,15 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         destination_ports_match: destination_ports_match
                         destination_ports: Subclass of AvdList with `str` items.
                         tcp_flags: Subclass of AvdList with `str` items.
-                        log: Log matches against this rule.
+                        copy_captive_portal:
+                           Copy packet to CPU queue for dot1x captive-portal.
+                           Only supported with deny entries.
+                           For deny
+                           entries, mutually exclusive with `log`. `copy_captive_portal` takes precedence.
+                        log:
+                           Log matches against this rule.
+                           For deny entries, mutually exclusive with `copy_captive_portal`.
+                           `copy_captive_portal` takes precedence.
                         icmp_type: Message type name/number for ICMP packets.
                         icmp_code: Message code for ICMP packets.
                         nexthop_group: nexthop-group name.
@@ -21112,9 +21507,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                         _fields: ClassVar[dict] = {"enabled": {"type": bool}, "route_map": {"type": str}, "include_leaked": {"type": bool}}
                         enabled: bool
+                        """Redistribute OSPFv3 leaked routes learned from external sources."""
                         route_map: str | None
                         include_leaked: bool | None
-                        """Include leaked routes while redistributing."""
+                        """This key is not used."""
 
                         if TYPE_CHECKING:
 
@@ -21132,9 +21528,9 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                                 Subclass of AvdModel.
 
                                 Args:
-                                    enabled: enabled
+                                    enabled: Redistribute OSPFv3 leaked routes learned from external sources.
                                     route_map: route_map
-                                    include_leaked: Include leaked routes while redistributing.
+                                    include_leaked: This key is not used.
 
                                 """
 
@@ -21143,6 +21539,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                         _fields: ClassVar[dict] = {"enabled": {"type": bool}, "route_map": {"type": str}}
                         enabled: bool
+                        """
+                        Redistribute OSPFv3 leaked routes learned from internal sources.
+                        Mutually exclusive with
+                        `ospfv3.enabled`.
+                        If both are set to `true`, `ospfv3.enabled` takes precedence.
+                        """
                         route_map: str | None
 
                         if TYPE_CHECKING:
@@ -21155,7 +21557,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                                 Subclass of AvdModel.
 
                                 Args:
-                                    enabled: enabled
+                                    enabled:
+                                       Redistribute OSPFv3 leaked routes learned from internal sources.
+                                       Mutually exclusive with
+                                       `ospfv3.enabled`.
+                                       If both are set to `true`, `ospfv3.enabled` takes precedence.
                                     route_map: route_map
 
                                 """
@@ -21165,6 +21571,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                         _fields: ClassVar[dict] = {"enabled": {"type": bool}, "route_map": {"type": str}}
                         enabled: bool
+                        """Redistribute OSPFv3 leaked routes learned from external NSSA sources."""
                         route_map: str | None
 
                         if TYPE_CHECKING:
@@ -21177,7 +21584,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                                 Subclass of AvdModel.
 
                                 Args:
-                                    enabled: enabled
+                                    enabled: Redistribute OSPFv3 leaked routes learned from external NSSA sources.
                                     route_map: route_map
 
                                 """
@@ -21190,25 +21597,18 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         "route_map": {"type": str},
                     }
                     enabled: bool | None
-                    """Redistribute OSPFv3 routes."""
+                    """
+                    Redistribute all OSPFv3 leaked routes.
+                    Mutually exclusive with `match_internal.enabled`.
+                    If both are
+                    set to `true`, `ospfv3.enabled` takes precedence.
+                    """
                     match_external: MatchExternal
-                    """
-                    Redistribute OSPFv3 routes learned from external sources.
-
-                    Subclass of AvdModel.
-                    """
+                    """Subclass of AvdModel."""
                     match_internal: MatchInternal
-                    """
-                    Redistribute OSPFv3 routes learned from internal sources.
-
-                    Subclass of AvdModel.
-                    """
+                    """Subclass of AvdModel."""
                     match_nssa_external: MatchNssaExternal
-                    """
-                    Redistribute OSPFv3 routes learned from external NSSA sources.
-
-                    Subclass of AvdModel.
-                    """
+                    """Subclass of AvdModel."""
                     route_map: str | None
 
                     if TYPE_CHECKING:
@@ -21229,19 +21629,14 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             Subclass of AvdModel.
 
                             Args:
-                                enabled: Redistribute OSPFv3 routes.
-                                match_external:
-                                   Redistribute OSPFv3 routes learned from external sources.
-
-                                   Subclass of AvdModel.
-                                match_internal:
-                                   Redistribute OSPFv3 routes learned from internal sources.
-
-                                   Subclass of AvdModel.
-                                match_nssa_external:
-                                   Redistribute OSPFv3 routes learned from external NSSA sources.
-
-                                   Subclass of AvdModel.
+                                enabled:
+                                   Redistribute all OSPFv3 leaked routes.
+                                   Mutually exclusive with `match_internal.enabled`.
+                                   If both are
+                                   set to `true`, `ospfv3.enabled` takes precedence.
+                                match_external: Subclass of AvdModel.
+                                match_internal: Subclass of AvdModel.
+                                match_nssa_external: Subclass of AvdModel.
                                 route_map: route_map
 
                             """
@@ -23081,6 +23476,142 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
         Ipv6Addresses._item_type = str
 
+        class Ospfv3(AvdModel):
+            """Subclass of AvdModel."""
+
+            class Ipv4(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"bfd": {"type": bool}, "area": {"type": str}, "cost": {"type": int}}
+                bfd: bool | None
+                """Enable/Disable BFD for OSPFv3 IPv4 on the interface."""
+                area: str | None
+                """OSPF area ID in IPv4 address or decimal format (range: 0 to 4294967295)."""
+                cost: int | None
+                """Set OSPFv3 IPv4 cost on the interface."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        bfd: bool | UndefinedType | None = Undefined,
+                        area: str | UndefinedType | None = Undefined,
+                        cost: int | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        Ipv4.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            bfd: Enable/Disable BFD for OSPFv3 IPv4 on the interface.
+                            area: OSPF area ID in IPv4 address or decimal format (range: 0 to 4294967295).
+                            cost: Set OSPFv3 IPv4 cost on the interface.
+
+                        """
+
+            class Ipv6(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"bfd": {"type": bool}, "area": {"type": str}, "cost": {"type": int}}
+                bfd: bool | None
+                """Enable/Disable BFD for OSPFv3 IPv6 on the interface."""
+                area: str | None
+                """OSPF area ID in IPv4 address or decimal format (range: 0 to 4294967295)."""
+                cost: int | None
+                """Set OSPFv3 IPv6 cost on the interface."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        bfd: bool | UndefinedType | None = Undefined,
+                        area: str | UndefinedType | None = Undefined,
+                        cost: int | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        Ipv6.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            bfd: Enable/Disable BFD for OSPFv3 IPv6 on the interface.
+                            area: OSPF area ID in IPv4 address or decimal format (range: 0 to 4294967295).
+                            cost: Set OSPFv3 IPv6 cost on the interface.
+
+                        """
+
+            _fields: ClassVar[dict] = {
+                "ipv4": {"type": Ipv4},
+                "ipv6": {"type": Ipv6},
+                "cost": {"type": int},
+                "passive_interface": {"type": bool},
+                "no_passive_interface": {"type": bool},
+                "network_point_to_point": {"type": bool},
+                "bfd": {"type": bool},
+            }
+            ipv4: Ipv4
+            """Subclass of AvdModel."""
+            ipv6: Ipv6
+            """Subclass of AvdModel."""
+            cost: int | None
+            """
+            Set OSPFv3 cost on the interface for both IPv4 and IPv6 address families.
+            Mutually exclusive with
+            `ipv4.cost` / `ipv6.cost`, so it is ignored if either is set.
+            """
+            passive_interface: bool | None
+            """Include interface but without actively running OSPF. Takes precedence over `no_passive_interface`."""
+            no_passive_interface: bool | None
+            """Disable passive interface mode."""
+            network_point_to_point: bool | None
+            bfd: bool | None
+            """
+            Enable/Disable BFD for OSPFv3 on the interface for both address families.
+            If either `ipv4.bfd` or
+            `ipv6.bfd` is defined, this setting is ignored.
+            """
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    ipv4: Ipv4 | UndefinedType = Undefined,
+                    ipv6: Ipv6 | UndefinedType = Undefined,
+                    cost: int | UndefinedType | None = Undefined,
+                    passive_interface: bool | UndefinedType | None = Undefined,
+                    no_passive_interface: bool | UndefinedType | None = Undefined,
+                    network_point_to_point: bool | UndefinedType | None = Undefined,
+                    bfd: bool | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    Ospfv3.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        ipv4: Subclass of AvdModel.
+                        ipv6: Subclass of AvdModel.
+                        cost:
+                           Set OSPFv3 cost on the interface for both IPv4 and IPv6 address families.
+                           Mutually exclusive with
+                           `ipv4.cost` / `ipv6.cost`, so it is ignored if either is set.
+                        passive_interface: Include interface but without actively running OSPF. Takes precedence over `no_passive_interface`.
+                        no_passive_interface: Disable passive interface mode.
+                        network_point_to_point: network_point_to_point
+                        bfd:
+                           Enable/Disable BFD for OSPFv3 on the interface for both address families.
+                           If either `ipv4.bfd` or
+                           `ipv6.bfd` is defined, this setting is ignored.
+
+                    """
+
         class Mpls(AvdModel):
             """Subclass of AvdModel."""
 
@@ -23157,6 +23688,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             "ipv6_address_auto_config": {"type": bool},
             "ip_proxy_arp": {"type": bool},
             "ospf_area": {"type": str},
+            "ospfv3": {"type": Ospfv3},
             "mpls": {"type": Mpls},
             "isis_enable": {"type": str},
             "isis_bfd": {"type": bool},
@@ -23190,6 +23722,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         """
         ip_proxy_arp: bool | None
         ospf_area: str | None
+        ospfv3: Ospfv3
+        """
+        OSPFv3 configuration.
+
+        Subclass of AvdModel.
+        """
         mpls: Mpls
         """Subclass of AvdModel."""
         isis_enable: str | None
@@ -23223,6 +23761,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 ipv6_address_auto_config: bool | UndefinedType | None = Undefined,
                 ip_proxy_arp: bool | UndefinedType | None = Undefined,
                 ospf_area: str | UndefinedType | None = Undefined,
+                ospfv3: Ospfv3 | UndefinedType = Undefined,
                 mpls: Mpls | UndefinedType = Undefined,
                 isis_enable: str | UndefinedType | None = Undefined,
                 isis_bfd: bool | UndefinedType | None = Undefined,
@@ -23255,6 +23794,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                        `ipv6_addresses`.
                     ip_proxy_arp: ip_proxy_arp
                     ospf_area: ospf_area
+                    ospfv3:
+                       OSPFv3 configuration.
+
+                       Subclass of AvdModel.
                     mpls: Subclass of AvdModel.
                     isis_enable: ISIS instance name.
                     isis_bfd: Enable BFD for ISIS.
@@ -23547,10 +24090,18 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             class ConnectionKeysItem(AvdModel):
                 """Subclass of AvdModel."""
 
-                _fields: ClassVar[dict] = {"id": {"type": str}, "encrypted_key": {"type": str}, "fallback": {"type": bool}}
+                KeyType: TypeAlias = Literal["0", "7", "8a"]
+                _fields: ClassVar[dict] = {
+                    "id": {"type": str},
+                    "encrypted_key": {"type": str},
+                    "fallback": {"type": bool},
+                    "key_type": {"type": str, "default": "7"},
+                }
                 id: str
                 encrypted_key: str
                 fallback: bool | None
+                key_type: KeyType
+                """Default value: `"7"`"""
 
                 if TYPE_CHECKING:
 
@@ -23560,6 +24111,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         id: str | UndefinedType = Undefined,
                         encrypted_key: str | UndefinedType = Undefined,
                         fallback: bool | UndefinedType | None = Undefined,
+                        key_type: KeyType | UndefinedType = Undefined,
                     ) -> None:
                         """
                         ConnectionKeysItem.
@@ -23571,6 +24123,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             id: id
                             encrypted_key: encrypted_key
                             fallback: fallback
+                            key_type: key_type
 
                         """
 
@@ -23756,7 +24309,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             """Profile-Name."""
             cipher: Cipher | None
             connection_keys: ConnectionKeys
-            """Subclass of AvdIndexedList with `ConnectionKeysItem` items. Primary key is `id` (`str`)."""
+            """
+            EOS renders up to two connection keys per profile: one primary key and one fallback key.
+
+            Subclass
+            of AvdIndexedList with `ConnectionKeysItem` items. Primary key is `id` (`str`).
+            """
             mka: Mka
             """Subclass of AvdModel."""
             sci: bool | None
@@ -23790,7 +24348,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     Args:
                         name: Profile-Name.
                         cipher: cipher
-                        connection_keys: Subclass of AvdIndexedList with `ConnectionKeysItem` items. Primary key is `id` (`str`).
+                        connection_keys:
+                           EOS renders up to two connection keys per profile: one primary key and one fallback key.
+
+                           Subclass
+                           of AvdIndexedList with `ConnectionKeysItem` items. Primary key is `id` (`str`).
                         mka: Subclass of AvdModel.
                         sci: sci
                         l2_protocols: Subclass of AvdModel.
@@ -24521,9 +25083,9 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             name: str
             """VRF Name."""
             access_group: str | None
-            """Standard IPv4 ACL name."""
+            """IPv4 standard or extended ACL name."""
             ipv6_access_group: str | None
-            """Standard IPv6 ACL name."""
+            """IPv6 standard or extended ACL name."""
 
             if TYPE_CHECKING:
 
@@ -24542,8 +25104,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                     Args:
                         name: VRF Name.
-                        access_group: Standard IPv4 ACL name.
-                        ipv6_access_group: Standard IPv6 ACL name.
+                        access_group: IPv4 standard or extended ACL name.
+                        ipv6_access_group: IPv6 standard or extended ACL name.
 
                     """
 
@@ -24832,6 +25394,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
         _fields: ClassVar[dict] = {"idle_timeout": {"type": int}}
         idle_timeout: int | None
+        """Idle timeout in minutes."""
 
         if TYPE_CHECKING:
 
@@ -24843,7 +25406,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 Subclass of AvdModel.
 
                 Args:
-                    idle_timeout: idle_timeout
+                    idle_timeout: Idle timeout in minutes.
 
                 """
 
@@ -27664,13 +28227,13 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             """Enable SSH in VRF."""
             ip_access_group_in: str | None
             """
-            Standard ACL Name.
-            This should not be set for VRF 'default'. Use `management_ssh.ip_access_group_in`
-            instead.
+            IPv4 standard or extended ACL Name.
+            This should not be set for VRF 'default'. Use
+            `management_ssh.ip_access_group_in` instead.
             """
             ipv6_access_group_in: str | None
             """
-            Standard IPv6 ACL Name.
+            IPv6 standard or extended ACL Name.
             This should not be set for VRF 'default'. Use
             `management_ssh.ipv6_access_group_in` instead.
             """
@@ -27695,11 +28258,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         name: VRF Name.
                         enable: Enable SSH in VRF.
                         ip_access_group_in:
-                           Standard ACL Name.
-                           This should not be set for VRF 'default'. Use `management_ssh.ip_access_group_in`
-                           instead.
+                           IPv4 standard or extended ACL Name.
+                           This should not be set for VRF 'default'. Use
+                           `management_ssh.ip_access_group_in` instead.
                         ipv6_access_group_in:
-                           Standard IPv6 ACL Name.
+                           IPv6 standard or extended ACL Name.
                            This should not be set for VRF 'default'. Use
                            `management_ssh.ipv6_access_group_in` instead.
 
@@ -27746,6 +28309,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             "ip_access_group_in": {"type": str},
             "ipv6_access_group_in": {"type": str},
             "idle_timeout": {"type": int},
+            "login_timeout": {"type": int},
             "cipher": {"type": Cipher},
             "key_exchange": {"type": KeyExchange},
             "mac": {"type": Mac},
@@ -27760,11 +28324,17 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         authentication: Authentication
         """Subclass of AvdModel."""
         ip_access_group_in: str | None
-        """Standard ACL Name."""
+        """IPv4 standard or extended ACL Name."""
         ipv6_access_group_in: str | None
-        """Standard IPv6 ACL Name."""
+        """IPv6 standard or extended ACL Name."""
         idle_timeout: int | None
         """Idle timeout in minutes."""
+        login_timeout: int | None
+        """
+        Time in seconds allowed for a user to complete the SSH login before the connection is closed.
+        `0`
+        disables the login timeout and renders `no login timeout`.
+        """
         cipher: Cipher
         """
         Cryptographic ciphers for SSH to use.
@@ -27807,6 +28377,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 ip_access_group_in: str | UndefinedType | None = Undefined,
                 ipv6_access_group_in: str | UndefinedType | None = Undefined,
                 idle_timeout: int | UndefinedType | None = Undefined,
+                login_timeout: int | UndefinedType | None = Undefined,
                 cipher: Cipher | UndefinedType = Undefined,
                 key_exchange: KeyExchange | UndefinedType = Undefined,
                 mac: Mac | UndefinedType = Undefined,
@@ -27826,9 +28397,13 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                 Args:
                     authentication: Subclass of AvdModel.
-                    ip_access_group_in: Standard ACL Name.
-                    ipv6_access_group_in: Standard IPv6 ACL Name.
+                    ip_access_group_in: IPv4 standard or extended ACL Name.
+                    ipv6_access_group_in: IPv6 standard or extended ACL Name.
                     idle_timeout: Idle timeout in minutes.
+                    login_timeout:
+                       Time in seconds allowed for a user to complete the SSH login before the connection is closed.
+                       `0`
+                       disables the login timeout and renders `no login timeout`.
                     cipher:
                        Cryptographic ciphers for SSH to use.
 
@@ -28154,11 +28729,21 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
             ServerHosts._item_type = str
 
-            _fields: ClassVar[dict] = {"name": {"type": str}, "shutdown": {"type": bool}, "server_hosts": {"type": ServerHosts}}
+            _fields: ClassVar[dict] = {
+                "name": {"type": str},
+                "shutdown": {"type": bool},
+                "server_hosts": {"type": ServerHosts},
+                "vrf": {"type": str},
+                "source_interface": {"type": str},
+            }
             name: str | None
             shutdown: bool | None
             server_hosts: ServerHosts
             """Subclass of AvdList with `str` items."""
+            vrf: str | None
+            """VRF name."""
+            source_interface: str | None
+            """Source interface name."""
 
             if TYPE_CHECKING:
 
@@ -28168,6 +28753,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     name: str | UndefinedType | None = Undefined,
                     shutdown: bool | UndefinedType | None = Undefined,
                     server_hosts: ServerHosts | UndefinedType = Undefined,
+                    vrf: str | UndefinedType | None = Undefined,
+                    source_interface: str | UndefinedType | None = Undefined,
                 ) -> None:
                     """
                     CvxSecondary.
@@ -28179,6 +28766,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         name: name
                         shutdown: shutdown
                         server_hosts: Subclass of AvdList with `str` items.
+                        vrf: VRF name.
+                        source_interface: Source interface name.
 
                     """
 
@@ -29398,15 +29987,19 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         class DigitalTwin(AvdModel):
             """Subclass of AvdModel."""
 
-            Environment: TypeAlias = Literal["act"]
+            Environment: TypeAlias = Literal["act", "containerlab"]
+            ActInstanceType: TypeAlias = Literal["medium", "large", "xlarge"]
             _fields: ClassVar[dict] = {
                 "environment": {"type": str},
                 "node_type": {"type": str},
                 "ip_addr": {"type": str},
                 "version": {"type": str},
+                "act_instance_type": {"type": str},
                 "username": {"type": str},
                 "password": {"type": str},
                 "internet_access": {"type": bool},
+                "act_legacy_eos_versioning": {"type": bool},
+                "ztp": {"type": bool},
             }
             environment: Environment | None
             """Targeted Digital Twin environment."""
@@ -29423,6 +30016,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             """
             version: str | None
             """OS version used for deploying a replica of the fabric device within the Digital Twin environment."""
+            act_instance_type: ActInstanceType | None
+            """
+            ACT instance type to use for the ACT `instance_type`. ACT uses `medium` by default for all node
+            types.
+            """
             username: str | None
             """Local username assigned to a replica of the fabric device within the Digital Twin environment."""
             password: str | None
@@ -29435,6 +30033,16 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             types.
             ACT does not provide direct Internet access to `cloudeos` or `veos` devices by default.
             """
+            act_legacy_eos_versioning: bool | None
+            """ACT legacy EOS versioning fabric setting."""
+            ztp: bool | None
+            """
+            Enable ZTP (Zero Touch Provisioning) mode for the Digital Twin device when supported by the Digital
+            Twin environment.
+            Supported Digital Twin environments:
+            - `act`: Applies only to `veos` and
+            `cloudeos` node types.
+            """
 
             if TYPE_CHECKING:
 
@@ -29445,9 +30053,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     node_type: str | UndefinedType | None = Undefined,
                     ip_addr: str | UndefinedType | None = Undefined,
                     version: str | UndefinedType | None = Undefined,
+                    act_instance_type: ActInstanceType | UndefinedType | None = Undefined,
                     username: str | UndefinedType | None = Undefined,
                     password: str | UndefinedType | None = Undefined,
                     internet_access: bool | UndefinedType | None = Undefined,
+                    act_legacy_eos_versioning: bool | UndefinedType | None = Undefined,
+                    ztp: bool | UndefinedType | None = Undefined,
                 ) -> None:
                     """
                     DigitalTwin.
@@ -29465,6 +30076,9 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                            Management IPv4_address/Mask assigned to a replica of the fabric device within the Digital Twin
                            environment.
                         version: OS version used for deploying a replica of the fabric device within the Digital Twin environment.
+                        act_instance_type:
+                           ACT instance type to use for the ACT `instance_type`. ACT uses `medium` by default for all node
+                           types.
                         username: Local username assigned to a replica of the fabric device within the Digital Twin environment.
                         password: Local password assigned to a replica of the fabric device within the Digital Twin environment.
                         internet_access:
@@ -29473,6 +30087,13 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                            applies only to the `cloudeos` and `veos` node types and will be ignored for all other ACT node
                            types.
                            ACT does not provide direct Internet access to `cloudeos` or `veos` devices by default.
+                        act_legacy_eos_versioning: ACT legacy EOS versioning fabric setting.
+                        ztp:
+                           Enable ZTP (Zero Touch Provisioning) mode for the Digital Twin device when supported by the Digital
+                           Twin environment.
+                           Supported Digital Twin environments:
+                           - `act`: Applies only to `veos` and
+                           `cloudeos` node types.
 
                     """
 
@@ -29529,6 +30150,32 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                     """
 
+        class Bgp(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"check_tcp_queues": {"type": bool}, "minimum_established_time": {"type": int}}
+            check_tcp_queues: bool | None
+            """Flag to check if the TCP session queues are empty for all BGP peers."""
+            minimum_established_time: int | None
+            """Minimum established time (seconds) for all BGP sessions."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self, *, check_tcp_queues: bool | UndefinedType | None = Undefined, minimum_established_time: int | UndefinedType | None = Undefined
+                ) -> None:
+                    """
+                    Bgp.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        check_tcp_queues: Flag to check if the TCP session queues are empty for all BGP peers.
+                        minimum_established_time: Minimum established time (seconds) for all BGP sessions.
+
+                    """
+
         _fields: ClassVar[dict] = {
             "is_deployed": {"type": bool},
             "platform": {"type": str},
@@ -29546,6 +30193,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             "validate_no_errors_period": {"type": int},
             "exclude_as_extra_fabric_validation_target": {"type": bool},
             "interfaces": {"type": Interfaces},
+            "bgp": {"type": Bgp},
         }
         is_deployed: bool | None
         """Key only used for documentation or validation purposes."""
@@ -29619,6 +30267,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
         Subclass of AvdModel.
         """
+        bgp: Bgp
+        """
+        Validation settings for BGP.
+
+        Subclass of AvdModel.
+        """
 
         if TYPE_CHECKING:
 
@@ -29641,6 +30295,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 validate_no_errors_period: int | UndefinedType | None = Undefined,
                 exclude_as_extra_fabric_validation_target: bool | UndefinedType | None = Undefined,
                 interfaces: Interfaces | UndefinedType = Undefined,
+                bgp: Bgp | UndefinedType = Undefined,
             ) -> None:
                 """
                 Metadata.
@@ -29701,6 +30356,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                        fabric validation tests performed by the `anta_runner` role.
                     interfaces:
                        Interface validation settings.
+
+                       Subclass of AvdModel.
+                    bgp:
+                       Validation settings for BGP.
 
                        Subclass of AvdModel.
 
@@ -30602,6 +31261,184 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                        Example: 15,16,17,18
                     rate_limit: Rate limits the loop detection frames. EOS default is 1000/second.
                     transmit_interval: Loop protection packet transmit interval. EOS default is 5 seconds.
+
+                """
+
+    class MonitorSecurity(AvdModel):
+        """Subclass of AvdModel."""
+
+        class Awake(AvdModel):
+            """Subclass of AvdModel."""
+
+            class NdrApplication(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"unknown_udp": {"type": bool}}
+                unknown_udp: bool | None
+                """Enable handling of unknown UDP applications."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, unknown_udp: bool | UndefinedType | None = Undefined) -> None:
+                        """
+                        NdrApplication.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            unknown_udp: Enable handling of unknown UDP applications.
+
+                        """
+
+            class NucleusItem(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {
+                    "name": {"type": str},
+                    "destination": {"type": str},
+                    "port": {"type": int},
+                    "local_interface": {"type": str},
+                    "ssl_profile": {"type": str},
+                }
+                name: str
+                """Hostname of the Nucleus."""
+                destination: str | None
+                """IPv4 or IPv6 address or FQDN of the Nucleus."""
+                port: int | None
+                """TCP port of the Nucleus."""
+                local_interface: str | None
+                """Source interface for the connection to the Nucleus, e.g. `Loopback0`."""
+                ssl_profile: str | None
+                """Name of the SSL profile used for the connection to the Nucleus."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        name: str | UndefinedType = Undefined,
+                        destination: str | UndefinedType | None = Undefined,
+                        port: int | UndefinedType | None = Undefined,
+                        local_interface: str | UndefinedType | None = Undefined,
+                        ssl_profile: str | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        NucleusItem.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            name: Hostname of the Nucleus.
+                            destination: IPv4 or IPv6 address or FQDN of the Nucleus.
+                            port: TCP port of the Nucleus.
+                            local_interface: Source interface for the connection to the Nucleus, e.g. `Loopback0`.
+                            ssl_profile: Name of the SSL profile used for the connection to the Nucleus.
+
+                        """
+
+            class Nucleus(AvdIndexedList[str, NucleusItem]):
+                """Subclass of AvdIndexedList with `NucleusItem` items. Primary key is `name` (`str`)."""
+
+                _primary_key: ClassVar[str] = "name"
+
+            Nucleus._item_type = NucleusItem
+
+            _fields: ClassVar[dict] = {
+                "disabled": {"type": bool},
+                "topic": {"type": str},
+                "monitor_point_identifier": {"type": int},
+                "flow_table_size": {"type": int},
+                "ipfix_listener_port": {"type": int},
+                "ndr_application": {"type": NdrApplication},
+                "nucleus": {"type": Nucleus},
+            }
+            disabled: bool | None
+            """
+            Disable the NDR sensor.
+            `true` renders `disabled`, `false` renders `no disabled`.
+            """
+            topic: str | None
+            """Topic identifier."""
+            monitor_point_identifier: int | None
+            """Identifier of this monitor point."""
+            flow_table_size: int | None
+            """Maximum number of entries in the flow table."""
+            ipfix_listener_port: int | None
+            """UDP port on which the sensor listens for IPFIX records."""
+            ndr_application: NdrApplication
+            """Subclass of AvdModel."""
+            nucleus: Nucleus
+            """
+            NDR Nucleus servers (minimum 1, maximum 2).
+
+            Subclass of AvdIndexedList with `NucleusItem` items.
+            Primary key is `name` (`str`).
+            """
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    disabled: bool | UndefinedType | None = Undefined,
+                    topic: str | UndefinedType | None = Undefined,
+                    monitor_point_identifier: int | UndefinedType | None = Undefined,
+                    flow_table_size: int | UndefinedType | None = Undefined,
+                    ipfix_listener_port: int | UndefinedType | None = Undefined,
+                    ndr_application: NdrApplication | UndefinedType = Undefined,
+                    nucleus: Nucleus | UndefinedType = Undefined,
+                ) -> None:
+                    """
+                    Awake.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        disabled:
+                           Disable the NDR sensor.
+                           `true` renders `disabled`, `false` renders `no disabled`.
+                        topic: Topic identifier.
+                        monitor_point_identifier: Identifier of this monitor point.
+                        flow_table_size: Maximum number of entries in the flow table.
+                        ipfix_listener_port: UDP port on which the sensor listens for IPFIX records.
+                        ndr_application: Subclass of AvdModel.
+                        nucleus:
+                           NDR Nucleus servers (minimum 1, maximum 2).
+
+                           Subclass of AvdIndexedList with `NucleusItem` items.
+                           Primary key is `name` (`str`).
+
+                    """
+
+        _fields: ClassVar[dict] = {"awake": {"type": Awake}}
+        awake: Awake
+        """
+        Configuration of the Arista NDR (Awake) sensor.
+        Renders `monitor security awake`.
+
+        Subclass of
+        AvdModel.
+        """
+
+        if TYPE_CHECKING:
+
+            def __init__(self, *, awake: Awake | UndefinedType = Undefined) -> None:
+                """
+                MonitorSecurity.
+
+
+                Subclass of AvdModel.
+
+                Args:
+                    awake:
+                       Configuration of the Arista NDR (Awake) sensor.
+                       Renders `monitor security awake`.
+
+                       Subclass of
+                       AvdModel.
 
                 """
 
@@ -37614,6 +38451,144 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                     """
 
+        class Multicast(AvdModel):
+            """Subclass of AvdModel."""
+
+            class Ipv4(AvdModel):
+                """Subclass of AvdModel."""
+
+                class BoundariesItem(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    _fields: ClassVar[dict] = {"boundary": {"type": str}, "out": {"type": bool}}
+                    boundary: str
+                    """Standard IPv4 access-list name or IPv4 multicast group prefix with mask."""
+                    out: bool | None
+                    """Restrict multicast routing to and from the interface for group."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, boundary: str | UndefinedType = Undefined, out: bool | UndefinedType | None = Undefined) -> None:
+                            """
+                            BoundariesItem.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                boundary: Standard IPv4 access-list name or IPv4 multicast group prefix with mask.
+                                out: Restrict multicast routing to and from the interface for group.
+
+                            """
+
+                class Boundaries(AvdIndexedList[str, BoundariesItem]):
+                    """Subclass of AvdIndexedList with `BoundariesItem` items. Primary key is `boundary` (`str`)."""
+
+                    _primary_key: ClassVar[str] = "boundary"
+
+                Boundaries._item_type = BoundariesItem
+
+                _fields: ClassVar[dict] = {"boundaries": {"type": Boundaries}, "static": {"type": bool}}
+                boundaries: Boundaries
+                """Subclass of AvdIndexedList with `BoundariesItem` items. Primary key is `boundary` (`str`)."""
+                static: bool | None
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, boundaries: Boundaries | UndefinedType = Undefined, static: bool | UndefinedType | None = Undefined) -> None:
+                        """
+                        Ipv4.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            boundaries: Subclass of AvdIndexedList with `BoundariesItem` items. Primary key is `boundary` (`str`).
+                            static: static
+
+                        """
+
+            class Ipv6(AvdModel):
+                """Subclass of AvdModel."""
+
+                class BoundariesItem(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    _fields: ClassVar[dict] = {"boundary": {"type": str}}
+                    boundary: str
+                    """Standard IPv6 access-list name or IPv6 multicast group prefix with mask."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, boundary: str | UndefinedType = Undefined) -> None:
+                            """
+                            BoundariesItem.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                boundary: Standard IPv6 access-list name or IPv6 multicast group prefix with mask.
+
+                            """
+
+                class Boundaries(AvdIndexedList[str, BoundariesItem]):
+                    """Subclass of AvdIndexedList with `BoundariesItem` items. Primary key is `boundary` (`str`)."""
+
+                    _primary_key: ClassVar[str] = "boundary"
+
+                Boundaries._item_type = BoundariesItem
+
+                _fields: ClassVar[dict] = {"boundaries": {"type": Boundaries}, "static": {"type": bool}}
+                boundaries: Boundaries
+                """Subclass of AvdIndexedList with `BoundariesItem` items. Primary key is `boundary` (`str`)."""
+                static: bool | None
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, boundaries: Boundaries | UndefinedType = Undefined, static: bool | UndefinedType | None = Undefined) -> None:
+                        """
+                        Ipv6.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            boundaries: Subclass of AvdIndexedList with `BoundariesItem` items. Primary key is `boundary` (`str`).
+                            static: static
+
+                        """
+
+            _fields: ClassVar[dict] = {"ipv4": {"type": Ipv4}, "ipv6": {"type": Ipv6}}
+            ipv4: Ipv4
+            """Subclass of AvdModel."""
+            ipv6: Ipv6
+            """
+            Boundaries can be either list of ACLs or multicast IP address_range(s)/prefix but not combination of
+            both.
+
+            Subclass of AvdModel.
+            """
+
+            if TYPE_CHECKING:
+
+                def __init__(self, *, ipv4: Ipv4 | UndefinedType = Undefined, ipv6: Ipv6 | UndefinedType = Undefined) -> None:
+                    """
+                    Multicast.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        ipv4: Subclass of AvdModel.
+                        ipv6:
+                           Boundaries can be either list of ACLs or multicast IP address_range(s)/prefix but not combination of
+                           both.
+
+                           Subclass of AvdModel.
+
+                    """
+
         OspfAuthentication: TypeAlias = Literal["none", "simple", "message-digest"]
         OspfAuthenticationKeyType: TypeAlias = Literal["7", "8a"]
 
@@ -37664,6 +38639,142 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             _primary_key: ClassVar[str] = "id"
 
         OspfMessageDigestKeys._item_type = OspfMessageDigestKeysItem
+
+        class Ospfv3(AvdModel):
+            """Subclass of AvdModel."""
+
+            class Ipv4(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"bfd": {"type": bool}, "area": {"type": str}, "cost": {"type": int}}
+                bfd: bool | None
+                """Enable/Disable BFD for OSPFv3 IPv4 on the interface."""
+                area: str | None
+                """OSPF area ID in IPv4 address or decimal format (range: 0 to 4294967295)."""
+                cost: int | None
+                """Set OSPFv3 IPv4 cost on the interface."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        bfd: bool | UndefinedType | None = Undefined,
+                        area: str | UndefinedType | None = Undefined,
+                        cost: int | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        Ipv4.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            bfd: Enable/Disable BFD for OSPFv3 IPv4 on the interface.
+                            area: OSPF area ID in IPv4 address or decimal format (range: 0 to 4294967295).
+                            cost: Set OSPFv3 IPv4 cost on the interface.
+
+                        """
+
+            class Ipv6(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"bfd": {"type": bool}, "area": {"type": str}, "cost": {"type": int}}
+                bfd: bool | None
+                """Enable/Disable BFD for OSPFv3 IPv6 on the interface."""
+                area: str | None
+                """OSPF area ID in IPv4 address or decimal format (range: 0 to 4294967295)."""
+                cost: int | None
+                """Set OSPFv3 IPv6 cost on the interface."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        bfd: bool | UndefinedType | None = Undefined,
+                        area: str | UndefinedType | None = Undefined,
+                        cost: int | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        Ipv6.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            bfd: Enable/Disable BFD for OSPFv3 IPv6 on the interface.
+                            area: OSPF area ID in IPv4 address or decimal format (range: 0 to 4294967295).
+                            cost: Set OSPFv3 IPv6 cost on the interface.
+
+                        """
+
+            _fields: ClassVar[dict] = {
+                "ipv4": {"type": Ipv4},
+                "ipv6": {"type": Ipv6},
+                "cost": {"type": int},
+                "passive_interface": {"type": bool},
+                "no_passive_interface": {"type": bool},
+                "network_point_to_point": {"type": bool},
+                "bfd": {"type": bool},
+            }
+            ipv4: Ipv4
+            """Subclass of AvdModel."""
+            ipv6: Ipv6
+            """Subclass of AvdModel."""
+            cost: int | None
+            """
+            Set OSPFv3 cost on the interface for both IPv4 and IPv6 address families.
+            Mutually exclusive with
+            `ipv4.cost` / `ipv6.cost`, so it is ignored if either is set.
+            """
+            passive_interface: bool | None
+            """Include interface but without actively running OSPF. Takes precedence over `no_passive_interface`."""
+            no_passive_interface: bool | None
+            """Disable passive interface mode."""
+            network_point_to_point: bool | None
+            bfd: bool | None
+            """
+            Enable/Disable BFD for OSPFv3 on the interface for both address families.
+            If either `ipv4.bfd` or
+            `ipv6.bfd` is defined, this setting is ignored.
+            """
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    ipv4: Ipv4 | UndefinedType = Undefined,
+                    ipv6: Ipv6 | UndefinedType = Undefined,
+                    cost: int | UndefinedType | None = Undefined,
+                    passive_interface: bool | UndefinedType | None = Undefined,
+                    no_passive_interface: bool | UndefinedType | None = Undefined,
+                    network_point_to_point: bool | UndefinedType | None = Undefined,
+                    bfd: bool | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    Ospfv3.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        ipv4: Subclass of AvdModel.
+                        ipv6: Subclass of AvdModel.
+                        cost:
+                           Set OSPFv3 cost on the interface for both IPv4 and IPv6 address families.
+                           Mutually exclusive with
+                           `ipv4.cost` / `ipv6.cost`, so it is ignored if either is set.
+                        passive_interface: Include interface but without actively running OSPF. Takes precedence over `no_passive_interface`.
+                        no_passive_interface: Disable passive interface mode.
+                        network_point_to_point: network_point_to_point
+                        bfd:
+                           Enable/Disable BFD for OSPFv3 on the interface for both address families.
+                           If either `ipv4.bfd` or
+                           `ipv6.bfd` is defined, this setting is ignored.
+
+                    """
 
         class FlowTracker(AvdModel):
             """Subclass of AvdModel."""
@@ -39966,6 +41077,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             "mac_access_group_in": {"type": str},
             "mac_access_group_out": {"type": str},
             "pim": {"type": Pim},
+            "multicast": {"type": Multicast},
             "service_profile": {"type": str},
             "ospf_network_point_to_point": {"type": bool},
             "ospf_area": {"type": str},
@@ -39974,6 +41086,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             "ospf_authentication_key": {"type": str},
             "ospf_authentication_key_type": {"type": str, "default": "7"},
             "ospf_message_digest_keys": {"type": OspfMessageDigestKeys},
+            "ospfv3": {"type": Ospfv3},
             "flow_tracker": {"type": FlowTracker},
             "bgp": {"type": Bgp},
             "ip_igmp_host_proxy": {"type": IpIgmpHostProxy},
@@ -40130,6 +41243,13 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         """MAC access list name."""
         pim: Pim
         """Subclass of AvdModel."""
+        multicast: Multicast
+        """
+        Boundaries can be either list of ACLs or multicast IP address_range(s)/prefix but not combination of
+        both.
+
+        Subclass of AvdModel.
+        """
         service_profile: str | None
         """QOS profile."""
         ospf_network_point_to_point: bool | None
@@ -40146,6 +41266,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         """
         ospf_message_digest_keys: OspfMessageDigestKeys
         """Subclass of AvdIndexedList with `OspfMessageDigestKeysItem` items. Primary key is `id` (`int`)."""
+        ospfv3: Ospfv3
+        """
+        OSPFv3 configuration.
+
+        Subclass of AvdModel.
+        """
         flow_tracker: FlowTracker
         """Subclass of AvdModel."""
         bgp: Bgp
@@ -40248,6 +41374,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 mac_access_group_in: str | UndefinedType | None = Undefined,
                 mac_access_group_out: str | UndefinedType | None = Undefined,
                 pim: Pim | UndefinedType = Undefined,
+                multicast: Multicast | UndefinedType = Undefined,
                 service_profile: str | UndefinedType | None = Undefined,
                 ospf_network_point_to_point: bool | UndefinedType | None = Undefined,
                 ospf_area: str | UndefinedType | None = Undefined,
@@ -40256,6 +41383,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 ospf_authentication_key: str | UndefinedType | None = Undefined,
                 ospf_authentication_key_type: OspfAuthenticationKeyType | UndefinedType = Undefined,
                 ospf_message_digest_keys: OspfMessageDigestKeys | UndefinedType = Undefined,
+                ospfv3: Ospfv3 | UndefinedType = Undefined,
                 flow_tracker: FlowTracker | UndefinedType = Undefined,
                 bgp: Bgp | UndefinedType = Undefined,
                 ip_igmp_host_proxy: IpIgmpHostProxy | UndefinedType = Undefined,
@@ -40362,6 +41490,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     mac_access_group_in: MAC access list name.
                     mac_access_group_out: MAC access list name.
                     pim: Subclass of AvdModel.
+                    multicast:
+                       Boundaries can be either list of ACLs or multicast IP address_range(s)/prefix but not combination of
+                       both.
+
+                       Subclass of AvdModel.
                     service_profile: QOS profile.
                     ospf_network_point_to_point: ospf_network_point_to_point
                     ospf_area: ospf_area
@@ -40370,6 +41503,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     ospf_authentication_key: Encrypted password.
                     ospf_authentication_key_type: Authentication key type.
                     ospf_message_digest_keys: Subclass of AvdIndexedList with `OspfMessageDigestKeysItem` items. Primary key is `id` (`int`).
+                    ospfv3:
+                       OSPFv3 configuration.
+
+                       Subclass of AvdModel.
                     flow_tracker: Subclass of AvdModel.
                     bgp: Subclass of AvdModel.
                     ip_igmp_host_proxy: Subclass of AvdModel.
@@ -42854,7 +43991,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
             _fields: ClassVar[dict] = {"port": {"type": int}, "tls_ssl_profile": {"type": str}}
             port: int | None
-            """TCP Port."""
+            """UDP port used for RADIUS dynamic authorization requests."""
             tls_ssl_profile: str | None
             """Name of TLS profile."""
 
@@ -42868,7 +44005,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     Subclass of AvdModel.
 
                     Args:
-                        port: TCP Port.
+                        port: UDP port used for RADIUS dynamic authorization requests.
                         tls_ssl_profile: Name of TLS profile.
 
                     """
@@ -44466,6 +45603,35 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         class Bgp(AvdModel):
             """Subclass of AvdModel."""
 
+            class Convergence(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"slow_peer_time": {"type": int}, "time": {"type": int}}
+                slow_peer_time: int | None
+                """
+                Maximum amount of time to wait in seconds before declaring initial BGP convergence for peers that do
+                not establish session within a reasonable time.
+                """
+                time: int | None
+                """Maximum amount of time to wait in seconds before declaring initial BGP convergence."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, slow_peer_time: int | UndefinedType | None = Undefined, time: int | UndefinedType | None = Undefined) -> None:
+                        """
+                        Convergence.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            slow_peer_time:
+                               Maximum amount of time to wait in seconds before declaring initial BGP convergence for peers that do
+                               not establish session within a reasonable time.
+                            time: Maximum amount of time to wait in seconds before declaring initial BGP convergence.
+
+                        """
+
             class Default(AvdModel):
                 """Subclass of AvdModel."""
 
@@ -44691,6 +45857,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         """
 
             _fields: ClassVar[dict] = {
+                "convergence": {"type": Convergence},
                 "default": {"type": Default},
                 "route_reflector_preserve_attributes": {"type": RouteReflectorPreserveAttributes},
                 "bestpath": {"type": Bestpath},
@@ -44698,6 +45865,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 "redistribute_internal": {"type": bool},
                 "labeled_unicast": {"type": LabeledUnicast},
             }
+            convergence: Convergence
+            """Subclass of AvdModel."""
             default: Default
             """Subclass of AvdModel."""
             route_reflector_preserve_attributes: RouteReflectorPreserveAttributes
@@ -44716,6 +45885,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 def __init__(
                     self,
                     *,
+                    convergence: Convergence | UndefinedType = Undefined,
                     default: Default | UndefinedType = Undefined,
                     route_reflector_preserve_attributes: RouteReflectorPreserveAttributes | UndefinedType = Undefined,
                     bestpath: Bestpath | UndefinedType = Undefined,
@@ -44730,6 +45900,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     Subclass of AvdModel.
 
                     Args:
+                        convergence: Subclass of AvdModel.
                         default: Subclass of AvdModel.
                         route_reflector_preserve_attributes: Subclass of AvdModel.
                         bestpath: Subclass of AvdModel.
@@ -44815,12 +45986,64 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             SendCommunity: TypeAlias = Literal[
                 "all", "large", "extended", "standard", "extended large", "standard large", "standard extended", "standard extended large"
             ]
-            _fields: ClassVar[dict] = {"send_community": {"type": str}}
+
+            class ReceivedAttributeDiscard(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"disabled": {"type": bool}, "type_codes": {"type": str}}
+                disabled: bool | None
+                """
+                Explicitly disable this configuration.
+                Mutually exclusive with `type_codes` and takes precedence
+                over it.
+                """
+                type_codes: str | None
+                """
+                BGP attribute type code(s) and/or range(s) of BGP attribute type codes.
+                Supported range 4-255.
+                Mutually exclusive with `disabled`.
+                e.g. "4,5,6,7-10,11-20", "100-200", "10-20,24,25,30-40".
+                """
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, disabled: bool | UndefinedType | None = Undefined, type_codes: str | UndefinedType | None = Undefined) -> None:
+                        """
+                        ReceivedAttributeDiscard.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            disabled:
+                               Explicitly disable this configuration.
+                               Mutually exclusive with `type_codes` and takes precedence
+                               over it.
+                            type_codes:
+                               BGP attribute type code(s) and/or range(s) of BGP attribute type codes.
+                               Supported range 4-255.
+                               Mutually exclusive with `disabled`.
+                               e.g. "4,5,6,7-10,11-20", "100-200", "10-20,24,25,30-40".
+
+                        """
+
+            _fields: ClassVar[dict] = {"send_community": {"type": str}, "received_attribute_discard": {"type": ReceivedAttributeDiscard}}
             send_community: SendCommunity | None
+            received_attribute_discard: ReceivedAttributeDiscard
+            """
+            Received path attribute configuration.
+
+            Subclass of AvdModel.
+            """
 
             if TYPE_CHECKING:
 
-                def __init__(self, *, send_community: SendCommunity | UndefinedType | None = Undefined) -> None:
+                def __init__(
+                    self,
+                    *,
+                    send_community: SendCommunity | UndefinedType | None = Undefined,
+                    received_attribute_discard: ReceivedAttributeDiscard | UndefinedType = Undefined,
+                ) -> None:
                     """
                     NeighborDefault.
 
@@ -44829,6 +46052,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                     Args:
                         send_community: send_community
+                        received_attribute_discard:
+                           Received path attribute configuration.
+
+                           Subclass of AvdModel.
 
                     """
 
@@ -44879,6 +46106,46 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         Args:
                             remote_as_replace_out: Replace AS number with local AS number.
                             prepend_own_disabled: Disable prepending own AS number to AS path.
+
+                        """
+
+            class ReceivedAttributeDiscard(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"disabled": {"type": bool}, "type_codes": {"type": str}}
+                disabled: bool | None
+                """
+                Explicitly disable this configuration.
+                Mutually exclusive with `type_codes` and takes precedence
+                over it.
+                """
+                type_codes: str | None
+                """
+                BGP attribute type code(s) and/or range(s) of BGP attribute type codes.
+                Supported range 4-255.
+                Mutually exclusive with `disabled`.
+                e.g. "4,5,6,7-10,11-20", "100-200", "10-20,24,25,30-40".
+                """
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, disabled: bool | UndefinedType | None = Undefined, type_codes: str | UndefinedType | None = Undefined) -> None:
+                        """
+                        ReceivedAttributeDiscard.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            disabled:
+                               Explicitly disable this configuration.
+                               Mutually exclusive with `type_codes` and takes precedence
+                               over it.
+                            type_codes:
+                               BGP attribute type code(s) and/or range(s) of BGP attribute type codes.
+                               Supported range 4-255.
+                               Mutually exclusive with `disabled`.
+                               e.g. "4,5,6,7-10,11-20", "100-200", "10-20,24,25,30-40".
 
                         """
 
@@ -44992,6 +46259,71 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             enabled: enabled
                             always: always
                             route_map: Route-map name.
+
+                        """
+
+            class MaximumAcceptedRoutes(AvdModel):
+                """Subclass of AvdModel."""
+
+                class WarningLimit(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    _fields: ClassVar[dict] = {"count": {"type": int}, "percent": {"type": int}}
+                    count: int | None
+                    """
+                    Maximum number of routes after which a warning is issued (0 means never warn). Mutually exclusive
+                    with `percent`. `count` takes precedence.
+                    """
+                    percent: int | None
+                    """
+                    Percentage of the maximum number of accepted routes at which a warning is issued. Mutually exclusive
+                    with `count`. `count` takes precedence.
+                    """
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, count: int | UndefinedType | None = Undefined, percent: int | UndefinedType | None = Undefined) -> None:
+                            """
+                            WarningLimit.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                count:
+                                   Maximum number of routes after which a warning is issued (0 means never warn). Mutually exclusive
+                                   with `percent`. `count` takes precedence.
+                                percent:
+                                   Percentage of the maximum number of accepted routes at which a warning is issued. Mutually exclusive
+                                   with `count`. `count` takes precedence.
+
+                            """
+
+                _fields: ClassVar[dict] = {"limit": {"type": int}, "warning_limit": {"type": WarningLimit}}
+                limit: int
+                """Maximum number of routes (0 means unlimited) that can be accepted from the BGP neighbor."""
+                warning_limit: WarningLimit
+                """
+                Warning threshold for the maximum number of accepted routes.
+
+                Subclass of AvdModel.
+                """
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, limit: int | UndefinedType = Undefined, warning_limit: WarningLimit | UndefinedType = Undefined) -> None:
+                        """
+                        MaximumAcceptedRoutes.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            limit: Maximum number of routes (0 means unlimited) that can be accepted from the BGP neighbor.
+                            warning_limit:
+                               Warning threshold for the maximum number of accepted routes.
+
+                               Subclass of AvdModel.
 
                         """
 
@@ -45222,6 +46554,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 "description": {"type": str},
                 "shutdown": {"type": bool},
                 "as_path": {"type": AsPath},
+                "received_attribute_discard": {"type": ReceivedAttributeDiscard},
                 "remove_private_as": {"type": RemovePrivateAs},
                 "remove_private_as_ingress": {"type": RemovePrivateAsIngress},
                 "next_hop_unchanged": {"type": bool},
@@ -45241,6 +46574,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 "maximum_routes": {"type": int},
                 "maximum_routes_warning_limit": {"type": str},
                 "maximum_routes_warning_only": {"type": bool},
+                "maximum_accepted_routes": {"type": MaximumAcceptedRoutes},
                 "missing_policy": {"type": MissingPolicy},
                 "link_bandwidth": {"type": LinkBandwidth},
                 "allowas_in": {"type": AllowasIn},
@@ -45254,6 +46588,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 "session_tracker": {"type": str},
                 "shared_secret": {"type": SharedSecret},
                 "ttl_maximum_hops": {"type": int},
+                "maximum_advertised_routes": {"type": int},
+                "maximum_advertised_routes_warning_limit": {"type": str},
             }
             name: str
             """Peer-group name."""
@@ -45278,6 +46614,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             as_path: AsPath
             """
             BGP AS-PATH options.
+
+            Subclass of AvdModel.
+            """
+            received_attribute_discard: ReceivedAttributeDiscard
+            """
+            Received path attribute configuration.
 
             Subclass of AvdModel.
             """
@@ -45324,6 +46666,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             maximum number of routes at which to warn ("<1-100> percent").
             """
             maximum_routes_warning_only: bool | None
+            maximum_accepted_routes: MaximumAcceptedRoutes
+            """Subclass of AvdModel."""
             missing_policy: MissingPolicy
             """
             Missing policy configuration for all address-families.
@@ -45352,6 +46696,14 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             """Subclass of AvdModel."""
             ttl_maximum_hops: int | None
             """Maximum number of hops."""
+            maximum_advertised_routes: int | None
+            """Maximum number of advertised routes (0 means unlimited)."""
+            maximum_advertised_routes_warning_limit: str | None
+            """
+            Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means
+            never warn) or
+            Percentage of maximum number of routes at which to warn ("<1-100> percent").
+            """
 
             if TYPE_CHECKING:
 
@@ -45365,6 +46717,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     description: str | UndefinedType | None = Undefined,
                     shutdown: bool | UndefinedType | None = Undefined,
                     as_path: AsPath | UndefinedType = Undefined,
+                    received_attribute_discard: ReceivedAttributeDiscard | UndefinedType = Undefined,
                     remove_private_as: RemovePrivateAs | UndefinedType = Undefined,
                     remove_private_as_ingress: RemovePrivateAsIngress | UndefinedType = Undefined,
                     next_hop_unchanged: bool | UndefinedType | None = Undefined,
@@ -45384,6 +46737,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     maximum_routes: int | UndefinedType | None = Undefined,
                     maximum_routes_warning_limit: str | UndefinedType | None = Undefined,
                     maximum_routes_warning_only: bool | UndefinedType | None = Undefined,
+                    maximum_accepted_routes: MaximumAcceptedRoutes | UndefinedType = Undefined,
                     missing_policy: MissingPolicy | UndefinedType = Undefined,
                     link_bandwidth: LinkBandwidth | UndefinedType = Undefined,
                     allowas_in: AllowasIn | UndefinedType = Undefined,
@@ -45397,6 +46751,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     session_tracker: str | UndefinedType | None = Undefined,
                     shared_secret: SharedSecret | UndefinedType = Undefined,
                     ttl_maximum_hops: int | UndefinedType | None = Undefined,
+                    maximum_advertised_routes: int | UndefinedType | None = Undefined,
+                    maximum_advertised_routes_warning_limit: str | UndefinedType | None = Undefined,
                 ) -> None:
                     """
                     PeerGroupsItem.
@@ -45421,6 +46777,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         shutdown: shutdown
                         as_path:
                            BGP AS-PATH options.
+
+                           Subclass of AvdModel.
+                        received_attribute_discard:
+                           Received path attribute configuration.
 
                            Subclass of AvdModel.
                         remove_private_as:
@@ -45451,6 +46811,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                            Percentage of
                            maximum number of routes at which to warn ("<1-100> percent").
                         maximum_routes_warning_only: maximum_routes_warning_only
+                        maximum_accepted_routes: Subclass of AvdModel.
                         missing_policy:
                            Missing policy configuration for all address-families.
 
@@ -45467,6 +46828,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         session_tracker: session_tracker
                         shared_secret: Subclass of AvdModel.
                         ttl_maximum_hops: Maximum number of hops.
+                        maximum_advertised_routes: Maximum number of advertised routes (0 means unlimited).
+                        maximum_advertised_routes_warning_limit:
+                           Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means
+                           never warn) or
+                           Percentage of maximum number of routes at which to warn ("<1-100> percent").
 
                     """
 
@@ -45564,6 +46930,46 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                         """
 
+            class ReceivedAttributeDiscard(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"disabled": {"type": bool}, "type_codes": {"type": str}}
+                disabled: bool | None
+                """
+                Explicitly disable this configuration.
+                Mutually exclusive with `type_codes` and takes precedence
+                over it.
+                """
+                type_codes: str | None
+                """
+                BGP attribute type code(s) and/or range(s) of BGP attribute type codes.
+                Supported range 4-255.
+                Mutually exclusive with `disabled`.
+                e.g. "4,5,6,7-10,11-20", "100-200", "10-20,24,25,30-40".
+                """
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, disabled: bool | UndefinedType | None = Undefined, type_codes: str | UndefinedType | None = Undefined) -> None:
+                        """
+                        ReceivedAttributeDiscard.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            disabled:
+                               Explicitly disable this configuration.
+                               Mutually exclusive with `type_codes` and takes precedence
+                               over it.
+                            type_codes:
+                               BGP attribute type code(s) and/or range(s) of BGP attribute type codes.
+                               Supported range 4-255.
+                               Mutually exclusive with `disabled`.
+                               e.g. "4,5,6,7-10,11-20", "100-200", "10-20,24,25,30-40".
+
+                        """
+
             class DefaultOriginate(AvdModel):
                 """Subclass of AvdModel."""
 
@@ -45591,6 +46997,71 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             enabled: enabled
                             always: always
                             route_map: route_map
+
+                        """
+
+            class MaximumAcceptedRoutes(AvdModel):
+                """Subclass of AvdModel."""
+
+                class WarningLimit(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    _fields: ClassVar[dict] = {"count": {"type": int}, "percent": {"type": int}}
+                    count: int | None
+                    """
+                    Maximum number of routes after which a warning is issued (0 means never warn). Mutually exclusive
+                    with `percent`. `count` takes precedence.
+                    """
+                    percent: int | None
+                    """
+                    Percentage of the maximum number of accepted routes at which a warning is issued. Mutually exclusive
+                    with `count`. `count` takes precedence.
+                    """
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, count: int | UndefinedType | None = Undefined, percent: int | UndefinedType | None = Undefined) -> None:
+                            """
+                            WarningLimit.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                count:
+                                   Maximum number of routes after which a warning is issued (0 means never warn). Mutually exclusive
+                                   with `percent`. `count` takes precedence.
+                                percent:
+                                   Percentage of the maximum number of accepted routes at which a warning is issued. Mutually exclusive
+                                   with `count`. `count` takes precedence.
+
+                            """
+
+                _fields: ClassVar[dict] = {"limit": {"type": int}, "warning_limit": {"type": WarningLimit}}
+                limit: int
+                """Maximum number of routes (0 means unlimited) that can be accepted from the BGP neighbor."""
+                warning_limit: WarningLimit
+                """
+                Warning threshold for the maximum number of accepted routes.
+
+                Subclass of AvdModel.
+                """
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, limit: int | UndefinedType = Undefined, warning_limit: WarningLimit | UndefinedType = Undefined) -> None:
+                        """
+                        MaximumAcceptedRoutes.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            limit: Maximum number of routes (0 means unlimited) that can be accepted from the BGP neighbor.
+                            warning_limit:
+                               Warning threshold for the maximum number of accepted routes.
+
+                               Subclass of AvdModel.
 
                         """
 
@@ -45885,6 +47356,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 "timers": {"type": str},
                 "route_map_in": {"type": str},
                 "route_map_out": {"type": str},
+                "received_attribute_discard": {"type": ReceivedAttributeDiscard},
                 "peer_tag_in": {"type": str},
                 "peer_tag_out_discard": {"type": str},
                 "default_originate": {"type": DefaultOriginate},
@@ -45893,6 +47365,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 "maximum_routes": {"type": int},
                 "maximum_routes_warning_limit": {"type": str},
                 "maximum_routes_warning_only": {"type": bool},
+                "maximum_accepted_routes": {"type": MaximumAcceptedRoutes},
                 "missing_policy": {"type": MissingPolicy},
                 "allowas_in": {"type": AllowasIn},
                 "ebgp_multihop": {"type": int},
@@ -45905,6 +47378,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 "session_tracker": {"type": str},
                 "shared_secret": {"type": SharedSecret},
                 "ttl_maximum_hops": {"type": int},
+                "maximum_advertised_routes": {"type": int},
+                "maximum_advertised_routes_warning_limit": {"type": str},
             }
             ip_address: str
             peer_group: str | None
@@ -45954,6 +47429,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             """Inbound route-map name."""
             route_map_out: str | None
             """Outbound route-map name."""
+            received_attribute_discard: ReceivedAttributeDiscard
+            """
+            Received path attribute configuration.
+
+            Subclass of AvdModel.
+            """
             peer_tag_in: str | None
             """Inbound peer tag name."""
             peer_tag_out_discard: str | None
@@ -45973,6 +47454,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             maximum number of routes at which to warn ("<1-100> percent").
             """
             maximum_routes_warning_only: bool | None
+            maximum_accepted_routes: MaximumAcceptedRoutes
+            """Subclass of AvdModel."""
             missing_policy: MissingPolicy
             """
             Missing policy configuration for all address-families.
@@ -46002,6 +47485,14 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             """Subclass of AvdModel."""
             ttl_maximum_hops: int | None
             """Maximum number of hops."""
+            maximum_advertised_routes: int | None
+            """Maximum number of advertised routes (0 means unlimited)."""
+            maximum_advertised_routes_warning_limit: str | None
+            """
+            Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means
+            never warn) or
+            Percentage of maximum number of routes at which to warn ("<1-100> percent").
+            """
 
             if TYPE_CHECKING:
 
@@ -46027,6 +47518,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     timers: str | UndefinedType | None = Undefined,
                     route_map_in: str | UndefinedType | None = Undefined,
                     route_map_out: str | UndefinedType | None = Undefined,
+                    received_attribute_discard: ReceivedAttributeDiscard | UndefinedType = Undefined,
                     peer_tag_in: str | UndefinedType | None = Undefined,
                     peer_tag_out_discard: str | UndefinedType | None = Undefined,
                     default_originate: DefaultOriginate | UndefinedType = Undefined,
@@ -46035,6 +47527,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     maximum_routes: int | UndefinedType | None = Undefined,
                     maximum_routes_warning_limit: str | UndefinedType | None = Undefined,
                     maximum_routes_warning_only: bool | UndefinedType | None = Undefined,
+                    maximum_accepted_routes: MaximumAcceptedRoutes | UndefinedType = Undefined,
                     missing_policy: MissingPolicy | UndefinedType = Undefined,
                     allowas_in: AllowasIn | UndefinedType = Undefined,
                     ebgp_multihop: int | UndefinedType | None = Undefined,
@@ -46047,6 +47540,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     session_tracker: str | UndefinedType | None = Undefined,
                     shared_secret: SharedSecret | UndefinedType = Undefined,
                     ttl_maximum_hops: int | UndefinedType | None = Undefined,
+                    maximum_advertised_routes: int | UndefinedType | None = Undefined,
+                    maximum_advertised_routes_warning_limit: str | UndefinedType | None = Undefined,
                 ) -> None:
                     """
                     NeighborsItem.
@@ -46088,6 +47583,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         timers: BGP Keepalive and Hold Timer values in seconds as string "<0-3600> <0-3600>".
                         route_map_in: Inbound route-map name.
                         route_map_out: Outbound route-map name.
+                        received_attribute_discard:
+                           Received path attribute configuration.
+
+                           Subclass of AvdModel.
                         peer_tag_in: Inbound peer tag name.
                         peer_tag_out_discard: Outbound discard peer tag name.
                         default_originate: Subclass of AvdModel.
@@ -46099,6 +47598,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                            Percentage of
                            maximum number of routes at which to warn ("<1-100> percent").
                         maximum_routes_warning_only: maximum_routes_warning_only
+                        maximum_accepted_routes: Subclass of AvdModel.
                         missing_policy:
                            Missing policy configuration for all address-families.
 
@@ -46117,6 +47617,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         session_tracker: session_tracker
                         shared_secret: Subclass of AvdModel.
                         ttl_maximum_hops: Maximum number of hops.
+                        maximum_advertised_routes: Maximum number of advertised routes (0 means unlimited).
+                        maximum_advertised_routes_warning_limit:
+                           Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means
+                           never warn) or
+                           Percentage of maximum number of routes at which to warn ("<1-100> percent").
 
                     """
 
@@ -48895,6 +50400,71 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                             """
 
+                class MaximumAcceptedRoutes(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class WarningLimit(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {"count": {"type": int}, "percent": {"type": int}}
+                        count: int | None
+                        """
+                        Maximum number of routes after which a warning is issued (0 means never warn). Mutually exclusive
+                        with `percent`. `count` takes precedence.
+                        """
+                        percent: int | None
+                        """
+                        Percentage of the maximum number of accepted routes at which a warning is issued. Mutually exclusive
+                        with `count`. `count` takes precedence.
+                        """
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, count: int | UndefinedType | None = Undefined, percent: int | UndefinedType | None = Undefined) -> None:
+                                """
+                                WarningLimit.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    count:
+                                       Maximum number of routes after which a warning is issued (0 means never warn). Mutually exclusive
+                                       with `percent`. `count` takes precedence.
+                                    percent:
+                                       Percentage of the maximum number of accepted routes at which a warning is issued. Mutually exclusive
+                                       with `count`. `count` takes precedence.
+
+                                """
+
+                    _fields: ClassVar[dict] = {"limit": {"type": int}, "warning_limit": {"type": WarningLimit}}
+                    limit: int
+                    """Maximum number of routes (0 means unlimited) that can be accepted from the BGP neighbor."""
+                    warning_limit: WarningLimit
+                    """
+                    Warning threshold for the maximum number of accepted routes.
+
+                    Subclass of AvdModel.
+                    """
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, limit: int | UndefinedType = Undefined, warning_limit: WarningLimit | UndefinedType = Undefined) -> None:
+                            """
+                            MaximumAcceptedRoutes.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                limit: Maximum number of routes (0 means unlimited) that can be accepted from the BGP neighbor.
+                                warning_limit:
+                                   Warning threshold for the maximum number of accepted routes.
+
+                                   Subclass of AvdModel.
+
+                            """
+
                 _fields: ClassVar[dict] = {
                     "name": {"type": str},
                     "activate": {"type": bool},
@@ -48909,6 +50479,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     "prefix_list_out": {"type": str},
                     "additional_paths": {"type": AdditionalPaths},
                     "next_hop": {"type": NextHop},
+                    "next_hop_self": {"type": bool},
+                    "maximum_advertised_routes": {"type": int},
+                    "maximum_advertised_routes_warning_limit": {"type": str},
+                    "maximum_accepted_routes": {"type": MaximumAcceptedRoutes},
                 }
                 name: str
                 """Peer-group name."""
@@ -48941,6 +50515,22 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 """Subclass of AvdModel."""
                 next_hop: NextHop
                 """Subclass of AvdModel."""
+                next_hop_self: bool | None
+                """
+                Configuring `next-hop-self` within an address family requires EOS 4.29.0F or later.
+                On earlier
+                releases, EOS silently moves the setting to global neighbor mode, affecting all address families.
+                """
+                maximum_advertised_routes: int | None
+                """Maximum number of advertised routes (0 means unlimited)."""
+                maximum_advertised_routes_warning_limit: str | None
+                """
+                Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means
+                never warn) or
+                Percentage of maximum number of routes at which to warn ("<1-100> percent").
+                """
+                maximum_accepted_routes: MaximumAcceptedRoutes
+                """Subclass of AvdModel."""
 
                 if TYPE_CHECKING:
 
@@ -48960,6 +50550,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         prefix_list_out: str | UndefinedType | None = Undefined,
                         additional_paths: AdditionalPaths | UndefinedType = Undefined,
                         next_hop: NextHop | UndefinedType = Undefined,
+                        next_hop_self: bool | UndefinedType | None = Undefined,
+                        maximum_advertised_routes: int | UndefinedType | None = Undefined,
+                        maximum_advertised_routes_warning_limit: str | UndefinedType | None = Undefined,
+                        maximum_accepted_routes: MaximumAcceptedRoutes | UndefinedType = Undefined,
                     ) -> None:
                         """
                         PeerGroupsItem.
@@ -48985,6 +50579,16 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             prefix_list_out: Outbound prefix-list name.
                             additional_paths: Subclass of AvdModel.
                             next_hop: Subclass of AvdModel.
+                            next_hop_self:
+                               Configuring `next-hop-self` within an address family requires EOS 4.29.0F or later.
+                               On earlier
+                               releases, EOS silently moves the setting to global neighbor mode, affecting all address families.
+                            maximum_advertised_routes: Maximum number of advertised routes (0 means unlimited).
+                            maximum_advertised_routes_warning_limit:
+                               Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means
+                               never warn) or
+                               Percentage of maximum number of routes at which to warn ("<1-100> percent").
+                            maximum_accepted_routes: Subclass of AvdModel.
 
                         """
 
@@ -49124,6 +50728,71 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                             """
 
+                class MaximumAcceptedRoutes(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class WarningLimit(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {"count": {"type": int}, "percent": {"type": int}}
+                        count: int | None
+                        """
+                        Maximum number of routes after which a warning is issued (0 means never warn). Mutually exclusive
+                        with `percent`. `count` takes precedence.
+                        """
+                        percent: int | None
+                        """
+                        Percentage of the maximum number of accepted routes at which a warning is issued. Mutually exclusive
+                        with `count`. `count` takes precedence.
+                        """
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, count: int | UndefinedType | None = Undefined, percent: int | UndefinedType | None = Undefined) -> None:
+                                """
+                                WarningLimit.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    count:
+                                       Maximum number of routes after which a warning is issued (0 means never warn). Mutually exclusive
+                                       with `percent`. `count` takes precedence.
+                                    percent:
+                                       Percentage of the maximum number of accepted routes at which a warning is issued. Mutually exclusive
+                                       with `count`. `count` takes precedence.
+
+                                """
+
+                    _fields: ClassVar[dict] = {"limit": {"type": int}, "warning_limit": {"type": WarningLimit}}
+                    limit: int
+                    """Maximum number of routes (0 means unlimited) that can be accepted from the BGP neighbor."""
+                    warning_limit: WarningLimit
+                    """
+                    Warning threshold for the maximum number of accepted routes.
+
+                    Subclass of AvdModel.
+                    """
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, limit: int | UndefinedType = Undefined, warning_limit: WarningLimit | UndefinedType = Undefined) -> None:
+                            """
+                            MaximumAcceptedRoutes.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                limit: Maximum number of routes (0 means unlimited) that can be accepted from the BGP neighbor.
+                                warning_limit:
+                                   Warning threshold for the maximum number of accepted routes.
+
+                                   Subclass of AvdModel.
+
+                            """
+
                 _fields: ClassVar[dict] = {
                     "ip_address": {"type": str},
                     "activate": {"type": bool},
@@ -49138,6 +50807,9 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     "default_originate": {"type": DefaultOriginate},
                     "additional_paths": {"type": AdditionalPaths},
                     "next_hop": {"type": NextHop},
+                    "maximum_advertised_routes": {"type": int},
+                    "maximum_advertised_routes_warning_limit": {"type": str},
+                    "maximum_accepted_routes": {"type": MaximumAcceptedRoutes},
                 }
                 ip_address: str
                 activate: bool | None
@@ -49169,6 +50841,16 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 """Subclass of AvdModel."""
                 next_hop: NextHop
                 """Subclass of AvdModel."""
+                maximum_advertised_routes: int | None
+                """Maximum number of advertised routes (0 means unlimited)."""
+                maximum_advertised_routes_warning_limit: str | None
+                """
+                Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means
+                never warn) or
+                Percentage of maximum number of routes at which to warn ("<1-100> percent").
+                """
+                maximum_accepted_routes: MaximumAcceptedRoutes
+                """Subclass of AvdModel."""
 
                 if TYPE_CHECKING:
 
@@ -49188,6 +50870,9 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         default_originate: DefaultOriginate | UndefinedType = Undefined,
                         additional_paths: AdditionalPaths | UndefinedType = Undefined,
                         next_hop: NextHop | UndefinedType = Undefined,
+                        maximum_advertised_routes: int | UndefinedType | None = Undefined,
+                        maximum_advertised_routes_warning_limit: str | UndefinedType | None = Undefined,
+                        maximum_accepted_routes: MaximumAcceptedRoutes | UndefinedType = Undefined,
                     ) -> None:
                         """
                         NeighborsItem.
@@ -49213,6 +50898,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             default_originate: Subclass of AvdModel.
                             additional_paths: Subclass of AvdModel.
                             next_hop: Subclass of AvdModel.
+                            maximum_advertised_routes: Maximum number of advertised routes (0 means unlimited).
+                            maximum_advertised_routes_warning_limit:
+                               Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means
+                               never warn) or
+                               Percentage of maximum number of routes at which to warn ("<1-100> percent").
+                            maximum_accepted_routes: Subclass of AvdModel.
 
                         """
 
@@ -49926,12 +51617,33 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                         """
 
+            class NextHop(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"resolution_disabled": {"type": bool}}
+                resolution_disabled: bool | None
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, resolution_disabled: bool | UndefinedType | None = Undefined) -> None:
+                        """
+                        NextHop.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            resolution_disabled: resolution_disabled
+
+                        """
+
             _fields: ClassVar[dict] = {
                 "networks": {"type": Networks},
                 "bgp": {"type": Bgp},
                 "peer_groups": {"type": PeerGroups},
                 "neighbors": {"type": Neighbors},
                 "redistribute": {"type": Redistribute},
+                "next_hop": {"type": NextHop},
             }
             networks: Networks
             """Subclass of AvdIndexedList with `NetworksItem` items. Primary key is `prefix` (`str`)."""
@@ -49947,6 +51659,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
             Subclass of AvdModel.
             """
+            next_hop: NextHop
+            """Subclass of AvdModel."""
 
             if TYPE_CHECKING:
 
@@ -49958,6 +51672,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     peer_groups: PeerGroups | UndefinedType = Undefined,
                     neighbors: Neighbors | UndefinedType = Undefined,
                     redistribute: Redistribute | UndefinedType = Undefined,
+                    next_hop: NextHop | UndefinedType = Undefined,
                 ) -> None:
                     """
                     AddressFamilyIpv4.
@@ -49974,6 +51689,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                            Redistribute routes in to BGP.
 
                            Subclass of AvdModel.
+                        next_hop: Subclass of AvdModel.
 
                     """
 
@@ -50494,12 +52210,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 graceful_restart_helper: GracefulRestartHelper
                 """Subclass of AvdModel."""
                 maximum_advertised_routes: int | None
-                """Maximum number of routes (0 means unlimited)."""
+                """Maximum number of advertised routes (0 means unlimited)."""
                 maximum_advertised_routes_warning_limit: str | None
                 """
-                Maximum number of routes after which a warning is issued (0 means never warn) or
-                Percentage of
-                maximum number of routes at which to warn ("<1-100> percent").
+                Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means
+                never warn) or
+                Percentage of maximum number of routes at which to warn ("<1-100> percent").
                 """
                 missing_policy: MissingPolicy
                 """
@@ -50572,11 +52288,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             aigp_session: aigp_session
                             graceful_restart: graceful_restart
                             graceful_restart_helper: Subclass of AvdModel.
-                            maximum_advertised_routes: Maximum number of routes (0 means unlimited).
+                            maximum_advertised_routes: Maximum number of advertised routes (0 means unlimited).
                             maximum_advertised_routes_warning_limit:
-                               Maximum number of routes after which a warning is issued (0 means never warn) or
-                               Percentage of
-                               maximum number of routes at which to warn ("<1-100> percent").
+                               Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means
+                               never warn) or
+                               Percentage of maximum number of routes at which to warn ("<1-100> percent").
                             missing_policy:
                                Missing policy configuration for BGP Labeled-Unicast neighbor.
 
@@ -50842,12 +52558,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 graceful_restart_helper: GracefulRestartHelper
                 """Subclass of AvdModel."""
                 maximum_advertised_routes: int | None
-                """Maximum number of routes (0 means unlimited)."""
+                """Maximum number of advertised routes (0 means unlimited)."""
                 maximum_advertised_routes_warning_limit: str | None
                 """
-                Maximum number of routes after which a warning is issued (0 means never warn) or
-                Percentage of
-                maximum number of routes at which to warn ("<1-100> percent").
+                Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means
+                never warn) or
+                Percentage of maximum number of routes at which to warn ("<1-100> percent").
                 """
                 missing_policy: MissingPolicy
                 """
@@ -50920,11 +52636,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             aigp_session: aigp_session
                             graceful_restart: graceful_restart
                             graceful_restart_helper: Subclass of AvdModel.
-                            maximum_advertised_routes: Maximum number of routes (0 means unlimited).
+                            maximum_advertised_routes: Maximum number of advertised routes (0 means unlimited).
                             maximum_advertised_routes_warning_limit:
-                               Maximum number of routes after which a warning is issued (0 means never warn) or
-                               Percentage of
-                               maximum number of routes at which to warn ("<1-100> percent").
+                               Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means
+                               never warn) or
+                               Percentage of maximum number of routes at which to warn ("<1-100> percent").
                             missing_policy:
                                Missing policy configuration for BGP Labeled-Unicast neighbor.
 
@@ -51000,6 +52716,26 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 _primary_key: ClassVar[str] = "prefix"
 
             Networks._item_type = NetworksItem
+
+            class NextHop(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"resolution_disabled": {"type": bool}}
+                resolution_disabled: bool | None
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, resolution_disabled: bool | UndefinedType | None = Undefined) -> None:
+                        """
+                        NextHop.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            resolution_disabled: resolution_disabled
+
+                        """
 
             class NextHopsItem(AvdModel):
                 """Subclass of AvdModel."""
@@ -51111,6 +52847,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 "peer_groups": {"type": PeerGroups},
                 "neighbors": {"type": Neighbors},
                 "networks": {"type": Networks},
+                "next_hop": {"type": NextHop},
                 "next_hops": {"type": NextHops},
                 "next_hop_resolution_ribs": {"type": NextHopResolutionRibs},
                 "tunnel_source_protocols": {"type": TunnelSourceProtocols},
@@ -51132,6 +52869,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             """Subclass of AvdIndexedList with `NeighborsItem` items. Primary key is `ip_address` (`str`)."""
             networks: Networks
             """Subclass of AvdIndexedList with `NetworksItem` items. Primary key is `prefix` (`str`)."""
+            next_hop: NextHop
+            """Subclass of AvdModel."""
             next_hops: NextHops
             """Subclass of AvdIndexedList with `NextHopsItem` items. Primary key is `ip_address` (`str`)."""
             next_hop_resolution_ribs: NextHopResolutionRibs
@@ -51163,6 +52902,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     peer_groups: PeerGroups | UndefinedType = Undefined,
                     neighbors: Neighbors | UndefinedType = Undefined,
                     networks: Networks | UndefinedType = Undefined,
+                    next_hop: NextHop | UndefinedType = Undefined,
                     next_hops: NextHops | UndefinedType = Undefined,
                     next_hop_resolution_ribs: NextHopResolutionRibs | UndefinedType = Undefined,
                     tunnel_source_protocols: TunnelSourceProtocols | UndefinedType = Undefined,
@@ -51184,6 +52924,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         peer_groups: Subclass of AvdIndexedList with `PeerGroupsItem` items. Primary key is `name` (`str`).
                         neighbors: Subclass of AvdIndexedList with `NeighborsItem` items. Primary key is `ip_address` (`str`).
                         networks: Subclass of AvdIndexedList with `NetworksItem` items. Primary key is `prefix` (`str`).
+                        next_hop: Subclass of AvdModel.
                         next_hops: Subclass of AvdIndexedList with `NextHopsItem` items. Primary key is `ip_address` (`str`).
                         next_hop_resolution_ribs:
                            Specify the RIBs used to resolve next-hops. The order of this list determines the order of RIB
@@ -52291,6 +54032,71 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                             """
 
+                class MaximumAcceptedRoutes(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class WarningLimit(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {"count": {"type": int}, "percent": {"type": int}}
+                        count: int | None
+                        """
+                        Maximum number of routes after which a warning is issued (0 means never warn). Mutually exclusive
+                        with `percent`. `count` takes precedence.
+                        """
+                        percent: int | None
+                        """
+                        Percentage of the maximum number of accepted routes at which a warning is issued. Mutually exclusive
+                        with `count`. `count` takes precedence.
+                        """
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, count: int | UndefinedType | None = Undefined, percent: int | UndefinedType | None = Undefined) -> None:
+                                """
+                                WarningLimit.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    count:
+                                       Maximum number of routes after which a warning is issued (0 means never warn). Mutually exclusive
+                                       with `percent`. `count` takes precedence.
+                                    percent:
+                                       Percentage of the maximum number of accepted routes at which a warning is issued. Mutually exclusive
+                                       with `count`. `count` takes precedence.
+
+                                """
+
+                    _fields: ClassVar[dict] = {"limit": {"type": int}, "warning_limit": {"type": WarningLimit}}
+                    limit: int
+                    """Maximum number of routes (0 means unlimited) that can be accepted from the BGP neighbor."""
+                    warning_limit: WarningLimit
+                    """
+                    Warning threshold for the maximum number of accepted routes.
+
+                    Subclass of AvdModel.
+                    """
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, limit: int | UndefinedType = Undefined, warning_limit: WarningLimit | UndefinedType = Undefined) -> None:
+                            """
+                            MaximumAcceptedRoutes.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                limit: Maximum number of routes (0 means unlimited) that can be accepted from the BGP neighbor.
+                                warning_limit:
+                                   Warning threshold for the maximum number of accepted routes.
+
+                                   Subclass of AvdModel.
+
+                            """
+
                 _fields: ClassVar[dict] = {
                     "name": {"type": str},
                     "activate": {"type": bool},
@@ -52304,6 +54110,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     "prefix_list_out": {"type": str},
                     "additional_paths": {"type": AdditionalPaths},
                     "default_originate": {"type": DefaultOriginate},
+                    "maximum_advertised_routes": {"type": int},
+                    "maximum_advertised_routes_warning_limit": {"type": str},
+                    "maximum_accepted_routes": {"type": MaximumAcceptedRoutes},
+                    "next_hop_self": {"type": bool},
                 }
                 name: str
                 """Peer-group name."""
@@ -52334,6 +54144,22 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 """Subclass of AvdModel."""
                 default_originate: DefaultOriginate
                 """Subclass of AvdModel."""
+                maximum_advertised_routes: int | None
+                """Maximum number of advertised routes (0 means unlimited)."""
+                maximum_advertised_routes_warning_limit: str | None
+                """
+                Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means
+                never warn) or
+                Percentage of maximum number of routes at which to warn ("<1-100> percent").
+                """
+                maximum_accepted_routes: MaximumAcceptedRoutes
+                """Subclass of AvdModel."""
+                next_hop_self: bool | None
+                """
+                Configuring `next-hop-self` within an address family requires EOS 4.29.0F or later.
+                On earlier
+                releases, EOS silently moves the setting to global neighbor mode, affecting all address families.
+                """
 
                 if TYPE_CHECKING:
 
@@ -52352,6 +54178,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         prefix_list_out: str | UndefinedType | None = Undefined,
                         additional_paths: AdditionalPaths | UndefinedType = Undefined,
                         default_originate: DefaultOriginate | UndefinedType = Undefined,
+                        maximum_advertised_routes: int | UndefinedType | None = Undefined,
+                        maximum_advertised_routes_warning_limit: str | UndefinedType | None = Undefined,
+                        maximum_accepted_routes: MaximumAcceptedRoutes | UndefinedType = Undefined,
+                        next_hop_self: bool | UndefinedType | None = Undefined,
                     ) -> None:
                         """
                         PeerGroupsItem.
@@ -52376,6 +54206,16 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             prefix_list_out: Outbound prefix-list name.
                             additional_paths: Subclass of AvdModel.
                             default_originate: Subclass of AvdModel.
+                            maximum_advertised_routes: Maximum number of advertised routes (0 means unlimited).
+                            maximum_advertised_routes_warning_limit:
+                               Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means
+                               never warn) or
+                               Percentage of maximum number of routes at which to warn ("<1-100> percent").
+                            maximum_accepted_routes: Subclass of AvdModel.
+                            next_hop_self:
+                               Configuring `next-hop-self` within an address family requires EOS 4.29.0F or later.
+                               On earlier
+                               releases, EOS silently moves the setting to global neighbor mode, affecting all address families.
 
                         """
 
@@ -52481,6 +54321,71 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                             """
 
+                class MaximumAcceptedRoutes(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class WarningLimit(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {"count": {"type": int}, "percent": {"type": int}}
+                        count: int | None
+                        """
+                        Maximum number of routes after which a warning is issued (0 means never warn). Mutually exclusive
+                        with `percent`. `count` takes precedence.
+                        """
+                        percent: int | None
+                        """
+                        Percentage of the maximum number of accepted routes at which a warning is issued. Mutually exclusive
+                        with `count`. `count` takes precedence.
+                        """
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, count: int | UndefinedType | None = Undefined, percent: int | UndefinedType | None = Undefined) -> None:
+                                """
+                                WarningLimit.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    count:
+                                       Maximum number of routes after which a warning is issued (0 means never warn). Mutually exclusive
+                                       with `percent`. `count` takes precedence.
+                                    percent:
+                                       Percentage of the maximum number of accepted routes at which a warning is issued. Mutually exclusive
+                                       with `count`. `count` takes precedence.
+
+                                """
+
+                    _fields: ClassVar[dict] = {"limit": {"type": int}, "warning_limit": {"type": WarningLimit}}
+                    limit: int
+                    """Maximum number of routes (0 means unlimited) that can be accepted from the BGP neighbor."""
+                    warning_limit: WarningLimit
+                    """
+                    Warning threshold for the maximum number of accepted routes.
+
+                    Subclass of AvdModel.
+                    """
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, limit: int | UndefinedType = Undefined, warning_limit: WarningLimit | UndefinedType = Undefined) -> None:
+                            """
+                            MaximumAcceptedRoutes.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                limit: Maximum number of routes (0 means unlimited) that can be accepted from the BGP neighbor.
+                                warning_limit:
+                                   Warning threshold for the maximum number of accepted routes.
+
+                                   Subclass of AvdModel.
+
+                            """
+
                 _fields: ClassVar[dict] = {
                     "ip_address": {"type": str},
                     "activate": {"type": bool},
@@ -52494,6 +54399,9 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     "prefix_list_out": {"type": str},
                     "default_originate": {"type": DefaultOriginate},
                     "additional_paths": {"type": AdditionalPaths},
+                    "maximum_advertised_routes": {"type": int},
+                    "maximum_advertised_routes_warning_limit": {"type": str},
+                    "maximum_accepted_routes": {"type": MaximumAcceptedRoutes},
                 }
                 ip_address: str
                 activate: bool | None
@@ -52523,6 +54431,16 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 """Subclass of AvdModel."""
                 additional_paths: AdditionalPaths
                 """Subclass of AvdModel."""
+                maximum_advertised_routes: int | None
+                """Maximum number of advertised routes (0 means unlimited)."""
+                maximum_advertised_routes_warning_limit: str | None
+                """
+                Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means
+                never warn) or
+                Percentage of maximum number of routes at which to warn ("<1-100> percent").
+                """
+                maximum_accepted_routes: MaximumAcceptedRoutes
+                """Subclass of AvdModel."""
 
                 if TYPE_CHECKING:
 
@@ -52541,6 +54459,9 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         prefix_list_out: str | UndefinedType | None = Undefined,
                         default_originate: DefaultOriginate | UndefinedType = Undefined,
                         additional_paths: AdditionalPaths | UndefinedType = Undefined,
+                        maximum_advertised_routes: int | UndefinedType | None = Undefined,
+                        maximum_advertised_routes_warning_limit: str | UndefinedType | None = Undefined,
+                        maximum_accepted_routes: MaximumAcceptedRoutes | UndefinedType = Undefined,
                     ) -> None:
                         """
                         NeighborsItem.
@@ -52565,6 +54486,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             prefix_list_out: Outbound prefix-list name.
                             default_originate: Subclass of AvdModel.
                             additional_paths: Subclass of AvdModel.
+                            maximum_advertised_routes: Maximum number of advertised routes (0 means unlimited).
+                            maximum_advertised_routes_warning_limit:
+                               Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means
+                               never warn) or
+                               Percentage of maximum number of routes at which to warn ("<1-100> percent").
+                            maximum_accepted_routes: Subclass of AvdModel.
 
                         """
 
@@ -53098,12 +55025,33 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                         """
 
+            class NextHop(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"resolution_disabled": {"type": bool}}
+                resolution_disabled: bool | None
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, resolution_disabled: bool | UndefinedType | None = Undefined) -> None:
+                        """
+                        NextHop.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            resolution_disabled: resolution_disabled
+
+                        """
+
             _fields: ClassVar[dict] = {
                 "networks": {"type": Networks},
                 "bgp": {"type": Bgp},
                 "peer_groups": {"type": PeerGroups},
                 "neighbors": {"type": Neighbors},
                 "redistribute": {"type": Redistribute},
+                "next_hop": {"type": NextHop},
             }
             networks: Networks
             """Subclass of AvdIndexedList with `NetworksItem` items. Primary key is `prefix` (`str`)."""
@@ -53119,6 +55067,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
             Subclass of AvdModel.
             """
+            next_hop: NextHop
+            """Subclass of AvdModel."""
 
             if TYPE_CHECKING:
 
@@ -53130,6 +55080,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     peer_groups: PeerGroups | UndefinedType = Undefined,
                     neighbors: Neighbors | UndefinedType = Undefined,
                     redistribute: Redistribute | UndefinedType = Undefined,
+                    next_hop: NextHop | UndefinedType = Undefined,
                 ) -> None:
                     """
                     AddressFamilyIpv6.
@@ -53146,6 +55097,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                            Redistribute routes in to BGP.
 
                            Subclass of AvdModel.
+                        next_hop: Subclass of AvdModel.
 
                     """
 
@@ -55511,12 +57463,33 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                         """
 
+            class NextHop(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"resolution_disabled": {"type": bool}}
+                resolution_disabled: bool | None
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, resolution_disabled: bool | UndefinedType | None = Undefined) -> None:
+                        """
+                        NextHop.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            resolution_disabled: resolution_disabled
+
+                        """
+
             _fields: ClassVar[dict] = {
                 "domain_identifier": {"type": str},
                 "peer_groups": {"type": PeerGroups},
                 "route": {"type": Route},
                 "neighbors": {"type": Neighbors},
                 "neighbor_default_encapsulation_mpls_next_hop_self": {"type": NeighborDefaultEncapsulationMplsNextHopSelf},
+                "next_hop": {"type": NextHop},
             }
             domain_identifier: str | None
             peer_groups: PeerGroups
@@ -55526,6 +57499,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             neighbors: Neighbors
             """Subclass of AvdIndexedList with `NeighborsItem` items. Primary key is `ip_address` (`str`)."""
             neighbor_default_encapsulation_mpls_next_hop_self: NeighborDefaultEncapsulationMplsNextHopSelf
+            """Subclass of AvdModel."""
+            next_hop: NextHop
             """Subclass of AvdModel."""
 
             if TYPE_CHECKING:
@@ -55538,6 +57513,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     route: Route | UndefinedType = Undefined,
                     neighbors: Neighbors | UndefinedType = Undefined,
                     neighbor_default_encapsulation_mpls_next_hop_self: NeighborDefaultEncapsulationMplsNextHopSelf | UndefinedType = Undefined,
+                    next_hop: NextHop | UndefinedType = Undefined,
                 ) -> None:
                     """
                     AddressFamilyVpnIpv6.
@@ -55551,6 +57527,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         route: Subclass of AvdModel.
                         neighbors: Subclass of AvdIndexedList with `NeighborsItem` items. Primary key is `ip_address` (`str`).
                         neighbor_default_encapsulation_mpls_next_hop_self: Subclass of AvdModel.
+                        next_hop: Subclass of AvdModel.
 
                     """
 
@@ -56338,6 +58315,46 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                             """
 
+                class ReceivedAttributeDiscard(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    _fields: ClassVar[dict] = {"disabled": {"type": bool}, "type_codes": {"type": str}}
+                    disabled: bool | None
+                    """
+                    Explicitly disable this configuration.
+                    Mutually exclusive with `type_codes` and takes precedence
+                    over it.
+                    """
+                    type_codes: str | None
+                    """
+                    BGP attribute type code(s) and/or range(s) of BGP attribute type codes.
+                    Supported range 4-255.
+                    Mutually exclusive with `disabled`.
+                    e.g. "4,5,6,7-10,11-20", "100-200", "10-20,24,25,30-40".
+                    """
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, disabled: bool | UndefinedType | None = Undefined, type_codes: str | UndefinedType | None = Undefined) -> None:
+                            """
+                            ReceivedAttributeDiscard.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                disabled:
+                                   Explicitly disable this configuration.
+                                   Mutually exclusive with `type_codes` and takes precedence
+                                   over it.
+                                type_codes:
+                                   BGP attribute type code(s) and/or range(s) of BGP attribute type codes.
+                                   Supported range 4-255.
+                                   Mutually exclusive with `disabled`.
+                                   e.g. "4,5,6,7-10,11-20", "100-200", "10-20,24,25,30-40".
+
+                            """
+
                 class AsPath(AvdModel):
                     """Subclass of AvdModel."""
 
@@ -56418,6 +58435,71 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             Args:
                                 enabled: enabled
                                 all: all
+
+                            """
+
+                class MaximumAcceptedRoutes(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class WarningLimit(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {"count": {"type": int}, "percent": {"type": int}}
+                        count: int | None
+                        """
+                        Maximum number of routes after which a warning is issued (0 means never warn). Mutually exclusive
+                        with `percent`. `count` takes precedence.
+                        """
+                        percent: int | None
+                        """
+                        Percentage of the maximum number of accepted routes at which a warning is issued. Mutually exclusive
+                        with `count`. `count` takes precedence.
+                        """
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, count: int | UndefinedType | None = Undefined, percent: int | UndefinedType | None = Undefined) -> None:
+                                """
+                                WarningLimit.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    count:
+                                       Maximum number of routes after which a warning is issued (0 means never warn). Mutually exclusive
+                                       with `percent`. `count` takes precedence.
+                                    percent:
+                                       Percentage of the maximum number of accepted routes at which a warning is issued. Mutually exclusive
+                                       with `count`. `count` takes precedence.
+
+                                """
+
+                    _fields: ClassVar[dict] = {"limit": {"type": int}, "warning_limit": {"type": WarningLimit}}
+                    limit: int
+                    """Maximum number of routes (0 means unlimited) that can be accepted from the BGP neighbor."""
+                    warning_limit: WarningLimit
+                    """
+                    Warning threshold for the maximum number of accepted routes.
+
+                    Subclass of AvdModel.
+                    """
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, limit: int | UndefinedType = Undefined, warning_limit: WarningLimit | UndefinedType = Undefined) -> None:
+                            """
+                            MaximumAcceptedRoutes.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                limit: Maximum number of routes (0 means unlimited) that can be accepted from the BGP neighbor.
+                                warning_limit:
+                                   Warning threshold for the maximum number of accepted routes.
+
+                                   Subclass of AvdModel.
 
                             """
 
@@ -56564,12 +58646,14 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     "passive": {"type": bool},
                     "remove_private_as": {"type": RemovePrivateAs},
                     "remove_private_as_ingress": {"type": RemovePrivateAsIngress},
+                    "received_attribute_discard": {"type": ReceivedAttributeDiscard},
                     "weight": {"type": int},
                     "local_as": {"type": str},
                     "as_path": {"type": AsPath},
                     "description": {"type": str},
                     "route_reflector_client": {"type": bool},
                     "ebgp_multihop": {"type": int},
+                    "ttl_maximum_hops": {"type": int},
                     "next_hop_peer": {"type": bool},
                     "next_hop_self": {"type": bool},
                     "shutdown": {"type": bool},
@@ -56581,6 +58665,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     "maximum_routes": {"type": int},
                     "maximum_routes_warning_limit": {"type": str},
                     "maximum_routes_warning_only": {"type": bool},
+                    "maximum_accepted_routes": {"type": MaximumAcceptedRoutes},
                     "allowas_in": {"type": AllowasIn},
                     "default_originate": {"type": DefaultOriginate},
                     "enforce_first_as": {"type": bool},
@@ -56614,6 +58699,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 """
                 remove_private_as_ingress: RemovePrivateAsIngress
                 """Subclass of AvdModel."""
+                received_attribute_discard: ReceivedAttributeDiscard
+                """
+                Received path attribute configuration.
+
+                Subclass of AvdModel.
+                """
                 weight: int | None
                 local_as: str | None
                 """
@@ -56632,6 +58723,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 route_reflector_client: bool | None
                 ebgp_multihop: int | None
                 """Time-to-live in range of hops."""
+                ttl_maximum_hops: int | None
+                """Maximum number of hops."""
                 next_hop_peer: bool | None
                 next_hop_self: bool | None
                 shutdown: bool | None
@@ -56657,6 +58750,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 maximum number of routes at which to warn ("<1-100> percent").
                 """
                 maximum_routes_warning_only: bool | None
+                maximum_accepted_routes: MaximumAcceptedRoutes
+                """Subclass of AvdModel."""
                 allowas_in: AllowasIn
                 """Subclass of AvdModel."""
                 default_originate: DefaultOriginate
@@ -56690,12 +58785,14 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         passive: bool | UndefinedType | None = Undefined,
                         remove_private_as: RemovePrivateAs | UndefinedType = Undefined,
                         remove_private_as_ingress: RemovePrivateAsIngress | UndefinedType = Undefined,
+                        received_attribute_discard: ReceivedAttributeDiscard | UndefinedType = Undefined,
                         weight: int | UndefinedType | None = Undefined,
                         local_as: str | UndefinedType | None = Undefined,
                         as_path: AsPath | UndefinedType = Undefined,
                         description: str | UndefinedType | None = Undefined,
                         route_reflector_client: bool | UndefinedType | None = Undefined,
                         ebgp_multihop: int | UndefinedType | None = Undefined,
+                        ttl_maximum_hops: int | UndefinedType | None = Undefined,
                         next_hop_peer: bool | UndefinedType | None = Undefined,
                         next_hop_self: bool | UndefinedType | None = Undefined,
                         shutdown: bool | UndefinedType | None = Undefined,
@@ -56707,6 +58804,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         maximum_routes: int | UndefinedType | None = Undefined,
                         maximum_routes_warning_limit: str | UndefinedType | None = Undefined,
                         maximum_routes_warning_only: bool | UndefinedType | None = Undefined,
+                        maximum_accepted_routes: MaximumAcceptedRoutes | UndefinedType = Undefined,
                         allowas_in: AllowasIn | UndefinedType = Undefined,
                         default_originate: DefaultOriginate | UndefinedType = Undefined,
                         enforce_first_as: bool | UndefinedType | None = Undefined,
@@ -56740,6 +58838,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                                Subclass of AvdModel.
                             remove_private_as_ingress: Subclass of AvdModel.
+                            received_attribute_discard:
+                               Received path attribute configuration.
+
+                               Subclass of AvdModel.
                             weight: weight
                             local_as:
                                BGP AS <1-4294967295> or AS number in asdot notation "<1-65535>.<0-65535>".
@@ -56753,6 +58855,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             description: description
                             route_reflector_client: route_reflector_client
                             ebgp_multihop: Time-to-live in range of hops.
+                            ttl_maximum_hops: Maximum number of hops.
                             next_hop_peer: next_hop_peer
                             next_hop_self: next_hop_self
                             shutdown: shutdown
@@ -56770,6 +58873,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                                Percentage of
                                maximum number of routes at which to warn ("<1-100> percent").
                             maximum_routes_warning_only: maximum_routes_warning_only
+                            maximum_accepted_routes: Subclass of AvdModel.
                             allowas_in: Subclass of AvdModel.
                             default_originate: Subclass of AvdModel.
                             enforce_first_as: Enforce the first AS in eBGP updates. EOS default is true.
@@ -65634,8 +67738,598 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
     class RouterOspfv3(AvdModel):
         """Subclass of AvdModel."""
 
+        class Lsa(AvdModel):
+            """Subclass of AvdModel."""
+
+            class IncidentCount(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"clear_timeout": {"type": int}, "limit": {"type": int}}
+                clear_timeout: int | None
+                """Minutes of not increasing the incident count before resetting the incident count."""
+                limit: int | None
+                """Limit maximum number of times the maximum number of LSAs can be reached."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, clear_timeout: int | UndefinedType | None = Undefined, limit: int | UndefinedType | None = Undefined) -> None:
+                        """
+                        IncidentCount.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            clear_timeout: Minutes of not increasing the incident count before resetting the incident count.
+                            limit: Limit maximum number of times the maximum number of LSAs can be reached.
+
+                        """
+
+            _fields: ClassVar[dict] = {
+                "limit": {"type": int},
+                "disabled_time": {"type": int},
+                "incident_count": {"type": IncidentCount},
+                "exceed_action_warn": {"type": bool},
+                "warning_limit": {"type": int},
+            }
+            limit: int
+            """Configure maximum number of LSAs permitted (0 for unlimited)."""
+            disabled_time: int | None
+            """Minutes to shut down the instance."""
+            incident_count: IncidentCount
+            """
+            Configure incident counting when the maximum number of LSAs is reached.
+
+            Subclass of AvdModel.
+            """
+            exceed_action_warn: bool | None
+            """
+            Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+            `incident_count` is set.
+            """
+            warning_limit: int | None
+            """Percentage of maximum number of LSAs to reach before warning."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    limit: int | UndefinedType = Undefined,
+                    disabled_time: int | UndefinedType | None = Undefined,
+                    incident_count: IncidentCount | UndefinedType = Undefined,
+                    exceed_action_warn: bool | UndefinedType | None = Undefined,
+                    warning_limit: int | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    Lsa.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        limit: Configure maximum number of LSAs permitted (0 for unlimited).
+                        disabled_time: Minutes to shut down the instance.
+                        incident_count:
+                           Configure incident counting when the maximum number of LSAs is reached.
+
+                           Subclass of AvdModel.
+                        exceed_action_warn:
+                           Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                           `incident_count` is set.
+                        warning_limit: Percentage of maximum number of LSAs to reach before warning.
+
+                    """
+
+        class Timers(AvdModel):
+            """Subclass of AvdModel."""
+
+            class Spf(AvdModel):
+                """Subclass of AvdModel."""
+
+                class Delay(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    _fields: ClassVar[dict] = {"initial": {"type": int}, "min_hold_time": {"type": int}, "max_wait_time": {"type": int}}
+                    initial: int
+                    """Initial SPF schedule delay in msecs."""
+                    min_hold_time: int
+                    """Min Hold time between two SPFs in msecs."""
+                    max_wait_time: int
+                    """Max wait time between two SPFs in msecs."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(
+                            self,
+                            *,
+                            initial: int | UndefinedType = Undefined,
+                            min_hold_time: int | UndefinedType = Undefined,
+                            max_wait_time: int | UndefinedType = Undefined,
+                        ) -> None:
+                            """
+                            Delay.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                initial: Initial SPF schedule delay in msecs.
+                                min_hold_time: Min Hold time between two SPFs in msecs.
+                                max_wait_time: Max wait time between two SPFs in msecs.
+
+                            """
+
+                _fields: ClassVar[dict] = {"delay": {"type": Delay}}
+                delay: Delay
+                """Subclass of AvdModel."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, delay: Delay | UndefinedType = Undefined) -> None:
+                        """
+                        Spf.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            delay: Subclass of AvdModel.
+
+                        """
+
+            class Lsa(AvdModel):
+                """Subclass of AvdModel."""
+
+                class Rx(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    _fields: ClassVar[dict] = {"min_interval": {"type": int}}
+                    min_interval: int
+                    """Min interval in msecs between accepting the same LSA."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, min_interval: int | UndefinedType = Undefined) -> None:
+                            """
+                            Rx.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                min_interval: Min interval in msecs between accepting the same LSA.
+
+                            """
+
+                class Tx(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class Delay(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {"initial": {"type": int}, "min": {"type": int}, "max": {"type": int}}
+                        initial: int
+                        """Delay to generate first occurrence of LSA in msecs."""
+                        min: int
+                        """Min delay between originating the same LSA in msecs."""
+                        max: int
+                        """Maximum delay between originating the same LSA in msecs."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self, *, initial: int | UndefinedType = Undefined, min: int | UndefinedType = Undefined, max: int | UndefinedType = Undefined
+                            ) -> None:
+                                """
+                                Delay.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    initial: Delay to generate first occurrence of LSA in msecs.
+                                    min: Min delay between originating the same LSA in msecs.
+                                    max: Maximum delay between originating the same LSA in msecs.
+
+                                """
+
+                    _fields: ClassVar[dict] = {"delay": {"type": Delay}}
+                    delay: Delay
+                    """Subclass of AvdModel."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, delay: Delay | UndefinedType = Undefined) -> None:
+                            """
+                            Tx.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                delay: Subclass of AvdModel.
+
+                            """
+
+                _fields: ClassVar[dict] = {"rx": {"type": Rx}, "tx": {"type": Tx}}
+                rx: Rx
+                """
+                Configure OSPFv3 LSA receiving timers.
+
+                Subclass of AvdModel.
+                """
+                tx: Tx
+                """
+                Configure OSPFv3 LSA transmission timers.
+
+                Subclass of AvdModel.
+                """
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, rx: Rx | UndefinedType = Undefined, tx: Tx | UndefinedType = Undefined) -> None:
+                        """
+                        Lsa.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            rx:
+                               Configure OSPFv3 LSA receiving timers.
+
+                               Subclass of AvdModel.
+                            tx:
+                               Configure OSPFv3 LSA transmission timers.
+
+                               Subclass of AvdModel.
+
+                        """
+
+            _fields: ClassVar[dict] = {"spf": {"type": Spf}, "lsa": {"type": Lsa}}
+            spf: Spf
+            """Subclass of AvdModel."""
+            lsa: Lsa
+            """Subclass of AvdModel."""
+
+            if TYPE_CHECKING:
+
+                def __init__(self, *, spf: Spf | UndefinedType = Undefined, lsa: Lsa | UndefinedType = Undefined) -> None:
+                    """
+                    Timers.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        spf: Subclass of AvdModel.
+                        lsa: Subclass of AvdModel.
+
+                    """
+
+        class GracefulRestart(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"enabled": {"type": bool}, "grace_period": {"type": int}}
+            enabled: bool
+            grace_period: int | None
+            """Specify maximum time in seconds to wait for graceful-restart to complete."""
+
+            if TYPE_CHECKING:
+
+                def __init__(self, *, enabled: bool | UndefinedType = Undefined, grace_period: int | UndefinedType | None = Undefined) -> None:
+                    """
+                    GracefulRestart.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        enabled: enabled
+                        grace_period: Specify maximum time in seconds to wait for graceful-restart to complete.
+
+                    """
+
         class AddressFamilyIpv4(AvdModel):
             """Subclass of AvdModel."""
+
+            class Lsa(AvdModel):
+                """Subclass of AvdModel."""
+
+                class IncidentCount(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    _fields: ClassVar[dict] = {"clear_timeout": {"type": int}, "limit": {"type": int}}
+                    clear_timeout: int | None
+                    """Minutes of not increasing the incident count before resetting the incident count."""
+                    limit: int | None
+                    """Limit maximum number of times the maximum number of LSAs can be reached."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, clear_timeout: int | UndefinedType | None = Undefined, limit: int | UndefinedType | None = Undefined) -> None:
+                            """
+                            IncidentCount.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                clear_timeout: Minutes of not increasing the incident count before resetting the incident count.
+                                limit: Limit maximum number of times the maximum number of LSAs can be reached.
+
+                            """
+
+                _fields: ClassVar[dict] = {
+                    "limit": {"type": int},
+                    "disabled_time": {"type": int},
+                    "incident_count": {"type": IncidentCount},
+                    "exceed_action_warn": {"type": bool},
+                    "warning_limit": {"type": int},
+                }
+                limit: int
+                """Configure maximum number of LSAs permitted (0 for unlimited)."""
+                disabled_time: int | None
+                """Minutes to shut down the instance."""
+                incident_count: IncidentCount
+                """
+                Configure incident counting when the maximum number of LSAs is reached.
+
+                Subclass of AvdModel.
+                """
+                exceed_action_warn: bool | None
+                """
+                Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                `incident_count` is set.
+                """
+                warning_limit: int | None
+                """Percentage of maximum number of LSAs to reach before warning."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        limit: int | UndefinedType = Undefined,
+                        disabled_time: int | UndefinedType | None = Undefined,
+                        incident_count: IncidentCount | UndefinedType = Undefined,
+                        exceed_action_warn: bool | UndefinedType | None = Undefined,
+                        warning_limit: int | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        Lsa.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            limit: Configure maximum number of LSAs permitted (0 for unlimited).
+                            disabled_time: Minutes to shut down the instance.
+                            incident_count:
+                               Configure incident counting when the maximum number of LSAs is reached.
+
+                               Subclass of AvdModel.
+                            exceed_action_warn:
+                               Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                               `incident_count` is set.
+                            warning_limit: Percentage of maximum number of LSAs to reach before warning.
+
+                        """
+
+            class Timers(AvdModel):
+                """Subclass of AvdModel."""
+
+                class Spf(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class Delay(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {"initial": {"type": int}, "min_hold_time": {"type": int}, "max_wait_time": {"type": int}}
+                        initial: int
+                        """Initial SPF schedule delay in msecs."""
+                        min_hold_time: int
+                        """Min Hold time between two SPFs in msecs."""
+                        max_wait_time: int
+                        """Max wait time between two SPFs in msecs."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                initial: int | UndefinedType = Undefined,
+                                min_hold_time: int | UndefinedType = Undefined,
+                                max_wait_time: int | UndefinedType = Undefined,
+                            ) -> None:
+                                """
+                                Delay.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    initial: Initial SPF schedule delay in msecs.
+                                    min_hold_time: Min Hold time between two SPFs in msecs.
+                                    max_wait_time: Max wait time between two SPFs in msecs.
+
+                                """
+
+                    _fields: ClassVar[dict] = {"delay": {"type": Delay}}
+                    delay: Delay
+                    """Subclass of AvdModel."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, delay: Delay | UndefinedType = Undefined) -> None:
+                            """
+                            Spf.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                delay: Subclass of AvdModel.
+
+                            """
+
+                class Lsa(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class Rx(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {"min_interval": {"type": int}}
+                        min_interval: int
+                        """Min interval in msecs between accepting the same LSA."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, min_interval: int | UndefinedType = Undefined) -> None:
+                                """
+                                Rx.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    min_interval: Min interval in msecs between accepting the same LSA.
+
+                                """
+
+                    class Tx(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        class Delay(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            _fields: ClassVar[dict] = {"initial": {"type": int}, "min": {"type": int}, "max": {"type": int}}
+                            initial: int
+                            """Delay to generate first occurrence of LSA in msecs."""
+                            min: int
+                            """Min delay between originating the same LSA in msecs."""
+                            max: int
+                            """Maximum delay between originating the same LSA in msecs."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(
+                                    self,
+                                    *,
+                                    initial: int | UndefinedType = Undefined,
+                                    min: int | UndefinedType = Undefined,
+                                    max: int | UndefinedType = Undefined,
+                                ) -> None:
+                                    """
+                                    Delay.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        initial: Delay to generate first occurrence of LSA in msecs.
+                                        min: Min delay between originating the same LSA in msecs.
+                                        max: Maximum delay between originating the same LSA in msecs.
+
+                                    """
+
+                        _fields: ClassVar[dict] = {"delay": {"type": Delay}}
+                        delay: Delay
+                        """Subclass of AvdModel."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, delay: Delay | UndefinedType = Undefined) -> None:
+                                """
+                                Tx.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    delay: Subclass of AvdModel.
+
+                                """
+
+                    _fields: ClassVar[dict] = {"rx": {"type": Rx}, "tx": {"type": Tx}}
+                    rx: Rx
+                    """
+                    Configure OSPFv3 LSA receiving timers.
+
+                    Subclass of AvdModel.
+                    """
+                    tx: Tx
+                    """
+                    Configure OSPFv3 LSA transmission timers.
+
+                    Subclass of AvdModel.
+                    """
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, rx: Rx | UndefinedType = Undefined, tx: Tx | UndefinedType = Undefined) -> None:
+                            """
+                            Lsa.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                rx:
+                                   Configure OSPFv3 LSA receiving timers.
+
+                                   Subclass of AvdModel.
+                                tx:
+                                   Configure OSPFv3 LSA transmission timers.
+
+                                   Subclass of AvdModel.
+
+                            """
+
+                _fields: ClassVar[dict] = {"spf": {"type": Spf}, "lsa": {"type": Lsa}}
+                spf: Spf
+                """Subclass of AvdModel."""
+                lsa: Lsa
+                """Subclass of AvdModel."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, spf: Spf | UndefinedType = Undefined, lsa: Lsa | UndefinedType = Undefined) -> None:
+                        """
+                        Timers.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            spf: Subclass of AvdModel.
+                            lsa: Subclass of AvdModel.
+
+                        """
+
+            class GracefulRestart(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"enabled": {"type": bool}, "grace_period": {"type": int}}
+                enabled: bool
+                grace_period: int | None
+                """Specify maximum time in seconds to wait for graceful-restart to complete."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, enabled: bool | UndefinedType = Undefined, grace_period: int | UndefinedType | None = Undefined) -> None:
+                        """
+                        GracefulRestart.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            enabled: enabled
+                            grace_period: Specify maximum time in seconds to wait for graceful-restart to complete.
+
+                        """
 
             class Redistribute(AvdModel):
                 """Subclass of AvdModel."""
@@ -65938,17 +68632,43 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             _fields: ClassVar[dict] = {
                 "enabled": {"type": bool},
                 "router_id": {"type": str},
+                "bfd_default": {"type": bool},
+                "bfd_adjacency_state_any": {"type": bool},
                 "passive_interface_default": {"type": bool},
                 "auto_cost_reference_bandwidth": {"type": int},
+                "lsa": {"type": Lsa},
+                "timers": {"type": Timers},
+                "graceful_restart": {"type": GracefulRestart},
+                "graceful_restart_helper": {"type": bool},
                 "redistribute": {"type": Redistribute},
             }
             enabled: bool
             """Activate the address family."""
             router_id: str | None
             """32-bit OSPF router ID as an IP address."""
+            bfd_default: bool | None
+            """Enable BFD for this OSPFv3 address family."""
+            bfd_adjacency_state_any: bool | None
+            """Allow BFD sessions to be established in any OSPFv3 adjacency state for this address family."""
             passive_interface_default: bool | None
             auto_cost_reference_bandwidth: int | None
             """Reference bandwidth in Mbps."""
+            lsa: Lsa
+            """
+            Configure OSPFv3 LSA limits for this address family.
+
+            Subclass of AvdModel.
+            """
+            timers: Timers
+            """Subclass of AvdModel."""
+            graceful_restart: GracefulRestart
+            """Subclass of AvdModel."""
+            graceful_restart_helper: bool | None
+            """
+            Enable or disable graceful-restart helper for this OSPFv3 address family.
+            If the router-level
+            setting is also provided, this setting takes precedence when the address family is enabled.
+            """
             redistribute: Redistribute
             """
             Redistribute routes into OSPFv3.
@@ -65963,8 +68683,14 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     *,
                     enabled: bool | UndefinedType = Undefined,
                     router_id: str | UndefinedType | None = Undefined,
+                    bfd_default: bool | UndefinedType | None = Undefined,
+                    bfd_adjacency_state_any: bool | UndefinedType | None = Undefined,
                     passive_interface_default: bool | UndefinedType | None = Undefined,
                     auto_cost_reference_bandwidth: int | UndefinedType | None = Undefined,
+                    lsa: Lsa | UndefinedType = Undefined,
+                    timers: Timers | UndefinedType = Undefined,
+                    graceful_restart: GracefulRestart | UndefinedType = Undefined,
+                    graceful_restart_helper: bool | UndefinedType | None = Undefined,
                     redistribute: Redistribute | UndefinedType = Undefined,
                 ) -> None:
                     """
@@ -65976,8 +68702,20 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     Args:
                         enabled: Activate the address family.
                         router_id: 32-bit OSPF router ID as an IP address.
+                        bfd_default: Enable BFD for this OSPFv3 address family.
+                        bfd_adjacency_state_any: Allow BFD sessions to be established in any OSPFv3 adjacency state for this address family.
                         passive_interface_default: passive_interface_default
                         auto_cost_reference_bandwidth: Reference bandwidth in Mbps.
+                        lsa:
+                           Configure OSPFv3 LSA limits for this address family.
+
+                           Subclass of AvdModel.
+                        timers: Subclass of AvdModel.
+                        graceful_restart: Subclass of AvdModel.
+                        graceful_restart_helper:
+                           Enable or disable graceful-restart helper for this OSPFv3 address family.
+                           If the router-level
+                           setting is also provided, this setting takes precedence when the address family is enabled.
                         redistribute:
                            Redistribute routes into OSPFv3.
 
@@ -66313,12 +69051,315 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                         """
 
+            class Lsa(AvdModel):
+                """Subclass of AvdModel."""
+
+                class IncidentCount(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    _fields: ClassVar[dict] = {"clear_timeout": {"type": int}, "limit": {"type": int}}
+                    clear_timeout: int | None
+                    """Minutes of not increasing the incident count before resetting the incident count."""
+                    limit: int | None
+                    """Limit maximum number of times the maximum number of LSAs can be reached."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, clear_timeout: int | UndefinedType | None = Undefined, limit: int | UndefinedType | None = Undefined) -> None:
+                            """
+                            IncidentCount.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                clear_timeout: Minutes of not increasing the incident count before resetting the incident count.
+                                limit: Limit maximum number of times the maximum number of LSAs can be reached.
+
+                            """
+
+                _fields: ClassVar[dict] = {
+                    "limit": {"type": int},
+                    "disabled_time": {"type": int},
+                    "incident_count": {"type": IncidentCount},
+                    "exceed_action_warn": {"type": bool},
+                    "warning_limit": {"type": int},
+                }
+                limit: int
+                """Configure maximum number of LSAs permitted (0 for unlimited)."""
+                disabled_time: int | None
+                """Minutes to shut down the instance."""
+                incident_count: IncidentCount
+                """
+                Configure incident counting when the maximum number of LSAs is reached.
+
+                Subclass of AvdModel.
+                """
+                exceed_action_warn: bool | None
+                """
+                Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                `incident_count` is set.
+                """
+                warning_limit: int | None
+                """Percentage of maximum number of LSAs to reach before warning."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        limit: int | UndefinedType = Undefined,
+                        disabled_time: int | UndefinedType | None = Undefined,
+                        incident_count: IncidentCount | UndefinedType = Undefined,
+                        exceed_action_warn: bool | UndefinedType | None = Undefined,
+                        warning_limit: int | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        Lsa.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            limit: Configure maximum number of LSAs permitted (0 for unlimited).
+                            disabled_time: Minutes to shut down the instance.
+                            incident_count:
+                               Configure incident counting when the maximum number of LSAs is reached.
+
+                               Subclass of AvdModel.
+                            exceed_action_warn:
+                               Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                               `incident_count` is set.
+                            warning_limit: Percentage of maximum number of LSAs to reach before warning.
+
+                        """
+
+            class Timers(AvdModel):
+                """Subclass of AvdModel."""
+
+                class Spf(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class Delay(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {"initial": {"type": int}, "min_hold_time": {"type": int}, "max_wait_time": {"type": int}}
+                        initial: int
+                        """Initial SPF schedule delay in msecs."""
+                        min_hold_time: int
+                        """Min Hold time between two SPFs in msecs."""
+                        max_wait_time: int
+                        """Max wait time between two SPFs in msecs."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                initial: int | UndefinedType = Undefined,
+                                min_hold_time: int | UndefinedType = Undefined,
+                                max_wait_time: int | UndefinedType = Undefined,
+                            ) -> None:
+                                """
+                                Delay.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    initial: Initial SPF schedule delay in msecs.
+                                    min_hold_time: Min Hold time between two SPFs in msecs.
+                                    max_wait_time: Max wait time between two SPFs in msecs.
+
+                                """
+
+                    _fields: ClassVar[dict] = {"delay": {"type": Delay}}
+                    delay: Delay
+                    """Subclass of AvdModel."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, delay: Delay | UndefinedType = Undefined) -> None:
+                            """
+                            Spf.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                delay: Subclass of AvdModel.
+
+                            """
+
+                class Lsa(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class Rx(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {"min_interval": {"type": int}}
+                        min_interval: int
+                        """Min interval in msecs between accepting the same LSA."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, min_interval: int | UndefinedType = Undefined) -> None:
+                                """
+                                Rx.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    min_interval: Min interval in msecs between accepting the same LSA.
+
+                                """
+
+                    class Tx(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        class Delay(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            _fields: ClassVar[dict] = {"initial": {"type": int}, "min": {"type": int}, "max": {"type": int}}
+                            initial: int
+                            """Delay to generate first occurrence of LSA in msecs."""
+                            min: int
+                            """Min delay between originating the same LSA in msecs."""
+                            max: int
+                            """Maximum delay between originating the same LSA in msecs."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(
+                                    self,
+                                    *,
+                                    initial: int | UndefinedType = Undefined,
+                                    min: int | UndefinedType = Undefined,
+                                    max: int | UndefinedType = Undefined,
+                                ) -> None:
+                                    """
+                                    Delay.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        initial: Delay to generate first occurrence of LSA in msecs.
+                                        min: Min delay between originating the same LSA in msecs.
+                                        max: Maximum delay between originating the same LSA in msecs.
+
+                                    """
+
+                        _fields: ClassVar[dict] = {"delay": {"type": Delay}}
+                        delay: Delay
+                        """Subclass of AvdModel."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, delay: Delay | UndefinedType = Undefined) -> None:
+                                """
+                                Tx.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    delay: Subclass of AvdModel.
+
+                                """
+
+                    _fields: ClassVar[dict] = {"rx": {"type": Rx}, "tx": {"type": Tx}}
+                    rx: Rx
+                    """
+                    Configure OSPFv3 LSA receiving timers.
+
+                    Subclass of AvdModel.
+                    """
+                    tx: Tx
+                    """
+                    Configure OSPFv3 LSA transmission timers.
+
+                    Subclass of AvdModel.
+                    """
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, rx: Rx | UndefinedType = Undefined, tx: Tx | UndefinedType = Undefined) -> None:
+                            """
+                            Lsa.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                rx:
+                                   Configure OSPFv3 LSA receiving timers.
+
+                                   Subclass of AvdModel.
+                                tx:
+                                   Configure OSPFv3 LSA transmission timers.
+
+                                   Subclass of AvdModel.
+
+                            """
+
+                _fields: ClassVar[dict] = {"spf": {"type": Spf}, "lsa": {"type": Lsa}}
+                spf: Spf
+                """Subclass of AvdModel."""
+                lsa: Lsa
+                """Subclass of AvdModel."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, spf: Spf | UndefinedType = Undefined, lsa: Lsa | UndefinedType = Undefined) -> None:
+                        """
+                        Timers.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            spf: Subclass of AvdModel.
+                            lsa: Subclass of AvdModel.
+
+                        """
+
+            class GracefulRestart(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"enabled": {"type": bool}, "grace_period": {"type": int}}
+                enabled: bool
+                grace_period: int | None
+                """Specify maximum time in seconds to wait for graceful-restart to complete."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, enabled: bool | UndefinedType = Undefined, grace_period: int | UndefinedType | None = Undefined) -> None:
+                        """
+                        GracefulRestart.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            enabled: enabled
+                            grace_period: Specify maximum time in seconds to wait for graceful-restart to complete.
+
+                        """
+
             _fields: ClassVar[dict] = {
                 "redistribute": {"type": Redistribute},
                 "enabled": {"type": bool},
                 "router_id": {"type": str},
+                "bfd_default": {"type": bool},
+                "bfd_adjacency_state_any": {"type": bool},
                 "passive_interface_default": {"type": bool},
                 "auto_cost_reference_bandwidth": {"type": int},
+                "lsa": {"type": Lsa},
+                "timers": {"type": Timers},
+                "graceful_restart": {"type": GracefulRestart},
+                "graceful_restart_helper": {"type": bool},
             }
             redistribute: Redistribute
             """
@@ -66330,9 +69371,29 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             """Activate the address family."""
             router_id: str | None
             """32-bit OSPF router ID as an IP address."""
+            bfd_default: bool | None
+            """Enable BFD for this OSPFv3 address family."""
+            bfd_adjacency_state_any: bool | None
+            """Allow BFD sessions to be established in any OSPFv3 adjacency state for this address family."""
             passive_interface_default: bool | None
             auto_cost_reference_bandwidth: int | None
             """Reference bandwidth in Mbps."""
+            lsa: Lsa
+            """
+            Configure OSPFv3 LSA limits for this address family.
+
+            Subclass of AvdModel.
+            """
+            timers: Timers
+            """Subclass of AvdModel."""
+            graceful_restart: GracefulRestart
+            """Subclass of AvdModel."""
+            graceful_restart_helper: bool | None
+            """
+            Enable or disable graceful-restart helper for this OSPFv3 address family.
+            If the router-level
+            setting is also provided, this setting takes precedence when the address family is enabled.
+            """
 
             if TYPE_CHECKING:
 
@@ -66342,8 +69403,14 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     redistribute: Redistribute | UndefinedType = Undefined,
                     enabled: bool | UndefinedType = Undefined,
                     router_id: str | UndefinedType | None = Undefined,
+                    bfd_default: bool | UndefinedType | None = Undefined,
+                    bfd_adjacency_state_any: bool | UndefinedType | None = Undefined,
                     passive_interface_default: bool | UndefinedType | None = Undefined,
                     auto_cost_reference_bandwidth: int | UndefinedType | None = Undefined,
+                    lsa: Lsa | UndefinedType = Undefined,
+                    timers: Timers | UndefinedType = Undefined,
+                    graceful_restart: GracefulRestart | UndefinedType = Undefined,
+                    graceful_restart_helper: bool | UndefinedType | None = Undefined,
                 ) -> None:
                     """
                     AddressFamilyIpv6.
@@ -66358,16 +69425,622 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                            Subclass of AvdModel.
                         enabled: Activate the address family.
                         router_id: 32-bit OSPF router ID as an IP address.
+                        bfd_default: Enable BFD for this OSPFv3 address family.
+                        bfd_adjacency_state_any: Allow BFD sessions to be established in any OSPFv3 adjacency state for this address family.
                         passive_interface_default: passive_interface_default
                         auto_cost_reference_bandwidth: Reference bandwidth in Mbps.
+                        lsa:
+                           Configure OSPFv3 LSA limits for this address family.
+
+                           Subclass of AvdModel.
+                        timers: Subclass of AvdModel.
+                        graceful_restart: Subclass of AvdModel.
+                        graceful_restart_helper:
+                           Enable or disable graceful-restart helper for this OSPFv3 address family.
+                           If the router-level
+                           setting is also provided, this setting takes precedence when the address family is enabled.
 
                     """
 
         class VrfsItem(AvdModel):
             """Subclass of AvdModel."""
 
+            class Lsa(AvdModel):
+                """Subclass of AvdModel."""
+
+                class IncidentCount(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    _fields: ClassVar[dict] = {"clear_timeout": {"type": int}, "limit": {"type": int}}
+                    clear_timeout: int | None
+                    """Minutes of not increasing the incident count before resetting the incident count."""
+                    limit: int | None
+                    """Limit maximum number of times the maximum number of LSAs can be reached."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, clear_timeout: int | UndefinedType | None = Undefined, limit: int | UndefinedType | None = Undefined) -> None:
+                            """
+                            IncidentCount.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                clear_timeout: Minutes of not increasing the incident count before resetting the incident count.
+                                limit: Limit maximum number of times the maximum number of LSAs can be reached.
+
+                            """
+
+                _fields: ClassVar[dict] = {
+                    "limit": {"type": int},
+                    "disabled_time": {"type": int},
+                    "incident_count": {"type": IncidentCount},
+                    "exceed_action_warn": {"type": bool},
+                    "warning_limit": {"type": int},
+                }
+                limit: int
+                """Configure maximum number of LSAs permitted (0 for unlimited)."""
+                disabled_time: int | None
+                """Minutes to shut down the instance."""
+                incident_count: IncidentCount
+                """
+                Configure incident counting when the maximum number of LSAs is reached.
+
+                Subclass of AvdModel.
+                """
+                exceed_action_warn: bool | None
+                """
+                Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                `incident_count` is set.
+                """
+                warning_limit: int | None
+                """Percentage of maximum number of LSAs to reach before warning."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        limit: int | UndefinedType = Undefined,
+                        disabled_time: int | UndefinedType | None = Undefined,
+                        incident_count: IncidentCount | UndefinedType = Undefined,
+                        exceed_action_warn: bool | UndefinedType | None = Undefined,
+                        warning_limit: int | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        Lsa.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            limit: Configure maximum number of LSAs permitted (0 for unlimited).
+                            disabled_time: Minutes to shut down the instance.
+                            incident_count:
+                               Configure incident counting when the maximum number of LSAs is reached.
+
+                               Subclass of AvdModel.
+                            exceed_action_warn:
+                               Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                               `incident_count` is set.
+                            warning_limit: Percentage of maximum number of LSAs to reach before warning.
+
+                        """
+
+            class Timers(AvdModel):
+                """Subclass of AvdModel."""
+
+                class Spf(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class Delay(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {"initial": {"type": int}, "min_hold_time": {"type": int}, "max_wait_time": {"type": int}}
+                        initial: int
+                        """Initial SPF schedule delay in msecs."""
+                        min_hold_time: int
+                        """Min Hold time between two SPFs in msecs."""
+                        max_wait_time: int
+                        """Max wait time between two SPFs in msecs."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                initial: int | UndefinedType = Undefined,
+                                min_hold_time: int | UndefinedType = Undefined,
+                                max_wait_time: int | UndefinedType = Undefined,
+                            ) -> None:
+                                """
+                                Delay.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    initial: Initial SPF schedule delay in msecs.
+                                    min_hold_time: Min Hold time between two SPFs in msecs.
+                                    max_wait_time: Max wait time between two SPFs in msecs.
+
+                                """
+
+                    _fields: ClassVar[dict] = {"delay": {"type": Delay}}
+                    delay: Delay
+                    """Subclass of AvdModel."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, delay: Delay | UndefinedType = Undefined) -> None:
+                            """
+                            Spf.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                delay: Subclass of AvdModel.
+
+                            """
+
+                class Lsa(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class Rx(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {"min_interval": {"type": int}}
+                        min_interval: int
+                        """Min interval in msecs between accepting the same LSA."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, min_interval: int | UndefinedType = Undefined) -> None:
+                                """
+                                Rx.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    min_interval: Min interval in msecs between accepting the same LSA.
+
+                                """
+
+                    class Tx(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        class Delay(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            _fields: ClassVar[dict] = {"initial": {"type": int}, "min": {"type": int}, "max": {"type": int}}
+                            initial: int
+                            """Delay to generate first occurrence of LSA in msecs."""
+                            min: int
+                            """Min delay between originating the same LSA in msecs."""
+                            max: int
+                            """Maximum delay between originating the same LSA in msecs."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(
+                                    self,
+                                    *,
+                                    initial: int | UndefinedType = Undefined,
+                                    min: int | UndefinedType = Undefined,
+                                    max: int | UndefinedType = Undefined,
+                                ) -> None:
+                                    """
+                                    Delay.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        initial: Delay to generate first occurrence of LSA in msecs.
+                                        min: Min delay between originating the same LSA in msecs.
+                                        max: Maximum delay between originating the same LSA in msecs.
+
+                                    """
+
+                        _fields: ClassVar[dict] = {"delay": {"type": Delay}}
+                        delay: Delay
+                        """Subclass of AvdModel."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, delay: Delay | UndefinedType = Undefined) -> None:
+                                """
+                                Tx.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    delay: Subclass of AvdModel.
+
+                                """
+
+                    _fields: ClassVar[dict] = {"rx": {"type": Rx}, "tx": {"type": Tx}}
+                    rx: Rx
+                    """
+                    Configure OSPFv3 LSA receiving timers.
+
+                    Subclass of AvdModel.
+                    """
+                    tx: Tx
+                    """
+                    Configure OSPFv3 LSA transmission timers.
+
+                    Subclass of AvdModel.
+                    """
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, rx: Rx | UndefinedType = Undefined, tx: Tx | UndefinedType = Undefined) -> None:
+                            """
+                            Lsa.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                rx:
+                                   Configure OSPFv3 LSA receiving timers.
+
+                                   Subclass of AvdModel.
+                                tx:
+                                   Configure OSPFv3 LSA transmission timers.
+
+                                   Subclass of AvdModel.
+
+                            """
+
+                _fields: ClassVar[dict] = {"spf": {"type": Spf}, "lsa": {"type": Lsa}}
+                spf: Spf
+                """Subclass of AvdModel."""
+                lsa: Lsa
+                """Subclass of AvdModel."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, spf: Spf | UndefinedType = Undefined, lsa: Lsa | UndefinedType = Undefined) -> None:
+                        """
+                        Timers.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            spf: Subclass of AvdModel.
+                            lsa: Subclass of AvdModel.
+
+                        """
+
+            class GracefulRestart(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"enabled": {"type": bool}, "grace_period": {"type": int}}
+                enabled: bool
+                grace_period: int | None
+                """Specify maximum time in seconds to wait for graceful-restart to complete."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, enabled: bool | UndefinedType = Undefined, grace_period: int | UndefinedType | None = Undefined) -> None:
+                        """
+                        GracefulRestart.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            enabled: enabled
+                            grace_period: Specify maximum time in seconds to wait for graceful-restart to complete.
+
+                        """
+
             class AddressFamilyIpv4(AvdModel):
                 """Subclass of AvdModel."""
+
+                class Lsa(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class IncidentCount(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {"clear_timeout": {"type": int}, "limit": {"type": int}}
+                        clear_timeout: int | None
+                        """Minutes of not increasing the incident count before resetting the incident count."""
+                        limit: int | None
+                        """Limit maximum number of times the maximum number of LSAs can be reached."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, clear_timeout: int | UndefinedType | None = Undefined, limit: int | UndefinedType | None = Undefined) -> None:
+                                """
+                                IncidentCount.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    clear_timeout: Minutes of not increasing the incident count before resetting the incident count.
+                                    limit: Limit maximum number of times the maximum number of LSAs can be reached.
+
+                                """
+
+                    _fields: ClassVar[dict] = {
+                        "limit": {"type": int},
+                        "disabled_time": {"type": int},
+                        "incident_count": {"type": IncidentCount},
+                        "exceed_action_warn": {"type": bool},
+                        "warning_limit": {"type": int},
+                    }
+                    limit: int
+                    """Configure maximum number of LSAs permitted (0 for unlimited)."""
+                    disabled_time: int | None
+                    """Minutes to shut down the instance."""
+                    incident_count: IncidentCount
+                    """
+                    Configure incident counting when the maximum number of LSAs is reached.
+
+                    Subclass of AvdModel.
+                    """
+                    exceed_action_warn: bool | None
+                    """
+                    Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                    `incident_count` is set.
+                    """
+                    warning_limit: int | None
+                    """Percentage of maximum number of LSAs to reach before warning."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(
+                            self,
+                            *,
+                            limit: int | UndefinedType = Undefined,
+                            disabled_time: int | UndefinedType | None = Undefined,
+                            incident_count: IncidentCount | UndefinedType = Undefined,
+                            exceed_action_warn: bool | UndefinedType | None = Undefined,
+                            warning_limit: int | UndefinedType | None = Undefined,
+                        ) -> None:
+                            """
+                            Lsa.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                limit: Configure maximum number of LSAs permitted (0 for unlimited).
+                                disabled_time: Minutes to shut down the instance.
+                                incident_count:
+                                   Configure incident counting when the maximum number of LSAs is reached.
+
+                                   Subclass of AvdModel.
+                                exceed_action_warn:
+                                   Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                                   `incident_count` is set.
+                                warning_limit: Percentage of maximum number of LSAs to reach before warning.
+
+                            """
+
+                class Timers(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class Spf(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        class Delay(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            _fields: ClassVar[dict] = {"initial": {"type": int}, "min_hold_time": {"type": int}, "max_wait_time": {"type": int}}
+                            initial: int
+                            """Initial SPF schedule delay in msecs."""
+                            min_hold_time: int
+                            """Min Hold time between two SPFs in msecs."""
+                            max_wait_time: int
+                            """Max wait time between two SPFs in msecs."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(
+                                    self,
+                                    *,
+                                    initial: int | UndefinedType = Undefined,
+                                    min_hold_time: int | UndefinedType = Undefined,
+                                    max_wait_time: int | UndefinedType = Undefined,
+                                ) -> None:
+                                    """
+                                    Delay.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        initial: Initial SPF schedule delay in msecs.
+                                        min_hold_time: Min Hold time between two SPFs in msecs.
+                                        max_wait_time: Max wait time between two SPFs in msecs.
+
+                                    """
+
+                        _fields: ClassVar[dict] = {"delay": {"type": Delay}}
+                        delay: Delay
+                        """Subclass of AvdModel."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, delay: Delay | UndefinedType = Undefined) -> None:
+                                """
+                                Spf.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    delay: Subclass of AvdModel.
+
+                                """
+
+                    class Lsa(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        class Rx(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            _fields: ClassVar[dict] = {"min_interval": {"type": int}}
+                            min_interval: int
+                            """Min interval in msecs between accepting the same LSA."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(self, *, min_interval: int | UndefinedType = Undefined) -> None:
+                                    """
+                                    Rx.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        min_interval: Min interval in msecs between accepting the same LSA.
+
+                                    """
+
+                        class Tx(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            class Delay(AvdModel):
+                                """Subclass of AvdModel."""
+
+                                _fields: ClassVar[dict] = {"initial": {"type": int}, "min": {"type": int}, "max": {"type": int}}
+                                initial: int
+                                """Delay to generate first occurrence of LSA in msecs."""
+                                min: int
+                                """Min delay between originating the same LSA in msecs."""
+                                max: int
+                                """Maximum delay between originating the same LSA in msecs."""
+
+                                if TYPE_CHECKING:
+
+                                    def __init__(
+                                        self,
+                                        *,
+                                        initial: int | UndefinedType = Undefined,
+                                        min: int | UndefinedType = Undefined,
+                                        max: int | UndefinedType = Undefined,
+                                    ) -> None:
+                                        """
+                                        Delay.
+
+
+                                        Subclass of AvdModel.
+
+                                        Args:
+                                            initial: Delay to generate first occurrence of LSA in msecs.
+                                            min: Min delay between originating the same LSA in msecs.
+                                            max: Maximum delay between originating the same LSA in msecs.
+
+                                        """
+
+                            _fields: ClassVar[dict] = {"delay": {"type": Delay}}
+                            delay: Delay
+                            """Subclass of AvdModel."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(self, *, delay: Delay | UndefinedType = Undefined) -> None:
+                                    """
+                                    Tx.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        delay: Subclass of AvdModel.
+
+                                    """
+
+                        _fields: ClassVar[dict] = {"rx": {"type": Rx}, "tx": {"type": Tx}}
+                        rx: Rx
+                        """
+                        Configure OSPFv3 LSA receiving timers.
+
+                        Subclass of AvdModel.
+                        """
+                        tx: Tx
+                        """
+                        Configure OSPFv3 LSA transmission timers.
+
+                        Subclass of AvdModel.
+                        """
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, rx: Rx | UndefinedType = Undefined, tx: Tx | UndefinedType = Undefined) -> None:
+                                """
+                                Lsa.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    rx:
+                                       Configure OSPFv3 LSA receiving timers.
+
+                                       Subclass of AvdModel.
+                                    tx:
+                                       Configure OSPFv3 LSA transmission timers.
+
+                                       Subclass of AvdModel.
+
+                                """
+
+                    _fields: ClassVar[dict] = {"spf": {"type": Spf}, "lsa": {"type": Lsa}}
+                    spf: Spf
+                    """Subclass of AvdModel."""
+                    lsa: Lsa
+                    """Subclass of AvdModel."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, spf: Spf | UndefinedType = Undefined, lsa: Lsa | UndefinedType = Undefined) -> None:
+                            """
+                            Timers.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                spf: Subclass of AvdModel.
+                                lsa: Subclass of AvdModel.
+
+                            """
+
+                class GracefulRestart(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    _fields: ClassVar[dict] = {"enabled": {"type": bool}, "grace_period": {"type": int}}
+                    enabled: bool
+                    grace_period: int | None
+                    """Specify maximum time in seconds to wait for graceful-restart to complete."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, enabled: bool | UndefinedType = Undefined, grace_period: int | UndefinedType | None = Undefined) -> None:
+                            """
+                            GracefulRestart.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                enabled: enabled
+                                grace_period: Specify maximum time in seconds to wait for graceful-restart to complete.
+
+                            """
 
                 class Redistribute(AvdModel):
                     """Subclass of AvdModel."""
@@ -66675,17 +70348,43 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 _fields: ClassVar[dict] = {
                     "enabled": {"type": bool},
                     "router_id": {"type": str},
+                    "bfd_default": {"type": bool},
+                    "bfd_adjacency_state_any": {"type": bool},
                     "passive_interface_default": {"type": bool},
                     "auto_cost_reference_bandwidth": {"type": int},
+                    "lsa": {"type": Lsa},
+                    "timers": {"type": Timers},
+                    "graceful_restart": {"type": GracefulRestart},
+                    "graceful_restart_helper": {"type": bool},
                     "redistribute": {"type": Redistribute},
                 }
                 enabled: bool
                 """Activate the address family."""
                 router_id: str | None
                 """32-bit OSPF router ID as an IP address."""
+                bfd_default: bool | None
+                """Enable BFD for this OSPFv3 address family."""
+                bfd_adjacency_state_any: bool | None
+                """Allow BFD sessions to be established in any OSPFv3 adjacency state for this address family."""
                 passive_interface_default: bool | None
                 auto_cost_reference_bandwidth: int | None
                 """Reference bandwidth in Mbps."""
+                lsa: Lsa
+                """
+                Configure OSPFv3 LSA limits for this address family.
+
+                Subclass of AvdModel.
+                """
+                timers: Timers
+                """Subclass of AvdModel."""
+                graceful_restart: GracefulRestart
+                """Subclass of AvdModel."""
+                graceful_restart_helper: bool | None
+                """
+                Enable or disable graceful-restart helper for this OSPFv3 address family.
+                If the router-level
+                setting is also provided, this setting takes precedence when the address family is enabled.
+                """
                 redistribute: Redistribute
                 """
                 Redistribute routes into OSPFv3.
@@ -66700,8 +70399,14 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         *,
                         enabled: bool | UndefinedType = Undefined,
                         router_id: str | UndefinedType | None = Undefined,
+                        bfd_default: bool | UndefinedType | None = Undefined,
+                        bfd_adjacency_state_any: bool | UndefinedType | None = Undefined,
                         passive_interface_default: bool | UndefinedType | None = Undefined,
                         auto_cost_reference_bandwidth: int | UndefinedType | None = Undefined,
+                        lsa: Lsa | UndefinedType = Undefined,
+                        timers: Timers | UndefinedType = Undefined,
+                        graceful_restart: GracefulRestart | UndefinedType = Undefined,
+                        graceful_restart_helper: bool | UndefinedType | None = Undefined,
                         redistribute: Redistribute | UndefinedType = Undefined,
                     ) -> None:
                         """
@@ -66713,8 +70418,20 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         Args:
                             enabled: Activate the address family.
                             router_id: 32-bit OSPF router ID as an IP address.
+                            bfd_default: Enable BFD for this OSPFv3 address family.
+                            bfd_adjacency_state_any: Allow BFD sessions to be established in any OSPFv3 adjacency state for this address family.
                             passive_interface_default: passive_interface_default
                             auto_cost_reference_bandwidth: Reference bandwidth in Mbps.
+                            lsa:
+                               Configure OSPFv3 LSA limits for this address family.
+
+                               Subclass of AvdModel.
+                            timers: Subclass of AvdModel.
+                            graceful_restart: Subclass of AvdModel.
+                            graceful_restart_helper:
+                               Enable or disable graceful-restart helper for this OSPFv3 address family.
+                               If the router-level
+                               setting is also provided, this setting takes precedence when the address family is enabled.
                             redistribute:
                                Redistribute routes into OSPFv3.
 
@@ -67055,12 +70772,315 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                             """
 
+                class Lsa(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class IncidentCount(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {"clear_timeout": {"type": int}, "limit": {"type": int}}
+                        clear_timeout: int | None
+                        """Minutes of not increasing the incident count before resetting the incident count."""
+                        limit: int | None
+                        """Limit maximum number of times the maximum number of LSAs can be reached."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, clear_timeout: int | UndefinedType | None = Undefined, limit: int | UndefinedType | None = Undefined) -> None:
+                                """
+                                IncidentCount.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    clear_timeout: Minutes of not increasing the incident count before resetting the incident count.
+                                    limit: Limit maximum number of times the maximum number of LSAs can be reached.
+
+                                """
+
+                    _fields: ClassVar[dict] = {
+                        "limit": {"type": int},
+                        "disabled_time": {"type": int},
+                        "incident_count": {"type": IncidentCount},
+                        "exceed_action_warn": {"type": bool},
+                        "warning_limit": {"type": int},
+                    }
+                    limit: int
+                    """Configure maximum number of LSAs permitted (0 for unlimited)."""
+                    disabled_time: int | None
+                    """Minutes to shut down the instance."""
+                    incident_count: IncidentCount
+                    """
+                    Configure incident counting when the maximum number of LSAs is reached.
+
+                    Subclass of AvdModel.
+                    """
+                    exceed_action_warn: bool | None
+                    """
+                    Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                    `incident_count` is set.
+                    """
+                    warning_limit: int | None
+                    """Percentage of maximum number of LSAs to reach before warning."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(
+                            self,
+                            *,
+                            limit: int | UndefinedType = Undefined,
+                            disabled_time: int | UndefinedType | None = Undefined,
+                            incident_count: IncidentCount | UndefinedType = Undefined,
+                            exceed_action_warn: bool | UndefinedType | None = Undefined,
+                            warning_limit: int | UndefinedType | None = Undefined,
+                        ) -> None:
+                            """
+                            Lsa.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                limit: Configure maximum number of LSAs permitted (0 for unlimited).
+                                disabled_time: Minutes to shut down the instance.
+                                incident_count:
+                                   Configure incident counting when the maximum number of LSAs is reached.
+
+                                   Subclass of AvdModel.
+                                exceed_action_warn:
+                                   Only give warning message when limit is exceeded. Not rendered when `disabled_time` or
+                                   `incident_count` is set.
+                                warning_limit: Percentage of maximum number of LSAs to reach before warning.
+
+                            """
+
+                class Timers(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class Spf(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        class Delay(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            _fields: ClassVar[dict] = {"initial": {"type": int}, "min_hold_time": {"type": int}, "max_wait_time": {"type": int}}
+                            initial: int
+                            """Initial SPF schedule delay in msecs."""
+                            min_hold_time: int
+                            """Min Hold time between two SPFs in msecs."""
+                            max_wait_time: int
+                            """Max wait time between two SPFs in msecs."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(
+                                    self,
+                                    *,
+                                    initial: int | UndefinedType = Undefined,
+                                    min_hold_time: int | UndefinedType = Undefined,
+                                    max_wait_time: int | UndefinedType = Undefined,
+                                ) -> None:
+                                    """
+                                    Delay.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        initial: Initial SPF schedule delay in msecs.
+                                        min_hold_time: Min Hold time between two SPFs in msecs.
+                                        max_wait_time: Max wait time between two SPFs in msecs.
+
+                                    """
+
+                        _fields: ClassVar[dict] = {"delay": {"type": Delay}}
+                        delay: Delay
+                        """Subclass of AvdModel."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, delay: Delay | UndefinedType = Undefined) -> None:
+                                """
+                                Spf.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    delay: Subclass of AvdModel.
+
+                                """
+
+                    class Lsa(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        class Rx(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            _fields: ClassVar[dict] = {"min_interval": {"type": int}}
+                            min_interval: int
+                            """Min interval in msecs between accepting the same LSA."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(self, *, min_interval: int | UndefinedType = Undefined) -> None:
+                                    """
+                                    Rx.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        min_interval: Min interval in msecs between accepting the same LSA.
+
+                                    """
+
+                        class Tx(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            class Delay(AvdModel):
+                                """Subclass of AvdModel."""
+
+                                _fields: ClassVar[dict] = {"initial": {"type": int}, "min": {"type": int}, "max": {"type": int}}
+                                initial: int
+                                """Delay to generate first occurrence of LSA in msecs."""
+                                min: int
+                                """Min delay between originating the same LSA in msecs."""
+                                max: int
+                                """Maximum delay between originating the same LSA in msecs."""
+
+                                if TYPE_CHECKING:
+
+                                    def __init__(
+                                        self,
+                                        *,
+                                        initial: int | UndefinedType = Undefined,
+                                        min: int | UndefinedType = Undefined,
+                                        max: int | UndefinedType = Undefined,
+                                    ) -> None:
+                                        """
+                                        Delay.
+
+
+                                        Subclass of AvdModel.
+
+                                        Args:
+                                            initial: Delay to generate first occurrence of LSA in msecs.
+                                            min: Min delay between originating the same LSA in msecs.
+                                            max: Maximum delay between originating the same LSA in msecs.
+
+                                        """
+
+                            _fields: ClassVar[dict] = {"delay": {"type": Delay}}
+                            delay: Delay
+                            """Subclass of AvdModel."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(self, *, delay: Delay | UndefinedType = Undefined) -> None:
+                                    """
+                                    Tx.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        delay: Subclass of AvdModel.
+
+                                    """
+
+                        _fields: ClassVar[dict] = {"rx": {"type": Rx}, "tx": {"type": Tx}}
+                        rx: Rx
+                        """
+                        Configure OSPFv3 LSA receiving timers.
+
+                        Subclass of AvdModel.
+                        """
+                        tx: Tx
+                        """
+                        Configure OSPFv3 LSA transmission timers.
+
+                        Subclass of AvdModel.
+                        """
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, rx: Rx | UndefinedType = Undefined, tx: Tx | UndefinedType = Undefined) -> None:
+                                """
+                                Lsa.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    rx:
+                                       Configure OSPFv3 LSA receiving timers.
+
+                                       Subclass of AvdModel.
+                                    tx:
+                                       Configure OSPFv3 LSA transmission timers.
+
+                                       Subclass of AvdModel.
+
+                                """
+
+                    _fields: ClassVar[dict] = {"spf": {"type": Spf}, "lsa": {"type": Lsa}}
+                    spf: Spf
+                    """Subclass of AvdModel."""
+                    lsa: Lsa
+                    """Subclass of AvdModel."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, spf: Spf | UndefinedType = Undefined, lsa: Lsa | UndefinedType = Undefined) -> None:
+                            """
+                            Timers.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                spf: Subclass of AvdModel.
+                                lsa: Subclass of AvdModel.
+
+                            """
+
+                class GracefulRestart(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    _fields: ClassVar[dict] = {"enabled": {"type": bool}, "grace_period": {"type": int}}
+                    enabled: bool
+                    grace_period: int | None
+                    """Specify maximum time in seconds to wait for graceful-restart to complete."""
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, enabled: bool | UndefinedType = Undefined, grace_period: int | UndefinedType | None = Undefined) -> None:
+                            """
+                            GracefulRestart.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                enabled: enabled
+                                grace_period: Specify maximum time in seconds to wait for graceful-restart to complete.
+
+                            """
+
                 _fields: ClassVar[dict] = {
                     "redistribute": {"type": Redistribute},
                     "enabled": {"type": bool},
                     "router_id": {"type": str},
+                    "bfd_default": {"type": bool},
+                    "bfd_adjacency_state_any": {"type": bool},
                     "passive_interface_default": {"type": bool},
                     "auto_cost_reference_bandwidth": {"type": int},
+                    "lsa": {"type": Lsa},
+                    "timers": {"type": Timers},
+                    "graceful_restart": {"type": GracefulRestart},
+                    "graceful_restart_helper": {"type": bool},
                 }
                 redistribute: Redistribute
                 """
@@ -67072,9 +71092,29 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 """Activate the address family."""
                 router_id: str | None
                 """32-bit OSPF router ID as an IP address."""
+                bfd_default: bool | None
+                """Enable BFD for this OSPFv3 address family."""
+                bfd_adjacency_state_any: bool | None
+                """Allow BFD sessions to be established in any OSPFv3 adjacency state for this address family."""
                 passive_interface_default: bool | None
                 auto_cost_reference_bandwidth: int | None
                 """Reference bandwidth in Mbps."""
+                lsa: Lsa
+                """
+                Configure OSPFv3 LSA limits for this address family.
+
+                Subclass of AvdModel.
+                """
+                timers: Timers
+                """Subclass of AvdModel."""
+                graceful_restart: GracefulRestart
+                """Subclass of AvdModel."""
+                graceful_restart_helper: bool | None
+                """
+                Enable or disable graceful-restart helper for this OSPFv3 address family.
+                If the router-level
+                setting is also provided, this setting takes precedence when the address family is enabled.
+                """
 
                 if TYPE_CHECKING:
 
@@ -67084,8 +71124,14 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         redistribute: Redistribute | UndefinedType = Undefined,
                         enabled: bool | UndefinedType = Undefined,
                         router_id: str | UndefinedType | None = Undefined,
+                        bfd_default: bool | UndefinedType | None = Undefined,
+                        bfd_adjacency_state_any: bool | UndefinedType | None = Undefined,
                         passive_interface_default: bool | UndefinedType | None = Undefined,
                         auto_cost_reference_bandwidth: int | UndefinedType | None = Undefined,
+                        lsa: Lsa | UndefinedType = Undefined,
+                        timers: Timers | UndefinedType = Undefined,
+                        graceful_restart: GracefulRestart | UndefinedType = Undefined,
+                        graceful_restart_helper: bool | UndefinedType | None = Undefined,
                     ) -> None:
                         """
                         AddressFamilyIpv6.
@@ -67100,16 +71146,34 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                                Subclass of AvdModel.
                             enabled: Activate the address family.
                             router_id: 32-bit OSPF router ID as an IP address.
+                            bfd_default: Enable BFD for this OSPFv3 address family.
+                            bfd_adjacency_state_any: Allow BFD sessions to be established in any OSPFv3 adjacency state for this address family.
                             passive_interface_default: passive_interface_default
                             auto_cost_reference_bandwidth: Reference bandwidth in Mbps.
+                            lsa:
+                               Configure OSPFv3 LSA limits for this address family.
+
+                               Subclass of AvdModel.
+                            timers: Subclass of AvdModel.
+                            graceful_restart: Subclass of AvdModel.
+                            graceful_restart_helper:
+                               Enable or disable graceful-restart helper for this OSPFv3 address family.
+                               If the router-level
+                               setting is also provided, this setting takes precedence when the address family is enabled.
 
                         """
 
             _fields: ClassVar[dict] = {
                 "name": {"type": str},
                 "router_id": {"type": str},
+                "bfd_default": {"type": bool},
+                "bfd_adjacency_state_any": {"type": bool},
                 "passive_interface_default": {"type": bool},
                 "auto_cost_reference_bandwidth": {"type": int},
+                "lsa": {"type": Lsa},
+                "timers": {"type": Timers},
+                "graceful_restart": {"type": GracefulRestart},
+                "graceful_restart_helper": {"type": bool},
                 "address_family_ipv4": {"type": AddressFamilyIpv4},
                 "address_family_ipv6": {"type": AddressFamilyIpv6},
                 "eos_cli": {"type": str},
@@ -67121,9 +71185,52 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             """
             router_id: str | None
             """32-bit OSPF router ID as an IP address."""
+            bfd_default: bool | None
+            """
+            Enable BFD for OSPFv3 on the interface for both address families in this VRF. An address-family BFD
+            setting suppresses
+            the shared command only when that same address family is enabled (`enabled:
+            true`) in this VRF. A family BFD command
+            is rendered only when the family is enabled and its BFD
+            setting is true.
+            """
+            bfd_adjacency_state_any: bool | None
+            """
+            Allow BFD sessions to be established in any OSPFv3 adjacency state in this VRF. If an enabled
+            address family defines
+            this setting, the shared BFD adjacency command is not rendered. A family BFD
+            adjacency command is rendered only when that family setting is true.
+            """
             passive_interface_default: bool | None
             auto_cost_reference_bandwidth: int | None
             """Reference bandwidth in Mbps."""
+            lsa: Lsa
+            """
+            Configure OSPFv3 LSA limits in this VRF. An address-family `lsa` setting suppresses the shared `lsa
+            limit` command
+            only when that address family is enabled (`enabled: true`) in this VRF.
+
+            Subclass of
+            AvdModel.
+            """
+            timers: Timers
+            """Subclass of AvdModel."""
+            graceful_restart: GracefulRestart
+            """
+            Graceful restart configuration.
+            This setting is mutually exclusive with the address-family level
+            graceful-restart settings.
+            If both are provided, the address-family level settings take precedence.
+            Subclass of AvdModel.
+            """
+            graceful_restart_helper: bool | None
+            """
+            Enable or disable graceful-restart helper at the router level for this VRF.
+            This setting is mutually
+            exclusive with the address-family level graceful-restart helper settings.
+            If both are provided, the
+            enabled address-family level setting takes precedence.
+            """
             address_family_ipv4: AddressFamilyIpv4
             """
             Address family IPv4 configuration.
@@ -67154,8 +71261,14 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     *,
                     name: str | UndefinedType = Undefined,
                     router_id: str | UndefinedType | None = Undefined,
+                    bfd_default: bool | UndefinedType | None = Undefined,
+                    bfd_adjacency_state_any: bool | UndefinedType | None = Undefined,
                     passive_interface_default: bool | UndefinedType | None = Undefined,
                     auto_cost_reference_bandwidth: int | UndefinedType | None = Undefined,
+                    lsa: Lsa | UndefinedType = Undefined,
+                    timers: Timers | UndefinedType = Undefined,
+                    graceful_restart: GracefulRestart | UndefinedType = Undefined,
+                    graceful_restart_helper: bool | UndefinedType | None = Undefined,
                     address_family_ipv4: AddressFamilyIpv4 | UndefinedType = Undefined,
                     address_family_ipv6: AddressFamilyIpv6 | UndefinedType = Undefined,
                     eos_cli: str | UndefinedType | None = Undefined,
@@ -67171,8 +71284,40 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                            VRF name.
                            VRF 'default' must be configured directly under 'router_ospfv3'.
                         router_id: 32-bit OSPF router ID as an IP address.
+                        bfd_default:
+                           Enable BFD for OSPFv3 on the interface for both address families in this VRF. An address-family BFD
+                           setting suppresses
+                           the shared command only when that same address family is enabled (`enabled:
+                           true`) in this VRF. A family BFD command
+                           is rendered only when the family is enabled and its BFD
+                           setting is true.
+                        bfd_adjacency_state_any:
+                           Allow BFD sessions to be established in any OSPFv3 adjacency state in this VRF. If an enabled
+                           address family defines
+                           this setting, the shared BFD adjacency command is not rendered. A family BFD
+                           adjacency command is rendered only when that family setting is true.
                         passive_interface_default: passive_interface_default
                         auto_cost_reference_bandwidth: Reference bandwidth in Mbps.
+                        lsa:
+                           Configure OSPFv3 LSA limits in this VRF. An address-family `lsa` setting suppresses the shared `lsa
+                           limit` command
+                           only when that address family is enabled (`enabled: true`) in this VRF.
+
+                           Subclass of
+                           AvdModel.
+                        timers: Subclass of AvdModel.
+                        graceful_restart:
+                           Graceful restart configuration.
+                           This setting is mutually exclusive with the address-family level
+                           graceful-restart settings.
+                           If both are provided, the address-family level settings take precedence.
+                           Subclass of AvdModel.
+                        graceful_restart_helper:
+                           Enable or disable graceful-restart helper at the router level for this VRF.
+                           This setting is mutually
+                           exclusive with the address-family level graceful-restart helper settings.
+                           If both are provided, the
+                           enabled address-family level setting takes precedence.
                         address_family_ipv4:
                            Address family IPv4 configuration.
                            Common configurations defined at the router-level and address-
@@ -67202,8 +71347,14 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
         _fields: ClassVar[dict] = {
             "router_id": {"type": str},
+            "bfd_default": {"type": bool},
+            "bfd_adjacency_state_any": {"type": bool},
             "passive_interface_default": {"type": bool},
             "auto_cost_reference_bandwidth": {"type": int},
+            "lsa": {"type": Lsa},
+            "timers": {"type": Timers},
+            "graceful_restart": {"type": GracefulRestart},
+            "graceful_restart_helper": {"type": bool},
             "address_family_ipv4": {"type": AddressFamilyIpv4},
             "address_family_ipv6": {"type": AddressFamilyIpv6},
             "vrfs": {"type": Vrfs},
@@ -67211,9 +71362,52 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         }
         router_id: str | None
         """32-bit OSPF router ID as an IP address."""
+        bfd_default: bool | None
+        """
+        Enable BFD for OSPFv3 on the interface for both address families. An address-family BFD setting
+        suppresses the shared
+        command only when that same address family is enabled (`enabled: true`) under
+        this router OSPFv3 instance. A family
+        BFD command is rendered only when the family is enabled and
+        its BFD setting is true.
+        """
+        bfd_adjacency_state_any: bool | None
+        """
+        Allow BFD sessions to be established in any OSPFv3 adjacency state. If an enabled address family
+        defines
+        this setting, the shared BFD adjacency command is not rendered. A family BFD adjacency
+        command is rendered only when that family setting is true.
+        """
         passive_interface_default: bool | None
         auto_cost_reference_bandwidth: int | None
         """Reference bandwidth in Mbps."""
+        lsa: Lsa
+        """
+        Configure OSPFv3 LSA limits. An address-family `lsa` setting suppresses the shared `lsa limit`
+        command
+        only when that address family is enabled (`enabled: true`) under this router OSPFv3
+        instance.
+
+        Subclass of AvdModel.
+        """
+        timers: Timers
+        """Subclass of AvdModel."""
+        graceful_restart: GracefulRestart
+        """
+        Graceful restart configuration.
+        This setting is mutually exclusive with the address-family level
+        graceful-restart settings.
+        If both are provided, the address-family level settings take precedence.
+        Subclass of AvdModel.
+        """
+        graceful_restart_helper: bool | None
+        """
+        Enable or disable graceful-restart helper at the router level.
+        This setting is mutually exclusive
+        with the address-family level graceful-restart helper settings.
+        If both are provided, the enabled
+        address-family level setting takes precedence.
+        """
         address_family_ipv4: AddressFamilyIpv4
         """
         Address family IPv4 configuration.
@@ -67245,8 +71439,14 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 self,
                 *,
                 router_id: str | UndefinedType | None = Undefined,
+                bfd_default: bool | UndefinedType | None = Undefined,
+                bfd_adjacency_state_any: bool | UndefinedType | None = Undefined,
                 passive_interface_default: bool | UndefinedType | None = Undefined,
                 auto_cost_reference_bandwidth: int | UndefinedType | None = Undefined,
+                lsa: Lsa | UndefinedType = Undefined,
+                timers: Timers | UndefinedType = Undefined,
+                graceful_restart: GracefulRestart | UndefinedType = Undefined,
+                graceful_restart_helper: bool | UndefinedType | None = Undefined,
                 address_family_ipv4: AddressFamilyIpv4 | UndefinedType = Undefined,
                 address_family_ipv6: AddressFamilyIpv6 | UndefinedType = Undefined,
                 vrfs: Vrfs | UndefinedType = Undefined,
@@ -67260,8 +71460,40 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                 Args:
                     router_id: 32-bit OSPF router ID as an IP address.
+                    bfd_default:
+                       Enable BFD for OSPFv3 on the interface for both address families. An address-family BFD setting
+                       suppresses the shared
+                       command only when that same address family is enabled (`enabled: true`) under
+                       this router OSPFv3 instance. A family
+                       BFD command is rendered only when the family is enabled and
+                       its BFD setting is true.
+                    bfd_adjacency_state_any:
+                       Allow BFD sessions to be established in any OSPFv3 adjacency state. If an enabled address family
+                       defines
+                       this setting, the shared BFD adjacency command is not rendered. A family BFD adjacency
+                       command is rendered only when that family setting is true.
                     passive_interface_default: passive_interface_default
                     auto_cost_reference_bandwidth: Reference bandwidth in Mbps.
+                    lsa:
+                       Configure OSPFv3 LSA limits. An address-family `lsa` setting suppresses the shared `lsa limit`
+                       command
+                       only when that address family is enabled (`enabled: true`) under this router OSPFv3
+                       instance.
+
+                       Subclass of AvdModel.
+                    timers: Subclass of AvdModel.
+                    graceful_restart:
+                       Graceful restart configuration.
+                       This setting is mutually exclusive with the address-family level
+                       graceful-restart settings.
+                       If both are provided, the address-family level settings take precedence.
+                       Subclass of AvdModel.
+                    graceful_restart_helper:
+                       Enable or disable graceful-restart helper at the router level.
+                       This setting is mutually exclusive
+                       with the address-family level graceful-restart helper settings.
+                       If both are provided, the enabled
+                       address-family level setting takes precedence.
                     address_family_ipv4:
                        Address family IPv4 configuration.
                        Common configurations defined at the router-level and address-
@@ -70495,6 +74727,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             """Subclass of AvdModel."""
 
             Version: TypeAlias = Literal["v1", "v2c", "v3"]
+            AuthKeyType: TypeAlias = Literal["0", "7"]
+            PrivKeyType: TypeAlias = Literal["0", "7"]
             _fields: ClassVar[dict] = {
                 "name": {"type": str},
                 "group": {"type": str},
@@ -70503,36 +74737,110 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 "version": {"type": str},
                 "localized": {"type": str},
                 "auth": {"type": str},
+                "auth_key_type": {"type": str},
+                "auth_key": {"type": str},
                 "auth_passphrase": {"type": str},
                 "priv": {"type": str},
+                "priv_key_type": {"type": str},
+                "priv_key": {"type": str},
                 "priv_passphrase": {"type": str},
             }
             name: str | None
-            """Username."""
+            """
+            SNMP username.
+            Maximum length is 32 characters.
+            """
             group: str | None
             """Group name."""
             remote_address: str | None
             """
-            Hostname or ip of remote engine.
-            The remote_address and udp_port are used for remote users.
-            A
-            `snmp_server.engine_ids.remotes` entry with a matching address is required when this is set
-            and
-            `localized` is not set.
+            Hostname or IP address of the remote SNMP engine.
+            When set, this user is rendered as a remote SNMPv3
+            user and optional `udp_port` is appended.
+            If `localized` is not set, a matching
+            `snmp_server.engine_ids.remotes[].address` entry is required.
             """
             udp_port: int | None
-            """udp_port will not be used if no remote_address is configured."""
+            """
+            UDP port of the remote SNMP engine.
+            Only used when `remote_address` is set.
+            """
             version: Version | None
             localized: str | None
-            """Engine ID in hexadecimal for localizing auth and/or priv."""
+            """
+            Engine ID in hexadecimal.
+            When set, auth and priv values are interpreted as localized key material
+            (RFC 2574, engine-ID specific) instead of cleartext passphrases.
+            Required to use
+            `auth_key_type`/`auth_key` or `priv_key_type`/`priv_key`.
+            """
             auth: str | None
-            """Hash algorithm."""
+            """
+            Hash algorithm.
+            Required for rendering any authentication or privacy credential.
+            """
+            auth_key_type: AuthKeyType | None
+            """
+            Authentication key type.
+            EOS version dependent. Supported starting 4.33.10M, 4.34.8M, 4.35.6M, and
+            4.36.2F.
+            Used with `auth_key`.
+            Requires `version` to be `v3`, and `auth`, `localized`, and
+            `auth_key` to be set.
+            - `0`: Key string is not encrypted.
+            - `7`: Type-7 encrypted (HIDDEN) key.
+            """
+            auth_key: str | None
+            """
+            Authentication key.
+            Requires `version` to be `v3`, and `auth`, `localized`, and `auth_key_type` to
+            be set.
+            Takes precedence over `auth_passphrase` when both are set.
+            """
             auth_passphrase: str | None
-            """Hashed authentication passphrase if localized is used else cleartext authentication passphrase."""
+            """
+            Hashed authentication passphrase if localized is used else cleartext authentication passphrase.
+            Rendered only when `auth` is set and `version` is `v3`.
+            Ignored when `auth_key_type` and `auth_key`
+            are set with `localized`.
+            """
             priv: str | None
-            """Encryption algorithm."""
+            """
+            Encryption algorithm.
+            Required for rendering any privacy credential.
+            """
+            priv_key_type: PrivKeyType | None
+            """
+            Privacy key type.
+            EOS version dependent. Supported starting 4.33.10M, 4.34.8M, 4.35.6M, and 4.36.2F.
+            Used with `priv_key`.
+            Requires `localized` and `priv_key` to be set.
+            Rendered only when `priv`,
+            `auth_key_type`, and `auth_key` are also set.
+            - `0`: Key string is not encrypted.
+            - `7`: Type-7
+            encrypted (HIDDEN) key.
+            """
+            priv_key: str | None
+            """
+            Privacy key.
+            Requires `localized` and `priv_key_type` to be set.
+            Takes precedence over
+            `priv_passphrase` when both are set.
+            Rendered only when `priv`, `auth_key_type`, and `auth_key` are
+            also set.
+            Ignored when authentication is rendered from `auth_passphrase`.
+            """
             priv_passphrase: str | None
-            """Hashed privacy passphrase if localized is used else cleartext privacy passphrase."""
+            """
+            Hashed privacy passphrase if localized is used else cleartext privacy passphrase.
+            Rendered only when
+            `priv` is set and authentication is rendered from `auth_passphrase`.
+            Ignored when `priv_key_type`
+            and `priv_key` are set with `localized`.
+            Ignored when authentication is rendered from
+            `auth_key_type`/`auth_key`.
+            """
 
             if TYPE_CHECKING:
 
@@ -70546,8 +74854,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     version: Version | UndefinedType | None = Undefined,
                     localized: str | UndefinedType | None = Undefined,
                     auth: str | UndefinedType | None = Undefined,
+                    auth_key_type: AuthKeyType | UndefinedType | None = Undefined,
+                    auth_key: str | UndefinedType | None = Undefined,
                     auth_passphrase: str | UndefinedType | None = Undefined,
                     priv: str | UndefinedType | None = Undefined,
+                    priv_key_type: PrivKeyType | UndefinedType | None = Undefined,
+                    priv_key: str | UndefinedType | None = Undefined,
                     priv_passphrase: str | UndefinedType | None = Undefined,
                 ) -> None:
                     """
@@ -70557,22 +74869,77 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     Subclass of AvdModel.
 
                     Args:
-                        name: Username.
+                        name:
+                           SNMP username.
+                           Maximum length is 32 characters.
                         group: Group name.
                         remote_address:
-                           Hostname or ip of remote engine.
-                           The remote_address and udp_port are used for remote users.
-                           A
-                           `snmp_server.engine_ids.remotes` entry with a matching address is required when this is set
-                           and
-                           `localized` is not set.
-                        udp_port: udp_port will not be used if no remote_address is configured.
+                           Hostname or IP address of the remote SNMP engine.
+                           When set, this user is rendered as a remote SNMPv3
+                           user and optional `udp_port` is appended.
+                           If `localized` is not set, a matching
+                           `snmp_server.engine_ids.remotes[].address` entry is required.
+                        udp_port:
+                           UDP port of the remote SNMP engine.
+                           Only used when `remote_address` is set.
                         version: version
-                        localized: Engine ID in hexadecimal for localizing auth and/or priv.
-                        auth: Hash algorithm.
-                        auth_passphrase: Hashed authentication passphrase if localized is used else cleartext authentication passphrase.
-                        priv: Encryption algorithm.
-                        priv_passphrase: Hashed privacy passphrase if localized is used else cleartext privacy passphrase.
+                        localized:
+                           Engine ID in hexadecimal.
+                           When set, auth and priv values are interpreted as localized key material
+                           (RFC 2574, engine-ID specific) instead of cleartext passphrases.
+                           Required to use
+                           `auth_key_type`/`auth_key` or `priv_key_type`/`priv_key`.
+                        auth:
+                           Hash algorithm.
+                           Required for rendering any authentication or privacy credential.
+                        auth_key_type:
+                           Authentication key type.
+                           EOS version dependent. Supported starting 4.33.10M, 4.34.8M, 4.35.6M, and
+                           4.36.2F.
+                           Used with `auth_key`.
+                           Requires `version` to be `v3`, and `auth`, `localized`, and
+                           `auth_key` to be set.
+                           - `0`: Key string is not encrypted.
+                           - `7`: Type-7 encrypted (HIDDEN) key.
+                        auth_key:
+                           Authentication key.
+                           Requires `version` to be `v3`, and `auth`, `localized`, and `auth_key_type` to
+                           be set.
+                           Takes precedence over `auth_passphrase` when both are set.
+                        auth_passphrase:
+                           Hashed authentication passphrase if localized is used else cleartext authentication passphrase.
+                           Rendered only when `auth` is set and `version` is `v3`.
+                           Ignored when `auth_key_type` and `auth_key`
+                           are set with `localized`.
+                        priv:
+                           Encryption algorithm.
+                           Required for rendering any privacy credential.
+                        priv_key_type:
+                           Privacy key type.
+                           EOS version dependent. Supported starting 4.33.10M, 4.34.8M, 4.35.6M, and 4.36.2F.
+                           Used with `priv_key`.
+                           Requires `localized` and `priv_key` to be set.
+                           Rendered only when `priv`,
+                           `auth_key_type`, and `auth_key` are also set.
+                           - `0`: Key string is not encrypted.
+                           - `7`: Type-7
+                           encrypted (HIDDEN) key.
+                        priv_key:
+                           Privacy key.
+                           Requires `localized` and `priv_key_type` to be set.
+                           Takes precedence over
+                           `priv_passphrase` when both are set.
+                           Rendered only when `priv`, `auth_key_type`, and `auth_key` are
+                           also set.
+                           Ignored when authentication is rendered from `auth_passphrase`.
+                        priv_passphrase:
+                           Hashed privacy passphrase if localized is used else cleartext privacy passphrase.
+                           Rendered only when
+                           `priv` is set and authentication is rendered from `auth_passphrase`.
+                           Ignored when `priv_key_type`
+                           and `priv_key` are set with `localized`.
+                           Ignored when authentication is rendered from
+                           `auth_key_type`/`auth_key`.
 
                     """
 
@@ -70728,14 +75095,34 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         class VrfsItem(AvdModel):
             """Subclass of AvdModel."""
 
-            _fields: ClassVar[dict] = {"name": {"type": str}, "enable": {"type": bool}}
+            _fields: ClassVar[dict] = {
+                "name": {"type": str},
+                "enable": {"type": bool},
+                "ipv4_acl": {"type": str},
+                "ipv6_acl": {"type": str},
+                "local_interface": {"type": str},
+            }
             name: str
             """VRF name."""
             enable: bool | None
+            ipv4_acl: str | None
+            """IPv4 access list name for non-default VRF."""
+            ipv6_acl: str | None
+            """IPv6 access list name for non-default VRF."""
+            local_interface: str | None
+            """Local interface name for non-default VRF."""
 
             if TYPE_CHECKING:
 
-                def __init__(self, *, name: str | UndefinedType = Undefined, enable: bool | UndefinedType | None = Undefined) -> None:
+                def __init__(
+                    self,
+                    *,
+                    name: str | UndefinedType = Undefined,
+                    enable: bool | UndefinedType | None = Undefined,
+                    ipv4_acl: str | UndefinedType | None = Undefined,
+                    ipv6_acl: str | UndefinedType | None = Undefined,
+                    local_interface: str | UndefinedType | None = Undefined,
+                ) -> None:
                     """
                     VrfsItem.
 
@@ -70745,6 +75132,9 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     Args:
                         name: VRF name.
                         enable: enable
+                        ipv4_acl: IPv4 access list name for non-default VRF.
+                        ipv6_acl: IPv6 access list name for non-default VRF.
+                        local_interface: Local interface name for non-default VRF.
 
                     """
 
@@ -70762,8 +75152,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             "location": {"type": str},
             "communities": {"type": Communities},
             "ipv4_acls": {"type": Ipv4Acls},
+            "ipv4_acl": {"type": str},
             "ipv6_acls": {"type": Ipv6Acls},
+            "ipv6_acl": {"type": str},
             "local_interfaces": {"type": LocalInterfaces},
+            "local_interface": {"type": str},
             "views": {"type": Views},
             "groups": {"type": Groups},
             "users": {"type": Users},
@@ -70784,10 +75177,16 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         """Subclass of AvdIndexedList with `CommunitiesItem` items. Primary key is `name` (`str`)."""
         ipv4_acls: Ipv4Acls
         """Subclass of AvdList with `Ipv4AclsItem` items."""
+        ipv4_acl: str | None
+        """IPv4 access list name for VRF default."""
         ipv6_acls: Ipv6Acls
         """Subclass of AvdList with `Ipv6AclsItem` items."""
+        ipv6_acl: str | None
+        """IPv6 access list for VRF default."""
         local_interfaces: LocalInterfaces
         """Subclass of AvdIndexedList with `LocalInterfacesItem` items. Primary key is `name` (`str`)."""
+        local_interface: str | None
+        """Local interface for VRF default."""
         views: Views
         """Subclass of AvdList with `ViewsItem` items."""
         groups: Groups
@@ -70814,8 +75213,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 location: str | UndefinedType | None = Undefined,
                 communities: Communities | UndefinedType = Undefined,
                 ipv4_acls: Ipv4Acls | UndefinedType = Undefined,
+                ipv4_acl: str | UndefinedType | None = Undefined,
                 ipv6_acls: Ipv6Acls | UndefinedType = Undefined,
+                ipv6_acl: str | UndefinedType | None = Undefined,
                 local_interfaces: LocalInterfaces | UndefinedType = Undefined,
+                local_interface: str | UndefinedType | None = Undefined,
                 views: Views | UndefinedType = Undefined,
                 groups: Groups | UndefinedType = Undefined,
                 users: Users | UndefinedType = Undefined,
@@ -70837,8 +75239,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     location: SNMP location.
                     communities: Subclass of AvdIndexedList with `CommunitiesItem` items. Primary key is `name` (`str`).
                     ipv4_acls: Subclass of AvdList with `Ipv4AclsItem` items.
+                    ipv4_acl: IPv4 access list name for VRF default.
                     ipv6_acls: Subclass of AvdList with `Ipv6AclsItem` items.
+                    ipv6_acl: IPv6 access list for VRF default.
                     local_interfaces: Subclass of AvdIndexedList with `LocalInterfacesItem` items. Primary key is `name` (`str`).
+                    local_interface: Local interface for VRF default.
                     views: Subclass of AvdList with `ViewsItem` items.
                     groups: Subclass of AvdList with `GroupsItem` items.
                     users: Subclass of AvdList with `UsersItem` items.
@@ -71909,9 +76314,64 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
             UnsupportedSpeedAction: TypeAlias = Literal["error", "warn"]
             UnsupportedErrorCorrectionAction: TypeAlias = Literal["error", "warn"]
-            _fields: ClassVar[dict] = {"unsupported_speed_action": {"type": str}, "unsupported_error_correction_action": {"type": str}}
+
+            class ModulesItem(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"linecards": {"type": str}, "profile": {"type": str}}
+                linecards: str
+                """
+                Linecard selector for this profile.
+                Accepts a single slot, comma-separated slots, or slot ranges.
+                -
+                `0` applies to Linecard 0.
+                - `1,3` applies to Linecards 1 and 3.
+                - `4-10` applies to Linecards 4
+                through 10 (inclusive).
+                """
+                profile: str
+                """Builtin module L1 profile name."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, linecards: str | UndefinedType = Undefined, profile: str | UndefinedType = Undefined) -> None:
+                        """
+                        ModulesItem.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            linecards:
+                               Linecard selector for this profile.
+                               Accepts a single slot, comma-separated slots, or slot ranges.
+                               -
+                               `0` applies to Linecard 0.
+                               - `1,3` applies to Linecards 1 and 3.
+                               - `4-10` applies to Linecards 4
+                               through 10 (inclusive).
+                            profile: Builtin module L1 profile name.
+
+                        """
+
+            class Modules(AvdList[ModulesItem]):
+                """Subclass of AvdList with `ModulesItem` items."""
+
+            Modules._item_type = ModulesItem
+
+            _fields: ClassVar[dict] = {
+                "unsupported_speed_action": {"type": str},
+                "unsupported_error_correction_action": {"type": str},
+                "modules": {"type": Modules},
+            }
             unsupported_speed_action: UnsupportedSpeedAction | None
             unsupported_error_correction_action: UnsupportedErrorCorrectionAction | None
+            modules: Modules
+            """
+            Unified module profile assignments.
+
+            Subclass of AvdList with `ModulesItem` items.
+            """
 
             if TYPE_CHECKING:
 
@@ -71920,6 +76380,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     *,
                     unsupported_speed_action: UnsupportedSpeedAction | UndefinedType | None = Undefined,
                     unsupported_error_correction_action: UnsupportedErrorCorrectionAction | UndefinedType | None = Undefined,
+                    modules: Modules | UndefinedType = Undefined,
                 ) -> None:
                     """
                     L1.
@@ -71930,18 +76391,33 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     Args:
                         unsupported_speed_action: unsupported_speed_action
                         unsupported_error_correction_action: unsupported_error_correction_action
+                        modules:
+                           Unified module profile assignments.
+
+                           Subclass of AvdList with `ModulesItem` items.
 
                     """
 
-        _fields: ClassVar[dict] = {"control_plane": {"type": ControlPlane}, "l1": {"type": L1}}
+        _fields: ClassVar[dict] = {"control_plane": {"type": ControlPlane}, "l1": {"type": L1}, "mac_address": {"type": str}}
         control_plane: ControlPlane
         """Subclass of AvdModel."""
         l1: L1
         """Subclass of AvdModel."""
+        mac_address: str | None
+        """
+        Unicast (the least-significant bit of the first octet must be zero) system MAC address in
+        `hh:hh:hh:hh:hh:hh` format (where `h` is a hexadecimal digit).
+        """
 
         if TYPE_CHECKING:
 
-            def __init__(self, *, control_plane: ControlPlane | UndefinedType = Undefined, l1: L1 | UndefinedType = Undefined) -> None:
+            def __init__(
+                self,
+                *,
+                control_plane: ControlPlane | UndefinedType = Undefined,
+                l1: L1 | UndefinedType = Undefined,
+                mac_address: str | UndefinedType | None = Undefined,
+            ) -> None:
                 """
                 System.
 
@@ -71951,6 +76427,9 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 Args:
                     control_plane: Subclass of AvdModel.
                     l1: Subclass of AvdModel.
+                    mac_address:
+                       Unicast (the least-significant bit of the first octet must be zero) system MAC address in
+                       `hh:hh:hh:hh:hh:hh` format (where `h` is a hexadecimal digit).
 
                 """
 
@@ -74684,7 +79163,9 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                         """
 
-            _fields: ClassVar[dict] = {"destination": {"type": Destination}, "source": {"type": Source}}
+            _fields: ClassVar[dict] = {"service_profile": {"type": str}, "destination": {"type": Destination}, "source": {"type": Source}}
+            service_profile: str | None
+            """NAT interface profile."""
             destination: Destination
             """Subclass of AvdModel."""
             source: Source
@@ -74692,7 +79173,13 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
             if TYPE_CHECKING:
 
-                def __init__(self, *, destination: Destination | UndefinedType = Undefined, source: Source | UndefinedType = Undefined) -> None:
+                def __init__(
+                    self,
+                    *,
+                    service_profile: str | UndefinedType | None = Undefined,
+                    destination: Destination | UndefinedType = Undefined,
+                    source: Source | UndefinedType = Undefined,
+                ) -> None:
                     """
                     IpNat.
 
@@ -74700,6 +79187,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     Subclass of AvdModel.
 
                     Args:
+                        service_profile: NAT interface profile.
                         destination: Subclass of AvdModel.
                         source: Subclass of AvdModel.
 
@@ -75135,7 +79623,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                     _fields: ClassVar[dict] = {"boundary": {"type": str}, "out": {"type": bool}}
                     boundary: str
-                    """IPv4 access-list name or IPv4 multicast group prefix with mask."""
+                    """Standard IPv4 access-list name or IPv4 multicast group prefix with mask."""
                     out: bool | None
 
                     if TYPE_CHECKING:
@@ -75148,7 +79636,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             Subclass of AvdModel.
 
                             Args:
-                                boundary: IPv4 access-list name or IPv4 multicast group prefix with mask.
+                                boundary: Standard IPv4 access-list name or IPv4 multicast group prefix with mask.
                                 out: out
 
                             """
@@ -75187,8 +79675,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 _fields: ClassVar[dict] = {"boundaries": {"type": Boundaries}, "source_route_export": {"type": SourceRouteExport}, "static": {"type": bool}}
                 boundaries: Boundaries
                 """
-                Boundaries can be either 1 ACL or a list of multicast IP address_range(s)/prefix but not combination
-                of both.
+                Boundaries can be either list of ACLs or multicast IP address_range(s)/prefix but not combination of
+                both.
 
                 Subclass of AvdIndexedList with `BoundariesItem` items. Primary key is `boundary` (`str`).
                 """
@@ -75213,8 +79701,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                         Args:
                             boundaries:
-                               Boundaries can be either 1 ACL or a list of multicast IP address_range(s)/prefix but not combination
-                               of both.
+                               Boundaries can be either list of ACLs or multicast IP address_range(s)/prefix but not combination of
+                               both.
 
                                Subclass of AvdIndexedList with `BoundariesItem` items. Primary key is `boundary` (`str`).
                             source_route_export: Subclass of AvdModel.
@@ -75230,7 +79718,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                     _fields: ClassVar[dict] = {"boundary": {"type": str}}
                     boundary: str
-                    """IPv6 access-list name or IPv6 multicast group prefix with mask."""
+                    """Standard IPv6 access-list name or IPv6 multicast group prefix with mask."""
 
                     if TYPE_CHECKING:
 
@@ -75242,7 +79730,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             Subclass of AvdModel.
 
                             Args:
-                                boundary: IPv6 access-list name or IPv6 multicast group prefix with mask.
+                                boundary: Standard IPv6 access-list name or IPv6 multicast group prefix with mask.
 
                             """
 
@@ -75280,8 +79768,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 _fields: ClassVar[dict] = {"boundaries": {"type": Boundaries}, "source_route_export": {"type": SourceRouteExport}, "static": {"type": bool}}
                 boundaries: Boundaries
                 """
-                Boundaries can be either 1 ACL or a list of multicast IP address_range(s)/prefix but not combination
-                of both.
+                Boundaries can be either list of ACLs or multicast IP address_range(s)/prefix but not combination of
+                both.
 
                 Subclass of AvdIndexedList with `BoundariesItem` items. Primary key is `boundary` (`str`).
                 """
@@ -75306,8 +79794,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                         Args:
                             boundaries:
-                               Boundaries can be either 1 ACL or a list of multicast IP address_range(s)/prefix but not combination
-                               of both.
+                               Boundaries can be either list of ACLs or multicast IP address_range(s)/prefix but not combination of
+                               both.
 
                                Subclass of AvdIndexedList with `BoundariesItem` items. Primary key is `boundary` (`str`).
                             source_route_export: Subclass of AvdModel.
@@ -75389,13 +79877,23 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             class Ipv4(AvdModel):
                 """Subclass of AvdModel."""
 
-                _fields: ClassVar[dict] = {"area": {"type": str}}
-                area: str
+                _fields: ClassVar[dict] = {"bfd": {"type": bool}, "area": {"type": str}, "cost": {"type": int}}
+                bfd: bool | None
+                """Enable/Disable BFD for OSPFv3 IPv4 on the interface."""
+                area: str | None
                 """OSPF area ID in IPv4 address or decimal format (range: 0 to 4294967295)."""
+                cost: int | None
+                """Set OSPFv3 IPv4 cost on the interface."""
 
                 if TYPE_CHECKING:
 
-                    def __init__(self, *, area: str | UndefinedType = Undefined) -> None:
+                    def __init__(
+                        self,
+                        *,
+                        bfd: bool | UndefinedType | None = Undefined,
+                        area: str | UndefinedType | None = Undefined,
+                        cost: int | UndefinedType | None = Undefined,
+                    ) -> None:
                         """
                         Ipv4.
 
@@ -75403,20 +79901,32 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         Subclass of AvdModel.
 
                         Args:
+                            bfd: Enable/Disable BFD for OSPFv3 IPv4 on the interface.
                             area: OSPF area ID in IPv4 address or decimal format (range: 0 to 4294967295).
+                            cost: Set OSPFv3 IPv4 cost on the interface.
 
                         """
 
             class Ipv6(AvdModel):
                 """Subclass of AvdModel."""
 
-                _fields: ClassVar[dict] = {"area": {"type": str}}
-                area: str
+                _fields: ClassVar[dict] = {"bfd": {"type": bool}, "area": {"type": str}, "cost": {"type": int}}
+                bfd: bool | None
+                """Enable/Disable BFD for OSPFv3 IPv6 on the interface."""
+                area: str | None
                 """OSPF area ID in IPv4 address or decimal format (range: 0 to 4294967295)."""
+                cost: int | None
+                """Set OSPFv3 IPv6 cost on the interface."""
 
                 if TYPE_CHECKING:
 
-                    def __init__(self, *, area: str | UndefinedType = Undefined) -> None:
+                    def __init__(
+                        self,
+                        *,
+                        bfd: bool | UndefinedType | None = Undefined,
+                        area: str | UndefinedType | None = Undefined,
+                        cost: int | UndefinedType | None = Undefined,
+                    ) -> None:
                         """
                         Ipv6.
 
@@ -75424,23 +79934,42 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         Subclass of AvdModel.
 
                         Args:
+                            bfd: Enable/Disable BFD for OSPFv3 IPv6 on the interface.
                             area: OSPF area ID in IPv4 address or decimal format (range: 0 to 4294967295).
+                            cost: Set OSPFv3 IPv6 cost on the interface.
 
                         """
 
             _fields: ClassVar[dict] = {
                 "ipv4": {"type": Ipv4},
                 "ipv6": {"type": Ipv6},
+                "cost": {"type": int},
                 "passive_interface": {"type": bool},
+                "no_passive_interface": {"type": bool},
                 "network_point_to_point": {"type": bool},
+                "bfd": {"type": bool},
             }
             ipv4: Ipv4
             """Subclass of AvdModel."""
             ipv6: Ipv6
             """Subclass of AvdModel."""
+            cost: int | None
+            """
+            Set OSPFv3 cost on the interface for both IPv4 and IPv6 address families.
+            Mutually exclusive with
+            `ipv4.cost` / `ipv6.cost`, so it is ignored if either is set.
+            """
             passive_interface: bool | None
-            """Include interface but without actively running OSPF."""
+            """Include interface but without actively running OSPF. Takes precedence over `no_passive_interface`."""
+            no_passive_interface: bool | None
+            """Disable passive interface mode."""
             network_point_to_point: bool | None
+            bfd: bool | None
+            """
+            Enable/Disable BFD for OSPFv3 on the interface for both address families.
+            If either `ipv4.bfd` or
+            `ipv6.bfd` is defined, this setting is ignored.
+            """
 
             if TYPE_CHECKING:
 
@@ -75449,8 +79978,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     *,
                     ipv4: Ipv4 | UndefinedType = Undefined,
                     ipv6: Ipv6 | UndefinedType = Undefined,
+                    cost: int | UndefinedType | None = Undefined,
                     passive_interface: bool | UndefinedType | None = Undefined,
+                    no_passive_interface: bool | UndefinedType | None = Undefined,
                     network_point_to_point: bool | UndefinedType | None = Undefined,
+                    bfd: bool | UndefinedType | None = Undefined,
                 ) -> None:
                     """
                     Ospfv3.
@@ -75461,8 +79993,17 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     Args:
                         ipv4: Subclass of AvdModel.
                         ipv6: Subclass of AvdModel.
-                        passive_interface: Include interface but without actively running OSPF.
+                        cost:
+                           Set OSPFv3 cost on the interface for both IPv4 and IPv6 address families.
+                           Mutually exclusive with
+                           `ipv4.cost` / `ipv6.cost`, so it is ignored if either is set.
+                        passive_interface: Include interface but without actively running OSPF. Takes precedence over `no_passive_interface`.
+                        no_passive_interface: Disable passive interface mode.
                         network_point_to_point: network_point_to_point
+                        bfd:
+                           Enable/Disable BFD for OSPFv3 on the interface for both address families.
+                           If either `ipv4.bfd` or
+                           `ipv6.bfd` is defined, this setting is ignored.
 
                     """
 
@@ -76638,13 +81179,36 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                         """
 
-            _fields: ClassVar[dict] = {"pbr": {"type": Pbr}}
+            class Qos(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"input": {"type": str}}
+                input: str | None
+                """Quality of Service Policy-map name."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, input: str | UndefinedType | None = Undefined) -> None:
+                        """
+                        Qos.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            input: Quality of Service Policy-map name.
+
+                        """
+
+            _fields: ClassVar[dict] = {"pbr": {"type": Pbr}, "qos": {"type": Qos}}
             pbr: Pbr
+            """Subclass of AvdModel."""
+            qos: Qos
             """Subclass of AvdModel."""
 
             if TYPE_CHECKING:
 
-                def __init__(self, *, pbr: Pbr | UndefinedType = Undefined) -> None:
+                def __init__(self, *, pbr: Pbr | UndefinedType = Undefined, qos: Qos | UndefinedType = Undefined) -> None:
                     """
                     ServicePolicy.
 
@@ -76653,6 +81217,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                     Args:
                         pbr: Subclass of AvdModel.
+                        qos: Subclass of AvdModel.
 
                     """
 
@@ -77762,6 +82327,62 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
     Vrfs._item_type = VrfsItem
 
+    class Vrrp(AvdModel):
+        """Subclass of AvdModel."""
+
+        class Ipv4(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"authentication_anti_replay": {"type": bool}}
+            authentication_anti_replay: bool | None
+            """
+            Enable anti-replay validation for authenticated IPv4 VRRPv2 advertisements.
+            Supported in EOS
+            starting 4.33.10M, 4.34.8M, 4.35.6M and 4.36.2F.
+            """
+
+            if TYPE_CHECKING:
+
+                def __init__(self, *, authentication_anti_replay: bool | UndefinedType | None = Undefined) -> None:
+                    """
+                    Ipv4.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        authentication_anti_replay:
+                           Enable anti-replay validation for authenticated IPv4 VRRPv2 advertisements.
+                           Supported in EOS
+                           starting 4.33.10M, 4.34.8M, 4.35.6M and 4.36.2F.
+
+                    """
+
+        _fields: ClassVar[dict] = {"ipv4": {"type": Ipv4}}
+        ipv4: Ipv4
+        """
+        VRRP IPv4 configuration.
+
+        Subclass of AvdModel.
+        """
+
+        if TYPE_CHECKING:
+
+            def __init__(self, *, ipv4: Ipv4 | UndefinedType = Undefined) -> None:
+                """
+                Vrrp.
+
+
+                Subclass of AvdModel.
+
+                Args:
+                    ipv4:
+                       VRRP IPv4 configuration.
+
+                       Subclass of AvdModel.
+
+                """
+
     class VxlanInterface(AvdModel):
         """Subclass of AvdModel."""
 
@@ -78406,6 +83027,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         "ip_routing": {"type": bool},
         "ip_routing_ipv6_interfaces": {"type": bool},
         "ip_security": {"type": IpSecurity},
+        "ip_software_forwarding": {"type": IpSoftwareForwarding},
         "ip_ssh_client": {"type": IpSshClient},
         "ip_tacacs": {"type": IpTacacs},
         "ip_tacacs_source_interfaces": {"type": IpTacacsSourceInterfaces},
@@ -78458,6 +83080,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         "monitor_layer1": {"type": MonitorLayer1},
         "monitor_link_flap_policy": {"type": MonitorLinkFlapPolicy},
         "monitor_loop_protection": {"type": MonitorLoopProtection},
+        "monitor_security": {"type": MonitorSecurity},
         "monitor_server_radius": {"type": MonitorServerRadius},
         "monitor_session_default_encapsulation_gre": {"type": MonitorSessionDefaultEncapsulationGre},
         "monitor_sessions": {"type": MonitorSessions},
@@ -78536,6 +83159,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         "vlans": {"type": Vlans},
         "vmtracer_sessions": {"type": VmtracerSessions},
         "vrfs": {"type": Vrfs},
+        "vrrp": {"type": Vrrp},
         "vxlan_interface": {"type": VxlanInterface},
     }
     _allow_other_keys: ClassVar[bool] = True
@@ -78845,6 +83469,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
     ip_routing_ipv6_interfaces: bool | None
     ip_security: IpSecurity
     """Subclass of AvdModel."""
+    ip_software_forwarding: IpSoftwareForwarding
+    """Subclass of AvdModel."""
     ip_ssh_client: IpSshClient
     """Subclass of AvdModel."""
     ip_tacacs: IpTacacs
@@ -78972,6 +83598,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
     monitor_link_flap_policy: MonitorLinkFlapPolicy
     """Subclass of AvdModel."""
     monitor_loop_protection: MonitorLoopProtection
+    """Subclass of AvdModel."""
+    monitor_security: MonitorSecurity
     """Subclass of AvdModel."""
     monitor_server_radius: MonitorServerRadius
     """
@@ -79196,6 +83824,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
     Subclass of AvdIndexedList with
     `VrfsItem` items. Primary key is `name` (`str`).
     """
+    vrrp: Vrrp
+    """
+    Global VRRP configuration.
+
+    Subclass of AvdModel.
+    """
     vxlan_interface: VxlanInterface
     """Subclass of AvdModel."""
 
@@ -79281,6 +83915,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             ip_routing: bool | UndefinedType | None = Undefined,
             ip_routing_ipv6_interfaces: bool | UndefinedType | None = Undefined,
             ip_security: IpSecurity | UndefinedType = Undefined,
+            ip_software_forwarding: IpSoftwareForwarding | UndefinedType = Undefined,
             ip_ssh_client: IpSshClient | UndefinedType = Undefined,
             ip_tacacs: IpTacacs | UndefinedType = Undefined,
             ip_tacacs_source_interfaces: IpTacacsSourceInterfaces | UndefinedType = Undefined,
@@ -79333,6 +83968,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             monitor_layer1: MonitorLayer1 | UndefinedType = Undefined,
             monitor_link_flap_policy: MonitorLinkFlapPolicy | UndefinedType = Undefined,
             monitor_loop_protection: MonitorLoopProtection | UndefinedType = Undefined,
+            monitor_security: MonitorSecurity | UndefinedType = Undefined,
             monitor_server_radius: MonitorServerRadius | UndefinedType = Undefined,
             monitor_session_default_encapsulation_gre: MonitorSessionDefaultEncapsulationGre | UndefinedType = Undefined,
             monitor_sessions: MonitorSessions | UndefinedType = Undefined,
@@ -79411,6 +84047,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             vlans: Vlans | UndefinedType = Undefined,
             vmtracer_sessions: VmtracerSessions | UndefinedType = Undefined,
             vrfs: Vrfs | UndefinedType = Undefined,
+            vrrp: Vrrp | UndefinedType = Undefined,
             vxlan_interface: VxlanInterface | UndefinedType = Undefined,
         ) -> None:
             """
@@ -79621,6 +84258,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 ip_routing: ip_routing
                 ip_routing_ipv6_interfaces: ip_routing_ipv6_interfaces
                 ip_security: Subclass of AvdModel.
+                ip_software_forwarding: Subclass of AvdModel.
                 ip_ssh_client: Subclass of AvdModel.
                 ip_tacacs:
                    IP TACACS source interface configuration.
@@ -79694,6 +84332,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                    Subclass of AvdModel.
                 monitor_link_flap_policy: Subclass of AvdModel.
                 monitor_loop_protection: Subclass of AvdModel.
+                monitor_security: Subclass of AvdModel.
                 monitor_server_radius:
                    Settings to monitor radius servers.
 
@@ -79822,6 +84461,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                    Subclass of AvdIndexedList with
                    `VrfsItem` items. Primary key is `name` (`str`).
+                vrrp:
+                   Global VRRP configuration.
+
+                   Subclass of AvdModel.
                 vxlan_interface: Subclass of AvdModel.
 
             """

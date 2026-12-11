@@ -9,6 +9,7 @@ from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._eos_designs.structured_config.constants import INTERNET_EXIT_DIRECT_NAT_PROFILE_NAME
 from pyavd._eos_designs.structured_config.structured_config_generator import structured_config_contributor
 from pyavd._errors import AristaAvdInvalidInputsError, AristaAvdMissingVariableError
+from pyavd._utils.default import default
 from pyavd._utils.password_utils.password import ospf_message_digest_encrypt
 from pyavd.api.interface_descriptions import InterfaceDescriptionData
 
@@ -42,7 +43,7 @@ class EthernetInterfacesMixin(Protocol):
             ethernet_interface = EosCliConfigGen.EthernetInterfacesItem(
                 name=link.interface,
                 description=description or None,
-                speed=link.speed,
+                speed=self.structured_config_utils.get_interface_speed(link.speed),
                 shutdown=self.inputs.shutdown_interfaces_towards_undeployed_peers and not link.peer_is_deployed,
             )
             ethernet_interface.metadata._update(peer_interface=link.peer_interface, peer=link.peer, peer_type=link.peer_type)
@@ -257,7 +258,7 @@ class EthernetInterfacesMixin(Protocol):
 
         interface._update(
             description=interface_description or None,
-            speed=l3_interface.speed,
+            speed=self.structured_config_utils.get_interface_speed(l3_interface.speed),
         )
         interface.metadata._update(peer_interface=l3_interface.peer_interface, peer_type="l3_interface")
         if l3_interface.ipv6_addresses:
@@ -270,7 +271,9 @@ class EthernetInterfacesMixin(Protocol):
             self.custom_structured_configs.nested.ethernet_interfaces.obtain(l3_interface.name)._deepmerge(
                 l3_interface.structured_config, list_merge=self.custom_structured_configs.list_merge_strategy
             )
-        interface.sflow.enable = self.structured_config_utils.get_interface_sflow(interface.name, self.inputs.fabric_sflow.l3_interfaces)
+        interface.sflow.enable = self.structured_config_utils.get_interface_sflow(
+            interface.name, default(l3_interface.sflow, self.inputs.fabric_sflow.l3_interfaces)
+        )
 
         if (
             self.shared_utils.is_wan_router
@@ -279,8 +282,9 @@ class EthernetInterfacesMixin(Protocol):
             and (wan_carrier_name not in self.inputs.wan_carriers or not self.inputs.wan_carriers[wan_carrier_name].trusted)
         ):
             msg = (
-                "'ipv4_acl_in' must be set on WAN interfaces where 'wan_carrier' is set, unless the carrier is configured as 'trusted' "
-                f"under 'wan_carriers'. 'ipv4_acl_in' is missing on L3 interface '{l3_interface.name}'."
+                "'ipv4_acl_in' or 'ipv4_standard_acl_in' must be set on WAN interfaces where 'wan_carrier' is set, "
+                "unless the carrier is configured as 'trusted' "
+                f"under 'wan_carriers'. Neither is set on L3 interface '{l3_interface.name}'."
             )
             raise AristaAvdInvalidInputsError(msg)
 
@@ -329,7 +333,7 @@ class EthernetInterfacesMixin(Protocol):
                 name=member_intf.name,
                 description=interface_description or None,
                 shutdown=not l3_port_channel.enabled,
-                speed=member_intf.speed or None,
+                speed=self.structured_config_utils.get_interface_speed(member_intf.speed),
                 channel_group=EosCliConfigGen.EthernetInterfacesItem.ChannelGroup(id=int(channel_group_id), mode=l3_port_channel.mode),
                 metadata=EosCliConfigGen.EthernetInterfacesItem.Metadata(
                     peer_interface=member_intf.peer_interface,

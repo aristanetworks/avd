@@ -50,8 +50,6 @@ keys:
                   An error will be raised if inband management is not configured for the device.
                 - `use_default_mgmt_method_vrf` will configure the SNMP ACL under the VRF for one of the two options above depending on the value of `default_mgmt_method`.
                 - Any other string will be used directly as the VRF name.
-              convert_types:
-                - int
             enable:
               type: bool
               description: |-
@@ -64,14 +62,22 @@ keys:
                 If set for the VRFs defined by `mgmt_interface_vrf` or `inband_mgmt_vrf`, this setting will take precedence.
             ipv4_acl:
               type: str
-              description: IPv4 access-list name.
-              convert_types:
-                - int
+              description: |-
+                IPv4 extended access-list name.
+                Requires `enable` to be explicitly set to `true` or `false`, otherwise this ACL is not configured.
+                When `avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog` is enabled, the access-list must be defined under `ipv4_acls`.
+                Otherwise, no catalog entry is required.
+                An error will be raised if both `ipv4_acl` and `ipv4_standard_acl` are set.
+                Field substitution is not supported for SNMP references.
+            ipv4_standard_acl:
+              type: str
+              description: |-
+                IPv4 standard access-list name. The access-list must be defined under `ipv4_standard_acls`.
+                Requires `enable` to be explicitly set to `true` or `false`, otherwise this ACL is not configured.
+                An error will be raised if both `ipv4_acl` and `ipv4_standard_acl` are set.
             ipv6_acl:
               type: str
               description: IPv6 access-list name.
-              convert_types:
-                - int
       compute_local_engineid:
         type: bool
         default: false
@@ -141,6 +147,18 @@ keys:
             auth_passphrase:
               type: str
               description: Cleartext passphrase so the recommendation is to use vault. Requires 'auth' to be set.
+            key_type:
+              type: str
+              valid_values: ["disabled", "7"]
+              # TODO: AVD 7.0, consider make "7" the default if EOS support is broad enough.
+              default: "disabled"
+              description: |-
+                Key type for the computed localized SNMPv3 auth and priv keys.
+                Used only when `compute_v3_user_localized_key` is `true`.
+                Supported starting 4.33.10M, 4.34.8M, 4.35.6M, and 4.36.2F.
+                When set to `7`, AVD renders the computed localized keys using EOS `key <type> <key>` syntax for both auth and priv.
+                - `disabled`: Use legacy syntax without key type (auth_passphrase rendered directly). Default for backward compatibility.
+                - `7`: Type-7 encrypted (HIDDEN) key. AVD applies Type-7 obfuscation to the computed localized key before rendering.
             priv:
               type: str
               valid_values: ["des", "aes", "aes192", "aes256"]
@@ -166,8 +184,6 @@ keys:
                   An error will be raised if inband management is not configured for the device.
                 - `use_default_mgmt_method_vrf` will configure the SNMP host under the VRF and set the source-interface for one of the two options above depending on the value of `default_mgmt_method`.
                 - Any other string will be used directly as the VRF name. Remember to set the `snmp_settings.vrfs[].source_interface` if needed.
-              convert_types:
-                - int
             use_mgmt_interface_vrf:
               type: bool
               deprecation:
@@ -233,14 +249,14 @@ keys:
           warning: true
           removed: true
           remove_in_version: 6.0.0
-          new_key: vrfs[name="use_mgmt_interface_vrf"].enabled
+          new_key: vrfs[name="use_mgmt_interface_vrf"].enable
       enable_inband_mgmt_vrf:
         type: bool
         deprecation:
           warning: true
           removed: true
           remove_in_version: 6.0.0
-          new_key: vrfs[name="use_inband_mgmt_vrf"].enabled
+          new_key: vrfs[name="use_inband_mgmt_vrf"].enable
       ipv4_acls:
         type: list
         deprecation:

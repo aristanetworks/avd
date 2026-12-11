@@ -12,6 +12,7 @@ keys:
     description: |-
       MAC access-lists.
       These can be referenced under `network_ports/connected_endpoints`.
+      Monitor sessions can also reference MAC access-lists via `source_settings.access_group` or `session_settings.access_group` when `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled and the access-group `type` is `mac`.
       A MAC ACL is only configured when it is referenced.
     items:
       type: dict
@@ -19,8 +20,6 @@ keys:
         name:
           type: str
           description: Access-list name.
-          convert_types:
-            - int
         counters_per_entry:
           type: bool
         entries:
@@ -32,8 +31,6 @@ keys:
             keys:
               sequence:
                 type: int
-                convert_types:
-                  - str
               action:
                 type: str
                 valid_values: [permit, deny]

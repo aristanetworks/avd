@@ -6,8 +6,8 @@ from collections import ChainMap
 from typing import Any, Protocol
 
 from pyavd._eos_designs.avdfacts import AvdFacts, AvdFactsProtocol
-from pyavd._errors import AristaAvdInvalidInputsError
-from pyavd._utils import get_ip_from_pool
+from pyavd._errors import AristaAvdInvalidInputsError, AristaAvdMissingVariableError
+from pyavd._utils.get_ip_from_pool import get_ip_from_pool
 
 from .utils import UtilsMixin
 
@@ -154,9 +154,9 @@ class AvdIpAddressingProtocol(UtilsMixin, AvdFactsProtocol, Protocol):
 
     def mlag_l3_ipv6_primary(self) -> str:
         """
-        Return IP for L3 Peerings for MLAG Primary.
+        Return IPv6 for L3 Peerings for MLAG Primary.
 
-        Default pool is "mlag_peer_l3_ipv4_pool"
+        Default pool is "mlag_peer_l3_ipv6_pool"
         """
         return self._mlag_ip(self._mlag_peer_l3_ipv6_pool, 0, address_family="ipv6")
 
@@ -178,9 +178,9 @@ class AvdIpAddressingProtocol(UtilsMixin, AvdFactsProtocol, Protocol):
 
     def mlag_l3_ipv6_secondary(self) -> str:
         """
-        Return IP for L3 Peerings for MLAG Secondary.
+        Return IPv6 for L3 Peerings for MLAG Secondary.
 
-        Default pool is "mlag_peer_l3_ipv4_pool"
+        Default pool is "mlag_peer_l3_ipv6_pool"
         """
         return self._mlag_ip(self._mlag_peer_l3_ipv6_pool, 1, address_family="ipv6")
 
@@ -299,15 +299,28 @@ class AvdIpAddressingProtocol(UtilsMixin, AvdFactsProtocol, Protocol):
         if self._loopback_ipv4_address:
             return self._loopback_ipv4_address
 
-        loopback_pool = self._loopback_ipv4_pool if not self.shared_utils.underlay_ipv6_numbered else self._router_id_pool
-
         if template_path := self.shared_utils.node_type_key_data.ip_addressing.router_id:
             return self._template(
                 template_path,
                 switch_id=self._id,
-                loopback_ipv4_pool=self._loopback_ipv4_pool,
+                loopback_ipv4_pool=self.shared_utils.node_config.loopback_ipv4_pool,
+                router_id_pool=self.shared_utils.node_config.router_id_pool,
                 loopback_ipv4_offset=self._loopback_ipv4_offset,
             )
+
+        underlay_ipv6_numbered = self.shared_utils.underlay_ipv6_numbered
+        pool_name = "loopback_ipv4_pool"
+        try:
+            if underlay_ipv6_numbered:
+                pool_name = "router_id_pool"
+                loopback_pool = self._router_id_pool
+            else:
+                loopback_pool = self._loopback_ipv4_pool
+        except AristaAvdMissingVariableError as exc:
+            if exc.variable != pool_name:
+                raise
+            msg = f"Cannot determine router_id: configure '{pool_name}' or set 'loopback_ipv4_address' explicitly."
+            raise AristaAvdInvalidInputsError(msg) from exc
 
         offset = self._id + self._loopback_ipv4_offset
         return get_ip_from_pool(loopback_pool, 32, offset, 0)

@@ -10,11 +10,12 @@ from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_designs.eos_designs_facts.schema import EosDesignsFactsProtocol
 from pyavd._eos_designs.schema import EosDesigns
-from pyavd._utils import remove_cached_property_type, unique
+from pyavd._utils.remove_cached_property_type import remove_cached_property_type
+from pyavd._utils.unique import unique
 from pyavd.j2filters import list_compress, natural_sort, range_expand
 
 if TYPE_CHECKING:
-    from . import EosDesignsFactsGeneratorProtocol
+    from .generator import EosDesignsFactsGeneratorProtocol
 
 
 class VlansMixin(EosDesignsFactsProtocol, Protocol):
@@ -48,6 +49,9 @@ class VlansMixin(EosDesignsFactsProtocol, Protocol):
         adapter_settings: EosDesigns._DynamicKeys.DynamicConnectedEndpointsItem.ConnectedEndpointsItem.AdaptersItem | EosDesigns.NetworkPortsItem,
     ) -> tuple[set, set]:
         """Parse the given adapter_settings and return relevant vlans and trunk_groups."""
+        if adapter_settings.mode == "routed":
+            return set(), set()
+
         vlans = set()
         trunk_groups = set(adapter_settings.trunk_groups)
         # Return an empty VLAN set and defined trunk groups if VLANs are explicitly set to "none"
@@ -103,10 +107,10 @@ class VlansMixin(EosDesignsFactsProtocol, Protocol):
             for connected_endpoint in connected_endpoints_key.value:
                 for index, adapter in enumerate(connected_endpoint.adapters):
                     adapter._internal_data.context = f"{connected_endpoints_key.key}[name={connected_endpoint.name}].adapters[{index}]"
-                    adapter_settings = self.shared_utils.get_merged_adapter_settings(adapter)
-                    if self.shared_utils.hostname not in adapter_settings.switches:
+                    if self.shared_utils.hostname not in adapter.switches:
                         # This switch is not connected to this endpoint. Skipping.
                         continue
+                    adapter_settings = self.shared_utils.get_merged_adapter_settings(adapter)
 
                     adapter_vlans, adapter_trunk_groups = self._parse_adapter_settings(adapter_settings)
                     vlans.update(adapter_vlans)

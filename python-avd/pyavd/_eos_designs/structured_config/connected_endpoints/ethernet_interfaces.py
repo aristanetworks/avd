@@ -10,7 +10,11 @@ from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._eos_designs.schema import EosDesigns
 from pyavd._eos_designs.structured_config.structured_config_generator import structured_config_contributor
 from pyavd._errors import AristaAvdError, AristaAvdInvalidInputsError
-from pyavd._utils import AvdStringFormatter, Undefined, default, short_esi_to_route_target, strip_null_from_data
+from pyavd._utils.default import default
+from pyavd._utils.format_string import AvdStringFormatter
+from pyavd._utils.short_esi_to_route_target import short_esi_to_route_target
+from pyavd._utils.strip_empties import strip_null_from_data
+from pyavd._utils.undefined import Undefined
 from pyavd.api.interface_descriptions import InterfaceDescriptionData
 from pyavd.j2filters import range_expand
 
@@ -75,7 +79,11 @@ class EthernetInterfacesMixin(Protocol):
                 EosDesigns._DynamicKeys.DynamicConnectedEndpointsItem.ConnectedEndpointsItem.AdaptersItem, ignore_extra_keys=True
             )
             network_port_as_adapter._internal_data.context = network_port._internal_data.context
-            for ethernet_interface_name in range_expand(network_port.switch_ports):
+            if network_port.mode == "routed":
+                self._validate_routed_port_support(network_port_as_adapter)
+            switch_ports = range_expand(network_port.switch_ports)
+            switch_ipv4_addresses = self._get_network_port_switch_ipv4_addresses(network_port, switch_ports)
+            for port_index, ethernet_interface_name in enumerate(switch_ports):
                 # Skip the interface if it was already created by some other feature like connected endpoints or uplinks etc.
                 if ethernet_interface_name in self.structured_config.ethernet_interfaces:
                     continue
@@ -87,6 +95,12 @@ class EthernetInterfacesMixin(Protocol):
                 network_port_as_adapter.switches = EosDesigns._DynamicKeys.DynamicConnectedEndpointsItem.ConnectedEndpointsItem.AdaptersItem.Switches(
                     [self.shared_utils.hostname]
                 )
+                if switch_ipv4_addresses:
+                    network_port_as_adapter.switch_ipv4_addresses = (
+                        EosDesigns._DynamicKeys.DynamicConnectedEndpointsItem.ConnectedEndpointsItem.AdaptersItem.SwitchIpv4Addresses(
+                            [switch_ipv4_addresses[port_index]]
+                        )
+                    )
 
                 # Using __setitem__ to replace any previous network_port.
                 ethernet_interface = self._get_ethernet_interface_cfg(network_port_as_adapter, 0, connected_endpoint)
@@ -120,6 +134,11 @@ class EthernetInterfacesMixin(Protocol):
         ethernet_interface.sflow.enable = self.structured_config_utils.get_interface_sflow(
             ethernet_interface.name, default(adapter.sflow, self.inputs.fabric_sflow.endpoints)
         )
+
+        if adapter.mode == "routed":
+            # L2 settings are rejected for routed adapters in shared_utils.get_merged_adapter_settings.
+            ethernet_interface.switchport.enabled = False
+            return
 
         if adapter.subinterfaces:
             # TODO: Consider checking for switchport related inputs and error if we have conflicts instead of silently ignoring.
@@ -162,11 +181,11 @@ class EthernetInterfacesMixin(Protocol):
 
         if adapter.mac_acl_in is not None:
             ethernet_interface.mac_access_group_in = adapter.mac_acl_in
-            self._set_mac_acl(adapter.mac_acl_in)
+            self.structured_config_utils._set_mac_acl(adapter.mac_acl_in)
 
         if adapter.mac_acl_out is not None:
             ethernet_interface.mac_access_group_out = adapter.mac_acl_out
-            self._set_mac_acl(adapter.mac_acl_out)
+            self.structured_config_utils._set_mac_acl(adapter.mac_acl_out)
 
     def _get_ethernet_interface_cfg(
         self: AvdStructuredConfigConnectedEndpointsProtocol,
@@ -224,7 +243,7 @@ class EthernetInterfacesMixin(Protocol):
                 ),
             )
             or None,
-            speed=adapter.speed,
+            speed=self.structured_config_utils.get_interface_speed(adapter.speed),
             shutdown=not (adapter.enabled if adapter.enabled is not None else True),
             poe=adapter.poe if self.shared_utils.platform_settings.feature_support.poe else Undefined,
             eos_cli=adapter.raw_eos_cli,
@@ -239,6 +258,10 @@ class EthernetInterfacesMixin(Protocol):
                 validate_lldp=adapter.validate_lldp,
             ),
         )
+
+        if adapter.mode == "routed":
+            self._validate_routed_port_support(adapter)
+            ethernet_interface.ip_address = adapter.switch_ipv4_addresses[node_index]
 
         # 802.1x settings
         if adapter.dot1x:

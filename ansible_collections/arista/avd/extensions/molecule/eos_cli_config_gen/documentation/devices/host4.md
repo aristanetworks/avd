@@ -88,9 +88,9 @@ management ldap
 
 #### TerminAttr Daemon Summary
 
-| CV Compression | CloudVision Servers | VRF | Authentication | Smash Excludes | Ingest Exclude | Bypass AAA |
-| -------------- | ------------------- | --- | -------------- | -------------- | -------------- | ---------- |
-| gzip | 10.10.10.8:9910,10.10.10.9:9910,10.10.10.10:9910 | mgt | certs,/persist/secure/ssl/terminattr/primary/certs/client.crt,/persist/secure/ssl/terminattr/primary/keys/client.key,/persist/secure/ssl/terminattr/primary/certs/ca.crt | ale,flexCounter,hardware,kni,pulse,strata | /Sysdb/cell/1/agent,/Sysdb/cell/2/agent | True |
+| CV Compression | CloudVision Servers | VRF | Authentication | Smash Excludes | Sysdb Excludes | Ingest Exclude | Bypass AAA |
+| -------------- | ------------------- | --- | -------------- | -------------- | -------------- | -------------- | ---------- |
+| gzip | 10.10.10.8:9910,10.10.10.9:9910,10.10.10.10:9910 | mgt | certs,/persist/secure/ssl/terminattr/primary/certs/client.crt,/persist/secure/ssl/terminattr/primary/keys/client.key,/persist/secure/ssl/terminattr/primary/certs/ca.crt | ale,flexCounter,hardware,kni,pulse,strata | /Sysdb/cell/1/agent,/Sysdb/cell/2/agent | - | True |
 
 #### TerminAttr Daemon Device Configuration
 
@@ -111,12 +111,14 @@ daemon TerminAttr
 | --- | --------------- |
 | default | False |
 | FUTURE_IPV4 | True |
+| MGMT | False |
 
 #### IP Routing Device Configuration
 
 ```eos
 !
 ip routing vrf FUTURE_IPV4
+no ip routing vrf MGMT
 ```
 
 ### IPv6 Routing
@@ -126,7 +128,8 @@ ip routing vrf FUTURE_IPV4
 | VRF | Routing Enabled |
 | --- | --------------- |
 | default | False |
-| FUTURE_IPV4 | false |
+| FUTURE_IPV4 | False |
+| MGMT | False |
 
 ### Router OSPF
 
@@ -151,10 +154,38 @@ router ospf 703
 | Parameter | Value |
 | --------- | ----- |
 | Router ID | - |
+| BFD Default | - |
+| BFD Adjacency State Any | - |
 | Passive Interface Default | - |
 | Auto Cost Reference Bandwidth | 100 |
+| LSA Limit | 1234 |
+| LSA Disabled Time | - |
+| LSA Incident Count Limit | - |
+| LSA Incident Count Clear Timeout | - |
+| LSA Warning Limit | 66 percent |
+| LSA Exceed Action Warn | True |
+| SPF Timers (initial/min hold/max wait, msec) | 1000 / 5000 / 30000 |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
+| Graceful Restart | True |
+| Grace Period | 10 |
+| Graceful Restart Helper | - |
 
 ##### Address Family IPv4
+
+| Parameter | Value |
+| --------- | ----- |
+| Router ID | - |
+| BFD Default | - |
+| BFD Adjacency State Any | - |
+| Passive Interface Default | - |
+| Auto Cost Reference Bandwidth | - |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | 0 |
+| LSA TX Delay (initial/min/max, msec) | - |
+| Graceful Restart | - |
+| Grace Period | - |
+| Graceful Restart Helper | False |
 
 ###### Redistribution
 
@@ -167,6 +198,20 @@ router ospf 703
 | static | - | map1 |
 
 ##### Address Family IPv6
+
+| Parameter | Value |
+| --------- | ----- |
+| Router ID | - |
+| BFD Default | - |
+| BFD Adjacency State Any | - |
+| Passive Interface Default | - |
+| Auto Cost Reference Bandwidth | - |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
+| Graceful Restart | - |
+| Grace Period | - |
+| Graceful Restart Helper | False |
 
 ###### Redistribution
 
@@ -184,8 +229,32 @@ router ospf 703
 | Parameter | Value |
 | --------- | ----- |
 | Router ID | 2.2.2.2 |
+| BFD Default | - |
+| BFD Adjacency State Any | - |
 | Passive Interface Default | True |
 | Auto Cost Reference Bandwidth | 100 |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
+| Graceful Restart | - |
+| Grace Period | - |
+| Graceful Restart Helper | - |
+
+##### Address Family IPv4
+
+| Parameter | Value |
+| --------- | ----- |
+| Router ID | - |
+| BFD Default | - |
+| BFD Adjacency State Any | - |
+| Passive Interface Default | - |
+| Auto Cost Reference Bandwidth | - |
+| SPF Timers (initial/min hold/max wait, msec) | - |
+| LSA RX Min Interval (msec) | - |
+| LSA TX Delay (initial/min/max, msec) | - |
+| Graceful Restart | True |
+| Grace Period | 21 |
+| Graceful Restart Helper | False |
 
 #### Router OSPFv3 Device Configuration
 
@@ -195,9 +264,16 @@ router ospfv3 vrf Test
    router-id 2.2.2.2
    auto-cost reference-bandwidth 100
    passive-interface default
+   !
+   address-family ipv4
+      graceful-restart grace-period 21
+      no graceful-restart-helper
 !
 router ospfv3
    auto-cost reference-bandwidth 100
+   timers spf delay initial 1000 5000 30000
+   lsa limit 1234 warning limit 66 percent exceed-action warn
+   graceful-restart grace-period 10
    bfd default
    !
    address-family ipv4
@@ -206,6 +282,8 @@ router ospfv3
       redistribute isis include leaked level-1
       redistribute ospfv3 leaked route-map map1
       redistribute static route-map map1
+      timers lsa rx min interval 0
+      no graceful-restart-helper
    !
    address-family ipv6
       redistribute bgp include leaked
@@ -214,6 +292,7 @@ router ospfv3
       redistribute isis include leaked level-1
       redistribute ospfv3 leaked route-map map1
       redistribute static route-map map1
+      no graceful-restart-helper
 ```
 
 ### Router ISIS
@@ -281,16 +360,16 @@ ASN Notation: asplain
 
 #### BGP Neighbors
 
-| Neighbor | Remote AS | VRF | Shutdown | Send-community | Maximum-routes | Allowas-in | BFD | RIB Pre-Policy Retain | Route-Reflector Client | Passive | TTL Max Hops |
-| -------- | --------- | --- | -------- | -------------- | -------------- | ---------- | --- | --------------------- | ---------------------- | ------- | ------------ |
-| 192.0.2.100 | Inherited from peer group PG-DOC-COVERAGE | default | Inherited from peer group PG-DOC-COVERAGE | - | Inherited from peer group PG-DOC-COVERAGE | Inherited from peer group PG-DOC-COVERAGE | - | - | Inherited from peer group PG-DOC-COVERAGE | Inherited from peer group PG-DOC-COVERAGE | - |
-| 192.0.2.101 | 65046 | default | - | - | 0 (no limit) | - | - | - | - | - | - |
-| 192.0.2.102 | 65048 | default | - | - | 200 (warning-limit 100) | - | - | - | - | - | - |
-| 192.0.2.10 | - | BGP_COVERAGE_IPV4 | - | - | - | - | - | True (All) | - | - | - |
-| 192.0.2.11 | - | BGP_COVERAGE_IPV4 | - | - | - | - | - | - | - | - | - |
-| 192.0.2.12 | - | BGP_COVERAGE_IPV4 | - | - | - | - | - | - | - | - | - |
-| 192.0.2.14 | - | BGP_COVERAGE_IPV4 | - | - | - | - | - | - | - | - | - |
-| 192.0.2.13 | Inherited from peer group PG-VRF-DOC-COVERAGE | BGP_COVERAGE_IPV4 | - | - | 300 (warning-limit 150) | Inherited from peer group PG-VRF-DOC-COVERAGE | - | - | Inherited from peer group PG-VRF-DOC-COVERAGE | - | - |
+| Neighbor | Remote AS | VRF | Shutdown | Send-community | Maximum-routes | Maximum-accepted-routes | Maximum-advertised-routes | Allowas-in | BFD | RIB Pre-Policy Retain | Route-Reflector Client | Passive | TTL Max Hops |
+| -------- | --------- | --- | -------- | -------------- | -------------- | ----------------------- | ------------------------- | ---------- | --- | --------------------- | ---------------------- | ------- | ------------ |
+| 192.0.2.100 | Inherited from peer group PG-DOC-COVERAGE | default | Inherited from peer group PG-DOC-COVERAGE | - | Inherited from peer group PG-DOC-COVERAGE | - | - | Inherited from peer group PG-DOC-COVERAGE | - | - | Inherited from peer group PG-DOC-COVERAGE | Inherited from peer group PG-DOC-COVERAGE | - |
+| 192.0.2.101 | 65046 | default | - | - | 0 (no limit) | - | - | - | - | - | - | - | - |
+| 192.0.2.102 | 65048 | default | - | - | 200 (warning-limit 100) | - | - | - | - | - | - | - | - |
+| 192.0.2.10 | - | BGP_COVERAGE_IPV4 | - | - | - | - | - | - | - | True (All) | - | - | - |
+| 192.0.2.11 | - | BGP_COVERAGE_IPV4 | - | - | - | - | - | - | - | - | - | - | - |
+| 192.0.2.12 | - | BGP_COVERAGE_IPV4 | - | - | - | - | - | - | - | - | - | - | - |
+| 192.0.2.14 | - | BGP_COVERAGE_IPV4 | - | - | - | - | - | - | - | - | - | - | - |
+| 192.0.2.13 | Inherited from peer group PG-VRF-DOC-COVERAGE | BGP_COVERAGE_IPV4 | - | - | 300 (warning-limit 150) | - | - | Inherited from peer group PG-VRF-DOC-COVERAGE | - | - | Inherited from peer group PG-VRF-DOC-COVERAGE | - | - |
 
 #### BGP Neighbor Interfaces
 
@@ -547,12 +626,15 @@ router multicast
 | VRF Name | IP Routing |
 | -------- | ---------- |
 | FUTURE_IPV4 | enabled |
+| MGMT | disabled |
 
 ### VRF Instances Device Configuration
 
 ```eos
 !
 vrf instance FUTURE_IPV4
+!
+vrf instance MGMT
 ```
 
 ## Schedule

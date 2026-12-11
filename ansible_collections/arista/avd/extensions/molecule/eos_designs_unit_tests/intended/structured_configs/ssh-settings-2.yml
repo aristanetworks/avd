@@ -6,9 +6,15 @@ enable_password:
 hostname: ssh-settings-2
 ip_igmp_snooping:
   globally_enabled: true
+ip_ssh_client:
+  source_interface: Vlan123
+  vrfs:
+  - name: VRF10
+    source_interface: Ethernet1
 management_ssh:
   ip_access_group_in: ACL-SSH-INBAND-MGMT
   idle_timeout: 0
+  login_timeout: 0
   enable: true
   vrfs:
   - name: default

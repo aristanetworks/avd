@@ -1,5 +1,4 @@
 ---
-
 custom_platform_settings:
   - platforms:
       - 720XP
@@ -221,6 +220,14 @@ l3leaf:
             - Ethernet2
           uplink_switches:
             - hardware-features-veos-lab
+          l3_interfaces:
+            - name: Ethernet15
+              description: Fabric True. Profile Unset. Interface True. sFlow Support False. Subinterface Support True. Result Omitted
+              sflow: true
+            - name: Ethernet15.100
+              description: Fabric True. Profile Unset. Interface True. sFlow Support False. Subinterface Support True. Result Omitted
+              ip_address: 10.10.70.0/31
+              sflow: true
         - name: hardware-features-720xp
           id: 4
           # Supports PoE
@@ -243,6 +250,21 @@ l3leaf:
             - Ethernet2
           uplink_switches:
             - hardware-features-cloudeos
+          l3_interfaces:
+            - name: Ethernet15
+              description: Fabric True. Profile Unset. Interface True. sFlow Support True. Subinterface Support True. Result True
+              sflow: true
+            - name: Ethernet16.100
+              description: Fabric True. Profile Unset. Interface True. sFlow Support True. Subinterface Support True. Result True
+              ip_address: 10.10.70.2/31
+              sflow: true
+            - name: Ethernet16.200
+              description: Fabric True. Profile Unset. Interface False. sFlow Support True. Subinterface Support True. Result False
+              ip_address: 10.10.70.4/31
+              sflow: false
+            - name: Ethernet16.300
+              description: Fabric True. Profile Unset. Interface Unset. sFlow Support True. Subinterface Support True. Result True
+              ip_address: 10.10.70.6/31
         - name: hardware-features-custom-platform
           id: 6
           platform: customplatform
@@ -278,6 +300,14 @@ l3leaf:
             - Ethernet10
           uplink_switch_interfaces:
             - Ethernet10
+          l3_interfaces:
+            - name: Ethernet15
+              description: Fabric True. Profile Unset. Interface True. sFlow Support True. Subinterface Support False. Result True
+              sflow: true
+            - name: Ethernet15.100
+              description: Fabric True. Profile Unset. Interface True. sFlow Support True. Subinterface Support False. Result Omitted
+              ip_address: 10.10.70.8/31
+              sflow: true
 
 # Test `queue-monitor`
 queue_monitor_length:

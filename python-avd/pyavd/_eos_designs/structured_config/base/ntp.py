@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Literal, Protocol, cast
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._eos_designs.structured_config.structured_config_generator import structured_config_contributor
 from pyavd._errors import AristaAvdInvalidInputsError, AristaAvdMissingVariableError
-from pyavd._utils import get_ip_from_ip_prefix
+from pyavd._utils.get_ip_from_ip_prefix import get_ip_from_ip_prefix
 from pyavd._utils.password_utils import ntp_encrypt
 
 if TYPE_CHECKING:
@@ -26,7 +26,9 @@ class NtpMixin(Protocol):
     @structured_config_contributor
     def ntp(self: AvdStructuredConfigBaseProtocol) -> None:
         """Ntp set based on "ntp_settings" data-model."""
-        if not (ntp_settings := self.inputs.ntp_settings):
+        ntp_settings = self.shared_utils.ntp_settings
+
+        if not ntp_settings:
             return
 
         # Since the EOS Config data model almost matches, we can copy most data directly.
@@ -63,12 +65,12 @@ class NtpMixin(Protocol):
         server_vrf = self.shared_utils.get_vrf(ntp_settings.server_vrf, context="ntp_settings.server_vrf")
         self.structured_config.ntp.vrf = server_vrf
         # Reusing get_source_interface for local-interface settings.
-        if local_interface := self.shared_utils.get_source_interface(ntp_settings.server_vrf, source_interface_override=None):
+        if local_interface := self.shared_utils.get_source_interface(ntp_settings.server_vrf, source_interface_override=ntp_settings.local_interface):
             self.structured_config.ntp.local_interface.name = local_interface
             self.structured_config.ntp.local_interface.vrf = server_vrf
 
         # First server is set as preferred if ntp_settings.set_first_ntp_server_as_preferred set to true
-        first = self.inputs.ntp_settings.set_first_ntp_server_as_preferred
+        first = ntp_settings.set_first_ntp_server_as_preferred
         for server in ntp_settings.servers:
             ntp_server = server._cast_as(EosCliConfigGen.Ntp.ServersItem)
             if server.source_address is not None:
@@ -91,7 +93,7 @@ class NtpMixin(Protocol):
         match source_address:
             case "use_mgmt_interface_ipv4":
                 required_vrf = self.shared_utils.mgmt_interface_vrf
-                ip_prefix = self.shared_utils.node_config.mgmt_ip
+                ip_prefix = self.shared_utils.oob_mgmt_ip
                 missing_variable = "mgmt_ip"
             case "use_mgmt_interface_ipv6":
                 required_vrf = self.shared_utils.mgmt_interface_vrf

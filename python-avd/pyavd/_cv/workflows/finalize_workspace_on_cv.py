@@ -6,11 +6,16 @@ from __future__ import annotations
 from logging import getLogger
 from re import Pattern, error
 from re import compile as re_compile
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from pyavd._cv.api.arista.workspace.v1 import ResponseCode, ResponseStatus, WorkspaceBuildDetails, WorkspaceState
-from pyavd._cv.client.exceptions import CVWorkspaceBuildFailed, CVWorkspaceSubmitFailed, CVWorkspaceSubmitFailedInactiveDevices
-from pyavd._utils import get_v2
+from pyavd._cv.client.exceptions import (
+    CVWorkspaceBuildFailed,
+    CVWorkspaceSubmitFailed,
+    CVWorkspaceSubmitFailedInactiveDevices,
+    CVWorkspaceSynchronizationFailed,
+)
+from pyavd._utils.get import get_v2
 
 from .constants import EOS_CLI_WARNINGS
 from .models import (
@@ -22,11 +27,14 @@ from .models import (
 )
 
 if TYPE_CHECKING:
+    from pyavd._cv.api.arista.workspace.v1 import Response, Workspace
     from pyavd._cv.client import CVClient
 
     from .models import CVWorkspace
 
 LOGGER = getLogger(__name__)
+
+MAXIMUM_WORKSPACE_BUILD_RETRIES = 5
 
 WORKSPACE_STATE_TO_FINAL_STATE_MAP = {
     WorkspaceState.ABANDONED: "abandoned",
@@ -50,19 +58,28 @@ async def finalize_workspace_on_cv(workspace: CVWorkspace, cv_client: CVClient, 
     if workspace.requested_state in (workspace.state, "pending"):
         return
 
-    workspace_config = await cv_client.build_workspace(workspace_id=workspace.id)
-    build_result, cv_workspace = await cv_client.wait_for_workspace_response(workspace_id=workspace.id, request_id=workspace_config.request_params.request_id)
+    build_result, cv_workspace = await build_workspace_on_cv(workspace_id=workspace.id, cv_client=cv_client)
+    # Check if Workspace needs to be synchronized/rebased after the build attempt
+    if cv_workspace.needs_rebase:
+        # Return to initiate Workspace sync/rebase procedure
+        workspace.synchronization_required = True
+        return
     workspace.build_id = cv_workspace.last_build_id
     workspace.device_build_results = await _process_workspace_build_details(workspace=workspace, cv_client=cv_client, devices=devices, warnings=warnings)
-    if build_result.status != ResponseStatus.SUCCESS:
+    if build_result.status != ResponseStatus.SUCCESS or cv_workspace.needs_build is True:
         workspace.state = "build failed"
         LOGGER.info("finalize_workspace_on_cv: %s", workspace)
         if workspace.requested_state == "abandoned":
             await cv_client.abandon_workspace(workspace_id=workspace.id)
             workspace.state = "abandoned"
             LOGGER.info("finalize_workspace_on_cv: Workspace %s has been successfully abandoned.", workspace.id)
+        failure_reason = (
+            f"Workspace still needs a build after {MAXIMUM_WORKSPACE_BUILD_RETRIES + 1} successful build attempts"
+            if build_result.status == ResponseStatus.SUCCESS
+            else str(build_result)
+        )
         msg = (
-            f"Failed to build workspace {workspace.id}: {build_result}. "
+            f"Failed to build workspace {workspace.id}: {failure_reason}. "
             f"See details: https://{cv_client._servers[0]}/cv/provisioning/workspaces?ws={workspace.id}"
         )
         raise CVWorkspaceBuildFailed(msg)
@@ -77,25 +94,32 @@ async def finalize_workspace_on_cv(workspace: CVWorkspace, cv_client: CVClient, 
         workspace_config = await cv_client.submit_workspace(workspace_id=workspace.id, force=workspace.force)
         submit_result, cv_workspace = await cv_client.wait_for_workspace_response(
             workspace_id=workspace.id,
-            request_id=workspace_config.request_params.request_id,
+            request_id=cast("str", workspace_config.request_params.request_id),
         )
-        # Form a list of known inactive existing devices
-        if inactive_devices := [f"{device.hostname} ({device.serial_number})" for device in devices if device.streaming is False]:
-            msg = f"Inactive devices present: {inactive_devices}"
+        # Form a list of existing devices which are not known to be streaming
+        if non_streaming_devices := [f"{device.hostname} ({device.serial_number})" for device in devices if device.streaming is not True]:
+            msg = f"Non-streaming devices present: {non_streaming_devices}"
             warnings.append(msg)
         if submit_result.status != ResponseStatus.SUCCESS:
             workspace.state = "submit failed"
+
+            # Check if Workspace submission failed because it needs to be synchronized/rebased
+            if submit_result.code == ResponseCode.SYNCHRONIZATION_REQUIRED:
+                # Return to initiate Workspace sync/rebase procedure
+                workspace.synchronization_required = True
+                return
+
             # Unforced Workspace submission failed due to inactive devices.
             if submit_result.code == ResponseCode.INACTIVE_DEVICES_EXIST:
-                # Use case where some of the devices that we targeted were known to be inactive prior to Workspace submission
-                if inactive_devices:
+                # Use case where some of the devices that we targeted were not known to be streaming prior to Workspace submission
+                if non_streaming_devices:
                     msg = (
-                        f"Failed to submit CloudVision Workspace due to the presence of inactive devices: {inactive_devices}. "
+                        f"Failed to submit CloudVision Workspace due to the presence of non-streaming devices: {non_streaming_devices}. "
                         f"Use `cv_submit_workspace_force: true` (if using role `cv_deploy`) or `workspace['force']: true` "
                         f"(if using action plugin `cv_workflow`) to override."
                     )
                     raise CVWorkspaceSubmitFailedInactiveDevices(msg)
-                # Use case where all devices were actively streaming prior to Workspace submission
+                # Use case where all devices were known to be streaming prior to Workspace submission
                 msg = (
                     "Failed to submit CloudVision Workspace due to the presence of inactive devices. "
                     "Use `cv_submit_workspace_force: true` (if using role `cv_deploy`) or `workspace['force']: true` "
@@ -130,6 +154,46 @@ async def finalize_workspace_on_cv(workspace: CVWorkspace, cv_client: CVClient, 
     return
 
 
+async def build_workspace_on_cv(workspace_id: str, cv_client: CVClient, max_retries: int = MAXIMUM_WORKSPACE_BUILD_RETRIES) -> tuple[Response, Workspace]:
+    """
+    Build a Workspace and retry when concurrent CloudVision Workspace changes require another build.
+
+    Retry only when the build response status is SUCCESS and Workspace.needs_build is True.
+    Return if the Workspace needs a rebase or the retry limit is reached.
+
+    Parameters:
+        workspace_id: Unique identifier for the Workspace.
+        cv_client: CVClient.
+        max_retries: Maximum number of retries after the initial build. Total attempts = 1 + max_retries.
+
+    Returns:
+        Tuple of the final Response object and full Workspace object.
+    """
+    build_attempt = 0
+    while True:
+        build_attempt += 1
+        workspace_config = await cv_client.build_workspace(workspace_id=workspace_id)
+        build_result, cv_workspace = await cv_client.wait_for_workspace_response(
+            workspace_id=workspace_id,
+            request_id=workspace_config.request_params.request_id,
+        )
+        if (
+            # Workspace needs to be rebased before retrying to build
+            cv_workspace.needs_rebase
+            or build_result.status != ResponseStatus.SUCCESS
+            or cv_workspace.needs_build is not True
+            or build_attempt >= max_retries + 1
+        ):
+            return build_result, cv_workspace
+
+        LOGGER.debug(
+            "build_workspace_on_cv: Workspace %s still needs a build after a successful build response. Starting build attempt %s/%s.",
+            workspace_id,
+            build_attempt + 1,
+            max_retries + 1,
+        )
+
+
 def _prepare_build_warnings_suppress_patterns(
     workspace: CVWorkspace,
     warnings: list,
@@ -154,7 +218,7 @@ def _prepare_build_warnings_suppress_patterns(
     for proposed_regex_pattern in workspace_build_warnings_suppress_set:
         try:
             compiled_workspace_build_warnings_suppress_list.append(re_compile(proposed_regex_pattern))
-        except error as e:  # noqa: PERF203
+        except error as e:
             warning = (
                 f"_prepare_build_warnings_suppress_patterns: Failed to process proposed regex pattern '{proposed_regex_pattern}'. "
                 f"This incorrect pattern will not be used for warnings suppression. Error: '{e}'"
@@ -220,7 +284,7 @@ def _should_include_build_details(
         return True
 
     # Include if build warnings are present and they are not requested to be suppressed
-    return (
+    return bool(
         workspace.build_warnings.enabled
         and workspace_build_details_item.config_validation_result.warnings
         and _has_unsuppressed_warnings(workspace_build_details_item, compiled_workspace_build_warnings_suppress_list)
@@ -284,6 +348,7 @@ def _produce_cvworkspace_build_result(
     workspace_build_details: list[WorkspaceBuildDetails],
     compiled_workspace_build_warnings_suppress_list: list[Pattern],
     devices: list[CVDevice],
+    workflow_warnings: list,
 ) -> list[CVWorkspaceDeviceBuildResult]:
     """
     Process list of WorkspaceBuildDetails to generate list of CVWorkspaceDeviceBuildResult suppressing undesired warnings (when requested).
@@ -293,6 +358,7 @@ def _produce_cvworkspace_build_result(
         workspace_build_details: List of WorkspaceBuildDetails objects.
         compiled_workspace_build_warnings_suppress_list: List of compiled Regex patterns for matching undesired warnings.
         devices: List of CVDevice objects representing existing CV devices.
+        workflow_warnings: List of workflow warnings to update.
 
     Returns:
         List of CVWorkspaceDeviceBuildResult objects defining details of the Workspace build.
@@ -310,11 +376,12 @@ def _produce_cvworkspace_build_result(
 
         # Continue if device is not in the list of devices targeted by this deployment
         if device is None:
-            LOGGER.warning(
-                "_produce_cvworkspace_build_result: Returned WorkspaceBuildDetails object references device '%s' not targeted by our deployment: '%s'",
-                workspace_build_details_item.key.device_id,
-                workspace_build_details_item,
+            warning = (
+                "_produce_cvworkspace_build_result: Returned WorkspaceBuildDetails object references device "
+                f"'{workspace_build_details_item.key.device_id}' not targeted by our deployment: '{workspace_build_details_item}'"
             )
+            LOGGER.warning(warning)
+            workflow_warnings.append(warning)
             continue
 
         # Build errors and warnings lists
@@ -373,4 +440,23 @@ async def _process_workspace_build_details(
         workspace_build_details=workspace_build_details,
         compiled_workspace_build_warnings_suppress_list=compiled_workspace_build_warnings_suppress_list,
         devices=devices,
+        workflow_warnings=warnings,
     )
+
+
+async def rebase_workspace_on_cv(workspace: CVWorkspace, cv_client: CVClient) -> None:
+    """Synchronize/rebase CloudVision Workspace against the current mainline."""
+    workspace_config = await cv_client.rebase_workspace(workspace_id=workspace.id)
+    sync_result, _ = await cv_client.wait_for_workspace_response(
+        workspace_id=workspace.id,
+        request_id=cast("str", workspace_config.request_params.request_id),
+    )
+    if sync_result.status != ResponseStatus.SUCCESS:
+        workspace.state = "synchronization failed"
+        LOGGER.info("rebase_workspace_on_cv: %s", workspace)
+        msg = (
+            f"Failed to synchronize/rebase workspace {workspace.name} ({workspace.id}): {sync_result}. "
+            f"See details: https://{cv_client._servers[0]}/cv/provisioning/workspaces?ws={workspace.id}"
+        )
+        raise CVWorkspaceSynchronizationFailed(msg)
+    workspace.synchronization_required = False

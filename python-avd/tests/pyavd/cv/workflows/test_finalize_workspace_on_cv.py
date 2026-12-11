@@ -6,14 +6,20 @@ from __future__ import annotations
 import re
 from contextlib import AbstractContextManager
 from contextlib import nullcontext as does_not_raise
-from logging import INFO
-from typing import TYPE_CHECKING, Any
-from unittest.mock import patch
+from logging import DEBUG, INFO
+from typing import TYPE_CHECKING, Any, Literal
+from unittest.mock import AsyncMock, MagicMock, call, patch
 
 import pytest
 
-from pyavd._cv.client.exceptions import CVWorkspaceBuildFailed, CVWorkspaceSubmitFailed, CVWorkspaceSubmitFailedInactiveDevices
-from pyavd._cv.workflows.finalize_workspace_on_cv import finalize_workspace_on_cv
+from pyavd._cv.api.arista.workspace.v1 import RequestParams, Response, ResponseCode, ResponseStatus, Workspace, WorkspaceConfig
+from pyavd._cv.client.exceptions import (
+    CVWorkspaceBuildFailed,
+    CVWorkspaceSubmitFailed,
+    CVWorkspaceSubmitFailedInactiveDevices,
+    CVWorkspaceSynchronizationFailed,
+)
+from pyavd._cv.workflows.finalize_workspace_on_cv import build_workspace_on_cv, finalize_workspace_on_cv, rebase_workspace_on_cv
 from pyavd._cv.workflows.models import AvdDevice, AvdWorkspace, CVDevice, CVWorkspace, DeployToCvResult
 from tests.pyavd.cv.constants import (
     MOCKED_WORKSPACE_DESCRIPTION,
@@ -476,7 +482,7 @@ async def test_finalize_workspace_on_cv_non_streaming_device_unforced(
         )
 
     # Assert that exception value contains all expected exception patterns
-    for expected_pattern in ["Failed to submit CloudVision Workspace due to the presence of inactive devices: \\['avd-ci-leaf1.*"]:
+    for expected_pattern in ["Failed to submit CloudVision Workspace due to the presence of non-streaming devices: \\['avd-ci-leaf1.*"]:
         assert re.search(re.compile(expected_pattern), str(exception_info.value))
 
     # Assess result
@@ -485,7 +491,7 @@ async def test_finalize_workspace_on_cv_non_streaming_device_unforced(
     # Assert number of returned warnings
     assert len(result.warnings) == 1
     # Assert that updated warnings match expected warning patterns
-    for expected_pattern in ["Inactive devices present: \\['avd-ci-leaf1.*"]:
+    for expected_pattern in ["Non-streaming devices present: \\['avd-ci-leaf1.*"]:
         assert any(re.search(re.compile(expected_pattern), str(warning_item)) for warning_item in result.warnings)
 
     # Assert returned workspace object
@@ -559,7 +565,7 @@ async def test_finalize_workspace_on_cv_non_streaming_device_forced(
                     serial_number="50:00:00:72:8b:31",
                     system_mac_address="13C20F1EDCCED2D85F6DB2FB9E3AC5B6",
                     exists_on_cv=True,
-                    streaming=False,
+                    streaming=None,
                 )
             ],
             warnings=result.warnings,
@@ -570,7 +576,7 @@ async def test_finalize_workspace_on_cv_non_streaming_device_forced(
     # Assert number of returned warnings
     assert len(result.warnings) == 1
     # Assert that updated warnings match expected warning patterns
-    for expected_pattern in ["Inactive devices present: \\['avd-ci-leaf1.*"]:
+    for expected_pattern in ["Non-streaming devices present: \\['avd-ci-leaf1.*"]:
         assert any(re.search(re.compile(expected_pattern), str(warning_item)) for warning_item in result.warnings)
 
     # Assert returned workspace object
@@ -581,3 +587,221 @@ async def test_finalize_workspace_on_cv_non_streaming_device_forced(
     assert result.workspace.requested_state == MOCKED_WORKSPACE_REQUESTED_STATE_SUBMITTED
     assert result.workspace.force
     assert result.workspace.state == MOCKED_WORKSPACE_REQUESTED_STATE_SUBMITTED
+
+
+class TestRebaseWorkspaceOnCv:
+    """Tests for the rebase_workspace_on_cv function."""
+
+    @pytest.mark.asyncio
+    async def test_rebase_calls_cv_client_and_clears_flag(self, caplog: pytest.LogCaptureFixture) -> None:
+        """Tests that rebase_workspace_on_cv calls rebase_workspace, awaits the response and clears synchronization_required on success."""
+        mock_rebase_config = MagicMock()
+        mock_rebase_config.request_params.request_id = "req-rebase-id"
+        mock_sync_result = MagicMock()
+        mock_sync_result.status = ResponseStatus.SUCCESS
+        mock_client = AsyncMock()
+        mock_client.rebase_workspace.return_value = mock_rebase_config
+        mock_client.wait_for_workspace_response.return_value = (mock_sync_result, MagicMock())
+        workspace = CVWorkspace(
+            avd_workspace=AvdWorkspace(id="ws-test-id", name="test-workspace"),
+            synchronization_required=True,
+        )
+
+        with caplog.at_level(INFO):
+            await rebase_workspace_on_cv(workspace=workspace, cv_client=mock_client)
+
+        assert workspace.synchronization_required is False
+        mock_client.rebase_workspace.assert_called_once_with(workspace_id="ws-test-id")
+        mock_client.wait_for_workspace_response.assert_called_once_with(workspace_id="ws-test-id", request_id="req-rebase-id")
+
+    @pytest.mark.asyncio
+    async def test_rebase_response_failure_raises(self, caplog: pytest.LogCaptureFixture) -> None:
+        """Tests that when rebase response is not SUCCESS, CVWorkspaceSynchronizationFailed is raised with state set, workspace logged, and URI in message."""
+        mock_rebase_config = MagicMock()
+        mock_rebase_config.request_params.request_id = "req-rebase-id"
+        mock_sync_result = MagicMock()
+        mock_sync_result.status = ResponseStatus.FAIL
+        mock_client = AsyncMock()
+        mock_client._servers = ["www.arista.io"]
+        mock_client.rebase_workspace.return_value = mock_rebase_config
+        mock_client.wait_for_workspace_response.return_value = (mock_sync_result, MagicMock())
+        workspace = CVWorkspace(
+            avd_workspace=AvdWorkspace(id="ws-test-id", name="test-workspace"),
+            synchronization_required=True,
+        )
+
+        with (
+            caplog.at_level(INFO),
+            pytest.raises(CVWorkspaceSynchronizationFailed) as exc_info,
+        ):
+            await rebase_workspace_on_cv(workspace=workspace, cv_client=mock_client)
+
+        assert workspace.synchronization_required is True
+        assert workspace.state == "synchronization failed"
+        assert re.search("Failed to synchronize/rebase workspace test-workspace.*ws-test-id", str(exc_info.value))
+        assert re.search(r"https://www\.arista\.io/cv/provisioning/workspaces\?ws=ws-test-id", str(exc_info.value))
+        assert any(re.search("rebase_workspace_on_cv.*test-workspace.*ws-test-id", str(record.message)) for record in caplog.records)
+        mock_client.rebase_workspace.assert_called_once_with(workspace_id="ws-test-id")
+        mock_client.wait_for_workspace_response.assert_called_once_with(workspace_id="ws-test-id", request_id="req-rebase-id")
+
+
+# === finalize_workspace_on_cv synchronization tests ===
+
+
+@pytest.mark.asyncio
+async def test_finalize_workspace_on_cv_build_needs_rebase_sets_synchronization_required() -> None:
+    """Tests that when cv_workspace.needs_rebase is True after build, synchronization_required is set and the function returns early without changing state."""
+    mock_workspace_config = MagicMock()
+    mock_workspace_config.request_params.request_id = "req-build-id"
+    mock_cv_workspace = MagicMock()
+    mock_cv_workspace.needs_rebase = True
+    mock_cv_workspace_build_response = MagicMock()
+
+    mock_client = AsyncMock()
+    mock_client.build_workspace.return_value = mock_workspace_config
+    mock_client.wait_for_workspace_response.return_value = (mock_cv_workspace_build_response, mock_cv_workspace)
+
+    workspace = CVWorkspace(avd_workspace=AvdWorkspace(id="ws-test-id", requested_state="submitted"))
+
+    result = await finalize_workspace_on_cv(workspace=workspace, cv_client=mock_client, devices=[], warnings=[])
+
+    assert result is None
+    assert workspace.synchronization_required is True
+    assert workspace.state is None
+    assert workspace.build_id is None
+
+
+@pytest.mark.asyncio
+async def test_finalize_workspace_on_cv_submit_synchronization_required() -> None:
+    """Tests that when the workspace submit response code is SYNCHRONIZATION_REQUIRED, synchronization_required is set and the function returns early."""
+    mock_workspace_config = MagicMock()
+    mock_workspace_config.request_params.request_id = "req-build-id"
+    mock_cv_workspace_build = MagicMock()
+    mock_cv_workspace_build.needs_rebase = False
+    mock_cv_workspace_build_response = MagicMock()
+    mock_cv_workspace_build_response.status = ResponseStatus.SUCCESS
+
+    mock_submit_config = MagicMock()
+    mock_submit_config.request_params.request_id = "req-submit-id"
+    mock_cv_workspace_submit = MagicMock()
+    mock_cv_workspace_submit_response = MagicMock()
+    mock_cv_workspace_submit_response.status = ResponseStatus.FAIL
+    mock_cv_workspace_submit_response.code = ResponseCode.SYNCHRONIZATION_REQUIRED
+
+    mock_client = AsyncMock()
+    mock_client.build_workspace.return_value = mock_workspace_config
+    mock_client.wait_for_workspace_response.side_effect = [
+        (mock_cv_workspace_build_response, mock_cv_workspace_build),
+        (mock_cv_workspace_submit_response, mock_cv_workspace_submit),
+    ]
+    mock_client.get_workspace_build_details.return_value = []
+    mock_client.submit_workspace.return_value = mock_submit_config
+
+    workspace = CVWorkspace(avd_workspace=AvdWorkspace(id="ws-test-id", requested_state="submitted"))
+
+    result = await finalize_workspace_on_cv(workspace=workspace, cv_client=mock_client, devices=[], warnings=[])
+
+    assert result is None
+    assert workspace.synchronization_required is True
+    assert workspace.state == "submit failed"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    # Mocked Response.status, Workspace.needs_build, Workspace.needs_rebase and expected_attempts
+    ("build_status", "needs_build", "needs_rebase", "expected_attempts"),
+    [
+        pytest.param(ResponseStatus.SUCCESS, False, False, 1, id="SUCCESS_NO_REBUILDS"),
+        pytest.param(ResponseStatus.SUCCESS, None, False, 1, id="NEEDS_BUILD_UNSET"),
+        pytest.param(ResponseStatus.FAIL, True, False, 1, id="FAILED_BUILD"),
+        pytest.param(ResponseStatus.SUCCESS, True, True, 1, id="REBASE_REQUIRED"),
+        pytest.param(ResponseStatus.SUCCESS, True, False, 6, id="RETRIES_EXHAUSTED"),
+    ],
+)
+async def test_build_workspace_on_cv_retry_conditions(
+    caplog: pytest.LogCaptureFixture,
+    build_status: ResponseStatus,
+    needs_build: bool | None,
+    needs_rebase: bool,
+    expected_attempts: int,
+) -> None:
+    """Test that only successful builds requiring another build trigger build retry logic."""
+    mock_workspace_configs = [WorkspaceConfig(request_params=RequestParams(request_id=f"req-build-{attempt}")) for attempt in range(1, expected_attempts + 1)]
+    mock_build_response = Response(status=build_status)
+    mock_cv_workspace = Workspace(last_build_id=mock_workspace_configs[-1].request_params.request_id, needs_build=needs_build, needs_rebase=needs_rebase)
+    mock_client = AsyncMock()
+    mock_client.build_workspace.side_effect = mock_workspace_configs
+    mock_client.wait_for_workspace_response.return_value = (mock_build_response, mock_cv_workspace)
+
+    with caplog.at_level(DEBUG):
+        build_result, cv_workspace = await build_workspace_on_cv(workspace_id=MOCKED_WORKSPACE_ID, cv_client=mock_client)
+
+    assert mock_client.build_workspace.await_args_list == [call(workspace_id=MOCKED_WORKSPACE_ID)] * expected_attempts
+    assert mock_client.wait_for_workspace_response.await_args_list == [
+        call(workspace_id=MOCKED_WORKSPACE_ID, request_id=workspace_config.request_params.request_id) for workspace_config in mock_workspace_configs
+    ]
+    assert build_result is mock_build_response
+    assert cv_workspace is mock_cv_workspace
+    assert build_result.status == build_status
+    assert cv_workspace.needs_build is needs_build
+    assert cv_workspace.needs_rebase is needs_rebase
+
+    # Assert that log messages match expected log patterns
+    log_patterns = [
+        rf"build_workspace_on_cv: Workspace {MOCKED_WORKSPACE_ID}.*Starting build attempt {attempt}/6\." for attempt in range(2, expected_attempts + 1)
+    ]
+    for expected_pattern in log_patterns:
+        assert any(re.search(re.compile(expected_pattern), str(record.message)) for record in caplog.records)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("workspace_requested_state", "workspace_expected_state"),
+    [
+        pytest.param("built", "build failed", id="BUILT"),
+        pytest.param("submitted", "build failed", id="SUBMITTED"),
+        pytest.param("abandoned", "abandoned", id="ABANDONED"),
+        pytest.param("deleted", "build failed", id="DELETED"),
+    ],
+)
+async def test_finalize_workspace_on_cv_rebuild_retries_exhausted(
+    caplog: pytest.LogCaptureFixture,
+    workspace_requested_state: Literal["built", "submitted", "abandoned", "deleted"],
+    workspace_expected_state: str,
+) -> None:
+    """Test that a Workspace still requiring a build after all retries are exhausted raises CVWorkspaceBuildFailed."""
+    mock_workspace_configs = [WorkspaceConfig(request_params=RequestParams(request_id=f"req-build-{attempt}")) for attempt in range(1, 7)]
+    mock_build_response = Response(status=ResponseStatus.SUCCESS)
+    mock_cv_workspace = Workspace(last_build_id="req-build-6", needs_build=True, needs_rebase=False)
+    mock_client = AsyncMock()
+    mock_client._servers = ["www.cv-staging.corp.arista.io"]
+    mock_client.build_workspace.side_effect = mock_workspace_configs
+    mock_client.wait_for_workspace_response.return_value = (mock_build_response, mock_cv_workspace)
+    mock_client.get_workspace_build_details.return_value = []
+    workspace = CVWorkspace(avd_workspace=AvdWorkspace(id=MOCKED_WORKSPACE_ID, requested_state=workspace_requested_state))
+    warnings = []
+
+    with (
+        caplog.at_level(INFO),
+        pytest.raises(CVWorkspaceBuildFailed, match="Workspace still needs a build after 6 successful build attempts") as exception_info,
+    ):
+        await finalize_workspace_on_cv(workspace=workspace, cv_client=mock_client, devices=[], warnings=warnings)
+
+    assert workspace.state == workspace_expected_state
+    assert workspace.build_id == "req-build-6"
+    assert not workspace.device_build_results
+    assert workspace.synchronization_required is False
+    assert not warnings
+    assert mock_client.build_workspace.await_args_list == [call(workspace_id=MOCKED_WORKSPACE_ID)] * 6
+    assert mock_client.wait_for_workspace_response.await_args_list == [
+        call(workspace_id=MOCKED_WORKSPACE_ID, request_id=workspace_config.request_params.request_id) for workspace_config in mock_workspace_configs
+    ]
+    mock_client.get_workspace_build_details.assert_awaited_once_with(workspace_id=MOCKED_WORKSPACE_ID, build_id="req-build-6")
+    mock_client.submit_workspace.assert_not_awaited()
+    mock_client.delete_workspace.assert_not_awaited()
+    if workspace_requested_state == "abandoned":
+        mock_client.abandon_workspace.assert_awaited_once_with(workspace_id=MOCKED_WORKSPACE_ID)
+    else:
+        mock_client.abandon_workspace.assert_not_awaited()
+    assert f"https://www.cv-staging.corp.arista.io/cv/provisioning/workspaces?ws={MOCKED_WORKSPACE_ID}" in str(exception_info.value)
+    assert any(re.search(re.compile("finalize_workspace_on_cv: .*build failed"), str(record.message)) for record in caplog.records)

@@ -8,7 +8,8 @@
 
 This document describes the responsibilities and runtime flow of the AVD end-to-end test tool. It is intended for developers changing or debugging the tool itself. For configuration and invocation, see [Using the AVD End-to-End Test Tool](using-the-tool.md).
 
-The implementation is currently a single script, but the concepts described here are behavioral boundaries rather than a proposed package layout.
+The implementation lives in the importable `tools/e2e_test_avd.py` module. The `tools/e2e-test-avd.py` script is a thin command-line wrapper. The concepts
+described here are behavioral boundaries rather than a proposed package layout.
 
 ## Responsibilities
 
@@ -85,7 +86,10 @@ The context owns:
 
 The inventory is loaded once per scenario. `extra_vars` are installed on Ansible's variable manager before host variables are evaluated. Devices and their resolved variables can therefore be reused across fabric builds.
 
-The process pool uses the `forkserver` multiprocessing context. Each worker runs `initialize_worker` to initialize its own PyAVD schema store and, when custom templates are enabled, its own Ansible plugin loader. Main-process initialization is separate because initialized Python state does not implicitly cross the forkserver boundary.
+Normal runs use a process pool with the `forkserver` multiprocessing context. Each worker runs `initialize_worker` to initialize its own PyAVD schema store
+and, when custom templates are enabled, its own Ansible plugin loader. Main-process initialization is separate because initialized Python state does not
+implicitly cross the forkserver boundary. Callers such as the CodSpeed suite can inject an inline executor to exercise the same preparation and build stages
+in the current process without changing the normal command-line behavior.
 
 If `custom_path` is configured, it is inserted at the front of `sys.path` for the scenario. During context teardown, the original path is restored and modules loaded from the custom directory are evicted from the import cache.
 
@@ -102,9 +106,12 @@ Each discovered fabric is built in turn. A matching entry from the scenario's `f
 ```mermaid
 flowchart TD
   Start[Fabric devices] --> Validate[Validate device inputs]
-  Validate --> AnyValid{Any valid devices?}
-  AnyValid -->|No| Stop[Stop this fabric]
-  AnyValid -->|Yes| Design{avd_design?}
+  Validate --> Result{Validation result}
+  Result -->|All devices valid| Design{avd_design?}
+  Result -->|No valid devices| Stop[Stop this fabric]
+  Result -->|Mixed results| Continue{continue_on_input_errors?}
+  Continue -->|Yes| Design
+  Continue -->|No, the default| Stop
   Design -->|Yes| Facts[Build common AVD facts]
   Facts --> FactsOK{Facts succeeded?}
   FactsOK -->|No| Stop
@@ -124,8 +131,9 @@ flowchart TD
 - With `avd_design = true`, inputs are validated against the AVD design schema.
 - With `avd_design = false`, inputs are validated as EOS structured configuration.
 - Deprecations and violations are written per device.
-- Only devices with valid inputs proceed to later stages.
-- If every device fails, the remaining stages for the fabric are skipped.
+- By default, any input validation error stops the remaining stages for the fabric.
+- With `continue_on_input_errors = true`, only devices with valid inputs proceed.
+- A fabric with no valid devices always stops after input validation.
 
 Validated data is retained in both serialized and dictionary form in the main process for the common and device stages.
 
@@ -233,11 +241,10 @@ Because output paths may be shared, configuration order matters:
 
 ## Diagnostics and failure control flow
 
-Validation deprecations and violations are written as text files. Exceptions from selected build stages are written either as exception summaries or full tracebacks according to `dump_tracebacks`. Diagnostics are grouped under the configured error directory by fabric and, where applicable, device.
+Validation deprecations and violations, along with AVD warnings emitted during structured-config generation, are written as text files. Exceptions from selected build stages are written either as exception summaries or full tracebacks according to `dump_tracebacks`. Diagnostics are grouped under the configured error directory by fabric and, where applicable, device.
 
-Captured stage failures are local:
+After [input validation](#input-validation), captured failures remain local:
 
-- an invalid device is removed from later processing;
 - a device build failure stops that device but not other devices;
 - a common-facts failure stops the remaining stages for that fabric; and
 - processing then continues with later fabrics, scenarios, or projects where possible.

@@ -6,6 +6,7 @@ from __future__ import annotations
 import importlib
 import importlib.util
 import logging
+from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -93,7 +94,7 @@ class CustomModuleLoader(ModuleLoader):
 
 
 class Templar:
-    def __init__(self, precompiled_templates_path: str | Path, searchpaths: list[str | Path] | None = None) -> None:
+    def __init__(self, precompiled_templates_path: str | Path, searchpaths: list[str | Path] | None = None, *, cache_size: int = 400) -> None:
         if not RUNNING_FROM_SRC:
             self.loader = CustomModuleLoader(precompiled_templates_path)
 
@@ -112,6 +113,7 @@ class Templar:
             loader=self.loader,
             undefined=Undefined,
             trim_blocks=True,
+            cache_size=cache_size,
         )
         # Backward-compatible compilation for Jinja 3.0.0 to 3.1.x
         if not hasattr(self.environment, "concat"):
@@ -126,6 +128,7 @@ class Templar:
             default,
             encrypt,
             hide_passwords,
+            ip_address_sort,
             is_in_filter,
             list_compress,
             natural_sort,
@@ -145,6 +148,7 @@ class Templar:
                 "arista.avd.default": default,
                 "arista.avd.encrypt": encrypt,
                 "arista.avd.hide_passwords": hide_passwords,
+                "arista.avd.ip_address_sort": ip_address_sort,
                 "arista.avd.is_in_filter": is_in_filter,
                 "arista.avd.list_compress": list_compress,
                 # Hidden compatibility shim for legacy templates that relied on
@@ -229,6 +233,14 @@ class Templar:
                 f.write(module_code)
 
         self.environment.loader = self.loader
+
+
+@cache
+def _get_templar(precompiled_templates_path: Path) -> Templar:
+    """Reuse a rendering environment for each precompiled template directory within this process."""
+    # Config and documentation use a finite set of packaged templates. Remove Jinja's default
+    # 400-entry LRU limit so templates remain cached when alternating between the two renderers.
+    return Templar(precompiled_templates_path=precompiled_templates_path, cache_size=-1)
 
 
 class ExtensionFileSystemLoader(FileSystemLoader):

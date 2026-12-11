@@ -20,14 +20,10 @@ keys:
           keys:
             id:
               type: int
-              convert_types:
-                - str
               description: OSPF process ID.
             vrf:
               type: str
               description: VRF name for OSPF process. Must be unique across all OSPFv3 instances.
-              convert_types:
-                - int
             router_id:
               type: str
               description: IPv4 Address.
@@ -80,34 +76,43 @@ keys:
                   keys:
                     enabled:
                       type: bool
-                      description: Redistribute OSPFv3 routes.
+                      description: |-
+                        Redistribute all OSPFv3 leaked routes.
+                        Mutually exclusive with `match_internal.enabled`.
+                        If both are set to `true`, `ospfv3.enabled` takes precedence.
                     match_external:
-                      description: Redistribute OSPFv3 routes learned from external sources.
                       type: dict
                       keys:
                         enabled:
                           type: bool
+                          description: Redistribute OSPFv3 leaked routes learned from external sources.
                           required: true
                         route_map:
                           type: str
                         include_leaked:
-                          description: Include leaked routes while redistributing.
+                          description: This key is not used.
                           type: bool
+                          deprecation:
+                            warning: true
+                            remove_in_version: 7.0.0
                     match_internal:
-                      description: Redistribute OSPFv3 routes learned from internal sources.
                       type: dict
                       keys:
                         enabled:
                           type: bool
+                          description: |-
+                            Redistribute OSPFv3 leaked routes learned from internal sources.
+                            Mutually exclusive with `ospfv3.enabled`.
+                            If both are set to `true`, `ospfv3.enabled` takes precedence.
                           required: true
                         route_map:
                           type: str
                     match_nssa_external:
-                      description: Redistribute OSPFv3 routes learned from external NSSA sources.
                       type: dict
                       keys:
                         enabled:
                           type: bool
+                          description: Redistribute OSPFv3 leaked routes learned from external NSSA sources.
                           required: true
                         route_map:
                           type: str
@@ -134,8 +139,6 @@ keys:
                       type: str
             auto_cost_reference_bandwidth:
               type: int
-              convert_types:
-                - str
               description: Bandwidth in mbps.
               min: 1
               max: 4294967

@@ -10,15 +10,15 @@ from typing import TYPE_CHECKING, Any, ClassVar, Literal, cast
 
 from pyavd._errors import AristaAvdDuplicateDataError
 from pyavd._schema.coerce_type import coerce_type
-from pyavd._utils import Undefined, UndefinedType, merge
+from pyavd._utils.merge import merge
+from pyavd._utils.undefined import Undefined, UndefinedType
 
 from .avd_base import AvdBase
 from .avd_indexed_list import AvdIndexedList
 
 if TYPE_CHECKING:
     from collections.abc import ItemsView
-
-    from typing_extensions import Self
+    from typing import Self
 
     from .type_vars import T_AvdModel
 
@@ -140,15 +140,18 @@ class AvdModel(AvdBase):  # noqa: PLW1641 - __hash__ will be set to None.
 
         super().__init__()
 
-    def __getattr__(self, name: str) -> Any:
-        """
-        Resolves the default value for a field, set the default value on the attribute and return the value.
+    if not TYPE_CHECKING:
+        # Hiding __getattr__ from type checker to force unknown attributes to be flagged.
 
-        We only get here if the attribute is not set already, and next call will skip this since the attribute is set.
-        """
-        default_value = self._get_field_default_value(name)
-        setattr(self, name, default_value)
-        return default_value
+        def __getattr__(self, name: str) -> Any:
+            """
+            Resolves the default value for a field, set the default value on the attribute and return the value.
+
+            We only get here if the attribute is not set already, and next call will skip this since the attribute is set.
+            """
+            default_value = self._get_field_default_value(name)
+            setattr(self, name, default_value)
+            return default_value
 
     def _get_defined_attr(self, name: str) -> Any | UndefinedType:
         """
@@ -157,6 +160,32 @@ class AvdModel(AvdBase):  # noqa: PLW1641 - __hash__ will be set to None.
         Avoids the overridden __getattr__ to avoid default values.
         """
         return self.__dict__.get(name, Undefined)
+
+    def _has_attr_value(self, name: str) -> bool:
+        """
+        Return True if the field has a non-null, non-empty configured value without triggering schema defaults.
+
+        `Undefined`, `None`, null models (`_created_from_null`), empty models, empty lists, and empty dicts return False.
+        Falsy scalars such as `False` and `0` return True.
+        """
+        value = self.__dict__.get(name, Undefined)
+        if value is None or value is Undefined:
+            return False
+        if isinstance(value, AvdBase):
+            return value._has_data()
+        if isinstance(value, dict):
+            return len(value) > 0
+        return True
+
+    def _has_data(self) -> bool:
+        """
+        Return True if this model is not null and has at least one field with a configured value.
+
+        Does not trigger schema defaults and ignores `_custom_data`.
+        """
+        if self._created_from_null:
+            return False
+        return any(self._has_attr_value(field) for field in self.__dict__)
 
     def __repr__(self) -> str:
         """Returns a repr with all the fields that are set including any nested models."""

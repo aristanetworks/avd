@@ -7,7 +7,7 @@ from functools import cached_property
 from typing import TYPE_CHECKING, Protocol
 
 from pyavd._errors import AristaAvdMissingVariableError
-from pyavd._utils import load_python_class
+from pyavd._utils.load_python_class import load_python_class
 from pyavd.api.ip_addressing import AvdIpAddressing
 
 if TYPE_CHECKING:
@@ -29,14 +29,6 @@ class IpAddressingMixin(Protocol):
             raise AristaAvdMissingVariableError(msg)
 
         return self.node_config.loopback_ipv6_pool
-
-    @cached_property
-    def loopback_ipv4_pool(self: SharedUtilsProtocol) -> str:
-        if not self.node_config.loopback_ipv4_pool:
-            msg = "loopback_ipv4_pool"
-            raise AristaAvdMissingVariableError(msg)
-
-        return self.node_config.loopback_ipv4_pool
 
     @cached_property
     def vtep_loopback_ipv6_pool(self: SharedUtilsProtocol) -> str:
