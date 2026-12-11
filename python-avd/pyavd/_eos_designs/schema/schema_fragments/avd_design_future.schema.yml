@@ -53,6 +53,14 @@ keys:
           Configure ACLs referenced by `management_eapi.vrfs[].ipv4_acl` from `ipv4_acls` for enabled eAPI VRFs.
           An error will be raised if the referenced ACL is not defined under `ipv4_acls`.
           If the referenced ACL is a standard ACL, use `management_eapi.vrfs[].ipv4_standard_acl` instead.
+      configure_snmp_settings_vrfs_ipv4_acl_from_catalog:
+        type: bool
+        description: |-
+          Available from AVD 6.6.0.
+          Configure ACLs referenced by `snmp_settings.vrfs[].ipv4_acl` from `ipv4_acls`.
+          Applies to all VRFs where `snmp_settings.vrfs[].enable` is set.
+          An error will be raised if the referenced ACL is not defined under `ipv4_acls`.
+          If the referenced ACL is a standard ACL, use `snmp_settings.vrfs[].ipv4_standard_acl` instead.
       consistent_uplink_vlans:
         type: bool
         description: |-
@@ -163,6 +171,12 @@ keys:
           Available from AVD 6.6.0.
           When enabled, raise an error if a monitor-session access group of type `ip` references an ACL missing from `ipv4_acls`.
           Configure the referenced ACL definition from `ipv4_acls` for access groups of type `ip`.
+      configure_monitor_session_mac_acl_from_catalog:
+        type: bool
+        description: |-
+          Available from AVD 6.6.0.
+          When enabled, raise an error if a monitor-session access group of type `mac` references an ACL missing from `mac_acls`.
+          Configure the referenced ACL definition from `mac_acls` for access groups of type `mac`.
       configure_ssh_settings_vrfs_ipv4_acl_from_catalog:
         type: bool
         description: |-

@@ -47,6 +47,8 @@ FUTURE_SETTINGS = {
         (6, 6, 0): (
             "configure_management_eapi_ipv4_acl_from_catalog",
             "configure_monitor_session_ipv4_acl_from_catalog",
+            "configure_monitor_session_mac_acl_from_catalog",
+            "configure_snmp_settings_vrfs_ipv4_acl_from_catalog",
             "configure_ssh_settings_vrfs_ipv4_acl_from_catalog",
         ),
     },

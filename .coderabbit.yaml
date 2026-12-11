@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+inheritance: true
+
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - files: "adr/**/*.md"
+        applyTo: "**"
+
+reviews:
+  path_instructions:
+    - path: "**"
+      instructions: >-
+        Consult ADRs relevant to the changed code. Enforce only accepted ADRs,
+        within their stated applicability. Acceptance does not authorize changing
+        existing inputs, defaults, APIs, or generated output without the
+        compatibility handling required by the repository's versioning policy.

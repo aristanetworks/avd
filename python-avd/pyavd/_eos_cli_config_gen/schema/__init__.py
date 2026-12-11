@@ -24091,10 +24091,18 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             class ConnectionKeysItem(AvdModel):
                 """Subclass of AvdModel."""
 
-                _fields: ClassVar[dict] = {"id": {"type": str}, "encrypted_key": {"type": str}, "fallback": {"type": bool}}
+                KeyType: TypeAlias = Literal["0", "7", "8a"]
+                _fields: ClassVar[dict] = {
+                    "id": {"type": str},
+                    "encrypted_key": {"type": str},
+                    "fallback": {"type": bool},
+                    "key_type": {"type": str, "default": "7"},
+                }
                 id: str
                 encrypted_key: str
                 fallback: bool | None
+                key_type: KeyType
+                """Default value: `"7"`"""
 
                 if TYPE_CHECKING:
 
@@ -24104,6 +24112,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         id: str | UndefinedType = Undefined,
                         encrypted_key: str | UndefinedType = Undefined,
                         fallback: bool | UndefinedType | None = Undefined,
+                        key_type: KeyType | UndefinedType = Undefined,
                     ) -> None:
                         """
                         ConnectionKeysItem.
@@ -24115,6 +24124,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             id: id
                             encrypted_key: encrypted_key
                             fallback: fallback
+                            key_type: key_type
 
                         """
 
@@ -24300,7 +24310,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             """Profile-Name."""
             cipher: Cipher | None
             connection_keys: ConnectionKeys
-            """Subclass of AvdIndexedList with `ConnectionKeysItem` items. Primary key is `id` (`str`)."""
+            """
+            EOS renders up to two connection keys per profile: one primary key and one fallback key.
+
+            Subclass
+            of AvdIndexedList with `ConnectionKeysItem` items. Primary key is `id` (`str`).
+            """
             mka: Mka
             """Subclass of AvdModel."""
             sci: bool | None
@@ -24334,7 +24349,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     Args:
                         name: Profile-Name.
                         cipher: cipher
-                        connection_keys: Subclass of AvdIndexedList with `ConnectionKeysItem` items. Primary key is `id` (`str`).
+                        connection_keys:
+                           EOS renders up to two connection keys per profile: one primary key and one fallback key.
+
+                           Subclass
+                           of AvdIndexedList with `ConnectionKeysItem` items. Primary key is `id` (`str`).
                         mka: Subclass of AvdModel.
                         sci: sci
                         l2_protocols: Subclass of AvdModel.
@@ -50461,6 +50480,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     "prefix_list_out": {"type": str},
                     "additional_paths": {"type": AdditionalPaths},
                     "next_hop": {"type": NextHop},
+                    "next_hop_self": {"type": bool},
                     "maximum_advertised_routes": {"type": int},
                     "maximum_advertised_routes_warning_limit": {"type": str},
                     "maximum_accepted_routes": {"type": MaximumAcceptedRoutes},
@@ -50496,6 +50516,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 """Subclass of AvdModel."""
                 next_hop: NextHop
                 """Subclass of AvdModel."""
+                next_hop_self: bool | None
+                """
+                Configuring `next-hop-self` within an address family requires EOS 4.29.0F or later.
+                On earlier
+                releases, EOS silently moves the setting to global neighbor mode, affecting all address families.
+                """
                 maximum_advertised_routes: int | None
                 """Maximum number of advertised routes (0 means unlimited)."""
                 maximum_advertised_routes_warning_limit: str | None
@@ -50525,6 +50551,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         prefix_list_out: str | UndefinedType | None = Undefined,
                         additional_paths: AdditionalPaths | UndefinedType = Undefined,
                         next_hop: NextHop | UndefinedType = Undefined,
+                        next_hop_self: bool | UndefinedType | None = Undefined,
                         maximum_advertised_routes: int | UndefinedType | None = Undefined,
                         maximum_advertised_routes_warning_limit: str | UndefinedType | None = Undefined,
                         maximum_accepted_routes: MaximumAcceptedRoutes | UndefinedType = Undefined,
@@ -50553,6 +50580,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             prefix_list_out: Outbound prefix-list name.
                             additional_paths: Subclass of AvdModel.
                             next_hop: Subclass of AvdModel.
+                            next_hop_self:
+                               Configuring `next-hop-self` within an address family requires EOS 4.29.0F or later.
+                               On earlier
+                               releases, EOS silently moves the setting to global neighbor mode, affecting all address families.
                             maximum_advertised_routes: Maximum number of advertised routes (0 means unlimited).
                             maximum_advertised_routes_warning_limit:
                                Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means
@@ -54083,6 +54114,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     "maximum_advertised_routes": {"type": int},
                     "maximum_advertised_routes_warning_limit": {"type": str},
                     "maximum_accepted_routes": {"type": MaximumAcceptedRoutes},
+                    "next_hop_self": {"type": bool},
                 }
                 name: str
                 """Peer-group name."""
@@ -54123,6 +54155,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 """
                 maximum_accepted_routes: MaximumAcceptedRoutes
                 """Subclass of AvdModel."""
+                next_hop_self: bool | None
+                """
+                Configuring `next-hop-self` within an address family requires EOS 4.29.0F or later.
+                On earlier
+                releases, EOS silently moves the setting to global neighbor mode, affecting all address families.
+                """
 
                 if TYPE_CHECKING:
 
@@ -54144,6 +54182,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         maximum_advertised_routes: int | UndefinedType | None = Undefined,
                         maximum_advertised_routes_warning_limit: str | UndefinedType | None = Undefined,
                         maximum_accepted_routes: MaximumAcceptedRoutes | UndefinedType = Undefined,
+                        next_hop_self: bool | UndefinedType | None = Undefined,
                     ) -> None:
                         """
                         PeerGroupsItem.
@@ -54174,6 +54213,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                                never warn) or
                                Percentage of maximum number of routes at which to warn ("<1-100> percent").
                             maximum_accepted_routes: Subclass of AvdModel.
+                            next_hop_self:
+                               Configuring `next-hop-self` within an address family requires EOS 4.29.0F or later.
+                               On earlier
+                               releases, EOS silently moves the setting to global neighbor mode, affecting all address families.
 
                         """
 
