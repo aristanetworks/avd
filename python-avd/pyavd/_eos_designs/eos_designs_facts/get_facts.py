@@ -82,7 +82,10 @@ def get_facts(
         except AristaAvdHostError:
             raise
         except AristaAvdDuplicateDataError as e:
-            raise e.as_host_error(hostname) from e
+            # This conversion represents the same failure with host metadata.
+            # Implicit context keeps Ansible 2.19+ from repeating the conflict in
+            # its summary; tracebacks retain the original error and deeper causes.
+            raise e.as_host_error(hostname)  # noqa: B904 - Host attribution preserves the original failure as context.
         except AristaAvdError as e:
             _add_legacy_host_context(e, hostname)
             raise
