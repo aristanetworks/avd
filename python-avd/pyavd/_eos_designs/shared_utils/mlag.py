@@ -10,7 +10,6 @@ from typing import TYPE_CHECKING, Protocol, cast
 from pyavd._errors import AristaAvdInvalidInputsError, AristaAvdMissingVariableError
 from pyavd._utils.default import default
 from pyavd._utils.get_ip_from_ip_prefix import get_ip_from_ip_prefix
-from pyavd._utils.undefined import Undefined, UndefinedType
 from pyavd.j2filters import natural_sort, range_expand
 
 if TYPE_CHECKING:
@@ -35,37 +34,53 @@ class MlagMixin(Protocol):
             return False
 
         if self.node_group_config is not None and len(self.node_group_config.nodes) > 2 and self.inputs.avd_design_future.allow_mlag_in_shared_node_groups:
-            return self.node_group_is_primary_and_peer_hostname is not None
+            return self.mlag_node_group_is_primary_and_peer_hostname is not None
 
         if not self.node_config.mlag:
             return False
 
         # Node groups used for mlag peer.
-        if self.node_group_is_primary_and_peer_hostname:
+        if self.mlag_node_group_is_primary_and_peer_hostname:
             return True
 
         # devices[].mlag_group used for mlag peer.
         return bool(self.device_config and self.device_config.mlag_group)
 
+    @cached_property
+    def mlag_node_group_is_primary_and_peer_hostname(self: SharedUtilsProtocol) -> tuple[bool, str] | None:
+        """
+        Return this device's MLAG role and peer within its node group.
+
+        Two-member groups retain the legacy peer selection. Larger groups require
+        'avd_design_future.allow_mlag_in_shared_node_groups' and exactly two MLAG-enabled members.
+        Return None if this device is not part of the MLAG pair.
+        """
+        if self.node_group_config is None or len(self.node_group_config.nodes) <= 2:
+            return self.node_group_is_primary_and_peer_hostname
+
+        if not self.inputs.avd_design_future.allow_mlag_in_shared_node_groups:
+            return None
+
+        mlag_nodes = [hostname for hostname, _ in self.node_group_config.nodes.items() if self._node_group_member_has_mlag_enabled(hostname)]
+
+        if self.hostname not in mlag_nodes:
+            return None
+
+        if (length := len(mlag_nodes)) != 2:
+            msg = (
+                f"Node group '{self.node_group_config.group}' has {length} nodes with 'mlag: true' ({natural_sort(mlag_nodes)}). "
+                "Exactly two MLAG-enabled nodes are supported in a shared node group when "
+                "'avd_design_future.allow_mlag_in_shared_node_groups' is true."
+            )
+            raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+
+        index = mlag_nodes.index(self.hostname)
+        peer_index = not index  # (0->1 and 1>0)
+        return index == 0, mlag_nodes[peer_index]
+
     def _node_group_member_has_mlag_enabled(self: SharedUtilsProtocol, hostname: str) -> bool:
-        """Return whether the given node_group member has effective 'mlag: true' after inheritance."""
-        # This condition is already checked before calling this method, it is kept here only to make pyright happy.
-        if self.node_group_config is None or self.node_type_config is None:
-            return False
-
-        node_config = self.node_type_config.nodes.get(hostname, default=Undefined)
-        node_mlag = None if isinstance(node_config, UndefinedType) else node_config._get("mlag")
-
-        default_member_mlag = True
-        member_mlag = default(
-            node_mlag,
-            self.node_group_config.nodes[hostname]._get("mlag"),
-            self.node_group_config._get("mlag"),
-            self.node_type_config.defaults._get("mlag"),
-            default_member_mlag,
-        )
-
-        return member_mlag is True
+        """Return whether the given node group member has MLAG enabled in its inherited configuration."""
+        return self.get_peer_facts(hostname).mlag_enabled
 
     @cached_property
     def group(self: SharedUtilsProtocol) -> str | None:
@@ -112,8 +127,8 @@ class MlagMixin(Protocol):
     def mlag_role(self: SharedUtilsProtocol) -> Literal["primary", "secondary"] | None:
         if not self.mlag:
             return None
-        if self.node_group_is_primary_and_peer_hostname is not None:
-            return "primary" if self.node_group_is_primary_and_peer_hostname[0] else "secondary"
+        if self.mlag_node_group_is_primary_and_peer_hostname is not None:
+            return "primary" if self.mlag_node_group_is_primary_and_peer_hostname[0] else "secondary"
 
         if self.switch_facts.mlag_peer:
             return "primary" if natural_sort([self.hostname, self.switch_facts.mlag_peer])[0] == self.hostname else "secondary"

@@ -100,6 +100,10 @@ keys:
           required: true
         parent_profile:
           type: str
+  mlag_enabled:
+    type: bool
+    required: true
+    description: Whether MLAG is enabled in the inherited node configuration, before peer selection.
   mlag_peer:
     type: str
   mlag_port_channel_id:
