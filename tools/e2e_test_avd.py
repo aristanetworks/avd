@@ -670,7 +670,7 @@ class AvdV6Build:
 
         Load validated inputs from main process dict (created during validation)
         """
-        from pyavd.api.pool_manager import PoolManager
+        from pyavd.api.pool_manager import RegisteringPoolManager
         from pyavd.api.schemas import AVDDesign
 
         for device_name, validated_inputs_dict in self._validated_inputs_dict.items():
@@ -680,7 +680,7 @@ class AvdV6Build:
         # Clear validated JSON strings - no longer needed
         self._validated_inputs_json.clear()
 
-        pool_manager = PoolManager(self.config.full_output_dir)
+        pool_manager = RegisteringPoolManager(self.config.full_output_dir)
         # Get avd_facts from PyAVD
         try:
             avd_facts = get_avd_facts_for_fabric(self.config, self._loaded_avd_designs, self._validated_inputs_dict, pool_manager)
