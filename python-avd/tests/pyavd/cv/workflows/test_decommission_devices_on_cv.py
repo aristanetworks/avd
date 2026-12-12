@@ -30,9 +30,9 @@ def _result() -> DeployToCvResult:
     return DeployToCvResult(workspace=WORKSPACE)
 
 
-def _decommission(device_id: str, status: DecommissionStatus) -> Decommission:
+def _decommission(device_id: str, status: DecommissionStatus, *, error: str | None = None) -> Decommission:
     """Build a Decommission object."""
-    return Decommission(key=DeviceKey(device_id=device_id, workspace_id=WORKSPACE.id), status=status)
+    return Decommission(key=DeviceKey(device_id=device_id, workspace_id=WORKSPACE.id), status=status, error=error)
 
 
 # === stage_devices_for_decommission_on_cv ===
@@ -136,12 +136,12 @@ class TestWaitForDeviceDecommissionStagingOnCv:
         assert not result.warnings
 
     async def test_all_fail(self, mock_cv_client: MagicMock) -> None:
-        """Test that staging failures raise an error identifying every failed device."""
+        """Test that staging failures identify every failed device and include the error returned by CloudVision."""
         leaf1 = _device("leaf1", "SN1")
         leaf2 = _device("leaf2", "SN2")
         mock_cv_client.wait_for_device_decommission_staging.return_value = [
-            _decommission("SN1", DecommissionStatus.FAILURE),
-            _decommission("SN2", DecommissionStatus.FAILURE),
+            _decommission("SN1", DecommissionStatus.FAILURE, error="Test error returned by CloudVision"),
+            _decommission("SN2", DecommissionStatus.FAILURE, error="Another test error returned by CloudVision"),
         ]
         result = _result()
 
@@ -150,8 +150,31 @@ class TestWaitForDeviceDecommissionStagingOnCv:
 
         assert not result.removed_devices
         assert not result.warnings
-        assert "SN1" in str(exc_info.value)
-        assert "SN2" in str(exc_info.value)
+        assert "leaf1 (SN1)" in str(exc_info.value)
+        assert "leaf2 (SN2)" in str(exc_info.value)
+        assert "Test error returned by CloudVision" in str(exc_info.value)
+        assert "Another test error returned by CloudVision" in str(exc_info.value)
+
+    @pytest.mark.parametrize(
+        ("hostname", "cv_error", "expected_device", "expected_error"),
+        [
+            pytest.param("leaf1", None, "leaf1 (SN1)", "No error details provided by CloudVision", id="MISSING_CV_ERROR"),
+            pytest.param("leaf1", "", "leaf1 (SN1)", "No error details provided by CloudVision", id="EMPTY_CV_ERROR"),
+            pytest.param("", "Test error returned by CloudVision", "SN1", "Test error returned by CloudVision", id="MISSING_HOSTNAME"),
+        ],
+    )
+    async def test_failure_details_with_missing_context(
+        self, mock_cv_client: MagicMock, hostname: str, cv_error: str | None, expected_device: str, expected_error: str
+    ) -> None:
+        """Test that missing hostnames or CloudVision error details still produce a useful failure message."""
+        device = _device(hostname, "SN1")
+        mock_cv_client.wait_for_device_decommission_staging.return_value = [_decommission("SN1", DecommissionStatus.FAILURE, error=cv_error)]
+
+        with pytest.raises(CVDecommissionFailed) as exc_info:
+            await wait_for_device_decommission_staging_on_cv(devices=[device], workspace_id=WORKSPACE.id, result=_result(), cv_client=mock_cv_client)
+
+        assert f"{expected_device}: " in str(exc_info.value)
+        assert expected_error in str(exc_info.value)
 
     @pytest.mark.parametrize("failure_first", [pytest.param(False, id="SUCCESS_FIRST"), pytest.param(True, id="FAILURE_FIRST")])
     async def test_mixed_results(self, mock_cv_client: MagicMock, failure_first: bool) -> None:

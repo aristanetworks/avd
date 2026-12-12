@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from logging import getLogger
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from pyavd._cv.api.arista.studio_topology.v1 import DecommissionStatus
 from pyavd._cv.client.exceptions import CVDecommissionFailed
@@ -82,14 +82,18 @@ async def wait_for_device_decommission_staging_on_cv(
     LOGGER.info("wait_for_device_decommission_staging_on_cv: Waiting for decommission staging for %s device(s).", len(serial_numbers))
     decommission_results = await cv_client.wait_for_device_decommission_staging(workspace_id=workspace_id, device_ids=serial_numbers)
 
-    failure_details = [
-        f"{decommission_result.key.device_id}: {decommission_result.status}"
-        for decommission_result in decommission_results
-        if decommission_result.status != DecommissionStatus.SUCCESS
-    ]
+    failure_details = []
+    for decommission_result in decommission_results:
+        if decommission_result.status == DecommissionStatus.SUCCESS:
+            continue
+        # Protobuf field is optional but wait_for_device_decommission_staging only returns terminal responses with a nonempty device_id
+        serial = cast("str", decommission_result.key.device_id)
+        device = serial_to_device.get(serial)
+        device_identity = f"{device.hostname} ({serial})" if device and device.hostname else serial
+        cv_error = decommission_result.error or "No error details provided by CloudVision"
+        failure_details.append(f"{device_identity}: {decommission_result.status}, CloudVision error: {cv_error}")
     if failure_details:
-        msg = f"wait_for_device_decommission_staging_on_cv: Decommission staging failed for device(s): {', '.join(failure_details)}."
-        raise CVDecommissionFailed(msg)
+        raise CVDecommissionFailed(failure_details=tuple(failure_details))
 
     for decommission_result in decommission_results:
         serial = decommission_result.key.device_id

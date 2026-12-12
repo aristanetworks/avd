@@ -561,7 +561,7 @@ async def test_decommission_failure_abandons_workspace_before_deployment(failure
         mock_cv_client.stage_devices_for_decommission.return_value = []
         mock_cv_client.wait_for_device_decommission_staging.return_value = [
             Decommission(key=DeviceKey(device_id="SN1", workspace_id="pytest"), status=DecommissionStatus.SUCCESS),
-            Decommission(key=DeviceKey(device_id="SN2", workspace_id="pytest"), status=DecommissionStatus.FAILURE),
+            Decommission(key=DeviceKey(device_id="SN2", workspace_id="pytest"), status=DecommissionStatus.FAILURE, error="Test error returned by CloudVision"),
         ]
 
     with (
@@ -607,7 +607,8 @@ async def test_decommission_failure_abandons_workspace_before_deployment(failure
         mock_cv_client.wait_for_device_decommission_staging.assert_not_awaited()
     else:
         assert isinstance(result.errors[0], CVDecommissionFailed)
-        assert "SN2" in str(result.errors[0])
+        assert "leaf2 (SN2)" in str(result.errors[0])
+        assert "Test error returned by CloudVision" in str(result.errors[0])
         mock_cv_client.wait_for_device_decommission_staging.assert_awaited_once_with(workspace_id="pytest", device_ids=["SN1", "SN2"])
     for workflow_mock in (cleanup_mock, tags_mock, configs_mock, manifest_mock, studio_inputs_mock, metadata_mock, migration_cleanup_mock, finalize_mock):
         workflow_mock.assert_not_awaited()

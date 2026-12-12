@@ -51,6 +51,22 @@ class CVChangeControlFailed(CVClientException):
 class CVDecommissionFailed(CVClientException):
     """CloudVision device decommission staging failed."""
 
+    message: str
+    """Base error message."""
+    failure_details: tuple[str, ...]
+    """Device identities, statuses, and CloudVision error details for failed staging operations."""
+
+    def __init__(self, message: str = "Decommission staging failed.", *, failure_details: tuple[str, ...] = ()) -> None:
+        self.message = message
+        self.failure_details = failure_details
+        super().__init__(message)
+
+    def __str__(self) -> str:
+        if not self.failure_details:
+            return self.message
+        context = f"Failed device(s): {', '.join(self.failure_details)}."
+        return f"{self.message}\n{context}" if self.message else context
+
 
 class CVMessageSizeExceeded(CVClientException):
     """GRPC message to CloudVision exceeded the allowed message size."""
