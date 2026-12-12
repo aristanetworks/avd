@@ -1,6 +1,4 @@
-# Replaces avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp and
-# avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config with
-# mgmt_interface_settings.ipv4/ipv6.accept_default_route set to false.
+# Test DHCP and SLAAC fallback addressing with default-route acceptance disabled.
 # Configured static routes should be installed for both protocols.
 type: l2leaf
 mgmt_interface_settings:

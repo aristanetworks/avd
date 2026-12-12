@@ -1729,7 +1729,7 @@ $defs:
                 description: |-
                   Desired management interface IPv4 address for the Digital Twin.
                   In ACT Digital Twin mode, this address is used in the ACT topology.
-                  If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip` address is also used for the generated OOB management interface.
+                  When IPv4 management addressing is configured for production, this address is also used for the generated OOB management interface.
                 # TODO: Add this in a separate PR.
                 # Overrides the dynamically generated (from the pool `digital_twin.fabric.mgmt_ipv4_pool`) Digital Twin MGMT IP.
                 format: cidr
@@ -1737,7 +1737,7 @@ $defs:
                 type: str
                 description: |-
                   Desired OOB management gateway for the Digital Twin.
-                  In ACT Digital Twin mode, if the regular `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular management gateway for the generated OOB management interface.
+                  In ACT Digital Twin mode, when IPv4 management addressing is configured for production, this gateway takes precedence over the regular management gateway for the generated OOB management interface.
               act_internet_access:
                 type: bool
                 description: |-

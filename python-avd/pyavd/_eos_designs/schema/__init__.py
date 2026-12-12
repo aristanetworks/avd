@@ -13165,15 +13165,15 @@ class EosDesigns(EosDesignsRootModel):
             Desired management interface IPv4 address for the Digital Twin.
             In ACT Digital Twin mode, this
             address is used in the ACT topology.
-            If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-            address is also used for the generated OOB management interface.
+            When IPv4 management addressing is configured for production,
+            this address is also used for the generated OOB management interface.
             """
             mgmt_gateway: str | None
             """
             Desired OOB management gateway for the Digital Twin.
-            In ACT Digital Twin mode, if the regular
-            `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-            management gateway for the generated OOB management interface.
+            In ACT Digital Twin mode, when IPv4 management
+            addressing is configured for production, this gateway takes precedence over the regular management
+            gateway for the generated OOB management interface.
             """
             act_internet_access: bool | None
             """
@@ -13262,13 +13262,13 @@ class EosDesigns(EosDesignsRootModel):
                            Desired management interface IPv4 address for the Digital Twin.
                            In ACT Digital Twin mode, this
                            address is used in the ACT topology.
-                           If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                           address is also used for the generated OOB management interface.
+                           When IPv4 management addressing is configured for production,
+                           this address is also used for the generated OOB management interface.
                         mgmt_gateway:
                            Desired OOB management gateway for the Digital Twin.
-                           In ACT Digital Twin mode, if the regular
-                           `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                           management gateway for the generated OOB management interface.
+                           In ACT Digital Twin mode, when IPv4 management
+                           addressing is configured for production, this gateway takes precedence over the regular management
+                           gateway for the generated OOB management interface.
                         act_internet_access:
                            Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                            This option
@@ -19070,15 +19070,15 @@ class EosDesigns(EosDesignsRootModel):
             Desired management interface IPv4 address for the Digital Twin.
             In ACT Digital Twin mode, this
             address is used in the ACT topology.
-            If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-            address is also used for the generated OOB management interface.
+            When IPv4 management addressing is configured for production,
+            this address is also used for the generated OOB management interface.
             """
             mgmt_gateway: str | None
             """
             Desired OOB management gateway for the Digital Twin.
-            In ACT Digital Twin mode, if the regular
-            `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-            management gateway for the generated OOB management interface.
+            In ACT Digital Twin mode, when IPv4 management
+            addressing is configured for production, this gateway takes precedence over the regular management
+            gateway for the generated OOB management interface.
             """
             act_internet_access: bool | None
             """
@@ -19167,13 +19167,13 @@ class EosDesigns(EosDesignsRootModel):
                            Desired management interface IPv4 address for the Digital Twin.
                            In ACT Digital Twin mode, this
                            address is used in the ACT topology.
-                           If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                           address is also used for the generated OOB management interface.
+                           When IPv4 management addressing is configured for production,
+                           this address is also used for the generated OOB management interface.
                         mgmt_gateway:
                            Desired OOB management gateway for the Digital Twin.
-                           In ACT Digital Twin mode, if the regular
-                           `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                           management gateway for the generated OOB management interface.
+                           In ACT Digital Twin mode, when IPv4 management
+                           addressing is configured for production, this gateway takes precedence over the regular management
+                           gateway for the generated OOB management interface.
                         act_internet_access:
                            Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                            This option
@@ -30993,9 +30993,9 @@ class EosDesigns(EosDesignsRootModel):
         - "auto": Configure "no shutdown"
         when management addressing is configured; otherwise, shut down the interface.
         Management addressing
-        is determined by node `mgmt_ip` or `ipv6_mgmt_ip`, including DHCP and SLAAC.
-        When shutting down an
-        interface without node management addressing, only its name and shutdown state are configured.
+        includes a static IPv4 or IPv6 address, DHCP, or IPv6 autoconfiguration (SLAAC).
+        When shutting down
+        an interface without management addressing, only its name and shutdown state are configured.
 
         Default value: `"false"`
         """
@@ -31044,9 +31044,9 @@ class EosDesigns(EosDesignsRootModel):
                        - "auto": Configure "no shutdown"
                        when management addressing is configured; otherwise, shut down the interface.
                        Management addressing
-                       is determined by node `mgmt_ip` or `ipv6_mgmt_ip`, including DHCP and SLAAC.
-                       When shutting down an
-                       interface without node management addressing, only its name and shutdown state are configured.
+                       includes a static IPv4 or IPv6 address, DHCP, or IPv6 autoconfiguration (SLAAC).
+                       When shutting down
+                       an interface without management addressing, only its name and shutdown state are configured.
                     lldp:
                        LLDP settings for the management interface.
 
@@ -64213,15 +64213,15 @@ class EosDesigns(EosDesignsRootModel):
                         Desired management interface IPv4 address for the Digital Twin.
                         In ACT Digital Twin mode, this
                         address is used in the ACT topology.
-                        If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                        address is also used for the generated OOB management interface.
+                        When IPv4 management addressing is configured for production,
+                        this address is also used for the generated OOB management interface.
                         """
                         mgmt_gateway: str | None
                         """
                         Desired OOB management gateway for the Digital Twin.
-                        In ACT Digital Twin mode, if the regular
-                        `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                        management gateway for the generated OOB management interface.
+                        In ACT Digital Twin mode, when IPv4 management
+                        addressing is configured for production, this gateway takes precedence over the regular management
+                        gateway for the generated OOB management interface.
                         """
                         act_internet_access: bool | None
                         """
@@ -64310,13 +64310,13 @@ class EosDesigns(EosDesignsRootModel):
                                        Desired management interface IPv4 address for the Digital Twin.
                                        In ACT Digital Twin mode, this
                                        address is used in the ACT topology.
-                                       If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                                       address is also used for the generated OOB management interface.
+                                       When IPv4 management addressing is configured for production,
+                                       this address is also used for the generated OOB management interface.
                                     mgmt_gateway:
                                        Desired OOB management gateway for the Digital Twin.
-                                       In ACT Digital Twin mode, if the regular
-                                       `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                                       management gateway for the generated OOB management interface.
+                                       In ACT Digital Twin mode, when IPv4 management
+                                       addressing is configured for production, this gateway takes precedence over the regular management
+                                       gateway for the generated OOB management interface.
                                     act_internet_access:
                                        Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                                        This option
@@ -70096,15 +70096,15 @@ class EosDesigns(EosDesignsRootModel):
                             Desired management interface IPv4 address for the Digital Twin.
                             In ACT Digital Twin mode, this
                             address is used in the ACT topology.
-                            If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                            address is also used for the generated OOB management interface.
+                            When IPv4 management addressing is configured for production,
+                            this address is also used for the generated OOB management interface.
                             """
                             mgmt_gateway: str | None
                             """
                             Desired OOB management gateway for the Digital Twin.
-                            In ACT Digital Twin mode, if the regular
-                            `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                            management gateway for the generated OOB management interface.
+                            In ACT Digital Twin mode, when IPv4 management
+                            addressing is configured for production, this gateway takes precedence over the regular management
+                            gateway for the generated OOB management interface.
                             """
                             act_internet_access: bool | None
                             """
@@ -70193,13 +70193,13 @@ class EosDesigns(EosDesignsRootModel):
                                            Desired management interface IPv4 address for the Digital Twin.
                                            In ACT Digital Twin mode, this
                                            address is used in the ACT topology.
-                                           If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                                           address is also used for the generated OOB management interface.
+                                           When IPv4 management addressing is configured for production,
+                                           this address is also used for the generated OOB management interface.
                                         mgmt_gateway:
                                            Desired OOB management gateway for the Digital Twin.
-                                           In ACT Digital Twin mode, if the regular
-                                           `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                                           management gateway for the generated OOB management interface.
+                                           In ACT Digital Twin mode, when IPv4 management
+                                           addressing is configured for production, this gateway takes precedence over the regular management
+                                           gateway for the generated OOB management interface.
                                         act_internet_access:
                                            Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                                            This option
@@ -75916,15 +75916,15 @@ class EosDesigns(EosDesignsRootModel):
                         Desired management interface IPv4 address for the Digital Twin.
                         In ACT Digital Twin mode, this
                         address is used in the ACT topology.
-                        If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                        address is also used for the generated OOB management interface.
+                        When IPv4 management addressing is configured for production,
+                        this address is also used for the generated OOB management interface.
                         """
                         mgmt_gateway: str | None
                         """
                         Desired OOB management gateway for the Digital Twin.
-                        In ACT Digital Twin mode, if the regular
-                        `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                        management gateway for the generated OOB management interface.
+                        In ACT Digital Twin mode, when IPv4 management
+                        addressing is configured for production, this gateway takes precedence over the regular management
+                        gateway for the generated OOB management interface.
                         """
                         act_internet_access: bool | None
                         """
@@ -76013,13 +76013,13 @@ class EosDesigns(EosDesignsRootModel):
                                        Desired management interface IPv4 address for the Digital Twin.
                                        In ACT Digital Twin mode, this
                                        address is used in the ACT topology.
-                                       If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                                       address is also used for the generated OOB management interface.
+                                       When IPv4 management addressing is configured for production,
+                                       this address is also used for the generated OOB management interface.
                                     mgmt_gateway:
                                        Desired OOB management gateway for the Digital Twin.
-                                       In ACT Digital Twin mode, if the regular
-                                       `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                                       management gateway for the generated OOB management interface.
+                                       In ACT Digital Twin mode, when IPv4 management
+                                       addressing is configured for production, this gateway takes precedence over the regular management
+                                       gateway for the generated OOB management interface.
                                     act_internet_access:
                                        Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                                        This option
@@ -81816,15 +81816,15 @@ class EosDesigns(EosDesignsRootModel):
                         Desired management interface IPv4 address for the Digital Twin.
                         In ACT Digital Twin mode, this
                         address is used in the ACT topology.
-                        If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                        address is also used for the generated OOB management interface.
+                        When IPv4 management addressing is configured for production,
+                        this address is also used for the generated OOB management interface.
                         """
                         mgmt_gateway: str | None
                         """
                         Desired OOB management gateway for the Digital Twin.
-                        In ACT Digital Twin mode, if the regular
-                        `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                        management gateway for the generated OOB management interface.
+                        In ACT Digital Twin mode, when IPv4 management
+                        addressing is configured for production, this gateway takes precedence over the regular management
+                        gateway for the generated OOB management interface.
                         """
                         act_internet_access: bool | None
                         """
@@ -81913,13 +81913,13 @@ class EosDesigns(EosDesignsRootModel):
                                        Desired management interface IPv4 address for the Digital Twin.
                                        In ACT Digital Twin mode, this
                                        address is used in the ACT topology.
-                                       If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                                       address is also used for the generated OOB management interface.
+                                       When IPv4 management addressing is configured for production,
+                                       this address is also used for the generated OOB management interface.
                                     mgmt_gateway:
                                        Desired OOB management gateway for the Digital Twin.
-                                       In ACT Digital Twin mode, if the regular
-                                       `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                                       management gateway for the generated OOB management interface.
+                                       In ACT Digital Twin mode, when IPv4 management
+                                       addressing is configured for production, this gateway takes precedence over the regular management
+                                       gateway for the generated OOB management interface.
                                     act_internet_access:
                                        Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                                        This option
@@ -104158,15 +104158,15 @@ class EosDesigns(EosDesignsRootModel):
                         Desired management interface IPv4 address for the Digital Twin.
                         In ACT Digital Twin mode, this
                         address is used in the ACT topology.
-                        If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                        address is also used for the generated OOB management interface.
+                        When IPv4 management addressing is configured for production,
+                        this address is also used for the generated OOB management interface.
                         """
                         mgmt_gateway: str | None
                         """
                         Desired OOB management gateway for the Digital Twin.
-                        In ACT Digital Twin mode, if the regular
-                        `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                        management gateway for the generated OOB management interface.
+                        In ACT Digital Twin mode, when IPv4 management
+                        addressing is configured for production, this gateway takes precedence over the regular management
+                        gateway for the generated OOB management interface.
                         """
                         act_internet_access: bool | None
                         """
@@ -104255,13 +104255,13 @@ class EosDesigns(EosDesignsRootModel):
                                        Desired management interface IPv4 address for the Digital Twin.
                                        In ACT Digital Twin mode, this
                                        address is used in the ACT topology.
-                                       If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                                       address is also used for the generated OOB management interface.
+                                       When IPv4 management addressing is configured for production,
+                                       this address is also used for the generated OOB management interface.
                                     mgmt_gateway:
                                        Desired OOB management gateway for the Digital Twin.
-                                       In ACT Digital Twin mode, if the regular
-                                       `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                                       management gateway for the generated OOB management interface.
+                                       In ACT Digital Twin mode, when IPv4 management
+                                       addressing is configured for production, this gateway takes precedence over the regular management
+                                       gateway for the generated OOB management interface.
                                     act_internet_access:
                                        Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                                        This option
@@ -110041,15 +110041,15 @@ class EosDesigns(EosDesignsRootModel):
                             Desired management interface IPv4 address for the Digital Twin.
                             In ACT Digital Twin mode, this
                             address is used in the ACT topology.
-                            If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                            address is also used for the generated OOB management interface.
+                            When IPv4 management addressing is configured for production,
+                            this address is also used for the generated OOB management interface.
                             """
                             mgmt_gateway: str | None
                             """
                             Desired OOB management gateway for the Digital Twin.
-                            In ACT Digital Twin mode, if the regular
-                            `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                            management gateway for the generated OOB management interface.
+                            In ACT Digital Twin mode, when IPv4 management
+                            addressing is configured for production, this gateway takes precedence over the regular management
+                            gateway for the generated OOB management interface.
                             """
                             act_internet_access: bool | None
                             """
@@ -110138,13 +110138,13 @@ class EosDesigns(EosDesignsRootModel):
                                            Desired management interface IPv4 address for the Digital Twin.
                                            In ACT Digital Twin mode, this
                                            address is used in the ACT topology.
-                                           If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                                           address is also used for the generated OOB management interface.
+                                           When IPv4 management addressing is configured for production,
+                                           this address is also used for the generated OOB management interface.
                                         mgmt_gateway:
                                            Desired OOB management gateway for the Digital Twin.
-                                           In ACT Digital Twin mode, if the regular
-                                           `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                                           management gateway for the generated OOB management interface.
+                                           In ACT Digital Twin mode, when IPv4 management
+                                           addressing is configured for production, this gateway takes precedence over the regular management
+                                           gateway for the generated OOB management interface.
                                         act_internet_access:
                                            Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                                            This option
@@ -115861,15 +115861,15 @@ class EosDesigns(EosDesignsRootModel):
                         Desired management interface IPv4 address for the Digital Twin.
                         In ACT Digital Twin mode, this
                         address is used in the ACT topology.
-                        If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                        address is also used for the generated OOB management interface.
+                        When IPv4 management addressing is configured for production,
+                        this address is also used for the generated OOB management interface.
                         """
                         mgmt_gateway: str | None
                         """
                         Desired OOB management gateway for the Digital Twin.
-                        In ACT Digital Twin mode, if the regular
-                        `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                        management gateway for the generated OOB management interface.
+                        In ACT Digital Twin mode, when IPv4 management
+                        addressing is configured for production, this gateway takes precedence over the regular management
+                        gateway for the generated OOB management interface.
                         """
                         act_internet_access: bool | None
                         """
@@ -115958,13 +115958,13 @@ class EosDesigns(EosDesignsRootModel):
                                        Desired management interface IPv4 address for the Digital Twin.
                                        In ACT Digital Twin mode, this
                                        address is used in the ACT topology.
-                                       If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                                       address is also used for the generated OOB management interface.
+                                       When IPv4 management addressing is configured for production,
+                                       this address is also used for the generated OOB management interface.
                                     mgmt_gateway:
                                        Desired OOB management gateway for the Digital Twin.
-                                       In ACT Digital Twin mode, if the regular
-                                       `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                                       management gateway for the generated OOB management interface.
+                                       In ACT Digital Twin mode, when IPv4 management
+                                       addressing is configured for production, this gateway takes precedence over the regular management
+                                       gateway for the generated OOB management interface.
                                     act_internet_access:
                                        Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                                        This option
@@ -121761,15 +121761,15 @@ class EosDesigns(EosDesignsRootModel):
                         Desired management interface IPv4 address for the Digital Twin.
                         In ACT Digital Twin mode, this
                         address is used in the ACT topology.
-                        If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                        address is also used for the generated OOB management interface.
+                        When IPv4 management addressing is configured for production,
+                        this address is also used for the generated OOB management interface.
                         """
                         mgmt_gateway: str | None
                         """
                         Desired OOB management gateway for the Digital Twin.
-                        In ACT Digital Twin mode, if the regular
-                        `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                        management gateway for the generated OOB management interface.
+                        In ACT Digital Twin mode, when IPv4 management
+                        addressing is configured for production, this gateway takes precedence over the regular management
+                        gateway for the generated OOB management interface.
                         """
                         act_internet_access: bool | None
                         """
@@ -121858,13 +121858,13 @@ class EosDesigns(EosDesignsRootModel):
                                        Desired management interface IPv4 address for the Digital Twin.
                                        In ACT Digital Twin mode, this
                                        address is used in the ACT topology.
-                                       If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                                       address is also used for the generated OOB management interface.
+                                       When IPv4 management addressing is configured for production,
+                                       this address is also used for the generated OOB management interface.
                                     mgmt_gateway:
                                        Desired OOB management gateway for the Digital Twin.
-                                       In ACT Digital Twin mode, if the regular
-                                       `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                                       management gateway for the generated OOB management interface.
+                                       In ACT Digital Twin mode, when IPv4 management
+                                       addressing is configured for production, this gateway takes precedence over the regular management
+                                       gateway for the generated OOB management interface.
                                     act_internet_access:
                                        Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                                        This option

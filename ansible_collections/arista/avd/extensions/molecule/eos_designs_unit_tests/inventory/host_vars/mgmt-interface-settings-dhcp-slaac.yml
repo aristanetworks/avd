@@ -5,10 +5,8 @@ mgmt_interface_settings:
   description: "Management Interface - DHCP"
   ipv4:
     default_dhcp: true
-    dhcp_accept_default_route: true
   ipv6:
     default_auto_config: true
-    auto_config_accept_default_route: true
 
 # These gateways and destination networks are ignored because DHCP and router advertisements provide the default routes.
 mgmt_gateway: 10.1.1.1

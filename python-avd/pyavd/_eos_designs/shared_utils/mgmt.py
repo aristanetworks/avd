@@ -170,7 +170,10 @@ class MgmtMixin(Protocol):
         default_mgmt_method = self.inputs.default_mgmt_method
         if default_mgmt_method == "oob":
             if not self.oob_mgmt_ip and not self.ipv6_mgmt_ip:
-                msg = "'default_mgmt_method: oob' requires either 'mgmt_ip' or 'ipv6_mgmt_ip' to be set."
+                msg = (
+                    "'default_mgmt_method: oob' requires IPv4 or IPv6 management addressing. "
+                    "Configure a static management address or enable DHCP/SLAAC through 'mgmt_interface_settings'."
+                )
                 raise AristaAvdInvalidInputsError(msg)
 
             return default_mgmt_method

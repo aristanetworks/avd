@@ -40,8 +40,8 @@ keys:
           - "true": Always shut down the interface, even when management addressing is configured.
           - "false": Configure "no shutdown" when management addressing is configured; otherwise, generate no interface configuration.
           - "auto": Configure "no shutdown" when management addressing is configured; otherwise, shut down the interface.
-          Management addressing is determined by node `mgmt_ip` or `ipv6_mgmt_ip`, including DHCP and SLAAC.
-          When shutting down an interface without node management addressing, only its name and shutdown state are configured.
+          Management addressing includes a static IPv4 or IPv6 address, DHCP, or IPv6 autoconfiguration (SLAAC).
+          When shutting down an interface without management addressing, only its name and shutdown state are configured.
         valid_values:
           - "true"
           - "false"
