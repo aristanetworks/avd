@@ -578,7 +578,8 @@ class FilteredTenantsMixin(Protocol):
             msg = f"OSPF is enabled on SVI '{svi.name}' but not under 'tenants[name={tenant.name}].vrfs[name={vrf.name}]'."
             raise AristaAvdError(msg)
         # Same node filter as the OSPF process in router_ospf: no process on this node means no interface OSPF settings either.
-        if vrf.ospf.nodes and self.hostname not in vrf.ospf.nodes:
+        # The default VRF can still share the underlay OSPF process, in which case the process exists and the settings are kept.
+        if vrf.ospf.nodes and self.hostname not in vrf.ospf.nodes and not self._vrf_shares_underlay_ospf_process(vrf):
             return
         config._update(
             ospf_area=svi.ospf.area,
@@ -586,6 +587,12 @@ class FilteredTenantsMixin(Protocol):
             ospf_cost=svi.ospf.cost,
         )
         self.update_ospf_authentication(config, svi, vrf, tenant)
+
+    def _vrf_shares_underlay_ospf_process(
+        self: SharedUtilsProtocol, vrf: EosDesigns._DynamicKeys.DynamicNetworkServicesItem.NetworkServicesItem.VrfsItem
+    ) -> bool:
+        """True if the default VRF uses the OSPF process ID of the underlay, so the process exists on this node even when `vrf.ospf.nodes` excludes it."""
+        return vrf.name == "default" and self.underlay_ospf and default(vrf.ospf.process_id, vrf.vrf_id) == self.inputs.underlay_ospf_process_id
 
     def ospfv3_enabled_for_vrf(self: SharedUtilsProtocol, vrf: EosDesigns._DynamicKeys.DynamicNetworkServicesItem.NetworkServicesItem.VrfsItem) -> bool:
         """True if the given filtered VRF has at least one OSPFv3-enabled SVI on this device, so an OSPFv3 instance is created for it."""
