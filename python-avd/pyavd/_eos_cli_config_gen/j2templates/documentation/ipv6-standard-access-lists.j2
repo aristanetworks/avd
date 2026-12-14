@@ -23,15 +23,15 @@ ACL has counting mode `counters per-entry` enabled!
 {%             for entry in ipv6_standard_access_list.entries %}
 {%                 if entry.vlan is arista.avd.defined %}
 {%                     set vlan_var = entry.vlan %}
-{%                 endif %}
-{%                 if entry.vlan_mask is arista.avd.defined %}
-{%                     set vlan_var = vlan_var ~ " " ~ entry.vlan_mask %}
+{%                     if entry.vlan_mask is arista.avd.defined %}
+{%                         set vlan_var = vlan_var ~ " " ~ entry.vlan_mask %}
+{%                     endif %}
 {%                 endif %}
 {%                 if entry.inner_vlan is arista.avd.defined %}
 {%                     set inner_vlan_var = entry.inner_vlan %}
-{%                 endif %}
-{%                 if entry.inner_vlan_mask is arista.avd.defined %}
-{%                     set inner_vlan_var = inner_vlan_var ~ " " ~ entry.inner_vlan_mask %}
+{%                     if entry.inner_vlan_mask is arista.avd.defined %}
+{%                         set inner_vlan_var = inner_vlan_var ~ " " ~ entry.inner_vlan_mask %}
+{%                     endif %}
 {%                 endif %}
 | {{ entry.sequence | arista.avd.default("-") }} | {{ entry.action | arista.avd.default("-") }} | {{ entry.source | arista.avd.default("-") }} | {{ entry.remark | arista.avd.default("-") }} | {{ vlan_var | arista.avd.default("-") }} | {{ inner_vlan_var | arista.avd.default("-") }} | {{ entry.log | arista.avd.default("-") }} | {{ entry.mirror_session | arista.avd.default("-") }} |
 {%             endfor %}

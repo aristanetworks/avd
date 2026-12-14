@@ -32,6 +32,8 @@ ipv6_standard_access_lists:
     counters_per_entry: true
     entries:
       - remark: Entries without explicit sequence numbers
+        vlan_mask: "0xFFF"
+        inner_vlan_mask: "0xFFF"
       - action: deny
         source: fe80::/64
         log: false
