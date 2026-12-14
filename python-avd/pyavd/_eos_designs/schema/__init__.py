@@ -1898,304 +1898,290 @@ class EosDesigns(EosDesignsRootModel):
     class AvdDesignFuture(AvdModel):
         """Subclass of AvdModel."""
 
+        OptInThrough: TypeAlias = Literal["6.1.0", "6.2.0", "6.3.0", "6.4.0", "6.5.0", "6.6.0"]
         _fields: ClassVar[dict] = {
-            "accept_dhcp_default_route_for_mgmt_ip_dhcp": {"type": bool, "default": False},
-            "accept_ra_default_route_for_ipv6_mgmt_ip_auto_config": {"type": bool, "default": False},
-            "accept_dhcp_default_route_for_inband_mgmt_ip_dhcp": {"type": bool, "default": False},
-            "allow_recursive_profile_inheritance": {"type": bool, "default": False},
-            "configure_inband_mgmt_ipv6_vrf": {"type": bool, "default": False},
-            "configure_management_eapi_ipv4_acl_from_catalog": {"type": bool, "default": False},
-            "configure_snmp_settings_vrfs_ipv4_acl_from_catalog": {"type": bool, "default": False},
-            "consistent_uplink_vlans": {"type": bool, "default": False},
-            "fix_address_locking_dhcp_server_interfaces": {"type": bool, "default": False},
-            "fix_match_ipv6_prefix_list_on_mlag_route_map": {"type": bool, "default": False},
-            "fix_mlag_ibgp_peering_ipv6_pool": {"type": bool, "default": False},
-            "fix_mlag_ibgp_peering_vrfs_address_families": {"type": bool, "default": False},
-            "fix_radius_server_group_tls": {"type": bool, "default": False},
-            "fix_virtual_source_nat_address_families": {"type": bool, "default": False},
-            "only_configure_ipv6_inband_mgmt_prefix_list_when_used": {"type": bool, "default": False},
-            "only_configure_mlag_vrfs_peer_group_when_used": {"type": bool, "default": False},
-            "only_configure_pvst_border_when_mode_is_mstp": {"type": bool, "default": False},
-            "only_configure_route_map_connected_to_bgp_vrfs_when_used": {"type": bool, "default": False},
-            "raise_for_port_channels_without_members": {"type": bool, "default": False},
-            "raise_for_underlay_router_with_uplink_type_port_channel": {"type": bool, "default": False},
-            "remove_redundant_ipv4_unicast_for_peer_groups": {"type": bool, "default": False},
-            "sort_snmp_acls_and_local_interfaces_by_vrf": {"type": bool, "default": False},
-            "only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used": {"type": bool, "default": False},
-            "configure_monitor_session_ipv4_acl_from_catalog": {"type": bool, "default": False},
-            "configure_monitor_session_mac_acl_from_catalog": {"type": bool, "default": False},
-            "configure_ssh_settings_vrfs_ipv4_acl_from_catalog": {"type": bool, "default": False},
+            "opt_in_through": {"type": str},
+            "accept_dhcp_default_route_for_mgmt_ip_dhcp": {"type": bool},
+            "accept_ra_default_route_for_ipv6_mgmt_ip_auto_config": {"type": bool},
+            "accept_dhcp_default_route_for_inband_mgmt_ip_dhcp": {"type": bool},
+            "allow_recursive_profile_inheritance": {"type": bool},
+            "configure_inband_mgmt_ipv6_vrf": {"type": bool},
+            "configure_management_eapi_ipv4_acl_from_catalog": {"type": bool},
+            "configure_snmp_settings_vrfs_ipv4_acl_from_catalog": {"type": bool},
+            "consistent_uplink_vlans": {"type": bool},
+            "fix_address_locking_dhcp_server_interfaces": {"type": bool},
+            "fix_match_ipv6_prefix_list_on_mlag_route_map": {"type": bool},
+            "fix_mlag_ibgp_peering_ipv6_pool": {"type": bool},
+            "fix_mlag_ibgp_peering_vrfs_address_families": {"type": bool},
+            "fix_radius_server_group_tls": {"type": bool},
+            "fix_virtual_source_nat_address_families": {"type": bool},
+            "only_configure_ipv6_inband_mgmt_prefix_list_when_used": {"type": bool},
+            "only_configure_mlag_vrfs_peer_group_when_used": {"type": bool},
+            "only_configure_pvst_border_when_mode_is_mstp": {"type": bool},
+            "only_configure_route_map_connected_to_bgp_vrfs_when_used": {"type": bool},
+            "raise_for_port_channels_without_members": {"type": bool},
+            "raise_for_underlay_router_with_uplink_type_port_channel": {"type": bool},
+            "remove_redundant_ipv4_unicast_for_peer_groups": {"type": bool},
+            "sort_snmp_acls_and_local_interfaces_by_vrf": {"type": bool},
+            "only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used": {"type": bool},
+            "configure_monitor_session_ipv4_acl_from_catalog": {"type": bool},
+            "configure_monitor_session_mac_acl_from_catalog": {"type": bool},
+            "configure_ssh_settings_vrfs_ipv4_acl_from_catalog": {"type": bool},
         }
-        accept_dhcp_default_route_for_mgmt_ip_dhcp: bool
+        opt_in_through: OptInThrough | None
+        """
+        Enable all future AVD Design behaviors introduced in the selected AVD release or earlier.
+        This
+        setting only affects `avd_design_future` and does not opt in to behaviors in the other future
+        namespace.
+        Explicit individual settings take precedence.
+        When omitted, individual behaviors remain
+        disabled unless explicitly enabled.
+        """
+        accept_dhcp_default_route_for_mgmt_ip_dhcp: bool | None
         """
         Available from AVD 6.2.0.
-        Configure management interface to accept DHCP default route when the
-        management IP is set to 'dhcp'.
-
-        Default value: `False`
+        When this behavior is enabled, AVD configures the management interface to
+        accept a DHCP default route when it obtains its IPv4 address through DHCP.
+        Otherwise, AVD does not
+        configure DHCP default-route acceptance and continues to configure management static routes when a
+        gateway is provided.
         """
-        accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: bool
+        accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: bool | None
         """
         Available from AVD 6.4.0.
-        Configure management interface to accept Router Advertisement default
-        route when the IPv6 management IP is set to 'auto-config'.
-
-        Default value: `False`
+        When this behavior is enabled, AVD configures the management interface to
+        accept a Router Advertisement default route when it uses IPv6 address autoconfiguration.
+        Otherwise,
+        AVD does not configure Router Advertisement default-route acceptance and continues to configure IPv6
+        management static routes when a gateway is provided.
         """
-        accept_dhcp_default_route_for_inband_mgmt_ip_dhcp: bool
+        accept_dhcp_default_route_for_inband_mgmt_ip_dhcp: bool | None
         """
         Available from AVD 6.3.0.
-        Configure inband management interface to accept DHCP default route when
-        the inband management IP is set to 'dhcp'.
-
-        Default value: `False`
+        When this behavior is enabled, AVD configures the inband management
+        interface to accept a DHCP default route when it obtains its IPv4 address through DHCP.
+        Otherwise,
+        AVD does not configure DHCP default-route acceptance and continues to use the configured inband
+        management gateway.
         """
-        allow_recursive_profile_inheritance: bool
+        allow_recursive_profile_inheritance: bool | None
         """
         Available from AVD 6.5.0.
-        Allow `parent_profile` to inherit from its own `parent_profile` in
-        `port_profiles`, `device_profiles`, `svi_profiles` and `l2vlan_profiles`.
-
-        Default value: `False`
+        When this behavior is enabled, AVD follows the full parent-profile
+        hierarchy for port, device, SVI, and L2 VLAN profiles.
+        Otherwise, AVD inherits only one parent level
+        and ignores further ancestors.
         """
-        configure_inband_mgmt_ipv6_vrf: bool
+        configure_inband_mgmt_ipv6_vrf: bool | None
         """
         Available from AVD 6.2.0.
-        Configure `inband_mgmt_vrf` for IPv6 inband management.
-
-        Default value: `False`
+        When this behavior is enabled, AVD configures the management VRF for
+        IPv6-only inband management.
+        Otherwise, IPv6-only inband management does not cause AVD to configure
+        that VRF.
         """
-        configure_management_eapi_ipv4_acl_from_catalog: bool
+        configure_management_eapi_ipv4_acl_from_catalog: bool | None
         """
         Available from AVD 6.6.0.
-        Configure ACLs referenced by `management_eapi.vrfs[].ipv4_acl` from
-        `ipv4_acls` for enabled eAPI VRFs.
-        An error will be raised if the referenced ACL is not defined
-        under `ipv4_acls`.
-        If the referenced ACL is a standard ACL, use
-        `management_eapi.vrfs[].ipv4_standard_acl` instead.
-
-        Default value: `False`
+        When this behavior is enabled, AVD configures extended IPv4 ACLs
+        referenced by enabled eAPI VRFs from the IPv4 ACL catalog and raises an error if a referenced ACL is
+        missing.
+        Otherwise, AVD references these ACLs by name without loading or validating their
+        definitions from the catalog.
+        Standard ACLs must be referenced through the standard IPv4 ACL
+        setting.
         """
-        configure_snmp_settings_vrfs_ipv4_acl_from_catalog: bool
+        configure_snmp_settings_vrfs_ipv4_acl_from_catalog: bool | None
         """
         Available from AVD 6.6.0.
-        Configure ACLs referenced by `snmp_settings.vrfs[].ipv4_acl` from
-        `ipv4_acls`.
-        Applies to all VRFs where `snmp_settings.vrfs[].enable` is set.
-        An error will be raised
-        if the referenced ACL is not defined under `ipv4_acls`.
-        If the referenced ACL is a standard ACL, use
-        `snmp_settings.vrfs[].ipv4_standard_acl` instead.
-
-        Default value: `False`
+        When this behavior is enabled, AVD configures extended IPv4 ACLs
+        referenced by SNMP VRFs from the IPv4 ACL catalog and raises an error if a referenced ACL is
+        missing.
+        This applies to VRFs with an explicit choice to enable or disable SNMP.
+        Otherwise, AVD
+        references these ACLs by name without loading or validating their definitions from the catalog.
+        Standard ACLs must be referenced through the standard IPv4 ACL setting.
         """
-        consistent_uplink_vlans: bool
+        consistent_uplink_vlans: bool | None
         """
         Available from AVD 6.2.0.
-        Always configure Port-Channel uplinks with consistent 'switchport trunk
-        allowed' on both ends
-        and on all 'uplink_switches' even when available VLANs differ between the
-        'uplink_switches'.
-
-        Default value: `False`
+        When this behavior is enabled, AVD configures consistent allowed VLAN
+        lists on both ends of Port-Channel uplinks and across all uplink switches, even when their available
+        VLANs differ.
+        Otherwise, AVD derives the allowed VLAN list for each Port-Channel uplink
+        independently, which can produce inconsistent lists.
         """
-        fix_address_locking_dhcp_server_interfaces: bool
+        fix_address_locking_dhcp_server_interfaces: bool | None
         """
         Available from AVD 6.4.0.
-        Fix support for `address_locking_settings.dhcp_server_interfaces` and
-        `address_locking_settings.auto_dhcp_server_interfaces`.
-        When enabled, `address_locking_settings.dhcp
-        _server_interfaces`/`address_locking_settings.auto_dhcp_server_interfaces` and
-        `address_locking_settings.local_interface` are mutually exclusive.
-
-        Default value: `False`
+        When this behavior is enabled, AVD configures explicitly selected or
+        automatically discovered DHCP server interfaces for address locking.
+        Selecting DHCP server
+        interfaces and a local interface together raises an error. Automatic discovery also raises an error
+        if no suitable L2 uplink or MLAG interface is found.
+        Otherwise, AVD ignores the DHCP server
+        interface selections and uses the local interface for address locking.
         """
-        fix_match_ipv6_prefix_list_on_mlag_route_map: bool
+        fix_match_ipv6_prefix_list_on_mlag_route_map: bool | None
         """
         Available from AVD 6.4.0.
-        Fix to properly configure the `RM-CONN-2-BGP-VRFS` route-map with `match
-        ipv6 address prefix-list`
-        instead of `match ip address prefix-list` when using
-        `underlay_ipv6_numbered`.
-
-        Default value: `False`
+        When this behavior is enabled, AVD uses `match ipv6 address prefix-list`
+        in the `RM-CONN-2-BGP-VRFS` route map for a numbered IPv6 underlay.
+        Otherwise, AVD uses `match ip
+        address prefix-list`, even when the MLAG peering prefix list contains IPv6 prefixes.
         """
-        fix_mlag_ibgp_peering_ipv6_pool: bool
+        fix_mlag_ibgp_peering_ipv6_pool: bool | None
         """
         Available from AVD 6.5.0.
-        Fix the MLAG iBGP peering BGP neighbor in VRFs when using
-        `underlay_ipv6_numbered`.
-        When enabled, the BGP neighbor is derived from the same IPv6 pool as the
-        MLAG iBGP peering SVI,
-        using `mlag_ibgp_peering_ipv6_pool` when set, and
-        `mlag_ibgp_peering_ipv4_pool` is ignored.
-
-        Default value: `False`
+        When this behavior is enabled, AVD derives each VRF's MLAG iBGP neighbor
+        address from the same IPv6 pool as its peering SVI for a numbered IPv6 underlay.
+        A VRF-specific IPv6
+        MLAG iBGP peering pool takes precedence when provided; an IPv4 peering-pool override is ignored.
+        Otherwise, AVD uses the shared MLAG iBGP peer address unless a VRF-specific IPv4 peering pool
+        overrides it, even with a numbered IPv6 underlay.
         """
-        fix_mlag_ibgp_peering_vrfs_address_families: bool
+        fix_mlag_ibgp_peering_vrfs_address_families: bool | None
         """
         Available from AVD 6.5.0.
-        Fix the BGP address families of the MLAG iBGP peerings in VRFs when using
-        `underlay_ipv6_numbered`.
-        These iBGP sessions run over IPv6, so when enabled:
-        - With
-        `overlay_mlag_rfc5549: false`, the dedicated `bgp_peer_groups.mlag_ipv4_vrfs_peer` peer group
-        activates the IPv6 address family
-          instead of the IPv4 address family. An error is raised if a VRF
-        with MLAG iBGP peering has IPv4 configured, with either the shared
-          or the dedicated peer group,
-        since IPv4 routes cannot be exchanged over these sessions without `overlay_mlag_rfc5549: true`.
-        -
-        With `overlay_mlag_rfc5549: true`, both the IPv4 address family (with `next-hop address-family ipv6
-        originate`) and the IPv6
-          address family are activated on the MLAG peer group used for VRFs, either
-        the shared `bgp_peer_groups.mlag_ipv4_underlay_peer`
-          or the dedicated
-        `bgp_peer_groups.mlag_ipv4_vrfs_peer`. `ip routing ipv6 interfaces` is configured globally when
-        using the shared
-          peer group, and `ip routing ipv6 interfaces vrf <vrf>` and `ipv6 unicast-routing
-        vrf <vrf>` are configured for VRFs with MLAG iBGP peering.
-          This allows dual-stack VRFs over a
-        numbered IPv6 underlay.
+        When this behavior is enabled, AVD configures the address families of MLAG
+        iBGP peerings in VRFs to match their IPv6 transport for a numbered IPv6 underlay.
 
-        Default value: `False`
+        - Without IPv4
+        over IPv6 next hops for overlay peerings, the dedicated VRF peer group activates the IPv6 address
+        family instead of IPv4.
+          AVD raises an error if a VRF with MLAG iBGP peering has IPv4 configured,
+        whether it uses the shared or dedicated peer group.
+        - With IPv4 over IPv6 next hops for overlay
+        peerings, both IPv4 and IPv6 address families are activated on the shared or dedicated MLAG peer
+        group.
+          AVD configures IPv6 next-hop origination for IPv4 and the IPv4-over-IPv6 and IPv6 routing
+        commands globally or per VRF as needed.
+
+        Otherwise, AVD keeps the legacy address-family activation,
+        including IPv4 activation on the dedicated VRF peer group for a numbered IPv6 underlay.
         """
-        fix_radius_server_group_tls: bool
+        fix_radius_server_group_tls: bool | None
         """
         Available from AVD 6.2.0.
-        Fix to configure TLS on RADIUS server group members to match their global
-        RADIUS server configurations.
-
-        Default value: `False`
+        When this behavior is enabled, AVD configures RADIUS server group members
+        with the TLS settings of their corresponding global RADIUS servers.
+        Otherwise, AVD omits TLS
+        settings from the server group members, even when their global server configuration uses TLS.
         """
-        fix_virtual_source_nat_address_families: bool
+        fix_virtual_source_nat_address_families: bool | None
         """
         Available from AVD 6.5.0.
-        Fix the selection of the addresses used for the IPv4 and IPv6 virtual
-        source-nat of a VRF.
-        When enabled, each address family uses the first loopback in the VRF with an
-        address of that family.
-        The VTEP diagnostic loopback is used first, followed by the VRF loopbacks in
-        input order.
-
-        Default value: `False`
+        When this behavior is enabled, AVD selects the virtual source-NAT address
+        independently for each address family, using the first loopback in the VRF with an address of that
+        family.
+        The VTEP diagnostic loopback is considered first, followed by VRF loopbacks in input order.
+        Otherwise, AVD uses the first selected loopback's addresses and only fills a missing IPv6 address
+        from subsequent tenant loopbacks.
         """
-        only_configure_ipv6_inband_mgmt_prefix_list_when_used: bool
+        only_configure_ipv6_inband_mgmt_prefix_list_when_used: bool | None
         """
         Available from AVD 6.2.0.
-        Configure `IPv6-PL-L2LEAF-INBAND-MGMT` prefix list only when it is needed.
-
-        Default value: `False`
+        When this behavior is enabled, AVD configures the `IPv6-PL-L2LEAF-INBAND-
+        MGMT` prefix list only when it is used to filter redistribution of IPv6 inband management routes.
+        Otherwise, AVD can configure the prefix list even when no route map references it.
         """
-        only_configure_mlag_vrfs_peer_group_when_used: bool
+        only_configure_mlag_vrfs_peer_group_when_used: bool | None
         """
         Available from AVD 6.2.0.
-        Configure the `mlag_ipv4_vrfs_peer` BGP peer group only when needed.
-
-        Default value: `False`
+        When this behavior is enabled, AVD configures the dedicated MLAG VRF peer
+        group only when a VRF uses MLAG iBGP peering.
+        Otherwise, AVD also configures that peer group when
+        separate MLAG VRF peer groups are selected but no VRF uses it.
         """
-        only_configure_pvst_border_when_mode_is_mstp: bool
+        only_configure_pvst_border_when_mode_is_mstp: bool | None
         """
         Available from AVD 6.3.0.
-        PVST border parameters have no effect unless the spanning-tree mode is
-        MSTP.
-        When enabled, AVD renders PVST border configuration only when the spanning-tree mode is set to
-        'mstp'.
-
-        Default value: `False`
+        When this behavior is enabled, AVD configures PVST border parameters only
+        in MSTP mode, where they take effect.
+        Otherwise, AVD also configures those parameters in other
+        spanning-tree modes.
         """
-        only_configure_route_map_connected_to_bgp_vrfs_when_used: bool
+        only_configure_route_map_connected_to_bgp_vrfs_when_used: bool | None
         """
         Available from AVD 6.3.0.
-        Configure the 'RM-CONN-2-BGP-VRFS' route map only when it is needed.
-        The
-        route map is skipped when both 'underlay_rfc5549' and 'overlay_mlag_rfc5549' are set,
-        since
-        'redistribute connected route-map' is not required in that case.
-
-        Default value: `False`
+        When this behavior is enabled, AVD omits the `RM-CONN-2-BGP-VRFS` route
+        map and its connected-route redistribution reference when both underlay and overlay peerings use
+        IPv4 over IPv6 next hops.
+        Otherwise, AVD configures the route map and reference even though they are
+        not needed in this case.
         """
-        raise_for_port_channels_without_members: bool
+        raise_for_port_channels_without_members: bool | None
         """
         Available from AVD 6.2.0.
-        Raise an error if an L3 Port-Channel is configured without any member
-        interfaces.
-
-        Default value: `False`
+        When this behavior is enabled, AVD raises an error if a routed Port-
+        Channel has no member interfaces.
+        Otherwise, AVD continues generating configuration without
+        rejecting the empty routed Port-Channel.
         """
-        raise_for_underlay_router_with_uplink_type_port_channel: bool
+        raise_for_underlay_router_with_uplink_type_port_channel: bool | None
         """
         Available from AVD 6.2.0.
-        Raise an error if a node has both 'underlay_router: true' and
-        'uplink_type: port-channel' set,
-        since this combination is not supported.
-
-        Default value: `False`
+        When this behavior is enabled, AVD raises an error if an underlay router
+        uses Port-Channel uplinks, since that combination is unsupported.
+        Otherwise, AVD continues
+        generating configuration without rejecting that combination.
         """
-        remove_redundant_ipv4_unicast_for_peer_groups: bool
+        remove_redundant_ipv4_unicast_for_peer_groups: bool | None
         """
         Available from AVD 6.1.0.
-        Deactivate the IPv4 unicast Address Family for BGP Peer Groups only when
-        IPv4 is activated by default instead of always deactivating it.
-
-        Default value: `False`
+        When this behavior is enabled, AVD deactivates the IPv4 unicast address
+        family for overlay peer groups only when IPv4 unicast is activated by default.
+        Otherwise, AVD always
+        configures the deactivation, including when it is redundant.
         """
-        sort_snmp_acls_and_local_interfaces_by_vrf: bool
-        """
-        Available from AVD 6.5.0.
-        Sort SNMP ACLs and local interfaces by VRF name in the generated
-        configuration.
-
-        Default value: `False`
-        """
-        only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used: bool
+        sort_snmp_acls_and_local_interfaces_by_vrf: bool | None
         """
         Available from AVD 6.5.0.
-        Configure OOB management VRF and OOB IPv4 static routes only when OOB
-        management is actually used.
-        When enabled:
-        - AVD renders the OOB management VRF only if
-        `default_mgmt_method` is `oob`, or if `mgmt_ip` / `ipv6_mgmt_ip` is configured.
-        - Setting only
-        `mgmt_interface_vrf` or `mgmt_interface_settings.vrf` does not by itself render the OOB management
-        VRF.
-        - AVD renders OOB IPv4 static routes only when `mgmt_ip` is configured (and other existing
-        route prerequisites are met).
-
-        Default value: `False`
+        When this behavior is enabled, AVD orders SNMP ACL and local-interface
+        commands by VRF name and rejects conflicting source interfaces for the same VRF.
+        Otherwise, AVD
+        keeps the legacy ordering by ACL or interface name.
         """
-        configure_monitor_session_ipv4_acl_from_catalog: bool
+        only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used: bool | None
         """
-        Available from AVD 6.6.0.
-        When enabled, raise an error if a monitor-session access group of type
-        `ip` references an ACL missing from `ipv4_acls`.
-        Configure the referenced ACL definition from
-        `ipv4_acls` for access groups of type `ip`.
-
-        Default value: `False`
+        Available from AVD 6.5.0.
+        When this behavior is enabled, AVD configures the out-of-band management
+        VRF only when out-of-band management is the default management method or an IPv4 or IPv6 management
+        address is configured.
+        Out-of-band IPv4 static routes also require an IPv4 management address and
+        the other route prerequisites.
+        Otherwise, AVD can configure the VRF from its name alone and IPv4
+        static routes without an IPv4 management address.
         """
-        configure_monitor_session_mac_acl_from_catalog: bool
+        configure_monitor_session_ipv4_acl_from_catalog: bool | None
         """
         Available from AVD 6.6.0.
-        When enabled, raise an error if a monitor-session access group of type
-        `mac` references an ACL missing from `mac_acls`.
-        Configure the referenced ACL definition from
-        `mac_acls` for access groups of type `mac`.
-
-        Default value: `False`
+        When this behavior is enabled, AVD configures IPv4 ACLs referenced by
+        monitor-session IPv4 access groups from the IPv4 ACL catalog and raises an error if a referenced ACL
+        is missing.
+        Otherwise, AVD references these ACLs by name without loading or validating their
+        definitions from the catalog for the monitor session.
         """
-        configure_ssh_settings_vrfs_ipv4_acl_from_catalog: bool
+        configure_monitor_session_mac_acl_from_catalog: bool | None
         """
         Available from AVD 6.6.0.
-        Configure ACLs referenced by `ssh_settings.vrfs[].ipv4_acl` from
-        `ipv4_acls` for enabled SSH VRFs.
-        An error will be raised if the referenced ACL is not defined under
-        `ipv4_acls`.
-        If the referenced ACL is a standard ACL, use `ssh_settings.vrfs[].ipv4_standard_acl`
-        instead.
-
-        Default value: `False`
+        When this behavior is enabled, AVD configures MAC ACLs referenced by
+        monitor-session MAC access groups from the MAC ACL catalog and raises an error if a referenced ACL
+        is missing.
+        Otherwise, AVD references these ACLs by name without loading or validating their
+        definitions from the catalog for the monitor session.
+        """
+        configure_ssh_settings_vrfs_ipv4_acl_from_catalog: bool | None
+        """
+        Available from AVD 6.6.0.
+        When this behavior is enabled, AVD configures extended IPv4 ACLs
+        referenced by enabled SSH VRFs from the IPv4 ACL catalog and raises an error if a referenced ACL is
+        missing.
+        Otherwise, AVD references these ACLs by name without loading or validating their
+        definitions from the catalog.
+        Standard ACLs must be referenced through the standard IPv4 ACL
+        setting.
         """
 
         if TYPE_CHECKING:
@@ -2203,32 +2189,33 @@ class EosDesigns(EosDesignsRootModel):
             def __init__(
                 self,
                 *,
-                accept_dhcp_default_route_for_mgmt_ip_dhcp: bool | UndefinedType = Undefined,
-                accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: bool | UndefinedType = Undefined,
-                accept_dhcp_default_route_for_inband_mgmt_ip_dhcp: bool | UndefinedType = Undefined,
-                allow_recursive_profile_inheritance: bool | UndefinedType = Undefined,
-                configure_inband_mgmt_ipv6_vrf: bool | UndefinedType = Undefined,
-                configure_management_eapi_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
-                configure_snmp_settings_vrfs_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
-                consistent_uplink_vlans: bool | UndefinedType = Undefined,
-                fix_address_locking_dhcp_server_interfaces: bool | UndefinedType = Undefined,
-                fix_match_ipv6_prefix_list_on_mlag_route_map: bool | UndefinedType = Undefined,
-                fix_mlag_ibgp_peering_ipv6_pool: bool | UndefinedType = Undefined,
-                fix_mlag_ibgp_peering_vrfs_address_families: bool | UndefinedType = Undefined,
-                fix_radius_server_group_tls: bool | UndefinedType = Undefined,
-                fix_virtual_source_nat_address_families: bool | UndefinedType = Undefined,
-                only_configure_ipv6_inband_mgmt_prefix_list_when_used: bool | UndefinedType = Undefined,
-                only_configure_mlag_vrfs_peer_group_when_used: bool | UndefinedType = Undefined,
-                only_configure_pvst_border_when_mode_is_mstp: bool | UndefinedType = Undefined,
-                only_configure_route_map_connected_to_bgp_vrfs_when_used: bool | UndefinedType = Undefined,
-                raise_for_port_channels_without_members: bool | UndefinedType = Undefined,
-                raise_for_underlay_router_with_uplink_type_port_channel: bool | UndefinedType = Undefined,
-                remove_redundant_ipv4_unicast_for_peer_groups: bool | UndefinedType = Undefined,
-                sort_snmp_acls_and_local_interfaces_by_vrf: bool | UndefinedType = Undefined,
-                only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used: bool | UndefinedType = Undefined,
-                configure_monitor_session_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
-                configure_monitor_session_mac_acl_from_catalog: bool | UndefinedType = Undefined,
-                configure_ssh_settings_vrfs_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
+                opt_in_through: OptInThrough | UndefinedType | None = Undefined,
+                accept_dhcp_default_route_for_mgmt_ip_dhcp: bool | UndefinedType | None = Undefined,
+                accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: bool | UndefinedType | None = Undefined,
+                accept_dhcp_default_route_for_inband_mgmt_ip_dhcp: bool | UndefinedType | None = Undefined,
+                allow_recursive_profile_inheritance: bool | UndefinedType | None = Undefined,
+                configure_inband_mgmt_ipv6_vrf: bool | UndefinedType | None = Undefined,
+                configure_management_eapi_ipv4_acl_from_catalog: bool | UndefinedType | None = Undefined,
+                configure_snmp_settings_vrfs_ipv4_acl_from_catalog: bool | UndefinedType | None = Undefined,
+                consistent_uplink_vlans: bool | UndefinedType | None = Undefined,
+                fix_address_locking_dhcp_server_interfaces: bool | UndefinedType | None = Undefined,
+                fix_match_ipv6_prefix_list_on_mlag_route_map: bool | UndefinedType | None = Undefined,
+                fix_mlag_ibgp_peering_ipv6_pool: bool | UndefinedType | None = Undefined,
+                fix_mlag_ibgp_peering_vrfs_address_families: bool | UndefinedType | None = Undefined,
+                fix_radius_server_group_tls: bool | UndefinedType | None = Undefined,
+                fix_virtual_source_nat_address_families: bool | UndefinedType | None = Undefined,
+                only_configure_ipv6_inband_mgmt_prefix_list_when_used: bool | UndefinedType | None = Undefined,
+                only_configure_mlag_vrfs_peer_group_when_used: bool | UndefinedType | None = Undefined,
+                only_configure_pvst_border_when_mode_is_mstp: bool | UndefinedType | None = Undefined,
+                only_configure_route_map_connected_to_bgp_vrfs_when_used: bool | UndefinedType | None = Undefined,
+                raise_for_port_channels_without_members: bool | UndefinedType | None = Undefined,
+                raise_for_underlay_router_with_uplink_type_port_channel: bool | UndefinedType | None = Undefined,
+                remove_redundant_ipv4_unicast_for_peer_groups: bool | UndefinedType | None = Undefined,
+                sort_snmp_acls_and_local_interfaces_by_vrf: bool | UndefinedType | None = Undefined,
+                only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used: bool | UndefinedType | None = Undefined,
+                configure_monitor_session_ipv4_acl_from_catalog: bool | UndefinedType | None = Undefined,
+                configure_monitor_session_mac_acl_from_catalog: bool | UndefinedType | None = Undefined,
+                configure_ssh_settings_vrfs_ipv4_acl_from_catalog: bool | UndefinedType | None = Undefined,
             ) -> None:
                 """
                 AvdDesignFuture.
@@ -2237,173 +2224,207 @@ class EosDesigns(EosDesignsRootModel):
                 Subclass of AvdModel.
 
                 Args:
+                    opt_in_through:
+                       Enable all future AVD Design behaviors introduced in the selected AVD release or earlier.
+                       This
+                       setting only affects `avd_design_future` and does not opt in to behaviors in the other future
+                       namespace.
+                       Explicit individual settings take precedence.
+                       When omitted, individual behaviors remain
+                       disabled unless explicitly enabled.
                     accept_dhcp_default_route_for_mgmt_ip_dhcp:
                        Available from AVD 6.2.0.
-                       Configure management interface to accept DHCP default route when the
-                       management IP is set to 'dhcp'.
+                       When this behavior is enabled, AVD configures the management interface to
+                       accept a DHCP default route when it obtains its IPv4 address through DHCP.
+                       Otherwise, AVD does not
+                       configure DHCP default-route acceptance and continues to configure management static routes when a
+                       gateway is provided.
                     accept_ra_default_route_for_ipv6_mgmt_ip_auto_config:
                        Available from AVD 6.4.0.
-                       Configure management interface to accept Router Advertisement default
-                       route when the IPv6 management IP is set to 'auto-config'.
+                       When this behavior is enabled, AVD configures the management interface to
+                       accept a Router Advertisement default route when it uses IPv6 address autoconfiguration.
+                       Otherwise,
+                       AVD does not configure Router Advertisement default-route acceptance and continues to configure IPv6
+                       management static routes when a gateway is provided.
                     accept_dhcp_default_route_for_inband_mgmt_ip_dhcp:
                        Available from AVD 6.3.0.
-                       Configure inband management interface to accept DHCP default route when
-                       the inband management IP is set to 'dhcp'.
+                       When this behavior is enabled, AVD configures the inband management
+                       interface to accept a DHCP default route when it obtains its IPv4 address through DHCP.
+                       Otherwise,
+                       AVD does not configure DHCP default-route acceptance and continues to use the configured inband
+                       management gateway.
                     allow_recursive_profile_inheritance:
                        Available from AVD 6.5.0.
-                       Allow `parent_profile` to inherit from its own `parent_profile` in
-                       `port_profiles`, `device_profiles`, `svi_profiles` and `l2vlan_profiles`.
+                       When this behavior is enabled, AVD follows the full parent-profile
+                       hierarchy for port, device, SVI, and L2 VLAN profiles.
+                       Otherwise, AVD inherits only one parent level
+                       and ignores further ancestors.
                     configure_inband_mgmt_ipv6_vrf:
                        Available from AVD 6.2.0.
-                       Configure `inband_mgmt_vrf` for IPv6 inband management.
+                       When this behavior is enabled, AVD configures the management VRF for
+                       IPv6-only inband management.
+                       Otherwise, IPv6-only inband management does not cause AVD to configure
+                       that VRF.
                     configure_management_eapi_ipv4_acl_from_catalog:
                        Available from AVD 6.6.0.
-                       Configure ACLs referenced by `management_eapi.vrfs[].ipv4_acl` from
-                       `ipv4_acls` for enabled eAPI VRFs.
-                       An error will be raised if the referenced ACL is not defined
-                       under `ipv4_acls`.
-                       If the referenced ACL is a standard ACL, use
-                       `management_eapi.vrfs[].ipv4_standard_acl` instead.
+                       When this behavior is enabled, AVD configures extended IPv4 ACLs
+                       referenced by enabled eAPI VRFs from the IPv4 ACL catalog and raises an error if a referenced ACL is
+                       missing.
+                       Otherwise, AVD references these ACLs by name without loading or validating their
+                       definitions from the catalog.
+                       Standard ACLs must be referenced through the standard IPv4 ACL
+                       setting.
                     configure_snmp_settings_vrfs_ipv4_acl_from_catalog:
                        Available from AVD 6.6.0.
-                       Configure ACLs referenced by `snmp_settings.vrfs[].ipv4_acl` from
-                       `ipv4_acls`.
-                       Applies to all VRFs where `snmp_settings.vrfs[].enable` is set.
-                       An error will be raised
-                       if the referenced ACL is not defined under `ipv4_acls`.
-                       If the referenced ACL is a standard ACL, use
-                       `snmp_settings.vrfs[].ipv4_standard_acl` instead.
+                       When this behavior is enabled, AVD configures extended IPv4 ACLs
+                       referenced by SNMP VRFs from the IPv4 ACL catalog and raises an error if a referenced ACL is
+                       missing.
+                       This applies to VRFs with an explicit choice to enable or disable SNMP.
+                       Otherwise, AVD
+                       references these ACLs by name without loading or validating their definitions from the catalog.
+                       Standard ACLs must be referenced through the standard IPv4 ACL setting.
                     consistent_uplink_vlans:
                        Available from AVD 6.2.0.
-                       Always configure Port-Channel uplinks with consistent 'switchport trunk
-                       allowed' on both ends
-                       and on all 'uplink_switches' even when available VLANs differ between the
-                       'uplink_switches'.
+                       When this behavior is enabled, AVD configures consistent allowed VLAN
+                       lists on both ends of Port-Channel uplinks and across all uplink switches, even when their available
+                       VLANs differ.
+                       Otherwise, AVD derives the allowed VLAN list for each Port-Channel uplink
+                       independently, which can produce inconsistent lists.
                     fix_address_locking_dhcp_server_interfaces:
                        Available from AVD 6.4.0.
-                       Fix support for `address_locking_settings.dhcp_server_interfaces` and
-                       `address_locking_settings.auto_dhcp_server_interfaces`.
-                       When enabled, `address_locking_settings.dhcp
-                       _server_interfaces`/`address_locking_settings.auto_dhcp_server_interfaces` and
-                       `address_locking_settings.local_interface` are mutually exclusive.
+                       When this behavior is enabled, AVD configures explicitly selected or
+                       automatically discovered DHCP server interfaces for address locking.
+                       Selecting DHCP server
+                       interfaces and a local interface together raises an error. Automatic discovery also raises an error
+                       if no suitable L2 uplink or MLAG interface is found.
+                       Otherwise, AVD ignores the DHCP server
+                       interface selections and uses the local interface for address locking.
                     fix_match_ipv6_prefix_list_on_mlag_route_map:
                        Available from AVD 6.4.0.
-                       Fix to properly configure the `RM-CONN-2-BGP-VRFS` route-map with `match
-                       ipv6 address prefix-list`
-                       instead of `match ip address prefix-list` when using
-                       `underlay_ipv6_numbered`.
+                       When this behavior is enabled, AVD uses `match ipv6 address prefix-list`
+                       in the `RM-CONN-2-BGP-VRFS` route map for a numbered IPv6 underlay.
+                       Otherwise, AVD uses `match ip
+                       address prefix-list`, even when the MLAG peering prefix list contains IPv6 prefixes.
                     fix_mlag_ibgp_peering_ipv6_pool:
                        Available from AVD 6.5.0.
-                       Fix the MLAG iBGP peering BGP neighbor in VRFs when using
-                       `underlay_ipv6_numbered`.
-                       When enabled, the BGP neighbor is derived from the same IPv6 pool as the
-                       MLAG iBGP peering SVI,
-                       using `mlag_ibgp_peering_ipv6_pool` when set, and
-                       `mlag_ibgp_peering_ipv4_pool` is ignored.
+                       When this behavior is enabled, AVD derives each VRF's MLAG iBGP neighbor
+                       address from the same IPv6 pool as its peering SVI for a numbered IPv6 underlay.
+                       A VRF-specific IPv6
+                       MLAG iBGP peering pool takes precedence when provided; an IPv4 peering-pool override is ignored.
+                       Otherwise, AVD uses the shared MLAG iBGP peer address unless a VRF-specific IPv4 peering pool
+                       overrides it, even with a numbered IPv6 underlay.
                     fix_mlag_ibgp_peering_vrfs_address_families:
                        Available from AVD 6.5.0.
-                       Fix the BGP address families of the MLAG iBGP peerings in VRFs when using
-                       `underlay_ipv6_numbered`.
-                       These iBGP sessions run over IPv6, so when enabled:
-                       - With
-                       `overlay_mlag_rfc5549: false`, the dedicated `bgp_peer_groups.mlag_ipv4_vrfs_peer` peer group
-                       activates the IPv6 address family
-                         instead of the IPv4 address family. An error is raised if a VRF
-                       with MLAG iBGP peering has IPv4 configured, with either the shared
-                         or the dedicated peer group,
-                       since IPv4 routes cannot be exchanged over these sessions without `overlay_mlag_rfc5549: true`.
-                       -
-                       With `overlay_mlag_rfc5549: true`, both the IPv4 address family (with `next-hop address-family ipv6
-                       originate`) and the IPv6
-                         address family are activated on the MLAG peer group used for VRFs, either
-                       the shared `bgp_peer_groups.mlag_ipv4_underlay_peer`
-                         or the dedicated
-                       `bgp_peer_groups.mlag_ipv4_vrfs_peer`. `ip routing ipv6 interfaces` is configured globally when
-                       using the shared
-                         peer group, and `ip routing ipv6 interfaces vrf <vrf>` and `ipv6 unicast-routing
-                       vrf <vrf>` are configured for VRFs with MLAG iBGP peering.
-                         This allows dual-stack VRFs over a
-                       numbered IPv6 underlay.
+                       When this behavior is enabled, AVD configures the address families of MLAG
+                       iBGP peerings in VRFs to match their IPv6 transport for a numbered IPv6 underlay.
+
+                       - Without IPv4
+                       over IPv6 next hops for overlay peerings, the dedicated VRF peer group activates the IPv6 address
+                       family instead of IPv4.
+                         AVD raises an error if a VRF with MLAG iBGP peering has IPv4 configured,
+                       whether it uses the shared or dedicated peer group.
+                       - With IPv4 over IPv6 next hops for overlay
+                       peerings, both IPv4 and IPv6 address families are activated on the shared or dedicated MLAG peer
+                       group.
+                         AVD configures IPv6 next-hop origination for IPv4 and the IPv4-over-IPv6 and IPv6 routing
+                       commands globally or per VRF as needed.
+
+                       Otherwise, AVD keeps the legacy address-family activation,
+                       including IPv4 activation on the dedicated VRF peer group for a numbered IPv6 underlay.
                     fix_radius_server_group_tls:
                        Available from AVD 6.2.0.
-                       Fix to configure TLS on RADIUS server group members to match their global
-                       RADIUS server configurations.
+                       When this behavior is enabled, AVD configures RADIUS server group members
+                       with the TLS settings of their corresponding global RADIUS servers.
+                       Otherwise, AVD omits TLS
+                       settings from the server group members, even when their global server configuration uses TLS.
                     fix_virtual_source_nat_address_families:
                        Available from AVD 6.5.0.
-                       Fix the selection of the addresses used for the IPv4 and IPv6 virtual
-                       source-nat of a VRF.
-                       When enabled, each address family uses the first loopback in the VRF with an
-                       address of that family.
-                       The VTEP diagnostic loopback is used first, followed by the VRF loopbacks in
-                       input order.
+                       When this behavior is enabled, AVD selects the virtual source-NAT address
+                       independently for each address family, using the first loopback in the VRF with an address of that
+                       family.
+                       The VTEP diagnostic loopback is considered first, followed by VRF loopbacks in input order.
+                       Otherwise, AVD uses the first selected loopback's addresses and only fills a missing IPv6 address
+                       from subsequent tenant loopbacks.
                     only_configure_ipv6_inband_mgmt_prefix_list_when_used:
                        Available from AVD 6.2.0.
-                       Configure `IPv6-PL-L2LEAF-INBAND-MGMT` prefix list only when it is needed.
+                       When this behavior is enabled, AVD configures the `IPv6-PL-L2LEAF-INBAND-
+                       MGMT` prefix list only when it is used to filter redistribution of IPv6 inband management routes.
+                       Otherwise, AVD can configure the prefix list even when no route map references it.
                     only_configure_mlag_vrfs_peer_group_when_used:
                        Available from AVD 6.2.0.
-                       Configure the `mlag_ipv4_vrfs_peer` BGP peer group only when needed.
+                       When this behavior is enabled, AVD configures the dedicated MLAG VRF peer
+                       group only when a VRF uses MLAG iBGP peering.
+                       Otherwise, AVD also configures that peer group when
+                       separate MLAG VRF peer groups are selected but no VRF uses it.
                     only_configure_pvst_border_when_mode_is_mstp:
                        Available from AVD 6.3.0.
-                       PVST border parameters have no effect unless the spanning-tree mode is
-                       MSTP.
-                       When enabled, AVD renders PVST border configuration only when the spanning-tree mode is set to
-                       'mstp'.
+                       When this behavior is enabled, AVD configures PVST border parameters only
+                       in MSTP mode, where they take effect.
+                       Otherwise, AVD also configures those parameters in other
+                       spanning-tree modes.
                     only_configure_route_map_connected_to_bgp_vrfs_when_used:
                        Available from AVD 6.3.0.
-                       Configure the 'RM-CONN-2-BGP-VRFS' route map only when it is needed.
-                       The
-                       route map is skipped when both 'underlay_rfc5549' and 'overlay_mlag_rfc5549' are set,
-                       since
-                       'redistribute connected route-map' is not required in that case.
+                       When this behavior is enabled, AVD omits the `RM-CONN-2-BGP-VRFS` route
+                       map and its connected-route redistribution reference when both underlay and overlay peerings use
+                       IPv4 over IPv6 next hops.
+                       Otherwise, AVD configures the route map and reference even though they are
+                       not needed in this case.
                     raise_for_port_channels_without_members:
                        Available from AVD 6.2.0.
-                       Raise an error if an L3 Port-Channel is configured without any member
-                       interfaces.
+                       When this behavior is enabled, AVD raises an error if a routed Port-
+                       Channel has no member interfaces.
+                       Otherwise, AVD continues generating configuration without
+                       rejecting the empty routed Port-Channel.
                     raise_for_underlay_router_with_uplink_type_port_channel:
                        Available from AVD 6.2.0.
-                       Raise an error if a node has both 'underlay_router: true' and
-                       'uplink_type: port-channel' set,
-                       since this combination is not supported.
+                       When this behavior is enabled, AVD raises an error if an underlay router
+                       uses Port-Channel uplinks, since that combination is unsupported.
+                       Otherwise, AVD continues
+                       generating configuration without rejecting that combination.
                     remove_redundant_ipv4_unicast_for_peer_groups:
                        Available from AVD 6.1.0.
-                       Deactivate the IPv4 unicast Address Family for BGP Peer Groups only when
-                       IPv4 is activated by default instead of always deactivating it.
+                       When this behavior is enabled, AVD deactivates the IPv4 unicast address
+                       family for overlay peer groups only when IPv4 unicast is activated by default.
+                       Otherwise, AVD always
+                       configures the deactivation, including when it is redundant.
                     sort_snmp_acls_and_local_interfaces_by_vrf:
                        Available from AVD 6.5.0.
-                       Sort SNMP ACLs and local interfaces by VRF name in the generated
-                       configuration.
+                       When this behavior is enabled, AVD orders SNMP ACL and local-interface
+                       commands by VRF name and rejects conflicting source interfaces for the same VRF.
+                       Otherwise, AVD
+                       keeps the legacy ordering by ACL or interface name.
                     only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used:
                        Available from AVD 6.5.0.
-                       Configure OOB management VRF and OOB IPv4 static routes only when OOB
-                       management is actually used.
-                       When enabled:
-                       - AVD renders the OOB management VRF only if
-                       `default_mgmt_method` is `oob`, or if `mgmt_ip` / `ipv6_mgmt_ip` is configured.
-                       - Setting only
-                       `mgmt_interface_vrf` or `mgmt_interface_settings.vrf` does not by itself render the OOB management
-                       VRF.
-                       - AVD renders OOB IPv4 static routes only when `mgmt_ip` is configured (and other existing
-                       route prerequisites are met).
+                       When this behavior is enabled, AVD configures the out-of-band management
+                       VRF only when out-of-band management is the default management method or an IPv4 or IPv6 management
+                       address is configured.
+                       Out-of-band IPv4 static routes also require an IPv4 management address and
+                       the other route prerequisites.
+                       Otherwise, AVD can configure the VRF from its name alone and IPv4
+                       static routes without an IPv4 management address.
                     configure_monitor_session_ipv4_acl_from_catalog:
                        Available from AVD 6.6.0.
-                       When enabled, raise an error if a monitor-session access group of type
-                       `ip` references an ACL missing from `ipv4_acls`.
-                       Configure the referenced ACL definition from
-                       `ipv4_acls` for access groups of type `ip`.
+                       When this behavior is enabled, AVD configures IPv4 ACLs referenced by
+                       monitor-session IPv4 access groups from the IPv4 ACL catalog and raises an error if a referenced ACL
+                       is missing.
+                       Otherwise, AVD references these ACLs by name without loading or validating their
+                       definitions from the catalog for the monitor session.
                     configure_monitor_session_mac_acl_from_catalog:
                        Available from AVD 6.6.0.
-                       When enabled, raise an error if a monitor-session access group of type
-                       `mac` references an ACL missing from `mac_acls`.
-                       Configure the referenced ACL definition from
-                       `mac_acls` for access groups of type `mac`.
+                       When this behavior is enabled, AVD configures MAC ACLs referenced by
+                       monitor-session MAC access groups from the MAC ACL catalog and raises an error if a referenced ACL
+                       is missing.
+                       Otherwise, AVD references these ACLs by name without loading or validating their
+                       definitions from the catalog for the monitor session.
                     configure_ssh_settings_vrfs_ipv4_acl_from_catalog:
                        Available from AVD 6.6.0.
-                       Configure ACLs referenced by `ssh_settings.vrfs[].ipv4_acl` from
-                       `ipv4_acls` for enabled SSH VRFs.
-                       An error will be raised if the referenced ACL is not defined under
-                       `ipv4_acls`.
-                       If the referenced ACL is a standard ACL, use `ssh_settings.vrfs[].ipv4_standard_acl`
-                       instead.
+                       When this behavior is enabled, AVD configures extended IPv4 ACLs
+                       referenced by enabled SSH VRFs from the IPv4 ACL catalog and raises an error if a referenced ACL is
+                       missing.
+                       Otherwise, AVD references these ACLs by name without loading or validating their
+                       definitions from the catalog.
+                       Standard ACLs must be referenced through the standard IPv4 ACL
+                       setting.
 
                 """
 
@@ -124395,6 +124416,7 @@ class EosDesigns(EosDesignsRootModel):
         "dns_settings_profiles": {"type": DnsSettingsProfiles},
         "dot1x_settings": {"type": Dot1xSettings},
         "enable_trunk_groups": {"type": bool, "default": False},
+        "eos_config_future": {"type": EosCliConfigGen.EosConfigFuture},
         "eos_designs_custom_templates": {"type": EosDesignsCustomTemplates},
         "eos_designs_documentation": {"type": EosDesignsDocumentation},
         "eos_designs_keep_tmp_files": {"type": bool, "default": False},
@@ -125630,6 +125652,11 @@ class EosDesigns(EosDesignsRootModel):
     avd_design_future: AvdDesignFuture
     """
     Opt-in to future AVD behaviors which will become default behaviors in a future AVD major version.
+    Individual keys are unset by default. Unset keys behave as `false`, unless `opt_in_through` includes
+    the release where the behavior was introduced.
+    Explicit individual values take precedence over
+    `opt_in_through`.
+
     Subclass of AvdModel.
     """
     avd_digital_twin_mode: bool
@@ -126331,6 +126358,15 @@ class EosDesigns(EosDesignsRootModel):
     See "Details on enable_trunk_groups" below before enabling this feature.
 
     Default value: `False`
+    """
+    eos_config_future: EosCliConfigGen.EosConfigFuture
+    """
+    Opt-in to future EOS CLI behaviors which will become default behaviors in a future AVD major
+    version.
+    Individual keys are unset by default. Unset keys behave as `false`, unless `opt_in_through`
+    includes the release where the behavior was introduced.
+    Explicit individual values take precedence
+    over `opt_in_through`.
     """
     eos_designs_custom_templates: EosDesignsCustomTemplates
     """Subclass of AvdList with `EosDesignsCustomTemplatesItem` items."""
@@ -128017,6 +128053,7 @@ class EosDesigns(EosDesignsRootModel):
             dns_settings_profiles: DnsSettingsProfiles | UndefinedType = Undefined,
             dot1x_settings: Dot1xSettings | UndefinedType = Undefined,
             enable_trunk_groups: bool | UndefinedType = Undefined,
+            eos_config_future: EosCliConfigGen.EosConfigFuture | UndefinedType = Undefined,
             eos_designs_custom_templates: EosDesignsCustomTemplates | UndefinedType = Undefined,
             eos_designs_documentation: EosDesignsDocumentation | UndefinedType = Undefined,
             eos_designs_keep_tmp_files: bool | UndefinedType = Undefined,
@@ -128211,6 +128248,11 @@ class EosDesigns(EosDesignsRootModel):
                 application_classification: Application traffic recognition configuration.
                 avd_design_future:
                    Opt-in to future AVD behaviors which will become default behaviors in a future AVD major version.
+                   Individual keys are unset by default. Unset keys behave as `false`, unless `opt_in_through` includes
+                   the release where the behavior was introduced.
+                   Explicit individual values take precedence over
+                   `opt_in_through`.
+
                    Subclass of AvdModel.
                 avd_digital_twin_mode:
                    PREVIEW: This option is marked as "preview", meaning the data models or generated configuration can
@@ -128751,6 +128793,13 @@ class EosDesigns(EosDesignsRootModel):
                    If trunk groups are not assigned to a trunk, no vlans will be
                    enabled on that trunk.
                    See "Details on enable_trunk_groups" below before enabling this feature.
+                eos_config_future:
+                   Opt-in to future EOS CLI behaviors which will become default behaviors in a future AVD major
+                   version.
+                   Individual keys are unset by default. Unset keys behave as `false`, unless `opt_in_through`
+                   includes the release where the behavior was introduced.
+                   Explicit individual values take precedence
+                   over `opt_in_through`.
                 eos_designs_custom_templates: Subclass of AvdList with `EosDesignsCustomTemplatesItem` items.
                 eos_designs_documentation:
                    Control fabric documentation generation.

@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._eos_designs.shared_utils import SharedUtils
+from pyavd._eos_designs.shared_utils.future_settings import resolve_design_future_flags
 
 from .base import AvdStructuredConfigBase
 from .connected_endpoints import AvdStructuredConfigConnectedEndpoints
@@ -94,6 +95,8 @@ def get_structured_config(
     """
     if hostvars is None:
         hostvars = {}
+
+    inputs = resolve_design_future_flags(inputs)
 
     # Initialize SharedUtils class to be passed to each python_module below.
     shared_utils = SharedUtils(hostname=hostname, hostvars=hostvars, inputs=inputs, peer_facts=all_facts, templar=templar, digital_twin=digital_twin)
