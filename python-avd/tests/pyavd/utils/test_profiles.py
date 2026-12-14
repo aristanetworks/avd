@@ -56,3 +56,18 @@ def test_resolve_profile_errors(profile_id: str, catalog: list[dict[str, str]], 
         resolve_profile(inputs.dns_settings, inputs.dns_settings_profiles, profile_id, target_name="dns_settings")
 
     assert str(error.value) == expected_message
+
+
+def test_resolve_profile_ignores_unselected_parent_chains() -> None:
+    inputs = AVDDesign._load(
+        {
+            "dns_settings_profiles": [
+                {"profile": "selected", "domain": "selected.example.com"},
+                {"profile": "unused", "parent_profile": "missing"},
+            ],
+        }
+    )
+
+    resolved_settings = resolve_profile(inputs.dns_settings, inputs.dns_settings_profiles, "selected", target_name="dns_settings")
+
+    assert resolved_settings.domain == "selected.example.com"
