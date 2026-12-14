@@ -20,6 +20,7 @@ Future flags let users adopt behavior planned for a major AVD release while keep
   no default. A supported `major.minor.patch` value enables flags introduced in that release or earlier in that namespace.
   Only minor releases in the current AVD major release are valid selector values.
 - An explicit `true` or `false` overrides the selector. An omitted or `null` flag follows the selector and stays off if the selector does not enable it.
+- Describe both behavior paths according to the [schema description guidance](../data-modeling/data-modeling-0002-describe-behavior-in-schema-descriptions.md).
 - Resolve `avd_design_future` when generating facts and structured configuration. Pass `eos_config_future` through to structured configuration and resolve
   it when rendering EOS CLI or device documentation. Resolve flags without mutating the caller's inputs.
 - When a flag introduces a validation error, warn users whose inputs still build with the flag off. Use `AvdFutureBehaviorWarning` for AVD Design.
