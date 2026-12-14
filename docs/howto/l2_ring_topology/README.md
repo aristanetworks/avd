@@ -41,7 +41,7 @@ to behave correctly.
 
 ## Basic L2 Ring
 
-The L2 part of the ring is defined under a single `node_group` with
+The L2 part of the ring is defined under a single node_group with
 `mlag: false` and `uplink_type: l2-ethernet`. Two uplinks must be
 defined for each node towards both neighbor devices. The L3 leafs at both
 ends terminate the ring on their downlink ports.
@@ -75,9 +75,9 @@ docs/howto/l2_ring_topology/artifacts/l2leaf1-ring-uplinks.cfg
 --8<--
 ```
 
-`Ethernet1` connects to `htl2r-leaf1a Et10`; `Ethernet2` connects
-to `htl2r-l2leaf2 Et1`. The opposite end of the chain terminates on
-`htl2r-leaf1b Et10`.
+`Ethernet1` connects to `htl2r-leaf1a Ethernet10`; `Ethernet2` connects
+to `htl2r-l2leaf2 Ethernet1`. The opposite end of the chain terminates on
+`htl2r-leaf1b Ethernet10`.
 
 ### Generated configuration on the ring entry leaf
 
