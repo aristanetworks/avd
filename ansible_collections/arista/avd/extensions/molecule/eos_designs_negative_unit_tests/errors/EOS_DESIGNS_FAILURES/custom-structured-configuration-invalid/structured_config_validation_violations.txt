@@ -1,0 +1,1 @@
+[['ethernet_interfaces', '0', 'switchport', 'mode']]: 'The value '"invalid"' is not among the valid values ["access", "dot1q-tunnel", "trunk", "trunk phone", "tap", "tool", "tap-tool"].'

@@ -1,0 +1,11 @@
+---
+type: l2leaf
+
+l2leaf:
+  nodes:
+    - name: custom-structured-configuration-invalid
+
+custom_structured_configuration_ethernet_interfaces:
+  - name: Ethernet1
+    switchport:
+      mode: invalid
