@@ -37,6 +37,8 @@ from ansible.vars.hostvars import HostVars
 from ansible.vars.manager import VariableManager
 from yaml import CLoader as YamlLoader
 
+from pyavd._errors import AristaAvdFutureBehaviorWarning
+
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
     from typing import Self, TypeVar
@@ -673,20 +675,49 @@ class AvdV6Build:
         from pyavd.api.pool_manager import PoolManager
         from pyavd.api.schemas import AVDDesign
 
+        failed_devices = []
         for device_name, validated_inputs_dict in self._validated_inputs_dict.items():
-            # Parse JSON and create AVDDesign object
-            self._loaded_avd_designs[device_name] = AVDDesign._from_dict(validated_inputs_dict)
+            try:
+                self._loaded_avd_designs[device_name] = AVDDesign._from_dict(validated_inputs_dict)
+            except Exception as e:
+                dump_exception(e, self.config, "model_load", device_name)
+                failed_devices.append(device_name)
 
         # Clear validated JSON strings - no longer needed
         self._validated_inputs_json.clear()
 
+        if not self._loaded_avd_designs or (failed_devices and not self.config.continue_on_input_errors):
+            return False
+
+        for device_name in failed_devices:
+            del self._validated_inputs_dict[device_name]
+
         pool_manager = PoolManager(self.config.full_output_dir)
         # Get avd_facts from PyAVD
+        captured_warnings: list[warnings.WarningMessage] = []
         try:
-            avd_facts = get_avd_facts_for_fabric(self.config, self._loaded_avd_designs, self._validated_inputs_dict, pool_manager)
+            with warnings.catch_warnings(record=True) as captured_warnings:
+                warnings.simplefilter("always", AristaAvdFutureBehaviorWarning)
+                avd_facts = get_avd_facts_for_fabric(self.config, self._loaded_avd_designs, self._validated_inputs_dict, pool_manager)
         except Exception as e:
+            if captured_warnings:
+                dump_future_behavior_warnings(captured_warnings, self.config, "avd_facts")
             dump_exception(e, self.config, "avd_facts")
             return False
+        finally:
+            for warning in captured_warnings:
+                if warning.category is not AristaAvdFutureBehaviorWarning:
+                    warnings.showwarning(
+                        warning.message,
+                        warning.category,
+                        warning.filename,
+                        warning.lineno,
+                        file=warning.file,
+                        line=warning.line,
+                    )
+
+        if captured_warnings:
+            dump_future_behavior_warnings(captured_warnings, self.config, "avd_facts")
 
         # Save poolmanager data
         pool_manager.save_updated_pools(dumper_cls=AnsibleDumper)  # pyright: ignore[reportArgumentType]
@@ -888,10 +919,12 @@ def validate_inputs_for_one_device(device: str, device_avd_inputs: dict, config:
     if config.avd_design:
         pyavd_utils_config = pyavd_utils.validation.Configuration(warn_eos_config_keys=True)
         pyavd_utils_validated_data_result = pyavd_utils.validation.get_validated_data(
-            data_as_json=data_as_json, schema_name="avd_design", configuration=pyavd_utils_config
+            data_as_json=data_as_json, schema_name=pyavd_utils.schema_store.SchemaName.AvdDesign, configuration=pyavd_utils_config
         )
     else:
-        pyavd_utils_validated_data_result = pyavd_utils.validation.get_validated_data(data_as_json=data_as_json, schema_name="eos_config")
+        pyavd_utils_validated_data_result = pyavd_utils.validation.get_validated_data(
+            data_as_json=data_as_json, schema_name=pyavd_utils.schema_store.SchemaName.EosConfig
+        )
 
     # Emit deprecation warnings to files
     if deprecations := pyavd_utils_validated_data_result.validation_result.deprecations:
@@ -945,12 +978,15 @@ def build_validate_and_render_for_one_device(
         avd_facts = _load_avd_facts_from_shm(avd_facts_metadata.name, avd_facts_metadata.size)
 
         # Phase 1: Build structured config
-        captured_warnings = []
+        captured_warnings: list[warnings.WarningMessage] = []
         try:
             with warnings.catch_warnings(record=True) as captured_warnings:
                 warnings.simplefilter("always", AristaAvdWarning)
+                warnings.simplefilter("always", AristaAvdFutureBehaviorWarning)
                 eos_config = get_structured_config_for_device(device, device_avd_validated_inputs, device_avd_validated_inputs_dict, avd_facts, config)
         except Exception as e:
+            if captured_warnings:
+                dump_future_behavior_warnings(captured_warnings, config, "structured_config", device)
             dump_exception(e, config, "structured_config", device)
             return False
         finally:
@@ -972,6 +1008,9 @@ def build_validate_and_render_for_one_device(
                 dump_warnings(avd_warnings, config, "structured_config", device)
             # Free device_avd_validated_inputs - no longer needed after structured config is built
             del device_avd_validated_inputs
+
+        if captured_warnings:
+            dump_future_behavior_warnings(captured_warnings, config, "structured_config", device)
 
         # Phase 2: Serialize structured config
         # TODO: Honor the config.structured_config_suffix setting
@@ -1081,6 +1120,22 @@ def dump_deprecations(deprecations: list[pyavd_utils.validation.Deprecation], co
     error_dir.mkdir(parents=True, exist_ok=True)
     err_lines = [f"[{deprecation.path}]: '{deprecation.message}'" for deprecation in deprecations]
     error_dir.joinpath(f"{stage}_deprecations.txt").write_text("\n".join(err_lines))
+
+
+def dump_future_behavior_warnings(captured_warnings: list[warnings.WarningMessage], config: FabricConfig, stage: str, device: str | None = None) -> None:
+    """Write future-behavior warnings to the E2E diagnostics directory."""
+    future_behavior_warnings = [warning for warning in captured_warnings if warning.category is AristaAvdFutureBehaviorWarning]
+    if not future_behavior_warnings:
+        return
+
+    error_dir = config.full_error_dir.joinpath(config.fabric_name)
+    error_dir = error_dir.joinpath(device) if device else error_dir
+    error_dir.mkdir(parents=True, exist_ok=True)
+    err_lines = [
+        f"{warning.category.__module__}.{warning.category.__name__}: {typing.cast('AristaAvdFutureBehaviorWarning', warning.message).detailed_message}"
+        for warning in future_behavior_warnings
+    ]
+    error_dir.joinpath(f"{stage}_future_behavior_warnings.txt").write_text("\n".join(err_lines) + "\n")
 
 
 def dump_warnings(warning_messages: list[warnings.WarningMessage], config: FabricConfig, stage: str, device: str) -> None:

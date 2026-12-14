@@ -8,7 +8,7 @@ from ipaddress import IPv4Network, IPv6Network
 from typing import Any, Literal, Protocol
 
 from pyavd._eos_designs.avdfacts import AvdFacts, AvdFactsProtocol
-from pyavd._errors import AristaAvdInvalidInputsError, AristaAvdMissingVariableError
+from pyavd._errors import AristaAvdHostInvalidInputsError, AristaAvdInvalidInputsError, AristaAvdMissingVariableError
 from pyavd._utils.get_ip_from_pool import get_ip_from_pool
 
 from .utils import UtilsMixin
@@ -43,12 +43,12 @@ class AvdIpAddressingProtocol(UtilsMixin, AvdFactsProtocol, Protocol):
         subnet_key, offset_key = ("mgmt_subnet", "mgmt_ip_offset") if version == 4 else ("ipv6_mgmt_subnet", "ipv6_mgmt_ip_offset")
         if subnet is None:
             msg = f"'{subnet_key}' is required to calculate the OOB IPv{version} management address."
-            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
         try:
             network = IPv4Network(subnet, strict=False) if version == 4 else IPv6Network(subnet, strict=False)
         except (TypeError, ValueError) as error:
             msg = f"Invalid '{subnet_key}: {subnet}': {error}"
-            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname) from error
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname) from error
 
         mgmt_id = self._mgmt_id
         id_key = "mgmt_id"
@@ -57,10 +57,10 @@ class AvdIpAddressingProtocol(UtilsMixin, AvdFactsProtocol, Protocol):
             id_key = "id"
         if type(mgmt_id) is not int or mgmt_id < 1:
             msg = f"A positive 'mgmt_id' or resolved node 'id' is required to calculate '{subnet_key}: {subnet}'. Got '{id_key}: {mgmt_id}'."
-            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
         if type(offset) is not int or offset < 0:
             msg = f"'{offset_key}' must be a non-negative integer. Got {offset!r}."
-            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
 
         # IPv4 network/broadcast and IPv6 subnet-router anycast addresses are excluded, except on host/link prefixes.
         first_offset = int(network.prefixlen < network.max_prefixlen - 1)
@@ -68,7 +68,7 @@ class AvdIpAddressingProtocol(UtilsMixin, AvdFactsProtocol, Protocol):
         address_offset = first_offset + mgmt_id - 1 + offset
         if address_offset > last_offset:
             msg = f"OOB IPv{version} management address out of range: '{subnet_key}: {subnet}', '{id_key}: {mgmt_id}', '{offset_key}: {offset}'."
-            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
         return f"{network[address_offset]}/{network.prefixlen}"
 
     def _mlag_ip(self, pool: str, ip_offset: int, address_family: str = "ipv4") -> str:

@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdError: ACT Digital Twin metadata cannot use DHCP as the management IP for host 'digital-twin-act-default-dhcp-cloudeos'. Set a static 'digital_twin.mgmt_ip' or 'mgmt_ip'.

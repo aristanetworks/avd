@@ -7,7 +7,7 @@ from functools import cached_property
 from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
-from pyavd._errors import AristaAvdInvalidInputsError, AristaAvdMissingVariableError
+from pyavd._errors import AristaAvdHostInvalidInputsError, AristaAvdHostMissingVariableError, AristaAvdMissingVariableError
 from pyavd._utils.default import default
 from pyavd._utils.run_once import run_once_method
 from pyavd._utils.undefined import Undefined, UndefinedType
@@ -73,7 +73,7 @@ class UtilsMixin(Protocol):
         """Append a MAC ACL to structured config mac_access_lists."""
         if acl_name not in self.inputs.mac_acls:
             msg = f"mac_acls[name={acl_name}]"
-            raise AristaAvdMissingVariableError(msg, host=self.shared_utils.hostname)
+            raise AristaAvdHostMissingVariableError(msg, host=self.shared_utils.hostname)
 
         if acl_name in self.structured_config.mac_access_lists:
             return
@@ -88,32 +88,27 @@ class UtilsMixin(Protocol):
             elif acl_entry.action:
                 if not acl_entry.source:
                     msg = f"mac_acls[name={acl_name}].entries[{index}].source"
-                    raise AristaAvdMissingVariableError(msg, host=self.shared_utils.hostname)
+                    raise AristaAvdHostMissingVariableError(msg, host=self.shared_utils.hostname)
 
                 if acl_entry.source != "any" and not acl_entry.source_wildcard:
                     msg = f"mac_acls[name={acl_name}].entries[{index}].source_wildcard"
-                    raise AristaAvdMissingVariableError(msg, host=self.shared_utils.hostname)
+                    raise AristaAvdHostMissingVariableError(msg, host=self.shared_utils.hostname)
 
                 if not acl_entry.destination:
                     msg = f"mac_acls[name={acl_name}].entries[{index}].destination"
-                    raise AristaAvdMissingVariableError(msg, host=self.shared_utils.hostname)
+                    raise AristaAvdHostMissingVariableError(msg, host=self.shared_utils.hostname)
 
                 if acl_entry.destination != "any" and not acl_entry.destination_wildcard:
                     msg = f"mac_acls[name={acl_name}].entries[{index}].destination_wildcard"
-                    raise AristaAvdMissingVariableError(msg, host=self.shared_utils.hostname)
+                    raise AristaAvdHostMissingVariableError(msg, host=self.shared_utils.hostname)
 
                 if acl_entry.source == "any" and acl_entry.source_wildcard:
-                    msg = (
-                        f"Can not set 'mac_acls[name={acl_name}].entries[{index}].source_wildcard' when source is 'any' for host {self.shared_utils.hostname}."
-                    )
-                    raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+                    msg = f"Can not set 'mac_acls[name={acl_name}].entries[{index}].source_wildcard' when source is 'any'."
+                    raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
 
                 if acl_entry.destination == "any" and acl_entry.destination_wildcard:
-                    msg = (
-                        f"Can not set 'mac_acls[name={acl_name}].entries[{index}].destination_wildcard' when destination is 'any'"
-                        f" for host {self.shared_utils.hostname}."
-                    )
-                    raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+                    msg = f"Can not set 'mac_acls[name={acl_name}].entries[{index}].destination_wildcard' when destination is 'any'."
+                    raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
 
                 action += acl_entry.action
                 action = action + " " + acl_entry.source
@@ -171,13 +166,13 @@ class UtilsMixin(Protocol):
         direction_context = f"{acl_direction} " if acl_direction else ""
         msg = (
             f"'{ipv4_acl_key_name}' and '{ipv4_standard_acl_key_name}' are mutually exclusive on '{context}'. "
-            f"Only one {direction_context}IPv4 ACL can be configured{interface_context} for host '{self.shared_utils.hostname}'."
+            f"Only one {direction_context}IPv4 ACL can be configured{interface_context}."
         )
-        raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+        raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
 
     def _set_ipv4_standard_acl(self: StructuredConfigUtilsProtocol, acl_name: str) -> None:
         """Validate and append an IPv4 standard ACL from the catalog."""
         if acl_name not in self.inputs.ipv4_standard_acls:
             msg = f"ipv4_standard_acls[name={acl_name}]"
-            raise AristaAvdMissingVariableError(msg, host=self.shared_utils.hostname)
+            raise AristaAvdHostMissingVariableError(msg, host=self.shared_utils.hostname)
         self.structured_config.standard_access_lists.append(self.inputs.ipv4_standard_acls[acl_name]._cast_as(EosCliConfigGen.StandardAccessListsItem))

@@ -93,25 +93,30 @@ class EosDesignsFactsGeneratorProtocol(
         node_config = self.shared_utils.node_config
         if (
             self.shared_utils.is_act_digital_twin
-            and (node_config.mgmt_ip is not None or node_config.mgmt_subnet is not None)
+            and (node_config.mgmt_ip is not None or node_config.mgmt_subnet is not None or self.shared_utils.mgmt_interface_settings.ipv4.default_dhcp)
             and node_config.digital_twin.mgmt_ip is not None
         ):
             return node_config.digital_twin.mgmt_ip
-        if node_config.mgmt_ip is not None:
+        if node_config.mgmt_ip:
             return node_config.mgmt_ip
         if node_config.mgmt_subnet is not None:
             return self.shared_utils.ip_addressing.mgmt_ip()
-        return None
+        if self.shared_utils.mgmt_interface_settings.ipv4.default_dhcp:
+            return "dhcp"
+        # Preserve legacy empty values when no fallback is enabled (#7728).
+        return node_config.mgmt_ip
 
     @remove_cached_property_type
     @cached_property
     def ipv6_mgmt_ip(self) -> str | None:
         """Effective OOB management IPv6 address exposed in avd_switch_facts."""
-        if self.shared_utils.node_config.ipv6_mgmt_ip is not None:
+        if self.shared_utils.node_config.ipv6_mgmt_ip:
             return self.shared_utils.node_config.ipv6_mgmt_ip
         if self.shared_utils.node_config.ipv6_mgmt_subnet is not None:
             return self.shared_utils.ip_addressing.ipv6_mgmt_ip()
-        return None
+        if self.shared_utils.mgmt_interface_settings.ipv6.default_auto_config:
+            return "auto-config"
+        return self.shared_utils.node_config.ipv6_mgmt_ip
 
     @remove_cached_property_type
     @cached_property

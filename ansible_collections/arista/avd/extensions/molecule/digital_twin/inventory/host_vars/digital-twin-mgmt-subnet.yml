@@ -1,0 +1,26 @@
+---
+# Production derives static addresses despite the global fallbacks; ACT overrides IPv4.
+type: l2leaf
+mgmt_interface_settings:
+  ipv4:
+    default_dhcp: true
+  ipv6:
+    default_auto_config: true
+l2leaf:
+  nodes:
+    - name: digital-twin-mgmt-subnet
+      id: 3
+      mgmt_subnet: 10.64.10.0/24
+      ipv6_mgmt_subnet: 2001:db8:10::/64
+      mgmt_gateway: 10.64.10.1
+      ipv6_mgmt_gateway: 2001:db8:10::1
+      digital_twin:
+        mgmt_ip: 192.168.10.3/24
+        mgmt_gateway: 192.168.10.1
+ntp_settings:
+  server_vrf: use_mgmt_interface_vrf
+  servers:
+    - name: 10.64.10.123
+      source_address: use_mgmt_interface_ipv4
+    - name: 2001:db8:10::123
+      source_address: use_mgmt_interface_ipv6

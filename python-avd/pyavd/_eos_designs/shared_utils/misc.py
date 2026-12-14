@@ -9,7 +9,13 @@ from typing import TYPE_CHECKING, Protocol
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._eos_designs.eos_designs_facts.schema import EosDesignsFacts
 from pyavd._eos_designs.schema import EosDesigns
-from pyavd._errors import AristaAvdError, AristaAvdInvalidInputsError, AristaAvdMissingVariableError
+from pyavd._errors import (
+    AristaAvdError,
+    AristaAvdHostInvalidInputsError,
+    AristaAvdHostMissingVariableError,
+    AristaAvdInvalidInputsError,
+    AristaAvdMissingVariableError,
+)
 from pyavd._utils.default import default
 from pyavd._utils.password_utils.password import simple_7_encrypt
 from pyavd.api.interface_descriptions import InterfaceDescriptionData
@@ -104,7 +110,7 @@ class MiscMixin(Protocol):
                     f"Length of 'uplink_interfaces': {len(uplink_interface_candidates)} does not match the length of 'uplink_switches':"
                     f" {len(self.uplink_switches)}"
                 )
-                raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+                raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
             return uplink_interface_candidates
 
         uplink_interface_candidates = range_expand(self.default_interfaces.uplink_interfaces)
@@ -113,7 +119,7 @@ class MiscMixin(Protocol):
                 f"Length of 'default_interfaces.uplink_interfaces': {len(uplink_interface_candidates)} is less than the length of 'uplink_switches': "
                 f"{len(self.uplink_switches)}."
             )
-            raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+            raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
 
         return uplink_interface_candidates[: len(self.uplink_switches)]
 
@@ -219,7 +225,7 @@ class MiscMixin(Protocol):
         """Get one IPv4 ACL from the catalog without applying field substitution."""
         if (ipv4_acl := self.inputs.ipv4_acls.get(name, None)) is None:
             msg = f"ipv4_acls[name={name}]"
-            raise AristaAvdMissingVariableError(msg, host=self.hostname)
+            raise AristaAvdHostMissingVariableError(msg, host=self.hostname)
 
         for index, entry in enumerate(ipv4_acl.entries):
             if entry._get("remark"):
@@ -227,18 +233,42 @@ class MiscMixin(Protocol):
             for field in ("source", "destination"):
                 if not (field_value := entry._get(field)):
                     msg = f"ipv4_acls[name={name}].entries[{index}].{field}"
-                    raise AristaAvdMissingVariableError(msg, host=self.hostname)
+                    raise AristaAvdHostMissingVariableError(msg, host=self.hostname)
                 if field_value in ("interface_ip", "peer_ip"):
                     msg = (
                         f"Field substitution of the value '{field_value}' defined under "
                         f"'ipv4_acls[name={name}].entries[{index}].{field}' "
-                        f"is not supported for reference '{context}' for host '{self.hostname}'."
+                        f"is not supported for reference '{context}'."
                     )
-                    raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+                    raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
 
         return ipv4_acl
 
-    def get_ipv6_acl(
+    def get_ipv6_acl(self: SharedUtilsProtocol, name: str, context: str) -> EosDesigns.Ipv6AclsItem:
+        """Get one IPv6 ACL from the catalog without applying field substitution."""
+        if (ipv6_acl := self.inputs.ipv6_acls.get(name, None)) is None:
+            msg = f"ipv6_acls[name={name}]"
+            raise AristaAvdHostMissingVariableError(msg, host=self.hostname)
+
+        for index, entry in enumerate(ipv6_acl.entries):
+            if entry._get("remark"):
+                continue
+            for field in ("source", "destination"):
+                if not (field_value := entry._get(field)):
+                    msg = f"ipv6_acls[name={name}].entries[{index}].{field}"
+                    raise AristaAvdHostMissingVariableError(msg, host=self.hostname)
+                # TODO: AVD 7.0.0 - Remove deprecated "interface_ip" token below.
+                if field_value in ("interface_ipv6", "peer_ipv6", "interface_ip"):
+                    msg = (
+                        f"Field substitution of the value '{field_value}' defined under "
+                        f"'ipv6_acls[name={name}].entries[{index}].{field}' "
+                        f"is not supported for reference '{context}'."
+                    )
+                    raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
+
+        return ipv6_acl
+
+    def get_ipv6_acl_with_substitution(
         self: SharedUtilsProtocol, name: str, interface_name: str, *, interface_ipv6: str | None = None, peer_ipv6: str | None = None
     ) -> EosDesigns.Ipv6AclsItem:
         """
