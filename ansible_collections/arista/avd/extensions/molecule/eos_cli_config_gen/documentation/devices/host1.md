@@ -296,9 +296,6 @@ Serial Number: DEADBEEFC0FFEW
   - [IP Hardware FIB Configuration](#ip-hardware-fib-configuration)
 - [Errdisable](#errdisable)
   - [Errdisable Summary](#errdisable-summary)
-- [EAPoL](#eapol)
-  - [EAPoL Summary](#eapol-summary)
-  - [EAPoL Device Configuration](#eapol-device-configuration)
 - [MACsec](#macsec)
   - [MACsec Summary](#macsec-summary)
   - [MACsec Device Configuration](#macsec-device-configuration)
@@ -14859,19 +14856,6 @@ errdisable recovery cause dot1x interval 500
 errdisable recovery interval 300
 ```
 
-## EAPoL
-
-### EAPoL Summary
-
-Receiving EAPoL frames addressed to the physical interface MAC address is enabled globally.
-
-### EAPoL Device Configuration
-
-```eos
-!
-eapol mac destination rx physical
-```
-
 ## MACsec
 
 ### MACsec Summary
@@ -14879,6 +14863,8 @@ eapol mac destination rx physical
 License is installed.
 
 FIPS restrictions enabled.
+
+Receiving EAPoL frames addressed to the physical interface MAC address is enabled globally.
 
 #### MACsec Profiles Summary
 
@@ -15004,14 +14990,14 @@ FIPS restrictions enabled.
 
 ```eos
 !
+eapol mac destination rx physical
+!
 mac security
    license license1 123456
    fips restrictions
    !
    profile A1
       cipher aes128-gcm
-      eapol mac destination rx physical only
-      eapol mac destination tx 001c.7300.0001
       key 1234a 7 <removed>
       key 1234c 7 <removed> fallback
       mka key-server priority 100
@@ -15020,6 +15006,8 @@ mac security
       sci
       l2-protocol lldp bypass unauthorized
       l2-protocol ethernet-flow-control bypass
+      eapol mac destination rx physical only
+      eapol mac destination tx 001c.7300.0001
    !
    profile A2
       key 1234b 7 <removed>
@@ -15028,10 +15016,10 @@ mac security
    !
    profile A3
       cipher aes256-gcm-xpn
-      eapol mac destination tx 001c.7300.0003
       key ab 7 <removed>
       traffic unprotected drop
       replay protection window 20000
+      eapol mac destination tx 001c.7300.0003
    !
    profile A4
       eapol mac destination rx physical only

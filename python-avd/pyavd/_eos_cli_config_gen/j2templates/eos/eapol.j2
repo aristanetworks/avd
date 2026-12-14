@@ -4,7 +4,7 @@
  that can be found in the LICENSE file.
 #}
 {# eos - eapol #}
-{% if eapol.mac_destination_rx_physical is arista.avd.defined(true) %}
+{% if eapol_mac_destination_rx_physical is arista.avd.defined(true) %}
 !
 eapol mac destination rx physical
 {% endif %}

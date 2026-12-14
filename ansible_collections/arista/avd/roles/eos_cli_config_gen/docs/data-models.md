@@ -202,17 +202,16 @@ schemas/eos_config/docs/tables/dot1x.md
 schemas/eos_config/docs/tables/mac-security.md
 --8<--
 
-### EAPoL
+#### EAPoL
 
 --8<--
-schemas/eos_config/docs/tables/eapol.md
+schemas/eos_config/docs/tables/eapol-mac-destination-rx-physical.md
 --8<--
 
 The following example enables global reception and configures the EAPoL receive and transmit settings for a named MAC security profile:
 
 ```yaml
-eapol:
-  mac_destination_rx_physical: true
+eapol_mac_destination_rx_physical: true
 mac_security:
   profiles:
     - name: MACSEC-PROFILE

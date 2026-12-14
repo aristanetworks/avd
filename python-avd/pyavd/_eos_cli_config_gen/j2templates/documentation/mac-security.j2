@@ -4,7 +4,7 @@
  that can be found in the LICENSE file.
 #}
 {# doc - mac security #}
-{% if mac_security is arista.avd.defined %}
+{% if mac_security is arista.avd.defined or eapol_mac_destination_rx_physical is arista.avd.defined(true) %}
 
 ## MACsec
 
@@ -12,13 +12,17 @@
 {%     if mac_security.license is arista.avd.defined %}
 
 License is installed.
-{%     else %}
+{%     elif mac_security is arista.avd.defined %}
 
 License is not installed.
 {%     endif %}
 {%     if mac_security.fips_restrictions is arista.avd.defined(true) %}
 
 FIPS restrictions enabled.
+{%     endif %}
+{%     if eapol_mac_destination_rx_physical is arista.avd.defined(true) %}
+
+Receiving EAPoL frames addressed to the physical interface MAC address is enabled globally.
 {%     endif %}
 {%     if mac_security.profiles is arista.avd.defined %}
 
@@ -80,6 +84,7 @@ FIPS restrictions enabled.
 ### MACsec Device Configuration
 
 ```eos
+{%     include 'eos/eapol.j2' %}
 {%     include 'eos/mac-security.j2' %}
 ```
 {% endif %}

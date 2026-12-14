@@ -1,3 +1,2 @@
 ---
-eapol:
-  mac_destination_rx_physical: true
+eapol_mac_destination_rx_physical: true
