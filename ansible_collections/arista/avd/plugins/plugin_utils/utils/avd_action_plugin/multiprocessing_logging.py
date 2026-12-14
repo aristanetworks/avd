@@ -24,6 +24,7 @@ class WarningEvent:
 
     message: str
     is_deprecation: bool
+    detailed_message: str | None = None
     version: str | None = None
     date: str | None = None
 
@@ -83,10 +84,12 @@ def forward_worker_warnings(queue: Queue | None) -> Generator[None, None, None]:
 
         version = getattr(message, "version", None)
         date = getattr(message, "date", None)
+        detailed_message = getattr(message, "detailed_message", None)
         queue.put_nowait(
             WarningEvent(
                 message=str(message),
                 is_deprecation=issubclass(category, DeprecationWarning),
+                detailed_message=str(detailed_message) if detailed_message is not None else None,
                 version=str(version) if version is not None else None,
                 date=str(date) if date is not None else None,
             )

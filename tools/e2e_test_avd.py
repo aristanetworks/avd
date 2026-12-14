@@ -694,6 +694,17 @@ class AvdV6Build:
                 dump_future_behavior_warnings(captured_warnings, self.config, "avd_facts")
             dump_exception(e, self.config, "avd_facts")
             return False
+        finally:
+            for warning in captured_warnings:
+                if warning.category is not AristaAvdFutureBehaviorWarning:
+                    warnings.showwarning(
+                        warning.message,
+                        warning.category,
+                        warning.filename,
+                        warning.lineno,
+                        file=warning.file,
+                        line=warning.line,
+                    )
 
         if captured_warnings:
             dump_future_behavior_warnings(captured_warnings, self.config, "avd_facts")

@@ -601,7 +601,7 @@ class TestAVDActionPlugin:
             ),
             pytest.param(
                 AristaAvdFutureBehaviorWarning("This is a future behavior warning.", version="7.0.0"),
-                {"warnings": ["This is a future behavior warning."], "deprecations": []},
+                {"warnings": ["This is a future behavior warning. This configuration will be rejected in AVD 7.0.0."], "deprecations": []},
                 id="future_behavior_warning_with_version",
             ),
             pytest.param(

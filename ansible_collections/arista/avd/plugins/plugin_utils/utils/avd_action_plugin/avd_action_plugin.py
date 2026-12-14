@@ -40,13 +40,17 @@ def _handle_captured_warnings(captured_warnings: list[warnings.WarningMessage] |
     result.setdefault("deprecations", [])
     result.setdefault("warnings", [])
     for warning in captured_warnings:
-        message = str(warning.message)
         is_deprecation = warning.is_deprecation if isinstance(warning, WarningEvent) else issubclass(warning.category, DeprecationWarning)
         if not is_deprecation:
             # Catch-all for standard Python warnings from any library
+            if isinstance(warning, WarningEvent):
+                message = warning.detailed_message or warning.message
+            else:
+                message = getattr(warning.message, "detailed_message", str(warning.message))
             result["warnings"].append(message)
             continue
 
+        message = str(warning.message)
         deprecation: dict[str, Any] = {"msg": message}
         metadata = warning if isinstance(warning, WarningEvent) else warning.message
         if (date := getattr(metadata, "date", None)) is not None:
