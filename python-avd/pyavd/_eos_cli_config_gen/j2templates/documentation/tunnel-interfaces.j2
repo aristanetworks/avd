@@ -12,8 +12,8 @@
 
 {%     set tunnel_interfaces_ipv4 = [] %}
 {%     set tunnel_interfaces_ipv6 = [] %}
-| Interface | Description | VRF | Underlay VRF | MTU | Shutdown | NAT Profile | Mode | Source | Destination | PMTU-Discovery | IPsec Profile | MPLS IP | ISIS | OSPF |
-| --------- | ----------- | --- | ------------ | --- | -------- | ----------- | ---- | ------ | ----------- | -------------- | ------------- | ------- | ---- | ---- |
+| Interface | Description | VRF | Underlay VRF | MTU | Shutdown | NAT Profile | Mode | Source | Destination | PMTU-Discovery | IPsec Profile |
+| --------- | ----------- | --- | ------------ | --- | -------- | ----------- | ---- | ------ | ----------- | -------------- | ------------- |
 {%     for tunnel_interface in tunnel_interfaces | arista.avd.natural_sort('name') %}
 {%         if tunnel_interface.ipv6_addresses is arista.avd.defined
                or tunnel_interface.ipv6_address is arista.avd.defined
@@ -38,10 +38,7 @@
 {%         set row_destination = tunnel_interface.destination | arista.avd.default("-") %}
 {%         set row_pmtu = tunnel_interface.path_mtu_discovery | arista.avd.default("-") %}
 {%         set ipsec_profile = tunnel_interface.ipsec_profile | arista.avd.default("-") %}
-{%         set row_mpls_ip = tunnel_interface.mpls.ip | arista.avd.default("-") %}
-{%         set row_isis = tunnel_interface.isis_enable | arista.avd.default("-") %}
-{%         set row_ospf = tunnel_interface.ospf_area | arista.avd.default("-") %}
-| {{ tunnel_interface.name }} | {{ description }} | {{ vrf }} | {{ underlay_vrf }} | {{ mtu }} | {{ shutdown }} | {{ nat_profile }} | {{ tunnel_mode }} | {{ row_source }} | {{ row_destination }} | {{ row_pmtu }} | {{ ipsec_profile }} | {{ row_mpls_ip }} | {{ row_isis }} | {{ row_ospf }} |
+| {{ tunnel_interface.name }} | {{ description }} | {{ vrf }} | {{ underlay_vrf }} | {{ mtu }} | {{ shutdown }} | {{ nat_profile }} | {{ tunnel_mode }} | {{ row_source }} | {{ row_destination }} | {{ row_pmtu }} | {{ ipsec_profile }} |
 {%     endfor %}
 {# IPv4 #}
 {%     if tunnel_interfaces_ipv4 | length > 0 %}
@@ -112,6 +109,75 @@
 {%             set row_acl_out = tunnel_interface.ipv6_access_group_out | arista.avd.default("-") %}
 {%             set row_ra_dns_servers = tunnel_interface.ipv6_nd.ra.dns_servers | arista.avd.natural_sort(sort_key="address") | map(attribute="address") | join(", ") or '-' %}
 | {{ tunnel_interface.name }} | {{ row_vrf }} | {{ row_ipv6_address }} | {{ row_tcp_mss }} | {{ row_tcp_mss_direction }} | {{ nd_ra_disabled }} | {{ nd_ra_rx_accept | join(", ") }} | {{ managed_config_flag }} | {{ other_config_flag }} | {{ nd_cache }} | {{ row_ra_dns_servers }} | {{ row_acl_in }} | {{ row_acl_out }} |
+{%         endfor %}
+{%     endif %}
+{# OSPF #}
+{%     set ospf_tunnel_interfaces = [] %}
+{%     for tunnel_interface in tunnel_interfaces | arista.avd.natural_sort('name') %}
+{%         if tunnel_interface.ospf_network_point_to_point is arista.avd.defined or
+              tunnel_interface.ospf_area is arista.avd.defined or
+              tunnel_interface.ospf_cost is arista.avd.defined or
+              tunnel_interface.ospf_authentication is arista.avd.defined %}
+{%             do ospf_tunnel_interfaces.append(tunnel_interface) %}
+{%         endif %}
+{%     endfor %}
+{%     if ospf_tunnel_interfaces %}
+
+##### OSPF
+
+| Interface | OSPF Network Point to Point | OSPF Area | OSPF Cost | OSPF Authentication |
+| --------- | --------------------------- | --------- | --------- | ------------------- |
+{%         for tunnel_interface in ospf_tunnel_interfaces %}
+| {{ tunnel_interface.name }} | {{ tunnel_interface.ospf_network_point_to_point | arista.avd.default('-') }} | {{ tunnel_interface.ospf_area | arista.avd.default('-') }} | {{ tunnel_interface.ospf_cost | arista.avd.default('-') }} | {{ tunnel_interface.ospf_authentication | arista.avd.default('-') }} |
+{%         endfor %}
+{%     endif %}
+{# ISIS #}
+{%     set isis_tunnel_interfaces = [] %}
+{%     for tunnel_interface in tunnel_interfaces | arista.avd.natural_sort('name') %}
+{%         if tunnel_interface.isis_enable is arista.avd.defined or
+              tunnel_interface.isis_bfd is arista.avd.defined or
+              tunnel_interface.isis_metric is arista.avd.defined or
+              tunnel_interface.isis_circuit_type is arista.avd.defined or
+              tunnel_interface.isis_network_point_to_point is arista.avd.defined or
+              tunnel_interface.isis_passive is arista.avd.defined or
+              tunnel_interface.isis_hello_padding is arista.avd.defined or
+              tunnel_interface.isis_authentication.both.mode is arista.avd.defined or
+              tunnel_interface.isis_authentication.level_1.mode is arista.avd.defined or
+              tunnel_interface.isis_authentication.level_2.mode is arista.avd.defined %}
+{%             do isis_tunnel_interfaces.append(tunnel_interface) %}
+{%         endif %}
+{%     endfor %}
+{%     if isis_tunnel_interfaces %}
+
+##### ISIS
+
+| Interface | ISIS Instance | ISIS BFD | ISIS Metric | Mode | ISIS Circuit Type | Hello Padding | ISIS Authentication Mode |
+| --------- | ------------- | -------- | ----------- | ---- | ----------------- | ------------- | ------------------------ |
+{%         for tunnel_interface in isis_tunnel_interfaces %}
+{%             set isis_instance = tunnel_interface.isis_enable | arista.avd.default('-') %}
+{%             set isis_bfd = tunnel_interface.isis_bfd | arista.avd.default('-') %}
+{%             set isis_metric = tunnel_interface.isis_metric | arista.avd.default('-') %}
+{%             set isis_circuit_type = tunnel_interface.isis_circuit_type | arista.avd.default('-') %}
+{%             set isis_hello_padding = tunnel_interface.isis_hello_padding | arista.avd.default('-') %}
+{%             if tunnel_interface.isis_authentication.both.mode is arista.avd.defined %}
+{%                 set isis_authentication_mode = tunnel_interface.isis_authentication.both.mode %}
+{%             elif tunnel_interface.isis_authentication.level_1.mode is arista.avd.defined and tunnel_interface.isis_authentication.level_2.mode is arista.avd.defined %}
+{%                 set isis_authentication_mode = "Level-1: " ~ tunnel_interface.isis_authentication.level_1.mode ~ "<br>" ~ "Level-2: " ~ tunnel_interface.isis_authentication.level_2.mode %}
+{%             elif tunnel_interface.isis_authentication.level_1.mode is arista.avd.defined %}
+{%                 set isis_authentication_mode = "Level-1: " ~ tunnel_interface.isis_authentication.level_1.mode %}
+{%             elif tunnel_interface.isis_authentication.level_2.mode is arista.avd.defined %}
+{%                 set isis_authentication_mode = "Level-2: " ~ tunnel_interface.isis_authentication.level_2.mode %}
+{%             else %}
+{%                 set isis_authentication_mode = "-" %}
+{%             endif %}
+{%             if tunnel_interface.isis_network_point_to_point is arista.avd.defined(true) %}
+{%                 set mode = "point-to-point" %}
+{%             elif tunnel_interface.isis_passive is arista.avd.defined(true) %}
+{%                 set mode = "passive" %}
+{%             else %}
+{%                 set mode = "-" %}
+{%             endif %}
+| {{ tunnel_interface.name }} | {{ isis_instance }} | {{ isis_bfd }} | {{ isis_metric }} | {{ mode }} | {{ isis_circuit_type }} | {{ isis_hello_padding }} | {{ isis_authentication_mode }} |
 {%         endfor %}
 {%     endif %}
 

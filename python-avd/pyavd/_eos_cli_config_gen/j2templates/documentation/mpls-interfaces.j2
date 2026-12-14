@@ -4,7 +4,7 @@
  that can be found in the LICENSE file.
 #}
 {# doc - mpls interfaces #}
-{% if mpls_configured.ethernet_interfaces or mpls_configured.loopback_interfaces or mpls_configured.port_channel_interfaces %}
+{% if mpls_configured.ethernet_interfaces or mpls_configured.loopback_interfaces or mpls_configured.port_channel_interfaces or mpls_configured.tunnel_interfaces %}
 
 ### MPLS Interfaces
 
@@ -30,6 +30,14 @@
 {%             set row_ldp_interface = port_channel_interface.mpls.ldp.interface | arista.avd.default('-') %}
 {%             set row_ldp_igp_sync = port_channel_interface.mpls.ldp.igp_sync | arista.avd.default('-') %}
 | {{ port_channel_interface.name }} | {{ row_mpls_ip }} | {{ row_ldp_interface }} | {{ row_ldp_igp_sync }} |
+{%         endif %}
+{%     endfor %}
+{%     for tunnel_interface in tunnel_interfaces | arista.avd.natural_sort('name') %}
+{%         if tunnel_interface.mpls is arista.avd.defined %}
+{%             set row_mpls_ip = tunnel_interface.mpls.ip | arista.avd.default('-') %}
+{%             set row_ldp_interface = tunnel_interface.mpls.ldp.interface | arista.avd.default('-') %}
+{%             set row_ldp_igp_sync = tunnel_interface.mpls.ldp.igp_sync | arista.avd.default('-') %}
+| {{ tunnel_interface.name }} | {{ row_mpls_ip }} | {{ row_ldp_interface }} | {{ row_ldp_igp_sync }} |
 {%         endif %}
 {%     endfor %}
 {% endif %}

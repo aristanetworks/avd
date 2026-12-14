@@ -174,6 +174,23 @@
 | {{ loopback_interface.name }} | {{ row_isis_instance }} | {{ row_isis_metric }} | {{ row_intf_mode }} |
 {%         endif %}
 {%     endfor %}
+{# ------- #}
+{# tunnel interfaces #}
+{# ------- #}
+{%     for tunnel_interface in tunnel_interfaces | arista.avd.natural_sort(sort_key='name') %}
+{%         if tunnel_interface.isis_enable is arista.avd.defined %}
+{%             set row_isis_instance = tunnel_interface.isis_enable %}
+{%             set row_isis_metric = tunnel_interface.isis_metric | arista.avd.default('-') %}
+{%             if tunnel_interface.isis_network_point_to_point is arista.avd.defined(true) %}
+{%                 set row_intf_mode = "point-to-point" %}
+{%             elif tunnel_interface.isis_passive is arista.avd.defined(true) %}
+{%                 set row_intf_mode = "passive" %}
+{%             else %}
+{%                 set row_intf_mode = "-" %}
+{%             endif %}
+| {{ tunnel_interface.name }} | {{ row_isis_instance }} | {{ row_isis_metric }} | {{ row_intf_mode }} |
+{%         endif %}
+{%     endfor %}
 {# ISIS Node-SID #}
 {%     set node_sid_loopbacks = [] %}
 {%     for loopback_interface in loopback_interfaces | arista.avd.natural_sort(sort_key='name') %}

@@ -57,29 +57,29 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipsec_profile</samp>](## "tunnel_interfaces.[].ipsec_profile") | String |  |  |  | Used only when `tunnel_mode` is set to `ipsec`.<br>It must target a defined IPsec profile. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;nat_profile</samp>](## "tunnel_interfaces.[].nat_profile") | String |  |  |  | NAT interface profile. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mpls</samp>](## "tunnel_interfaces.[].mpls") | Dictionary |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ip</samp>](## "tunnel_interfaces.[].mpls.ip") | Boolean |  |  |  |  |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ip</samp>](## "tunnel_interfaces.[].mpls.ip") | Boolean |  |  |  | Enable MPLS traffic on interface if MPLS enabled globally. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ldp</samp>](## "tunnel_interfaces.[].mpls.ldp") | Dictionary |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;interface</samp>](## "tunnel_interfaces.[].mpls.ldp.interface") | Boolean |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;igp_sync</samp>](## "tunnel_interfaces.[].mpls.ldp.igp_sync") | Boolean |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ospf_network_point_to_point</samp>](## "tunnel_interfaces.[].ospf_network_point_to_point") | Boolean |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ospf_area</samp>](## "tunnel_interfaces.[].ospf_area") | String |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ospf_cost</samp>](## "tunnel_interfaces.[].ospf_cost") | Integer |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ospf_authentication</samp>](## "tunnel_interfaces.[].ospf_authentication") | String |  |  | Valid Values:<br>- <code>none</code><br>- <code>simple</code><br>- <code>message-digest</code> |  |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;interface</samp>](## "tunnel_interfaces.[].mpls.ldp.interface") | Boolean |  |  |  | Enable LDP on this interface. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;igp_sync</samp>](## "tunnel_interfaces.[].mpls.ldp.igp_sync") | Boolean |  |  |  | Tell the IGP to keep a link at max metric until LDP labels are ready. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ospf_network_point_to_point</samp>](## "tunnel_interfaces.[].ospf_network_point_to_point") | Boolean |  |  |  | Configure OSPF network type as point-to-point. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ospf_area</samp>](## "tunnel_interfaces.[].ospf_area") | String |  |  |  | OSPF area ID. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ospf_cost</samp>](## "tunnel_interfaces.[].ospf_cost") | Integer |  |  | Min: 1<br>Max: 65535 | OSPF interface cost. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ospf_authentication</samp>](## "tunnel_interfaces.[].ospf_authentication") | String |  |  | Valid Values:<br>- <code>simple</code><br>- <code>message-digest</code> | OSPF authentication type. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ospf_authentication_key</samp>](## "tunnel_interfaces.[].ospf_authentication_key") | String |  |  |  | Encrypted password. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ospf_authentication_key_type</samp>](## "tunnel_interfaces.[].ospf_authentication_key_type") | String |  | `7` | Valid Values:<br>- <code>7</code><br>- <code>8a</code> | Authentication key type. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ospf_message_digest_keys</samp>](## "tunnel_interfaces.[].ospf_message_digest_keys") | List, items: Dictionary |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;id</samp>](## "tunnel_interfaces.[].ospf_message_digest_keys.[].id") | Integer | Required, Unique |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;hash_algorithm</samp>](## "tunnel_interfaces.[].ospf_message_digest_keys.[].hash_algorithm") | String |  |  | Valid Values:<br>- <code>md5</code><br>- <code>sha1</code><br>- <code>sha256</code><br>- <code>sha384</code><br>- <code>sha512</code> |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;key</samp>](## "tunnel_interfaces.[].ospf_message_digest_keys.[].key") | String |  |  |  | Encrypted password. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ospf_message_digest_keys</samp>](## "tunnel_interfaces.[].ospf_message_digest_keys") | List, items: Dictionary |  |  |  | Keys used for message-digest authentication. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;id</samp>](## "tunnel_interfaces.[].ospf_message_digest_keys.[].id") | Integer | Required, Unique |  | Min: 1<br>Max: 255 | Message-digest key ID. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;hash_algorithm</samp>](## "tunnel_interfaces.[].ospf_message_digest_keys.[].hash_algorithm") | String | Required |  | Valid Values:<br>- <code>md5</code><br>- <code>sha1</code><br>- <code>sha256</code><br>- <code>sha384</code><br>- <code>sha512</code> | Hash algorithm used for message-digest authentication. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;key</samp>](## "tunnel_interfaces.[].ospf_message_digest_keys.[].key") | String | Required |  |  | Encrypted password. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;key_type</samp>](## "tunnel_interfaces.[].ospf_message_digest_keys.[].key_type") | String |  | `7` | Valid Values:<br>- <code>7</code><br>- <code>8a</code> | Authentication key type. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;isis_enable</samp>](## "tunnel_interfaces.[].isis_enable") | String |  |  |  | ISIS instance. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;isis_enable</samp>](## "tunnel_interfaces.[].isis_enable") | String |  |  |  | ISIS instance name. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;isis_bfd</samp>](## "tunnel_interfaces.[].isis_bfd") | Boolean |  |  |  | Enable BFD for ISIS. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;isis_passive</samp>](## "tunnel_interfaces.[].isis_passive") | Boolean |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;isis_metric</samp>](## "tunnel_interfaces.[].isis_metric") | Integer |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;isis_network_point_to_point</samp>](## "tunnel_interfaces.[].isis_network_point_to_point") | Boolean |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;isis_circuit_type</samp>](## "tunnel_interfaces.[].isis_circuit_type") | String |  |  | Valid Values:<br>- <code>level-1-2</code><br>- <code>level-1</code><br>- <code>level-2</code> |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;isis_hello_padding</samp>](## "tunnel_interfaces.[].isis_hello_padding") | Boolean |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;isis_authentication</samp>](## "tunnel_interfaces.[].isis_authentication") | Dictionary |  |  |  |  |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;isis_passive</samp>](## "tunnel_interfaces.[].isis_passive") | Boolean |  |  |  | Configure ISIS interface as passive. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;isis_metric</samp>](## "tunnel_interfaces.[].isis_metric") | Integer |  |  | Min: 1<br>Max: 16777215 | ISIS interface metric. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;isis_network_point_to_point</samp>](## "tunnel_interfaces.[].isis_network_point_to_point") | Boolean |  |  |  | Configure ISIS network type as point-to-point. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;isis_circuit_type</samp>](## "tunnel_interfaces.[].isis_circuit_type") | String |  |  | Valid Values:<br>- <code>level-1-2</code><br>- <code>level-1</code><br>- <code>level-2</code> | ISIS circuit type. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;isis_hello_padding</samp>](## "tunnel_interfaces.[].isis_hello_padding") | Boolean |  |  |  | Enable or disable ISIS hello padding on this interface. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;isis_authentication</samp>](## "tunnel_interfaces.[].isis_authentication") | Dictionary |  |  |  | ISIS authentication settings. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;both</samp>](## "tunnel_interfaces.[].isis_authentication.both") | Dictionary |  |  |  | Authentication settings for level-1 and level-2. 'both' takes precedence over 'level_1' and 'level_2' settings. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;key_type</samp>](## "tunnel_interfaces.[].isis_authentication.both.key_type") | String |  |  | Valid Values:<br>- <code>0</code><br>- <code>7</code><br>- <code>8a</code> | Configure authentication key type. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;key</samp>](## "tunnel_interfaces.[].isis_authentication.both.key") | String |  |  |  | Password string. `key_type` is required for this setting. |
@@ -272,40 +272,72 @@
         # NAT interface profile.
         nat_profile: <str>
         mpls:
+
+          # Enable MPLS traffic on interface if MPLS enabled globally.
           ip: <bool>
           ldp:
+
+            # Enable LDP on this interface.
             interface: <bool>
+
+            # Tell the IGP to keep a link at max metric until LDP labels are ready.
             igp_sync: <bool>
+
+        # Configure OSPF network type as point-to-point.
         ospf_network_point_to_point: <bool>
+
+        # OSPF area ID.
         ospf_area: <str>
-        ospf_cost: <int>
-        ospf_authentication: <str; "none" | "simple" | "message-digest">
+
+        # OSPF interface cost.
+        ospf_cost: <int; 1-65535>
+
+        # OSPF authentication type.
+        ospf_authentication: <str; "simple" | "message-digest">
 
         # Encrypted password.
         ospf_authentication_key: <str>
 
         # Authentication key type.
         ospf_authentication_key_type: <str; "7" | "8a"; default="7">
+
+        # Keys used for message-digest authentication.
         ospf_message_digest_keys:
-          - id: <int; required; unique>
-            hash_algorithm: <str; "md5" | "sha1" | "sha256" | "sha384" | "sha512">
+
+            # Message-digest key ID.
+          - id: <int; 1-255; required; unique>
+
+            # Hash algorithm used for message-digest authentication.
+            hash_algorithm: <str; "md5" | "sha1" | "sha256" | "sha384" | "sha512"; required>
 
             # Encrypted password.
-            key: <str>
+            key: <str; required>
 
             # Authentication key type.
             key_type: <str; "7" | "8a"; default="7">
 
-        # ISIS instance.
+        # ISIS instance name.
         isis_enable: <str>
 
         # Enable BFD for ISIS.
         isis_bfd: <bool>
+
+        # Configure ISIS interface as passive.
         isis_passive: <bool>
-        isis_metric: <int>
+
+        # ISIS interface metric.
+        isis_metric: <int; 1-16777215>
+
+        # Configure ISIS network type as point-to-point.
         isis_network_point_to_point: <bool>
+
+        # ISIS circuit type.
         isis_circuit_type: <str; "level-1-2" | "level-1" | "level-2">
+
+        # Enable or disable ISIS hello padding on this interface.
         isis_hello_padding: <bool>
+
+        # ISIS authentication settings.
         isis_authentication:
 
           # Authentication settings for level-1 and level-2. 'both' takes precedence over 'level_1' and 'level_2' settings.

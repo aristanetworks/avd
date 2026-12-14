@@ -78324,7 +78324,9 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                 _fields: ClassVar[dict] = {"interface": {"type": bool}, "igp_sync": {"type": bool}}
                 interface: bool | None
+                """Enable LDP on this interface."""
                 igp_sync: bool | None
+                """Tell the IGP to keep a link at max metric until LDP labels are ready."""
 
                 if TYPE_CHECKING:
 
@@ -78336,13 +78338,14 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         Subclass of AvdModel.
 
                         Args:
-                            interface: interface
-                            igp_sync: igp_sync
+                            interface: Enable LDP on this interface.
+                            igp_sync: Tell the IGP to keep a link at max metric until LDP labels are ready.
 
                         """
 
             _fields: ClassVar[dict] = {"ip": {"type": bool}, "ldp": {"type": Ldp}}
             ip: bool | None
+            """Enable MPLS traffic on interface if MPLS enabled globally."""
             ldp: Ldp
             """Subclass of AvdModel."""
 
@@ -78356,12 +78359,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     Subclass of AvdModel.
 
                     Args:
-                        ip: ip
+                        ip: Enable MPLS traffic on interface if MPLS enabled globally.
                         ldp: Subclass of AvdModel.
 
                     """
 
-        OspfAuthentication: TypeAlias = Literal["none", "simple", "message-digest"]
+        OspfAuthentication: TypeAlias = Literal["simple", "message-digest"]
         OspfAuthenticationKeyType: TypeAlias = Literal["7", "8a"]
 
         class OspfMessageDigestKeysItem(AvdModel):
@@ -78371,8 +78374,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             KeyType: TypeAlias = Literal["7", "8a"]
             _fields: ClassVar[dict] = {"id": {"type": int}, "hash_algorithm": {"type": str}, "key": {"type": str}, "key_type": {"type": str, "default": "7"}}
             id: int
-            hash_algorithm: HashAlgorithm | None
-            key: str | None
+            """Message-digest key ID."""
+            hash_algorithm: HashAlgorithm
+            """Hash algorithm used for message-digest authentication."""
+            key: str
             """Encrypted password."""
             key_type: KeyType
             """
@@ -78387,8 +78392,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     self,
                     *,
                     id: int | UndefinedType = Undefined,
-                    hash_algorithm: HashAlgorithm | UndefinedType | None = Undefined,
-                    key: str | UndefinedType | None = Undefined,
+                    hash_algorithm: HashAlgorithm | UndefinedType = Undefined,
+                    key: str | UndefinedType = Undefined,
                     key_type: KeyType | UndefinedType = Undefined,
                 ) -> None:
                     """
@@ -78398,8 +78403,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     Subclass of AvdModel.
 
                     Args:
-                        id: id
-                        hash_algorithm: hash_algorithm
+                        id: Message-digest key ID.
+                        hash_algorithm: Hash algorithm used for message-digest authentication.
                         key: Encrypted password.
                         key_type: Authentication key type.
 
@@ -79095,9 +79100,13 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         mpls: Mpls
         """Subclass of AvdModel."""
         ospf_network_point_to_point: bool | None
+        """Configure OSPF network type as point-to-point."""
         ospf_area: str | None
+        """OSPF area ID."""
         ospf_cost: int | None
+        """OSPF interface cost."""
         ospf_authentication: OspfAuthentication | None
+        """OSPF authentication type."""
         ospf_authentication_key: str | None
         """Encrypted password."""
         ospf_authentication_key_type: OspfAuthenticationKeyType
@@ -79107,18 +79116,32 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         Default value: `"7"`
         """
         ospf_message_digest_keys: OspfMessageDigestKeys
-        """Subclass of AvdIndexedList with `OspfMessageDigestKeysItem` items. Primary key is `id` (`int`)."""
+        """
+        Keys used for message-digest authentication.
+
+        Subclass of AvdIndexedList with
+        `OspfMessageDigestKeysItem` items. Primary key is `id` (`int`).
+        """
         isis_enable: str | None
-        """ISIS instance."""
+        """ISIS instance name."""
         isis_bfd: bool | None
         """Enable BFD for ISIS."""
         isis_passive: bool | None
+        """Configure ISIS interface as passive."""
         isis_metric: int | None
+        """ISIS interface metric."""
         isis_network_point_to_point: bool | None
+        """Configure ISIS network type as point-to-point."""
         isis_circuit_type: IsisCircuitType | None
+        """ISIS circuit type."""
         isis_hello_padding: bool | None
+        """Enable or disable ISIS hello padding on this interface."""
         isis_authentication: IsisAuthentication
-        """Subclass of AvdModel."""
+        """
+        ISIS authentication settings.
+
+        Subclass of AvdModel.
+        """
         eos_cli: str | None
         """
         Multiline String with EOS CLI rendered directly on the Tunnel interface in the final EOS
@@ -79222,21 +79245,28 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                        It must target a defined IPsec profile.
                     nat_profile: NAT interface profile.
                     mpls: Subclass of AvdModel.
-                    ospf_network_point_to_point: ospf_network_point_to_point
-                    ospf_area: ospf_area
-                    ospf_cost: ospf_cost
-                    ospf_authentication: ospf_authentication
+                    ospf_network_point_to_point: Configure OSPF network type as point-to-point.
+                    ospf_area: OSPF area ID.
+                    ospf_cost: OSPF interface cost.
+                    ospf_authentication: OSPF authentication type.
                     ospf_authentication_key: Encrypted password.
                     ospf_authentication_key_type: Authentication key type.
-                    ospf_message_digest_keys: Subclass of AvdIndexedList with `OspfMessageDigestKeysItem` items. Primary key is `id` (`int`).
-                    isis_enable: ISIS instance.
+                    ospf_message_digest_keys:
+                       Keys used for message-digest authentication.
+
+                       Subclass of AvdIndexedList with
+                       `OspfMessageDigestKeysItem` items. Primary key is `id` (`int`).
+                    isis_enable: ISIS instance name.
                     isis_bfd: Enable BFD for ISIS.
-                    isis_passive: isis_passive
-                    isis_metric: isis_metric
-                    isis_network_point_to_point: isis_network_point_to_point
-                    isis_circuit_type: isis_circuit_type
-                    isis_hello_padding: isis_hello_padding
-                    isis_authentication: Subclass of AvdModel.
+                    isis_passive: Configure ISIS interface as passive.
+                    isis_metric: ISIS interface metric.
+                    isis_network_point_to_point: Configure ISIS network type as point-to-point.
+                    isis_circuit_type: ISIS circuit type.
+                    isis_hello_padding: Enable or disable ISIS hello padding on this interface.
+                    isis_authentication:
+                       ISIS authentication settings.
+
+                       Subclass of AvdModel.
                     eos_cli:
                        Multiline String with EOS CLI rendered directly on the Tunnel interface in the final EOS
                        configuration.

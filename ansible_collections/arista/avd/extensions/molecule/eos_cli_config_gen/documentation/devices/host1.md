@@ -7858,20 +7858,23 @@ interface Loopback100
 
 #### Tunnel Interfaces Summary
 
-| Interface | Description | VRF | Underlay VRF | MTU | Shutdown | NAT Profile | Mode | Source | Destination | PMTU-Discovery | IPsec Profile | MPLS IP | ISIS | OSPF |
-| --------- | ----------- | --- | ------------ | --- | -------- | ----------- | ---- | ------ | ----------- | -------------- | ------------- | ------- | ---- | ---- |
-| Tunnel1 | test ipv4 only | Tunnel-VRF | Underlay-VRF | 1500 | False | - | ipsec | Ethernet42 | 6.6.6.6 | True | - | - | - | - |
-| Tunnel2 | test ipv6 only | default | default | - | True | NAT-PROFILE-NO-VRF-2 | gre | Ethernet42 | dead:beef::1 | False | Profile-2 | - | - | - |
-| Tunnel3 | test dual stack | default | default | 1500 | - | - | ipsec | Ethernet42 | 1.1.1.1 | - | Profile-3 | - | - | - |
-| Tunnel4 | test no tcp_mss | default | default | 1500 | - | NAT-PROFILE-NO-VRF-1 | - | 10.10.10.10 | 1.1.1.1 | - | - | - | - | - |
-| Tunnel5 | IPv6 ND new structure test | default | default | 1500 | False | - | - | 20.20.20.20 | 2.2.2.2 | - | - | - | - | - |
-| Tunnel6 | TEST-IPV6-ND-WITHOUT-ADDR | default | default | - | - | - | gre | 1.1.1.1 | 2.2.2.2 | - | - | - | - | - |
-| Tunnel7 | TEST-IPV4-ONLY-WITHOUT-IPV6-FIELDS | default | default | - | - | - | gre | 1.1.1.1 | 2.2.2.6 | - | - | - | - | - |
-| Tunnel8 | MPLS-over-GRE with ISIS | default | default | - | - | - | gre | Ethernet45 | 172.16.0.1 | - | - | True | CORE | - |
-| Tunnel9 | MPLS-over-GRE with OSPF | default | default | - | - | - | gre | Ethernet46 | 172.16.0.2 | - | - | True | - | 0 |
-| Tunnel10 | GRE with ISIS per-level auth | default | default | - | - | - | gre | Ethernet47 | 172.16.0.3 | - | - | - | CORE | - |
-| Tunnel11 | GRE with ISIS key-ids | default | default | - | - | - | gre | Ethernet48 | 172.16.0.4 | - | - | - | CORE | - |
-| Tunnel12 | GRE with OSPF simple auth | default | default | - | - | - | gre | 3.3.3.3 | 172.16.0.5 | - | - | False | - | 1 |
+| Interface | Description | VRF | Underlay VRF | MTU | Shutdown | NAT Profile | Mode | Source | Destination | PMTU-Discovery | IPsec Profile |
+| --------- | ----------- | --- | ------------ | --- | -------- | ----------- | ---- | ------ | ----------- | -------------- | ------------- |
+| Tunnel1 | test ipv4 only | Tunnel-VRF | Underlay-VRF | 1500 | False | - | ipsec | Ethernet42 | 6.6.6.6 | True | - |
+| Tunnel2 | test ipv6 only | default | default | - | True | NAT-PROFILE-NO-VRF-2 | gre | Ethernet42 | dead:beef::1 | False | Profile-2 |
+| Tunnel3 | test dual stack | default | default | 1500 | - | - | ipsec | Ethernet42 | 1.1.1.1 | - | Profile-3 |
+| Tunnel4 | test no tcp_mss | default | default | 1500 | - | NAT-PROFILE-NO-VRF-1 | - | 10.10.10.10 | 1.1.1.1 | - | - |
+| Tunnel5 | IPv6 ND new structure test | default | default | 1500 | False | - | - | 20.20.20.20 | 2.2.2.2 | - | - |
+| Tunnel6 | TEST-IPV6-ND-WITHOUT-ADDR | default | default | - | - | - | gre | 1.1.1.1 | 2.2.2.2 | - | - |
+| Tunnel7 | TEST-IPV4-ONLY-WITHOUT-IPV6-FIELDS | default | default | - | - | - | gre | 1.1.1.1 | 2.2.2.6 | - | - |
+| Tunnel8 | MPLS-over-GRE with ISIS | default | default | - | - | - | gre | Ethernet45 | 172.16.0.1 | - | - |
+| Tunnel9 | MPLS-over-GRE with OSPF | default | default | - | - | - | gre | Ethernet46 | 172.16.0.2 | - | - |
+| Tunnel10 | GRE with ISIS per-level auth | default | default | - | - | - | gre | Ethernet47 | 172.16.0.3 | - | - |
+| Tunnel11 | GRE with ISIS key-ids | default | default | - | - | - | gre | Ethernet48 | 172.16.0.4 | - | - |
+| Tunnel12 | GRE with OSPF simple auth | default | default | - | - | - | gre | 3.3.3.3 | 172.16.0.5 | - | - |
+| Tunnel13 | GRE with ISIS shared-secret both | default | default | - | - | - | gre | Ethernet49 | 172.16.0.6 | - | - |
+| Tunnel14 | GRE with ISIS per-level shared-secret and sha | default | default | - | - | - | gre | Ethernet50 | 172.16.0.7 | - | - |
+| Tunnel15 | GRE with ISIS per-level sha and shared-secret | default | default | - | - | - | gre | Ethernet51 | 172.16.0.8 | - | - |
 
 ##### IPv4
 
@@ -7887,6 +7890,9 @@ interface Loopback100
 | Tunnel10 | default | 10.10.10.4/31 | - | - | - | - |
 | Tunnel11 | default | 10.10.10.6/31 | - | - | - | - |
 | Tunnel12 | default | 10.10.10.8/31 | - | - | - | - |
+| Tunnel13 | default | 10.10.10.10/31 | - | - | - | - |
+| Tunnel14 | default | 10.10.10.12/31 | - | - | - | - |
+| Tunnel15 | default | 10.10.10.14/31 | - | - | - | - |
 
 ##### IPv6
 
@@ -7898,6 +7904,24 @@ interface Loopback100
 | Tunnel4 | default | beef:1::64/64 | - | - | - | - | - | - | - | - | - | - |
 | Tunnel5 | default | 2001:db8:200::1/64 | - | - | True | default-route, route-preference | True | True | capacity: 1800, expire: 380, refresh-always | - | - | - |
 | Tunnel6 | default | - | 1400 | - | True | - | True | True | capacity: 100 | - | - | - |
+
+##### OSPF
+
+| Interface | OSPF Network Point to Point | OSPF Area | OSPF Cost | OSPF Authentication |
+| --------- | --------------------------- | --------- | --------- | ------------------- |
+| Tunnel9 | True | 0 | 100 | message-digest |
+| Tunnel12 | True | 0.0.0.0 | - | simple |
+
+##### ISIS
+
+| Interface | ISIS Instance | ISIS BFD | ISIS Metric | Mode | ISIS Circuit Type | Hello Padding | ISIS Authentication Mode |
+| --------- | ------------- | -------- | ----------- | ---- | ----------------- | ------------- | ------------------------ |
+| Tunnel8 | CORE | True | 50 | point-to-point | level-2 | False | md5 |
+| Tunnel10 | CORE | - | 100 | point-to-point | level-1-2 | True | Level-1: md5<br>Level-2: text |
+| Tunnel11 | CORE | - | - | passive | - | - | sha |
+| Tunnel13 | CORE | - | - | - | - | - | shared-secret |
+| Tunnel14 | CORE | - | - | - | - | - | Level-1: shared-secret<br>Level-2: sha |
+| Tunnel15 | CORE | - | - | - | - | - | Level-1: sha<br>Level-2: shared-secret |
 
 #### Tunnel Interfaces Device Configuration
 
@@ -8038,6 +8062,7 @@ interface Tunnel9
    ip ospf authentication message-digest
    ip ospf area 0
    ip ospf message-digest-key 1 sha512 7 <removed>
+   ip ospf message-digest-key 2 sha256 8a <removed>
 !
 interface Tunnel10
    description GRE with ISIS per-level auth
@@ -8048,6 +8073,7 @@ interface Tunnel10
    isis enable CORE
    isis circuit-type level-1-2
    isis metric 100
+   isis hello padding
    isis network point-to-point
    isis authentication mode md5 level-1
    isis authentication mode text level-2
@@ -8062,9 +8088,13 @@ interface Tunnel11
    tunnel destination 172.16.0.4
    isis enable CORE
    isis passive
-   isis authentication mode sha key-id 5
+   isis authentication mode sha key-id 5 rx-disabled
    isis authentication key-id 1 algorithm sha-256 key 7 <removed>
    isis authentication key-id 2 algorithm sha-256 rfc-5310 key 7 <removed>
+   isis authentication key-id 3 algorithm sha-384 rfc-5310 key 7 <removed> level-1
+   isis authentication key-id 4 algorithm sha-256 key 7 <removed> level-1
+   isis authentication key-id 5 algorithm sha-512 rfc-5310 key 7 <removed> level-2
+   isis authentication key-id 6 algorithm sha-256 key 7 <removed> level-2
 !
 interface Tunnel12
    description GRE with OSPF simple auth
@@ -8072,12 +8102,42 @@ interface Tunnel12
    tunnel mode gre
    tunnel source 3.3.3.3
    tunnel destination 172.16.0.5
+   no mpls ldp igp sync
    no mpls ldp interface
    no mpls ip
    ip ospf network point-to-point
    ip ospf authentication
-   ip ospf authentication-key 7 <removed>
-   ip ospf area 1
+   ip ospf authentication-key 8a <removed>
+   ip ospf area 0.0.0.0
+!
+interface Tunnel13
+   description GRE with ISIS shared-secret both
+   ip address 10.10.10.10/31
+   tunnel mode gre
+   tunnel source interface Ethernet49
+   tunnel destination 172.16.0.6
+   isis enable CORE
+   isis authentication mode shared-secret profile ISIS-PROFILE algorithm sha-256 rx-disabled
+!
+interface Tunnel14
+   description GRE with ISIS per-level shared-secret and sha
+   ip address 10.10.10.12/31
+   tunnel mode gre
+   tunnel source interface Ethernet50
+   tunnel destination 172.16.0.7
+   isis enable CORE
+   isis authentication mode shared-secret profile ISIS-L1-PROFILE algorithm sha-256 rx-disabled level-1
+   isis authentication mode sha key-id 10 rx-disabled level-2
+!
+interface Tunnel15
+   description GRE with ISIS per-level sha and shared-secret
+   ip address 10.10.10.14/31
+   tunnel mode gre
+   tunnel source interface Ethernet51
+   tunnel destination 172.16.0.8
+   isis enable CORE
+   isis authentication mode sha key-id 11 rx-disabled level-1
+   isis authentication mode shared-secret profile ISIS-L2-PROFILE algorithm sha-512 rx-disabled level-2
 ```
 
 ### VLAN Interfaces
@@ -9675,6 +9735,8 @@ router traffic-engineering
 | Port-Channel18 | 0.0.0.12 | 99 | True |
 | Vlan26 | 0.0.0.24 | 99 | True |
 | Loopback2 | 0.0.0.2 | - | - |
+| Tunnel9 | 0 | 100 | True |
+| Tunnel12 | 0.0.0.0 | - | True |
 
 #### Router OSPF Device Configuration
 
@@ -9915,6 +9977,12 @@ ipv6 router ospf 401 vrf TENANT_A_PROJECT02
 | Loopback2 | ISIS_PASSIVE_TEST | - | passive |
 | Loopback99 | ISIS_TEST | 100 | point-to-point |
 | Loopback100 | ISIS_MODE_FALLBACK | - | - |
+| Tunnel8 | CORE | 50 | point-to-point |
+| Tunnel10 | CORE | 100 | point-to-point |
+| Tunnel11 | CORE | - | passive |
+| Tunnel13 | CORE | - | - |
+| Tunnel14 | CORE | - | - |
+| Tunnel15 | CORE | - | - |
 
 #### ISIS Segment-routing Node-SID
 
@@ -12224,6 +12292,9 @@ monitor security awake
 | Loopback99 | - | True | - |
 | Port-Channel113 | True | True | True |
 | Port-Channel114 | False | False | - |
+| Tunnel8 | True | True | True |
+| Tunnel9 | True | True | True |
+| Tunnel12 | False | False | False |
 
 ### MPLS RSVP
 
