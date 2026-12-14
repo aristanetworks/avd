@@ -284,13 +284,15 @@ class ActionModule(AVDActionPlugin):
                 return
 
         # Load the structured configs and build the minimal structured configs if needed
+        devices_to_test = deployed_devices
         if generate_avd_catalogs:
             STRUCTURED_CONFIGS = load_structured_configs(deployed_devices, structured_config_dir, get(PLUGIN_ARGS, "avd_catalogs.structured_config_suffix"))
-            FABRIC_DATA = AVDFabricData.from_structured_configs(STRUCTURED_CONFIGS)
-            if deployed_devices and all(get(STRUCTURED_CONFIGS[device], "metadata.skip_anta_tests", default=False) for device in deployed_devices):
+            devices_to_test = filter_devices_for_validation(deployed_devices, STRUCTURED_CONFIGS)
+            if deployed_devices and not devices_to_test:
                 self.result["skipped"] = True
                 self.result["msg"] = "All devices are configured to skip ANTA tests."
                 return
+            FABRIC_DATA = AVDFabricData.from_structured_configs(STRUCTURED_CONFIGS)
 
         # TODO: Remove this suppression when ANTA multiprocessing moves from fork-inherited state
         # to forkserver with explicit, picklable worker initialization in a follow-up change.
@@ -303,7 +305,7 @@ class ActionModule(AVDActionPlugin):
             test_execution_start_time = datetime.now(UTC)
             with ProcessPoolExecutor(max_workers=max((ansible_forks - 1), 1), mp_context=get_context("fork")) as executor:
                 batch_size = get(PLUGIN_ARGS, "runner.batch_size")
-                batches = [deployed_devices[i : i + batch_size] for i in range(0, len(deployed_devices), batch_size)]
+                batches = [devices_to_test[i : i + batch_size] for i in range(0, len(devices_to_test), batch_size)]
                 batch_results = executor.map(run_anta, batches)
             test_execution_end_time = datetime.now(UTC)
 
@@ -525,6 +527,28 @@ def get_ansible_vars(device_list: list[str], action_plugin_vars: ActionPluginVar
     return ansible_vars
 
 
+def filter_devices_for_validation(device_list: list[str], structured_configs: dict[str, Any]) -> list[str]:
+    """
+    Return devices that are not configured to skip ANTA tests.
+
+    The structured configurations are preserved so excluded devices remain available as fabric targets.
+
+    Args:
+        device_list: The deployed devices selected for the run.
+        structured_configs: The structured configurations for all deployed devices.
+
+    Returns:
+        list: The devices to test, in the order provided.
+    """
+    devices_to_test = []
+    for device in device_list:
+        if get(structured_configs[device], "metadata.skip_anta_tests", default=False):
+            LOGGER.info("<%s> Device validation is disabled in the structured configuration - Skipping all tests", device)
+            continue
+        devices_to_test.append(device)
+    return devices_to_test
+
+
 def build_anta_runner_objects(devices: list[str]) -> tuple[ResultManager, AntaInventory, AntaCatalog]:
     """Build the ANTA objects required to run an ANTA batch."""
     # Create the ANTA objects
@@ -543,9 +567,6 @@ def build_anta_runner_objects(devices: list[str]) -> tuple[ResultManager, AntaIn
         # We generate the device's AVD catalog only if structured configs are loaded
         if STRUCTURED_CONFIGS is not None and FABRIC_DATA is not None:
             structured_config = STRUCTURED_CONFIGS[device]
-            if get(structured_config, "metadata.skip_anta_tests", default=False):
-                LOGGER.info("<%s> Device validation is disabled in the structured configuration - Skipping all tests", device)
-                continue
             # Skip the device if eAPI is not enabled on the device.
             eapi_config = structured_config.get("management_api_http", {})
             if not (eapi_config.get("enable_https") or eapi_config.get("enable_http")):

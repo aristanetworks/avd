@@ -15,19 +15,20 @@
 
 | Total Tests | ✅&nbsp;Success | ⏭️&nbsp;Skipped | ❌&nbsp;Failure | ❗&nbsp;Error |
 | :- | :- | :- | :- | :- |
-| 29 | 0 | 0 | 0 | 0 |
+| 30 | 0 | 0 | 0 | 0 |
 
 ### 🔌 Summary Totals Device Under Test <a id="summary-totals-device-under-test"></a>
 
 | Device | Total Tests | ✅&nbsp;Success | ⏭️&nbsp;Skipped | ❌&nbsp;Failure | ❗&nbsp;Error | Categories Skipped | Categories Failed |
 | :- | :- | :- | :- | :- | :- | :- | :- |
-| **dc2-leaf1a** | 29 | 0 | 0 | 0 | 0 | - | - |
+| **dc2-leaf1a** | 30 | 0 | 0 | 0 | 0 | - | - |
 
 ### 🗂️ Summary Totals Per Category <a id="summary-totals-per-category"></a>
 
 | Test Category | Total Tests | ✅&nbsp;Success | ⏭️&nbsp;Skipped | ❌&nbsp;Failure | ❗&nbsp;Error |
 | :- | :- | :- | :- | :- | :- |
 | **Configuration** | 2 | 0 | 0 | 0 | 0 |
+| **Connectivity** | 1 | 0 | 0 | 0 | 0 |
 | **Interfaces** | 7 | 0 | 0 | 0 | 0 |
 | **Logging** | 1 | 0 | 0 | 0 | 0 |
 | **MLAG** | 3 | 0 | 0 | 0 | 0 |
@@ -45,6 +46,7 @@
 | :- | :- | :- | :- | :- | :- |
 | dc2-leaf1a | Configuration | VerifyRunningConfigDiffs | Verifies there is no difference between the running-config and the startup-config. | Unset | - |
 | dc2-leaf1a | Configuration | VerifyZeroTouch | Verifies ZeroTouch is disabled. | Unset | - |
+| dc2-leaf1a | Connectivity | VerifyLLDPNeighbors | Verifies the connection status of the specified LLDP (Link Layer Discovery Protocol) neighbors. | Unset | - |
 | dc2-leaf1a | Interfaces | VerifyIllegalLACP | Verifies there are no illegal LACP packets in port channels. | Unset | - |
 | dc2-leaf1a | Interfaces | VerifyInterfaceDiscards | Verifies that the interfaces packet discard counters are equal to zero. | Unset | - |
 | dc2-leaf1a | Interfaces | VerifyInterfaceErrDisabled | Verifies there are no interfaces in the errdisabled state. | Unset | - |

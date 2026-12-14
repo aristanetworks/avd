@@ -33,3 +33,6 @@ l2leaf:
       id: 14
       mgmt_ip: 172.16.1.164/24
       validation_profile: profile5
+      uplink_switches: [dc2-leaf1a]
+      uplink_switch_interfaces:
+        - Ethernet9

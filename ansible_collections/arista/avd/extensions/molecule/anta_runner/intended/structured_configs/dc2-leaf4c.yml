@@ -3,6 +3,17 @@ aaa_root:
 config_end: true
 enable_password:
   disabled: true
+ethernet_interfaces:
+- name: Ethernet1
+  description: L2_dc2-leaf1a_Ethernet9
+  shutdown: false
+  channel_group:
+    id: 1
+    mode: active
+  metadata:
+    peer: dc2-leaf1a
+    peer_interface: Ethernet9
+    peer_type: l3leaf
 hostname: dc2-leaf4c
 ip_igmp_snooping:
   globally_enabled: true
@@ -36,6 +47,15 @@ metadata:
   validate_hardware:
     enabled: false
   skip_anta_tests: true
+port_channel_interfaces:
+- name: Port-Channel1
+  description: L2_DC2_L3_LEAF1_Port-Channel9
+  shutdown: false
+  switchport:
+    enabled: true
+    mode: trunk
+    trunk:
+      allowed_vlan: 11-12,21-22,3401-3402
 service_routing_protocols_model: multi-agent
 spanning_tree:
   mode: mstp
