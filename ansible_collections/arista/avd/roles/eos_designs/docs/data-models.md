@@ -2384,10 +2384,10 @@ schemas/avd_design/docs/tables/devices.md
 
 ## Future AVD Behaviors
 
-These flags preview AVD behaviors planned as defaults in a future major release.
+These settings preview AVD behaviors planned as defaults in a future major release.
 
 Set a namespace's `opt_in_through` to a supported AVD release to enable behaviors introduced in that release or earlier within that namespace.
-Explicit `true` or `false` values override the selector. Omitted or `null` flags follow the selector and stay disabled when it is unset.
+Explicit `true` or `false` values override the selector. Omitted settings follow the selector and stay disabled when it is unset.
 
 ### AVD Design behaviors
 
