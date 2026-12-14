@@ -1209,6 +1209,37 @@ schemas/avd_design/docs/tables/management-eapi.md
 schemas/avd_design/docs/tables/management-interface-settings.md
 --8<--
 
+OOB management interface settings profiles can be selected from node type defaults, node groups, nodes, devices, or device profiles using `mgmt_interface_settings_profile`.
+
+A profile inherits unset settings from its `parent_profile`, and the chain falls back to the global `mgmt_interface_settings`. LLDP fields are inherited individually. Set `lldp: null` to clear inherited LLDP settings.
+
+In this example, `leaf1` uses `Management0` in VRF `OOB` with the description `Site OOB management`.
+
+```yaml
+fabric_name: FABRIC
+type: l2leaf
+
+mgmt_interface_settings:
+  description: Site OOB management
+
+mgmt_interface_settings_profiles:
+  - profile: common_oob
+    vrf: OOB
+  - profile: leaf_oob
+    parent_profile: common_oob
+    interface: Management0
+
+l2leaf:
+  nodes:
+    - name: leaf1
+      mgmt_ip: 192.0.2.10/24
+      mgmt_interface_settings_profile: leaf_oob
+```
+
+--8<--
+schemas/avd_design/docs/tables/management-interface-settings-profiles.md
+--8<--
+
 ### Time configuration
 
 --8<--

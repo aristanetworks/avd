@@ -1,0 +1,31 @@
+# Copyright (c) 2026 Arista Networks, Inc.
+# Use of this source code is governed by the Apache License 2.0
+# that can be found in the LICENSE file.
+# yaml-language-server: $schema=../../../_schema/avd_meta_schema.json
+type: dict
+keys:
+  mgmt_interface_settings_profiles:
+    documentation_options:
+      table: management-interface-settings-profiles
+    type: list
+    primary_key: profile
+    description: |-
+      OOB management interface settings profiles selected with `mgmt_interface_settings_profile`.
+      Profiles inherit unset settings from their parent profile and the global `mgmt_interface_settings`.
+    items:
+      documentation_options:
+        table: management-interface-settings-profiles
+      type: dict
+      $ref: "eos_designs#/keys/mgmt_interface_settings"
+      keys:
+        profile:
+          type: str
+          min_length: 1
+          required: true
+          description: Management interface settings profile name.
+        parent_profile:
+          type: str
+          min_length: 1
+          description: |-
+            Inherit settings from a parent profile defined under `mgmt_interface_settings_profiles`.
+            The settings from this profile override settings inherited from the parent profile.

@@ -13513,6 +13513,7 @@ class EosDesigns(EosDesignsRootModel):
             "aaa_settings_profile": {"type": str},
             "cv_settings_profile": {"type": str},
             "dns_settings_profile": {"type": str},
+            "mgmt_interface_settings_profile": {"type": str},
             "ntp_settings_profile": {"type": str},
         }
         name: str
@@ -14550,6 +14551,14 @@ class EosDesigns(EosDesignsRootModel):
         The selected profile settings will be merged over the general
         `dns_settings`.
         """
+        mgmt_interface_settings_profile: str | None
+        """
+        Name of the OOB management interface settings profile to apply to this device.
+        The profile must be
+        defined under `mgmt_interface_settings_profiles`.
+        The selected profile settings will be merged over
+        the global `mgmt_interface_settings`.
+        """
         ntp_settings_profile: str | None
         """
         Name of the NTP settings profile to apply to this device.
@@ -14699,6 +14708,7 @@ class EosDesigns(EosDesignsRootModel):
                 aaa_settings_profile: str | UndefinedType | None = Undefined,
                 cv_settings_profile: str | UndefinedType | None = Undefined,
                 dns_settings_profile: str | UndefinedType | None = Undefined,
+                mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                 ntp_settings_profile: str | UndefinedType | None = Undefined,
             ) -> None:
                 """
@@ -15448,6 +15458,12 @@ class EosDesigns(EosDesignsRootModel):
                        `dns_settings_profiles`.
                        The selected profile settings will be merged over the general
                        `dns_settings`.
+                    mgmt_interface_settings_profile:
+                       Name of the OOB management interface settings profile to apply to this device.
+                       The profile must be
+                       defined under `mgmt_interface_settings_profiles`.
+                       The selected profile settings will be merged over
+                       the global `mgmt_interface_settings`.
                     ntp_settings_profile:
                        Name of the NTP settings profile to apply to this device.
                        The profile must be defined under
@@ -19429,6 +19445,7 @@ class EosDesigns(EosDesignsRootModel):
             "aaa_settings_profile": {"type": str},
             "cv_settings_profile": {"type": str},
             "dns_settings_profile": {"type": str},
+            "mgmt_interface_settings_profile": {"type": str},
             "ntp_settings_profile": {"type": str},
         }
         name: str
@@ -20475,6 +20492,14 @@ class EosDesigns(EosDesignsRootModel):
         The selected profile settings will be merged over the general
         `dns_settings`.
         """
+        mgmt_interface_settings_profile: str | None
+        """
+        Name of the OOB management interface settings profile to apply to this device.
+        The profile must be
+        defined under `mgmt_interface_settings_profiles`.
+        The selected profile settings will be merged over
+        the global `mgmt_interface_settings`.
+        """
         ntp_settings_profile: str | None
         """
         Name of the NTP settings profile to apply to this device.
@@ -20625,6 +20650,7 @@ class EosDesigns(EosDesignsRootModel):
                 aaa_settings_profile: str | UndefinedType | None = Undefined,
                 cv_settings_profile: str | UndefinedType | None = Undefined,
                 dns_settings_profile: str | UndefinedType | None = Undefined,
+                mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                 ntp_settings_profile: str | UndefinedType | None = Undefined,
             ) -> None:
                 """
@@ -21381,6 +21407,12 @@ class EosDesigns(EosDesignsRootModel):
                        `dns_settings_profiles`.
                        The selected profile settings will be merged over the general
                        `dns_settings`.
+                    mgmt_interface_settings_profile:
+                       Name of the OOB management interface settings profile to apply to this device.
+                       The profile must be
+                       defined under `mgmt_interface_settings_profiles`.
+                       The selected profile settings will be merged over
+                       the global `mgmt_interface_settings`.
                     ntp_settings_profile:
                        Name of the NTP settings profile to apply to this device.
                        The profile must be defined under
@@ -31012,6 +31044,168 @@ class EosDesigns(EosDesignsRootModel):
                        Subclass of AvdModel.
 
                 """
+
+    class MgmtInterfaceSettingsProfilesItem(AvdModel):
+        """Subclass of AvdModel."""
+
+        Shutdown: TypeAlias = Literal["true", "false", "auto"]
+
+        class Lldp(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"transmit": {"type": bool}, "receive": {"type": bool}, "ztp_vlan": {"type": int}}
+            transmit: bool | None
+            """Enable LLDP transmission on the management interface."""
+            receive: bool | None
+            """Enable LLDP reception on the management interface."""
+            ztp_vlan: int | None
+            """VLAN ID advertised via LLDP for Zero Touch Provisioning (ZTP)."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    transmit: bool | UndefinedType | None = Undefined,
+                    receive: bool | UndefinedType | None = Undefined,
+                    ztp_vlan: int | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    Lldp.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        transmit: Enable LLDP transmission on the management interface.
+                        receive: Enable LLDP reception on the management interface.
+                        ztp_vlan: VLAN ID advertised via LLDP for Zero Touch Provisioning (ZTP).
+
+                    """
+
+        _fields: ClassVar[dict] = {
+            "profile": {"type": str},
+            "parent_profile": {"type": str},
+            "description": {"type": str, "default": "OOB_MANAGEMENT"},
+            "vrf": {"type": str, "default": "MGMT"},
+            "vrf_routing": {"type": bool, "default": False},
+            "interface": {"type": str, "default": "Management1"},
+            "shutdown": {"type": str, "default": "false"},
+            "lldp": {"type": Lldp},
+        }
+        profile: str
+        """Management interface settings profile name."""
+        parent_profile: str | None
+        """
+        Inherit settings from a parent profile defined under `mgmt_interface_settings_profiles`.
+        The
+        settings from this profile override settings inherited from the parent profile.
+        """
+        description: str
+        """
+        Interface description configured on the management interface.
+
+        Default value: `"OOB_MANAGEMENT"`
+        """
+        vrf: str
+        """
+        VRF name used for the management interface.
+
+        Default value: `"MGMT"`
+        """
+        vrf_routing: bool
+        """
+        Enable IP routing in the management VRF.
+
+        Default value: `False`
+        """
+        interface: str
+        """
+        Name of the management interface (e.g. Management0, Management1).
+
+        Default value: `"Management1"`
+        """
+        shutdown: Shutdown
+        """
+        Control the management interface shutdown state.
+        - "true": Always shut down the interface, even when
+        management addressing is configured.
+        - "false": Configure "no shutdown" when management addressing
+        is configured; otherwise, generate no interface configuration.
+        - "auto": Configure "no shutdown"
+        when management addressing is configured; otherwise, shut down the interface.
+        Management addressing
+        is determined by node `mgmt_ip` or `ipv6_mgmt_ip`, including DHCP and SLAAC.
+        When shutting down an
+        interface without node management addressing, only its name and shutdown state are configured.
+
+        Default value: `"false"`
+        """
+        lldp: Lldp
+        """
+        LLDP settings for the management interface.
+
+        Subclass of AvdModel.
+        """
+
+        if TYPE_CHECKING:
+
+            def __init__(
+                self,
+                *,
+                profile: str | UndefinedType = Undefined,
+                parent_profile: str | UndefinedType | None = Undefined,
+                description: str | UndefinedType = Undefined,
+                vrf: str | UndefinedType = Undefined,
+                vrf_routing: bool | UndefinedType = Undefined,
+                interface: str | UndefinedType = Undefined,
+                shutdown: Shutdown | UndefinedType = Undefined,
+                lldp: Lldp | UndefinedType = Undefined,
+            ) -> None:
+                """
+                MgmtInterfaceSettingsProfilesItem.
+
+
+                Subclass of AvdModel.
+
+                Args:
+                    profile: Management interface settings profile name.
+                    parent_profile:
+                       Inherit settings from a parent profile defined under `mgmt_interface_settings_profiles`.
+                       The
+                       settings from this profile override settings inherited from the parent profile.
+                    description: Interface description configured on the management interface.
+                    vrf: VRF name used for the management interface.
+                    vrf_routing: Enable IP routing in the management VRF.
+                    interface: Name of the management interface (e.g. Management0, Management1).
+                    shutdown:
+                       Control the management interface shutdown state.
+                       - "true": Always shut down the interface, even when
+                       management addressing is configured.
+                       - "false": Configure "no shutdown" when management addressing
+                       is configured; otherwise, generate no interface configuration.
+                       - "auto": Configure "no shutdown"
+                       when management addressing is configured; otherwise, shut down the interface.
+                       Management addressing
+                       is determined by node `mgmt_ip` or `ipv6_mgmt_ip`, including DHCP and SLAAC.
+                       When shutting down an
+                       interface without node management addressing, only its name and shutdown state are configured.
+                    lldp:
+                       LLDP settings for the management interface.
+
+                       Subclass of AvdModel.
+
+                """
+
+    class MgmtInterfaceSettingsProfiles(AvdIndexedList[str, MgmtInterfaceSettingsProfilesItem]):
+        """
+        Subclass of AvdIndexedList with `MgmtInterfaceSettingsProfilesItem` items. Primary key is `profile`
+        (`str`).
+        """
+
+        _primary_key: ClassVar[str] = "profile"
+
+    MgmtInterfaceSettingsProfiles._item_type = MgmtInterfaceSettingsProfilesItem
 
     class MlagIbgpPeeringVrfs(AvdModel):
         """Subclass of AvdModel."""
@@ -64579,6 +64773,7 @@ class EosDesigns(EosDesignsRootModel):
                         "aaa_settings_profile": {"type": str},
                         "cv_settings_profile": {"type": str},
                         "dns_settings_profile": {"type": str},
+                        "mgmt_interface_settings_profile": {"type": str},
                         "ntp_settings_profile": {"type": str},
                     }
                     id: int | None
@@ -65591,6 +65786,14 @@ class EosDesigns(EosDesignsRootModel):
                     The selected profile settings will be merged over the general
                     `dns_settings`.
                     """
+                    mgmt_interface_settings_profile: str | None
+                    """
+                    Name of the OOB management interface settings profile to apply to this device.
+                    The profile must be
+                    defined under `mgmt_interface_settings_profiles`.
+                    The selected profile settings will be merged over
+                    the global `mgmt_interface_settings`.
+                    """
                     ntp_settings_profile: str | None
                     """
                     Name of the NTP settings profile to apply to this device.
@@ -65737,6 +65940,7 @@ class EosDesigns(EosDesignsRootModel):
                             aaa_settings_profile: str | UndefinedType | None = Undefined,
                             cv_settings_profile: str | UndefinedType | None = Undefined,
                             dns_settings_profile: str | UndefinedType | None = Undefined,
+                            mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                             ntp_settings_profile: str | UndefinedType | None = Undefined,
                         ) -> None:
                             """
@@ -66468,6 +66672,12 @@ class EosDesigns(EosDesignsRootModel):
                                    `dns_settings_profiles`.
                                    The selected profile settings will be merged over the general
                                    `dns_settings`.
+                                mgmt_interface_settings_profile:
+                                   Name of the OOB management interface settings profile to apply to this device.
+                                   The profile must be
+                                   defined under `mgmt_interface_settings_profiles`.
+                                   The selected profile settings will be merged over
+                                   the global `mgmt_interface_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -70474,6 +70684,7 @@ class EosDesigns(EosDesignsRootModel):
                             "aaa_settings_profile": {"type": str},
                             "cv_settings_profile": {"type": str},
                             "dns_settings_profile": {"type": str},
+                            "mgmt_interface_settings_profile": {"type": str},
                             "ntp_settings_profile": {"type": str},
                         }
                         name: str
@@ -71496,6 +71707,14 @@ class EosDesigns(EosDesignsRootModel):
                         The selected profile settings will be merged over the general
                         `dns_settings`.
                         """
+                        mgmt_interface_settings_profile: str | None
+                        """
+                        Name of the OOB management interface settings profile to apply to this device.
+                        The profile must be
+                        defined under `mgmt_interface_settings_profiles`.
+                        The selected profile settings will be merged over
+                        the global `mgmt_interface_settings`.
+                        """
                         ntp_settings_profile: str | None
                         """
                         Name of the NTP settings profile to apply to this device.
@@ -71644,6 +71863,7 @@ class EosDesigns(EosDesignsRootModel):
                                 aaa_settings_profile: str | UndefinedType | None = Undefined,
                                 cv_settings_profile: str | UndefinedType | None = Undefined,
                                 dns_settings_profile: str | UndefinedType | None = Undefined,
+                                mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                                 ntp_settings_profile: str | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
@@ -72382,6 +72602,12 @@ class EosDesigns(EosDesignsRootModel):
                                        `dns_settings_profiles`.
                                        The selected profile settings will be merged over the general
                                        `dns_settings`.
+                                    mgmt_interface_settings_profile:
+                                       Name of the OOB management interface settings profile to apply to this device.
+                                       The profile must be
+                                       defined under `mgmt_interface_settings_profiles`.
+                                       The selected profile settings will be merged over
+                                       the global `mgmt_interface_settings`.
                                     ntp_settings_profile:
                                        Name of the NTP settings profile to apply to this device.
                                        The profile must be defined under
@@ -76304,6 +76530,7 @@ class EosDesigns(EosDesignsRootModel):
                         "aaa_settings_profile": {"type": str},
                         "cv_settings_profile": {"type": str},
                         "dns_settings_profile": {"type": str},
+                        "mgmt_interface_settings_profile": {"type": str},
                         "ntp_settings_profile": {"type": str},
                     }
                     group: str
@@ -77329,6 +77556,14 @@ class EosDesigns(EosDesignsRootModel):
                     The selected profile settings will be merged over the general
                     `dns_settings`.
                     """
+                    mgmt_interface_settings_profile: str | None
+                    """
+                    Name of the OOB management interface settings profile to apply to this device.
+                    The profile must be
+                    defined under `mgmt_interface_settings_profiles`.
+                    The selected profile settings will be merged over
+                    the global `mgmt_interface_settings`.
+                    """
                     ntp_settings_profile: str | None
                     """
                     Name of the NTP settings profile to apply to this device.
@@ -77477,6 +77712,7 @@ class EosDesigns(EosDesignsRootModel):
                             aaa_settings_profile: str | UndefinedType | None = Undefined,
                             cv_settings_profile: str | UndefinedType | None = Undefined,
                             dns_settings_profile: str | UndefinedType | None = Undefined,
+                            mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                             ntp_settings_profile: str | UndefinedType | None = Undefined,
                         ) -> None:
                             """
@@ -78217,6 +78453,12 @@ class EosDesigns(EosDesignsRootModel):
                                    `dns_settings_profiles`.
                                    The selected profile settings will be merged over the general
                                    `dns_settings`.
+                                mgmt_interface_settings_profile:
+                                   Name of the OOB management interface settings profile to apply to this device.
+                                   The profile must be
+                                   defined under `mgmt_interface_settings_profiles`.
+                                   The selected profile settings will be merged over
+                                   the global `mgmt_interface_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -82214,6 +82456,7 @@ class EosDesigns(EosDesignsRootModel):
                         "aaa_settings_profile": {"type": str},
                         "cv_settings_profile": {"type": str},
                         "dns_settings_profile": {"type": str},
+                        "mgmt_interface_settings_profile": {"type": str},
                         "ntp_settings_profile": {"type": str},
                     }
                     name: str
@@ -83236,6 +83479,14 @@ class EosDesigns(EosDesignsRootModel):
                     The selected profile settings will be merged over the general
                     `dns_settings`.
                     """
+                    mgmt_interface_settings_profile: str | None
+                    """
+                    Name of the OOB management interface settings profile to apply to this device.
+                    The profile must be
+                    defined under `mgmt_interface_settings_profiles`.
+                    The selected profile settings will be merged over
+                    the global `mgmt_interface_settings`.
+                    """
                     ntp_settings_profile: str | None
                     """
                     Name of the NTP settings profile to apply to this device.
@@ -83384,6 +83635,7 @@ class EosDesigns(EosDesignsRootModel):
                             aaa_settings_profile: str | UndefinedType | None = Undefined,
                             cv_settings_profile: str | UndefinedType | None = Undefined,
                             dns_settings_profile: str | UndefinedType | None = Undefined,
+                            mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                             ntp_settings_profile: str | UndefinedType | None = Undefined,
                         ) -> None:
                             """
@@ -84122,6 +84374,12 @@ class EosDesigns(EosDesignsRootModel):
                                    `dns_settings_profiles`.
                                    The selected profile settings will be merged over the general
                                    `dns_settings`.
+                                mgmt_interface_settings_profile:
+                                   Name of the OOB management interface settings profile to apply to this device.
+                                   The profile must be
+                                   defined under `mgmt_interface_settings_profiles`.
+                                   The selected profile settings will be merged over
+                                   the global `mgmt_interface_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -104600,6 +104858,7 @@ class EosDesigns(EosDesignsRootModel):
                         "aaa_settings_profile": {"type": str},
                         "cv_settings_profile": {"type": str},
                         "dns_settings_profile": {"type": str},
+                        "mgmt_interface_settings_profile": {"type": str},
                         "ntp_settings_profile": {"type": str},
                     }
                     id: int | None
@@ -105612,6 +105871,14 @@ class EosDesigns(EosDesignsRootModel):
                     The selected profile settings will be merged over the general
                     `dns_settings`.
                     """
+                    mgmt_interface_settings_profile: str | None
+                    """
+                    Name of the OOB management interface settings profile to apply to this device.
+                    The profile must be
+                    defined under `mgmt_interface_settings_profiles`.
+                    The selected profile settings will be merged over
+                    the global `mgmt_interface_settings`.
+                    """
                     ntp_settings_profile: str | None
                     """
                     Name of the NTP settings profile to apply to this device.
@@ -105758,6 +106025,7 @@ class EosDesigns(EosDesignsRootModel):
                             aaa_settings_profile: str | UndefinedType | None = Undefined,
                             cv_settings_profile: str | UndefinedType | None = Undefined,
                             dns_settings_profile: str | UndefinedType | None = Undefined,
+                            mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                             ntp_settings_profile: str | UndefinedType | None = Undefined,
                         ) -> None:
                             """
@@ -106489,6 +106757,12 @@ class EosDesigns(EosDesignsRootModel):
                                    `dns_settings_profiles`.
                                    The selected profile settings will be merged over the general
                                    `dns_settings`.
+                                mgmt_interface_settings_profile:
+                                   Name of the OOB management interface settings profile to apply to this device.
+                                   The profile must be
+                                   defined under `mgmt_interface_settings_profiles`.
+                                   The selected profile settings will be merged over
+                                   the global `mgmt_interface_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -110495,6 +110769,7 @@ class EosDesigns(EosDesignsRootModel):
                             "aaa_settings_profile": {"type": str},
                             "cv_settings_profile": {"type": str},
                             "dns_settings_profile": {"type": str},
+                            "mgmt_interface_settings_profile": {"type": str},
                             "ntp_settings_profile": {"type": str},
                         }
                         name: str
@@ -111517,6 +111792,14 @@ class EosDesigns(EosDesignsRootModel):
                         The selected profile settings will be merged over the general
                         `dns_settings`.
                         """
+                        mgmt_interface_settings_profile: str | None
+                        """
+                        Name of the OOB management interface settings profile to apply to this device.
+                        The profile must be
+                        defined under `mgmt_interface_settings_profiles`.
+                        The selected profile settings will be merged over
+                        the global `mgmt_interface_settings`.
+                        """
                         ntp_settings_profile: str | None
                         """
                         Name of the NTP settings profile to apply to this device.
@@ -111665,6 +111948,7 @@ class EosDesigns(EosDesignsRootModel):
                                 aaa_settings_profile: str | UndefinedType | None = Undefined,
                                 cv_settings_profile: str | UndefinedType | None = Undefined,
                                 dns_settings_profile: str | UndefinedType | None = Undefined,
+                                mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                                 ntp_settings_profile: str | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
@@ -112403,6 +112687,12 @@ class EosDesigns(EosDesignsRootModel):
                                        `dns_settings_profiles`.
                                        The selected profile settings will be merged over the general
                                        `dns_settings`.
+                                    mgmt_interface_settings_profile:
+                                       Name of the OOB management interface settings profile to apply to this device.
+                                       The profile must be
+                                       defined under `mgmt_interface_settings_profiles`.
+                                       The selected profile settings will be merged over
+                                       the global `mgmt_interface_settings`.
                                     ntp_settings_profile:
                                        Name of the NTP settings profile to apply to this device.
                                        The profile must be defined under
@@ -116325,6 +116615,7 @@ class EosDesigns(EosDesignsRootModel):
                         "aaa_settings_profile": {"type": str},
                         "cv_settings_profile": {"type": str},
                         "dns_settings_profile": {"type": str},
+                        "mgmt_interface_settings_profile": {"type": str},
                         "ntp_settings_profile": {"type": str},
                     }
                     group: str
@@ -117350,6 +117641,14 @@ class EosDesigns(EosDesignsRootModel):
                     The selected profile settings will be merged over the general
                     `dns_settings`.
                     """
+                    mgmt_interface_settings_profile: str | None
+                    """
+                    Name of the OOB management interface settings profile to apply to this device.
+                    The profile must be
+                    defined under `mgmt_interface_settings_profiles`.
+                    The selected profile settings will be merged over
+                    the global `mgmt_interface_settings`.
+                    """
                     ntp_settings_profile: str | None
                     """
                     Name of the NTP settings profile to apply to this device.
@@ -117498,6 +117797,7 @@ class EosDesigns(EosDesignsRootModel):
                             aaa_settings_profile: str | UndefinedType | None = Undefined,
                             cv_settings_profile: str | UndefinedType | None = Undefined,
                             dns_settings_profile: str | UndefinedType | None = Undefined,
+                            mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                             ntp_settings_profile: str | UndefinedType | None = Undefined,
                         ) -> None:
                             """
@@ -118238,6 +118538,12 @@ class EosDesigns(EosDesignsRootModel):
                                    `dns_settings_profiles`.
                                    The selected profile settings will be merged over the general
                                    `dns_settings`.
+                                mgmt_interface_settings_profile:
+                                   Name of the OOB management interface settings profile to apply to this device.
+                                   The profile must be
+                                   defined under `mgmt_interface_settings_profiles`.
+                                   The selected profile settings will be merged over
+                                   the global `mgmt_interface_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -122235,6 +122541,7 @@ class EosDesigns(EosDesignsRootModel):
                         "aaa_settings_profile": {"type": str},
                         "cv_settings_profile": {"type": str},
                         "dns_settings_profile": {"type": str},
+                        "mgmt_interface_settings_profile": {"type": str},
                         "ntp_settings_profile": {"type": str},
                     }
                     name: str
@@ -123257,6 +123564,14 @@ class EosDesigns(EosDesignsRootModel):
                     The selected profile settings will be merged over the general
                     `dns_settings`.
                     """
+                    mgmt_interface_settings_profile: str | None
+                    """
+                    Name of the OOB management interface settings profile to apply to this device.
+                    The profile must be
+                    defined under `mgmt_interface_settings_profiles`.
+                    The selected profile settings will be merged over
+                    the global `mgmt_interface_settings`.
+                    """
                     ntp_settings_profile: str | None
                     """
                     Name of the NTP settings profile to apply to this device.
@@ -123405,6 +123720,7 @@ class EosDesigns(EosDesignsRootModel):
                             aaa_settings_profile: str | UndefinedType | None = Undefined,
                             cv_settings_profile: str | UndefinedType | None = Undefined,
                             dns_settings_profile: str | UndefinedType | None = Undefined,
+                            mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                             ntp_settings_profile: str | UndefinedType | None = Undefined,
                         ) -> None:
                             """
@@ -124143,6 +124459,12 @@ class EosDesigns(EosDesignsRootModel):
                                    `dns_settings_profiles`.
                                    The selected profile settings will be merged over the general
                                    `dns_settings`.
+                                mgmt_interface_settings_profile:
+                                   Name of the OOB management interface settings profile to apply to this device.
+                                   The profile must be
+                                   defined under `mgmt_interface_settings_profiles`.
+                                   The selected profile settings will be merged over
+                                   the global `mgmt_interface_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -124446,6 +124768,7 @@ class EosDesigns(EosDesignsRootModel):
         "mgmt_interface": {"type": str, "default": "Management1"},
         "mgmt_interface_description": {"type": str, "default": "OOB_MANAGEMENT"},
         "mgmt_interface_settings": {"type": MgmtInterfaceSettings},
+        "mgmt_interface_settings_profiles": {"type": MgmtInterfaceSettingsProfiles},
         "mgmt_interface_vrf": {"type": str, "default": "MGMT"},
         "mgmt_vrf_routing": {"type": bool, "default": False},
         "mlag_bgp_peer_description": {"type": str, "default": "{mlag_peer}_{peer_interface}"},
@@ -126908,6 +127231,15 @@ class EosDesigns(EosDesignsRootModel):
 
     Subclass of AvdModel.
     """
+    mgmt_interface_settings_profiles: MgmtInterfaceSettingsProfiles
+    """
+    OOB management interface settings profiles selected with `mgmt_interface_settings_profile`.
+    Profiles
+    inherit unset settings from their parent profile and the global `mgmt_interface_settings`.
+
+    Subclass
+    of AvdIndexedList with `MgmtInterfaceSettingsProfilesItem` items. Primary key is `profile` (`str`).
+    """
     mgmt_interface_vrf: str
     """
     OOB Management VRF.
@@ -128073,6 +128405,7 @@ class EosDesigns(EosDesignsRootModel):
             mgmt_interface: str | UndefinedType = Undefined,
             mgmt_interface_description: str | UndefinedType = Undefined,
             mgmt_interface_settings: MgmtInterfaceSettings | UndefinedType = Undefined,
+            mgmt_interface_settings_profiles: MgmtInterfaceSettingsProfiles | UndefinedType = Undefined,
             mgmt_interface_vrf: str | UndefinedType = Undefined,
             mgmt_vrf_routing: bool | UndefinedType = Undefined,
             mlag_bgp_peer_description: str | UndefinedType = Undefined,
@@ -129175,6 +129508,13 @@ class EosDesigns(EosDesignsRootModel):
                    variables where applicable.
 
                    Subclass of AvdModel.
+                mgmt_interface_settings_profiles:
+                   OOB management interface settings profiles selected with `mgmt_interface_settings_profile`.
+                   Profiles
+                   inherit unset settings from their parent profile and the global `mgmt_interface_settings`.
+
+                   Subclass
+                   of AvdIndexedList with `MgmtInterfaceSettingsProfilesItem` items. Primary key is `profile` (`str`).
                 mgmt_interface_vrf: OOB Management VRF.
                 mgmt_vrf_routing: Configure IP routing for the OOB Management VRF.
                 mlag_bgp_peer_description:

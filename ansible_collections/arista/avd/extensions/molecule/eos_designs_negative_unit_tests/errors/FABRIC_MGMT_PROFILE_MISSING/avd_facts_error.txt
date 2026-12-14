@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdInvalidInputsError: Profile 'missing' is missing while trying to resolve profiles for 'mgmt_interface_settings' for host 'mgmt-profile-missing'.

@@ -1,0 +1,9 @@
+---
+dns_settings:
+  servers:
+    - ip_address: 192.0.2.53
+      vrf: use_mgmt_interface_vrf
+ntp_settings:
+  server_vrf: use_mgmt_interface_vrf
+  servers:
+    - name: 192.0.2.123

@@ -49,6 +49,19 @@ class ProfiledDataMixin(Protocol):
         return self.dns_settings._get("servers") or None
 
     @cached_property
+    def mgmt_interface_settings(self: SharedUtilsProtocol) -> EosDesigns.MgmtInterfaceSettings:
+        """Return the global OOB management interface settings with the selected profile applied."""
+        if not self.node_config.mgmt_interface_settings_profile:
+            return self.inputs.mgmt_interface_settings
+
+        return resolve_profile(
+            self.inputs.mgmt_interface_settings,
+            self.inputs.mgmt_interface_settings_profiles,
+            self.node_config.mgmt_interface_settings_profile,
+            target_name="mgmt_interface_settings",
+        )
+
+    @cached_property
     def ntp_settings(self: SharedUtilsProtocol) -> EosDesigns.NtpSettings:
         """
         NTP settings with the node's `ntp_settings_profile` resolved and merged in.

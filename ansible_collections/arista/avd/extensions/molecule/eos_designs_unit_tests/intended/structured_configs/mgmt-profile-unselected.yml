@@ -1,0 +1,35 @@
+aaa_root:
+  disabled: true
+config_end: true
+enable_password:
+  disabled: true
+hostname: mgmt-profile-unselected
+ip_igmp_snooping:
+  globally_enabled: true
+management_interfaces:
+- name: Management1
+  description: Shared OOB management
+  shutdown: false
+  vrf: GLOBAL_OOB
+  ip_address: 192.0.2.14/24
+  type: oob
+  gateway: 192.0.2.1
+  lldp:
+    ztp_vlan: 42
+metadata:
+  is_deployed: true
+  fabric_name: EOS_DESIGNS_UNIT_TESTS
+service_routing_protocols_model: multi-agent
+static_routes:
+- vrf: GLOBAL_OOB
+  prefix: 0.0.0.0/0
+  next_hop: 192.0.2.1
+transceiver_qsfp_default_mode_4x10: true
+vlan_internal_order:
+  allocation: ascending
+  range:
+    beginning: 1006
+    ending: 1199
+vrfs:
+- name: GLOBAL_OOB
+  ip_routing: true

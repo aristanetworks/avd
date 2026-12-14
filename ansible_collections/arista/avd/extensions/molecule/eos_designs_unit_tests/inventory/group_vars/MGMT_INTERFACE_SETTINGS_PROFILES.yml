@@ -1,0 +1,86 @@
+---
+type: l2leaf
+mgmt_gateway: 192.0.2.1
+ipv6_mgmt_gateway: 2001:db8::1
+avd_design_future:
+  only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used: true
+  accept_dhcp_default_route_for_mgmt_ip_dhcp: true
+  accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true
+
+mgmt_interface_settings:
+  description: Shared OOB management
+  vrf: GLOBAL_OOB
+  vrf_routing: true
+  lldp:
+    ztp_vlan: 42
+
+mgmt_interface_settings_profiles:
+  - profile: common
+    vrf: PROFILE_OOB
+    lldp:
+      receive: false
+  - profile: routed
+    parent_profile: common
+    interface: Management0
+    lldp:
+      transmit: false
+  - profile: group
+    parent_profile: routed
+    vrf_routing: false
+    lldp:
+      receive: true
+  - profile: clear_lldp
+    parent_profile: group
+    lldp: null
+  - profile: unused_shutdown
+    parent_profile: routed
+    shutdown: auto
+  - profile: addressed_shutdown
+    parent_profile: routed
+    shutdown: true
+  - profile: empty
+    parent_profile: null
+  - profile: unselected_broken_chain
+    parent_profile: missing
+
+l2leaf:
+  defaults:
+    mlag: false
+    mgmt_interface_settings_profile: addressed_shutdown
+  nodes:
+    - name: mgmt-profile-auto-addressed
+      mgmt_ip: 192.0.2.15/24
+      mgmt_interface: Management2
+      mgmt_interface_settings_profile: unused_shutdown
+    - name: mgmt-profile-default
+      mgmt_ip: dhcp
+      ipv6_mgmt_ip: auto-config
+    - name: mgmt-profile-no-address
+      mgmt_interface_settings_profile: routed
+    - name: mgmt-profile-shutdown
+      mgmt_interface_settings_profile: unused_shutdown
+  node_groups:
+    - group: MGMT_PROFILE_PAIR
+      mgmt_interface_settings_profile: group
+      nodes:
+        - name: mgmt-profile-group
+          mgmt_ip: 192.0.2.10/24
+          ipv6_mgmt_ip: 2001:db8::10/64
+        - name: mgmt-profile-group-member
+          mgmt_ip: 192.0.2.11/24
+          mgmt_interface_settings_profile: clear_lldp
+
+devices:
+  - name: mgmt-profile-device
+    profile: common_device
+    mgmt_interface_settings_profile: empty
+    mgmt_ip: 192.0.2.12/24
+  - name: mgmt-profile-device-inherited
+    profile: common_device
+    ipv6_mgmt_ip: 2001:db8::13/64
+  - name: mgmt-profile-unselected
+    mgmt_ip: 192.0.2.14/24
+
+device_profiles:
+  - name: common_device
+    mgmt_interface_settings_profile: routed
