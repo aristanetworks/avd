@@ -40,6 +40,7 @@ ipv6_acls:
         destination: any
   - name: ACL-FROM-SESSION-IPV6
     entries:
+      - remark: Remark entries need no address fields
       - sequence: 10
         action: deny
         protocol: ipv6

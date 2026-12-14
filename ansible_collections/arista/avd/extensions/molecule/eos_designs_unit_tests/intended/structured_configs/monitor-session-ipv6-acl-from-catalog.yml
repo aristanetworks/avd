@@ -19,6 +19,7 @@ ip_igmp_snooping:
 ipv6_access_lists:
 - name: ACL-FROM-SESSION-IPV6
   entries:
+  - remark: Remark entries need no address fields
   - protocol: ipv6
     source: any
     destination: any

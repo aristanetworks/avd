@@ -1905,6 +1905,9 @@ class EosDesigns(EosDesignsRootModel):
             "allow_recursive_profile_inheritance": {"type": bool, "default": False},
             "configure_inband_mgmt_ipv6_vrf": {"type": bool, "default": False},
             "configure_management_eapi_ipv4_acl_from_catalog": {"type": bool, "default": False},
+            "configure_monitor_session_ipv4_acl_from_catalog": {"type": bool, "default": False},
+            "configure_monitor_session_ipv6_acl_from_catalog": {"type": bool, "default": False},
+            "configure_monitor_session_mac_acl_from_catalog": {"type": bool, "default": False},
             "configure_snmp_settings_vrfs_ipv4_acl_from_catalog": {"type": bool, "default": False},
             "consistent_uplink_vlans": {"type": bool, "default": False},
             "fix_address_locking_dhcp_server_interfaces": {"type": bool, "default": False},
@@ -1922,9 +1925,6 @@ class EosDesigns(EosDesignsRootModel):
             "remove_redundant_ipv4_unicast_for_peer_groups": {"type": bool, "default": False},
             "sort_snmp_acls_and_local_interfaces_by_vrf": {"type": bool, "default": False},
             "only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used": {"type": bool, "default": False},
-            "configure_monitor_session_ipv4_acl_from_catalog": {"type": bool, "default": False},
-            "configure_monitor_session_ipv6_acl_from_catalog": {"type": bool, "default": False},
-            "configure_monitor_session_mac_acl_from_catalog": {"type": bool, "default": False},
             "configure_ssh_settings_vrfs_ipv4_acl_from_catalog": {"type": bool, "default": False},
         }
         accept_dhcp_default_route_for_mgmt_ip_dhcp: bool
@@ -1975,6 +1975,36 @@ class EosDesigns(EosDesignsRootModel):
         under `ipv4_acls`.
         If the referenced ACL is a standard ACL, use
         `management_eapi.vrfs[].ipv4_standard_acl` instead.
+
+        Default value: `False`
+        """
+        configure_monitor_session_ipv4_acl_from_catalog: bool
+        """
+        Available from AVD 6.6.0.
+        When enabled, raise an error if a monitor-session access group of type
+        `ip` references an ACL missing from `ipv4_acls`.
+        Configure the referenced ACL definition from
+        `ipv4_acls` for access groups of type `ip`.
+
+        Default value: `False`
+        """
+        configure_monitor_session_ipv6_acl_from_catalog: bool
+        """
+        When enabled, raise an error if a monitor-session access group of type `ipv6` references an ACL
+        missing from `ipv6_acls`.
+        Configure the referenced ACL definition from `ipv6_acls` for access groups
+        of type `ipv6`.
+        Field substitution is not supported for monitor-session references.
+
+        Default value: `False`
+        """
+        configure_monitor_session_mac_acl_from_catalog: bool
+        """
+        Available from AVD 6.6.0.
+        When enabled, raise an error if a monitor-session access group of type
+        `mac` references an ACL missing from `mac_acls`.
+        Configure the referenced ACL definition from
+        `mac_acls` for access groups of type `mac`.
 
         Default value: `False`
         """
@@ -2166,36 +2196,6 @@ class EosDesigns(EosDesignsRootModel):
 
         Default value: `False`
         """
-        configure_monitor_session_ipv4_acl_from_catalog: bool
-        """
-        Available from AVD 6.6.0.
-        When enabled, raise an error if a monitor-session access group of type
-        `ip` references an ACL missing from `ipv4_acls`.
-        Configure the referenced ACL definition from
-        `ipv4_acls` for access groups of type `ip`.
-
-        Default value: `False`
-        """
-        configure_monitor_session_ipv6_acl_from_catalog: bool
-        """
-        When enabled, raise an error if a monitor-session access group of type `ipv6` references an ACL
-        missing from `ipv6_acls`.
-        Configure the referenced ACL definition from `ipv6_acls` for access groups
-        of type `ipv6`.
-        Field substitution is not supported for monitor-session references.
-
-        Default value: `False`
-        """
-        configure_monitor_session_mac_acl_from_catalog: bool
-        """
-        Available from AVD 6.6.0.
-        When enabled, raise an error if a monitor-session access group of type
-        `mac` references an ACL missing from `mac_acls`.
-        Configure the referenced ACL definition from
-        `mac_acls` for access groups of type `mac`.
-
-        Default value: `False`
-        """
         configure_ssh_settings_vrfs_ipv4_acl_from_catalog: bool
         """
         Available from AVD 6.6.0.
@@ -2220,6 +2220,9 @@ class EosDesigns(EosDesignsRootModel):
                 allow_recursive_profile_inheritance: bool | UndefinedType = Undefined,
                 configure_inband_mgmt_ipv6_vrf: bool | UndefinedType = Undefined,
                 configure_management_eapi_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
+                configure_monitor_session_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
+                configure_monitor_session_ipv6_acl_from_catalog: bool | UndefinedType = Undefined,
+                configure_monitor_session_mac_acl_from_catalog: bool | UndefinedType = Undefined,
                 configure_snmp_settings_vrfs_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
                 consistent_uplink_vlans: bool | UndefinedType = Undefined,
                 fix_address_locking_dhcp_server_interfaces: bool | UndefinedType = Undefined,
@@ -2237,9 +2240,6 @@ class EosDesigns(EosDesignsRootModel):
                 remove_redundant_ipv4_unicast_for_peer_groups: bool | UndefinedType = Undefined,
                 sort_snmp_acls_and_local_interfaces_by_vrf: bool | UndefinedType = Undefined,
                 only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used: bool | UndefinedType = Undefined,
-                configure_monitor_session_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
-                configure_monitor_session_ipv6_acl_from_catalog: bool | UndefinedType = Undefined,
-                configure_monitor_session_mac_acl_from_catalog: bool | UndefinedType = Undefined,
                 configure_ssh_settings_vrfs_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
             ) -> None:
                 """
@@ -2276,6 +2276,24 @@ class EosDesigns(EosDesignsRootModel):
                        under `ipv4_acls`.
                        If the referenced ACL is a standard ACL, use
                        `management_eapi.vrfs[].ipv4_standard_acl` instead.
+                    configure_monitor_session_ipv4_acl_from_catalog:
+                       Available from AVD 6.6.0.
+                       When enabled, raise an error if a monitor-session access group of type
+                       `ip` references an ACL missing from `ipv4_acls`.
+                       Configure the referenced ACL definition from
+                       `ipv4_acls` for access groups of type `ip`.
+                    configure_monitor_session_ipv6_acl_from_catalog:
+                       When enabled, raise an error if a monitor-session access group of type `ipv6` references an ACL
+                       missing from `ipv6_acls`.
+                       Configure the referenced ACL definition from `ipv6_acls` for access groups
+                       of type `ipv6`.
+                       Field substitution is not supported for monitor-session references.
+                    configure_monitor_session_mac_acl_from_catalog:
+                       Available from AVD 6.6.0.
+                       When enabled, raise an error if a monitor-session access group of type
+                       `mac` references an ACL missing from `mac_acls`.
+                       Configure the referenced ACL definition from
+                       `mac_acls` for access groups of type `mac`.
                     configure_snmp_settings_vrfs_ipv4_acl_from_catalog:
                        Available from AVD 6.6.0.
                        Configure ACLs referenced by `snmp_settings.vrfs[].ipv4_acl` from
@@ -2396,24 +2414,6 @@ class EosDesigns(EosDesignsRootModel):
                        VRF.
                        - AVD renders OOB IPv4 static routes only when `mgmt_ip` is configured (and other existing
                        route prerequisites are met).
-                    configure_monitor_session_ipv4_acl_from_catalog:
-                       Available from AVD 6.6.0.
-                       When enabled, raise an error if a monitor-session access group of type
-                       `ip` references an ACL missing from `ipv4_acls`.
-                       Configure the referenced ACL definition from
-                       `ipv4_acls` for access groups of type `ip`.
-                    configure_monitor_session_ipv6_acl_from_catalog:
-                       When enabled, raise an error if a monitor-session access group of type `ipv6` references an ACL
-                       missing from `ipv6_acls`.
-                       Configure the referenced ACL definition from `ipv6_acls` for access groups
-                       of type `ipv6`.
-                       Field substitution is not supported for monitor-session references.
-                    configure_monitor_session_mac_acl_from_catalog:
-                       Available from AVD 6.6.0.
-                       When enabled, raise an error if a monitor-session access group of type
-                       `mac` references an ACL missing from `mac_acls`.
-                       Configure the referenced ACL definition from
-                       `mac_acls` for access groups of type `mac`.
                     configure_ssh_settings_vrfs_ipv4_acl_from_catalog:
                        Available from AVD 6.6.0.
                        Configure ACLs referenced by `ssh_settings.vrfs[].ipv4_acl` from
