@@ -4,3 +4,4 @@ eos_config_future:
   new_ip_radius_cli_order: true
   render_monitor_layer1_without_enabled: true
   new_bgp_peer_group_cli_order: true
+  only_render_address_locking_with_settings: true

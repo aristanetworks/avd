@@ -10,3 +10,7 @@ ethernet_interfaces:
     switchport:
       enabled: true
     spanning_tree_portfast: network
+  - name: Ethernet3
+    description: Test address locking without the global address locking block
+    address_locking:
+      ipv4: true

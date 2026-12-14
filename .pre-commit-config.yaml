@@ -129,7 +129,7 @@ repos:
         # use --group dev or some othergroup to avoid maintaining this here
         # as well.
         additional_dependencies:
-          - 'ansible-core>=2.16.0,<2.23.0'
+          - 'ansible-core>=2.16.0,<2.23.0,!=2.17.*,!=2.19.*'
           - 'anta>=1.11.0'
           - 'coverage[toml]==7.18.0'
           - 'deepmerge>=1.1.1'
@@ -220,8 +220,8 @@ repos:
         language: python
         files: ^(ansible_collections/arista/avd/|tools/generate_collection_files\.py$)
         pass_filenames: false
-        # Let pip select a supported Ansible release compatible with the hook's Python.
-        additional_dependencies: ['ansible-core>=2.16.0,<2.23.0']
+        additional_dependencies:
+          - 'ansible-core>=2.16.0,<2.23.0,!=2.17.*,!=2.19.*'
 
       - id: docs-plugin-modules
         name: Build documentation for collection modules and action plugins.
