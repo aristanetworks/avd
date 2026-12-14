@@ -14,8 +14,12 @@
     expected_message: >-
       Error during plugin 'error_chaining_probe' execution{{
         '' if probe_case == 'empty' else
+        ': ' ~ converted_diagnostic if probe_case == 'converted' else
         ": CHAIN_VISIBLE_DIAGNOSTIC for host 'leaf1'." if probe_case == 'rendered' else
         ': CHAIN_VISIBLE_DIAGNOSTIC'
       }}
     expected_cause: >-
       {{ ': CHAIN_ROOT_DIAGNOSTIC' if probe_case == 'explicit' and ansible_version.full is version('2.19', '>=') else '' }}
+    converted_diagnostic: >-
+      Found duplicate objects with conflicting data while generating configuration for CHAIN_DUPLICATE_CONTEXT.
+      CHAIN_ITEM_A conflicts with CHAIN_ITEM_B for host 'leaf1'.
