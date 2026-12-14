@@ -260,21 +260,7 @@ class ActionModule(AVDActionPlugin):
         generate_user_catalogs = get(PLUGIN_ARGS, "user_catalogs.enabled")
         user_catalog_dir = get(PLUGIN_ARGS, "user_catalogs.input_dir")
 
-        if generate_avd_catalogs is False and generate_user_catalogs is False:
-            msg = "At least one of 'avd_catalogs.enabled' or 'user_catalogs.enabled' must be set to True"
-            raise AnsibleActionFail(msg)
-        if generate_avd_catalogs is True and structured_config_dir is None:
-            msg = (
-                "When 'avd_catalogs.enabled' is True, a directory with device structured configurations "
-                "must be provided using the 'avd_catalogs.structured_config_dir' argument"
-            )
-            raise AnsibleActionFail(msg)
-        if generate_user_catalogs is True and user_catalog_dir is None:
-            msg = (
-                "When 'user_catalogs.enabled' is True, a directory with user-defined ANTA catalogs "
-                "must be provided using the 'user_catalogs.input_dir' argument"
-            )
-            raise AnsibleActionFail(msg)
+        validate_catalog_settings(get(PLUGIN_ARGS, "avd_catalogs", default={}), get(PLUGIN_ARGS, "user_catalogs", default={}))
 
         # Load the user-defined ANTA catalogs if provided
         if generate_user_catalogs and user_catalog_dir is not None:
@@ -316,6 +302,31 @@ class ActionModule(AVDActionPlugin):
         )
         anta_tests_summary = build_reports(batch_results, report_settings=get(PLUGIN_ARGS, "report"), run_overview_data=run_overview_data)
         update_ansible_result(self.result, anta_tests_summary, dry_run=get(PLUGIN_ARGS, "runner.dry_run"))
+
+
+def validate_catalog_settings(avd_catalog_settings: dict[str, Any], user_catalog_settings: dict[str, Any]) -> None:
+    """
+    Validate AVD and user-defined catalog settings before loading catalogs.
+
+    Args:
+        avd_catalog_settings: The settings from the plugin argument `avd_catalogs`.
+        user_catalog_settings: The settings from the plugin argument `user_catalogs`.
+
+    Raises:
+        AnsibleActionFail: If both catalog types are disabled or a required input directory is missing.
+    """
+    if get(avd_catalog_settings, "enabled") is False and get(user_catalog_settings, "enabled") is False:
+        msg = "At least one of 'avd_catalogs.enabled' or 'user_catalogs.enabled' must be set to True"
+        raise AnsibleActionFail(msg)
+    if get(avd_catalog_settings, "enabled") is True and get(avd_catalog_settings, "structured_config_dir") is None:
+        msg = (
+            "When 'avd_catalogs.enabled' is True, a directory with device structured configurations "
+            "must be provided using the 'avd_catalogs.structured_config_dir' argument"
+        )
+        raise AnsibleActionFail(msg)
+    if get(user_catalog_settings, "enabled") is True and get(user_catalog_settings, "input_dir") is None:
+        msg = "When 'user_catalogs.enabled' is True, a directory with user-defined ANTA catalogs must be provided using the 'user_catalogs.input_dir' argument"
+        raise AnsibleActionFail(msg)
 
 
 def run_anta(devices: list[str]) -> ResultManager:
