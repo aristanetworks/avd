@@ -384,22 +384,16 @@ class AvdIpAddressingProtocol(UtilsMixin, AvdFactsProtocol, Protocol):
         if self._vtep_loopback_ipv4_address:
             return self._vtep_loopback_ipv4_address
 
-        try:
-            vtep_loopback_ipv4_pool = self._vtep_loopback_ipv4_pool
-        except AristaAvdMissingVariableError as exc:
-            msg = "Cannot determine VTEP IP: configure 'vtep_loopback_ipv4_pool' or set 'vtep_loopback_ipv4_address' explicitly."
-            raise AristaAvdInvalidInputsError(msg) from exc
-
         if template_path := self.shared_utils.node_type_key_data.ip_addressing.vtep_ip:
             return self._template(
                 template_path,
                 switch_id=self._id,
-                switch_vtep_loopback_ipv4_pool=vtep_loopback_ipv4_pool,
+                switch_vtep_loopback_ipv4_pool=self._vtep_loopback_ipv4_pool,
                 loopback_ipv4_offset=self._loopback_ipv4_offset,
             )
 
         offset = self._id + self._loopback_ipv4_offset
-        return get_ip_from_pool(vtep_loopback_ipv4_pool, 32, offset, 0)
+        return get_ip_from_pool(self._vtep_loopback_ipv4_pool, 32, offset, 0)
 
     def vtep_ipv6(self) -> str:
         """
