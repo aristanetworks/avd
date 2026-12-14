@@ -387,7 +387,7 @@ class AvdIpAddressingProtocol(UtilsMixin, AvdFactsProtocol, Protocol):
         try:
             vtep_loopback_ipv4_pool = self._vtep_loopback_ipv4_pool
         except AristaAvdMissingVariableError as exc:
-            msg = f"Cannot determine VTEP IP: configure 'vtep_loopback_ipv4_pool' or set 'vtep_loopback_ipv4_address' explicitly."
+            msg = "Cannot determine VTEP IP: configure 'vtep_loopback_ipv4_pool' or set 'vtep_loopback_ipv4_address' explicitly."
             raise AristaAvdInvalidInputsError(msg) from exc
 
         if template_path := self.shared_utils.node_type_key_data.ip_addressing.vtep_ip:
