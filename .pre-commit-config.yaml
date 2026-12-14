@@ -202,12 +202,17 @@ repos:
         name: Extract requirements from pyavd/pyproject.toml to requirements.txt
         entry: pdm export -p python-avd -o ansible_collections/arista/avd/requirements.txt --without-hashes -G ansible-collection -G self --pyproject
         language: python
+        # The shallow checkout of the pinned commit can give PDM a fallback version.
+        env:
+          PDM_CHECK_UPDATE: "false"
         files: python-avd/pyproject.toml
         pass_filenames: false
       - id: pdm-export
         name: Extract requirements from pyavd/pyproject.toml to docs/avd-requirements.txt
         entry: pdm export -p python-avd -o docs/avd-requirements.txt --without-hashes -G ansible -G self --pyproject
         language: python
+        env:
+          PDM_CHECK_UPDATE: "false"
         files: python-avd/pyproject.toml
         pass_filenames: false
 
