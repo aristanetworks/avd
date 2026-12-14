@@ -7,7 +7,7 @@
 
     | Variable | Type | Required | Default | Value Restrictions | Description |
     | -------- | ---- | -------- | ------- | ------------------ | ----------- |
-    | [<samp>eos_config_future</samp>](## "eos_config_future") | Dictionary |  |  |  | Opt-in to future EOS CLI behaviors which will become default behaviors in a future AVD major version.<br>Individual flags are unset by default. Unset or `null` flags behave as `false`, unless `opt_in_through` includes the release where the behavior was introduced.<br>Explicit individual values take precedence over `opt_in_through`. |
+    | [<samp>eos_config_future</samp>](## "eos_config_future") | Dictionary |  |  |  | Opt-in to future EOS CLI behaviors which will become default behaviors in a future AVD major version.<br>Individual keys are unset by default. Unset keys behave as `false`, unless `opt_in_through` includes the release where the behavior was introduced.<br>Explicit individual values take precedence over `opt_in_through`. |
     | [<samp>&nbsp;&nbsp;opt_in_through</samp>](## "eos_config_future.opt_in_through") | String |  |  | Valid Values:<br>- <code>6.1.0</code><br>- <code>6.2.0</code><br>- <code>6.3.0</code><br>- <code>6.4.0</code><br>- <code>6.5.0</code><br>- <code>6.6.0</code> | Enable all future EOS CLI behaviors introduced in the selected AVD release or earlier.<br>This setting only affects `eos_config_future` and does not opt in to behaviors in the other future namespace.<br>Explicit individual settings take precedence.<br>When omitted, individual behaviors remain disabled unless explicitly enabled. |
     | [<samp>&nbsp;&nbsp;always_render_ip_routing_separator</samp>](## "eos_config_future.always_render_ip_routing_separator") | Boolean |  |  |  | Available from AVD 6.2.0.<br>When this behavior is enabled, AVD renders a `!` separator before the IP routing command section, including when routing is configured only for VRFs.<br>Otherwise, the separator can be missing when only per-VRF routing commands are rendered. |
     | [<samp>&nbsp;&nbsp;render_combined_separator_for_ipv6_hardware_and_unicast_routing</samp>](## "eos_config_future.render_combined_separator_for_ipv6_hardware_and_unicast_routing") | Boolean |  |  |  | Available from AVD 6.4.0.<br>When this behavior is enabled, AVD renders a single `!` separator for the combined IPv6 routing block containing global and per-VRF unicast-routing commands and the hardware FIB optimization profile.<br>The separator is also rendered when only per-VRF IPv6 unicast-routing commands are present.<br>Otherwise, separators are handled independently for global IPv6 routing, hardware FIB optimization, and per-VRF IPv6 routing. |
@@ -24,7 +24,7 @@
 
     ```yaml
     # Opt-in to future EOS CLI behaviors which will become default behaviors in a future AVD major version.
-    # Individual flags are unset by default. Unset or `null` flags behave as `false`, unless `opt_in_through` includes the release where the behavior was introduced.
+    # Individual keys are unset by default. Unset keys behave as `false`, unless `opt_in_through` includes the release where the behavior was introduced.
     # Explicit individual values take precedence over `opt_in_through`.
     eos_config_future:
 

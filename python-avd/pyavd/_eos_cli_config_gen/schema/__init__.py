@@ -83370,10 +83370,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
     """
     Opt-in to future EOS CLI behaviors which will become default behaviors in a future AVD major
     version.
-    Individual flags are unset by default. Unset or `null` flags behave as `false`, unless
-    `opt_in_through` includes the release where the behavior was introduced.
-    Explicit individual values
-    take precedence over `opt_in_through`.
+    Individual keys are unset by default. Unset keys behave as `false`, unless `opt_in_through`
+    includes the release where the behavior was introduced.
+    Explicit individual values take precedence
+    over `opt_in_through`.
 
     Subclass of AvdModel.
     """
@@ -84199,10 +84199,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 eos_config_future:
                    Opt-in to future EOS CLI behaviors which will become default behaviors in a future AVD major
                    version.
-                   Individual flags are unset by default. Unset or `null` flags behave as `false`, unless
-                   `opt_in_through` includes the release where the behavior was introduced.
-                   Explicit individual values
-                   take precedence over `opt_in_through`.
+                   Individual keys are unset by default. Unset keys behave as `false`, unless `opt_in_through`
+                   includes the release where the behavior was introduced.
+                   Explicit individual values take precedence
+                   over `opt_in_through`.
 
                    Subclass of AvdModel.
                 errdisable: Subclass of AvdModel.

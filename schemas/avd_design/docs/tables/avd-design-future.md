@@ -7,7 +7,7 @@
 
     | Variable | Type | Required | Default | Value Restrictions | Description |
     | -------- | ---- | -------- | ------- | ------------------ | ----------- |
-    | [<samp>avd_design_future</samp>](## "avd_design_future") | Dictionary |  |  |  | Opt-in to future AVD behaviors which will become default behaviors in a future AVD major version.<br>Individual flags are unset by default. Unset or `null` flags behave as `false`, unless `opt_in_through` includes the release where the behavior was introduced.<br>Explicit individual values take precedence over `opt_in_through`. |
+    | [<samp>avd_design_future</samp>](## "avd_design_future") | Dictionary |  |  |  | Opt-in to future AVD behaviors which will become default behaviors in a future AVD major version.<br>Individual keys are unset by default. Unset keys behave as `false`, unless `opt_in_through` includes the release where the behavior was introduced.<br>Explicit individual values take precedence over `opt_in_through`. |
     | [<samp>&nbsp;&nbsp;opt_in_through</samp>](## "avd_design_future.opt_in_through") | String |  |  | Valid Values:<br>- <code>6.1.0</code><br>- <code>6.2.0</code><br>- <code>6.3.0</code><br>- <code>6.4.0</code><br>- <code>6.5.0</code><br>- <code>6.6.0</code> | Enable all future AVD Design behaviors introduced in the selected AVD release or earlier.<br>This setting only affects `avd_design_future` and does not opt in to behaviors in the other future namespace.<br>Explicit individual settings take precedence.<br>When omitted, individual behaviors remain disabled unless explicitly enabled. |
     | [<samp>&nbsp;&nbsp;accept_dhcp_default_route_for_mgmt_ip_dhcp</samp>](## "avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp") | Boolean |  |  |  | Available from AVD 6.2.0.<br>When this behavior is enabled, AVD configures the management interface to accept a DHCP default route when it obtains its IPv4 address through DHCP.<br>Otherwise, AVD does not configure DHCP default-route acceptance and continues to configure management static routes when a gateway is provided. |
     | [<samp>&nbsp;&nbsp;accept_ra_default_route_for_ipv6_mgmt_ip_auto_config</samp>](## "avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config") | Boolean |  |  |  | Available from AVD 6.4.0.<br>When this behavior is enabled, AVD configures the management interface to accept a Router Advertisement default route when it uses IPv6 address autoconfiguration.<br>Otherwise, AVD does not configure Router Advertisement default-route acceptance and continues to configure IPv6 management static routes when a gateway is provided. |
@@ -40,7 +40,7 @@
 
     ```yaml
     # Opt-in to future AVD behaviors which will become default behaviors in a future AVD major version.
-    # Individual flags are unset by default. Unset or `null` flags behave as `false`, unless `opt_in_through` includes the release where the behavior was introduced.
+    # Individual keys are unset by default. Unset keys behave as `false`, unless `opt_in_through` includes the release where the behavior was introduced.
     # Explicit individual values take precedence over `opt_in_through`.
     avd_design_future:
 

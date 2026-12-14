@@ -3,8 +3,7 @@
 # that can be found in the LICENSE file.
 from __future__ import annotations
 
-from collections import ChainMap
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .api.eos_cli_config_gen import ConfigRenderConfiguration
@@ -41,23 +40,11 @@ def get_device_config(structured_config: EOSConfig | dict, *, configuration: Con
         If you already have the EOSConfig instance loaded as returned from `get_device_structured_config`,
         you can just use that instance directly without further validation.
     """
-    from pyavd._utils.future_settings import resolve_future_flags  # noqa: PLC0415
-
-    from .api.schemas import EOSConfig  # noqa: PLC0415
+    from ._utils.prepare_render_variables import prepare_render_variables  # noqa: PLC0415
     from .constants import EOS_CLI_CONFIG_GEN_JINJA2_CONFIG_TEMPLATE, EOS_CLI_CONFIG_GEN_JINJA2_PRECOMPILED_TEMPLATE_PATH  # noqa: PLC0415
     from .templater import _get_templar  # noqa: PLC0415
 
-    if isinstance(structured_config, EOSConfig):
-        structured_config = structured_config._as_dict()
-
-    eos_config_future = structured_config.get("eos_config_future") or {}
-    if eos_config_future.get("opt_in_through") is not None:
-        eos_config_future = resolve_future_flags(eos_config_future, "eos_config_future")
-    template_vars: ChainMap[str, Any] = ChainMap({"eos_config_future": eos_config_future}, structured_config)
-    if configuration is not None and configuration.hide_passwords is not None:
-        # Keep structured_config ahead of render options. This means a caller-provided
-        # internal _eos_cli_config_gen_hide_passwords key would take precedence over the render option.
-        template_vars.maps.append({"_eos_cli_config_gen_hide_passwords": configuration.hide_passwords})
+    template_vars = prepare_render_variables(structured_config, configuration=configuration)
 
     templar = _get_templar(EOS_CLI_CONFIG_GEN_JINJA2_PRECOMPILED_TEMPLATE_PATH)
     return templar.render_template_from_file(template_file=EOS_CLI_CONFIG_GEN_JINJA2_CONFIG_TEMPLATE, template_vars=template_vars)
