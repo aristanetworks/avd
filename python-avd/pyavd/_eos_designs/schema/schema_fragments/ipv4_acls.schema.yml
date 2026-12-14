@@ -20,6 +20,8 @@ keys:
       Field substitution is not supported for eAPI references.
       They can also be referenced using `ssh_settings.vrfs[].ipv4_acl` when `avd_design_future.configure_ssh_settings_vrfs_ipv4_acl_from_catalog` is enabled.
       Field substitution is not supported for `ssh_settings` references.
+      They can also be referenced using `snmp_settings.vrfs[].ipv4_acl` when `avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog` is enabled.
+      Field substitution is not supported for `snmp_settings` references.
       Monitor sessions can also reference these access-lists via `source_settings.access_group` or `session_settings.access_group` when `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled and the access-group `type` is `ip`.
       Field substitution is not supported for `monitor_sessions` references.
 
