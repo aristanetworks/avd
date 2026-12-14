@@ -10,10 +10,14 @@ management_interfaces:
 - name: Management2
   description: Custom description
   shutdown: false
+  speed: 100full
+  mtu: 1600
   vrf: MGMT
   ip_address: 192.0.2.23/24
   type: oob
   lldp:
+    transmit: false
+    receive: false
     ztp_vlan: 123
 metadata:
   is_deployed: true

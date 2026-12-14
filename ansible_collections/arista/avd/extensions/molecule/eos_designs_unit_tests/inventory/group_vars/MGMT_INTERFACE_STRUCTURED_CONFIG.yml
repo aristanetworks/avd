@@ -23,9 +23,6 @@ mgmt_interface_settings_profiles:
         ztp_vlan: 123
   - profile: inherit_child
     parent_profile: child
-  - profile: clear
-    parent_profile: child
-    structured_config: {}
   - profile: "null"
     parent_profile: child
     structured_config: null
@@ -38,16 +35,12 @@ l2leaf:
   nodes:
     # Global custom config creates the resolved management interface without management addressing.
     - name: mgmt-structured-global
-    # Inherit the child's complete blob through an otherwise empty profile.
-    # The node's interface name wins, and neither the global MTU nor the parent's speed/LLDP receive survives.
+    # Inherit and combine custom config fields from the child, parent, and global settings through an empty profile.
+    # The node's interface name wins over the profile's interface name.
     - name: mgmt-structured-child
       mgmt_ip: 192.0.2.23/24
       mgmt_interface: Management2
       mgmt_interface_settings_profile: inherit_child
-    # Clearing the inherited blob keeps the generated configuration.
-    - name: mgmt-structured-clear
-      mgmt_ip: 192.0.2.24/24
-      mgmt_interface_settings_profile: clear
     # Null clears the whole inherited custom block, including through another profile.
     - name: mgmt-structured-null
       mgmt_ip: 192.0.2.25/24

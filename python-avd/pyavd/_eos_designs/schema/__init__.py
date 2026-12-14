@@ -31154,10 +31154,10 @@ class EosDesigns(EosDesignsRootModel):
         Applied to the resolved management interface name, even when no management addressing
         is configured.
         Overrides the generated interface configuration.
-        A profile's structured_config
-        replaces the entire block inherited from its parent profile or the global settings.
-        An empty dict or
-        null clears the inherited block.
+        Profiles recursively inherit unset
+        fields from their parent profile and the global settings.
+        Set structured_config to null to clear the
+        inherited block.
         """
 
         if TYPE_CHECKING:
@@ -31210,10 +31210,10 @@ class EosDesigns(EosDesignsRootModel):
                        Applied to the resolved management interface name, even when no management addressing
                        is configured.
                        Overrides the generated interface configuration.
-                       A profile's structured_config
-                       replaces the entire block inherited from its parent profile or the global settings.
-                       An empty dict or
-                       null clears the inherited block.
+                       Profiles recursively inherit unset
+                       fields from their parent profile and the global settings.
+                       Set structured_config to null to clear the
+                       inherited block.
 
                 """
 
@@ -31440,10 +31440,10 @@ class EosDesigns(EosDesignsRootModel):
         Applied to the resolved management interface name, even when no management addressing
         is configured.
         Overrides the generated interface configuration.
-        A profile's structured_config
-        replaces the entire block inherited from its parent profile or the global settings.
-        An empty dict or
-        null clears the inherited block.
+        Profiles recursively inherit unset
+        fields from their parent profile and the global settings.
+        Set structured_config to null to clear the
+        inherited block.
         """
 
         if TYPE_CHECKING:
@@ -31503,10 +31503,10 @@ class EosDesigns(EosDesignsRootModel):
                        Applied to the resolved management interface name, even when no management addressing
                        is configured.
                        Overrides the generated interface configuration.
-                       A profile's structured_config
-                       replaces the entire block inherited from its parent profile or the global settings.
-                       An empty dict or
-                       null clears the inherited block.
+                       Profiles recursively inherit unset
+                       fields from their parent profile and the global settings.
+                       Set structured_config to null to clear the
+                       inherited block.
 
                 """
 

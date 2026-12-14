@@ -101,8 +101,8 @@ keys:
           Custom structured config added under management_interfaces.[name=<management_interface>] for the EOS Config schema.
           Applied to the resolved management interface name, even when no management addressing is configured.
           Overrides the generated interface configuration.
-          A profile's structured_config replaces the entire block inherited from its parent profile or the global settings.
-          An empty dict or null clears the inherited block.
+          Profiles recursively inherit unset fields from their parent profile and the global settings.
+          Set structured_config to null to clear the inherited block.
         documentation_options:
           hide_keys: true
         $ref: "eos_cli_config_gen#/keys/management_interfaces/items"

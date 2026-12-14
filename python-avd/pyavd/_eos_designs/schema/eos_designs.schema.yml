@@ -5300,10 +5300,10 @@ keys:
 
           Overrides the generated interface configuration.
 
-          A profile''s structured_config replaces the entire block inherited from
-          its parent profile or the global settings.
+          Profiles recursively inherit unset fields from their parent profile and
+          the global settings.
 
-          An empty dict or null clears the inherited block.'
+          Set structured_config to null to clear the inherited block.'
         documentation_options:
           hide_keys: true
         $ref: eos_cli_config_gen#/keys/management_interfaces/items
