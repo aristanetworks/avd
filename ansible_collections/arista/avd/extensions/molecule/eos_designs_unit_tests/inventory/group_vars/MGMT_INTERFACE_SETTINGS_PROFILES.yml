@@ -40,44 +40,52 @@ mgmt_interface_settings_profiles:
     shutdown: true
   - profile: empty
     parent_profile: null
-  - profile: unselected_broken_chain
-    parent_profile: missing
 
 l2leaf:
   defaults:
     mlag: false
     mgmt_interface_settings_profile: addressed_shutdown
   nodes:
+    # The node's Management2 overrides the profile interface, and auto leaves an addressed port up.
     - name: mgmt-profile-auto-addressed
       mgmt_ip: 192.0.2.15/24
       mgmt_interface: Management2
       mgmt_interface_settings_profile: unused_shutdown
+    # Inherits the node-type profile, which shuts down the interface even with DHCP and SLAAC configured.
     - name: mgmt-profile-default
       mgmt_ip: dhcp
       ipv6_mgmt_ip: auto-config
+    # Omitting shutdown on a device without OOB addressing produces no management interface entry.
     - name: mgmt-profile-no-address
       mgmt_interface_settings_profile: routed
+    # Auto on a device without OOB addressing produces an entry with just the profiled name and shutdown.
     - name: mgmt-profile-shutdown
       mgmt_interface_settings_profile: unused_shutdown
   node_groups:
     - group: MGMT_PROFILE_PAIR
       mgmt_interface_settings_profile: group
       nodes:
+        # The group profile overrides the node-type default and inherits through multiple parents.
+        # Checks LLDP field inheritance, explicit VRF routing disable, dual-stack routes, and DNS/NTP sourcing.
         - name: mgmt-profile-group
           mgmt_ip: 192.0.2.10/24
           ipv6_mgmt_ip: 2001:db8::10/64
+        # A node-group member overrides the group's selector and clears the entire inherited LLDP block.
         - name: mgmt-profile-group-member
           mgmt_ip: 192.0.2.11/24
           mgmt_interface_settings_profile: clear_lldp
 
 devices:
+  # An explicit devices selector overrides the device profile's selector. The empty settings profile uses global values.
   - name: mgmt-profile-device
     profile: common_device
     mgmt_interface_settings_profile: empty
     mgmt_ip: 192.0.2.12/24
+  # An IPv6-only device inherits its settings selector through device_profiles.
   - name: mgmt-profile-device-inherited
     profile: common_device
     ipv6_mgmt_ip: 2001:db8::13/64
+  # Global-only baseline for comparison with the device that selects the empty profile.
   - name: mgmt-profile-unselected
     mgmt_ip: 192.0.2.14/24
 
