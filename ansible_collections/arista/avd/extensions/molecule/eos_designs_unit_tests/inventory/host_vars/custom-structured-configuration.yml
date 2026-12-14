@@ -137,6 +137,7 @@ csc_1_snmp_server:
       enable: true
 
 # The last item replaces the first when the primary key is repeated.
+# This behavior is incorrect and will be fixed by properly validating custom structured config before loading.
 csc_1_ethernet_interfaces:
   - name: Ethernet1
     description: First entry
