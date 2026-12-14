@@ -21854,7 +21854,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             3. 'any' source address.
             """
             vlan: int | None
-            """Match packets by VLAN value."""
+            """Match packets by VLAN value. Requires `vlan_mask`."""
             vlan_mask: str | None
             """
             VLAN mask. Range "0x000"-"0xFFF". Required when `vlan` is defined.
@@ -21864,7 +21864,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             quotes.
             """
             inner_vlan: int | None
-            """Match packets by inner VLAN value."""
+            """Match packets by inner VLAN value. Requires `inner_vlan_mask`."""
             inner_vlan_mask: str | None
             """
             Inner VLAN mask. Range 0x000-0xFFF. Required when `inner_vlan` is defined.
@@ -21911,14 +21911,14 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                            2. An IPv6
                            source prefix, e.g. '2001:db8::/32'.
                            3. 'any' source address.
-                        vlan: Match packets by VLAN value.
+                        vlan: Match packets by VLAN value. Requires `vlan_mask`.
                         vlan_mask:
                            VLAN mask. Range "0x000"-"0xFFF". Required when `vlan` is defined.
                            To ensure that a value like 0x001
                            is treated strictly as a string
                            and not converted to a decimal (like 1), use single or double
                            quotes.
-                        inner_vlan: Match packets by inner VLAN value.
+                        inner_vlan: Match packets by inner VLAN value. Requires `inner_vlan_mask`.
                         inner_vlan_mask:
                            Inner VLAN mask. Range 0x000-0xFFF. Required when `inner_vlan` is defined.
                            To ensure that a value

@@ -15,9 +15,9 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;action</samp>](## "ipv6_standard_access_lists.[].entries.[].action") | String |  |  | Valid Values:<br>- <code>permit</code><br>- <code>deny</code> | Action as string.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;remark</samp>](## "ipv6_standard_access_lists.[].entries.[].remark") | String |  |  |  | Specify a comment. If remark is specified other keys of the entry are ignored. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;source</samp>](## "ipv6_standard_access_lists.[].entries.[].source") | String |  |  |  | Required for non-remark entries.<br>The value can be:<br>1. A single IPv6 source address.<br>2. An IPv6 source prefix, e.g. '2001:db8::/32'.<br>3. 'any' source address. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;vlan</samp>](## "ipv6_standard_access_lists.[].entries.[].vlan") | Integer |  |  |  | Match packets by VLAN value. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;vlan</samp>](## "ipv6_standard_access_lists.[].entries.[].vlan") | Integer |  |  |  | Match packets by VLAN value. Requires `vlan_mask`. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;vlan_mask</samp>](## "ipv6_standard_access_lists.[].entries.[].vlan_mask") | String |  |  |  | VLAN mask. Range "0x000"-"0xFFF". Required when `vlan` is defined.<br>To ensure that a value like 0x001 is treated strictly as a string<br>and not converted to a decimal (like 1), use single or double quotes. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;inner_vlan</samp>](## "ipv6_standard_access_lists.[].entries.[].inner_vlan") | Integer |  |  |  | Match packets by inner VLAN value. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;inner_vlan</samp>](## "ipv6_standard_access_lists.[].entries.[].inner_vlan") | Integer |  |  |  | Match packets by inner VLAN value. Requires `inner_vlan_mask`. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;inner_vlan_mask</samp>](## "ipv6_standard_access_lists.[].entries.[].inner_vlan_mask") | String |  |  |  | Inner VLAN mask. Range 0x000-0xFFF. Required when `inner_vlan` is defined.<br>To ensure that a value like 0x001 is treated strictly as a string<br>and not converted to a decimal (like 1), use single or double quotes. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;log</samp>](## "ipv6_standard_access_lists.[].entries.[].log") | Boolean |  |  |  | Enable logging when a packet matches the ACL rule. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mirror_session</samp>](## "ipv6_standard_access_lists.[].entries.[].mirror_session") | String |  |  |  | Mirror session to mirror matches against this rule. |
@@ -51,7 +51,7 @@
             # 3. 'any' source address.
             source: <str>
 
-            # Match packets by VLAN value.
+            # Match packets by VLAN value. Requires `vlan_mask`.
             vlan: <int>
 
             # VLAN mask. Range "0x000"-"0xFFF". Required when `vlan` is defined.
@@ -59,7 +59,7 @@
             # and not converted to a decimal (like 1), use single or double quotes.
             vlan_mask: <str>
 
-            # Match packets by inner VLAN value.
+            # Match packets by inner VLAN value. Requires `inner_vlan_mask`.
             inner_vlan: <int>
 
             # Inner VLAN mask. Range 0x000-0xFFF. Required when `inner_vlan` is defined.

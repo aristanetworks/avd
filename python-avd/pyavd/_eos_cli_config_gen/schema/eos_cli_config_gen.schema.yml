@@ -7703,7 +7703,7 @@ keys:
                   3. ''any'' source address.'
               vlan:
                 type: int
-                description: Match packets by VLAN value.
+                description: Match packets by VLAN value. Requires `vlan_mask`.
               vlan_mask:
                 type: str
                 description: 'VLAN mask. Range "0x000"-"0xFFF". Required when `vlan`
@@ -7714,7 +7714,7 @@ keys:
                   and not converted to a decimal (like 1), use single or double quotes.'
               inner_vlan:
                 type: int
-                description: Match packets by inner VLAN value.
+                description: Match packets by inner VLAN value. Requires `inner_vlan_mask`.
               inner_vlan_mask:
                 type: str
                 description: 'Inner VLAN mask. Range 0x000-0xFFF. Required when `inner_vlan`
