@@ -13219,15 +13219,15 @@ class EosDesigns(EosDesignsRootModel):
             Desired management interface IPv4 address for the Digital Twin.
             In ACT Digital Twin mode, this
             address is used in the ACT topology.
-            If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-            address is also used for the generated OOB management interface.
+            When IPv4 management addressing is configured for production,
+            this address is also used for the generated OOB management interface.
             """
             mgmt_gateway: str | None
             """
             Desired OOB management gateway for the Digital Twin.
-            In ACT Digital Twin mode, if the regular
-            `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-            management gateway for the generated OOB management interface.
+            In ACT Digital Twin mode, when IPv4 management
+            addressing is configured for production, this gateway takes precedence over the regular management
+            gateway for the generated OOB management interface.
             """
             act_internet_access: bool | None
             """
@@ -13316,13 +13316,13 @@ class EosDesigns(EosDesignsRootModel):
                            Desired management interface IPv4 address for the Digital Twin.
                            In ACT Digital Twin mode, this
                            address is used in the ACT topology.
-                           If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                           address is also used for the generated OOB management interface.
+                           When IPv4 management addressing is configured for production,
+                           this address is also used for the generated OOB management interface.
                         mgmt_gateway:
                            Desired OOB management gateway for the Digital Twin.
-                           In ACT Digital Twin mode, if the regular
-                           `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                           management gateway for the generated OOB management interface.
+                           In ACT Digital Twin mode, when IPv4 management
+                           addressing is configured for production, this gateway takes precedence over the regular management
+                           gateway for the generated OOB management interface.
                         act_internet_access:
                            Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                            This option
@@ -13601,39 +13601,34 @@ class EosDesigns(EosDesignsRootModel):
         mgmt_ip: str | None
         """
         Node management interface IPv4 address/Mask or 'dhcp'.
-        When set to 'dhcp' and
-        'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-        `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-        expected to provide the gateway and the default route.
+        Static IPv4 management routes are not
+        generated when the OOB management interface is configured for DHCP and to accept the default route
+        from DHCP.
         """
         mgmt_gateway: str | None
         """
         This key sets the management gateway for the device. It takes precedence over the global
         `mgmt_gateway`.
-        This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-        'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-        provide the gateway.
+        This setting is ignored when the OOB management interface is configured for DHCP and
+        to accept the default route from DHCP.
         """
         ipv6_mgmt_ip: str | None
         """
         Node management interface IPv6 address with prefix length or 'auto-config'.
         Set 'auto-config' to use
         SLAAC to automatically configure the IPv6 address.
-        When set to 'auto-config' and
-        'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-        'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-        advertisements are expected to provide the gateway and the default route.
-        In this case, AVD also
-        configures the management interface to accept the default route and honor route preferences from
-        Router Advertisements.
+        Static IPv6 management routes are not generated
+        when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+        default route from Router Advertisements.
+        In this case, AVD also configures the management interface
+        to accept the default route and honor route preferences from Router Advertisements.
         """
         ipv6_mgmt_gateway: str | None
         """
         This key sets the ipv6 management gateway for the device. It takes precedence over the global
         `ipv6_mgmt_gateway`.
-        This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-        'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-        advertisements are expected to provide the gateway and the default route.
+        This setting is ignored when the OOB management interface is configured for
+        IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
         """
         mgmt_interface: str | None
         """
@@ -14785,33 +14780,28 @@ class EosDesigns(EosDesignsRootModel):
                     rack: Rack that the switch is located in (only used in snmp_settings location).
                     mgmt_ip:
                        Node management interface IPv4 address/Mask or 'dhcp'.
-                       When set to 'dhcp' and
-                       'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                       `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                       expected to provide the gateway and the default route.
+                       Static IPv4 management routes are not
+                       generated when the OOB management interface is configured for DHCP and to accept the default route
+                       from DHCP.
                     mgmt_gateway:
                        This key sets the management gateway for the device. It takes precedence over the global
                        `mgmt_gateway`.
-                       This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                       'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                       provide the gateway.
+                       This setting is ignored when the OOB management interface is configured for DHCP and
+                       to accept the default route from DHCP.
                     ipv6_mgmt_ip:
                        Node management interface IPv6 address with prefix length or 'auto-config'.
                        Set 'auto-config' to use
                        SLAAC to automatically configure the IPv6 address.
-                       When set to 'auto-config' and
-                       'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                       'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                       advertisements are expected to provide the gateway and the default route.
-                       In this case, AVD also
-                       configures the management interface to accept the default route and honor route preferences from
-                       Router Advertisements.
+                       Static IPv6 management routes are not generated
+                       when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                       default route from Router Advertisements.
+                       In this case, AVD also configures the management interface
+                       to accept the default route and honor route preferences from Router Advertisements.
                     ipv6_mgmt_gateway:
                        This key sets the ipv6 management gateway for the device. It takes precedence over the global
                        `ipv6_mgmt_gateway`.
-                       This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                       'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                       advertisements are expected to provide the gateway and the default route.
+                       This setting is ignored when the OOB management interface is configured for
+                       IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                     mgmt_interface:
                        Management Interface Name.
                        Default -> platform_management_interface -> mgmt_interface ->
@@ -19150,15 +19140,15 @@ class EosDesigns(EosDesignsRootModel):
             Desired management interface IPv4 address for the Digital Twin.
             In ACT Digital Twin mode, this
             address is used in the ACT topology.
-            If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-            address is also used for the generated OOB management interface.
+            When IPv4 management addressing is configured for production,
+            this address is also used for the generated OOB management interface.
             """
             mgmt_gateway: str | None
             """
             Desired OOB management gateway for the Digital Twin.
-            In ACT Digital Twin mode, if the regular
-            `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-            management gateway for the generated OOB management interface.
+            In ACT Digital Twin mode, when IPv4 management
+            addressing is configured for production, this gateway takes precedence over the regular management
+            gateway for the generated OOB management interface.
             """
             act_internet_access: bool | None
             """
@@ -19247,13 +19237,13 @@ class EosDesigns(EosDesignsRootModel):
                            Desired management interface IPv4 address for the Digital Twin.
                            In ACT Digital Twin mode, this
                            address is used in the ACT topology.
-                           If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                           address is also used for the generated OOB management interface.
+                           When IPv4 management addressing is configured for production,
+                           this address is also used for the generated OOB management interface.
                         mgmt_gateway:
                            Desired OOB management gateway for the Digital Twin.
-                           In ACT Digital Twin mode, if the regular
-                           `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                           management gateway for the generated OOB management interface.
+                           In ACT Digital Twin mode, when IPv4 management
+                           addressing is configured for production, this gateway takes precedence over the regular management
+                           gateway for the generated OOB management interface.
                         act_internet_access:
                            Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                            This option
@@ -19542,39 +19532,34 @@ class EosDesigns(EosDesignsRootModel):
         mgmt_ip: str | None
         """
         Node management interface IPv4 address/Mask or 'dhcp'.
-        When set to 'dhcp' and
-        'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-        `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-        expected to provide the gateway and the default route.
+        Static IPv4 management routes are not
+        generated when the OOB management interface is configured for DHCP and to accept the default route
+        from DHCP.
         """
         mgmt_gateway: str | None
         """
         This key sets the management gateway for the device. It takes precedence over the global
         `mgmt_gateway`.
-        This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-        'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-        provide the gateway.
+        This setting is ignored when the OOB management interface is configured for DHCP and
+        to accept the default route from DHCP.
         """
         ipv6_mgmt_ip: str | None
         """
         Node management interface IPv6 address with prefix length or 'auto-config'.
         Set 'auto-config' to use
         SLAAC to automatically configure the IPv6 address.
-        When set to 'auto-config' and
-        'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-        'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-        advertisements are expected to provide the gateway and the default route.
-        In this case, AVD also
-        configures the management interface to accept the default route and honor route preferences from
-        Router Advertisements.
+        Static IPv6 management routes are not generated
+        when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+        default route from Router Advertisements.
+        In this case, AVD also configures the management interface
+        to accept the default route and honor route preferences from Router Advertisements.
         """
         ipv6_mgmt_gateway: str | None
         """
         This key sets the ipv6 management gateway for the device. It takes precedence over the global
         `ipv6_mgmt_gateway`.
-        This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-        'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-        advertisements are expected to provide the gateway and the default route.
+        This setting is ignored when the OOB management interface is configured for
+        IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
         """
         mgmt_interface: str | None
         """
@@ -20734,33 +20719,28 @@ class EosDesigns(EosDesignsRootModel):
                     rack: Rack that the switch is located in (only used in snmp_settings location).
                     mgmt_ip:
                        Node management interface IPv4 address/Mask or 'dhcp'.
-                       When set to 'dhcp' and
-                       'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                       `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                       expected to provide the gateway and the default route.
+                       Static IPv4 management routes are not
+                       generated when the OOB management interface is configured for DHCP and to accept the default route
+                       from DHCP.
                     mgmt_gateway:
                        This key sets the management gateway for the device. It takes precedence over the global
                        `mgmt_gateway`.
-                       This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                       'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                       provide the gateway.
+                       This setting is ignored when the OOB management interface is configured for DHCP and
+                       to accept the default route from DHCP.
                     ipv6_mgmt_ip:
                        Node management interface IPv6 address with prefix length or 'auto-config'.
                        Set 'auto-config' to use
                        SLAAC to automatically configure the IPv6 address.
-                       When set to 'auto-config' and
-                       'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                       'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                       advertisements are expected to provide the gateway and the default route.
-                       In this case, AVD also
-                       configures the management interface to accept the default route and honor route preferences from
-                       Router Advertisements.
+                       Static IPv6 management routes are not generated
+                       when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                       default route from Router Advertisements.
+                       In this case, AVD also configures the management interface
+                       to accept the default route and honor route preferences from Router Advertisements.
                     ipv6_mgmt_gateway:
                        This key sets the ipv6 management gateway for the device. It takes precedence over the global
                        `ipv6_mgmt_gateway`.
-                       This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                       'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                       advertisements are expected to provide the gateway and the default route.
+                       This setting is ignored when the OOB management interface is configured for
+                       IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                     mgmt_interface:
                        Management Interface Name.
                        Default -> platform_management_interface -> mgmt_interface ->
@@ -30948,6 +30928,113 @@ class EosDesigns(EosDesignsRootModel):
 
                     """
 
+        class Ipv4(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"default_dhcp": {"type": bool, "default": False}, "dhcp_accept_default_route": {"type": bool, "default": True}}
+            default_dhcp: bool
+            """
+            Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when the node's
+            `mgmt_ip` is unset.
+            An explicit node `mgmt_ip`, including `dhcp`, takes precedence.
+
+            Default value: `False`
+            """
+            dhcp_accept_default_route: bool
+            """
+            Accept the default route learned through DHCP.
+            When node `mgmt_ip` is set to `dhcp`, this also
+            requires `avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true`.
+            That requirement does
+            not apply when DHCP is enabled through `default_dhcp`.
+            When default-route acceptance is enabled,
+            `mgmt_gateway` and `mgmt_destination_networks` are ignored.
+
+            Default value: `True`
+            """
+
+            if TYPE_CHECKING:
+
+                def __init__(self, *, default_dhcp: bool | UndefinedType = Undefined, dhcp_accept_default_route: bool | UndefinedType = Undefined) -> None:
+                    """
+                    Ipv4.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        default_dhcp:
+                           Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when the node's
+                           `mgmt_ip` is unset.
+                           An explicit node `mgmt_ip`, including `dhcp`, takes precedence.
+                        dhcp_accept_default_route:
+                           Accept the default route learned through DHCP.
+                           When node `mgmt_ip` is set to `dhcp`, this also
+                           requires `avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true`.
+                           That requirement does
+                           not apply when DHCP is enabled through `default_dhcp`.
+                           When default-route acceptance is enabled,
+                           `mgmt_gateway` and `mgmt_destination_networks` are ignored.
+
+                    """
+
+        class Ipv6(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {
+                "default_auto_config": {"type": bool, "default": False},
+                "auto_config_accept_default_route": {"type": bool, "default": True},
+            }
+            default_auto_config: bool
+            """
+            Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when the node's
+            `ipv6_mgmt_ip` is unset.
+            An explicit node `ipv6_mgmt_ip`, including `auto-config`, takes precedence.
+
+            Default value: `False`
+            """
+            auto_config_accept_default_route: bool
+            """
+            Accept the default route and honor route preferences from Router Advertisements when using SLAAC.
+            When node `ipv6_mgmt_ip` is set to `auto-config`, this also requires
+            `avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true`.
+            That requirement
+            does not apply when IPv6 autoconfiguration (SLAAC) is enabled through `default_auto_config`.
+            When
+            default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks` are
+            ignored.
+
+            Default value: `True`
+            """
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self, *, default_auto_config: bool | UndefinedType = Undefined, auto_config_accept_default_route: bool | UndefinedType = Undefined
+                ) -> None:
+                    """
+                    Ipv6.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        default_auto_config:
+                           Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when the node's
+                           `ipv6_mgmt_ip` is unset.
+                           An explicit node `ipv6_mgmt_ip`, including `auto-config`, takes precedence.
+                        auto_config_accept_default_route:
+                           Accept the default route and honor route preferences from Router Advertisements when using SLAAC.
+                           When node `ipv6_mgmt_ip` is set to `auto-config`, this also requires
+                           `avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true`.
+                           That requirement
+                           does not apply when IPv6 autoconfiguration (SLAAC) is enabled through `default_auto_config`.
+                           When
+                           default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks` are
+                           ignored.
+
+                    """
+
         _fields: ClassVar[dict] = {
             "description": {"type": str, "default": "OOB_MANAGEMENT"},
             "vrf": {"type": str, "default": "MGMT"},
@@ -30955,6 +31042,8 @@ class EosDesigns(EosDesignsRootModel):
             "interface": {"type": str, "default": "Management1"},
             "shutdown": {"type": str, "default": "false"},
             "lldp": {"type": Lldp},
+            "ipv4": {"type": Ipv4},
+            "ipv6": {"type": Ipv6},
         }
         description: str
         """
@@ -30990,9 +31079,9 @@ class EosDesigns(EosDesignsRootModel):
         - "auto": Configure "no shutdown"
         when management addressing is configured; otherwise, shut down the interface.
         Management addressing
-        is determined by node `mgmt_ip` or `ipv6_mgmt_ip`, including DHCP and SLAAC.
-        When shutting down an
-        interface without node management addressing, only its name and shutdown state are configured.
+        includes a static IPv4 or IPv6 address, DHCP, or IPv6 autoconfiguration (SLAAC).
+        When shutting down
+        an interface without management addressing, only its name and shutdown state are configured.
 
         Default value: `"false"`
         """
@@ -31002,6 +31091,10 @@ class EosDesigns(EosDesignsRootModel):
 
         Subclass of AvdModel.
         """
+        ipv4: Ipv4
+        """Subclass of AvdModel."""
+        ipv6: Ipv6
+        """Subclass of AvdModel."""
 
         if TYPE_CHECKING:
 
@@ -31014,6 +31107,8 @@ class EosDesigns(EosDesignsRootModel):
                 interface: str | UndefinedType = Undefined,
                 shutdown: Shutdown | UndefinedType = Undefined,
                 lldp: Lldp | UndefinedType = Undefined,
+                ipv4: Ipv4 | UndefinedType = Undefined,
+                ipv6: Ipv6 | UndefinedType = Undefined,
             ) -> None:
                 """
                 MgmtInterfaceSettings.
@@ -31035,13 +31130,15 @@ class EosDesigns(EosDesignsRootModel):
                        - "auto": Configure "no shutdown"
                        when management addressing is configured; otherwise, shut down the interface.
                        Management addressing
-                       is determined by node `mgmt_ip` or `ipv6_mgmt_ip`, including DHCP and SLAAC.
-                       When shutting down an
-                       interface without node management addressing, only its name and shutdown state are configured.
+                       includes a static IPv4 or IPv6 address, DHCP, or IPv6 autoconfiguration (SLAAC).
+                       When shutting down
+                       an interface without management addressing, only its name and shutdown state are configured.
                     lldp:
                        LLDP settings for the management interface.
 
                        Subclass of AvdModel.
+                    ipv4: Subclass of AvdModel.
+                    ipv6: Subclass of AvdModel.
 
                 """
 
@@ -31083,6 +31180,113 @@ class EosDesigns(EosDesignsRootModel):
 
                     """
 
+        class Ipv4(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"default_dhcp": {"type": bool, "default": False}, "dhcp_accept_default_route": {"type": bool, "default": True}}
+            default_dhcp: bool
+            """
+            Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when the node's
+            `mgmt_ip` is unset.
+            An explicit node `mgmt_ip`, including `dhcp`, takes precedence.
+
+            Default value: `False`
+            """
+            dhcp_accept_default_route: bool
+            """
+            Accept the default route learned through DHCP.
+            When node `mgmt_ip` is set to `dhcp`, this also
+            requires `avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true`.
+            That requirement does
+            not apply when DHCP is enabled through `default_dhcp`.
+            When default-route acceptance is enabled,
+            `mgmt_gateway` and `mgmt_destination_networks` are ignored.
+
+            Default value: `True`
+            """
+
+            if TYPE_CHECKING:
+
+                def __init__(self, *, default_dhcp: bool | UndefinedType = Undefined, dhcp_accept_default_route: bool | UndefinedType = Undefined) -> None:
+                    """
+                    Ipv4.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        default_dhcp:
+                           Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when the node's
+                           `mgmt_ip` is unset.
+                           An explicit node `mgmt_ip`, including `dhcp`, takes precedence.
+                        dhcp_accept_default_route:
+                           Accept the default route learned through DHCP.
+                           When node `mgmt_ip` is set to `dhcp`, this also
+                           requires `avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true`.
+                           That requirement does
+                           not apply when DHCP is enabled through `default_dhcp`.
+                           When default-route acceptance is enabled,
+                           `mgmt_gateway` and `mgmt_destination_networks` are ignored.
+
+                    """
+
+        class Ipv6(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {
+                "default_auto_config": {"type": bool, "default": False},
+                "auto_config_accept_default_route": {"type": bool, "default": True},
+            }
+            default_auto_config: bool
+            """
+            Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when the node's
+            `ipv6_mgmt_ip` is unset.
+            An explicit node `ipv6_mgmt_ip`, including `auto-config`, takes precedence.
+
+            Default value: `False`
+            """
+            auto_config_accept_default_route: bool
+            """
+            Accept the default route and honor route preferences from Router Advertisements when using SLAAC.
+            When node `ipv6_mgmt_ip` is set to `auto-config`, this also requires
+            `avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true`.
+            That requirement
+            does not apply when IPv6 autoconfiguration (SLAAC) is enabled through `default_auto_config`.
+            When
+            default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks` are
+            ignored.
+
+            Default value: `True`
+            """
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self, *, default_auto_config: bool | UndefinedType = Undefined, auto_config_accept_default_route: bool | UndefinedType = Undefined
+                ) -> None:
+                    """
+                    Ipv6.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        default_auto_config:
+                           Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when the node's
+                           `ipv6_mgmt_ip` is unset.
+                           An explicit node `ipv6_mgmt_ip`, including `auto-config`, takes precedence.
+                        auto_config_accept_default_route:
+                           Accept the default route and honor route preferences from Router Advertisements when using SLAAC.
+                           When node `ipv6_mgmt_ip` is set to `auto-config`, this also requires
+                           `avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true`.
+                           That requirement
+                           does not apply when IPv6 autoconfiguration (SLAAC) is enabled through `default_auto_config`.
+                           When
+                           default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks` are
+                           ignored.
+
+                    """
+
         _fields: ClassVar[dict] = {
             "profile": {"type": str},
             "parent_profile": {"type": str},
@@ -31092,6 +31296,8 @@ class EosDesigns(EosDesignsRootModel):
             "interface": {"type": str, "default": "Management1"},
             "shutdown": {"type": str, "default": "false"},
             "lldp": {"type": Lldp},
+            "ipv4": {"type": Ipv4},
+            "ipv6": {"type": Ipv6},
         }
         profile: str
         """Management interface settings profile name."""
@@ -31135,9 +31341,9 @@ class EosDesigns(EosDesignsRootModel):
         - "auto": Configure "no shutdown"
         when management addressing is configured; otherwise, shut down the interface.
         Management addressing
-        is determined by node `mgmt_ip` or `ipv6_mgmt_ip`, including DHCP and SLAAC.
-        When shutting down an
-        interface without node management addressing, only its name and shutdown state are configured.
+        includes a static IPv4 or IPv6 address, DHCP, or IPv6 autoconfiguration (SLAAC).
+        When shutting down
+        an interface without management addressing, only its name and shutdown state are configured.
 
         Default value: `"false"`
         """
@@ -31147,6 +31353,10 @@ class EosDesigns(EosDesignsRootModel):
 
         Subclass of AvdModel.
         """
+        ipv4: Ipv4
+        """Subclass of AvdModel."""
+        ipv6: Ipv6
+        """Subclass of AvdModel."""
 
         if TYPE_CHECKING:
 
@@ -31161,6 +31371,8 @@ class EosDesigns(EosDesignsRootModel):
                 interface: str | UndefinedType = Undefined,
                 shutdown: Shutdown | UndefinedType = Undefined,
                 lldp: Lldp | UndefinedType = Undefined,
+                ipv4: Ipv4 | UndefinedType = Undefined,
+                ipv6: Ipv6 | UndefinedType = Undefined,
             ) -> None:
                 """
                 MgmtInterfaceSettingsProfilesItem.
@@ -31187,13 +31399,15 @@ class EosDesigns(EosDesignsRootModel):
                        - "auto": Configure "no shutdown"
                        when management addressing is configured; otherwise, shut down the interface.
                        Management addressing
-                       is determined by node `mgmt_ip` or `ipv6_mgmt_ip`, including DHCP and SLAAC.
-                       When shutting down an
-                       interface without node management addressing, only its name and shutdown state are configured.
+                       includes a static IPv4 or IPv6 address, DHCP, or IPv6 autoconfiguration (SLAAC).
+                       When shutting down
+                       an interface without management addressing, only its name and shutdown state are configured.
                     lldp:
                        LLDP settings for the management interface.
 
                        Subclass of AvdModel.
+                    ipv4: Subclass of AvdModel.
+                    ipv6: Subclass of AvdModel.
 
                 """
 
@@ -64483,15 +64697,15 @@ class EosDesigns(EosDesignsRootModel):
                         Desired management interface IPv4 address for the Digital Twin.
                         In ACT Digital Twin mode, this
                         address is used in the ACT topology.
-                        If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                        address is also used for the generated OOB management interface.
+                        When IPv4 management addressing is configured for production,
+                        this address is also used for the generated OOB management interface.
                         """
                         mgmt_gateway: str | None
                         """
                         Desired OOB management gateway for the Digital Twin.
-                        In ACT Digital Twin mode, if the regular
-                        `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                        management gateway for the generated OOB management interface.
+                        In ACT Digital Twin mode, when IPv4 management
+                        addressing is configured for production, this gateway takes precedence over the regular management
+                        gateway for the generated OOB management interface.
                         """
                         act_internet_access: bool | None
                         """
@@ -64580,13 +64794,13 @@ class EosDesigns(EosDesignsRootModel):
                                        Desired management interface IPv4 address for the Digital Twin.
                                        In ACT Digital Twin mode, this
                                        address is used in the ACT topology.
-                                       If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                                       address is also used for the generated OOB management interface.
+                                       When IPv4 management addressing is configured for production,
+                                       this address is also used for the generated OOB management interface.
                                     mgmt_gateway:
                                        Desired OOB management gateway for the Digital Twin.
-                                       In ACT Digital Twin mode, if the regular
-                                       `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                                       management gateway for the generated OOB management interface.
+                                       In ACT Digital Twin mode, when IPv4 management
+                                       addressing is configured for production, this gateway takes precedence over the regular management
+                                       gateway for the generated OOB management interface.
                                     act_internet_access:
                                        Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                                        This option
@@ -64836,39 +65050,34 @@ class EosDesigns(EosDesignsRootModel):
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
-                    When set to 'dhcp' and
-                    'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                    `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                    expected to provide the gateway and the default route.
+                    Static IPv4 management routes are not
+                    generated when the OOB management interface is configured for DHCP and to accept the default route
+                    from DHCP.
                     """
                     mgmt_gateway: str | None
                     """
                     This key sets the management gateway for the device. It takes precedence over the global
                     `mgmt_gateway`.
-                    This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                    'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                    provide the gateway.
+                    This setting is ignored when the OOB management interface is configured for DHCP and
+                    to accept the default route from DHCP.
                     """
                     ipv6_mgmt_ip: str | None
                     """
                     Node management interface IPv6 address with prefix length or 'auto-config'.
                     Set 'auto-config' to use
                     SLAAC to automatically configure the IPv6 address.
-                    When set to 'auto-config' and
-                    'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                    'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                    advertisements are expected to provide the gateway and the default route.
-                    In this case, AVD also
-                    configures the management interface to accept the default route and honor route preferences from
-                    Router Advertisements.
+                    Static IPv6 management routes are not generated
+                    when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                    default route from Router Advertisements.
+                    In this case, AVD also configures the management interface
+                    to accept the default route and honor route preferences from Router Advertisements.
                     """
                     ipv6_mgmt_gateway: str | None
                     """
                     This key sets the ipv6 management gateway for the device. It takes precedence over the global
                     `ipv6_mgmt_gateway`.
-                    This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                    'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                    advertisements are expected to provide the gateway and the default route.
+                    This setting is ignored when the OOB management interface is configured for
+                    IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                     """
                     mgmt_interface: str | None
                     """
@@ -65999,33 +66208,28 @@ class EosDesigns(EosDesignsRootModel):
                                 rack: Rack that the switch is located in (only used in snmp_settings location).
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
-                                   When set to 'dhcp' and
-                                   'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                                   `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                                   expected to provide the gateway and the default route.
+                                   Static IPv4 management routes are not
+                                   generated when the OOB management interface is configured for DHCP and to accept the default route
+                                   from DHCP.
                                 mgmt_gateway:
                                    This key sets the management gateway for the device. It takes precedence over the global
                                    `mgmt_gateway`.
-                                   This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                                   'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                                   provide the gateway.
+                                   This setting is ignored when the OOB management interface is configured for DHCP and
+                                   to accept the default route from DHCP.
                                 ipv6_mgmt_ip:
                                    Node management interface IPv6 address with prefix length or 'auto-config'.
                                    Set 'auto-config' to use
                                    SLAAC to automatically configure the IPv6 address.
-                                   When set to 'auto-config' and
-                                   'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                                   'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                                   advertisements are expected to provide the gateway and the default route.
-                                   In this case, AVD also
-                                   configures the management interface to accept the default route and honor route preferences from
-                                   Router Advertisements.
+                                   Static IPv6 management routes are not generated
+                                   when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                                   default route from Router Advertisements.
+                                   In this case, AVD also configures the management interface
+                                   to accept the default route and honor route preferences from Router Advertisements.
                                 ipv6_mgmt_gateway:
                                    This key sets the ipv6 management gateway for the device. It takes precedence over the global
                                    `ipv6_mgmt_gateway`.
-                                   This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                                   'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                                   advertisements are expected to provide the gateway and the default route.
+                                   This setting is ignored when the OOB management interface is configured for
+                                   IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                                 mgmt_interface:
                                    Management Interface Name.
                                    Default -> platform_management_interface -> mgmt_interface ->
@@ -70392,15 +70596,15 @@ class EosDesigns(EosDesignsRootModel):
                             Desired management interface IPv4 address for the Digital Twin.
                             In ACT Digital Twin mode, this
                             address is used in the ACT topology.
-                            If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                            address is also used for the generated OOB management interface.
+                            When IPv4 management addressing is configured for production,
+                            this address is also used for the generated OOB management interface.
                             """
                             mgmt_gateway: str | None
                             """
                             Desired OOB management gateway for the Digital Twin.
-                            In ACT Digital Twin mode, if the regular
-                            `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                            management gateway for the generated OOB management interface.
+                            In ACT Digital Twin mode, when IPv4 management
+                            addressing is configured for production, this gateway takes precedence over the regular management
+                            gateway for the generated OOB management interface.
                             """
                             act_internet_access: bool | None
                             """
@@ -70489,13 +70693,13 @@ class EosDesigns(EosDesignsRootModel):
                                            Desired management interface IPv4 address for the Digital Twin.
                                            In ACT Digital Twin mode, this
                                            address is used in the ACT topology.
-                                           If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                                           address is also used for the generated OOB management interface.
+                                           When IPv4 management addressing is configured for production,
+                                           this address is also used for the generated OOB management interface.
                                         mgmt_gateway:
                                            Desired OOB management gateway for the Digital Twin.
-                                           In ACT Digital Twin mode, if the regular
-                                           `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                                           management gateway for the generated OOB management interface.
+                                           In ACT Digital Twin mode, when IPv4 management
+                                           addressing is configured for production, this gateway takes precedence over the regular management
+                                           gateway for the generated OOB management interface.
                                         act_internet_access:
                                            Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                                            This option
@@ -70757,39 +70961,34 @@ class EosDesigns(EosDesignsRootModel):
                         mgmt_ip: str | None
                         """
                         Node management interface IPv4 address/Mask or 'dhcp'.
-                        When set to 'dhcp' and
-                        'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                        `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                        expected to provide the gateway and the default route.
+                        Static IPv4 management routes are not
+                        generated when the OOB management interface is configured for DHCP and to accept the default route
+                        from DHCP.
                         """
                         mgmt_gateway: str | None
                         """
                         This key sets the management gateway for the device. It takes precedence over the global
                         `mgmt_gateway`.
-                        This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                        'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                        provide the gateway.
+                        This setting is ignored when the OOB management interface is configured for DHCP and
+                        to accept the default route from DHCP.
                         """
                         ipv6_mgmt_ip: str | None
                         """
                         Node management interface IPv6 address with prefix length or 'auto-config'.
                         Set 'auto-config' to use
                         SLAAC to automatically configure the IPv6 address.
-                        When set to 'auto-config' and
-                        'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                        'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                        advertisements are expected to provide the gateway and the default route.
-                        In this case, AVD also
-                        configures the management interface to accept the default route and honor route preferences from
-                        Router Advertisements.
+                        Static IPv6 management routes are not generated
+                        when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                        default route from Router Advertisements.
+                        In this case, AVD also configures the management interface
+                        to accept the default route and honor route preferences from Router Advertisements.
                         """
                         ipv6_mgmt_gateway: str | None
                         """
                         This key sets the ipv6 management gateway for the device. It takes precedence over the global
                         `ipv6_mgmt_gateway`.
-                        This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                        'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                        advertisements are expected to provide the gateway and the default route.
+                        This setting is ignored when the OOB management interface is configured for
+                        IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                         """
                         mgmt_interface: str | None
                         """
@@ -71929,33 +72128,28 @@ class EosDesigns(EosDesignsRootModel):
                                     rack: Rack that the switch is located in (only used in snmp_settings location).
                                     mgmt_ip:
                                        Node management interface IPv4 address/Mask or 'dhcp'.
-                                       When set to 'dhcp' and
-                                       'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                                       `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                                       expected to provide the gateway and the default route.
+                                       Static IPv4 management routes are not
+                                       generated when the OOB management interface is configured for DHCP and to accept the default route
+                                       from DHCP.
                                     mgmt_gateway:
                                        This key sets the management gateway for the device. It takes precedence over the global
                                        `mgmt_gateway`.
-                                       This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                                       'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                                       provide the gateway.
+                                       This setting is ignored when the OOB management interface is configured for DHCP and
+                                       to accept the default route from DHCP.
                                     ipv6_mgmt_ip:
                                        Node management interface IPv6 address with prefix length or 'auto-config'.
                                        Set 'auto-config' to use
                                        SLAAC to automatically configure the IPv6 address.
-                                       When set to 'auto-config' and
-                                       'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                                       'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                                       advertisements are expected to provide the gateway and the default route.
-                                       In this case, AVD also
-                                       configures the management interface to accept the default route and honor route preferences from
-                                       Router Advertisements.
+                                       Static IPv6 management routes are not generated
+                                       when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                                       default route from Router Advertisements.
+                                       In this case, AVD also configures the management interface
+                                       to accept the default route and honor route preferences from Router Advertisements.
                                     ipv6_mgmt_gateway:
                                        This key sets the ipv6 management gateway for the device. It takes precedence over the global
                                        `ipv6_mgmt_gateway`.
-                                       This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                                       'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                                       advertisements are expected to provide the gateway and the default route.
+                                       This setting is ignored when the OOB management interface is configured for
+                                       IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                                     mgmt_interface:
                                        Management Interface Name.
                                        Default -> platform_management_interface -> mgmt_interface ->
@@ -76238,15 +76432,15 @@ class EosDesigns(EosDesignsRootModel):
                         Desired management interface IPv4 address for the Digital Twin.
                         In ACT Digital Twin mode, this
                         address is used in the ACT topology.
-                        If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                        address is also used for the generated OOB management interface.
+                        When IPv4 management addressing is configured for production,
+                        this address is also used for the generated OOB management interface.
                         """
                         mgmt_gateway: str | None
                         """
                         Desired OOB management gateway for the Digital Twin.
-                        In ACT Digital Twin mode, if the regular
-                        `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                        management gateway for the generated OOB management interface.
+                        In ACT Digital Twin mode, when IPv4 management
+                        addressing is configured for production, this gateway takes precedence over the regular management
+                        gateway for the generated OOB management interface.
                         """
                         act_internet_access: bool | None
                         """
@@ -76335,13 +76529,13 @@ class EosDesigns(EosDesignsRootModel):
                                        Desired management interface IPv4 address for the Digital Twin.
                                        In ACT Digital Twin mode, this
                                        address is used in the ACT topology.
-                                       If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                                       address is also used for the generated OOB management interface.
+                                       When IPv4 management addressing is configured for production,
+                                       this address is also used for the generated OOB management interface.
                                     mgmt_gateway:
                                        Desired OOB management gateway for the Digital Twin.
-                                       In ACT Digital Twin mode, if the regular
-                                       `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                                       management gateway for the generated OOB management interface.
+                                       In ACT Digital Twin mode, when IPv4 management
+                                       addressing is configured for production, this gateway takes precedence over the regular management
+                                       gateway for the generated OOB management interface.
                                     act_internet_access:
                                        Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                                        This option
@@ -76606,39 +76800,34 @@ class EosDesigns(EosDesignsRootModel):
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
-                    When set to 'dhcp' and
-                    'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                    `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                    expected to provide the gateway and the default route.
+                    Static IPv4 management routes are not
+                    generated when the OOB management interface is configured for DHCP and to accept the default route
+                    from DHCP.
                     """
                     mgmt_gateway: str | None
                     """
                     This key sets the management gateway for the device. It takes precedence over the global
                     `mgmt_gateway`.
-                    This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                    'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                    provide the gateway.
+                    This setting is ignored when the OOB management interface is configured for DHCP and
+                    to accept the default route from DHCP.
                     """
                     ipv6_mgmt_ip: str | None
                     """
                     Node management interface IPv6 address with prefix length or 'auto-config'.
                     Set 'auto-config' to use
                     SLAAC to automatically configure the IPv6 address.
-                    When set to 'auto-config' and
-                    'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                    'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                    advertisements are expected to provide the gateway and the default route.
-                    In this case, AVD also
-                    configures the management interface to accept the default route and honor route preferences from
-                    Router Advertisements.
+                    Static IPv6 management routes are not generated
+                    when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                    default route from Router Advertisements.
+                    In this case, AVD also configures the management interface
+                    to accept the default route and honor route preferences from Router Advertisements.
                     """
                     ipv6_mgmt_gateway: str | None
                     """
                     This key sets the ipv6 management gateway for the device. It takes precedence over the global
                     `ipv6_mgmt_gateway`.
-                    This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                    'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                    advertisements are expected to provide the gateway and the default route.
+                    This setting is ignored when the OOB management interface is configured for
+                    IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                     """
                     mgmt_interface: str | None
                     """
@@ -77780,33 +77969,28 @@ class EosDesigns(EosDesignsRootModel):
                                 rack: Rack that the switch is located in (only used in snmp_settings location).
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
-                                   When set to 'dhcp' and
-                                   'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                                   `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                                   expected to provide the gateway and the default route.
+                                   Static IPv4 management routes are not
+                                   generated when the OOB management interface is configured for DHCP and to accept the default route
+                                   from DHCP.
                                 mgmt_gateway:
                                    This key sets the management gateway for the device. It takes precedence over the global
                                    `mgmt_gateway`.
-                                   This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                                   'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                                   provide the gateway.
+                                   This setting is ignored when the OOB management interface is configured for DHCP and
+                                   to accept the default route from DHCP.
                                 ipv6_mgmt_ip:
                                    Node management interface IPv6 address with prefix length or 'auto-config'.
                                    Set 'auto-config' to use
                                    SLAAC to automatically configure the IPv6 address.
-                                   When set to 'auto-config' and
-                                   'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                                   'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                                   advertisements are expected to provide the gateway and the default route.
-                                   In this case, AVD also
-                                   configures the management interface to accept the default route and honor route preferences from
-                                   Router Advertisements.
+                                   Static IPv6 management routes are not generated
+                                   when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                                   default route from Router Advertisements.
+                                   In this case, AVD also configures the management interface
+                                   to accept the default route and honor route preferences from Router Advertisements.
                                 ipv6_mgmt_gateway:
                                    This key sets the ipv6 management gateway for the device. It takes precedence over the global
                                    `ipv6_mgmt_gateway`.
-                                   This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                                   'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                                   advertisements are expected to provide the gateway and the default route.
+                                   This setting is ignored when the OOB management interface is configured for
+                                   IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                                 mgmt_interface:
                                    Management Interface Name.
                                    Default -> platform_management_interface -> mgmt_interface ->
@@ -82164,15 +82348,15 @@ class EosDesigns(EosDesignsRootModel):
                         Desired management interface IPv4 address for the Digital Twin.
                         In ACT Digital Twin mode, this
                         address is used in the ACT topology.
-                        If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                        address is also used for the generated OOB management interface.
+                        When IPv4 management addressing is configured for production,
+                        this address is also used for the generated OOB management interface.
                         """
                         mgmt_gateway: str | None
                         """
                         Desired OOB management gateway for the Digital Twin.
-                        In ACT Digital Twin mode, if the regular
-                        `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                        management gateway for the generated OOB management interface.
+                        In ACT Digital Twin mode, when IPv4 management
+                        addressing is configured for production, this gateway takes precedence over the regular management
+                        gateway for the generated OOB management interface.
                         """
                         act_internet_access: bool | None
                         """
@@ -82261,13 +82445,13 @@ class EosDesigns(EosDesignsRootModel):
                                        Desired management interface IPv4 address for the Digital Twin.
                                        In ACT Digital Twin mode, this
                                        address is used in the ACT topology.
-                                       If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                                       address is also used for the generated OOB management interface.
+                                       When IPv4 management addressing is configured for production,
+                                       this address is also used for the generated OOB management interface.
                                     mgmt_gateway:
                                        Desired OOB management gateway for the Digital Twin.
-                                       In ACT Digital Twin mode, if the regular
-                                       `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                                       management gateway for the generated OOB management interface.
+                                       In ACT Digital Twin mode, when IPv4 management
+                                       addressing is configured for production, this gateway takes precedence over the regular management
+                                       gateway for the generated OOB management interface.
                                     act_internet_access:
                                        Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                                        This option
@@ -82529,39 +82713,34 @@ class EosDesigns(EosDesignsRootModel):
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
-                    When set to 'dhcp' and
-                    'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                    `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                    expected to provide the gateway and the default route.
+                    Static IPv4 management routes are not
+                    generated when the OOB management interface is configured for DHCP and to accept the default route
+                    from DHCP.
                     """
                     mgmt_gateway: str | None
                     """
                     This key sets the management gateway for the device. It takes precedence over the global
                     `mgmt_gateway`.
-                    This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                    'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                    provide the gateway.
+                    This setting is ignored when the OOB management interface is configured for DHCP and
+                    to accept the default route from DHCP.
                     """
                     ipv6_mgmt_ip: str | None
                     """
                     Node management interface IPv6 address with prefix length or 'auto-config'.
                     Set 'auto-config' to use
                     SLAAC to automatically configure the IPv6 address.
-                    When set to 'auto-config' and
-                    'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                    'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                    advertisements are expected to provide the gateway and the default route.
-                    In this case, AVD also
-                    configures the management interface to accept the default route and honor route preferences from
-                    Router Advertisements.
+                    Static IPv6 management routes are not generated
+                    when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                    default route from Router Advertisements.
+                    In this case, AVD also configures the management interface
+                    to accept the default route and honor route preferences from Router Advertisements.
                     """
                     ipv6_mgmt_gateway: str | None
                     """
                     This key sets the ipv6 management gateway for the device. It takes precedence over the global
                     `ipv6_mgmt_gateway`.
-                    This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                    'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                    advertisements are expected to provide the gateway and the default route.
+                    This setting is ignored when the OOB management interface is configured for
+                    IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                     """
                     mgmt_interface: str | None
                     """
@@ -83701,33 +83880,28 @@ class EosDesigns(EosDesignsRootModel):
                                 rack: Rack that the switch is located in (only used in snmp_settings location).
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
-                                   When set to 'dhcp' and
-                                   'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                                   `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                                   expected to provide the gateway and the default route.
+                                   Static IPv4 management routes are not
+                                   generated when the OOB management interface is configured for DHCP and to accept the default route
+                                   from DHCP.
                                 mgmt_gateway:
                                    This key sets the management gateway for the device. It takes precedence over the global
                                    `mgmt_gateway`.
-                                   This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                                   'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                                   provide the gateway.
+                                   This setting is ignored when the OOB management interface is configured for DHCP and
+                                   to accept the default route from DHCP.
                                 ipv6_mgmt_ip:
                                    Node management interface IPv6 address with prefix length or 'auto-config'.
                                    Set 'auto-config' to use
                                    SLAAC to automatically configure the IPv6 address.
-                                   When set to 'auto-config' and
-                                   'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                                   'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                                   advertisements are expected to provide the gateway and the default route.
-                                   In this case, AVD also
-                                   configures the management interface to accept the default route and honor route preferences from
-                                   Router Advertisements.
+                                   Static IPv6 management routes are not generated
+                                   when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                                   default route from Router Advertisements.
+                                   In this case, AVD also configures the management interface
+                                   to accept the default route and honor route preferences from Router Advertisements.
                                 ipv6_mgmt_gateway:
                                    This key sets the ipv6 management gateway for the device. It takes precedence over the global
                                    `ipv6_mgmt_gateway`.
-                                   This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                                   'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                                   advertisements are expected to provide the gateway and the default route.
+                                   This setting is ignored when the OOB management interface is configured for
+                                   IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                                 mgmt_interface:
                                    Management Interface Name.
                                    Default -> platform_management_interface -> mgmt_interface ->
@@ -104568,15 +104742,15 @@ class EosDesigns(EosDesignsRootModel):
                         Desired management interface IPv4 address for the Digital Twin.
                         In ACT Digital Twin mode, this
                         address is used in the ACT topology.
-                        If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                        address is also used for the generated OOB management interface.
+                        When IPv4 management addressing is configured for production,
+                        this address is also used for the generated OOB management interface.
                         """
                         mgmt_gateway: str | None
                         """
                         Desired OOB management gateway for the Digital Twin.
-                        In ACT Digital Twin mode, if the regular
-                        `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                        management gateway for the generated OOB management interface.
+                        In ACT Digital Twin mode, when IPv4 management
+                        addressing is configured for production, this gateway takes precedence over the regular management
+                        gateway for the generated OOB management interface.
                         """
                         act_internet_access: bool | None
                         """
@@ -104665,13 +104839,13 @@ class EosDesigns(EosDesignsRootModel):
                                        Desired management interface IPv4 address for the Digital Twin.
                                        In ACT Digital Twin mode, this
                                        address is used in the ACT topology.
-                                       If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                                       address is also used for the generated OOB management interface.
+                                       When IPv4 management addressing is configured for production,
+                                       this address is also used for the generated OOB management interface.
                                     mgmt_gateway:
                                        Desired OOB management gateway for the Digital Twin.
-                                       In ACT Digital Twin mode, if the regular
-                                       `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                                       management gateway for the generated OOB management interface.
+                                       In ACT Digital Twin mode, when IPv4 management
+                                       addressing is configured for production, this gateway takes precedence over the regular management
+                                       gateway for the generated OOB management interface.
                                     act_internet_access:
                                        Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                                        This option
@@ -104921,39 +105095,34 @@ class EosDesigns(EosDesignsRootModel):
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
-                    When set to 'dhcp' and
-                    'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                    `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                    expected to provide the gateway and the default route.
+                    Static IPv4 management routes are not
+                    generated when the OOB management interface is configured for DHCP and to accept the default route
+                    from DHCP.
                     """
                     mgmt_gateway: str | None
                     """
                     This key sets the management gateway for the device. It takes precedence over the global
                     `mgmt_gateway`.
-                    This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                    'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                    provide the gateway.
+                    This setting is ignored when the OOB management interface is configured for DHCP and
+                    to accept the default route from DHCP.
                     """
                     ipv6_mgmt_ip: str | None
                     """
                     Node management interface IPv6 address with prefix length or 'auto-config'.
                     Set 'auto-config' to use
                     SLAAC to automatically configure the IPv6 address.
-                    When set to 'auto-config' and
-                    'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                    'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                    advertisements are expected to provide the gateway and the default route.
-                    In this case, AVD also
-                    configures the management interface to accept the default route and honor route preferences from
-                    Router Advertisements.
+                    Static IPv6 management routes are not generated
+                    when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                    default route from Router Advertisements.
+                    In this case, AVD also configures the management interface
+                    to accept the default route and honor route preferences from Router Advertisements.
                     """
                     ipv6_mgmt_gateway: str | None
                     """
                     This key sets the ipv6 management gateway for the device. It takes precedence over the global
                     `ipv6_mgmt_gateway`.
-                    This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                    'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                    advertisements are expected to provide the gateway and the default route.
+                    This setting is ignored when the OOB management interface is configured for
+                    IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                     """
                     mgmt_interface: str | None
                     """
@@ -106084,33 +106253,28 @@ class EosDesigns(EosDesignsRootModel):
                                 rack: Rack that the switch is located in (only used in snmp_settings location).
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
-                                   When set to 'dhcp' and
-                                   'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                                   `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                                   expected to provide the gateway and the default route.
+                                   Static IPv4 management routes are not
+                                   generated when the OOB management interface is configured for DHCP and to accept the default route
+                                   from DHCP.
                                 mgmt_gateway:
                                    This key sets the management gateway for the device. It takes precedence over the global
                                    `mgmt_gateway`.
-                                   This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                                   'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                                   provide the gateway.
+                                   This setting is ignored when the OOB management interface is configured for DHCP and
+                                   to accept the default route from DHCP.
                                 ipv6_mgmt_ip:
                                    Node management interface IPv6 address with prefix length or 'auto-config'.
                                    Set 'auto-config' to use
                                    SLAAC to automatically configure the IPv6 address.
-                                   When set to 'auto-config' and
-                                   'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                                   'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                                   advertisements are expected to provide the gateway and the default route.
-                                   In this case, AVD also
-                                   configures the management interface to accept the default route and honor route preferences from
-                                   Router Advertisements.
+                                   Static IPv6 management routes are not generated
+                                   when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                                   default route from Router Advertisements.
+                                   In this case, AVD also configures the management interface
+                                   to accept the default route and honor route preferences from Router Advertisements.
                                 ipv6_mgmt_gateway:
                                    This key sets the ipv6 management gateway for the device. It takes precedence over the global
                                    `ipv6_mgmt_gateway`.
-                                   This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                                   'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                                   advertisements are expected to provide the gateway and the default route.
+                                   This setting is ignored when the OOB management interface is configured for
+                                   IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                                 mgmt_interface:
                                    Management Interface Name.
                                    Default -> platform_management_interface -> mgmt_interface ->
@@ -110477,15 +110641,15 @@ class EosDesigns(EosDesignsRootModel):
                             Desired management interface IPv4 address for the Digital Twin.
                             In ACT Digital Twin mode, this
                             address is used in the ACT topology.
-                            If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                            address is also used for the generated OOB management interface.
+                            When IPv4 management addressing is configured for production,
+                            this address is also used for the generated OOB management interface.
                             """
                             mgmt_gateway: str | None
                             """
                             Desired OOB management gateway for the Digital Twin.
-                            In ACT Digital Twin mode, if the regular
-                            `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                            management gateway for the generated OOB management interface.
+                            In ACT Digital Twin mode, when IPv4 management
+                            addressing is configured for production, this gateway takes precedence over the regular management
+                            gateway for the generated OOB management interface.
                             """
                             act_internet_access: bool | None
                             """
@@ -110574,13 +110738,13 @@ class EosDesigns(EosDesignsRootModel):
                                            Desired management interface IPv4 address for the Digital Twin.
                                            In ACT Digital Twin mode, this
                                            address is used in the ACT topology.
-                                           If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                                           address is also used for the generated OOB management interface.
+                                           When IPv4 management addressing is configured for production,
+                                           this address is also used for the generated OOB management interface.
                                         mgmt_gateway:
                                            Desired OOB management gateway for the Digital Twin.
-                                           In ACT Digital Twin mode, if the regular
-                                           `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                                           management gateway for the generated OOB management interface.
+                                           In ACT Digital Twin mode, when IPv4 management
+                                           addressing is configured for production, this gateway takes precedence over the regular management
+                                           gateway for the generated OOB management interface.
                                         act_internet_access:
                                            Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                                            This option
@@ -110842,39 +111006,34 @@ class EosDesigns(EosDesignsRootModel):
                         mgmt_ip: str | None
                         """
                         Node management interface IPv4 address/Mask or 'dhcp'.
-                        When set to 'dhcp' and
-                        'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                        `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                        expected to provide the gateway and the default route.
+                        Static IPv4 management routes are not
+                        generated when the OOB management interface is configured for DHCP and to accept the default route
+                        from DHCP.
                         """
                         mgmt_gateway: str | None
                         """
                         This key sets the management gateway for the device. It takes precedence over the global
                         `mgmt_gateway`.
-                        This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                        'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                        provide the gateway.
+                        This setting is ignored when the OOB management interface is configured for DHCP and
+                        to accept the default route from DHCP.
                         """
                         ipv6_mgmt_ip: str | None
                         """
                         Node management interface IPv6 address with prefix length or 'auto-config'.
                         Set 'auto-config' to use
                         SLAAC to automatically configure the IPv6 address.
-                        When set to 'auto-config' and
-                        'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                        'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                        advertisements are expected to provide the gateway and the default route.
-                        In this case, AVD also
-                        configures the management interface to accept the default route and honor route preferences from
-                        Router Advertisements.
+                        Static IPv6 management routes are not generated
+                        when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                        default route from Router Advertisements.
+                        In this case, AVD also configures the management interface
+                        to accept the default route and honor route preferences from Router Advertisements.
                         """
                         ipv6_mgmt_gateway: str | None
                         """
                         This key sets the ipv6 management gateway for the device. It takes precedence over the global
                         `ipv6_mgmt_gateway`.
-                        This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                        'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                        advertisements are expected to provide the gateway and the default route.
+                        This setting is ignored when the OOB management interface is configured for
+                        IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                         """
                         mgmt_interface: str | None
                         """
@@ -112014,33 +112173,28 @@ class EosDesigns(EosDesignsRootModel):
                                     rack: Rack that the switch is located in (only used in snmp_settings location).
                                     mgmt_ip:
                                        Node management interface IPv4 address/Mask or 'dhcp'.
-                                       When set to 'dhcp' and
-                                       'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                                       `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                                       expected to provide the gateway and the default route.
+                                       Static IPv4 management routes are not
+                                       generated when the OOB management interface is configured for DHCP and to accept the default route
+                                       from DHCP.
                                     mgmt_gateway:
                                        This key sets the management gateway for the device. It takes precedence over the global
                                        `mgmt_gateway`.
-                                       This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                                       'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                                       provide the gateway.
+                                       This setting is ignored when the OOB management interface is configured for DHCP and
+                                       to accept the default route from DHCP.
                                     ipv6_mgmt_ip:
                                        Node management interface IPv6 address with prefix length or 'auto-config'.
                                        Set 'auto-config' to use
                                        SLAAC to automatically configure the IPv6 address.
-                                       When set to 'auto-config' and
-                                       'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                                       'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                                       advertisements are expected to provide the gateway and the default route.
-                                       In this case, AVD also
-                                       configures the management interface to accept the default route and honor route preferences from
-                                       Router Advertisements.
+                                       Static IPv6 management routes are not generated
+                                       when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                                       default route from Router Advertisements.
+                                       In this case, AVD also configures the management interface
+                                       to accept the default route and honor route preferences from Router Advertisements.
                                     ipv6_mgmt_gateway:
                                        This key sets the ipv6 management gateway for the device. It takes precedence over the global
                                        `ipv6_mgmt_gateway`.
-                                       This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                                       'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                                       advertisements are expected to provide the gateway and the default route.
+                                       This setting is ignored when the OOB management interface is configured for
+                                       IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                                     mgmt_interface:
                                        Management Interface Name.
                                        Default -> platform_management_interface -> mgmt_interface ->
@@ -116323,15 +116477,15 @@ class EosDesigns(EosDesignsRootModel):
                         Desired management interface IPv4 address for the Digital Twin.
                         In ACT Digital Twin mode, this
                         address is used in the ACT topology.
-                        If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                        address is also used for the generated OOB management interface.
+                        When IPv4 management addressing is configured for production,
+                        this address is also used for the generated OOB management interface.
                         """
                         mgmt_gateway: str | None
                         """
                         Desired OOB management gateway for the Digital Twin.
-                        In ACT Digital Twin mode, if the regular
-                        `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                        management gateway for the generated OOB management interface.
+                        In ACT Digital Twin mode, when IPv4 management
+                        addressing is configured for production, this gateway takes precedence over the regular management
+                        gateway for the generated OOB management interface.
                         """
                         act_internet_access: bool | None
                         """
@@ -116420,13 +116574,13 @@ class EosDesigns(EosDesignsRootModel):
                                        Desired management interface IPv4 address for the Digital Twin.
                                        In ACT Digital Twin mode, this
                                        address is used in the ACT topology.
-                                       If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                                       address is also used for the generated OOB management interface.
+                                       When IPv4 management addressing is configured for production,
+                                       this address is also used for the generated OOB management interface.
                                     mgmt_gateway:
                                        Desired OOB management gateway for the Digital Twin.
-                                       In ACT Digital Twin mode, if the regular
-                                       `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                                       management gateway for the generated OOB management interface.
+                                       In ACT Digital Twin mode, when IPv4 management
+                                       addressing is configured for production, this gateway takes precedence over the regular management
+                                       gateway for the generated OOB management interface.
                                     act_internet_access:
                                        Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                                        This option
@@ -116691,39 +116845,34 @@ class EosDesigns(EosDesignsRootModel):
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
-                    When set to 'dhcp' and
-                    'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                    `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                    expected to provide the gateway and the default route.
+                    Static IPv4 management routes are not
+                    generated when the OOB management interface is configured for DHCP and to accept the default route
+                    from DHCP.
                     """
                     mgmt_gateway: str | None
                     """
                     This key sets the management gateway for the device. It takes precedence over the global
                     `mgmt_gateway`.
-                    This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                    'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                    provide the gateway.
+                    This setting is ignored when the OOB management interface is configured for DHCP and
+                    to accept the default route from DHCP.
                     """
                     ipv6_mgmt_ip: str | None
                     """
                     Node management interface IPv6 address with prefix length or 'auto-config'.
                     Set 'auto-config' to use
                     SLAAC to automatically configure the IPv6 address.
-                    When set to 'auto-config' and
-                    'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                    'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                    advertisements are expected to provide the gateway and the default route.
-                    In this case, AVD also
-                    configures the management interface to accept the default route and honor route preferences from
-                    Router Advertisements.
+                    Static IPv6 management routes are not generated
+                    when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                    default route from Router Advertisements.
+                    In this case, AVD also configures the management interface
+                    to accept the default route and honor route preferences from Router Advertisements.
                     """
                     ipv6_mgmt_gateway: str | None
                     """
                     This key sets the ipv6 management gateway for the device. It takes precedence over the global
                     `ipv6_mgmt_gateway`.
-                    This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                    'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                    advertisements are expected to provide the gateway and the default route.
+                    This setting is ignored when the OOB management interface is configured for
+                    IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                     """
                     mgmt_interface: str | None
                     """
@@ -117865,33 +118014,28 @@ class EosDesigns(EosDesignsRootModel):
                                 rack: Rack that the switch is located in (only used in snmp_settings location).
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
-                                   When set to 'dhcp' and
-                                   'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                                   `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                                   expected to provide the gateway and the default route.
+                                   Static IPv4 management routes are not
+                                   generated when the OOB management interface is configured for DHCP and to accept the default route
+                                   from DHCP.
                                 mgmt_gateway:
                                    This key sets the management gateway for the device. It takes precedence over the global
                                    `mgmt_gateway`.
-                                   This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                                   'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                                   provide the gateway.
+                                   This setting is ignored when the OOB management interface is configured for DHCP and
+                                   to accept the default route from DHCP.
                                 ipv6_mgmt_ip:
                                    Node management interface IPv6 address with prefix length or 'auto-config'.
                                    Set 'auto-config' to use
                                    SLAAC to automatically configure the IPv6 address.
-                                   When set to 'auto-config' and
-                                   'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                                   'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                                   advertisements are expected to provide the gateway and the default route.
-                                   In this case, AVD also
-                                   configures the management interface to accept the default route and honor route preferences from
-                                   Router Advertisements.
+                                   Static IPv6 management routes are not generated
+                                   when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                                   default route from Router Advertisements.
+                                   In this case, AVD also configures the management interface
+                                   to accept the default route and honor route preferences from Router Advertisements.
                                 ipv6_mgmt_gateway:
                                    This key sets the ipv6 management gateway for the device. It takes precedence over the global
                                    `ipv6_mgmt_gateway`.
-                                   This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                                   'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                                   advertisements are expected to provide the gateway and the default route.
+                                   This setting is ignored when the OOB management interface is configured for
+                                   IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                                 mgmt_interface:
                                    Management Interface Name.
                                    Default -> platform_management_interface -> mgmt_interface ->
@@ -122249,15 +122393,15 @@ class EosDesigns(EosDesignsRootModel):
                         Desired management interface IPv4 address for the Digital Twin.
                         In ACT Digital Twin mode, this
                         address is used in the ACT topology.
-                        If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                        address is also used for the generated OOB management interface.
+                        When IPv4 management addressing is configured for production,
+                        this address is also used for the generated OOB management interface.
                         """
                         mgmt_gateway: str | None
                         """
                         Desired OOB management gateway for the Digital Twin.
-                        In ACT Digital Twin mode, if the regular
-                        `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                        management gateway for the generated OOB management interface.
+                        In ACT Digital Twin mode, when IPv4 management
+                        addressing is configured for production, this gateway takes precedence over the regular management
+                        gateway for the generated OOB management interface.
                         """
                         act_internet_access: bool | None
                         """
@@ -122346,13 +122490,13 @@ class EosDesigns(EosDesignsRootModel):
                                        Desired management interface IPv4 address for the Digital Twin.
                                        In ACT Digital Twin mode, this
                                        address is used in the ACT topology.
-                                       If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                                       address is also used for the generated OOB management interface.
+                                       When IPv4 management addressing is configured for production,
+                                       this address is also used for the generated OOB management interface.
                                     mgmt_gateway:
                                        Desired OOB management gateway for the Digital Twin.
-                                       In ACT Digital Twin mode, if the regular
-                                       `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                                       management gateway for the generated OOB management interface.
+                                       In ACT Digital Twin mode, when IPv4 management
+                                       addressing is configured for production, this gateway takes precedence over the regular management
+                                       gateway for the generated OOB management interface.
                                     act_internet_access:
                                        Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                                        This option
@@ -122614,39 +122758,34 @@ class EosDesigns(EosDesignsRootModel):
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
-                    When set to 'dhcp' and
-                    'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                    `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                    expected to provide the gateway and the default route.
+                    Static IPv4 management routes are not
+                    generated when the OOB management interface is configured for DHCP and to accept the default route
+                    from DHCP.
                     """
                     mgmt_gateway: str | None
                     """
                     This key sets the management gateway for the device. It takes precedence over the global
                     `mgmt_gateway`.
-                    This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                    'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                    provide the gateway.
+                    This setting is ignored when the OOB management interface is configured for DHCP and
+                    to accept the default route from DHCP.
                     """
                     ipv6_mgmt_ip: str | None
                     """
                     Node management interface IPv6 address with prefix length or 'auto-config'.
                     Set 'auto-config' to use
                     SLAAC to automatically configure the IPv6 address.
-                    When set to 'auto-config' and
-                    'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                    'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                    advertisements are expected to provide the gateway and the default route.
-                    In this case, AVD also
-                    configures the management interface to accept the default route and honor route preferences from
-                    Router Advertisements.
+                    Static IPv6 management routes are not generated
+                    when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                    default route from Router Advertisements.
+                    In this case, AVD also configures the management interface
+                    to accept the default route and honor route preferences from Router Advertisements.
                     """
                     ipv6_mgmt_gateway: str | None
                     """
                     This key sets the ipv6 management gateway for the device. It takes precedence over the global
                     `ipv6_mgmt_gateway`.
-                    This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                    'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                    advertisements are expected to provide the gateway and the default route.
+                    This setting is ignored when the OOB management interface is configured for
+                    IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                     """
                     mgmt_interface: str | None
                     """
@@ -123786,33 +123925,28 @@ class EosDesigns(EosDesignsRootModel):
                                 rack: Rack that the switch is located in (only used in snmp_settings location).
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
-                                   When set to 'dhcp' and
-                                   'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                                   `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                                   expected to provide the gateway and the default route.
+                                   Static IPv4 management routes are not
+                                   generated when the OOB management interface is configured for DHCP and to accept the default route
+                                   from DHCP.
                                 mgmt_gateway:
                                    This key sets the management gateway for the device. It takes precedence over the global
                                    `mgmt_gateway`.
-                                   This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                                   'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                                   provide the gateway.
+                                   This setting is ignored when the OOB management interface is configured for DHCP and
+                                   to accept the default route from DHCP.
                                 ipv6_mgmt_ip:
                                    Node management interface IPv6 address with prefix length or 'auto-config'.
                                    Set 'auto-config' to use
                                    SLAAC to automatically configure the IPv6 address.
-                                   When set to 'auto-config' and
-                                   'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                                   'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                                   advertisements are expected to provide the gateway and the default route.
-                                   In this case, AVD also
-                                   configures the management interface to accept the default route and honor route preferences from
-                                   Router Advertisements.
+                                   Static IPv6 management routes are not generated
+                                   when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                                   default route from Router Advertisements.
+                                   In this case, AVD also configures the management interface
+                                   to accept the default route and honor route preferences from Router Advertisements.
                                 ipv6_mgmt_gateway:
                                    This key sets the ipv6 management gateway for the device. It takes precedence over the global
                                    `ipv6_mgmt_gateway`.
-                                   This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                                   'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                                   advertisements are expected to provide the gateway and the default route.
+                                   This setting is ignored when the OOB management interface is configured for
+                                   IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                                 mgmt_interface:
                                    Management Interface Name.
                                    Default -> platform_management_interface -> mgmt_interface ->
@@ -127059,12 +127193,9 @@ class EosDesigns(EosDesignsRootModel):
     List of IPv6 prefixes to configure as static routes towards the OOB IPv6 Management interface
     gateway.
     Replaces the default route.
-    Ignored when
-    'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true' and
-    'ipv6_mgmt_ip'
-    under node config is set to 'auto-config', since router
-    advertisements are expected to provide the
-    gateway and default route.
+    This setting is ignored when the OOB management interface is
+    configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+    Advertisements.
 
 
     Subclass of AvdList with `str` items.
@@ -127074,12 +127205,9 @@ class EosDesigns(EosDesignsRootModel):
     OOB Management interface gateway in IPv6 format.
     Used as next-hop for default gateway or static
     routes defined under 'ipv6_mgmt_destination_networks'.
-    Ignored when
-    'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true' and
-    'ipv6_mgmt_ip'
-    under node config is set to 'auto-config', since router
-    advertisements are expected to provide the
-    gateway and default route.
+    This setting is ignored when the OOB
+    management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default
+    route from Router Advertisements.
     """
     ipv6_prefix_list_catalog: Ipv6PrefixListCatalog
     """
@@ -127196,9 +127324,8 @@ class EosDesigns(EosDesignsRootModel):
     """
     List of IPv4 prefixes to configure as static routes towards the OOB Management interface gateway.
     Replaces the default route.
-    This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-    'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-    provide the default route.
+    This setting is ignored when the OOB management interface is configured
+    for DHCP and to accept the default route from DHCP.
 
     Subclass of AvdList with `str` items.
     """
@@ -127207,9 +127334,8 @@ class EosDesigns(EosDesignsRootModel):
     OOB Management interface gateway in IPv4 format.
     Used as next-hop for default gateway or static
     routes defined under 'mgmt_destination_networks'.
-    This setting is ignored when 'mgmt_ip' is set to
-    'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP
-    server will provide the gateway.
+    This setting is ignored when the OOB management
+    interface is configured for DHCP and to accept the default route from DHCP.
     """
     mgmt_interface: str
     """
@@ -129394,12 +129520,9 @@ class EosDesigns(EosDesignsRootModel):
                    List of IPv6 prefixes to configure as static routes towards the OOB IPv6 Management interface
                    gateway.
                    Replaces the default route.
-                   Ignored when
-                   'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true' and
-                   'ipv6_mgmt_ip'
-                   under node config is set to 'auto-config', since router
-                   advertisements are expected to provide the
-                   gateway and default route.
+                   This setting is ignored when the OOB management interface is
+                   configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                   Advertisements.
 
 
                    Subclass of AvdList with `str` items.
@@ -129407,12 +129530,9 @@ class EosDesigns(EosDesignsRootModel):
                    OOB Management interface gateway in IPv6 format.
                    Used as next-hop for default gateway or static
                    routes defined under 'ipv6_mgmt_destination_networks'.
-                   Ignored when
-                   'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true' and
-                   'ipv6_mgmt_ip'
-                   under node config is set to 'auto-config', since router
-                   advertisements are expected to provide the
-                   gateway and default route.
+                   This setting is ignored when the OOB
+                   management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default
+                   route from Router Advertisements.
                 ipv6_prefix_list_catalog:
                    IPv6 prefix-list catalog.
                    Entries are only rendered when explicitly referenced by
@@ -129488,18 +129608,16 @@ class EosDesigns(EosDesignsRootModel):
                 mgmt_destination_networks:
                    List of IPv4 prefixes to configure as static routes towards the OOB Management interface gateway.
                    Replaces the default route.
-                   This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                   'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                   provide the default route.
+                   This setting is ignored when the OOB management interface is configured
+                   for DHCP and to accept the default route from DHCP.
 
                    Subclass of AvdList with `str` items.
                 mgmt_gateway:
                    OOB Management interface gateway in IPv4 format.
                    Used as next-hop for default gateway or static
                    routes defined under 'mgmt_destination_networks'.
-                   This setting is ignored when 'mgmt_ip' is set to
-                   'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP
-                   server will provide the gateway.
+                   This setting is ignored when the OOB management
+                   interface is configured for DHCP and to accept the default route from DHCP.
                 mgmt_interface: OOB Management interface.
                 mgmt_interface_description: Management interface description.
                 mgmt_interface_settings:

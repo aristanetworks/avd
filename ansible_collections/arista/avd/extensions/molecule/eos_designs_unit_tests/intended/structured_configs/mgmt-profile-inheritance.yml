@@ -26,8 +26,7 @@ management_interfaces:
   vrf: INHERITED_OOB
   ip_address: 192.0.2.11/24
   ipv6_enable: true
-  ipv6_addresses:
-  - 2001:db8::11/64
+  ipv6_address_auto_config: true
   type: oob
   gateway: 192.0.2.1
   ipv6_gateway: 2001:db8::1

@@ -8,12 +8,22 @@ mgmt_interface_settings_profiles:
     vrf: PROFILE_ONLY_OOB
     vrf_routing: true
     shutdown: true
+    ipv4:
+      default_dhcp: true
+      dhcp_accept_default_route: true
+    ipv6:
+      default_auto_config: true
+      auto_config_accept_default_route: true
     lldp:
       transmit: false
       receive: false
       ztp_vlan: 84
   - profile: common
     vrf: INHERITED_OOB
+    ipv4:
+      default_dhcp: true
+    ipv6:
+      default_auto_config: true
     lldp:
       transmit: false
       receive: false
@@ -21,19 +31,20 @@ mgmt_interface_settings_profiles:
     parent_profile: common
     interface: Management2
     vrf_routing: false
+    ipv6:
+      auto_config_accept_default_route: false
     lldp:
       receive: true
 
 devices:
-  # Every management interface setting comes from the selected profile.
+  # The profile supplies every management interface setting, including DHCP, SLAAC, and learned default routes.
   - name: mgmt-profile-all-settings
-    mgmt_ip: 192.0.2.10/24
     mgmt_interface_settings_profile: all_settings
 
 l2leaf:
   nodes:
-    # The node combines global, parent, and child settings, including per-field LLDP inheritance.
+    # The node combines global, parent, and child settings. Its static IPv4 address overrides inherited DHCP.
+    # The child inherits SLAAC from the parent but elects to keep the static IPv6 default route.
     - name: mgmt-profile-inheritance
       mgmt_ip: 192.0.2.11/24
-      ipv6_mgmt_ip: 2001:db8::11/64
       mgmt_interface_settings_profile: leaf

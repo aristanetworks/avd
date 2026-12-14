@@ -1,0 +1,16 @@
+---
+# Test SLAAC fallback addressing without IPv4 and its use by management protocols.
+type: l2leaf
+mgmt_interface_settings:
+  ipv6:
+    default_auto_config: true
+
+ntp_settings:
+  server_vrf: use_mgmt_interface_vrf
+  servers:
+    - name: 2001:db8::123
+
+l2leaf:
+  nodes:
+    - name: mgmt-interface-settings-slaac-only
+      id: 202

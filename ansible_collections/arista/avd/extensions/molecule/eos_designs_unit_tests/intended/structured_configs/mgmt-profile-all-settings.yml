@@ -11,8 +11,16 @@ management_interfaces:
   description: Profile-only OOB management
   shutdown: true
   vrf: PROFILE_ONLY_OOB
-  ip_address: 192.0.2.10/24
+  ip_address: dhcp
+  ipv6_enable: true
+  ipv6_address_auto_config: true
+  ipv6_nd:
+    ra:
+      rx_accept:
+        default_route: true
+        route_preference: true
   type: oob
+  dhcp_client_accept_default_route: true
   lldp:
     transmit: false
     receive: false
@@ -30,3 +38,4 @@ vlan_internal_order:
 vrfs:
 - name: PROFILE_ONLY_OOB
   ip_routing: true
+  ipv6_routing: true
