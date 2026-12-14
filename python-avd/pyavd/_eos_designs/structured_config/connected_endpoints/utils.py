@@ -419,12 +419,13 @@ class UtilsMixin(Protocol):
             return
 
         if adapter.mode != "trunk":
-            msg = f"'vlan_tags' requires 'mode: trunk'. Found 'mode: {adapter.mode}' under '{adapter._internal_data.context}'."
-            raise AristaAvdInvalidInputsError(msg)
+            mode_msg = f"Found 'mode: {adapter.mode}'" if adapter.mode is not None else "'mode' is not set"
+            msg = f"'vlan_tags' requires 'mode: trunk'. {mode_msg} under '{adapter._internal_data.context}'."
+            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
 
         if adapter.vlans in ["all", "defined_vlans", "none"]:
             msg = f"'vlan_tags' cannot be combined with 'vlans: {adapter.vlans}'. Found under '{adapter._internal_data.context}'."
-            raise AristaAvdInvalidInputsError(msg)
+            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
 
     def _get_adapter_vlans_from_vlan_tags(
         self: AvdStructuredConfigConnectedEndpointsProtocol,
@@ -442,7 +443,7 @@ class UtilsMixin(Protocol):
         tagged_vlans = self.shared_utils.get_vlans_from_vlan_tags(adapter.vlan_tags).intersection(self.shared_utils.accepted_vlans)
         if not tagged_vlans:
             msg = f"No VLANs configured on this device match 'vlan_tags: [{', '.join(adapter.vlan_tags)}]'. Found under '{adapter._internal_data.context}'."
-            raise AristaAvdInvalidInputsError(msg)
+            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
 
         vlans = {int(vlan) for vlan in range_expand(adapter.vlans)} if adapter.vlans else set()
         vlans.update(tagged_vlans)
