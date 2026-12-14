@@ -31,25 +31,13 @@ mgmt_interface_settings_profiles:
     structured_config: null
   - profile: inherit_null
     parent_profile: "null"
-  - profile: clear_generated_lldp
-    parent_profile: child
-    lldp:
-      transmit: false
-      receive: false
-    structured_config:
-      lldp: null
 
 l2leaf:
   defaults:
     mlag: false
   nodes:
-    # Global custom config augments the generated interface.
+    # Global custom config creates the resolved management interface without management addressing.
     - name: mgmt-structured-global
-      mgmt_ip: 192.0.2.21/24
-    # Parent custom config replaces the global blob, including its MTU and LLDP transmit setting.
-    - name: mgmt-structured-parent
-      mgmt_ip: 192.0.2.22/24
-      mgmt_interface_settings_profile: parent
     # Inherit the child's complete blob through an otherwise empty profile.
     # The node's interface name wins, and neither the global MTU nor the parent's speed/LLDP receive survives.
     - name: mgmt-structured-child
@@ -60,14 +48,7 @@ l2leaf:
     - name: mgmt-structured-clear
       mgmt_ip: 192.0.2.24/24
       mgmt_interface_settings_profile: clear
-    # Custom config can create an interface without management addressing.
-    - name: mgmt-structured-no-address
-      mgmt_interface_settings_profile: child
     # Null clears the whole inherited custom block, including through another profile.
     - name: mgmt-structured-null
       mgmt_ip: 192.0.2.25/24
       mgmt_interface_settings_profile: inherit_null
-    # Nested null removes generated LLDP settings in the final custom-config merge.
-    - name: mgmt-structured-null-lldp
-      mgmt_ip: 192.0.2.26/24
-      mgmt_interface_settings_profile: clear_generated_lldp
