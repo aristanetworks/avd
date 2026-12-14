@@ -381,6 +381,7 @@ class RouterBgpMixin(Protocol):
                     key=["evpn_gateway", "all_active_multihoming"],
                     new_key="d_path",
                     conflict=True,
+                    conflict_context=None,
                 )
 
             # Use OR to select from whichever model is defined

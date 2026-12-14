@@ -84,8 +84,8 @@ class MgmtMixin(Protocol):
 
     @cached_property
     def mgmt_vrf_routing(self: SharedUtilsProtocol) -> bool:
-        if self.mgmt_interface_settings._get_defined_attr("vrf_routing"):
-            return self.mgmt_interface_settings.vrf_routing
+        if (vrf_routing := self.mgmt_interface_settings._get("vrf_routing")) is not None:
+            return vrf_routing
         return self.inputs.mgmt_vrf_routing
 
     @cached_property

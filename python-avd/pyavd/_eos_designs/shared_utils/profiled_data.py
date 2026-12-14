@@ -6,7 +6,7 @@ from __future__ import annotations
 from functools import cached_property
 from typing import TYPE_CHECKING, Protocol
 
-from pyavd._errors import AristaAvdInvalidInputsError
+from pyavd._errors import AristaAvdInvalidInputsError, AvdDeprecationWarning
 from pyavd._utils.profiles import resolve_profile
 
 if TYPE_CHECKING:
@@ -51,15 +51,26 @@ class ProfiledDataMixin(Protocol):
     @cached_property
     def mgmt_interface_settings(self: SharedUtilsProtocol) -> EosDesigns.MgmtInterfaceSettings:
         """Return the global OOB management interface settings with the selected profile applied."""
-        if not self.node_config.mgmt_interface_settings_profile:
+        if not (profile_name := self.node_config.mgmt_interface_settings_profile):
             return self.inputs.mgmt_interface_settings
 
-        return resolve_profile(
+        settings = resolve_profile(
             self.inputs.mgmt_interface_settings,
             self.inputs.mgmt_interface_settings_profiles,
-            self.node_config.mgmt_interface_settings_profile,
+            profile_name,
             target_name="mgmt_interface_settings",
         )
+
+        # The schema checks conflicts with the global settings. Check the selected profile after inheritance is resolved.
+        if self.inputs._get("mgmt_vrf_routing") is not None and settings._get("vrf_routing") is not None:
+            raise AvdDeprecationWarning(
+                key=["mgmt_vrf_routing"],
+                new_key="mgmt_interface_settings.vrf_routing",
+                conflict=True,
+                conflict_context=f"The selected management interface settings profile is '{profile_name}'.",
+            )
+
+        return settings
 
     @cached_property
     def ntp_settings(self: SharedUtilsProtocol) -> EosDesigns.NtpSettings:

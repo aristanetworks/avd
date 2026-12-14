@@ -116,6 +116,9 @@ class AvdDeprecationWarning(AristaAvdError, DeprecationWarning):  # noqa: N818
         *,
         removed: bool = False,
         conflict: bool = False,
+        conflict_context: str | None = (
+            "This usually happens when a data model has been updated and custom structured configuration still uses the old model."
+        ),
     ) -> None:
         messages = []
         self.path = json_path_to_string(key)
@@ -129,9 +132,10 @@ class AvdDeprecationWarning(AristaAvdError, DeprecationWarning):  # noqa: N818
         elif conflict and new_key:
             self.new_key_path = ".".join(item for item in [json_path_to_string(key[:-1]), new_key] if item)
             messages.append(
-                f"The input data model '{self.path}' is deprecated and cannot be used in conjunction with the new data model '{self.new_key_path}'. "
-                "This usually happens when a data model has been updated and custom structured configuration still uses the old model."
+                f"The input data model '{self.path}' is deprecated and cannot be used in conjunction with the new data model '{self.new_key_path}'."
             )
+            if conflict_context:
+                messages.append(conflict_context)
         else:
             messages.append(f"The input data model '{self.path}' is deprecated.")
 

@@ -531,6 +531,7 @@ class AvdStructuredConfigBaseProtocol(
                 key=["source_interfaces.ssh_client"],
                 new_key="ssh_settings.client_vrfs",
                 conflict=True,
+                conflict_context=None,
             )
 
         if self.inputs.ssh_settings.client_vrfs:
