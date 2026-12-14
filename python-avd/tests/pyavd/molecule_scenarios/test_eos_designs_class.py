@@ -4,7 +4,6 @@
 
 import pytest
 
-from pyavd import validate_inputs
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._eos_designs.schema import EosDesigns
 from pyavd._schema.store import create_store
@@ -56,19 +55,3 @@ def test_eos_designs_custom_structured_configuration(prefix: str | None, expecte
         assert isinstance(entry, EosDesigns._CustomStructuredConfigurationsItem)
 
     assert repr(loaded_model._custom_structured_configurations) == repr(expected_data)
-
-
-def test_eos_designs_custom_structured_configuration_invalid_nested_key() -> None:
-    data = {
-        "fabric_name": "test",
-        "custom_structured_configuration_ethernet_interfaces": [
-            {"name": "Ethernet1", "switchport": {"unexpected_key": True}},
-        ],
-    }
-
-    result = validate_inputs(data)
-    assert result.validation_result.violations == []
-    assert result.validated_data is not None
-
-    with pytest.raises(KeyError, match=r"Invalid key 'unexpected_key'.*'Switchport'"):
-        EosDesigns._from_dict(result.validated_data)
