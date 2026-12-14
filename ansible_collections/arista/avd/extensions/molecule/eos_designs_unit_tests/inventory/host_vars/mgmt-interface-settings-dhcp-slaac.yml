@@ -22,3 +22,7 @@ l2leaf:
   nodes:
     - name: mgmt-interface-settings-dhcp-slaac
       id: 201
+      # TODO: As part of #7728, reject empty mgmt_ip and ipv6_mgmt_ip values
+      # with min_length: 1 in the schema and remove this compatibility coverage.
+      mgmt_ip: ""
+      ipv6_mgmt_ip: ""

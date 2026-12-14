@@ -80,18 +80,14 @@ class MgmtMixin(Protocol):
 
         Returns an IPv4 address, or "dhcp", or None if not configured
         """
-        # TODO: There's inconsistent behaviour in terms of validating `mgmt_ip`
-        #       Ideally it should be `if self.node_config.mgmt_ip`, but it would break
-        #       `digital_twin_containerlab_negative_tests` due to it setting `mgmt_ip: ''`, which
-        #       existing code handles as a valid IP in multiple places, resulting in the different
-        #       error assertions. That should be fixed separately
-        if self.node_config.mgmt_ip is not None:
+        if self.node_config.mgmt_ip:
             return self.node_config.mgmt_ip
 
         if self.inputs.mgmt_interface_settings.ipv4.default_dhcp:
             return "dhcp"
 
-        return None
+        # Both address helpers preserve the original value when fallback is disabled for compatibility with legacy consumers (#7728).
+        return self.node_config.mgmt_ip
 
     @cached_property
     def oob_mgmt_ip(self: SharedUtilsProtocol) -> str | None:
@@ -118,7 +114,7 @@ class MgmtMixin(Protocol):
         if self.inputs.mgmt_interface_settings.ipv6.default_auto_config:
             return "auto-config"
 
-        return None
+        return self.node_config.ipv6_mgmt_ip
 
     @cached_property
     def mgmt_ip_dhcp_accept_default_route(self: SharedUtilsProtocol) -> bool:
@@ -169,7 +165,7 @@ class MgmtMixin(Protocol):
         """
         default_mgmt_method = self.inputs.default_mgmt_method
         if default_mgmt_method == "oob":
-            if not self.oob_mgmt_ip and not self.ipv6_mgmt_ip:
+            if self.oob_mgmt_ip is None and self.ipv6_mgmt_ip is None:
                 msg = (
                     "'default_mgmt_method: oob' requires IPv4 or IPv6 management addressing. "
                     "Configure a static management address or enable DHCP/SLAAC through 'mgmt_interface_settings'."
