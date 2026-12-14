@@ -103,7 +103,7 @@ class NodeTypeMixin(Protocol):
         and <node_type_key>.<defaults | node_groups.<> | nodes.<> >.evpn_services_l2_only.
         """
         # network_services_l3 override based on evpn_services_l2_only
-        if self.vtep and self.node_config.evpn_services_l2_only:
+        if (self.vtep or self.is_wan_router) and self.node_config.evpn_services_l2_only:
             return False
         return self.node_type_key_data.network_services.l3
 
