@@ -418,10 +418,6 @@ class UtilsMixin(Protocol):
         if not adapter.vlan_tags:
             return
 
-        if any(tag is None for tag in adapter.vlan_tags):
-            msg = f"'vlan_tags' items must be non-null strings. Found under '{adapter._internal_data.context}'."
-            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
-
         if adapter.mode != "trunk":
             mode_msg = f"Found 'mode: {adapter.mode}'" if adapter.mode is not None else "'mode' is not set"
             msg = f"'vlan_tags' requires 'mode: trunk'. {mode_msg} under '{adapter._internal_data.context}'."
@@ -429,6 +425,14 @@ class UtilsMixin(Protocol):
 
         if adapter.vlans in ["all", "defined_vlans", "none"]:
             msg = f"'vlan_tags' cannot be combined with 'vlans: {adapter.vlans}'. Found under '{adapter._internal_data.context}'."
+            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+
+        if adapter.subinterfaces:
+            msg = f"'vlan_tags' cannot be combined with 'subinterfaces'. Found under '{adapter._internal_data.context}'."
+            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+
+        if adapter.port_channel.subinterfaces:
+            msg = f"'vlan_tags' cannot be combined with 'port_channel.subinterfaces'. Found under '{adapter._internal_data.context}'."
             raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
 
     def _get_adapter_vlans_from_vlan_tags(
