@@ -53,6 +53,8 @@ Renovate also refreshes the locks within their manifest constraints and configur
 
 These locks record selected CI environments, not every dependency used anywhere in CI.
 Milestone and minimum-dependency tests deliberately resolve dynamically.
-Build isolation and additional environments created by tools such as ansible-test and pre-commit do not inherit these locks.
+For ansible-test, locks pin the initial controller environment. `--requirements` uses pip to install test dependencies
+outside the lock and may modify that environment; the complete test environment is therefore not reproducible from the lock alone.
+Build isolation and separate environments created by ansible-test and pre-commit also do not inherit these locks.
 Other workflows, Ansible Galaxy collections, container contents, and runner/bootstrap tools have their own dependency policies.
 A pinned tool or action revision is not a lock of its transitive dependencies.
