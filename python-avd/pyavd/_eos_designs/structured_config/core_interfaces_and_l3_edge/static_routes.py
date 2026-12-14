@@ -36,6 +36,6 @@ class StaticRoutesMixin(Protocol):
                 EosCliConfigGen.StaticRoutesItem(
                     prefix=f"{peer_source_ip}/32",
                     next_hop=crypto_peer_ip,
-                    name=f"Tunnel endpoint {p2p_link_data['peer']}",
+                    name=f"TUNNEL_ENDPOINT_{p2p_link_data['peer']}",
                 ),
             )

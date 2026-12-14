@@ -7,6 +7,8 @@ from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._eos_designs.structured_config.structured_config_generator import structured_config_contributor
+from pyavd._utils.format_string import AvdStringFormatter
+from pyavd._utils.strip_empties import strip_null_from_data
 
 if TYPE_CHECKING:
     from . import AvdStructuredConfigCoreInterfacesAndL3EdgeProtocol
@@ -45,6 +47,7 @@ class TunnelInterfacesMixin(Protocol):
         """Build the structured config for a single tunnel interface."""
         tunnel_interface = EosCliConfigGen.TunnelInterfacesItem(
             name=p2p_link_data["interface"],
+            description=self._p2p_link_tunnel_description(p2p_link_data) or None,
             shutdown=False,
             mtu=self.shared_utils.get_interface_mtu(p2p_link_data["interface"], p2p_link._get("mtu", self.shared_utils.p2p_uplinks_mtu)),
             tunnel_mode=p2p_link_data["tunnel_mode"],
@@ -75,3 +78,18 @@ class TunnelInterfacesMixin(Protocol):
         self._apply_underlay_mpls_config(p2p_link, tunnel_interface)
 
         return tunnel_interface
+
+    def _p2p_link_tunnel_description(self: AvdStructuredConfigCoreInterfacesAndL3EdgeProtocol, p2p_link_data: dict) -> str:
+        """Build description for a tunnel interface from p2p_link descriptions or default template."""
+        if (description := p2p_link_data.get("description")) is not None:
+            return AvdStringFormatter().format(
+                description,
+                **strip_null_from_data(
+                    {
+                        "interface": p2p_link_data["interface"],
+                        "peer": p2p_link_data["peer"],
+                        "peer_interface": p2p_link_data["peer_interface"],
+                    }
+                ),
+            )
+        return f"P2P_TUNNEL_TO_{p2p_link_data['peer'].upper()}_{p2p_link_data['peer_interface']}"

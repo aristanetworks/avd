@@ -6443,10 +6443,12 @@ class EosDesigns(EosDesignsRootModel):
                 source_ip_pool: str | None
                 """
                 Name of an IP pool defined under `p2p_links_ip_pools`.
-                A subnet (of size `prefix_size`, default
-                `/31`) will be taken from the pool per P2P link to assign source IPs.
-                Requires `id` to be set on the
-                P2P link.
+                A single subnet (of size `prefix_size`,
+                default `/31`) will be taken from the pool per P2P link and shared by both nodes (directly connected
+                source interfaces; no static route is generated).
+                For crypto/WAN topologies where each node uses a
+                separate source subnet, configure `source_ips` instead.
+                Requires `id` to be set on the P2P link.
                 """
                 ipsec_profile: str | None
                 """IPsec profile name. Only used when mode is 'ipsec'."""
@@ -6492,10 +6494,12 @@ class EosDesigns(EosDesignsRootModel):
                                Subclass of AvdList with `str` items.
                             source_ip_pool:
                                Name of an IP pool defined under `p2p_links_ip_pools`.
-                               A subnet (of size `prefix_size`, default
-                               `/31`) will be taken from the pool per P2P link to assign source IPs.
-                               Requires `id` to be set on the
-                               P2P link.
+                               A single subnet (of size `prefix_size`,
+                               default `/31`) will be taken from the pool per P2P link and shared by both nodes (directly connected
+                               source interfaces; no static route is generated).
+                               For crypto/WAN topologies where each node uses a
+                               separate source subnet, configure `source_ips` instead.
+                               Requires `id` to be set on the P2P link.
                             ipsec_profile: IPsec profile name. Only used when mode is 'ipsec'.
                             path_mtu_discovery: Enable Path MTU Discovery on the tunnel.
 
@@ -7384,10 +7388,12 @@ class EosDesigns(EosDesignsRootModel):
                 source_ip_pool: str | None
                 """
                 Name of an IP pool defined under `p2p_links_ip_pools`.
-                A subnet (of size `prefix_size`, default
-                `/31`) will be taken from the pool per P2P link to assign source IPs.
-                Requires `id` to be set on the
-                P2P link.
+                A single subnet (of size `prefix_size`,
+                default `/31`) will be taken from the pool per P2P link and shared by both nodes (directly connected
+                source interfaces; no static route is generated).
+                For crypto/WAN topologies where each node uses a
+                separate source subnet, configure `source_ips` instead.
+                Requires `id` to be set on the P2P link.
                 """
                 ipsec_profile: str | None
                 """IPsec profile name. Only used when mode is 'ipsec'."""
@@ -7433,10 +7439,12 @@ class EosDesigns(EosDesignsRootModel):
                                Subclass of AvdList with `str` items.
                             source_ip_pool:
                                Name of an IP pool defined under `p2p_links_ip_pools`.
-                               A subnet (of size `prefix_size`, default
-                               `/31`) will be taken from the pool per P2P link to assign source IPs.
-                               Requires `id` to be set on the
-                               P2P link.
+                               A single subnet (of size `prefix_size`,
+                               default `/31`) will be taken from the pool per P2P link and shared by both nodes (directly connected
+                               source interfaces; no static route is generated).
+                               For crypto/WAN topologies where each node uses a
+                               separate source subnet, configure `source_ips` instead.
+                               Requires `id` to be set on the P2P link.
                             ipsec_profile: IPsec profile name. Only used when mode is 'ipsec'.
                             path_mtu_discovery: Enable Path MTU Discovery on the tunnel.
 
@@ -28554,10 +28562,12 @@ class EosDesigns(EosDesignsRootModel):
                 source_ip_pool: str | None
                 """
                 Name of an IP pool defined under `p2p_links_ip_pools`.
-                A subnet (of size `prefix_size`, default
-                `/31`) will be taken from the pool per P2P link to assign source IPs.
-                Requires `id` to be set on the
-                P2P link.
+                A single subnet (of size `prefix_size`,
+                default `/31`) will be taken from the pool per P2P link and shared by both nodes (directly connected
+                source interfaces; no static route is generated).
+                For crypto/WAN topologies where each node uses a
+                separate source subnet, configure `source_ips` instead.
+                Requires `id` to be set on the P2P link.
                 """
                 ipsec_profile: str | None
                 """IPsec profile name. Only used when mode is 'ipsec'."""
@@ -28603,10 +28613,12 @@ class EosDesigns(EosDesignsRootModel):
                                Subclass of AvdList with `str` items.
                             source_ip_pool:
                                Name of an IP pool defined under `p2p_links_ip_pools`.
-                               A subnet (of size `prefix_size`, default
-                               `/31`) will be taken from the pool per P2P link to assign source IPs.
-                               Requires `id` to be set on the
-                               P2P link.
+                               A single subnet (of size `prefix_size`,
+                               default `/31`) will be taken from the pool per P2P link and shared by both nodes (directly connected
+                               source interfaces; no static route is generated).
+                               For crypto/WAN topologies where each node uses a
+                               separate source subnet, configure `source_ips` instead.
+                               Requires `id` to be set on the P2P link.
                             ipsec_profile: IPsec profile name. Only used when mode is 'ipsec'.
                             path_mtu_discovery: Enable Path MTU Discovery on the tunnel.
 
@@ -29495,10 +29507,12 @@ class EosDesigns(EosDesignsRootModel):
                 source_ip_pool: str | None
                 """
                 Name of an IP pool defined under `p2p_links_ip_pools`.
-                A subnet (of size `prefix_size`, default
-                `/31`) will be taken from the pool per P2P link to assign source IPs.
-                Requires `id` to be set on the
-                P2P link.
+                A single subnet (of size `prefix_size`,
+                default `/31`) will be taken from the pool per P2P link and shared by both nodes (directly connected
+                source interfaces; no static route is generated).
+                For crypto/WAN topologies where each node uses a
+                separate source subnet, configure `source_ips` instead.
+                Requires `id` to be set on the P2P link.
                 """
                 ipsec_profile: str | None
                 """IPsec profile name. Only used when mode is 'ipsec'."""
@@ -29544,10 +29558,12 @@ class EosDesigns(EosDesignsRootModel):
                                Subclass of AvdList with `str` items.
                             source_ip_pool:
                                Name of an IP pool defined under `p2p_links_ip_pools`.
-                               A subnet (of size `prefix_size`, default
-                               `/31`) will be taken from the pool per P2P link to assign source IPs.
-                               Requires `id` to be set on the
-                               P2P link.
+                               A single subnet (of size `prefix_size`,
+                               default `/31`) will be taken from the pool per P2P link and shared by both nodes (directly connected
+                               source interfaces; no static route is generated).
+                               For crypto/WAN topologies where each node uses a
+                               separate source subnet, configure `source_ips` instead.
+                               Requires `id` to be set on the P2P link.
                             ipsec_profile: IPsec profile name. Only used when mode is 'ipsec'.
                             path_mtu_discovery: Enable Path MTU Discovery on the tunnel.
 

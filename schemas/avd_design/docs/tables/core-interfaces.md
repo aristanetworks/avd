@@ -33,7 +33,7 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;as</samp>](## "core_interfaces.p2p_links_profiles.[].as") | List, items: String |  |  |  | AS numbers for BGP.<br>Required with bgp peering.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "core_interfaces.p2p_links_profiles.[].as.[]") | String |  |  |  | The values can be like ["node_a_as", "node_b_as"]. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;descriptions</samp>](## "core_interfaces.p2p_links_profiles.[].descriptions") | List, items: String |  |  | Min Length: 2<br>Max Length: 2 | Interface descriptions. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "core_interfaces.p2p_links_profiles.[].descriptions.[]") | String |  |  |  | Description or description template to be used on the ethernet interface.<br>This can be a template using the AVD string formatter syntax: https://avd.arista.com/stable/ansible_collections/arista/avd/roles/eos_designs/docs/how-to/custom-descriptions-names.html#avd-string-formatter-syntax.<br>The available template fields are:<br>  - `peer`: The name of the peer.<br>  - `interface`: The local interface name.<br>  - `peer_interface`: The interface on the peer.<br><br>The default description is set by `default_underlay_p2p_ethernet_description`.<br>By default the description is templated from the name and interface of the peer. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "core_interfaces.p2p_links_profiles.[].descriptions.[]") | String |  |  |  | Description or description template to be used on the ethernet or tunnel interface.<br>This can be a template using the AVD string formatter syntax: https://avd.arista.com/stable/ansible_collections/arista/avd/roles/eos_designs/docs/how-to/custom-descriptions-names.html#avd-string-formatter-syntax.<br>The available template fields are:<br>  - `peer`: The name of the peer.<br>  - `interface`: The local interface name.<br>  - `peer_interface`: The interface on the peer.<br><br>The default description is set by `default_underlay_p2p_ethernet_description`.<br>By default the description is templated from the name and interface of the peer. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;include_in_underlay_protocol</samp>](## "core_interfaces.p2p_links_profiles.[].include_in_underlay_protocol") | Boolean |  | `True` |  | Add this interface to the underlay routing protocols.<br>This is currently not supported when IPv6 addresses are used. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;use_underlay_ospf_authentication</samp>](## "core_interfaces.p2p_links_profiles.[].use_underlay_ospf_authentication") | Boolean |  | `False` |  | Enable OSPF authentication on this P2P link when underlay is OSPF.<br>Requires `include_in_underlay_protocol: true` and global setting `underlay_ospf_authentication.enabled: true`.<br>When enabled, the message digest keys defined under `underlay_ospf_authentication.message_digest_keys` are applied to the interface. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;isis_hello_padding</samp>](## "core_interfaces.p2p_links_profiles.[].isis_hello_padding") | Boolean |  | `True` |  |  |
@@ -80,7 +80,7 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "core_interfaces.p2p_links_profiles.[].tunnel.source_interfaces.[]") | String |  |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;source_ips</samp>](## "core_interfaces.p2p_links_profiles.[].tunnel.source_ips") | List, items: String |  |  | Min Length: 2<br>Max Length: 2 | IPv4 addresses on the source interfaces, one per node.<br>The tunnel destination is automatically derived from the peer's source IP (without mask).<br>When the peer's source IP is outside the local source subnet, the static route next-hop is derived from the local subnet's peer address (e.g., 10.0.0.1 for 10.0.0.0/31; supports /30 and /31 subnets).<br>Not required when `source_ip_pool` is set. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "core_interfaces.p2p_links_profiles.[].tunnel.source_ips.[]") | String |  |  |  | IPv4 address with mask (e.g., 10.0.0.0/31). |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;source_ip_pool</samp>](## "core_interfaces.p2p_links_profiles.[].tunnel.source_ip_pool") | String |  |  |  | Name of an IP pool defined under `p2p_links_ip_pools`.<br>A subnet (of size `prefix_size`, default `/31`) will be taken from the pool per P2P link to assign source IPs.<br>Requires `id` to be set on the P2P link. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;source_ip_pool</samp>](## "core_interfaces.p2p_links_profiles.[].tunnel.source_ip_pool") | String |  |  |  | Name of an IP pool defined under `p2p_links_ip_pools`.<br>A single subnet (of size `prefix_size`, default `/31`) will be taken from the pool per P2P link and shared by both nodes (directly connected source interfaces; no static route is generated).<br>For crypto/WAN topologies where each node uses a separate source subnet, configure `source_ips` instead.<br>Requires `id` to be set on the P2P link. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipsec_profile</samp>](## "core_interfaces.p2p_links_profiles.[].tunnel.ipsec_profile") | String |  |  |  | IPsec profile name. Only used when mode is 'ipsec'. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;path_mtu_discovery</samp>](## "core_interfaces.p2p_links_profiles.[].tunnel.path_mtu_discovery") | Boolean |  |  |  | Enable Path MTU Discovery on the tunnel. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;tunnel_structured_config</samp>](## "core_interfaces.p2p_links_profiles.[].tunnel_structured_config") | Dictionary |  |  |  | Custom structured config for the tunnel interface. |
@@ -107,7 +107,7 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;as</samp>](## "core_interfaces.p2p_links.[].as") | List, items: String |  |  |  | AS numbers for BGP.<br>Required with bgp peering.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "core_interfaces.p2p_links.[].as.[]") | String |  |  |  | The values can be like ["node_a_as", "node_b_as"]. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;descriptions</samp>](## "core_interfaces.p2p_links.[].descriptions") | List, items: String |  |  | Min Length: 2<br>Max Length: 2 | Interface descriptions. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "core_interfaces.p2p_links.[].descriptions.[]") | String |  |  |  | Description or description template to be used on the ethernet interface.<br>This can be a template using the AVD string formatter syntax: https://avd.arista.com/stable/ansible_collections/arista/avd/roles/eos_designs/docs/how-to/custom-descriptions-names.html#avd-string-formatter-syntax.<br>The available template fields are:<br>  - `peer`: The name of the peer.<br>  - `interface`: The local interface name.<br>  - `peer_interface`: The interface on the peer.<br><br>The default description is set by `default_underlay_p2p_ethernet_description`.<br>By default the description is templated from the name and interface of the peer. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "core_interfaces.p2p_links.[].descriptions.[]") | String |  |  |  | Description or description template to be used on the ethernet or tunnel interface.<br>This can be a template using the AVD string formatter syntax: https://avd.arista.com/stable/ansible_collections/arista/avd/roles/eos_designs/docs/how-to/custom-descriptions-names.html#avd-string-formatter-syntax.<br>The available template fields are:<br>  - `peer`: The name of the peer.<br>  - `interface`: The local interface name.<br>  - `peer_interface`: The interface on the peer.<br><br>The default description is set by `default_underlay_p2p_ethernet_description`.<br>By default the description is templated from the name and interface of the peer. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;include_in_underlay_protocol</samp>](## "core_interfaces.p2p_links.[].include_in_underlay_protocol") | Boolean |  | `True` |  | Add this interface to the underlay routing protocols.<br>This is currently not supported when IPv6 addresses are used. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;use_underlay_ospf_authentication</samp>](## "core_interfaces.p2p_links.[].use_underlay_ospf_authentication") | Boolean |  | `False` |  | Enable OSPF authentication on this P2P link when underlay is OSPF.<br>Requires `include_in_underlay_protocol: true` and global setting `underlay_ospf_authentication.enabled: true`.<br>When enabled, the message digest keys defined under `underlay_ospf_authentication.message_digest_keys` are applied to the interface. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;isis_hello_padding</samp>](## "core_interfaces.p2p_links.[].isis_hello_padding") | Boolean |  | `True` |  |  |
@@ -154,7 +154,7 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "core_interfaces.p2p_links.[].tunnel.source_interfaces.[]") | String |  |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;source_ips</samp>](## "core_interfaces.p2p_links.[].tunnel.source_ips") | List, items: String |  |  | Min Length: 2<br>Max Length: 2 | IPv4 addresses on the source interfaces, one per node.<br>The tunnel destination is automatically derived from the peer's source IP (without mask).<br>When the peer's source IP is outside the local source subnet, the static route next-hop is derived from the local subnet's peer address (e.g., 10.0.0.1 for 10.0.0.0/31; supports /30 and /31 subnets).<br>Not required when `source_ip_pool` is set. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "core_interfaces.p2p_links.[].tunnel.source_ips.[]") | String |  |  |  | IPv4 address with mask (e.g., 10.0.0.0/31). |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;source_ip_pool</samp>](## "core_interfaces.p2p_links.[].tunnel.source_ip_pool") | String |  |  |  | Name of an IP pool defined under `p2p_links_ip_pools`.<br>A subnet (of size `prefix_size`, default `/31`) will be taken from the pool per P2P link to assign source IPs.<br>Requires `id` to be set on the P2P link. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;source_ip_pool</samp>](## "core_interfaces.p2p_links.[].tunnel.source_ip_pool") | String |  |  |  | Name of an IP pool defined under `p2p_links_ip_pools`.<br>A single subnet (of size `prefix_size`, default `/31`) will be taken from the pool per P2P link and shared by both nodes (directly connected source interfaces; no static route is generated).<br>For crypto/WAN topologies where each node uses a separate source subnet, configure `source_ips` instead.<br>Requires `id` to be set on the P2P link. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipsec_profile</samp>](## "core_interfaces.p2p_links.[].tunnel.ipsec_profile") | String |  |  |  | IPsec profile name. Only used when mode is 'ipsec'. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;path_mtu_discovery</samp>](## "core_interfaces.p2p_links.[].tunnel.path_mtu_discovery") | Boolean |  |  |  | Enable Path MTU Discovery on the tunnel. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;tunnel_structured_config</samp>](## "core_interfaces.p2p_links.[].tunnel_structured_config") | Dictionary |  |  |  | Custom structured config for the tunnel interface. |
@@ -243,7 +243,7 @@
           # Interface descriptions.
           descriptions: # 2-2 items
 
-              # Description or description template to be used on the ethernet interface.
+              # Description or description template to be used on the ethernet or tunnel interface.
               # This can be a template using the AVD string formatter syntax: https://avd.arista.com/stable/ansible_collections/arista/avd/roles/eos_designs/docs/how-to/custom-descriptions-names.html#avd-string-formatter-syntax.
               # The available template fields are:
               #   - `peer`: The name of the peer.
@@ -410,7 +410,8 @@
               - <str>
 
             # Name of an IP pool defined under `p2p_links_ip_pools`.
-            # A subnet (of size `prefix_size`, default `/31`) will be taken from the pool per P2P link to assign source IPs.
+            # A single subnet (of size `prefix_size`, default `/31`) will be taken from the pool per P2P link and shared by both nodes (directly connected source interfaces; no static route is generated).
+            # For crypto/WAN topologies where each node uses a separate source subnet, configure `source_ips` instead.
             # Requires `id` to be set on the P2P link.
             source_ip_pool: <str>
 
@@ -488,7 +489,7 @@
           # Interface descriptions.
           descriptions: # 2-2 items
 
-              # Description or description template to be used on the ethernet interface.
+              # Description or description template to be used on the ethernet or tunnel interface.
               # This can be a template using the AVD string formatter syntax: https://avd.arista.com/stable/ansible_collections/arista/avd/roles/eos_designs/docs/how-to/custom-descriptions-names.html#avd-string-formatter-syntax.
               # The available template fields are:
               #   - `peer`: The name of the peer.
@@ -655,7 +656,8 @@
               - <str>
 
             # Name of an IP pool defined under `p2p_links_ip_pools`.
-            # A subnet (of size `prefix_size`, default `/31`) will be taken from the pool per P2P link to assign source IPs.
+            # A single subnet (of size `prefix_size`, default `/31`) will be taken from the pool per P2P link and shared by both nodes (directly connected source interfaces; no static route is generated).
+            # For crypto/WAN topologies where each node uses a separate source subnet, configure `source_ips` instead.
             # Requires `id` to be set on the P2P link.
             source_ip_pool: <str>
 

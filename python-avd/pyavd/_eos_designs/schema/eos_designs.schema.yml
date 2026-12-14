@@ -17190,8 +17190,8 @@ $defs:
           items:
             type: str
             description: "Description or description template to be used on the ethernet
-              interface.\nThis can be a template using the AVD string formatter syntax:
-              https://avd.arista.com/stable/ansible_collections/arista/avd/roles/eos_designs/docs/how-to/custom-descriptions-names.html#avd-string-formatter-syntax.\nThe
+              or tunnel interface.\nThis can be a template using the AVD string formatter
+              syntax: https://avd.arista.com/stable/ansible_collections/arista/avd/roles/eos_designs/docs/how-to/custom-descriptions-names.html#avd-string-formatter-syntax.\nThe
               available template fields are:\n  - `peer`: The name of the peer.\n
               \ - `interface`: The local interface name.\n  - `peer_interface`: The
               interface on the peer.\n\nThe default description is set by `default_underlay_p2p_ethernet_description`.\nBy
@@ -17458,8 +17458,12 @@ $defs:
               type: str
               description: 'Name of an IP pool defined under `p2p_links_ip_pools`.
 
-                A subnet (of size `prefix_size`, default `/31`) will be taken from
-                the pool per P2P link to assign source IPs.
+                A single subnet (of size `prefix_size`, default `/31`) will be taken
+                from the pool per P2P link and shared by both nodes (directly connected
+                source interfaces; no static route is generated).
+
+                For crypto/WAN topologies where each node uses a separate source subnet,
+                configure `source_ips` instead.
 
                 Requires `id` to be set on the P2P link.'
             ipsec_profile:
