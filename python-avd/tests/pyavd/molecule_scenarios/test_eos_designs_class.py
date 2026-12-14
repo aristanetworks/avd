@@ -5,7 +5,6 @@
 import pytest
 
 from pyavd import validate_inputs
-
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._eos_designs.schema import EosDesigns
 from pyavd._schema.store import create_store
