@@ -3,9 +3,20 @@ aaa_root:
 config_end: true
 enable_password:
   disabled: true
-hostname: mgmt-profile-no-address
+hostname: mgmt-profile-all-settings
 ip_igmp_snooping:
   globally_enabled: true
+management_interfaces:
+- name: Management0
+  description: Profile-only OOB management
+  shutdown: true
+  vrf: PROFILE_ONLY_OOB
+  ip_address: 192.0.2.10/24
+  type: oob
+  lldp:
+    transmit: false
+    receive: false
+    ztp_vlan: 84
 metadata:
   is_deployed: true
   fabric_name: EOS_DESIGNS_UNIT_TESTS
@@ -17,5 +28,5 @@ vlan_internal_order:
     beginning: 1006
     ending: 1199
 vrfs:
-- name: PROFILE_OOB
+- name: PROFILE_ONLY_OOB
   ip_routing: true

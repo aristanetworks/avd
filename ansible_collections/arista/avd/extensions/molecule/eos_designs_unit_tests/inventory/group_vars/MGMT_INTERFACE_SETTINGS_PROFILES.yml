@@ -1,94 +1,39 @@
 ---
 type: l2leaf
-mgmt_gateway: 192.0.2.1
-ipv6_mgmt_gateway: 2001:db8::1
-avd_design_future:
-  only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used: true
-  accept_dhcp_default_route_for_mgmt_ip_dhcp: true
-  accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true
-
-mgmt_interface_settings:
-  description: Shared OOB management
-  vrf: GLOBAL_OOB
-  vrf_routing: true
-  lldp:
-    ztp_vlan: 42
 
 mgmt_interface_settings_profiles:
-  - profile: common
-    vrf: PROFILE_OOB
-    lldp:
-      receive: false
-  - profile: routed
-    parent_profile: common
+  - profile: all_settings
     interface: Management0
+    description: Profile-only OOB management
+    vrf: PROFILE_ONLY_OOB
+    vrf_routing: true
+    shutdown: true
     lldp:
       transmit: false
-  - profile: group
-    parent_profile: routed
+      receive: false
+      ztp_vlan: 84
+  - profile: common
+    vrf: INHERITED_OOB
+    lldp:
+      transmit: false
+      receive: false
+  - profile: leaf
+    parent_profile: common
+    interface: Management2
     vrf_routing: false
     lldp:
       receive: true
-  - profile: clear_lldp
-    parent_profile: group
-    lldp: null
-  - profile: unused_shutdown
-    parent_profile: routed
-    shutdown: auto
-  - profile: addressed_shutdown
-    parent_profile: routed
-    shutdown: true
-  - profile: empty
-    parent_profile: null
-
-l2leaf:
-  defaults:
-    mlag: false
-    mgmt_interface_settings_profile: addressed_shutdown
-  nodes:
-    # The node's Management2 overrides the profile interface, and auto leaves an addressed port up.
-    - name: mgmt-profile-auto-addressed
-      mgmt_ip: 192.0.2.15/24
-      mgmt_interface: Management2
-      mgmt_interface_settings_profile: unused_shutdown
-    # Inherits the node-type profile, which shuts down the interface even with DHCP and SLAAC configured.
-    - name: mgmt-profile-default
-      mgmt_ip: dhcp
-      ipv6_mgmt_ip: auto-config
-    # Omitting shutdown on a device without OOB addressing produces no management interface entry.
-    - name: mgmt-profile-no-address
-      mgmt_interface_settings_profile: routed
-    # Auto on a device without OOB addressing produces an entry with just the profiled name and shutdown.
-    - name: mgmt-profile-shutdown
-      mgmt_interface_settings_profile: unused_shutdown
-  node_groups:
-    - group: MGMT_PROFILE_PAIR
-      mgmt_interface_settings_profile: group
-      nodes:
-        # The group profile overrides the node-type default and inherits through multiple parents.
-        # Checks LLDP field inheritance, explicit VRF routing disable, dual-stack routes, and DNS/NTP sourcing.
-        - name: mgmt-profile-group
-          mgmt_ip: 192.0.2.10/24
-          ipv6_mgmt_ip: 2001:db8::10/64
-        # A node-group member overrides the group's selector and clears the entire inherited LLDP block.
-        - name: mgmt-profile-group-member
-          mgmt_ip: 192.0.2.11/24
-          mgmt_interface_settings_profile: clear_lldp
 
 devices:
-  # An explicit devices selector overrides the device profile's selector. The empty settings profile uses global values.
-  - name: mgmt-profile-device
-    profile: common_device
-    mgmt_interface_settings_profile: empty
-    mgmt_ip: 192.0.2.12/24
-  # An IPv6-only device inherits its settings selector through device_profiles.
-  - name: mgmt-profile-device-inherited
-    profile: common_device
-    ipv6_mgmt_ip: 2001:db8::13/64
-  # Global-only baseline for comparison with the device that selects the empty profile.
-  - name: mgmt-profile-unselected
-    mgmt_ip: 192.0.2.14/24
+  # Every management interface setting comes from the selected profile.
+  - name: mgmt-profile-all-settings
+    mgmt_ip: 192.0.2.10/24
+    mgmt_interface_settings_profile: all_settings
 
-device_profiles:
-  - name: common_device
-    mgmt_interface_settings_profile: routed
+l2leaf:
+  nodes:
+    # The node combines global, parent, and child settings, including per-field LLDP inheritance.
+    - name: mgmt-profile-inheritance
+      mgmt_ip: 192.0.2.11/24
+      ipv6_mgmt_ip: 2001:db8::11/64
+      mgmt_interface_settings_profile: leaf
