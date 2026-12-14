@@ -418,6 +418,10 @@ class UtilsMixin(Protocol):
         if not adapter.vlan_tags:
             return
 
+        if any(tag is None for tag in adapter.vlan_tags):
+            msg = f"'vlan_tags' items must be non-null strings. Found under '{adapter._internal_data.context}'."
+            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+
         if adapter.mode != "trunk":
             mode_msg = f"Found 'mode: {adapter.mode}'" if adapter.mode is not None else "'mode' is not set"
             msg = f"'vlan_tags' requires 'mode: trunk'. {mode_msg} under '{adapter._internal_data.context}'."
