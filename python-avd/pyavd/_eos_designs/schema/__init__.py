@@ -31095,6 +31095,7 @@ class EosDesigns(EosDesignsRootModel):
             "lldp": {"type": Lldp},
             "ipv4": {"type": Ipv4},
             "ipv6": {"type": Ipv6},
+            "structured_config": {"type": EosCliConfigGen.ManagementInterfacesItem},
         }
         description: str
         """
@@ -31146,6 +31147,18 @@ class EosDesigns(EosDesignsRootModel):
         """Subclass of AvdModel."""
         ipv6: Ipv6
         """Subclass of AvdModel."""
+        structured_config: EosCliConfigGen.ManagementInterfacesItem
+        """
+        Custom structured config added under management_interfaces.[name=<management_interface>] for the EOS
+        Config schema.
+        Applied to the resolved management interface name, even when no management addressing
+        is configured.
+        Overrides the generated interface configuration.
+        A profile's structured_config
+        replaces the entire block inherited from its parent profile or the global settings.
+        An empty dict or
+        null clears the inherited block.
+        """
 
         if TYPE_CHECKING:
 
@@ -31160,6 +31173,7 @@ class EosDesigns(EosDesignsRootModel):
                 lldp: Lldp | UndefinedType = Undefined,
                 ipv4: Ipv4 | UndefinedType = Undefined,
                 ipv6: Ipv6 | UndefinedType = Undefined,
+                structured_config: EosCliConfigGen.ManagementInterfacesItem | UndefinedType = Undefined,
             ) -> None:
                 """
                 MgmtInterfaceSettings.
@@ -31190,6 +31204,16 @@ class EosDesigns(EosDesignsRootModel):
                        Subclass of AvdModel.
                     ipv4: Subclass of AvdModel.
                     ipv6: Subclass of AvdModel.
+                    structured_config:
+                       Custom structured config added under management_interfaces.[name=<management_interface>] for the EOS
+                       Config schema.
+                       Applied to the resolved management interface name, even when no management addressing
+                       is configured.
+                       Overrides the generated interface configuration.
+                       A profile's structured_config
+                       replaces the entire block inherited from its parent profile or the global settings.
+                       An empty dict or
+                       null clears the inherited block.
 
                 """
 
@@ -31349,6 +31373,7 @@ class EosDesigns(EosDesignsRootModel):
             "lldp": {"type": Lldp},
             "ipv4": {"type": Ipv4},
             "ipv6": {"type": Ipv6},
+            "structured_config": {"type": EosCliConfigGen.ManagementInterfacesItem},
         }
         profile: str
         """Management interface settings profile name."""
@@ -31408,6 +31433,18 @@ class EosDesigns(EosDesignsRootModel):
         """Subclass of AvdModel."""
         ipv6: Ipv6
         """Subclass of AvdModel."""
+        structured_config: EosCliConfigGen.ManagementInterfacesItem
+        """
+        Custom structured config added under management_interfaces.[name=<management_interface>] for the EOS
+        Config schema.
+        Applied to the resolved management interface name, even when no management addressing
+        is configured.
+        Overrides the generated interface configuration.
+        A profile's structured_config
+        replaces the entire block inherited from its parent profile or the global settings.
+        An empty dict or
+        null clears the inherited block.
+        """
 
         if TYPE_CHECKING:
 
@@ -31424,6 +31461,7 @@ class EosDesigns(EosDesignsRootModel):
                 lldp: Lldp | UndefinedType = Undefined,
                 ipv4: Ipv4 | UndefinedType = Undefined,
                 ipv6: Ipv6 | UndefinedType = Undefined,
+                structured_config: EosCliConfigGen.ManagementInterfacesItem | UndefinedType = Undefined,
             ) -> None:
                 """
                 MgmtInterfaceSettingsProfilesItem.
@@ -31459,6 +31497,16 @@ class EosDesigns(EosDesignsRootModel):
                        Subclass of AvdModel.
                     ipv4: Subclass of AvdModel.
                     ipv6: Subclass of AvdModel.
+                    structured_config:
+                       Custom structured config added under management_interfaces.[name=<management_interface>] for the EOS
+                       Config schema.
+                       Applied to the resolved management interface name, even when no management addressing
+                       is configured.
+                       Overrides the generated interface configuration.
+                       A profile's structured_config
+                       replaces the entire block inherited from its parent profile or the global settings.
+                       An empty dict or
+                       null clears the inherited block.
 
                 """
 
