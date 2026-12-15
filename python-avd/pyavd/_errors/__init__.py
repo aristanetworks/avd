@@ -21,9 +21,13 @@ class AristaAvdError(Exception):
 
     def __init__(self, message: str = "An Error has occurred in an arista.avd plugin") -> None:
         self.message = message
-        # Temporary state for facts errors that have not migrated to AristaAvdHostError yet.
-        self._host_context_added = False
         super().__init__(self.message)
+
+    def as_host_error(self, hostname: str) -> AristaAvdHostError:
+        """Add host context without modifying this error; structured categories override the conversion."""
+        if isinstance(self, AristaAvdHostError):
+            return self
+        return AristaAvdHostError(self.message, host=hostname)
 
 
 class AristaAvdHostError(AristaAvdError):

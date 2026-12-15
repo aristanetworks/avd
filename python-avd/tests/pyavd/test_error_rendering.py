@@ -51,6 +51,34 @@ def test_generic_error_keeps_existing_rendering() -> None:
     assert not hasattr(error, "host")
 
 
+def test_base_conversion_preserves_raw_diagnostic_and_existing_host() -> None:
+    source = AristaAvdError("Templating failed.")
+
+    error = source.as_host_error("leaf1")
+
+    assert error.message == source.message == "Templating failed."
+    assert error.args == source.args == ("Templating failed.",)
+    assert str(source) == "Templating failed."
+    assert str(error) == "Templating failed for host 'leaf1'."
+    assert error.as_host_error("spine1") is error
+    assert error.host == "leaf1"
+    assert not hasattr(source, "host")
+
+
+@pytest.mark.parametrize(
+    ("hostname", "exception", "message"),
+    [("", ValueError, "host must not be empty"), (None, TypeError, "host must be a string"), (1, TypeError, "host must be a string")],
+)
+def test_base_conversion_requires_valid_host(hostname: object, exception: type[Exception], message: str) -> None:
+    source = AristaAvdError("Templating failed.")
+
+    with pytest.raises(exception, match=message):
+        source.as_host_error(hostname)
+
+    assert source.message == "Templating failed."
+    assert source.args == (source.message,)
+
+
 @pytest.mark.parametrize("direct", [False, True])
 def test_host_duplicate_keeps_details_and_raw_message(direct: bool) -> None:
     source = AristaAvdDuplicateDataError("tenants", "Tenant_A: 10000", "Tenant_A: 20000")
@@ -148,7 +176,7 @@ def test_facts_plain_error_can_be_reused_for_different_hosts(monkeypatch: pytest
         assert source.args == (message,)
         assert str(source) == message
         assert not hasattr(source, "host")
-        assert not source._host_context_added
+        assert not hasattr(source, "_host_context_added")
         assert "Underlying diagnostic" in "".join(traceback.format_exception(error))
 
 
@@ -191,35 +219,40 @@ class ExtensionError(AristaAvdError):
         AvdDeprecationWarning(["old_key"], "new_key", remove_in_version="7.0.0"),
     ],
 )
-def test_facts_unmigrated_subclasses_keep_legacy_behavior(monkeypatch: pytest.MonkeyPatch, source: AristaAvdError) -> None:
-    """Preserve exact catchability, custom metadata, and idempotent legacy enrichment."""
+def test_facts_default_conversion_preserves_subclass_in_context(monkeypatch: pytest.MonkeyPatch, source: AristaAvdError) -> None:
+    """Private subclasses use a generic wrapper while their complete original instance remains accessible."""
     message = source.message
-    metadata = {key: value for key, value in vars(source).items() if key not in ("message", "_host_context_added")}
+    metadata = vars(source).copy()
     generator = Mock()
     generator.render.side_effect = source
     monkeypatch.setattr("pyavd._eos_designs.eos_designs_facts.get_facts._create_generator_instance", Mock(return_value=generator))
 
     for hostname in ("leaf1", "leaf2"):
         inputs = {hostname: AVDDesign._from_dict({})}
-        with pytest.raises(type(source)) as exc_info:
+        with pytest.raises(AristaAvdHostError) as exc_info:
             get_facts(inputs)
 
-        assert exc_info.value is source
-        assert source.message == f"{message.removesuffix('.')} for host 'leaf1'."
-        assert source.args == (source.message,)
-        assert {key: getattr(source, key) for key in metadata} == metadata
+        error = exc_info.value
+        assert type(error) is AristaAvdHostError
+        assert not isinstance(error, type(source))
+        assert error.__context__ is source
+        assert error.__cause__ is None
+        assert not error.__suppress_context__
+        assert error.host == hostname
+        assert str(error) == f"{message.removesuffix('.')} for host '{hostname}'."
+        assert error.message == source.message == message
+        assert error.args == source.args == (message,)
+        assert vars(source) == metadata
 
 
-@pytest.mark.parametrize(("hostname", "already_attributed"), [("", False), ("leaf1", True)])
-def test_facts_plain_error_preserves_legacy_edge_cases(monkeypatch: pytest.MonkeyPatch, hostname: str, already_attributed: bool) -> None:
-    """Do not replace the original diagnostic with a host-validation failure or a second suffix."""
-    message = "Legacy failure for host 'spine1'." if already_attributed else "Unattributed failure."
-    source = AristaAvdError(message)
-    source._host_context_added = already_attributed
+@pytest.mark.parametrize("source", [AristaAvdError("Unattributed failure."), AristaAvdDuplicateDataError("tenants", "Tenant_A: 10000", "Tenant_A: 20000")])
+def test_facts_error_without_hostname_preserves_source(monkeypatch: pytest.MonkeyPatch, source: AristaAvdError) -> None:
+    """An empty hostname must not replace the original diagnostic with a host-validation failure."""
+    message = source.message
     generator = Mock()
     generator.render.side_effect = source
     monkeypatch.setattr("pyavd._eos_designs.eos_designs_facts.get_facts._create_generator_instance", Mock(return_value=generator))
-    inputs = {hostname: AVDDesign._from_dict({})}
+    inputs = {"": AVDDesign._from_dict({})}
 
     with pytest.raises(AristaAvdError) as exc_info:
         get_facts(inputs)
