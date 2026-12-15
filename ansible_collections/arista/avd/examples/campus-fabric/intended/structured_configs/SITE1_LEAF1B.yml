@@ -24,6 +24,7 @@ enable_password:
   disabled: true
 eos_config_future:
   opt_in_through: 6.6.0
+  render_spanning_tree_portfast_edge: false
 ethernet_interfaces:
 - name: Ethernet53
   description: MLAG_SITE1_LEAF1A_Ethernet53

@@ -13,10 +13,11 @@ ansible_httpapi_validate_certs: false
 # Opt-in to future AVD behaviors which will become default behaviors in a future AVD major version.
 avd_design_future:
   opt_in_through: "6.6.0"
-  allow_recursive_profile_inheritance: false  # Optional per-setting opt-out
 
 eos_config_future:
   opt_in_through: "6.6.0"
+  # Optional per-setting opt-out. In EOS 4.33.2F or greater, the edge keyword spanning-tree portfast edge is preserved in the running-config.
+  render_spanning_tree_portfast_edge: false
 
 # fabric_name needs to be the same for all devices
 fabric_name: WAN

@@ -216,7 +216,7 @@ interface Ethernet5
    switchport access vlan 11
    switchport mode access
    switchport
-   spanning-tree portfast edge
+   spanning-tree portfast
 ```
 
 ### Port-Channel Interfaces

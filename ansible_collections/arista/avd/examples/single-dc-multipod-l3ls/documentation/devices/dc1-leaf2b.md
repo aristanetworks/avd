@@ -363,7 +363,7 @@ interface Port-Channel5
    switchport mode access
    switchport
    mlag 5
-   spanning-tree portfast edge
+   spanning-tree portfast
 ```
 
 ### Loopback Interfaces
