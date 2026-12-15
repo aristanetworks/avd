@@ -11,6 +11,7 @@ servers:
       - switches: [connected-endpoints-vlan-tags-no-matching-vlans]
         switch_ports: [Ethernet1]
         mode: trunk
+        vlans: "10"
         vlan_tags: [UNKNOWN_TAG]
 
 tenants:

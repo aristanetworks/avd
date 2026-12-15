@@ -142,6 +142,7 @@ class EthernetInterfacesMixin(Protocol):
             return
 
         if adapter.subinterfaces:
+            # TODO: Consider checking for switchport related inputs and error if we have conflicts instead of silently ignoring.
             ethernet_interface.switchport.enabled = False
             return
 
