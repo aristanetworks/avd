@@ -305,10 +305,13 @@ AVD assigns the ACT topology `ip_addr` in the following priority order:
 1. `<node_type_keys.key>.nodes[].digital_twin.mgmt_ip` - Per-node Digital Twin management IP
 2. `<node_type_keys.key>.nodes[].mgmt_ip` - Per-node production management IP
 
-When `digital_twin.mgmt_ip` and the regular node `mgmt_ip` are both set, AVD uses the Digital Twin address for the generated OOB management interface and related management-source configuration in ACT Digital Twin mode.
-This allows the Digital Twin artifacts to use a different OOB management IPv4 address than the production artifacts while preserving the production `mgmt_ip` in the normal production run.
+When OOB management addressing is configured through node `mgmt_ip` or `mgmt_interface_settings.ipv4.default_dhcp`, AVD uses `digital_twin.mgmt_ip`, if set, for the generated OOB management interface and related management-source configuration in ACT Digital Twin mode.
+This allows the Digital Twin artifacts to use a static OOB management IPv4 address while the normal production run retains its configured static address or DHCP.
 
-When neither key is set, AVD behaviour depends on the ACT node type:
+DHCP cannot be used as the management IP in ACT Digital Twin metadata.
+When production uses DHCP through either `mgmt_ip: dhcp` or the `mgmt_interface_settings.ipv4.default_dhcp` fallback, set a static `digital_twin.mgmt_ip` for the ACT copy.
+
+When neither address key is set and `mgmt_interface_settings.ipv4.default_dhcp` is disabled, AVD behaviour depends on the ACT node type:
 
 - **`veos` and `cloudeos`**: `ip_addr` is omitted from the topology entry.
 - **All other node types**: AVD raises an error because ACT requires `ip_addr` for those node types.
@@ -325,15 +328,21 @@ spine:
       mgmt_ip: 192.168.1.12/24          # Used for `spine2` in production
       digital_twin:
         mgmt_ip: 10.255.0.12/24         # Used in ACT topology file and generated EOS config
+
+    - name: spine3
+      mgmt_ip: dhcp                    # Used for `spine3` in production
+      digital_twin:
+        mgmt_ip: 10.255.0.13/24         # Static address used in ACT topology file and generated EOS config
 ```
 
 !!! note
-    For `veos` and `cloudeos` ACT node types, `mgmt_ip` is optional. For all other node types (e.g., `generic`, `third-party`, `cvp`), `mgmt_ip` must be configured, otherwise AVD will raise an exception.
+    For `veos` and `cloudeos` ACT node types, management addressing may be omitted when the DHCP fallback is disabled.
+    For all other node types (e.g., `generic`, `third-party`, `cvp`), a static `digital_twin.mgmt_ip` or `mgmt_ip` must be configured, otherwise AVD will raise an exception.
 
 #### ACT Management Gateway Configuration
 
 The `digital_twin.mgmt_gateway` setting defines the next-hop gateway for the OOB management network of an ACT Digital Twin node.
-It is used only when running in ACT Digital Twin mode and when the device has a regular `mgmt_ip` configured.
+It is used only when running in ACT Digital Twin mode and when OOB management addressing is configured through node `mgmt_ip` or `mgmt_interface_settings.ipv4.default_dhcp`.
 
 ```yaml
 spine:
