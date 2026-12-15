@@ -1,0 +1,9 @@
+---
+custom_structured_configuration_router_bgp: []
+custom_structured_configuration_ethernet_interfaces:
+  - name: Ethernet1
+    speed: []
+    switchport:
+      mode: invalid
+      unexpected_key: true
+  - name: Ethernet1
