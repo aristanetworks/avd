@@ -92,5 +92,5 @@ keys:
           When `lfib_backup_ip_forwarding` is `true`, also renders `next-hop <ip> originate lfib-backup ip-forwarding` for the same address.
           Plain originate commands are rendered first, followed by LFIB backup commands, with natural address sorting within each group.
           EOS requires both commands to originate a route with LFIB backup.
-          Otherwise, preserves the legacy behavior of rendering only one command per next-hop, in input order.
+Otherwise, preserves the incomplete legacy behavior of rendering only one command per next-hop, in input order.
           IPv6 labeled-unicast always renders both commands when LFIB backup is enabled, independently of this setting.
