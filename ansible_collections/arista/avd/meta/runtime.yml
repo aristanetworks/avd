@@ -1,5 +1,5 @@
 ---
-requires_ansible: '>=2.16.0,<2.23.0'
+requires_ansible: '>=2.16.0,<2.23.0,!=2.17.*,!=2.19.*'
 plugin_routing:
   filter:
     convert_dicts:

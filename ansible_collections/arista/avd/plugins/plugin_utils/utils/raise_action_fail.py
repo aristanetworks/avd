@@ -5,22 +5,20 @@
 
 from ansible.errors import AnsibleActionFail
 
+from ansible_collections.arista.avd.plugins.plugin_utils.constants import ANSIBLE_ABOVE_2_19
+
 
 def raise_action_fail(message: str, exception: Exception | None = None) -> None:
     """
-    Raise AnsibleActionFail with exception chaining but without message duplication.
+    Raise AnsibleActionFail with context and an unmodified exception chain.
 
-    In Ansible 2.19+, using `raise AnsibleActionFail(msg) from exception` causes the
-    error message to be duplicated/concatenated. To avoid this while preserving the
-    full traceback chain, we recursively clear all exception messages in the chain
-    as we tend to add the deeper error message in our top level Exception.
-
-    TODO: Reevaluate this as Ansible way of handling nested exceptions evolves. Cf References.
+    Ansible 2.19+ includes cause messages when rendering the failure. Older versions
+    require the immediate exception's message to be included in the outer message.
 
     Args:
-        message: The error message to display
-        exception: The original exception (optional). If provided, the full traceback
-                  chain will be preserved.
+        message: Context for the failure, without the original exception's message.
+        exception: The original exception (optional). Its message, arguments, and
+                   traceback chain will be preserved.
 
     Raises:
         AnsibleActionFail: Always raises with the provided message.
@@ -28,18 +26,6 @@ def raise_action_fail(message: str, exception: Exception | None = None) -> None:
     References:
         https://docs.ansible.com/projects/ansible/latest/porting_guides/porting_guide_core_2.19.html#contextual-warnings-and-errors
     """
-    if exception is None:
-        raise AnsibleActionFail(message) from None
-
-    _clear_exception_chain(exception)
+    if not ANSIBLE_ABOVE_2_19 and exception is not None and (detail := str(exception)):
+        message = f"{message.rstrip('. ')}: {detail}"
     raise AnsibleActionFail(message) from exception
-
-
-def _clear_exception_chain(exc: BaseException) -> None:
-    """Recursively clear all exception messages in the chain to avoid duplication while preserving the full traceback chain."""
-    if exc is not None:
-        exc.args = ()
-        if exc.__cause__ is not None:
-            _clear_exception_chain(exc.__cause__)
-        if exc.__context__ is not None and not exc.__suppress_context__:
-            _clear_exception_chain(exc.__context__)

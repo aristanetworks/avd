@@ -3,6 +3,7 @@
 # that can be found in the LICENSE file.
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -16,6 +17,8 @@ if TYPE_CHECKING:
 
 
 class AristaAvdError(Exception):
+    message: str
+
     def __init__(self, message: str = "An Error has occurred in an arista.avd plugin") -> None:
         self.message = message
         # Temporary state for facts errors that have not migrated to AristaAvdHostError yet.
@@ -24,6 +27,8 @@ class AristaAvdError(Exception):
 
 
 class AristaAvdHostError(AristaAvdError):
+    host: str
+
     def __init__(self, message: str, *, host: str) -> None:
         if not isinstance(host, str):
             msg = "host must be a string"
@@ -32,15 +37,22 @@ class AristaAvdHostError(AristaAvdError):
             msg = "host must not be empty"
             raise ValueError(msg)
         self.host = host
-        super().__init__(f"{message.removesuffix('.')} for host '{host}'.")
+        super().__init__(message)
+
+    def __str__(self) -> str:
+        return f"{self.message.removesuffix('.')} for host '{self.host}'."
 
 
 class AristaAvdInvalidInputsError(AristaAvdError):
-    host: str | None
+    def as_host_error(self, hostname: str) -> AristaAvdHostInvalidInputsError:
+        """Add host context without modifying this error or replacing an existing host."""
+        if isinstance(self, AristaAvdHostInvalidInputsError):
+            return self
+        return AristaAvdHostInvalidInputsError(self.message, host=hostname)
 
-    def __init__(self, message: str, host: str | None = None) -> None:
-        self.host = host
-        super().__init__(message)
+
+class AristaAvdHostInvalidInputsError(AristaAvdInvalidInputsError, AristaAvdHostError):
+    """Invalid inputs attributed to a specific host."""
 
 
 class AristaAvdMissingVariableError(AristaAvdError):
@@ -56,6 +68,30 @@ class AristaAvdMissingVariableError(AristaAvdError):
         super().__init__(message)
         # This constructor already includes a nonempty host in its diagnostic.
         self._host_context_added = bool(host)
+
+
+class AristaAvdWarning(UserWarning):
+    """Inherit Python Warning class for AVD."""
+
+    def __init__(self, message: str, host: str | None = None) -> None:
+        self.message = message
+        self.host = host
+        # Initialize the parent UserWarning class
+        super().__init__(self.message)
+
+    def __str__(self) -> str:
+        """Return the formatted string representation for the warning."""
+        if self.host:
+            return f"{self.message} for host '{self.host}'"
+        return self.message
+
+    @classmethod
+    def emit(cls, message: str, host: str | None = None, stacklevel: int = 2) -> None:
+        """Helper class method to raise/emit the warning directly."""
+        # Creating an instance triggers __init__
+        warning_instance = cls(message, host)
+        # Raising it via warnings.warn triggers __str__ under the hood
+        warnings.warn(warning_instance, category=cls, stacklevel=stacklevel)
 
 
 class AvdValidationError(AristaAvdError):

@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 from ansible.parsing.dataloader import DataLoader
 from ansible.template import Templar
+from ansible_collections.arista.avd.plugins.plugin_utils.constants import ANSIBLE_ABOVE_2_19
 
 from pyavd._utils.avd_templar import AVDTemplar
 from pyavd._utils.template_var import template_var
@@ -23,7 +24,7 @@ def test_template_var(tmp_path: Path, my_var_value: Any, expected: str) -> None:
     loader = DataLoader()
     templar = Templar(loader)
     searchpath = [str(tmp_path)]
-    avd_templar = AVDTemplar(templar, loader, searchpath, ansible_above_2_19=True)
+    avd_templar = AVDTemplar(templar, loader, searchpath, ansible_above_2_19=ANSIBLE_ABOVE_2_19)
 
     result = template_var(str(file), {"my_var": my_var_value}, avd_templar)
 
