@@ -6761,7 +6761,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             "only_render_separator_with_boot_secret_key": {"type": bool},
             "new_bgp_peer_group_cli_order": {"type": bool},
             "only_render_address_locking_with_settings": {"type": bool},
-            "render_bgp_ipv4_labeled_unicast_next_hop_originate_with_lfib_backup": {"type": bool, "default": False},
+            "render_bgp_ipv4_labeled_unicast_next_hop_originate_with_lfib_backup": {"type": bool},
         }
         opt_in_through: OptInThrough | None
         """
@@ -6860,24 +6860,20 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         Otherwise, AVD also renders the
         block when address-locking input is present but none of its settings render a command.
         """
-        render_bgp_ipv4_labeled_unicast_next_hop_originate_with_lfib_backup: bool
+        render_bgp_ipv4_labeled_unicast_next_hop_originate_with_lfib_backup: bool | None
         """
         Available from AVD 6.6.0.
-        When `true`, always renders `next-hop <ip> originate` for
-        `router_bgp.address_family_ipv4_labeled_unicast.next_hops`.
+        When this behavior is enabled, always renders `next-hop <ip> originate`
+        for `router_bgp.address_family_ipv4_labeled_unicast.next_hops`.
         When `lfib_backup_ip_forwarding` is
         `true`, also renders `next-hop <ip> originate lfib-backup ip-forwarding` for the same address.
         Plain
         originate commands are rendered first, followed by LFIB backup commands, with natural address
         sorting within each group.
         EOS requires both commands to originate a route with LFIB backup.
-        When
-        `false` (default), preserves the legacy behavior of rendering only one command per next-hop, in
-        input order.
-        IPv6 labeled-unicast always renders both commands when LFIB backup is enabled,
-        independently of this setting.
-
-        Default value: `False`
+        Otherwise, preserves the legacy behavior of rendering only one command per next-hop, in input order.
+        IPv6 labeled-unicast always renders both commands when LFIB backup is enabled, independently of this
+        setting.
         """
 
         if TYPE_CHECKING:
@@ -6896,7 +6892,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 only_render_separator_with_boot_secret_key: bool | UndefinedType | None = Undefined,
                 new_bgp_peer_group_cli_order: bool | UndefinedType | None = Undefined,
                 only_render_address_locking_with_settings: bool | UndefinedType | None = Undefined,
-                render_bgp_ipv4_labeled_unicast_next_hop_originate_with_lfib_backup: bool | UndefinedType = Undefined,
+                render_bgp_ipv4_labeled_unicast_next_hop_originate_with_lfib_backup: bool | UndefinedType | None = Undefined,
             ) -> None:
                 """
                 EosConfigFuture.
@@ -6982,19 +6978,17 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                        block when address-locking input is present but none of its settings render a command.
                     render_bgp_ipv4_labeled_unicast_next_hop_originate_with_lfib_backup:
                        Available from AVD 6.6.0.
-                       When `true`, always renders `next-hop <ip> originate` for
-                       `router_bgp.address_family_ipv4_labeled_unicast.next_hops`.
+                       When this behavior is enabled, always renders `next-hop <ip> originate`
+                       for `router_bgp.address_family_ipv4_labeled_unicast.next_hops`.
                        When `lfib_backup_ip_forwarding` is
                        `true`, also renders `next-hop <ip> originate lfib-backup ip-forwarding` for the same address.
                        Plain
                        originate commands are rendered first, followed by LFIB backup commands, with natural address
                        sorting within each group.
                        EOS requires both commands to originate a route with LFIB backup.
-                       When
-                       `false` (default), preserves the legacy behavior of rendering only one command per next-hop, in
-                       input order.
-                       IPv6 labeled-unicast always renders both commands when LFIB backup is enabled,
-                       independently of this setting.
+                       Otherwise, preserves the legacy behavior of rendering only one command per next-hop, in input order.
+                       IPv6 labeled-unicast always renders both commands when LFIB backup is enabled, independently of this
+                       setting.
 
                 """
 
