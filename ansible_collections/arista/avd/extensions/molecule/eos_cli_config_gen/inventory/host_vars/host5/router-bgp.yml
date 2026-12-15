@@ -26,6 +26,11 @@ router_bgp:
       - name: IPV4-UNDERLAY-PEERS
         activate: true
   address_family_ipv4_labeled_unicast:
+    # Omitting the future knob also preserves legacy rendering and input order.
+    next_hops:
+      - ip_address: 203.0.113.10
+        lfib_backup_ip_forwarding: true
+      - ip_address: 203.0.113.2
     peer_groups:
       - name: evpn-overlay-peers
         activate: true

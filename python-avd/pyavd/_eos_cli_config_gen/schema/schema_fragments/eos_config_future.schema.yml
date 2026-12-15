@@ -78,3 +78,14 @@ keys:
           Available from AVD 6.5.0.
           When `true`, renders BGP peer groups globally and under address families in case-sensitive natural order, matching EOS CLI ordering.
           When `false` (default), preserves the legacy case-insensitive natural order for BGP peer groups globally and under address families.
+      render_bgp_ipv4_labeled_unicast_next_hop_originate_with_lfib_backup:
+        type: bool
+        default: false
+        description: |-
+          Available from AVD 6.6.0.
+          When `true`, always renders `next-hop <ip> originate` for `router_bgp.address_family_ipv4_labeled_unicast.next_hops`.
+          When `lfib_backup_ip_forwarding` is `true`, also renders `next-hop <ip> originate lfib-backup ip-forwarding` for the same address.
+          Plain originate commands are rendered first, followed by LFIB backup commands, with natural address sorting within each group.
+          EOS requires both commands to originate a route with LFIB backup.
+          When `false` (default), preserves the legacy behavior of rendering only one command per next-hop, in input order.
+          IPv6 labeled-unicast always renders both commands when LFIB backup is enabled, independently of this setting.
