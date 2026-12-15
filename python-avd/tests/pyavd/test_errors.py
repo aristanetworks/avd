@@ -107,6 +107,8 @@ def test_future_behavior_warning_detailed_message() -> None:
     assert str(warning) == "This configuration is unsupported."
     assert warning.version == "7.0.0"
     assert warning.detailed_message == "This configuration is unsupported. This configuration will be rejected in AVD 7.0.0."
+
+
 @pytest.mark.parametrize("variable", [None, "", "bgp_as", "tenants[name=Tenant_A].vrfs[name=VRF_A].svis[id=10].ip_address"])
 def test_missing_variable_conversion_preserves_details(variable: str | None) -> None:
     error = AristaAvdMissingVariableError(variable)
