@@ -36,7 +36,7 @@ class MgmtMixin(Protocol):
         mgmt_interface = default(
             self.node_config.mgmt_interface,
             # Notice that we actually have a default value for the next three, but the precedence order would break if we use it.
-            # TODO: Evaluate if we should remove the default values from either or both.
+            # TODO: Evaluate if we should remove the default values from them.
             self.platform_settings._get("management_interface", None),
             self.mgmt_interface_settings._get("interface", None),
             self.inputs._get("mgmt_interface", None),
