@@ -9,8 +9,7 @@ from pyavd._errors import AristaAvdInvalidInputsError
 
 if TYPE_CHECKING:
     from pyavd._eos_designs.schema import EosDesigns
-
-    from . import AvdStructuredConfigMetadataProtocol
+    from pyavd._eos_designs.structured_config.structured_config_generator import StructuredConfigGeneratorProtocol
 
 
 class UtilsMixin(Protocol):
@@ -20,20 +19,16 @@ class UtilsMixin(Protocol):
     Class should only be used as Mixin to a AvdStructuredConfig class or other Mixins.
     """
 
-    def get_resolved_validation_profile(self: AvdStructuredConfigMetadataProtocol, profile_name: str) -> EosDesigns.ValidationProfilesItem:
+    def get_resolved_validation_profile(self: StructuredConfigGeneratorProtocol, profile_name: str) -> EosDesigns.ValidationProfilesItem:
         """
         Return a fully resolved validation profile.
 
-        The validation profile is resolved as follows:
-        * Verify that the requested validation profile exists.
-        * If a parent profile is defined, verify that the parent profile exists.
-        * Deep-inherit the profile from its parent profile.
-        * Remove the `parent_profile` attribute from the resolved profile to
-        prevent further inheritance processing.
+        Verify that the requested profile and its optional parent profile exist.
+        Use explicitly configured profile settings in preference to inherited parent settings.
+        Remove `parent_profile` from the resolved profile to prevent inheritance from being applied again.
 
         Args:
-            profile_name: Name of the validation profile applied under the node
-                configuration.
+            profile_name: Name of the validation profile referenced by the node.
 
         Returns:
             The resolved validation profile with inheritance applied.
@@ -58,7 +53,7 @@ class UtilsMixin(Protocol):
             parent_profile = validation_profiles[parent_name]
             validation_profile = validation_profile._deepinherited(parent_profile)
 
-        # Remove parent_profile after resolution to avoid re-processing inheritance
+        # Remove parent_profile after resolution to prevent inheritance from being applied again.
         delattr(validation_profile, "parent_profile")
 
         return validation_profile

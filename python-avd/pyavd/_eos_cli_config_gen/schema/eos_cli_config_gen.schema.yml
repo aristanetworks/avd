@@ -10117,7 +10117,7 @@ keys:
       anta_host:
         type: str
         format: ipv4
-        description: 'Resolved connection IPv4 address used by the `anta_runner` role,
+        description: 'ANTA connection IPv4 address used by the `anta_runner` role,
           without a subnet prefix.
 
           Takes precedence over the inventory variables `ansible_host` and `inventory_hostname`

@@ -15,6 +15,7 @@ from .custom_structured_configuration import AvdStructuredConfigCustomStructured
 from .flows import AvdStructuredConfigFlows
 from .inband_management import AvdStructuredConfigInbandManagement
 from .metadata import AvdStructuredConfigMetadata
+from .metadata.anta_host import AvdStructuredConfigMetadataAntaHost
 from .mlag import AvdStructuredConfigMlag
 from .network_services import AvdStructuredConfigNetworkServices
 from .overlay import AvdStructuredConfigOverlay
@@ -48,12 +49,14 @@ AVD_STRUCTURED_CONFIG_CLASSES: list[type[StructuredConfigGenerator]] = [
     # The Flows module must be rendered after others contributing interfaces,
     # since it parses those interfaces for sFlow or flow tracking (ipfix) config.
     AvdStructuredConfigFlows,
-    # Metadata must be after anything else that can generate structured config, since CV tags can consume from structured config.
+    # CV tag generation must follow the modules that generate the interfaces it reads.
     AvdStructuredConfigMetadata,
-    # The Custom Structured Configuration module must be rendered last,
-    # since it strips empties from all previously generated structured config and then
-    # applies the custom structured config snips gathered by the other generators.
+    # The Custom Structured Configuration module must be rendered after the configuration generators,
+    # since it strips empties from the generated structured configuration and then
+    # applies the custom structured configuration snippets gathered by the other generators.
     AvdStructuredConfigCustomStructuredConfiguration,
+    # ANTA address selection consumes management interfaces from the final structured configuration.
+    AvdStructuredConfigMetadataAntaHost,
 ]
 """
 AVD_STRUCTURED_CONFIG contains a list of AvdStructuredConfig classes which generate the complete structured config.

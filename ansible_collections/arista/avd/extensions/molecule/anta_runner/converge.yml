@@ -95,3 +95,29 @@
         # Same test name on same device will be sorted by the custom field or description
         anta_report_sort_fields: ["test", "categories", "device", "custom_field", "description"]
       run_once: true
+
+- name: Validate production ANTA connection addresses
+  hosts: ANTA_HOST
+  connection: local
+  gather_facts: false
+  vars:
+    root_dir: "{{ lookup('ansible.builtin.env', 'MOLECULE_EPHEMERAL_DIRECTORY', default=undef()) }}/anta_host/production"
+    anta_host_rendering_mode: production
+    avd_digital_twin_mode: false
+  tasks:
+    - name: Validate connection address selection
+      ansible.builtin.import_tasks: anta_host.yml
+
+- name: Validate ACT Digital Twin ANTA connection addresses
+  hosts: ANTA_HOST
+  connection: local
+  gather_facts: false
+  vars:
+    root_dir: "{{ lookup('ansible.builtin.env', 'MOLECULE_EPHEMERAL_DIRECTORY', default=undef()) }}/anta_host/digital_twin"
+    anta_host_rendering_mode: digital_twin
+    avd_digital_twin_mode: true
+    # ACT management overrides remain usable without a default management method.
+    default_mgmt_method: none
+  tasks:
+    - name: Validate connection address selection
+      ansible.builtin.import_tasks: anta_host.yml

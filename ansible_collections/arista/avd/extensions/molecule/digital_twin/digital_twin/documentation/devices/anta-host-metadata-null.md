@@ -1,4 +1,4 @@
-# anta-host-inband
+# anta-host-metadata-null
 
 ## Table of Contents
 
@@ -10,11 +10,6 @@
 - [Internal VLAN Allocation Policy](#internal-vlan-allocation-policy)
   - [Internal VLAN Allocation Policy Summary](#internal-vlan-allocation-policy-summary)
   - [Internal VLAN Allocation Policy Device Configuration](#internal-vlan-allocation-policy-device-configuration)
-- [VLANs](#vlans)
-  - [VLANs Summary](#vlans-summary)
-  - [VLANs Device Configuration](#vlans-device-configuration)
-- [Interfaces](#interfaces)
-  - [VLAN Interfaces](#vlan-interfaces)
 - [Routing](#routing)
   - [Service Routing Protocols Model](#service-routing-protocols-model)
   - [IP Routing](#ip-routing)
@@ -35,7 +30,7 @@
 
 | Management Interface | Description | Type | VRF | IP Address | Gateway |
 | -------------------- | ----------- | ---- | --- | ---------- | ------- |
-| Management1 | OOB_MANAGEMENT | oob | MGMT | 198.51.100.15/24 | - |
+| Management1 | OOB_MANAGEMENT | oob | MGMT | 198.51.100.20/24 | - |
 
 ##### IPv6
 
@@ -51,7 +46,7 @@ interface Management1
    description OOB_MANAGEMENT
    no shutdown
    vrf MGMT
-   ip address 198.51.100.15/24
+   ip address 198.51.100.20/24
 ```
 
 ### Management API HTTP
@@ -99,49 +94,6 @@ Enable password has been disabled
 ```eos
 !
 vlan internal order ascending range 1006 1199
-```
-
-## VLANs
-
-### VLANs Summary
-
-| VLAN ID | Name | Trunk Groups |
-| ------- | ---- | ------------ |
-| 4092 | INBAND_MGMT | - |
-
-### VLANs Device Configuration
-
-```eos
-!
-vlan 4092
-   name INBAND_MGMT
-```
-
-## Interfaces
-
-### VLAN Interfaces
-
-#### VLAN Interfaces Summary
-
-| Interface | Description | VRF | MTU | Shutdown |
-| --------- | ----------- | --- | --- | -------- |
-| Vlan4092 | Inband Management | default | 1500 | False |
-
-##### IPv4
-
-| Interface | VRF | IP Address | IP Address Virtual | IP Router Virtual Address | ACL In | ACL Out |
-| --------- | --- | ---------- | ------------------ | ------------------------- | ------ | ------- |
-| Vlan4092 | default | 10.99.0.15/24 | - | - | - | - |
-
-#### VLAN Interfaces Device Configuration
-
-```eos
-!
-interface Vlan4092
-   description Inband Management
-   no shutdown
-   mtu 1500
-   ip address 10.99.0.15/24
 ```
 
 ## Routing

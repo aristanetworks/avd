@@ -1,0 +1,28 @@
+---
+type: l2leaf
+default_mgmt_method: none
+management_eapi:
+  enabled: false
+
+digital_twin:
+  environment: containerlab
+  fabric: {}
+
+l2leaf:
+  nodes:
+    - name: anta-host-containerlab-default-mgmt-none
+      id: 1
+      platform: cEOSLab
+      validation_profile: validation
+      mgmt_ip: 192.0.2.10/24
+      # Containerlab ignores this ACT override, so it cannot resolve default_mgmt_method: none.
+      digital_twin:
+        mgmt_ip: 198.51.100.10/24
+
+validation_profiles:
+  - name: validation
+    anta_host: use_default_mgmt_method_ip
+
+expected_error_message: >-
+  'validation_profiles[name=validation].anta_host' is set to 'use_default_mgmt_method_ip' but 'default_mgmt_method' is set to 'none'.
+  Select 'oob' or 'inband' to resolve the ANTA connection address.

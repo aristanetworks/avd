@@ -1,0 +1,40 @@
+aaa_root:
+  disabled: true
+config_end: true
+enable_password:
+  disabled: true
+hostname: anta-host-custom-mgmt
+ip_igmp_snooping:
+  globally_enabled: true
+management_interfaces:
+- name: Management1
+  shutdown: false
+  ipv6_addresses:
+  - 2001:db8::17/64
+- name: Management2
+  shutdown: false
+  ip_address: 192.0.2.17/24
+metadata:
+  anta_host: 198.51.100.17
+  is_deployed: true
+  platform: vEOS-lab
+  fabric_name: DIGITAL_TWIN
+  validate_hardware:
+    enabled: false
+  digital_twin:
+    environment: act
+    node_type: veos
+    ip_addr: 198.51.100.17/24
+    version: 4.33.1.1F
+    username: cvpadmin
+    password: cvp123!
+service_routing_protocols_model: multi-agent
+transceiver_qsfp_default_mode_4x10: true
+vlan_internal_order:
+  allocation: ascending
+  range:
+    beginning: 1006
+    ending: 1199
+vrfs:
+- name: MGMT
+  ip_routing: false

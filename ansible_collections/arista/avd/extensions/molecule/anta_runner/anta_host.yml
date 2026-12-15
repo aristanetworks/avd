@@ -1,0 +1,46 @@
+---
+- name: Generate structured configurations for address selection
+  ansible.builtin.import_role:
+    name: arista.avd.eos_designs
+
+- name: Create ANTA host catalog and report directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0o775"
+  loop:
+    - "{{ root_dir }}/anta/avd_catalogs/anta_host_run"
+    - "{{ root_dir }}/anta/reports/anta_host_run"
+  delegate_to: localhost
+  run_once: true
+
+- name: Verify the connection addresses passed to ANTA
+  anta_workflow_address_probe:
+    device_list: "{{ ansible_play_hosts }}"
+    expected_hosts: "{{ anta_host_expected_addresses[anta_host_rendering_mode] }}"
+    avd_catalogs:
+      structured_config_dir: "{{ structured_dir }}"
+      output_dir: "{{ root_dir }}/anta/avd_catalogs/anta_host_run"
+      filters:
+        - run_tests: [VerifyZeroTouch]
+    runner:
+      dry_run: true
+      batch_size: 2
+    report:
+      json_output: "{{ root_dir }}/anta/reports/anta_host_run/anta_report.json"
+  register: anta_address_result
+  delegate_to: localhost
+  run_once: true
+
+- name: Validate ANTA host results and report device names
+  ansible.builtin.assert:
+    that:
+      - anta_address_result is succeeded
+      - anta_address_result.anta_tests_summary.total_tests == ansible_play_hosts | length
+      - anta_address_result.anta_tests_summary.tests_error == 0
+      - anta_address_result.anta_tests_summary.tests_failed == 0
+      - report_data | map(attribute='name') | unique | sort == ansible_play_hosts | sort
+      - report_data | map(attribute='result') | unique | list == ['unset']
+  vars:
+    report_data: "{{ lookup('ansible.builtin.file', root_dir ~ '/anta/reports/anta_host_run/anta_report.json') | from_json }}"
+  run_once: true

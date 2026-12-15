@@ -610,7 +610,12 @@ def get_device_catalog_filters(device: str, avd_catalogs_filters: list[dict[str,
 
 
 def build_anta_device(device: str) -> AsyncEOSDevice:
-    """Build the ANTA device object using structured-config metadata and Ansible inventory variables."""
+    """
+    Build an ANTA device using structured configuration metadata and Ansible inventory variables.
+
+    Select the connection address from `metadata.anta_host`, `ansible_host`, or `inventory_hostname`, in that order.
+    Preserve the inventory device name for reporting.
+    """
     # Required settings to create the AsyncEOSDevice object
     required_settings = ["host", "username", "password"]
 

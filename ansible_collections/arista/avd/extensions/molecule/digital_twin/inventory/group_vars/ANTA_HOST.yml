@@ -17,14 +17,14 @@ l2leaf:
   defaults:
     platform: vEOS-lab
   nodes:
-    # No opt-in: Digital Twin metadata must not change the connection address.
+    # The default use_ansible_host setting must not generate metadata.anta_host.
     - name: anta-host-ansible
       id: 1
       validation_profile: inventory
       mgmt_ip: 192.0.2.11/24
       digital_twin:
         mgmt_ip: 198.51.100.11/24
-    # An explicit default value on the child overrides the parent's IP selection.
+    # An explicit use_ansible_host setting on the child overrides the parent's address selection.
     - name: anta-host-child-override
       id: 2
       validation_profile: inventory-override
@@ -38,17 +38,57 @@ l2leaf:
       inband_mgmt_ip: 10.99.0.13/24
       digital_twin:
         mgmt_ip: 198.51.100.13/24
-    - name: anta-host-inband
-      id: 5
-      validation_profile: inband
-      mgmt_ip: 192.0.2.15/24
-      inband_mgmt_ip: 10.99.0.15/24
-      digital_twin:
-        mgmt_ip: 198.51.100.15/24
-    # Without an explicit Digital Twin override, retain the calculated in-band IP.
+    # Without an explicit ACT Digital Twin override, retain the calculated in-band IPv4 address.
     - name: anta-host-inband-calculated
       id: 6
       validation_profile: inband
       mgmt_ip: 192.0.2.16/24
       inband_mgmt_subnet: 10.99.0.0/24
       inband_mgmt_subnet_offset: 10
+    # Use the custom management interface IPv4 address in production, skipping the IPv6-only Management1 interface.
+    # In ACT Digital Twin mode, digital_twin.mgmt_ip takes precedence.
+    - name: anta-host-custom-mgmt
+      id: 17
+      validation_profile: oob
+      structured_config:
+        management_interfaces:
+          - name: Management1
+            shutdown: false
+            ipv6_addresses: [2001:db8::17/64]
+          - name: Management2
+            shutdown: false
+            ip_address: 192.0.2.17/24
+      digital_twin:
+        mgmt_ip: 198.51.100.17/24
+    # The prefixed custom structured configuration overrides this interface address.
+    # With default_mgmt_method: oob, use_default_mgmt_method_ip must use the final address in production.
+    - name: anta-host-custom-default
+      id: 18
+      validation_profile: default-method
+      structured_config:
+        management_interfaces:
+          - name: Management1
+            shutdown: false
+            ip_address: 192.0.2.18/24
+      digital_twin:
+        mgmt_ip: 198.51.100.18/24
+    # Explicit metadata must override address selection in production and ACT Digital Twin mode.
+    - name: anta-host-metadata-override
+      id: 19
+      validation_profile: oob
+      mgmt_ip: 192.0.2.19/24
+      digital_twin:
+        mgmt_ip: 198.51.100.19/24
+      structured_config:
+        metadata:
+          anta_host: 203.0.113.19
+    # An explicit null metadata address must retain inventory-based address selection.
+    - name: anta-host-metadata-null
+      id: 20
+      validation_profile: oob
+      mgmt_ip: 192.0.2.20/24
+      digital_twin:
+        mgmt_ip: 198.51.100.20/24
+      structured_config:
+        metadata:
+          anta_host: null

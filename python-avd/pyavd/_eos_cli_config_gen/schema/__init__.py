@@ -30198,7 +30198,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         }
         anta_host: str | None
         """
-        Resolved connection IPv4 address used by the `anta_runner` role, without a subnet prefix.
+        ANTA connection IPv4 address used by the `anta_runner` role, without a subnet prefix.
         Takes
         precedence over the inventory variables `ansible_host` and `inventory_hostname` when structured
         configurations are loaded.
@@ -30314,7 +30314,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                 Args:
                     anta_host:
-                       Resolved connection IPv4 address used by the `anta_runner` role, without a subnet prefix.
+                       ANTA connection IPv4 address used by the `anta_runner` role, without a subnet prefix.
                        Takes
                        precedence over the inventory variables `ansible_host` and `inventory_hostname` when structured
                        configurations are loaded.

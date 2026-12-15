@@ -539,7 +539,7 @@ def test_action_module_run_raises_on_invalid_args(
 
 
 def test_user_catalog_only_run_uses_inventory_address_after_metadata_run(action_module: Callable[..., ActionModule], monkeypatch: pytest.MonkeyPatch) -> None:
-    """A user-catalog-only invocation uses its inventory address after a metadata-based invocation."""
+    """Verify that a run using only user-defined catalogs discards metadata from a previous invocation."""
     module = action_module(ActionModule)
     monkeypatch.setattr(anta_module, "STRUCTURED_CONFIGS", {"leaf1": {"metadata": {"anta_host": "198.51.100.10"}}})
     monkeypatch.setattr(anta_module, "FABRIC_DATA", MagicMock())
@@ -809,7 +809,7 @@ def test_build_anta_device_selects_connection_address(
     ansible_host: str | None,
     expected_host: str,
 ) -> None:
-    """Metadata selects the connection address while retaining the device name used in reports."""
+    """Verify connection address precedence while preserving the inventory device name."""
     device_name = "leaf1.example.com"
     device_vars = {"inventory_hostname": device_name, "ansible_host": ansible_host, "ansible_user": "admin", "ansible_password": "secret"}
     monkeypatch.setattr(anta_module, "STRUCTURED_CONFIGS", structured_configs)

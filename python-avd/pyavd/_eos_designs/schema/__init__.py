@@ -58779,20 +58779,38 @@ class EosDesigns(EosDesignsRootModel):
         anta_host: AntaHost
         """
         Select the connection address used by the `anta_runner` role.
-        `use_ansible_host` uses
-        `ansible_host`, falling back to `inventory_hostname`, and does not generate `metadata.anta_host`.
-        `use_mgmt_ip` uses the node's `mgmt_ip`.
-        `use_inband_mgmt_ip` uses the explicit or calculated in-
-        band management IPv4 address.
-        `use_default_mgmt_method_ip` selects the out-of-band or in-band
-        management IPv4 address according to `default_mgmt_method`.
-        For all three IP-based options, an
-        explicit node-level `digital_twin.mgmt_ip` takes precedence when Digital Twin mode is enabled.
-        A
-        static IPv4 address is required. The resolved address is stored without its subnet prefix in
+        `use_ansible_host` does not generate
         `metadata.anta_host`.
-        The role consumes this metadata when AVD-generated catalogs are enabled and
-        structured configurations are loaded.
+        An existing `metadata.anta_host` in the loaded structured configuration takes
+        precedence over inventory addressing.
+        When no metadata address is present, the runner uses
+        `ansible_host`, falling back to `inventory_hostname`.
+        `use_mgmt_ip` uses the node's out-of-band
+        `mgmt_ip`.
+        `use_inband_mgmt_ip` uses the explicit or calculated in-band management IPv4 address.
+        `use_default_mgmt_method_ip` selects the out-of-band or in-band management IPv4 address according to
+        `default_mgmt_method`.
+        Outside Digital Twin mode, out-of-band selection falls back to the first
+        `management_interfaces` entry with a non-null `ip_address` when node `mgmt_ip` is unset.
+        This uses
+        the final structured configuration, including custom interfaces, and also applies to
+        `use_default_mgmt_method_ip` with `default_mgmt_method: oob`.
+        For all three IP-based options, an
+        explicit node `digital_twin.mgmt_ip` takes precedence when Digital Twin mode is enabled and
+        `digital_twin.environment` is `act`.
+        Containerlab ignores `digital_twin.mgmt_ip` and uses the
+        selected regular management address.
+        In Digital Twin mode, out-of-band selection requires node
+        `mgmt_ip` or an explicit ACT `digital_twin.mgmt_ip` override.
+        Custom management interface addresses
+        alone do not provide the Digital Twin topology management address.
+        `use_default_mgmt_method_ip` with
+        `default_mgmt_method: none` raises an error unless an explicit ACT Digital Twin management IP
+        override applies.
+        A static IPv4 address is required. The resolved address is stored without its
+        subnet prefix in `metadata.anta_host`.
+        The role consumes this metadata when AVD-generated catalogs
+        are enabled and structured configurations are loaded.
 
         Default value: `"use_ansible_host"`
         """
@@ -58848,20 +58866,38 @@ class EosDesigns(EosDesignsRootModel):
                        inheritance: profile -> parent_profile
                     anta_host:
                        Select the connection address used by the `anta_runner` role.
-                       `use_ansible_host` uses
-                       `ansible_host`, falling back to `inventory_hostname`, and does not generate `metadata.anta_host`.
-                       `use_mgmt_ip` uses the node's `mgmt_ip`.
-                       `use_inband_mgmt_ip` uses the explicit or calculated in-
-                       band management IPv4 address.
-                       `use_default_mgmt_method_ip` selects the out-of-band or in-band
-                       management IPv4 address according to `default_mgmt_method`.
-                       For all three IP-based options, an
-                       explicit node-level `digital_twin.mgmt_ip` takes precedence when Digital Twin mode is enabled.
-                       A
-                       static IPv4 address is required. The resolved address is stored without its subnet prefix in
+                       `use_ansible_host` does not generate
                        `metadata.anta_host`.
-                       The role consumes this metadata when AVD-generated catalogs are enabled and
-                       structured configurations are loaded.
+                       An existing `metadata.anta_host` in the loaded structured configuration takes
+                       precedence over inventory addressing.
+                       When no metadata address is present, the runner uses
+                       `ansible_host`, falling back to `inventory_hostname`.
+                       `use_mgmt_ip` uses the node's out-of-band
+                       `mgmt_ip`.
+                       `use_inband_mgmt_ip` uses the explicit or calculated in-band management IPv4 address.
+                       `use_default_mgmt_method_ip` selects the out-of-band or in-band management IPv4 address according to
+                       `default_mgmt_method`.
+                       Outside Digital Twin mode, out-of-band selection falls back to the first
+                       `management_interfaces` entry with a non-null `ip_address` when node `mgmt_ip` is unset.
+                       This uses
+                       the final structured configuration, including custom interfaces, and also applies to
+                       `use_default_mgmt_method_ip` with `default_mgmt_method: oob`.
+                       For all three IP-based options, an
+                       explicit node `digital_twin.mgmt_ip` takes precedence when Digital Twin mode is enabled and
+                       `digital_twin.environment` is `act`.
+                       Containerlab ignores `digital_twin.mgmt_ip` and uses the
+                       selected regular management address.
+                       In Digital Twin mode, out-of-band selection requires node
+                       `mgmt_ip` or an explicit ACT `digital_twin.mgmt_ip` override.
+                       Custom management interface addresses
+                       alone do not provide the Digital Twin topology management address.
+                       `use_default_mgmt_method_ip` with
+                       `default_mgmt_method: none` raises an error unless an explicit ACT Digital Twin management IP
+                       override applies.
+                       A static IPv4 address is required. The resolved address is stored without its
+                       subnet prefix in `metadata.anta_host`.
+                       The role consumes this metadata when AVD-generated catalogs
+                       are enabled and structured configurations are loaded.
                     hardware:
                        Hardware validation thresholds for the device.
                        These settings are only applied when
