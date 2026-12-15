@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, ClassVar
 
-from pyavd._errors import AristaAvdInvalidInputsError
+from pyavd._errors import AristaAvdHostInvalidInputsError, AristaAvdInvalidInputsError
 from pyavd._utils.default import default
 from pyavd._utils.format_string import AvdStringFormatter
 
@@ -38,7 +38,7 @@ class NodeIdPoolCollection(PoolCollection[int]):
             assigned_hostname = error.assigned_key.removeprefix("hostname=")
             message = f"The given 'id: {error.value}' is already assigned to '{assigned_hostname}'. The 'id' setting must either be removed or changed."
 
-        return AristaAvdInvalidInputsError(self.assignment_error_prefix + message, host=error.key.removeprefix("hostname="))
+        return AristaAvdHostInvalidInputsError(self.assignment_error_prefix + message, host=error.key.removeprefix("hostname="))
 
     @staticmethod
     def _pool_key_from_shared_utils(shared_utils: SharedUtilsProtocol) -> str:
