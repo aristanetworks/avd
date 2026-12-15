@@ -919,11 +919,10 @@ $defs:
               table: node-type-l2-mlag-configuration
             description: |-
               Enable / Disable auto MLAG for nodes in a node group.
-              When using shared node groups with `avd_design_future.allow_mlag_in_shared_node_groups: true`,
-                the order of `node_groups[].nodes` determines MLAG role assignment for the two nodes with effective `mlag: true`;
-                nodes with effective `mlag: false` are ignored:
-                - The first node is the MLAG primary.
-                - The second node is the MLAG secondary.
+              For node groups with exactly two members, AVD selects MLAG peers by the order of `node_groups[].nodes`, even when one member has effective `mlag: false`.
+              For node groups with more than two members, when `avd_design_future.allow_mlag_in_shared_node_groups` is enabled, AVD excludes members with effective `mlag: false` from peer selection.
+              Exactly two members must have effective `mlag: true` to form a pair in a larger group.
+              In both cases, the first selected member in group order is the MLAG primary and the second is the MLAG secondary.
             type: bool
             default: true
           mlag_dual_primary_detection:

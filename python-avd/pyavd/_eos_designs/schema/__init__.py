@@ -14063,15 +14063,16 @@ class EosDesigns(EosDesignsRootModel):
         mlag: bool
         """
         Enable / Disable auto MLAG for nodes in a node group.
-        When using shared node groups with
-        `avd_design_future.allow_mlag_in_shared_node_groups: true`,
-          the order of `node_groups[].nodes`
-        determines MLAG role assignment for the two nodes with effective `mlag: true`;
-          nodes with
-        effective `mlag: false` are ignored:
-          - The first node is the MLAG primary.
-          - The second node is
-        the MLAG secondary.
+        For node groups with exactly two members, AVD
+        selects MLAG peers by the order of `node_groups[].nodes`, even when one member has effective `mlag:
+        false`.
+        For node groups with more than two members, when
+        `avd_design_future.allow_mlag_in_shared_node_groups` is enabled, AVD excludes members with effective
+        `mlag: false` from peer selection.
+        Exactly two members must have effective `mlag: true` to form a
+        pair in a larger group.
+        In both cases, the first selected member in group order is the MLAG primary
+        and the second is the MLAG secondary.
 
         Default value: `True`
         """
@@ -15118,15 +15119,16 @@ class EosDesigns(EosDesignsRootModel):
                        AvdModel.
                     mlag:
                        Enable / Disable auto MLAG for nodes in a node group.
-                       When using shared node groups with
-                       `avd_design_future.allow_mlag_in_shared_node_groups: true`,
-                         the order of `node_groups[].nodes`
-                       determines MLAG role assignment for the two nodes with effective `mlag: true`;
-                         nodes with
-                       effective `mlag: false` are ignored:
-                         - The first node is the MLAG primary.
-                         - The second node is
-                       the MLAG secondary.
+                       For node groups with exactly two members, AVD
+                       selects MLAG peers by the order of `node_groups[].nodes`, even when one member has effective `mlag:
+                       false`.
+                       For node groups with more than two members, when
+                       `avd_design_future.allow_mlag_in_shared_node_groups` is enabled, AVD excludes members with effective
+                       `mlag: false` from peer selection.
+                       Exactly two members must have effective `mlag: true` to form a
+                       pair in a larger group.
+                       In both cases, the first selected member in group order is the MLAG primary
+                       and the second is the MLAG secondary.
                     mlag_dual_primary_detection: Enable / Disable MLAG dual primary detection.
                     mlag_ibgp_origin_incomplete:
                        Set origin of routes received from MLAG iBGP peer to incomplete.
@@ -19997,15 +19999,16 @@ class EosDesigns(EosDesignsRootModel):
         mlag: bool
         """
         Enable / Disable auto MLAG for nodes in a node group.
-        When using shared node groups with
-        `avd_design_future.allow_mlag_in_shared_node_groups: true`,
-          the order of `node_groups[].nodes`
-        determines MLAG role assignment for the two nodes with effective `mlag: true`;
-          nodes with
-        effective `mlag: false` are ignored:
-          - The first node is the MLAG primary.
-          - The second node is
-        the MLAG secondary.
+        For node groups with exactly two members, AVD
+        selects MLAG peers by the order of `node_groups[].nodes`, even when one member has effective `mlag:
+        false`.
+        For node groups with more than two members, when
+        `avd_design_future.allow_mlag_in_shared_node_groups` is enabled, AVD excludes members with effective
+        `mlag: false` from peer selection.
+        Exactly two members must have effective `mlag: true` to form a
+        pair in a larger group.
+        In both cases, the first selected member in group order is the MLAG primary
+        and the second is the MLAG secondary.
 
         Default value: `True`
         """
@@ -21060,15 +21063,16 @@ class EosDesigns(EosDesignsRootModel):
                        AvdModel.
                     mlag:
                        Enable / Disable auto MLAG for nodes in a node group.
-                       When using shared node groups with
-                       `avd_design_future.allow_mlag_in_shared_node_groups: true`,
-                         the order of `node_groups[].nodes`
-                       determines MLAG role assignment for the two nodes with effective `mlag: true`;
-                         nodes with
-                       effective `mlag: false` are ignored:
-                         - The first node is the MLAG primary.
-                         - The second node is
-                       the MLAG secondary.
+                       For node groups with exactly two members, AVD
+                       selects MLAG peers by the order of `node_groups[].nodes`, even when one member has effective `mlag:
+                       false`.
+                       For node groups with more than two members, when
+                       `avd_design_future.allow_mlag_in_shared_node_groups` is enabled, AVD excludes members with effective
+                       `mlag: false` from peer selection.
+                       Exactly two members must have effective `mlag: true` to form a
+                       pair in a larger group.
+                       In both cases, the first selected member in group order is the MLAG primary
+                       and the second is the MLAG secondary.
                     mlag_dual_primary_detection: Enable / Disable MLAG dual primary detection.
                     mlag_ibgp_origin_incomplete:
                        Set origin of routes received from MLAG iBGP peer to incomplete.
@@ -26844,7 +26848,7 @@ class EosDesigns(EosDesignsRootModel):
 
         _fields: ClassVar[dict] = {"name": {"type": str}, "counters_per_entry": {"type": bool}, "entries": {"type": Entries}}
         name: str
-        """Access-list Name."""
+        """IPv6 standard access-list Name."""
         counters_per_entry: bool | None
         entries: Entries
         """Subclass of AvdList with `EntriesItem` items."""
@@ -26865,7 +26869,7 @@ class EosDesigns(EosDesignsRootModel):
                 Subclass of AvdModel.
 
                 Args:
-                    name: Access-list Name.
+                    name: IPv6 standard access-list Name.
                     counters_per_entry: counters_per_entry
                     entries: Subclass of AvdList with `EntriesItem` items.
 
@@ -65239,15 +65243,16 @@ class EosDesigns(EosDesignsRootModel):
                     mlag: bool
                     """
                     Enable / Disable auto MLAG for nodes in a node group.
-                    When using shared node groups with
-                    `avd_design_future.allow_mlag_in_shared_node_groups: true`,
-                      the order of `node_groups[].nodes`
-                    determines MLAG role assignment for the two nodes with effective `mlag: true`;
-                      nodes with
-                    effective `mlag: false` are ignored:
-                      - The first node is the MLAG primary.
-                      - The second node is
-                    the MLAG secondary.
+                    For node groups with exactly two members, AVD
+                    selects MLAG peers by the order of `node_groups[].nodes`, even when one member has effective `mlag:
+                    false`.
+                    For node groups with more than two members, when
+                    `avd_design_future.allow_mlag_in_shared_node_groups` is enabled, AVD excludes members with effective
+                    `mlag: false` from peer selection.
+                    Exactly two members must have effective `mlag: true` to form a
+                    pair in a larger group.
+                    In both cases, the first selected member in group order is the MLAG primary
+                    and the second is the MLAG secondary.
 
                     Default value: `True`
                     """
@@ -66273,15 +66278,16 @@ class EosDesigns(EosDesignsRootModel):
                                    AvdModel.
                                 mlag:
                                    Enable / Disable auto MLAG for nodes in a node group.
-                                   When using shared node groups with
-                                   `avd_design_future.allow_mlag_in_shared_node_groups: true`,
-                                     the order of `node_groups[].nodes`
-                                   determines MLAG role assignment for the two nodes with effective `mlag: true`;
-                                     nodes with
-                                   effective `mlag: false` are ignored:
-                                     - The first node is the MLAG primary.
-                                     - The second node is
-                                   the MLAG secondary.
+                                   For node groups with exactly two members, AVD
+                                   selects MLAG peers by the order of `node_groups[].nodes`, even when one member has effective `mlag:
+                                   false`.
+                                   For node groups with more than two members, when
+                                   `avd_design_future.allow_mlag_in_shared_node_groups` is enabled, AVD excludes members with effective
+                                   `mlag: false` from peer selection.
+                                   Exactly two members must have effective `mlag: true` to form a
+                                   pair in a larger group.
+                                   In both cases, the first selected member in group order is the MLAG primary
+                                   and the second is the MLAG secondary.
                                 mlag_dual_primary_detection: Enable / Disable MLAG dual primary detection.
                                 mlag_ibgp_origin_incomplete:
                                    Set origin of routes received from MLAG iBGP peer to incomplete.
@@ -71153,15 +71159,16 @@ class EosDesigns(EosDesignsRootModel):
                         mlag: bool
                         """
                         Enable / Disable auto MLAG for nodes in a node group.
-                        When using shared node groups with
-                        `avd_design_future.allow_mlag_in_shared_node_groups: true`,
-                          the order of `node_groups[].nodes`
-                        determines MLAG role assignment for the two nodes with effective `mlag: true`;
-                          nodes with
-                        effective `mlag: false` are ignored:
-                          - The first node is the MLAG primary.
-                          - The second node is
-                        the MLAG secondary.
+                        For node groups with exactly two members, AVD
+                        selects MLAG peers by the order of `node_groups[].nodes`, even when one member has effective `mlag:
+                        false`.
+                        For node groups with more than two members, when
+                        `avd_design_future.allow_mlag_in_shared_node_groups` is enabled, AVD excludes members with effective
+                        `mlag: false` from peer selection.
+                        Exactly two members must have effective `mlag: true` to form a
+                        pair in a larger group.
+                        In both cases, the first selected member in group order is the MLAG primary
+                        and the second is the MLAG secondary.
 
                         Default value: `True`
                         """
@@ -72196,15 +72203,16 @@ class EosDesigns(EosDesignsRootModel):
                                        AvdModel.
                                     mlag:
                                        Enable / Disable auto MLAG for nodes in a node group.
-                                       When using shared node groups with
-                                       `avd_design_future.allow_mlag_in_shared_node_groups: true`,
-                                         the order of `node_groups[].nodes`
-                                       determines MLAG role assignment for the two nodes with effective `mlag: true`;
-                                         nodes with
-                                       effective `mlag: false` are ignored:
-                                         - The first node is the MLAG primary.
-                                         - The second node is
-                                       the MLAG secondary.
+                                       For node groups with exactly two members, AVD
+                                       selects MLAG peers by the order of `node_groups[].nodes`, even when one member has effective `mlag:
+                                       false`.
+                                       For node groups with more than two members, when
+                                       `avd_design_future.allow_mlag_in_shared_node_groups` is enabled, AVD excludes members with effective
+                                       `mlag: false` from peer selection.
+                                       Exactly two members must have effective `mlag: true` to form a
+                                       pair in a larger group.
+                                       In both cases, the first selected member in group order is the MLAG primary
+                                       and the second is the MLAG secondary.
                                     mlag_dual_primary_detection: Enable / Disable MLAG dual primary detection.
                                     mlag_ibgp_origin_incomplete:
                                        Set origin of routes received from MLAG iBGP peer to incomplete.
@@ -76995,15 +77003,16 @@ class EosDesigns(EosDesignsRootModel):
                     mlag: bool
                     """
                     Enable / Disable auto MLAG for nodes in a node group.
-                    When using shared node groups with
-                    `avd_design_future.allow_mlag_in_shared_node_groups: true`,
-                      the order of `node_groups[].nodes`
-                    determines MLAG role assignment for the two nodes with effective `mlag: true`;
-                      nodes with
-                    effective `mlag: false` are ignored:
-                      - The first node is the MLAG primary.
-                      - The second node is
-                    the MLAG secondary.
+                    For node groups with exactly two members, AVD
+                    selects MLAG peers by the order of `node_groups[].nodes`, even when one member has effective `mlag:
+                    false`.
+                    For node groups with more than two members, when
+                    `avd_design_future.allow_mlag_in_shared_node_groups` is enabled, AVD excludes members with effective
+                    `mlag: false` from peer selection.
+                    Exactly two members must have effective `mlag: true` to form a
+                    pair in a larger group.
+                    In both cases, the first selected member in group order is the MLAG primary
+                    and the second is the MLAG secondary.
 
                     Default value: `True`
                     """
@@ -78040,15 +78049,16 @@ class EosDesigns(EosDesignsRootModel):
                                    AvdModel.
                                 mlag:
                                    Enable / Disable auto MLAG for nodes in a node group.
-                                   When using shared node groups with
-                                   `avd_design_future.allow_mlag_in_shared_node_groups: true`,
-                                     the order of `node_groups[].nodes`
-                                   determines MLAG role assignment for the two nodes with effective `mlag: true`;
-                                     nodes with
-                                   effective `mlag: false` are ignored:
-                                     - The first node is the MLAG primary.
-                                     - The second node is
-                                   the MLAG secondary.
+                                   For node groups with exactly two members, AVD
+                                   selects MLAG peers by the order of `node_groups[].nodes`, even when one member has effective `mlag:
+                                   false`.
+                                   For node groups with more than two members, when
+                                   `avd_design_future.allow_mlag_in_shared_node_groups` is enabled, AVD excludes members with effective
+                                   `mlag: false` from peer selection.
+                                   Exactly two members must have effective `mlag: true` to form a
+                                   pair in a larger group.
+                                   In both cases, the first selected member in group order is the MLAG primary
+                                   and the second is the MLAG secondary.
                                 mlag_dual_primary_detection: Enable / Disable MLAG dual primary detection.
                                 mlag_ibgp_origin_incomplete:
                                    Set origin of routes received from MLAG iBGP peer to incomplete.
@@ -82911,15 +82921,16 @@ class EosDesigns(EosDesignsRootModel):
                     mlag: bool
                     """
                     Enable / Disable auto MLAG for nodes in a node group.
-                    When using shared node groups with
-                    `avd_design_future.allow_mlag_in_shared_node_groups: true`,
-                      the order of `node_groups[].nodes`
-                    determines MLAG role assignment for the two nodes with effective `mlag: true`;
-                      nodes with
-                    effective `mlag: false` are ignored:
-                      - The first node is the MLAG primary.
-                      - The second node is
-                    the MLAG secondary.
+                    For node groups with exactly two members, AVD
+                    selects MLAG peers by the order of `node_groups[].nodes`, even when one member has effective `mlag:
+                    false`.
+                    For node groups with more than two members, when
+                    `avd_design_future.allow_mlag_in_shared_node_groups` is enabled, AVD excludes members with effective
+                    `mlag: false` from peer selection.
+                    Exactly two members must have effective `mlag: true` to form a
+                    pair in a larger group.
+                    In both cases, the first selected member in group order is the MLAG primary
+                    and the second is the MLAG secondary.
 
                     Default value: `True`
                     """
@@ -83954,15 +83965,16 @@ class EosDesigns(EosDesignsRootModel):
                                    AvdModel.
                                 mlag:
                                    Enable / Disable auto MLAG for nodes in a node group.
-                                   When using shared node groups with
-                                   `avd_design_future.allow_mlag_in_shared_node_groups: true`,
-                                     the order of `node_groups[].nodes`
-                                   determines MLAG role assignment for the two nodes with effective `mlag: true`;
-                                     nodes with
-                                   effective `mlag: false` are ignored:
-                                     - The first node is the MLAG primary.
-                                     - The second node is
-                                   the MLAG secondary.
+                                   For node groups with exactly two members, AVD
+                                   selects MLAG peers by the order of `node_groups[].nodes`, even when one member has effective `mlag:
+                                   false`.
+                                   For node groups with more than two members, when
+                                   `avd_design_future.allow_mlag_in_shared_node_groups` is enabled, AVD excludes members with effective
+                                   `mlag: false` from peer selection.
+                                   Exactly two members must have effective `mlag: true` to form a
+                                   pair in a larger group.
+                                   In both cases, the first selected member in group order is the MLAG primary
+                                   and the second is the MLAG secondary.
                                 mlag_dual_primary_detection: Enable / Disable MLAG dual primary detection.
                                 mlag_ibgp_origin_incomplete:
                                    Set origin of routes received from MLAG iBGP peer to incomplete.
@@ -105296,15 +105308,16 @@ class EosDesigns(EosDesignsRootModel):
                     mlag: bool
                     """
                     Enable / Disable auto MLAG for nodes in a node group.
-                    When using shared node groups with
-                    `avd_design_future.allow_mlag_in_shared_node_groups: true`,
-                      the order of `node_groups[].nodes`
-                    determines MLAG role assignment for the two nodes with effective `mlag: true`;
-                      nodes with
-                    effective `mlag: false` are ignored:
-                      - The first node is the MLAG primary.
-                      - The second node is
-                    the MLAG secondary.
+                    For node groups with exactly two members, AVD
+                    selects MLAG peers by the order of `node_groups[].nodes`, even when one member has effective `mlag:
+                    false`.
+                    For node groups with more than two members, when
+                    `avd_design_future.allow_mlag_in_shared_node_groups` is enabled, AVD excludes members with effective
+                    `mlag: false` from peer selection.
+                    Exactly two members must have effective `mlag: true` to form a
+                    pair in a larger group.
+                    In both cases, the first selected member in group order is the MLAG primary
+                    and the second is the MLAG secondary.
 
                     Default value: `True`
                     """
@@ -106330,15 +106343,16 @@ class EosDesigns(EosDesignsRootModel):
                                    AvdModel.
                                 mlag:
                                    Enable / Disable auto MLAG for nodes in a node group.
-                                   When using shared node groups with
-                                   `avd_design_future.allow_mlag_in_shared_node_groups: true`,
-                                     the order of `node_groups[].nodes`
-                                   determines MLAG role assignment for the two nodes with effective `mlag: true`;
-                                     nodes with
-                                   effective `mlag: false` are ignored:
-                                     - The first node is the MLAG primary.
-                                     - The second node is
-                                   the MLAG secondary.
+                                   For node groups with exactly two members, AVD
+                                   selects MLAG peers by the order of `node_groups[].nodes`, even when one member has effective `mlag:
+                                   false`.
+                                   For node groups with more than two members, when
+                                   `avd_design_future.allow_mlag_in_shared_node_groups` is enabled, AVD excludes members with effective
+                                   `mlag: false` from peer selection.
+                                   Exactly two members must have effective `mlag: true` to form a
+                                   pair in a larger group.
+                                   In both cases, the first selected member in group order is the MLAG primary
+                                   and the second is the MLAG secondary.
                                 mlag_dual_primary_detection: Enable / Disable MLAG dual primary detection.
                                 mlag_ibgp_origin_incomplete:
                                    Set origin of routes received from MLAG iBGP peer to incomplete.
@@ -111210,15 +111224,16 @@ class EosDesigns(EosDesignsRootModel):
                         mlag: bool
                         """
                         Enable / Disable auto MLAG for nodes in a node group.
-                        When using shared node groups with
-                        `avd_design_future.allow_mlag_in_shared_node_groups: true`,
-                          the order of `node_groups[].nodes`
-                        determines MLAG role assignment for the two nodes with effective `mlag: true`;
-                          nodes with
-                        effective `mlag: false` are ignored:
-                          - The first node is the MLAG primary.
-                          - The second node is
-                        the MLAG secondary.
+                        For node groups with exactly two members, AVD
+                        selects MLAG peers by the order of `node_groups[].nodes`, even when one member has effective `mlag:
+                        false`.
+                        For node groups with more than two members, when
+                        `avd_design_future.allow_mlag_in_shared_node_groups` is enabled, AVD excludes members with effective
+                        `mlag: false` from peer selection.
+                        Exactly two members must have effective `mlag: true` to form a
+                        pair in a larger group.
+                        In both cases, the first selected member in group order is the MLAG primary
+                        and the second is the MLAG secondary.
 
                         Default value: `True`
                         """
@@ -112253,15 +112268,16 @@ class EosDesigns(EosDesignsRootModel):
                                        AvdModel.
                                     mlag:
                                        Enable / Disable auto MLAG for nodes in a node group.
-                                       When using shared node groups with
-                                       `avd_design_future.allow_mlag_in_shared_node_groups: true`,
-                                         the order of `node_groups[].nodes`
-                                       determines MLAG role assignment for the two nodes with effective `mlag: true`;
-                                         nodes with
-                                       effective `mlag: false` are ignored:
-                                         - The first node is the MLAG primary.
-                                         - The second node is
-                                       the MLAG secondary.
+                                       For node groups with exactly two members, AVD
+                                       selects MLAG peers by the order of `node_groups[].nodes`, even when one member has effective `mlag:
+                                       false`.
+                                       For node groups with more than two members, when
+                                       `avd_design_future.allow_mlag_in_shared_node_groups` is enabled, AVD excludes members with effective
+                                       `mlag: false` from peer selection.
+                                       Exactly two members must have effective `mlag: true` to form a
+                                       pair in a larger group.
+                                       In both cases, the first selected member in group order is the MLAG primary
+                                       and the second is the MLAG secondary.
                                     mlag_dual_primary_detection: Enable / Disable MLAG dual primary detection.
                                     mlag_ibgp_origin_incomplete:
                                        Set origin of routes received from MLAG iBGP peer to incomplete.
@@ -117052,15 +117068,16 @@ class EosDesigns(EosDesignsRootModel):
                     mlag: bool
                     """
                     Enable / Disable auto MLAG for nodes in a node group.
-                    When using shared node groups with
-                    `avd_design_future.allow_mlag_in_shared_node_groups: true`,
-                      the order of `node_groups[].nodes`
-                    determines MLAG role assignment for the two nodes with effective `mlag: true`;
-                      nodes with
-                    effective `mlag: false` are ignored:
-                      - The first node is the MLAG primary.
-                      - The second node is
-                    the MLAG secondary.
+                    For node groups with exactly two members, AVD
+                    selects MLAG peers by the order of `node_groups[].nodes`, even when one member has effective `mlag:
+                    false`.
+                    For node groups with more than two members, when
+                    `avd_design_future.allow_mlag_in_shared_node_groups` is enabled, AVD excludes members with effective
+                    `mlag: false` from peer selection.
+                    Exactly two members must have effective `mlag: true` to form a
+                    pair in a larger group.
+                    In both cases, the first selected member in group order is the MLAG primary
+                    and the second is the MLAG secondary.
 
                     Default value: `True`
                     """
@@ -118097,15 +118114,16 @@ class EosDesigns(EosDesignsRootModel):
                                    AvdModel.
                                 mlag:
                                    Enable / Disable auto MLAG for nodes in a node group.
-                                   When using shared node groups with
-                                   `avd_design_future.allow_mlag_in_shared_node_groups: true`,
-                                     the order of `node_groups[].nodes`
-                                   determines MLAG role assignment for the two nodes with effective `mlag: true`;
-                                     nodes with
-                                   effective `mlag: false` are ignored:
-                                     - The first node is the MLAG primary.
-                                     - The second node is
-                                   the MLAG secondary.
+                                   For node groups with exactly two members, AVD
+                                   selects MLAG peers by the order of `node_groups[].nodes`, even when one member has effective `mlag:
+                                   false`.
+                                   For node groups with more than two members, when
+                                   `avd_design_future.allow_mlag_in_shared_node_groups` is enabled, AVD excludes members with effective
+                                   `mlag: false` from peer selection.
+                                   Exactly two members must have effective `mlag: true` to form a
+                                   pair in a larger group.
+                                   In both cases, the first selected member in group order is the MLAG primary
+                                   and the second is the MLAG secondary.
                                 mlag_dual_primary_detection: Enable / Disable MLAG dual primary detection.
                                 mlag_ibgp_origin_incomplete:
                                    Set origin of routes received from MLAG iBGP peer to incomplete.
@@ -122968,15 +122986,16 @@ class EosDesigns(EosDesignsRootModel):
                     mlag: bool
                     """
                     Enable / Disable auto MLAG for nodes in a node group.
-                    When using shared node groups with
-                    `avd_design_future.allow_mlag_in_shared_node_groups: true`,
-                      the order of `node_groups[].nodes`
-                    determines MLAG role assignment for the two nodes with effective `mlag: true`;
-                      nodes with
-                    effective `mlag: false` are ignored:
-                      - The first node is the MLAG primary.
-                      - The second node is
-                    the MLAG secondary.
+                    For node groups with exactly two members, AVD
+                    selects MLAG peers by the order of `node_groups[].nodes`, even when one member has effective `mlag:
+                    false`.
+                    For node groups with more than two members, when
+                    `avd_design_future.allow_mlag_in_shared_node_groups` is enabled, AVD excludes members with effective
+                    `mlag: false` from peer selection.
+                    Exactly two members must have effective `mlag: true` to form a
+                    pair in a larger group.
+                    In both cases, the first selected member in group order is the MLAG primary
+                    and the second is the MLAG secondary.
 
                     Default value: `True`
                     """
@@ -124011,15 +124030,16 @@ class EosDesigns(EosDesignsRootModel):
                                    AvdModel.
                                 mlag:
                                    Enable / Disable auto MLAG for nodes in a node group.
-                                   When using shared node groups with
-                                   `avd_design_future.allow_mlag_in_shared_node_groups: true`,
-                                     the order of `node_groups[].nodes`
-                                   determines MLAG role assignment for the two nodes with effective `mlag: true`;
-                                     nodes with
-                                   effective `mlag: false` are ignored:
-                                     - The first node is the MLAG primary.
-                                     - The second node is
-                                   the MLAG secondary.
+                                   For node groups with exactly two members, AVD
+                                   selects MLAG peers by the order of `node_groups[].nodes`, even when one member has effective `mlag:
+                                   false`.
+                                   For node groups with more than two members, when
+                                   `avd_design_future.allow_mlag_in_shared_node_groups` is enabled, AVD excludes members with effective
+                                   `mlag: false` from peer selection.
+                                   Exactly two members must have effective `mlag: true` to form a
+                                   pair in a larger group.
+                                   In both cases, the first selected member in group order is the MLAG primary
+                                   and the second is the MLAG secondary.
                                 mlag_dual_primary_detection: Enable / Disable MLAG dual primary detection.
                                 mlag_ibgp_origin_incomplete:
                                    Set origin of routes received from MLAG iBGP peer to incomplete.
@@ -126941,7 +126961,7 @@ class EosDesigns(EosDesignsRootModel):
     """
     ipv4_standard_acls: Ipv4StandardAcls
     """
-    IPv4 standard access-lists catalog.
+    IPv6 standard access-lists catalog.
     These access-lists will only be configured on devices where they
     are in use.
     Field substitution is not supported.
@@ -129275,7 +129295,7 @@ class EosDesigns(EosDesignsRootModel):
                    - `l3_port_channels.[].bgp.ipv4_prefix_list_out`.
                    Subclass of AvdIndexedList with `Ipv4PrefixListCatalogItem` items. Primary key is `name` (`str`).
                 ipv4_standard_acls:
-                   IPv4 standard access-lists catalog.
+                   IPv6 standard access-lists catalog.
                    These access-lists will only be configured on devices where they
                    are in use.
                    Field substitution is not supported.
