@@ -15,9 +15,9 @@
     | [<samp>&nbsp;&nbsp;allow_recursive_profile_inheritance</samp>](## "avd_design_future.allow_recursive_profile_inheritance") | Boolean |  |  |  | Available from AVD 6.5.0.<br>When this behavior is enabled, AVD follows the full parent-profile hierarchy for port, device, SVI, and L2 VLAN profiles.<br>Otherwise, AVD inherits only one parent level and ignores further ancestors. |
     | [<samp>&nbsp;&nbsp;configure_inband_mgmt_ipv6_vrf</samp>](## "avd_design_future.configure_inband_mgmt_ipv6_vrf") | Boolean |  |  |  | Available from AVD 6.2.0.<br>When this behavior is enabled, AVD configures the management VRF for IPv6-only inband management.<br>Otherwise, IPv6-only inband management does not cause AVD to configure that VRF. |
     | [<samp>&nbsp;&nbsp;configure_management_eapi_ipv4_acl_from_catalog</samp>](## "avd_design_future.configure_management_eapi_ipv4_acl_from_catalog") | Boolean |  |  |  | Available from AVD 6.6.0.<br>When this behavior is enabled, AVD configures extended IPv4 ACLs referenced by enabled eAPI VRFs from the IPv4 ACL catalog and raises an error if a referenced ACL is missing.<br>Otherwise, AVD references these ACLs by name without loading or validating their definitions from the catalog.<br>Standard ACLs must be referenced through the standard IPv4 ACL setting. |
-    | [<samp>&nbsp;&nbsp;configure_monitor_session_ipv4_acl_from_catalog</samp>](## "avd_design_future.configure_monitor_session_ipv4_acl_from_catalog") | Boolean |  | `False` |  | Available from AVD 6.6.0.<br>When enabled, raise an error if a monitor-session access group of type `ip` references an ACL missing from `ipv4_acls`.<br>Configure the referenced ACL definition from `ipv4_acls` for access groups of type `ip`. |
-    | [<samp>&nbsp;&nbsp;configure_monitor_session_ipv6_acl_from_catalog</samp>](## "avd_design_future.configure_monitor_session_ipv6_acl_from_catalog") | Boolean |  | `False` |  | When enabled, raise an error if a monitor-session access group of type `ipv6` references an ACL missing from `ipv6_acls`.<br>Configure the referenced ACL definition from `ipv6_acls` for access groups of type `ipv6`.<br>Field substitution is not supported for monitor-session references. |
-    | [<samp>&nbsp;&nbsp;configure_monitor_session_mac_acl_from_catalog</samp>](## "avd_design_future.configure_monitor_session_mac_acl_from_catalog") | Boolean |  | `False` |  | Available from AVD 6.6.0.<br>When enabled, raise an error if a monitor-session access group of type `mac` references an ACL missing from `mac_acls`.<br>Configure the referenced ACL definition from `mac_acls` for access groups of type `mac`. |
+    | [<samp>&nbsp;&nbsp;configure_monitor_session_ipv4_acl_from_catalog</samp>](## "avd_design_future.configure_monitor_session_ipv4_acl_from_catalog") | Boolean |  |  |  | Available from AVD 6.6.0.<br>When this behavior is enabled, AVD configures IPv4 ACLs referenced by monitor-session IPv4 access groups from the IPv4 ACL catalog and raises an error if a referenced ACL is missing.<br>Otherwise, AVD references these ACLs by name without loading or validating their definitions from the catalog for the monitor session. |
+    | [<samp>&nbsp;&nbsp;configure_monitor_session_ipv6_acl_from_catalog</samp>](## "avd_design_future.configure_monitor_session_ipv6_acl_from_catalog") | Boolean |  |  |  | Available from AVD 6.6.0.<br>When this behavior is enabled, AVD configures IPv6 ACLs referenced by monitor-session IPv6 access groups from the IPv6 ACL catalog and raises an error if a referenced ACL is missing.<br>Otherwise, AVD references these ACLs by name without loading or validating their definitions from the catalog for the monitor session. |
+    | [<samp>&nbsp;&nbsp;configure_monitor_session_mac_acl_from_catalog</samp>](## "avd_design_future.configure_monitor_session_mac_acl_from_catalog") | Boolean |  |  |  | Available from AVD 6.6.0.<br>When this behavior is enabled, AVD configures MAC ACLs referenced by monitor-session MAC access groups from the MAC ACL catalog and raises an error if a referenced ACL is missing.<br>Otherwise, AVD references these ACLs by name without loading or validating their definitions from the catalog for the monitor session. |
     | [<samp>&nbsp;&nbsp;configure_snmp_settings_vrfs_ipv4_acl_from_catalog</samp>](## "avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog") | Boolean |  |  |  | Available from AVD 6.6.0.<br>When this behavior is enabled, AVD configures extended IPv4 ACLs referenced by SNMP VRFs from the IPv4 ACL catalog and raises an error if a referenced ACL is missing.<br>This applies to VRFs with an explicit choice to enable or disable SNMP.<br>Otherwise, AVD references these ACLs by name without loading or validating their definitions from the catalog.<br>Standard ACLs must be referenced through the standard IPv4 ACL setting. |
     | [<samp>&nbsp;&nbsp;consistent_uplink_vlans</samp>](## "avd_design_future.consistent_uplink_vlans") | Boolean |  |  |  | Available from AVD 6.2.0.<br>When this behavior is enabled, AVD configures consistent allowed VLAN lists on both ends of Port-Channel uplinks and across all uplink switches, even when their available VLANs differ.<br>Otherwise, AVD derives the allowed VLAN list for each Port-Channel uplink independently, which can produce inconsistent lists. |
     | [<samp>&nbsp;&nbsp;fix_address_locking_dhcp_server_interfaces</samp>](## "avd_design_future.fix_address_locking_dhcp_server_interfaces") | Boolean |  |  |  | Available from AVD 6.4.0.<br>When this behavior is enabled, AVD configures explicitly selected or automatically discovered DHCP server interfaces for address locking.<br>Selecting DHCP server interfaces and a local interface together raises an error. Automatic discovery also raises an error if no suitable L2 uplink or MLAG interface is found.<br>Otherwise, AVD ignores the DHCP server interface selections and uses the local interface for address locking. |
@@ -83,19 +83,19 @@
       configure_management_eapi_ipv4_acl_from_catalog: <bool>
 
       # Available from AVD 6.6.0.
-      # When enabled, raise an error if a monitor-session access group of type `ip` references an ACL missing from `ipv4_acls`.
-      # Configure the referenced ACL definition from `ipv4_acls` for access groups of type `ip`.
-      configure_monitor_session_ipv4_acl_from_catalog: <bool; default=False>
-
-      # When enabled, raise an error if a monitor-session access group of type `ipv6` references an ACL missing from `ipv6_acls`.
-      # Configure the referenced ACL definition from `ipv6_acls` for access groups of type `ipv6`.
-      # Field substitution is not supported for monitor-session references.
-      configure_monitor_session_ipv6_acl_from_catalog: <bool; default=False>
+      # When this behavior is enabled, AVD configures IPv4 ACLs referenced by monitor-session IPv4 access groups from the IPv4 ACL catalog and raises an error if a referenced ACL is missing.
+      # Otherwise, AVD references these ACLs by name without loading or validating their definitions from the catalog for the monitor session.
+      configure_monitor_session_ipv4_acl_from_catalog: <bool>
 
       # Available from AVD 6.6.0.
-      # When enabled, raise an error if a monitor-session access group of type `mac` references an ACL missing from `mac_acls`.
-      # Configure the referenced ACL definition from `mac_acls` for access groups of type `mac`.
-      configure_monitor_session_mac_acl_from_catalog: <bool; default=False>
+      # When this behavior is enabled, AVD configures IPv6 ACLs referenced by monitor-session IPv6 access groups from the IPv6 ACL catalog and raises an error if a referenced ACL is missing.
+      # Otherwise, AVD references these ACLs by name without loading or validating their definitions from the catalog for the monitor session.
+      configure_monitor_session_ipv6_acl_from_catalog: <bool>
+
+      # Available from AVD 6.6.0.
+      # When this behavior is enabled, AVD configures MAC ACLs referenced by monitor-session MAC access groups from the MAC ACL catalog and raises an error if a referenced ACL is missing.
+      # Otherwise, AVD references these ACLs by name without loading or validating their definitions from the catalog for the monitor session.
+      configure_monitor_session_mac_acl_from_catalog: <bool>
 
       # Available from AVD 6.6.0.
       # When this behavior is enabled, AVD configures extended IPv4 ACLs referenced by SNMP VRFs from the IPv4 ACL catalog and raises an error if a referenced ACL is missing.

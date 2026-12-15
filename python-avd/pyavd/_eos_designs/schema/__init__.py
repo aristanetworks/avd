@@ -1907,9 +1907,9 @@ class EosDesigns(EosDesignsRootModel):
             "allow_recursive_profile_inheritance": {"type": bool},
             "configure_inband_mgmt_ipv6_vrf": {"type": bool},
             "configure_management_eapi_ipv4_acl_from_catalog": {"type": bool},
-            "configure_monitor_session_ipv4_acl_from_catalog": {"type": bool, "default": False},
-            "configure_monitor_session_ipv6_acl_from_catalog": {"type": bool, "default": False},
-            "configure_monitor_session_mac_acl_from_catalog": {"type": bool, "default": False},
+            "configure_monitor_session_ipv4_acl_from_catalog": {"type": bool},
+            "configure_monitor_session_ipv6_acl_from_catalog": {"type": bool},
+            "configure_monitor_session_mac_acl_from_catalog": {"type": bool},
             "configure_snmp_settings_vrfs_ipv4_acl_from_catalog": {"type": bool},
             "consistent_uplink_vlans": {"type": bool},
             "fix_address_locking_dhcp_server_interfaces": {"type": bool},
@@ -1993,35 +1993,32 @@ class EosDesigns(EosDesignsRootModel):
         Standard ACLs must be referenced through the standard IPv4 ACL
         setting.
         """
-        configure_monitor_session_ipv4_acl_from_catalog: bool
+        configure_monitor_session_ipv4_acl_from_catalog: bool | None
         """
         Available from AVD 6.6.0.
-        When enabled, raise an error if a monitor-session access group of type
-        `ip` references an ACL missing from `ipv4_acls`.
-        Configure the referenced ACL definition from
-        `ipv4_acls` for access groups of type `ip`.
-
-        Default value: `False`
+        When this behavior is enabled, AVD configures IPv4 ACLs referenced by
+        monitor-session IPv4 access groups from the IPv4 ACL catalog and raises an error if a referenced ACL
+        is missing.
+        Otherwise, AVD references these ACLs by name without loading or validating their
+        definitions from the catalog for the monitor session.
         """
-        configure_monitor_session_ipv6_acl_from_catalog: bool
-        """
-        When enabled, raise an error if a monitor-session access group of type `ipv6` references an ACL
-        missing from `ipv6_acls`.
-        Configure the referenced ACL definition from `ipv6_acls` for access groups
-        of type `ipv6`.
-        Field substitution is not supported for monitor-session references.
-
-        Default value: `False`
-        """
-        configure_monitor_session_mac_acl_from_catalog: bool
+        configure_monitor_session_ipv6_acl_from_catalog: bool | None
         """
         Available from AVD 6.6.0.
-        When enabled, raise an error if a monitor-session access group of type
-        `mac` references an ACL missing from `mac_acls`.
-        Configure the referenced ACL definition from
-        `mac_acls` for access groups of type `mac`.
-
-        Default value: `False`
+        When this behavior is enabled, AVD configures IPv6 ACLs referenced by
+        monitor-session IPv6 access groups from the IPv6 ACL catalog and raises an error if a referenced ACL
+        is missing.
+        Otherwise, AVD references these ACLs by name without loading or validating their
+        definitions from the catalog for the monitor session.
+        """
+        configure_monitor_session_mac_acl_from_catalog: bool | None
+        """
+        Available from AVD 6.6.0.
+        When this behavior is enabled, AVD configures MAC ACLs referenced by
+        monitor-session MAC access groups from the MAC ACL catalog and raises an error if a referenced ACL
+        is missing.
+        Otherwise, AVD references these ACLs by name without loading or validating their
+        definitions from the catalog for the monitor session.
         """
         configure_snmp_settings_vrfs_ipv4_acl_from_catalog: bool | None
         """
@@ -2209,9 +2206,9 @@ class EosDesigns(EosDesignsRootModel):
                 allow_recursive_profile_inheritance: bool | UndefinedType | None = Undefined,
                 configure_inband_mgmt_ipv6_vrf: bool | UndefinedType | None = Undefined,
                 configure_management_eapi_ipv4_acl_from_catalog: bool | UndefinedType | None = Undefined,
-                configure_monitor_session_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
-                configure_monitor_session_ipv6_acl_from_catalog: bool | UndefinedType = Undefined,
-                configure_monitor_session_mac_acl_from_catalog: bool | UndefinedType = Undefined,
+                configure_monitor_session_ipv4_acl_from_catalog: bool | UndefinedType | None = Undefined,
+                configure_monitor_session_ipv6_acl_from_catalog: bool | UndefinedType | None = Undefined,
+                configure_monitor_session_mac_acl_from_catalog: bool | UndefinedType | None = Undefined,
                 configure_snmp_settings_vrfs_ipv4_acl_from_catalog: bool | UndefinedType | None = Undefined,
                 consistent_uplink_vlans: bool | UndefinedType | None = Undefined,
                 fix_address_locking_dhcp_server_interfaces: bool | UndefinedType | None = Undefined,
@@ -2290,22 +2287,25 @@ class EosDesigns(EosDesignsRootModel):
                        setting.
                     configure_monitor_session_ipv4_acl_from_catalog:
                        Available from AVD 6.6.0.
-                       When enabled, raise an error if a monitor-session access group of type
-                       `ip` references an ACL missing from `ipv4_acls`.
-                       Configure the referenced ACL definition from
-                       `ipv4_acls` for access groups of type `ip`.
+                       When this behavior is enabled, AVD configures IPv4 ACLs referenced by
+                       monitor-session IPv4 access groups from the IPv4 ACL catalog and raises an error if a referenced ACL
+                       is missing.
+                       Otherwise, AVD references these ACLs by name without loading or validating their
+                       definitions from the catalog for the monitor session.
                     configure_monitor_session_ipv6_acl_from_catalog:
-                       When enabled, raise an error if a monitor-session access group of type `ipv6` references an ACL
-                       missing from `ipv6_acls`.
-                       Configure the referenced ACL definition from `ipv6_acls` for access groups
-                       of type `ipv6`.
-                       Field substitution is not supported for monitor-session references.
+                       Available from AVD 6.6.0.
+                       When this behavior is enabled, AVD configures IPv6 ACLs referenced by
+                       monitor-session IPv6 access groups from the IPv6 ACL catalog and raises an error if a referenced ACL
+                       is missing.
+                       Otherwise, AVD references these ACLs by name without loading or validating their
+                       definitions from the catalog for the monitor session.
                     configure_monitor_session_mac_acl_from_catalog:
                        Available from AVD 6.6.0.
-                       When enabled, raise an error if a monitor-session access group of type
-                       `mac` references an ACL missing from `mac_acls`.
-                       Configure the referenced ACL definition from
-                       `mac_acls` for access groups of type `mac`.
+                       When this behavior is enabled, AVD configures MAC ACLs referenced by
+                       monitor-session MAC access groups from the MAC ACL catalog and raises an error if a referenced ACL
+                       is missing.
+                       Otherwise, AVD references these ACLs by name without loading or validating their
+                       definitions from the catalog for the monitor session.
                     configure_snmp_settings_vrfs_ipv4_acl_from_catalog:
                        Available from AVD 6.6.0.
                        When this behavior is enabled, AVD configures extended IPv4 ACLs
