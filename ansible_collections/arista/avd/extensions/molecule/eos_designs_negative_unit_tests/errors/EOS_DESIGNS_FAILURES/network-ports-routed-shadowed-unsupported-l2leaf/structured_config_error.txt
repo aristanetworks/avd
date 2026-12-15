@@ -1,1 +1,1 @@
-pyavd._errors.AristaAvdInvalidInputsError: 'network_ports[0].mode: routed' is not supported on nodes with 'underlay_router: false'.
+pyavd._errors.AristaAvdHostInvalidInputsError: 'network_ports[0].mode: routed' is not supported on nodes with 'underlay_router: false' for host 'network-ports-routed-shadowed-unsupported-l2leaf'.

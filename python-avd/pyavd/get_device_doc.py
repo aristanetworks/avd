@@ -3,8 +3,7 @@
 # that can be found in the LICENSE file.
 from __future__ import annotations
 
-from collections import ChainMap
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .api.eos_cli_config_gen import DocRenderConfiguration
@@ -46,19 +45,12 @@ def get_device_doc(structured_config: EOSConfig | dict, add_md_toc: bool = False
         you can just use that instance directly without further validation.
     """
     from ._utils.get_lines_before_toc_marker import get_lines_before_toc_marker  # noqa: PLC0415
-    from .api.schemas import EOSConfig  # noqa: PLC0415
+    from ._utils.prepare_render_variables import prepare_render_variables  # noqa: PLC0415
     from .constants import EOS_CLI_CONFIG_GEN_JINJA2_DOCUMENTAITON_TEMPLATE, EOS_CLI_CONFIG_GEN_JINJA2_PRECOMPILED_TEMPLATE_PATH  # noqa: PLC0415
     from .j2filters import add_md_toc as filter_add_md_toc  # noqa: PLC0415
     from .templater import _get_templar  # noqa: PLC0415
 
-    if isinstance(structured_config, EOSConfig):
-        structured_config = structured_config._as_dict()
-
-    template_vars: dict[str, Any] | ChainMap[str, Any] = structured_config
-    if configuration is not None and configuration.hide_passwords is not None:
-        # Keep structured_config first for the many normal template lookups. This means a caller-provided
-        # internal _eos_cli_config_gen_hide_passwords key would take precedence over the render option.
-        template_vars = ChainMap(structured_config, {"_eos_cli_config_gen_hide_passwords": configuration.hide_passwords})
+    template_vars = prepare_render_variables(structured_config, configuration=configuration)
 
     templar = _get_templar(EOS_CLI_CONFIG_GEN_JINJA2_PRECOMPILED_TEMPLATE_PATH)
     result: str = templar.render_template_from_file(template_file=EOS_CLI_CONFIG_GEN_JINJA2_DOCUMENTAITON_TEMPLATE, template_vars=template_vars)

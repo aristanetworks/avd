@@ -1,1 +1,1 @@
-pyavd._errors.AristaAvdInvalidInputsError: 'ntp_settings.server_vrf' is set to 'use_mgmt_interface_vrf' but this node is missing 'mgmt_ip' or 'ipv6_mgmt_ip'.
+pyavd._errors.AristaAvdInvalidInputsError: 'ntp_settings.server_vrf' is set to 'use_mgmt_interface_vrf', but no IPv4 or IPv6 management addressing is configured. Configure a static management address or enable DHCP/SLAAC through 'mgmt_interface_settings'.
