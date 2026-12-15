@@ -1908,13 +1908,13 @@ class EosDesigns(EosDesignsRootModel):
             "configure_inband_mgmt_ipv6_vrf": {"type": bool},
             "configure_management_eapi_ipv4_acl_from_catalog": {"type": bool},
             "configure_snmp_settings_vrfs_ipv4_acl_from_catalog": {"type": bool},
-            "fix_sflow_parent_subinterface_conflicts": {"type": bool},
             "consistent_uplink_vlans": {"type": bool},
             "fix_address_locking_dhcp_server_interfaces": {"type": bool},
             "fix_match_ipv6_prefix_list_on_mlag_route_map": {"type": bool},
             "fix_mlag_ibgp_peering_ipv6_pool": {"type": bool},
             "fix_mlag_ibgp_peering_vrfs_address_families": {"type": bool},
             "fix_radius_server_group_tls": {"type": bool},
+            "fix_sflow_parent_subinterface_conflicts": {"type": bool},
             "fix_virtual_source_nat_address_families": {"type": bool},
             "only_configure_ipv6_inband_mgmt_prefix_list_when_used": {"type": bool},
             "only_configure_mlag_vrfs_peer_group_when_used": {"type": bool},
@@ -2004,22 +2004,6 @@ class EosDesigns(EosDesignsRootModel):
         references these ACLs by name without loading or validating their definitions from the catalog.
         Standard ACLs must be referenced through the standard IPv4 ACL setting.
         """
-        fix_sflow_parent_subinterface_conflicts: bool | None
-        """
-        Available from AVD 6.6.0.
-        When enabled on platforms that support sFlow subinterfaces, AVD resolves
-        sFlow conflicts between physical Ethernet interfaces and their subinterfaces.
-        For AVD-managed fabric
-        links, sFlow is disabled on child subinterfaces when it is enabled on the physical link.
-        If sFlow is
-        enabled on an Ethernet subinterface, it is explicitly disabled on its physical parent when the
-        parent's sFlow setting is unset.
-        This includes automatically created parents.
-        An error is raised if
-        sFlow is enabled on both a physical Ethernet interface and one of its subinterfaces.
-        Otherwise, AVD
-        leaves parent/subinterface sFlow conflicts unresolved and does not raise an error for them.
-        """
         consistent_uplink_vlans: bool | None
         """
         Available from AVD 6.2.0.
@@ -2085,6 +2069,22 @@ class EosDesigns(EosDesignsRootModel):
         with the TLS settings of their corresponding global RADIUS servers.
         Otherwise, AVD omits TLS
         settings from the server group members, even when their global server configuration uses TLS.
+        """
+        fix_sflow_parent_subinterface_conflicts: bool | None
+        """
+        Available from AVD 6.6.0.
+        When enabled on platforms that support sFlow subinterfaces, AVD resolves
+        sFlow conflicts between physical Ethernet interfaces and their subinterfaces.
+        For AVD-managed fabric
+        links, sFlow is not enabled on child subinterfaces when it is enabled on the physical link.
+        If sFlow
+        is enabled on an Ethernet subinterface, it is explicitly disabled on its physical parent when the
+        parent's sFlow setting is unset.
+        This includes automatically created parents.
+        An error is raised if
+        sFlow is enabled on both a physical Ethernet interface and one of its subinterfaces.
+        Otherwise, AVD
+        leaves parent/subinterface sFlow conflicts unresolved and does not raise an error for them.
         """
         fix_virtual_source_nat_address_families: bool | None
         """
@@ -2214,13 +2214,13 @@ class EosDesigns(EosDesignsRootModel):
                 configure_inband_mgmt_ipv6_vrf: bool | UndefinedType | None = Undefined,
                 configure_management_eapi_ipv4_acl_from_catalog: bool | UndefinedType | None = Undefined,
                 configure_snmp_settings_vrfs_ipv4_acl_from_catalog: bool | UndefinedType | None = Undefined,
-                fix_sflow_parent_subinterface_conflicts: bool | UndefinedType | None = Undefined,
                 consistent_uplink_vlans: bool | UndefinedType | None = Undefined,
                 fix_address_locking_dhcp_server_interfaces: bool | UndefinedType | None = Undefined,
                 fix_match_ipv6_prefix_list_on_mlag_route_map: bool | UndefinedType | None = Undefined,
                 fix_mlag_ibgp_peering_ipv6_pool: bool | UndefinedType | None = Undefined,
                 fix_mlag_ibgp_peering_vrfs_address_families: bool | UndefinedType | None = Undefined,
                 fix_radius_server_group_tls: bool | UndefinedType | None = Undefined,
+                fix_sflow_parent_subinterface_conflicts: bool | UndefinedType | None = Undefined,
                 fix_virtual_source_nat_address_families: bool | UndefinedType | None = Undefined,
                 only_configure_ipv6_inband_mgmt_prefix_list_when_used: bool | UndefinedType | None = Undefined,
                 only_configure_mlag_vrfs_peer_group_when_used: bool | UndefinedType | None = Undefined,
@@ -2301,20 +2301,6 @@ class EosDesigns(EosDesignsRootModel):
                        Otherwise, AVD
                        references these ACLs by name without loading or validating their definitions from the catalog.
                        Standard ACLs must be referenced through the standard IPv4 ACL setting.
-                    fix_sflow_parent_subinterface_conflicts:
-                       Available from AVD 6.6.0.
-                       When enabled on platforms that support sFlow subinterfaces, AVD resolves
-                       sFlow conflicts between physical Ethernet interfaces and their subinterfaces.
-                       For AVD-managed fabric
-                       links, sFlow is disabled on child subinterfaces when it is enabled on the physical link.
-                       If sFlow is
-                       enabled on an Ethernet subinterface, it is explicitly disabled on its physical parent when the
-                       parent's sFlow setting is unset.
-                       This includes automatically created parents.
-                       An error is raised if
-                       sFlow is enabled on both a physical Ethernet interface and one of its subinterfaces.
-                       Otherwise, AVD
-                       leaves parent/subinterface sFlow conflicts unresolved and does not raise an error for them.
                     consistent_uplink_vlans:
                        Available from AVD 6.2.0.
                        When this behavior is enabled, AVD configures consistent allowed VLAN
@@ -2369,6 +2355,20 @@ class EosDesigns(EosDesignsRootModel):
                        with the TLS settings of their corresponding global RADIUS servers.
                        Otherwise, AVD omits TLS
                        settings from the server group members, even when their global server configuration uses TLS.
+                    fix_sflow_parent_subinterface_conflicts:
+                       Available from AVD 6.6.0.
+                       When enabled on platforms that support sFlow subinterfaces, AVD resolves
+                       sFlow conflicts between physical Ethernet interfaces and their subinterfaces.
+                       For AVD-managed fabric
+                       links, sFlow is not enabled on child subinterfaces when it is enabled on the physical link.
+                       If sFlow
+                       is enabled on an Ethernet subinterface, it is explicitly disabled on its physical parent when the
+                       parent's sFlow setting is unset.
+                       This includes automatically created parents.
+                       An error is raised if
+                       sFlow is enabled on both a physical Ethernet interface and one of its subinterfaces.
+                       Otherwise, AVD
+                       leaves parent/subinterface sFlow conflicts unresolved and does not raise an error for them.
                     fix_virtual_source_nat_address_families:
                        Available from AVD 6.5.0.
                        When this behavior is enabled, AVD selects the virtual source-NAT address

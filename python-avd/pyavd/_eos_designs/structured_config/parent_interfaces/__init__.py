@@ -170,7 +170,7 @@ class AvdStructuredConfigParentInterfacesProtocol(
         Validate parent/subinterface sFlow settings and disable implicit parent sFlow.
 
         Args:
-            existing_interfaces: Existing interfaces including all required parents.
+            existing_interfaces: Existing interfaces, including subinterfaces whose physical parents may be absent.
 
         Raises:
             AristaAvdInvalidInputsError: If sFlow is enabled on both a parent interface and one of its subinterfaces while the conflict fix is enabled.
@@ -187,7 +187,8 @@ class AvdStructuredConfigParentInterfacesProtocol(
                 continue
 
             parent_interface_name = subinterface.name.split(".", maxsplit=1)[0]
-            parent_interface = existing_interfaces[parent_interface_name]
+            if (parent_interface := existing_interfaces.get(parent_interface_name, None)) is None:
+                continue
             if parent_interface.sflow.enable is True:
                 msg = f"sFlow cannot be enabled on both physical interface '{parent_interface_name}'"
                 if parent_context := getattr(parent_interface._internal_data, "context", None):
