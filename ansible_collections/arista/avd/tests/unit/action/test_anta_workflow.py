@@ -1061,11 +1061,11 @@ def test_build_anta_runner_objects_builds_catalog_and_inventory_without_connecti
     [
         pytest.param({}, [], [], id="no_devices"),
         pytest.param({}, ["leaf1"], ["leaf1"], id="skip_not_set"),
-        pytest.param({"skip_anta_tests": False}, ["leaf1"], ["leaf1"], id="skip_false"),
-        pytest.param({"skip_anta_tests": True}, ["leaf1"], [], id="all_devices_skipped"),
-        pytest.param({"skip_anta_tests": True}, ["leaf1", "leaf2"], ["leaf2"], id="with_active_device"),
-        pytest.param({"skip_anta_tests": True}, ["leaf1", "leaf2", "leaf3", "leaf4"], ["leaf2", "leaf4"], id="multiple_active_and_skipped_devices"),
-        pytest.param({"skip_anta_tests": True}, ["leaf4", "leaf3", "leaf2", "leaf1"], ["leaf4", "leaf2"], id="preserve_device_order"),
+        pytest.param({"skip_device_tests": False}, ["leaf1"], ["leaf1"], id="skip_false"),
+        pytest.param({"skip_device_tests": True}, ["leaf1"], [], id="all_devices_skipped"),
+        pytest.param({"skip_device_tests": True}, ["leaf1", "leaf2"], ["leaf2"], id="with_active_device"),
+        pytest.param({"skip_device_tests": True}, ["leaf1", "leaf2", "leaf3", "leaf4"], ["leaf2", "leaf4"], id="multiple_active_and_skipped_devices"),
+        pytest.param({"skip_device_tests": True}, ["leaf4", "leaf3", "leaf2", "leaf1"], ["leaf4", "leaf2"], id="preserve_device_order"),
     ],
 )
 def test_filter_devices_for_validation(
@@ -1079,8 +1079,8 @@ def test_filter_devices_for_validation(
     structured_config = {
         "leaf1": {"metadata": leaf1_metadata},
         "leaf2": {},
-        "leaf3": {"metadata": {"skip_anta_tests": True}},
-        "leaf4": {"metadata": {"skip_anta_tests": False}},
+        "leaf3": {"metadata": {"skip_device_tests": True}},
+        "leaf4": {"metadata": {"skip_device_tests": False}},
     }
     with caplog.at_level(logging.INFO, logger=AVD_LOGGER_NAME):
         devices_to_test = filter_devices_for_validation(devices, structured_config)
@@ -1112,7 +1112,7 @@ def test_anta_workflow_batches_devices_for_validation(
         "runner": {"batch_size": 2, "dry_run": False},
     }
     structured_config = {
-        name: {"hostname": name, "metadata": {"is_deployed": True, "skip_anta_tests": name in ["leaf1", "leaf2", "leaf4"]}} for name in devices
+        name: {"hostname": name, "metadata": {"is_deployed": True, "skip_device_tests": name in ["leaf1", "leaf2", "leaf4"]}} for name in devices
     }
     structured_config["leaf1"]["loopback_interfaces"] = [{"name": "Loopback0", "ip_address": "192.0.2.1/32"}]
     with (
@@ -1156,7 +1156,7 @@ def test_anta_workflow_skips_when_all_devices_skip_validation(action_module: Cal
         "avd_catalogs": {"enabled": True, "structured_config_dir": "/configs"},
         "user_catalogs": {"enabled": False},
     }
-    structured_config = {name: {"hostname": name, "metadata": {"is_deployed": True, "skip_anta_tests": True}} for name in ["leaf1", "leaf2"]}
+    structured_config = {name: {"hostname": name, "metadata": {"is_deployed": True, "skip_device_tests": True}} for name in ["leaf1", "leaf2"]}
     with (
         patch(f"{MODULE_PATH}.HAS_PYAVD", new=True),
         patch(f"{MODULE_PATH}.PLUGIN_ARGS", new=None),

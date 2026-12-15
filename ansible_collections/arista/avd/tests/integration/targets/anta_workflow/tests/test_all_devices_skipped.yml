@@ -15,7 +15,7 @@
       hostname: "{{ item }}"
       metadata:
         is_deployed: true
-        skip_anta_tests: true
+        skip_device_tests: true
       management_api_http:
         enable_https: true
   loop: "{{ anta_test_devices }}"

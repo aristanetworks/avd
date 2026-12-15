@@ -46,7 +46,7 @@ metadata:
   fabric_name: FABRIC
   validate_hardware:
     enabled: false
-  skip_anta_tests: true
+  skip_device_tests: true
 port_channel_interfaces:
 - name: Port-Channel1
   description: L2_DC2_L3_LEAF1_Port-Channel9

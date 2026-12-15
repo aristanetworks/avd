@@ -553,7 +553,7 @@ def filter_devices_for_validation(device_list: list[str], structured_configs: di
     """
     devices_to_test = []
     for device in device_list:
-        if get(structured_configs[device], "metadata.skip_anta_tests", default=False):
+        if get(structured_configs[device], "metadata.skip_device_tests", default=False):
             LOGGER.info("<%s> Device validation is disabled in the structured configuration - Skipping all tests", device)
             continue
         devices_to_test.append(device)

@@ -464,7 +464,7 @@ keys:
               Enable ZTP (Zero Touch Provisioning) mode for the Digital Twin device when supported by the Digital Twin environment.
               Supported Digital Twin environments:
               - `act`: Applies only to `veos` and `cloudeos` node types.
-      skip_anta_tests:
+      skip_device_tests:
         type: bool
         description: |-
           Skip all tests on this device when running the `anta_runner` role.
