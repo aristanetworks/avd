@@ -1211,7 +1211,7 @@ schemas/avd_design/docs/tables/management-interface-settings.md
 
 OOB management interface settings profiles can be selected from node type defaults, node groups, nodes, devices, or device profiles using `mgmt_interface_settings_profile`.
 
-A profile inherits unset settings from its `parent_profile`, and the chain falls back to the global `mgmt_interface_settings`. LLDP fields are inherited individually. Set `lldp: null` to clear inherited LLDP settings.
+A profile inherits unset settings from its `parent_profile`, and the chain falls back to the global `mgmt_interface_settings`.
 
 In this example, `leaf1` uses `Management0` in VRF `OOB` with the description `Site OOB management`.
 

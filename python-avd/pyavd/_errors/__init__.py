@@ -116,9 +116,7 @@ class AvdDeprecationWarning(AristaAvdError, DeprecationWarning):  # noqa: N818
         *,
         removed: bool = False,
         conflict: bool = False,
-        conflict_context: str | None = (
-            "This usually happens when a data model has been updated and custom structured configuration still uses the old model."
-        ),
+        conflict_context: str | None = None,
     ) -> None:
         messages = []
         self.path = json_path_to_string(key)

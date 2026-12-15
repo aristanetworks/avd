@@ -24,17 +24,14 @@ mgmt_interface_settings_profiles:
       default_dhcp: true
     ipv6:
       default_auto_config: true
-    lldp:
-      transmit: false
-      receive: false
+    # The child inherits this null and clears the global LLDP settings.
+    lldp: null
   - profile: leaf
     parent_profile: common
     interface: Management2
     vrf_routing: false
     ipv6:
       auto_config_accept_default_route: false
-    lldp:
-      receive: true
 
 devices:
   # The profile supplies every management interface setting, including DHCP, SLAAC, and learned default routes.

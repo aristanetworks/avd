@@ -62,13 +62,19 @@ class ProfiledDataMixin(Protocol):
         )
 
         # The schema checks conflicts with the global settings. Check the selected profile after inheritance is resolved.
-        if self.inputs._get("mgmt_vrf_routing") is not None and settings._get("vrf_routing") is not None:
-            raise AvdDeprecationWarning(
-                key=["mgmt_vrf_routing"],
-                new_key="mgmt_interface_settings.vrf_routing",
-                conflict=True,
-                conflict_context=f"The selected management interface settings profile is '{profile_name}'.",
-            )
+        for legacy_key, settings_key in (
+            ("mgmt_interface", "interface"),
+            ("mgmt_interface_description", "description"),
+            ("mgmt_interface_vrf", "vrf"),
+            ("mgmt_vrf_routing", "vrf_routing"),
+        ):
+            if self.inputs._get(legacy_key) is not None and settings._get(settings_key) is not None:
+                raise AvdDeprecationWarning(
+                    key=[legacy_key],
+                    new_key=f"mgmt_interface_settings.{settings_key}",
+                    conflict=True,
+                    conflict_context=f"The selected management interface settings profile is '{profile_name}'.",
+                )
 
         return settings
 
