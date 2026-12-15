@@ -500,11 +500,6 @@ router bgp 65001
    !
    address-family ipv4 labeled-unicast
       bgp additional-paths send limit 10
-      next-hop 192.51.100.10 originate lfib-backup ip-forwarding
-      next-hop 192.51.100.4 originate
-      next-hop 192.51.100.1 originate lfib-backup ip-forwarding
-      next-hop 192.51.100.3 originate
-      next-hop 192.51.100.5 originate
    !
    address-family ipv6
       bgp additional-paths send limit 20

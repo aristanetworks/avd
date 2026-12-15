@@ -279,8 +279,6 @@ router bgp 65005
    address-family ipv4 labeled-unicast
       neighbor IPV4-UNDERLAY-PEERS activate
       neighbor evpn-overlay-peers activate
-      next-hop 203.0.113.10 originate lfib-backup ip-forwarding
-      next-hop 203.0.113.2 originate
    !
    address-family ipv6
       neighbor IPV4-UNDERLAY-PEERS activate

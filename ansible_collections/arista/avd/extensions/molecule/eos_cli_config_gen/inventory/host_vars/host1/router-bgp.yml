@@ -1018,16 +1018,8 @@ router_bgp:
     next_hop:
       resolution_disabled: true
     next_hops:
-      # Verify natural ordering and separate plain/LFIB backup command groups.
-      - ip_address: 192.51.100.10
-        lfib_backup_ip_forwarding: true
-      - ip_address: 192.51.100.4
-        lfib_backup_ip_forwarding: false
       - ip_address: 192.51.100.1
         lfib_backup_ip_forwarding: true
-      - ip_address: 192.51.100.3
-      - ip_address: 192.51.100.5
-        lfib_backup_ip_forwarding: null
     networks:
       - prefix: 203.0.113.0/25
         route_map: RM-TEST

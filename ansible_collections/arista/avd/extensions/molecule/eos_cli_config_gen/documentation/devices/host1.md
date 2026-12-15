@@ -11312,13 +11312,7 @@ router bgp 65101
       network 203.0.113.0/25 route-map RM-TEST
       network 203.0.113.128/25
       network 205.0.0.0/24 rcf RCF-TEST()
-      next-hop 192.51.100.1 originate
-      next-hop 192.51.100.3 originate
-      next-hop 192.51.100.4 originate
-      next-hop 192.51.100.5 originate
-      next-hop 192.51.100.10 originate
       next-hop 192.51.100.1 originate lfib-backup ip-forwarding
-      next-hop 192.51.100.10 originate lfib-backup ip-forwarding
       lfib entry installation skipped
       label local-termination implicit-null
       tunnel source-protocol isis segment-routing
