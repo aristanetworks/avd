@@ -1,6 +1,7 @@
 ---
 fabric_name: FABRIC_MGMT_PROFILE_LEGACY_VRF_ROUTING
 type: l2leaf
+mgmt_interface: Management1
 mgmt_vrf_routing: true
 l2leaf:
   nodes:
@@ -9,5 +10,6 @@ l2leaf:
 mgmt_interface_settings_profiles:
   - profile: child
     parent_profile: parent
+    interface: Management0
   - profile: parent
     vrf_routing: false
