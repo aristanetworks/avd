@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Protocol, cast
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._eos_designs.schema import EosDesigns
 from pyavd._eos_designs.structured_config.structured_config_generator import structured_config_contributor
-from pyavd._errors import AristaAvdError, AristaAvdInvalidInputsError, AristaAvdMissingVariableError
+from pyavd._errors import AristaAvdError, AristaAvdHostInvalidInputsError, AristaAvdInvalidInputsError, AristaAvdMissingVariableError
 from pyavd._utils.default import default
 from pyavd._utils.format_string import AvdStringFormatter
 from pyavd._utils.strip_empties import strip_empties_from_dict
@@ -151,7 +151,7 @@ class RouterBgpMixin(Protocol):
                 if vrf.name == "default" and vrf.bgp.graceful_restart:
                     context = f"tenants[name={tenant.name}].vrfs[name={vrf.name}].bgp.graceful_restart"
                     msg = f"The per-VRF setting '{context}' is not supported for VRF 'default'. Use the global 'bgp_graceful_restart' setting instead."
-                    raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+                    raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
 
                 bgp_vrf = EosCliConfigGen.RouterBgp.VrfsItem()
                 if vrf.bgp.graceful_restart:
@@ -242,7 +242,7 @@ class RouterBgpMixin(Protocol):
                             "Set 'overlay_mlag_rfc5549: true' to exchange IPv4 routes with an IPv6 next hop, "
                             "or disable the MLAG iBGP peering for this VRF with 'enable_mlag_ibgp_peering_vrfs: false'."
                         )
-                        raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+                        raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
                     self._update_router_bgp_vrf_mlag_neighbor_cfg(bgp_vrf, vrf, tenant, vlan_id)
                     if self.shared_utils.use_separate_peer_group_for_mlag_vrfs:
                         self.structured_config_utils.set_once_peer_group_mlag_ipv4_vrfs_peer()
