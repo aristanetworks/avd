@@ -32,6 +32,10 @@ Installation instructions are included under the [Install Arista AVD](#install-a
     - pip: `--upgrade --upgrade-strategy eager`
     - uv: `--upgrade`
 
+!!! note "Ansible Core version restrictions"
+
+    See the [release notes](../release-notes/6.x.x.md#release-660) for the supported Ansible Core series and the reasons for the restrictions.
+
 ```text
 --8<--
 docs/avd-requirements.txt:4:

@@ -6,7 +6,7 @@ from collections import ChainMap
 from typing import Any, Protocol
 
 from pyavd._eos_designs.avdfacts import AvdFacts, AvdFactsProtocol
-from pyavd._errors import AristaAvdInvalidInputsError
+from pyavd._errors import AristaAvdInvalidInputsError, AristaAvdMissingVariableError
 from pyavd._utils.get_ip_from_pool import get_ip_from_pool
 
 from .utils import UtilsMixin
@@ -308,7 +308,20 @@ class AvdIpAddressingProtocol(UtilsMixin, AvdFactsProtocol, Protocol):
                 loopback_ipv4_offset=self._loopback_ipv4_offset,
             )
 
-        loopback_pool = self._loopback_ipv4_pool if not self.shared_utils.underlay_ipv6_numbered else self._router_id_pool
+        underlay_ipv6_numbered = self.shared_utils.underlay_ipv6_numbered
+        pool_name = "loopback_ipv4_pool"
+        try:
+            if underlay_ipv6_numbered:
+                pool_name = "router_id_pool"
+                loopback_pool = self._router_id_pool
+            else:
+                loopback_pool = self._loopback_ipv4_pool
+        except AristaAvdMissingVariableError as exc:
+            if exc.variable != pool_name:
+                raise
+            msg = f"Cannot determine router_id: configure '{pool_name}' or set 'loopback_ipv4_address' explicitly."
+            raise AristaAvdInvalidInputsError(msg) from exc
+
         offset = self._id + self._loopback_ipv4_offset
         return get_ip_from_pool(loopback_pool, 32, offset, 0)
 
