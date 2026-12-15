@@ -1148,14 +1148,27 @@ def test_anta_workflow_batches_devices_for_validation(
     assert result.get("skipped", False) is False
 
 
-def test_anta_workflow_skips_when_all_devices_skip_validation(action_module: Callable[..., ActionModule]) -> None:
-    """The Ansible task is skipped when every deployed device is configured to skip validation."""
+@pytest.mark.parametrize("report_state", ["not_configured", "missing", "existing"])
+def test_anta_workflow_skips_when_all_devices_skip_validation(action_module: Callable[..., ActionModule], tmp_path: Path, *, report_state: str) -> None:
+    """All-skipped runs remove only configured reports and return an Ansible skipped result."""
     module = action_module(ActionModule)
     validated_args = {
         "device_list": ["leaf1", "leaf2"],
         "avd_catalogs": {"enabled": True, "structured_config_dir": "/configs"},
         "user_catalogs": {"enabled": False},
     }
+    report_paths = {
+        "csv_output": tmp_path / "anta_report.csv",
+        "md_output": tmp_path / "anta_report.md",
+        "json_output": tmp_path / "anta_report.json",
+    }
+    if report_state != "missing":
+        for report_path in report_paths.values():
+            report_path.write_text("Previous run results", encoding="UTF-8")
+    if report_state != "not_configured":
+        validated_args["report"] = {key: str(path) for key, path in report_paths.items()}
+    unrelated_report = tmp_path / "unrelated_report.json"
+    unrelated_report.write_text("Unrelated results", encoding="UTF-8")
     structured_config = {name: {"hostname": name, "metadata": {"is_deployed": True, "skip_device_tests": True}} for name in ["leaf1", "leaf2"]}
     with (
         patch(f"{MODULE_PATH}.HAS_PYAVD", new=True),
@@ -1178,6 +1191,9 @@ def test_anta_workflow_skips_when_all_devices_skip_validation(action_module: Cal
     assert result["msg"] == "All devices are configured to skip ANTA tests."
     executor.assert_not_called()
     reports.assert_not_called()
+    for report_path in report_paths.values():
+        assert report_path.exists() is (report_state == "not_configured")
+    assert unrelated_report.read_text(encoding="UTF-8") == "Unrelated results"
 
 
 def test_build_anta_device_applies_anta_overrides_and_connection_defaults(

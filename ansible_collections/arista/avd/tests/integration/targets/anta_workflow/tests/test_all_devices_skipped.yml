@@ -20,6 +20,13 @@
         enable_https: true
   loop: "{{ anta_test_devices }}"
 
+- name: Create report files from a previous run
+  ansible.builtin.copy:
+    content: "Previous ANTA run results\n"
+    dest: "{{ actual_output_dir }}/all_skipped_{{ item.0 }}.{{ item.1 }}"
+    mode: '0644'
+  loop: "{{ [true, false] | product(['csv', 'md', 'json']) | list }}"
+
 - name: Test all devices configured to skip validation
   arista.avd.anta_workflow:
     device_list: "{{ anta_test_devices }}"
@@ -27,6 +34,10 @@
       structured_config_dir: "{{ actual_output_dir }}/skipped_structured_configs"
     runner:
       dry_run: "{{ item }}"
+    report:
+      csv_output: "{{ actual_output_dir }}/all_skipped_{{ item }}.csv"
+      md_output: "{{ actual_output_dir }}/all_skipped_{{ item }}.md"
+      json_output: "{{ actual_output_dir }}/all_skipped_{{ item }}.json"
   register: all_skipped_results
   delegate_to: localhost
   check_mode: false
@@ -45,3 +56,17 @@
   loop: "{{ all_skipped_results.results }}"
   loop_control:
     label: "dry_run={{ item.item }}"
+
+- name: Check report files after all devices are skipped
+  ansible.builtin.stat:
+    path: "{{ actual_output_dir }}/all_skipped_{{ item.0 }}.{{ item.1 }}"
+  register: skipped_report_files
+  loop: "{{ [true, false] | product(['csv', 'md', 'json']) | list }}"
+
+- name: Validate previous report files are removed
+  ansible.builtin.assert:
+    that:
+      - not item.stat.exists
+  loop: "{{ skipped_report_files.results }}"
+  loop_control:
+    label: "dry_run={{ item.item.0 }}, format={{ item.item.1 }}"
