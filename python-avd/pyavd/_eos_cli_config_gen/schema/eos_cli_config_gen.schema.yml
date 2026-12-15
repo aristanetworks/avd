@@ -7672,6 +7672,8 @@ keys:
           type: bool
         entries:
           type: list
+          unique_keys:
+          - sequence
           items:
             type: dict
             keys:
