@@ -26844,7 +26844,7 @@ class EosDesigns(EosDesignsRootModel):
 
         _fields: ClassVar[dict] = {"name": {"type": str}, "counters_per_entry": {"type": bool}, "entries": {"type": Entries}}
         name: str
-        """IPv6 standard access-list Name."""
+        """Access-list Name."""
         counters_per_entry: bool | None
         entries: Entries
         """Subclass of AvdList with `EntriesItem` items."""
@@ -26865,7 +26865,7 @@ class EosDesigns(EosDesignsRootModel):
                 Subclass of AvdModel.
 
                 Args:
-                    name: IPv6 standard access-list Name.
+                    name: Access-list Name.
                     counters_per_entry: counters_per_entry
                     entries: Subclass of AvdList with `EntriesItem` items.
 
@@ -126941,7 +126941,7 @@ class EosDesigns(EosDesignsRootModel):
     """
     ipv4_standard_acls: Ipv4StandardAcls
     """
-    IPv6 standard access-lists catalog.
+    IPv4 standard access-lists catalog.
     These access-lists will only be configured on devices where they
     are in use.
     Field substitution is not supported.
@@ -129275,7 +129275,7 @@ class EosDesigns(EosDesignsRootModel):
                    - `l3_port_channels.[].bgp.ipv4_prefix_list_out`.
                    Subclass of AvdIndexedList with `Ipv4PrefixListCatalogItem` items. Primary key is `name` (`str`).
                 ipv4_standard_acls:
-                   IPv6 standard access-lists catalog.
+                   IPv4 standard access-lists catalog.
                    These access-lists will only be configured on devices where they
                    are in use.
                    Field substitution is not supported.
