@@ -9,7 +9,14 @@ from unittest.mock import Mock
 import pytest
 
 from pyavd._eos_designs.eos_designs_facts.get_facts import get_facts
-from pyavd._errors import AristaAvdDuplicateDataError, AristaAvdError, AristaAvdHostDuplicateDataError, AristaAvdHostError
+from pyavd._errors import (
+    AristaAvdDuplicateDataError,
+    AristaAvdError,
+    AristaAvdHostDuplicateDataError,
+    AristaAvdHostError,
+    AvdDeprecationWarning,
+    AvdValidationError,
+)
 from pyavd.api.schemas import AVDDesign
 
 
@@ -107,3 +114,116 @@ def test_facts_host_conversion_preserves_implicit_context(monkeypatch: pytest.Mo
     rendered = "".join(traceback.format_exception(error))
     assert "During handling of the above exception" in rendered
     assert ("Underlying diagnostic" in rendered) == with_cause
+
+
+@pytest.mark.parametrize("message", ["Templating failed", "Templating failed.", "", "First line.\nSecond line."])
+def test_facts_plain_error_can_be_reused_for_different_hosts(monkeypatch: pytest.MonkeyPatch, message: str) -> None:
+    """Independent conversions must not contaminate the source or its deeper cause."""
+    source = AristaAvdError(message)
+    underlying = ValueError("Underlying diagnostic")
+
+    def render() -> None:
+        raise source from underlying
+
+    generator = Mock()
+    generator.render.side_effect = render
+    monkeypatch.setattr("pyavd._eos_designs.eos_designs_facts.get_facts._create_generator_instance", Mock(return_value=generator))
+
+    for hostname in ("leaf1", "leaf2"):
+        inputs = {hostname: AVDDesign._from_dict({})}
+        with pytest.raises(AristaAvdHostError) as exc_info:
+            get_facts(inputs)
+
+        error = exc_info.value
+        assert error is not source
+        assert error.host == hostname
+        assert error.message == message
+        assert error.args == (message,)
+        assert str(error) == f"{message.removesuffix('.')} for host '{hostname}'."
+        assert error.__cause__ is None
+        assert error.__context__ is source
+        assert not error.__suppress_context__
+        assert source.__cause__ is underlying
+        assert source.message == message
+        assert source.args == (message,)
+        assert str(source) == message
+        assert not hasattr(source, "host")
+        assert not source._host_context_added
+        assert "Underlying diagnostic" in "".join(traceback.format_exception(error))
+
+
+def test_facts_preserves_existing_generic_host_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    """An error attributed to a peer must retain that peer and its original chain."""
+    source = AristaAvdHostError("Peer failure.", host="spine1")
+    underlying = ValueError("Underlying diagnostic")
+
+    def render() -> None:
+        raise source from underlying
+
+    generator = Mock()
+    generator.render.side_effect = render
+    monkeypatch.setattr("pyavd._eos_designs.eos_designs_facts.get_facts._create_generator_instance", Mock(return_value=generator))
+    inputs = {"leaf1": AVDDesign._from_dict({})}
+
+    with pytest.raises(AristaAvdHostError) as exc_info:
+        get_facts(inputs)
+
+    assert exc_info.value is source
+    assert source.host == "spine1"
+    assert source.__cause__ is underlying
+    assert source.message == "Peer failure."
+    assert str(source) == "Peer failure for host 'spine1'."
+
+
+class ExtensionError(AristaAvdError):
+    """Represent a custom extension error with constructor-specific metadata."""
+
+    def __init__(self, message: str, detail: object) -> None:
+        self.detail = detail
+        super().__init__(message)
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        ExtensionError("Extension failure.", object()),
+        AvdValidationError("Invalid value", ["tenants", 0, "name"]),
+        AvdDeprecationWarning(["old_key"], "new_key", remove_in_version="7.0.0"),
+    ],
+)
+def test_facts_unmigrated_subclasses_keep_legacy_behavior(monkeypatch: pytest.MonkeyPatch, source: AristaAvdError) -> None:
+    """Preserve exact catchability, custom metadata, and idempotent legacy enrichment."""
+    message = source.message
+    metadata = {key: value for key, value in vars(source).items() if key not in ("message", "_host_context_added")}
+    generator = Mock()
+    generator.render.side_effect = source
+    monkeypatch.setattr("pyavd._eos_designs.eos_designs_facts.get_facts._create_generator_instance", Mock(return_value=generator))
+
+    for hostname in ("leaf1", "leaf2"):
+        inputs = {hostname: AVDDesign._from_dict({})}
+        with pytest.raises(type(source)) as exc_info:
+            get_facts(inputs)
+
+        assert exc_info.value is source
+        assert source.message == f"{message.removesuffix('.')} for host 'leaf1'."
+        assert source.args == (source.message,)
+        assert {key: getattr(source, key) for key in metadata} == metadata
+
+
+@pytest.mark.parametrize(("hostname", "already_attributed"), [("", False), ("leaf1", True)])
+def test_facts_plain_error_preserves_legacy_edge_cases(monkeypatch: pytest.MonkeyPatch, hostname: str, already_attributed: bool) -> None:
+    """Do not replace the original diagnostic with a host-validation failure or a second suffix."""
+    message = "Legacy failure for host 'spine1'." if already_attributed else "Unattributed failure."
+    source = AristaAvdError(message)
+    source._host_context_added = already_attributed
+    generator = Mock()
+    generator.render.side_effect = source
+    monkeypatch.setattr("pyavd._eos_designs.eos_designs_facts.get_facts._create_generator_instance", Mock(return_value=generator))
+    inputs = {hostname: AVDDesign._from_dict({})}
+
+    with pytest.raises(AristaAvdError) as exc_info:
+        get_facts(inputs)
+
+    assert exc_info.value is source
+    assert source.message == message
+    assert source.args == (message,)

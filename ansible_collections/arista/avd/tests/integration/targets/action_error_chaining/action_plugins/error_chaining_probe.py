@@ -8,12 +8,18 @@ from unittest.mock import Mock, patch
 
 from ansible_collections.arista.avd.plugins.plugin_utils.utils.avd_action_plugin import AVDActionPlugin
 from pyavd._eos_designs.eos_designs_facts.get_facts import get_facts
-from pyavd._errors import AristaAvdDuplicateDataError, AristaAvdHostError
+from pyavd._errors import AristaAvdDuplicateDataError, AristaAvdError, AristaAvdHostError
 from pyavd.api.schemas import AVDDesign
 
 
 def _raise_duplicate() -> None:
     source = AristaAvdDuplicateDataError("CHAIN_DUPLICATE_CONTEXT", "CHAIN_ITEM_A", "CHAIN_ITEM_B")
+    underlying = ValueError("CHAIN_ROOT_DIAGNOSTIC")
+    raise source from underlying
+
+
+def _raise_generic() -> None:
+    source = AristaAvdError("CHAIN_VISIBLE_DIAGNOSTIC")
     underlying = ValueError("CHAIN_ROOT_DIAGNOSTIC")
     raise source from underlying
 
@@ -32,9 +38,9 @@ class ActionModule(AVDActionPlugin):
         if case == "simple":
             msg = "CHAIN_VISIBLE_DIAGNOSTIC"
             raise ValueError(msg)
-        if case == "converted":
+        if case in ("converted", "converted_generic"):
             generator = Mock()
-            generator.render.side_effect = _raise_duplicate
+            generator.render.side_effect = _raise_generic if case == "converted_generic" else _raise_duplicate
             inputs = {"leaf1": AVDDesign._from_dict({})}
             with patch("pyavd._eos_designs.eos_designs_facts.get_facts._create_generator_instance", return_value=generator):
                 get_facts(inputs)

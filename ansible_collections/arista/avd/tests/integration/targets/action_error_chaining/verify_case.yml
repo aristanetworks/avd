@@ -15,7 +15,7 @@
       Error during plugin 'error_chaining_probe' execution{{
         '' if probe_case == 'empty' else
         ': ' ~ converted_diagnostic if probe_case == 'converted' else
-        ": CHAIN_VISIBLE_DIAGNOSTIC for host 'leaf1'." if probe_case == 'rendered' else
+        ": CHAIN_VISIBLE_DIAGNOSTIC for host 'leaf1'." if probe_case in ['rendered', 'converted_generic'] else
         ': CHAIN_VISIBLE_DIAGNOSTIC'
       }}
     expected_cause: >-

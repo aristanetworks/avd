@@ -89,6 +89,10 @@ def get_facts(
             # its summary; tracebacks retain the original error and deeper causes.
             raise e.as_host_error(hostname)  # noqa: B904 - Host attribution preserves the original failure as context.
         except AristaAvdError as e:
+            # Only rebuild plain errors. Unknown subclasses may have constructor-specific
+            # metadata and catch relationships that a generic host wrapper cannot preserve.
+            if type(e) is AristaAvdError and hostname and not e._host_context_added:
+                raise AristaAvdHostError(e.message, host=hostname)  # noqa: B904 - Host attribution preserves the original failure as context.
             _add_legacy_host_context(e, hostname)
             raise
 
@@ -109,7 +113,7 @@ def _prepare_pools(generators: Iterable[EosDesignsFactsGenerator], pool_manager:
 
 
 def _add_legacy_host_context(error: AristaAvdError, hostname: str) -> None:
-    """Preserve enrichment for error categories that have not migrated to host errors yet."""
+    """Preserve legacy enrichment for subclasses without a host-aware equivalent."""
     if error._host_context_added or not hostname:
         return
 

@@ -12,6 +12,7 @@
         - suppressed
         - rendered
         - converted
+        - converted_generic
         - empty
       loop_control:
         loop_var: probe_case
