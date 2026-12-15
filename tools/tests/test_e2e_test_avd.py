@@ -57,3 +57,41 @@ def test_build_gates_fabric_stages_on_input_validation(
     assert first_build.mock_calls == expected_first_calls
     assert next_build.mock_calls == [call.validation_stage(), *build_stages, call.close()]
     build_context.return_value.close.assert_called_once_with()
+
+
+@pytest.mark.parametrize(
+    ("valid_devices", "allow_partial_build", "builds_facts"),
+    [
+        pytest.param(("first",), False, False, id="mixed-results-stop-by-default"),
+        pytest.param(("first",), True, True, id="mixed-results-continue-with-opt-in"),
+        pytest.param((), True, False, id="all-fail-stop-even-with-opt-in"),
+    ],
+)
+def test_common_build_gates_facts_on_model_loading(tmp_path: Path, valid_devices: tuple[str, ...], allow_partial_build: bool, builds_facts: bool) -> None:
+    project_config = e2e_test_avd.ProjectConfig(project_dir=tmp_path, continue_on_input_errors=allow_partial_build)
+    scenario_config = e2e_test_avd.ScenarioConfig.from_project("default", project_config, e2e_test_avd.ScenarioConfigOverrides())
+    config = e2e_test_avd.FabricConfig.from_scenario("FABRIC", scenario_config, e2e_test_avd.FabricConfigOverrides())
+    build = e2e_test_avd.AvdV6Build(config, create_autospec(e2e_test_avd.AvdBuildContext, instance=True), ["first", "second"])
+    invalid_inputs = {"custom_structured_configuration_router_bgp": []}
+    valid_inputs = {"fabric_name": "FABRIC"}
+    build._validated_inputs_dict.update({device: valid_inputs if device in valid_devices else invalid_inputs for device in build.devices})
+
+    try:
+        with patch.object(e2e_test_avd, "get_avd_facts_for_fabric", return_value={}) as get_facts:
+            assert build.common_build_stage() is builds_facts
+
+        error_dir = config.full_error_dir / "FABRIC"
+        errors = {path.parent.name: path.read_text() for path in error_dir.glob("*/model_load_error.txt")}
+        assert errors.keys() == set(build.devices) - set(valid_devices)
+        for error in errors.values():
+            assert error.startswith("TypeError:")
+            assert "RouterBgp" in error
+
+        if builds_facts:
+            get_facts.assert_called_once()
+            assert set(get_facts.call_args.args[1]) == set(valid_devices)
+            assert get_facts.call_args.args[2] == dict.fromkeys(valid_devices, valid_inputs)
+        else:
+            get_facts.assert_not_called()
+    finally:
+        build.close()

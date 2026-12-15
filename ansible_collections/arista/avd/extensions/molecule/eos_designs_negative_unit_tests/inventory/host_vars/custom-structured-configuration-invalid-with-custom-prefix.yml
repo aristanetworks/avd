@@ -1,0 +1,5 @@
+---
+custom_structured_configuration_prefix:
+  - patch_
+patch_router_bgp:
+  as: []
