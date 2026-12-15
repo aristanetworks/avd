@@ -30,17 +30,40 @@ class AvdIpAddressingProtocol(UtilsMixin, AvdFactsProtocol, Protocol):
         template_vars = ChainMap(kwargs, self._hostvars)
         return self.shared_utils.template_var(template_path, template_vars)
 
-    def mgmt_ip(self) -> str:
-        """Return the calculated OOB management IPv4 address with its subnet prefix length."""
-        return self._mgmt_ip(self._mgmt_subnet, self._mgmt_ip_offset, 4)
+    def mgmt_ip(self) -> str | None:
+        """Resolve the effective OOB management IPv4 address. Overrides replace the complete resolution policy."""
+        node_config = self.shared_utils.node_config
+        mgmt_settings = self.shared_utils.mgmt_interface_settings.ipv4
+        if (
+            self.shared_utils.is_act_digital_twin
+            and (node_config.mgmt_ip is not None or self._mgmt_subnet is not None or mgmt_settings.default_dhcp)
+            and node_config.digital_twin.mgmt_ip is not None
+        ):
+            return node_config.digital_twin.mgmt_ip
+        if node_config.mgmt_ip:
+            return node_config.mgmt_ip
+        if self._mgmt_subnet is not None:
+            return self._mgmt_ip(self._mgmt_subnet, self._mgmt_ip_offset, 4)
+        if mgmt_settings.default_dhcp:
+            return "dhcp"
+        # Preserve legacy empty values when no fallback is enabled (#7728).
+        return node_config.mgmt_ip
 
-    def ipv6_mgmt_ip(self) -> str:
-        """Return the calculated OOB management IPv6 address with its subnet prefix length."""
-        return self._mgmt_ip(self._ipv6_mgmt_subnet, self._ipv6_mgmt_ip_offset, 6)
+    def ipv6_mgmt_ip(self) -> str | None:
+        """Resolve the effective OOB management IPv6 address. Overrides replace the complete resolution policy."""
+        node_config = self.shared_utils.node_config
+        if node_config.ipv6_mgmt_ip:
+            return node_config.ipv6_mgmt_ip
+        if self._ipv6_mgmt_subnet is not None:
+            return self._mgmt_ip(self._ipv6_mgmt_subnet, self._ipv6_mgmt_ip_offset, 6)
+        if self.shared_utils.mgmt_interface_settings.ipv6.default_auto_config:
+            return "auto-config"
+        return node_config.ipv6_mgmt_ip
 
     def _mgmt_ip(self, subnet: str | None, offset: int, version: Literal[4, 6]) -> str:
         """Calculate one management address without enumerating hosts or changing node numbering."""
-        subnet_key, offset_key = ("mgmt_subnet", "mgmt_ip_offset") if version == 4 else ("ipv6_mgmt_subnet", "ipv6_mgmt_ip_offset")
+        subnet_key = f"mgmt_interface_settings.ipv{version}.subnet"
+        offset_key = f"mgmt_interface_settings.ipv{version}.ip_offset"
         if subnet is None:
             msg = f"'{subnet_key}' is required to calculate the OOB IPv{version} management address."
             raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)

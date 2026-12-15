@@ -1,9 +1,23 @@
 ---
 type: l2leaf
+mgmt_interface_settings:
+  ipv4:
+    subnet: 10.64.1.0/24
+  ipv6:
+    subnet: 2001:db8:400::/64
+mgmt_interface_settings_profiles:
+  - profile: MGMT_GROUP
+    ipv4:
+      ip_offset: 50
+    ipv6:
+      ip_offset: 64
+  - profile: MGMT_GROUP_OVERRIDE
+    parent_profile: MGMT_GROUP
+    ipv6:
+      ip_offset: 0
 l2leaf:
   defaults:
-    mgmt_subnet: 10.64.1.0/24
-    ipv6_mgmt_subnet: 2001:db8:400::/64
+    mgmt_id: 21
   nodes:
     - name: mgmt-subnet-defaults
       id: 21
@@ -12,12 +26,12 @@ l2leaf:
       mlag_interfaces: [Ethernet1, Ethernet2]
       mlag_peer_ipv4_pool: 10.64.6.0/24
       mlag_dual_primary_detection: true
-      mgmt_ip_offset: 50
-      ipv6_mgmt_ip_offset: 64
+      mgmt_interface_settings_profile: MGMT_GROUP
       nodes:
         - name: mgmt-subnet-group
           id: 22
+          mgmt_id: 22
         - name: mgmt-subnet-group-override
           id: 23
           mgmt_id: 24
-          ipv6_mgmt_ip_offset: 0
+          mgmt_interface_settings_profile: MGMT_GROUP_OVERRIDE

@@ -3,15 +3,15 @@
 type: l2leaf
 mgmt_interface_settings:
   ipv4:
+    subnet: 10.64.10.0/24
     default_dhcp: true
   ipv6:
+    subnet: 2001:db8:10::/64
     default_auto_config: true
 l2leaf:
   nodes:
     - name: digital-twin-mgmt-subnet
       id: 3
-      mgmt_subnet: 10.64.10.0/24
-      ipv6_mgmt_subnet: 2001:db8:10::/64
       mgmt_gateway: 10.64.10.1
       ipv6_mgmt_gateway: 2001:db8:10::1
       digital_twin:

@@ -13441,13 +13441,9 @@ class EosDesigns(EosDesignsRootModel):
             "serial_number": {"type": str},
             "rack": {"type": str},
             "mgmt_ip": {"type": str},
-            "mgmt_subnet": {"type": str},
             "mgmt_id": {"type": int},
-            "mgmt_ip_offset": {"type": int, "default": 0},
             "mgmt_gateway": {"type": str},
             "ipv6_mgmt_ip": {"type": str},
-            "ipv6_mgmt_subnet": {"type": str},
-            "ipv6_mgmt_ip_offset": {"type": int, "default": 0},
             "ipv6_mgmt_gateway": {"type": str},
             "mgmt_interface": {"type": str},
             "link_tracking": {"type": LinkTracking},
@@ -13661,39 +13657,15 @@ class EosDesigns(EosDesignsRootModel):
         generated when the OOB management interface is configured for DHCP and to accept the default route
         from DHCP.
         """
-        mgmt_subnet: str | None
-        """
-        IPv4 subnet used to calculate the OOB management address.
-        Selects offset `mgmt_id - 1 +
-        mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-        `mgmt_id`
-        defaults to the resolved node `id`. The subnet prefix length is retained.
-        Host bits are ignored.
-        Network and broadcast addresses are excluded except for `/31` and `/32`.
-        An explicit `mgmt_ip`
-        (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.
-        Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-        Regenerate facts after changing addressing inputs.
-        """
         mgmt_id: int | None
         """
-        ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and
-        `ipv6_mgmt_subnet`.
+        ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and
+        `mgmt_interface_settings.ipv6.subnet`.
         Defaults to the resolved node `id` when unset.
-        Only affects management
-        addressing; the node ID and other addressing calculations are unchanged.
-        Changing the management ID,
-        subnet, or offset can change the calculated address.
-        """
-        mgmt_ip_offset: int
-        """
-        Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.
-        The
-        offset counts addresses and is added to the one-based management ID.
-        For example, management ID 1
-        and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
-
-        Default value: `0`
+        Only affects
+        management addressing; the node ID and other addressing calculations are unchanged.
+        Changing the
+        management ID, subnet, or offset can change the calculated address.
         """
         mgmt_gateway: str | None
         """
@@ -13712,30 +13684,6 @@ class EosDesigns(EosDesignsRootModel):
         default route from Router Advertisements.
         In this case, AVD also configures the management interface
         to accept the default route and honor route preferences from Router Advertisements.
-        """
-        ipv6_mgmt_subnet: str | None
-        """
-        IPv6 subnet used to calculate the OOB management address.
-        Selects offset `mgmt_id - 1 +
-        ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-        `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-        Host bits are
-        ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is
-        usable.
-        An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no
-        management ID.
-        Gateways are not inferred or skipped; addresses are not reserved or checked for
-        collisions.
-        Regenerate facts after changing addressing inputs.
-        """
-        ipv6_mgmt_ip_offset: int
-        """
-        Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.
-        The offset counts addresses and is added to the one-based management ID.
-        For example, management ID
-        1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
-
-        Default value: `0`
         """
         ipv6_mgmt_gateway: str | None
         """
@@ -14694,13 +14642,9 @@ class EosDesigns(EosDesignsRootModel):
                 serial_number: str | UndefinedType | None = Undefined,
                 rack: str | UndefinedType | None = Undefined,
                 mgmt_ip: str | UndefinedType | None = Undefined,
-                mgmt_subnet: str | UndefinedType | None = Undefined,
                 mgmt_id: int | UndefinedType | None = Undefined,
-                mgmt_ip_offset: int | UndefinedType = Undefined,
                 mgmt_gateway: str | UndefinedType | None = Undefined,
                 ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
-                ipv6_mgmt_subnet: str | UndefinedType | None = Undefined,
-                ipv6_mgmt_ip_offset: int | UndefinedType = Undefined,
                 ipv6_mgmt_gateway: str | UndefinedType | None = Undefined,
                 mgmt_interface: str | UndefinedType | None = Undefined,
                 link_tracking: LinkTracking | UndefinedType = Undefined,
@@ -14902,32 +14846,14 @@ class EosDesigns(EosDesignsRootModel):
                        Static IPv4 management routes are not
                        generated when the OOB management interface is configured for DHCP and to accept the default route
                        from DHCP.
-                    mgmt_subnet:
-                       IPv4 subnet used to calculate the OOB management address.
-                       Selects offset `mgmt_id - 1 +
-                       mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                       `mgmt_id`
-                       defaults to the resolved node `id`. The subnet prefix length is retained.
-                       Host bits are ignored.
-                       Network and broadcast addresses are excluded except for `/31` and `/32`.
-                       An explicit `mgmt_ip`
-                       (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.
-                       Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-                       Regenerate facts after changing addressing inputs.
                     mgmt_id:
-                       ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and
-                       `ipv6_mgmt_subnet`.
+                       ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and
+                       `mgmt_interface_settings.ipv6.subnet`.
                        Defaults to the resolved node `id` when unset.
-                       Only affects management
-                       addressing; the node ID and other addressing calculations are unchanged.
-                       Changing the management ID,
-                       subnet, or offset can change the calculated address.
-                    mgmt_ip_offset:
-                       Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.
-                       The
-                       offset counts addresses and is added to the one-based management ID.
-                       For example, management ID 1
-                       and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
+                       Only affects
+                       management addressing; the node ID and other addressing calculations are unchanged.
+                       Changing the
+                       management ID, subnet, or offset can change the calculated address.
                     mgmt_gateway:
                        This key sets the management gateway for the device. It takes precedence over the global
                        `mgmt_gateway`.
@@ -14942,24 +14868,6 @@ class EosDesigns(EosDesignsRootModel):
                        default route from Router Advertisements.
                        In this case, AVD also configures the management interface
                        to accept the default route and honor route preferences from Router Advertisements.
-                    ipv6_mgmt_subnet:
-                       IPv6 subnet used to calculate the OOB management address.
-                       Selects offset `mgmt_id - 1 +
-                       ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                       `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-                       Host bits are
-                       ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is
-                       usable.
-                       An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no
-                       management ID.
-                       Gateways are not inferred or skipped; addresses are not reserved or checked for
-                       collisions.
-                       Regenerate facts after changing addressing inputs.
-                    ipv6_mgmt_ip_offset:
-                       Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.
-                       The offset counts addresses and is added to the one-based management ID.
-                       For example, management ID
-                       1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
                     ipv6_mgmt_gateway:
                        This key sets the ipv6 management gateway for the device. It takes precedence over the global
                        `ipv6_mgmt_gateway`.
@@ -19475,13 +19383,9 @@ class EosDesigns(EosDesignsRootModel):
             "serial_number": {"type": str},
             "rack": {"type": str},
             "mgmt_ip": {"type": str},
-            "mgmt_subnet": {"type": str},
             "mgmt_id": {"type": int},
-            "mgmt_ip_offset": {"type": int, "default": 0},
             "mgmt_gateway": {"type": str},
             "ipv6_mgmt_ip": {"type": str},
-            "ipv6_mgmt_subnet": {"type": str},
-            "ipv6_mgmt_ip_offset": {"type": int, "default": 0},
             "ipv6_mgmt_gateway": {"type": str},
             "mgmt_interface": {"type": str},
             "link_tracking": {"type": LinkTracking},
@@ -19704,39 +19608,15 @@ class EosDesigns(EosDesignsRootModel):
         generated when the OOB management interface is configured for DHCP and to accept the default route
         from DHCP.
         """
-        mgmt_subnet: str | None
-        """
-        IPv4 subnet used to calculate the OOB management address.
-        Selects offset `mgmt_id - 1 +
-        mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-        `mgmt_id`
-        defaults to the resolved node `id`. The subnet prefix length is retained.
-        Host bits are ignored.
-        Network and broadcast addresses are excluded except for `/31` and `/32`.
-        An explicit `mgmt_ip`
-        (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.
-        Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-        Regenerate facts after changing addressing inputs.
-        """
         mgmt_id: int | None
         """
-        ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and
-        `ipv6_mgmt_subnet`.
+        ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and
+        `mgmt_interface_settings.ipv6.subnet`.
         Defaults to the resolved node `id` when unset.
-        Only affects management
-        addressing; the node ID and other addressing calculations are unchanged.
-        Changing the management ID,
-        subnet, or offset can change the calculated address.
-        """
-        mgmt_ip_offset: int
-        """
-        Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.
-        The
-        offset counts addresses and is added to the one-based management ID.
-        For example, management ID 1
-        and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
-
-        Default value: `0`
+        Only affects
+        management addressing; the node ID and other addressing calculations are unchanged.
+        Changing the
+        management ID, subnet, or offset can change the calculated address.
         """
         mgmt_gateway: str | None
         """
@@ -19755,30 +19635,6 @@ class EosDesigns(EosDesignsRootModel):
         default route from Router Advertisements.
         In this case, AVD also configures the management interface
         to accept the default route and honor route preferences from Router Advertisements.
-        """
-        ipv6_mgmt_subnet: str | None
-        """
-        IPv6 subnet used to calculate the OOB management address.
-        Selects offset `mgmt_id - 1 +
-        ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-        `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-        Host bits are
-        ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is
-        usable.
-        An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no
-        management ID.
-        Gateways are not inferred or skipped; addresses are not reserved or checked for
-        collisions.
-        Regenerate facts after changing addressing inputs.
-        """
-        ipv6_mgmt_ip_offset: int
-        """
-        Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.
-        The offset counts addresses and is added to the one-based management ID.
-        For example, management ID
-        1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
-
-        Default value: `0`
         """
         ipv6_mgmt_gateway: str | None
         """
@@ -20738,13 +20594,9 @@ class EosDesigns(EosDesignsRootModel):
                 serial_number: str | UndefinedType | None = Undefined,
                 rack: str | UndefinedType | None = Undefined,
                 mgmt_ip: str | UndefinedType | None = Undefined,
-                mgmt_subnet: str | UndefinedType | None = Undefined,
                 mgmt_id: int | UndefinedType | None = Undefined,
-                mgmt_ip_offset: int | UndefinedType = Undefined,
                 mgmt_gateway: str | UndefinedType | None = Undefined,
                 ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
-                ipv6_mgmt_subnet: str | UndefinedType | None = Undefined,
-                ipv6_mgmt_ip_offset: int | UndefinedType = Undefined,
                 ipv6_mgmt_gateway: str | UndefinedType | None = Undefined,
                 mgmt_interface: str | UndefinedType | None = Undefined,
                 link_tracking: LinkTracking | UndefinedType = Undefined,
@@ -20953,32 +20805,14 @@ class EosDesigns(EosDesignsRootModel):
                        Static IPv4 management routes are not
                        generated when the OOB management interface is configured for DHCP and to accept the default route
                        from DHCP.
-                    mgmt_subnet:
-                       IPv4 subnet used to calculate the OOB management address.
-                       Selects offset `mgmt_id - 1 +
-                       mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                       `mgmt_id`
-                       defaults to the resolved node `id`. The subnet prefix length is retained.
-                       Host bits are ignored.
-                       Network and broadcast addresses are excluded except for `/31` and `/32`.
-                       An explicit `mgmt_ip`
-                       (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.
-                       Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-                       Regenerate facts after changing addressing inputs.
                     mgmt_id:
-                       ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and
-                       `ipv6_mgmt_subnet`.
+                       ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and
+                       `mgmt_interface_settings.ipv6.subnet`.
                        Defaults to the resolved node `id` when unset.
-                       Only affects management
-                       addressing; the node ID and other addressing calculations are unchanged.
-                       Changing the management ID,
-                       subnet, or offset can change the calculated address.
-                    mgmt_ip_offset:
-                       Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.
-                       The
-                       offset counts addresses and is added to the one-based management ID.
-                       For example, management ID 1
-                       and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
+                       Only affects
+                       management addressing; the node ID and other addressing calculations are unchanged.
+                       Changing the
+                       management ID, subnet, or offset can change the calculated address.
                     mgmt_gateway:
                        This key sets the management gateway for the device. It takes precedence over the global
                        `mgmt_gateway`.
@@ -20993,24 +20827,6 @@ class EosDesigns(EosDesignsRootModel):
                        default route from Router Advertisements.
                        In this case, AVD also configures the management interface
                        to accept the default route and honor route preferences from Router Advertisements.
-                    ipv6_mgmt_subnet:
-                       IPv6 subnet used to calculate the OOB management address.
-                       Selects offset `mgmt_id - 1 +
-                       ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                       `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-                       Host bits are
-                       ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is
-                       usable.
-                       An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no
-                       management ID.
-                       Gateways are not inferred or skipped; addresses are not reserved or checked for
-                       collisions.
-                       Regenerate facts after changing addressing inputs.
-                    ipv6_mgmt_ip_offset:
-                       Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.
-                       The offset counts addresses and is added to the one-based management ID.
-                       For example, management ID
-                       1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
                     ipv6_mgmt_gateway:
                        This key sets the ipv6 management gateway for the device. It takes precedence over the global
                        `ipv6_mgmt_gateway`.
@@ -31206,13 +31022,41 @@ class EosDesigns(EosDesignsRootModel):
         class Ipv4(AvdModel):
             """Subclass of AvdModel."""
 
-            _fields: ClassVar[dict] = {"default_dhcp": {"type": bool, "default": False}, "dhcp_accept_default_route": {"type": bool, "default": True}}
+            _fields: ClassVar[dict] = {
+                "subnet": {"type": str},
+                "ip_offset": {"type": int, "default": 0},
+                "default_dhcp": {"type": bool, "default": False},
+                "dhcp_accept_default_route": {"type": bool, "default": True},
+            }
+            subnet: str | None
+            """
+            IPv4 subnet used to calculate the OOB management address when node `mgmt_ip` is unset.
+            Selects
+            offset `mgmt_id - 1 + ip_offset` from the first usable address; `mgmt_id` defaults to the resolved
+            node `id`.
+            The result must fit in the usable range and retains the subnet prefix length. Host bits
+            are ignored.
+            Network and broadcast addresses are excluded except for `/31` and `/32`.
+            Explicit
+            `mgmt_ip` (including `dhcp`) and applicable ACT overrides take precedence; `default_dhcp` is only a
+            fallback.
+            Gateways are not inferred or skipped; addresses are not reserved or checked for
+            collisions.
+            """
+            ip_offset: int
+            """
+            Additional IPv4 address offset when calculating the OOB management address from `subnet`.
+            For
+            example, management ID 1 and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
+
+            Default value: `0`
+            """
             default_dhcp: bool
             """
-            Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when neither a node
-            `mgmt_ip` nor `mgmt_subnet` is set.
-            An explicit node `mgmt_ip`, including `dhcp`, or a subnet-
-            derived address takes precedence.
+            Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when neither node
+            `mgmt_ip` nor the resolved IPv4 `subnet` is set.
+            An explicit node `mgmt_ip`, including `dhcp`, or a
+            subnet-derived address takes precedence.
 
             Default value: `False`
             """
@@ -31231,7 +31075,14 @@ class EosDesigns(EosDesignsRootModel):
 
             if TYPE_CHECKING:
 
-                def __init__(self, *, default_dhcp: bool | UndefinedType = Undefined, dhcp_accept_default_route: bool | UndefinedType = Undefined) -> None:
+                def __init__(
+                    self,
+                    *,
+                    subnet: str | UndefinedType | None = Undefined,
+                    ip_offset: int | UndefinedType = Undefined,
+                    default_dhcp: bool | UndefinedType = Undefined,
+                    dhcp_accept_default_route: bool | UndefinedType = Undefined,
+                ) -> None:
                     """
                     Ipv4.
 
@@ -31239,11 +31090,28 @@ class EosDesigns(EosDesignsRootModel):
                     Subclass of AvdModel.
 
                     Args:
+                        subnet:
+                           IPv4 subnet used to calculate the OOB management address when node `mgmt_ip` is unset.
+                           Selects
+                           offset `mgmt_id - 1 + ip_offset` from the first usable address; `mgmt_id` defaults to the resolved
+                           node `id`.
+                           The result must fit in the usable range and retains the subnet prefix length. Host bits
+                           are ignored.
+                           Network and broadcast addresses are excluded except for `/31` and `/32`.
+                           Explicit
+                           `mgmt_ip` (including `dhcp`) and applicable ACT overrides take precedence; `default_dhcp` is only a
+                           fallback.
+                           Gateways are not inferred or skipped; addresses are not reserved or checked for
+                           collisions.
+                        ip_offset:
+                           Additional IPv4 address offset when calculating the OOB management address from `subnet`.
+                           For
+                           example, management ID 1 and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
                         default_dhcp:
-                           Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when neither a node
-                           `mgmt_ip` nor `mgmt_subnet` is set.
-                           An explicit node `mgmt_ip`, including `dhcp`, or a subnet-
-                           derived address takes precedence.
+                           Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when neither node
+                           `mgmt_ip` nor the resolved IPv4 `subnet` is set.
+                           An explicit node `mgmt_ip`, including `dhcp`, or a
+                           subnet-derived address takes precedence.
                         dhcp_accept_default_route:
                            Accept the default route learned through DHCP.
                            When node `mgmt_ip` is set to `dhcp`, this also
@@ -31259,15 +31127,40 @@ class EosDesigns(EosDesignsRootModel):
             """Subclass of AvdModel."""
 
             _fields: ClassVar[dict] = {
+                "subnet": {"type": str},
+                "ip_offset": {"type": int, "default": 0},
                 "default_auto_config": {"type": bool, "default": False},
                 "auto_config_accept_default_route": {"type": bool, "default": True},
             }
+            subnet: str | None
+            """
+            IPv6 subnet used to calculate the OOB management address when node `ipv6_mgmt_ip` is unset.
+            Selects
+            offset `mgmt_id - 1 + ip_offset` from the first usable address; `mgmt_id` defaults to the resolved
+            node `id`.
+            The result must fit in the usable range and retains the subnet prefix length. Host bits
+            are ignored.
+            Subnet-router anycast is excluded except for `/127` and `/128`; the final address is
+            usable.
+            Explicit `ipv6_mgmt_ip` (including `auto-config`) takes precedence; `default_auto_config` is
+            only a fallback.
+            Gateways are not inferred or skipped; addresses are not reserved or checked for
+            collisions.
+            """
+            ip_offset: int
+            """
+            Additional IPv6 address offset when calculating the OOB management address from `subnet`.
+            For
+            example, management ID 1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
+
+            Default value: `0`
+            """
             default_auto_config: bool
             """
-            Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when neither a node
-            `ipv6_mgmt_ip` nor `ipv6_mgmt_subnet` is set.
-            An explicit node `ipv6_mgmt_ip`, including `auto-
-            config`, or a subnet-derived address takes precedence.
+            Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when neither node
+            `ipv6_mgmt_ip` nor the resolved IPv6 `subnet` is set.
+            An explicit node `ipv6_mgmt_ip`, including
+            `auto-config`, or a subnet-derived address takes precedence.
 
             Default value: `False`
             """
@@ -31288,7 +31181,12 @@ class EosDesigns(EosDesignsRootModel):
             if TYPE_CHECKING:
 
                 def __init__(
-                    self, *, default_auto_config: bool | UndefinedType = Undefined, auto_config_accept_default_route: bool | UndefinedType = Undefined
+                    self,
+                    *,
+                    subnet: str | UndefinedType | None = Undefined,
+                    ip_offset: int | UndefinedType = Undefined,
+                    default_auto_config: bool | UndefinedType = Undefined,
+                    auto_config_accept_default_route: bool | UndefinedType = Undefined,
                 ) -> None:
                     """
                     Ipv6.
@@ -31297,11 +31195,28 @@ class EosDesigns(EosDesignsRootModel):
                     Subclass of AvdModel.
 
                     Args:
+                        subnet:
+                           IPv6 subnet used to calculate the OOB management address when node `ipv6_mgmt_ip` is unset.
+                           Selects
+                           offset `mgmt_id - 1 + ip_offset` from the first usable address; `mgmt_id` defaults to the resolved
+                           node `id`.
+                           The result must fit in the usable range and retains the subnet prefix length. Host bits
+                           are ignored.
+                           Subnet-router anycast is excluded except for `/127` and `/128`; the final address is
+                           usable.
+                           Explicit `ipv6_mgmt_ip` (including `auto-config`) takes precedence; `default_auto_config` is
+                           only a fallback.
+                           Gateways are not inferred or skipped; addresses are not reserved or checked for
+                           collisions.
+                        ip_offset:
+                           Additional IPv6 address offset when calculating the OOB management address from `subnet`.
+                           For
+                           example, management ID 1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
                         default_auto_config:
-                           Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when neither a node
-                           `ipv6_mgmt_ip` nor `ipv6_mgmt_subnet` is set.
-                           An explicit node `ipv6_mgmt_ip`, including `auto-
-                           config`, or a subnet-derived address takes precedence.
+                           Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when neither node
+                           `ipv6_mgmt_ip` nor the resolved IPv6 `subnet` is set.
+                           An explicit node `ipv6_mgmt_ip`, including
+                           `auto-config`, or a subnet-derived address takes precedence.
                         auto_config_accept_default_route:
                            Accept the default route and honor route preferences from Router Advertisements when using SLAAC.
                            When node `ipv6_mgmt_ip` is set to `auto-config`, this also requires
@@ -31462,13 +31377,41 @@ class EosDesigns(EosDesignsRootModel):
         class Ipv4(AvdModel):
             """Subclass of AvdModel."""
 
-            _fields: ClassVar[dict] = {"default_dhcp": {"type": bool, "default": False}, "dhcp_accept_default_route": {"type": bool, "default": True}}
+            _fields: ClassVar[dict] = {
+                "subnet": {"type": str},
+                "ip_offset": {"type": int, "default": 0},
+                "default_dhcp": {"type": bool, "default": False},
+                "dhcp_accept_default_route": {"type": bool, "default": True},
+            }
+            subnet: str | None
+            """
+            IPv4 subnet used to calculate the OOB management address when node `mgmt_ip` is unset.
+            Selects
+            offset `mgmt_id - 1 + ip_offset` from the first usable address; `mgmt_id` defaults to the resolved
+            node `id`.
+            The result must fit in the usable range and retains the subnet prefix length. Host bits
+            are ignored.
+            Network and broadcast addresses are excluded except for `/31` and `/32`.
+            Explicit
+            `mgmt_ip` (including `dhcp`) and applicable ACT overrides take precedence; `default_dhcp` is only a
+            fallback.
+            Gateways are not inferred or skipped; addresses are not reserved or checked for
+            collisions.
+            """
+            ip_offset: int
+            """
+            Additional IPv4 address offset when calculating the OOB management address from `subnet`.
+            For
+            example, management ID 1 and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
+
+            Default value: `0`
+            """
             default_dhcp: bool
             """
-            Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when neither a node
-            `mgmt_ip` nor `mgmt_subnet` is set.
-            An explicit node `mgmt_ip`, including `dhcp`, or a subnet-
-            derived address takes precedence.
+            Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when neither node
+            `mgmt_ip` nor the resolved IPv4 `subnet` is set.
+            An explicit node `mgmt_ip`, including `dhcp`, or a
+            subnet-derived address takes precedence.
 
             Default value: `False`
             """
@@ -31487,7 +31430,14 @@ class EosDesigns(EosDesignsRootModel):
 
             if TYPE_CHECKING:
 
-                def __init__(self, *, default_dhcp: bool | UndefinedType = Undefined, dhcp_accept_default_route: bool | UndefinedType = Undefined) -> None:
+                def __init__(
+                    self,
+                    *,
+                    subnet: str | UndefinedType | None = Undefined,
+                    ip_offset: int | UndefinedType = Undefined,
+                    default_dhcp: bool | UndefinedType = Undefined,
+                    dhcp_accept_default_route: bool | UndefinedType = Undefined,
+                ) -> None:
                     """
                     Ipv4.
 
@@ -31495,11 +31445,28 @@ class EosDesigns(EosDesignsRootModel):
                     Subclass of AvdModel.
 
                     Args:
+                        subnet:
+                           IPv4 subnet used to calculate the OOB management address when node `mgmt_ip` is unset.
+                           Selects
+                           offset `mgmt_id - 1 + ip_offset` from the first usable address; `mgmt_id` defaults to the resolved
+                           node `id`.
+                           The result must fit in the usable range and retains the subnet prefix length. Host bits
+                           are ignored.
+                           Network and broadcast addresses are excluded except for `/31` and `/32`.
+                           Explicit
+                           `mgmt_ip` (including `dhcp`) and applicable ACT overrides take precedence; `default_dhcp` is only a
+                           fallback.
+                           Gateways are not inferred or skipped; addresses are not reserved or checked for
+                           collisions.
+                        ip_offset:
+                           Additional IPv4 address offset when calculating the OOB management address from `subnet`.
+                           For
+                           example, management ID 1 and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
                         default_dhcp:
-                           Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when neither a node
-                           `mgmt_ip` nor `mgmt_subnet` is set.
-                           An explicit node `mgmt_ip`, including `dhcp`, or a subnet-
-                           derived address takes precedence.
+                           Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when neither node
+                           `mgmt_ip` nor the resolved IPv4 `subnet` is set.
+                           An explicit node `mgmt_ip`, including `dhcp`, or a
+                           subnet-derived address takes precedence.
                         dhcp_accept_default_route:
                            Accept the default route learned through DHCP.
                            When node `mgmt_ip` is set to `dhcp`, this also
@@ -31515,15 +31482,40 @@ class EosDesigns(EosDesignsRootModel):
             """Subclass of AvdModel."""
 
             _fields: ClassVar[dict] = {
+                "subnet": {"type": str},
+                "ip_offset": {"type": int, "default": 0},
                 "default_auto_config": {"type": bool, "default": False},
                 "auto_config_accept_default_route": {"type": bool, "default": True},
             }
+            subnet: str | None
+            """
+            IPv6 subnet used to calculate the OOB management address when node `ipv6_mgmt_ip` is unset.
+            Selects
+            offset `mgmt_id - 1 + ip_offset` from the first usable address; `mgmt_id` defaults to the resolved
+            node `id`.
+            The result must fit in the usable range and retains the subnet prefix length. Host bits
+            are ignored.
+            Subnet-router anycast is excluded except for `/127` and `/128`; the final address is
+            usable.
+            Explicit `ipv6_mgmt_ip` (including `auto-config`) takes precedence; `default_auto_config` is
+            only a fallback.
+            Gateways are not inferred or skipped; addresses are not reserved or checked for
+            collisions.
+            """
+            ip_offset: int
+            """
+            Additional IPv6 address offset when calculating the OOB management address from `subnet`.
+            For
+            example, management ID 1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
+
+            Default value: `0`
+            """
             default_auto_config: bool
             """
-            Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when neither a node
-            `ipv6_mgmt_ip` nor `ipv6_mgmt_subnet` is set.
-            An explicit node `ipv6_mgmt_ip`, including `auto-
-            config`, or a subnet-derived address takes precedence.
+            Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when neither node
+            `ipv6_mgmt_ip` nor the resolved IPv6 `subnet` is set.
+            An explicit node `ipv6_mgmt_ip`, including
+            `auto-config`, or a subnet-derived address takes precedence.
 
             Default value: `False`
             """
@@ -31544,7 +31536,12 @@ class EosDesigns(EosDesignsRootModel):
             if TYPE_CHECKING:
 
                 def __init__(
-                    self, *, default_auto_config: bool | UndefinedType = Undefined, auto_config_accept_default_route: bool | UndefinedType = Undefined
+                    self,
+                    *,
+                    subnet: str | UndefinedType | None = Undefined,
+                    ip_offset: int | UndefinedType = Undefined,
+                    default_auto_config: bool | UndefinedType = Undefined,
+                    auto_config_accept_default_route: bool | UndefinedType = Undefined,
                 ) -> None:
                     """
                     Ipv6.
@@ -31553,11 +31550,28 @@ class EosDesigns(EosDesignsRootModel):
                     Subclass of AvdModel.
 
                     Args:
+                        subnet:
+                           IPv6 subnet used to calculate the OOB management address when node `ipv6_mgmt_ip` is unset.
+                           Selects
+                           offset `mgmt_id - 1 + ip_offset` from the first usable address; `mgmt_id` defaults to the resolved
+                           node `id`.
+                           The result must fit in the usable range and retains the subnet prefix length. Host bits
+                           are ignored.
+                           Subnet-router anycast is excluded except for `/127` and `/128`; the final address is
+                           usable.
+                           Explicit `ipv6_mgmt_ip` (including `auto-config`) takes precedence; `default_auto_config` is
+                           only a fallback.
+                           Gateways are not inferred or skipped; addresses are not reserved or checked for
+                           collisions.
+                        ip_offset:
+                           Additional IPv6 address offset when calculating the OOB management address from `subnet`.
+                           For
+                           example, management ID 1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
                         default_auto_config:
-                           Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when neither a node
-                           `ipv6_mgmt_ip` nor `ipv6_mgmt_subnet` is set.
-                           An explicit node `ipv6_mgmt_ip`, including `auto-
-                           config`, or a subnet-derived address takes precedence.
+                           Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when neither node
+                           `ipv6_mgmt_ip` nor the resolved IPv6 `subnet` is set.
+                           An explicit node `ipv6_mgmt_ip`, including
+                           `auto-config`, or a subnet-derived address takes precedence.
                         auto_config_accept_default_route:
                            Accept the default route and honor route preferences from Router Advertisements when using SLAAC.
                            When node `ipv6_mgmt_ip` is set to `auto-config`, this also requires
@@ -65183,13 +65197,9 @@ class EosDesigns(EosDesignsRootModel):
                         "serial_number": {"type": str},
                         "rack": {"type": str},
                         "mgmt_ip": {"type": str},
-                        "mgmt_subnet": {"type": str},
                         "mgmt_id": {"type": int},
-                        "mgmt_ip_offset": {"type": int, "default": 0},
                         "mgmt_gateway": {"type": str},
                         "ipv6_mgmt_ip": {"type": str},
-                        "ipv6_mgmt_subnet": {"type": str},
-                        "ipv6_mgmt_ip_offset": {"type": int, "default": 0},
                         "ipv6_mgmt_gateway": {"type": str},
                         "mgmt_interface": {"type": str},
                         "link_tracking": {"type": LinkTracking},
@@ -65378,39 +65388,15 @@ class EosDesigns(EosDesignsRootModel):
                     generated when the OOB management interface is configured for DHCP and to accept the default route
                     from DHCP.
                     """
-                    mgmt_subnet: str | None
-                    """
-                    IPv4 subnet used to calculate the OOB management address.
-                    Selects offset `mgmt_id - 1 +
-                    mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                    `mgmt_id`
-                    defaults to the resolved node `id`. The subnet prefix length is retained.
-                    Host bits are ignored.
-                    Network and broadcast addresses are excluded except for `/31` and `/32`.
-                    An explicit `mgmt_ip`
-                    (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.
-                    Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-                    Regenerate facts after changing addressing inputs.
-                    """
                     mgmt_id: int | None
                     """
-                    ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and
-                    `ipv6_mgmt_subnet`.
+                    ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and
+                    `mgmt_interface_settings.ipv6.subnet`.
                     Defaults to the resolved node `id` when unset.
-                    Only affects management
-                    addressing; the node ID and other addressing calculations are unchanged.
-                    Changing the management ID,
-                    subnet, or offset can change the calculated address.
-                    """
-                    mgmt_ip_offset: int
-                    """
-                    Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.
-                    The
-                    offset counts addresses and is added to the one-based management ID.
-                    For example, management ID 1
-                    and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
-
-                    Default value: `0`
+                    Only affects
+                    management addressing; the node ID and other addressing calculations are unchanged.
+                    Changing the
+                    management ID, subnet, or offset can change the calculated address.
                     """
                     mgmt_gateway: str | None
                     """
@@ -65429,30 +65415,6 @@ class EosDesigns(EosDesignsRootModel):
                     default route from Router Advertisements.
                     In this case, AVD also configures the management interface
                     to accept the default route and honor route preferences from Router Advertisements.
-                    """
-                    ipv6_mgmt_subnet: str | None
-                    """
-                    IPv6 subnet used to calculate the OOB management address.
-                    Selects offset `mgmt_id - 1 +
-                    ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                    `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-                    Host bits are
-                    ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is
-                    usable.
-                    An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no
-                    management ID.
-                    Gateways are not inferred or skipped; addresses are not reserved or checked for
-                    collisions.
-                    Regenerate facts after changing addressing inputs.
-                    """
-                    ipv6_mgmt_ip_offset: int
-                    """
-                    Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.
-                    The offset counts addresses and is added to the one-based management ID.
-                    For example, management ID
-                    1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
-
-                    Default value: `0`
                     """
                     ipv6_mgmt_gateway: str | None
                     """
@@ -66407,13 +66369,9 @@ class EosDesigns(EosDesignsRootModel):
                             serial_number: str | UndefinedType | None = Undefined,
                             rack: str | UndefinedType | None = Undefined,
                             mgmt_ip: str | UndefinedType | None = Undefined,
-                            mgmt_subnet: str | UndefinedType | None = Undefined,
                             mgmt_id: int | UndefinedType | None = Undefined,
-                            mgmt_ip_offset: int | UndefinedType = Undefined,
                             mgmt_gateway: str | UndefinedType | None = Undefined,
                             ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
-                            ipv6_mgmt_subnet: str | UndefinedType | None = Undefined,
-                            ipv6_mgmt_ip_offset: int | UndefinedType = Undefined,
                             ipv6_mgmt_gateway: str | UndefinedType | None = Undefined,
                             mgmt_interface: str | UndefinedType | None = Undefined,
                             link_tracking: LinkTracking | UndefinedType = Undefined,
@@ -66598,32 +66556,14 @@ class EosDesigns(EosDesignsRootModel):
                                    Static IPv4 management routes are not
                                    generated when the OOB management interface is configured for DHCP and to accept the default route
                                    from DHCP.
-                                mgmt_subnet:
-                                   IPv4 subnet used to calculate the OOB management address.
-                                   Selects offset `mgmt_id - 1 +
-                                   mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                                   `mgmt_id`
-                                   defaults to the resolved node `id`. The subnet prefix length is retained.
-                                   Host bits are ignored.
-                                   Network and broadcast addresses are excluded except for `/31` and `/32`.
-                                   An explicit `mgmt_ip`
-                                   (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.
-                                   Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-                                   Regenerate facts after changing addressing inputs.
                                 mgmt_id:
-                                   ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and
-                                   `ipv6_mgmt_subnet`.
+                                   ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and
+                                   `mgmt_interface_settings.ipv6.subnet`.
                                    Defaults to the resolved node `id` when unset.
-                                   Only affects management
-                                   addressing; the node ID and other addressing calculations are unchanged.
-                                   Changing the management ID,
-                                   subnet, or offset can change the calculated address.
-                                mgmt_ip_offset:
-                                   Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.
-                                   The
-                                   offset counts addresses and is added to the one-based management ID.
-                                   For example, management ID 1
-                                   and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
+                                   Only affects
+                                   management addressing; the node ID and other addressing calculations are unchanged.
+                                   Changing the
+                                   management ID, subnet, or offset can change the calculated address.
                                 mgmt_gateway:
                                    This key sets the management gateway for the device. It takes precedence over the global
                                    `mgmt_gateway`.
@@ -66638,24 +66578,6 @@ class EosDesigns(EosDesignsRootModel):
                                    default route from Router Advertisements.
                                    In this case, AVD also configures the management interface
                                    to accept the default route and honor route preferences from Router Advertisements.
-                                ipv6_mgmt_subnet:
-                                   IPv6 subnet used to calculate the OOB management address.
-                                   Selects offset `mgmt_id - 1 +
-                                   ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                                   `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-                                   Host bits are
-                                   ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is
-                                   usable.
-                                   An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no
-                                   management ID.
-                                   Gateways are not inferred or skipped; addresses are not reserved or checked for
-                                   collisions.
-                                   Regenerate facts after changing addressing inputs.
-                                ipv6_mgmt_ip_offset:
-                                   Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.
-                                   The offset counts addresses and is added to the one-based management ID.
-                                   For example, management ID
-                                   1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
                                 ipv6_mgmt_gateway:
                                    This key sets the ipv6 management gateway for the device. It takes precedence over the global
                                    `ipv6_mgmt_gateway`.
@@ -71196,13 +71118,9 @@ class EosDesigns(EosDesignsRootModel):
                             "serial_number": {"type": str},
                             "rack": {"type": str},
                             "mgmt_ip": {"type": str},
-                            "mgmt_subnet": {"type": str},
                             "mgmt_id": {"type": int},
-                            "mgmt_ip_offset": {"type": int, "default": 0},
                             "mgmt_gateway": {"type": str},
                             "ipv6_mgmt_ip": {"type": str},
-                            "ipv6_mgmt_subnet": {"type": str},
-                            "ipv6_mgmt_ip_offset": {"type": int, "default": 0},
                             "ipv6_mgmt_gateway": {"type": str},
                             "mgmt_interface": {"type": str},
                             "link_tracking": {"type": LinkTracking},
@@ -71401,39 +71319,15 @@ class EosDesigns(EosDesignsRootModel):
                         generated when the OOB management interface is configured for DHCP and to accept the default route
                         from DHCP.
                         """
-                        mgmt_subnet: str | None
-                        """
-                        IPv4 subnet used to calculate the OOB management address.
-                        Selects offset `mgmt_id - 1 +
-                        mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                        `mgmt_id`
-                        defaults to the resolved node `id`. The subnet prefix length is retained.
-                        Host bits are ignored.
-                        Network and broadcast addresses are excluded except for `/31` and `/32`.
-                        An explicit `mgmt_ip`
-                        (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.
-                        Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-                        Regenerate facts after changing addressing inputs.
-                        """
                         mgmt_id: int | None
                         """
-                        ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and
-                        `ipv6_mgmt_subnet`.
+                        ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and
+                        `mgmt_interface_settings.ipv6.subnet`.
                         Defaults to the resolved node `id` when unset.
-                        Only affects management
-                        addressing; the node ID and other addressing calculations are unchanged.
-                        Changing the management ID,
-                        subnet, or offset can change the calculated address.
-                        """
-                        mgmt_ip_offset: int
-                        """
-                        Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.
-                        The
-                        offset counts addresses and is added to the one-based management ID.
-                        For example, management ID 1
-                        and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
-
-                        Default value: `0`
+                        Only affects
+                        management addressing; the node ID and other addressing calculations are unchanged.
+                        Changing the
+                        management ID, subnet, or offset can change the calculated address.
                         """
                         mgmt_gateway: str | None
                         """
@@ -71452,30 +71346,6 @@ class EosDesigns(EosDesignsRootModel):
                         default route from Router Advertisements.
                         In this case, AVD also configures the management interface
                         to accept the default route and honor route preferences from Router Advertisements.
-                        """
-                        ipv6_mgmt_subnet: str | None
-                        """
-                        IPv6 subnet used to calculate the OOB management address.
-                        Selects offset `mgmt_id - 1 +
-                        ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                        `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-                        Host bits are
-                        ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is
-                        usable.
-                        An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no
-                        management ID.
-                        Gateways are not inferred or skipped; addresses are not reserved or checked for
-                        collisions.
-                        Regenerate facts after changing addressing inputs.
-                        """
-                        ipv6_mgmt_ip_offset: int
-                        """
-                        Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.
-                        The offset counts addresses and is added to the one-based management ID.
-                        For example, management ID
-                        1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
-
-                        Default value: `0`
                         """
                         ipv6_mgmt_gateway: str | None
                         """
@@ -72432,13 +72302,9 @@ class EosDesigns(EosDesignsRootModel):
                                 serial_number: str | UndefinedType | None = Undefined,
                                 rack: str | UndefinedType | None = Undefined,
                                 mgmt_ip: str | UndefinedType | None = Undefined,
-                                mgmt_subnet: str | UndefinedType | None = Undefined,
                                 mgmt_id: int | UndefinedType | None = Undefined,
-                                mgmt_ip_offset: int | UndefinedType = Undefined,
                                 mgmt_gateway: str | UndefinedType | None = Undefined,
                                 ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
-                                ipv6_mgmt_subnet: str | UndefinedType | None = Undefined,
-                                ipv6_mgmt_ip_offset: int | UndefinedType = Undefined,
                                 ipv6_mgmt_gateway: str | UndefinedType | None = Undefined,
                                 mgmt_interface: str | UndefinedType | None = Undefined,
                                 link_tracking: LinkTracking | UndefinedType = Undefined,
@@ -72630,32 +72496,14 @@ class EosDesigns(EosDesignsRootModel):
                                        Static IPv4 management routes are not
                                        generated when the OOB management interface is configured for DHCP and to accept the default route
                                        from DHCP.
-                                    mgmt_subnet:
-                                       IPv4 subnet used to calculate the OOB management address.
-                                       Selects offset `mgmt_id - 1 +
-                                       mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                                       `mgmt_id`
-                                       defaults to the resolved node `id`. The subnet prefix length is retained.
-                                       Host bits are ignored.
-                                       Network and broadcast addresses are excluded except for `/31` and `/32`.
-                                       An explicit `mgmt_ip`
-                                       (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.
-                                       Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-                                       Regenerate facts after changing addressing inputs.
                                     mgmt_id:
-                                       ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and
-                                       `ipv6_mgmt_subnet`.
+                                       ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and
+                                       `mgmt_interface_settings.ipv6.subnet`.
                                        Defaults to the resolved node `id` when unset.
-                                       Only affects management
-                                       addressing; the node ID and other addressing calculations are unchanged.
-                                       Changing the management ID,
-                                       subnet, or offset can change the calculated address.
-                                    mgmt_ip_offset:
-                                       Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.
-                                       The
-                                       offset counts addresses and is added to the one-based management ID.
-                                       For example, management ID 1
-                                       and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
+                                       Only affects
+                                       management addressing; the node ID and other addressing calculations are unchanged.
+                                       Changing the
+                                       management ID, subnet, or offset can change the calculated address.
                                     mgmt_gateway:
                                        This key sets the management gateway for the device. It takes precedence over the global
                                        `mgmt_gateway`.
@@ -72670,24 +72518,6 @@ class EosDesigns(EosDesignsRootModel):
                                        default route from Router Advertisements.
                                        In this case, AVD also configures the management interface
                                        to accept the default route and honor route preferences from Router Advertisements.
-                                    ipv6_mgmt_subnet:
-                                       IPv6 subnet used to calculate the OOB management address.
-                                       Selects offset `mgmt_id - 1 +
-                                       ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                                       `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-                                       Host bits are
-                                       ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is
-                                       usable.
-                                       An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no
-                                       management ID.
-                                       Gateways are not inferred or skipped; addresses are not reserved or checked for
-                                       collisions.
-                                       Regenerate facts after changing addressing inputs.
-                                    ipv6_mgmt_ip_offset:
-                                       Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.
-                                       The offset counts addresses and is added to the one-based management ID.
-                                       For example, management ID
-                                       1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
                                     ipv6_mgmt_gateway:
                                        This key sets the ipv6 management gateway for the device. It takes precedence over the global
                                        `ipv6_mgmt_gateway`.
@@ -77144,13 +76974,9 @@ class EosDesigns(EosDesignsRootModel):
                         "serial_number": {"type": str},
                         "rack": {"type": str},
                         "mgmt_ip": {"type": str},
-                        "mgmt_subnet": {"type": str},
                         "mgmt_id": {"type": int},
-                        "mgmt_ip_offset": {"type": int, "default": 0},
                         "mgmt_gateway": {"type": str},
                         "ipv6_mgmt_ip": {"type": str},
-                        "ipv6_mgmt_subnet": {"type": str},
-                        "ipv6_mgmt_ip_offset": {"type": int, "default": 0},
                         "ipv6_mgmt_gateway": {"type": str},
                         "mgmt_interface": {"type": str},
                         "link_tracking": {"type": LinkTracking},
@@ -77352,39 +77178,15 @@ class EosDesigns(EosDesignsRootModel):
                     generated when the OOB management interface is configured for DHCP and to accept the default route
                     from DHCP.
                     """
-                    mgmt_subnet: str | None
-                    """
-                    IPv4 subnet used to calculate the OOB management address.
-                    Selects offset `mgmt_id - 1 +
-                    mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                    `mgmt_id`
-                    defaults to the resolved node `id`. The subnet prefix length is retained.
-                    Host bits are ignored.
-                    Network and broadcast addresses are excluded except for `/31` and `/32`.
-                    An explicit `mgmt_ip`
-                    (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.
-                    Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-                    Regenerate facts after changing addressing inputs.
-                    """
                     mgmt_id: int | None
                     """
-                    ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and
-                    `ipv6_mgmt_subnet`.
+                    ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and
+                    `mgmt_interface_settings.ipv6.subnet`.
                     Defaults to the resolved node `id` when unset.
-                    Only affects management
-                    addressing; the node ID and other addressing calculations are unchanged.
-                    Changing the management ID,
-                    subnet, or offset can change the calculated address.
-                    """
-                    mgmt_ip_offset: int
-                    """
-                    Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.
-                    The
-                    offset counts addresses and is added to the one-based management ID.
-                    For example, management ID 1
-                    and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
-
-                    Default value: `0`
+                    Only affects
+                    management addressing; the node ID and other addressing calculations are unchanged.
+                    Changing the
+                    management ID, subnet, or offset can change the calculated address.
                     """
                     mgmt_gateway: str | None
                     """
@@ -77403,30 +77205,6 @@ class EosDesigns(EosDesignsRootModel):
                     default route from Router Advertisements.
                     In this case, AVD also configures the management interface
                     to accept the default route and honor route preferences from Router Advertisements.
-                    """
-                    ipv6_mgmt_subnet: str | None
-                    """
-                    IPv6 subnet used to calculate the OOB management address.
-                    Selects offset `mgmt_id - 1 +
-                    ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                    `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-                    Host bits are
-                    ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is
-                    usable.
-                    An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no
-                    management ID.
-                    Gateways are not inferred or skipped; addresses are not reserved or checked for
-                    collisions.
-                    Regenerate facts after changing addressing inputs.
-                    """
-                    ipv6_mgmt_ip_offset: int
-                    """
-                    Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.
-                    The offset counts addresses and is added to the one-based management ID.
-                    For example, management ID
-                    1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
-
-                    Default value: `0`
                     """
                     ipv6_mgmt_gateway: str | None
                     """
@@ -78383,13 +78161,9 @@ class EosDesigns(EosDesignsRootModel):
                             serial_number: str | UndefinedType | None = Undefined,
                             rack: str | UndefinedType | None = Undefined,
                             mgmt_ip: str | UndefinedType | None = Undefined,
-                            mgmt_subnet: str | UndefinedType | None = Undefined,
                             mgmt_id: int | UndefinedType | None = Undefined,
-                            mgmt_ip_offset: int | UndefinedType = Undefined,
                             mgmt_gateway: str | UndefinedType | None = Undefined,
                             ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
-                            ipv6_mgmt_subnet: str | UndefinedType | None = Undefined,
-                            ipv6_mgmt_ip_offset: int | UndefinedType = Undefined,
                             ipv6_mgmt_gateway: str | UndefinedType | None = Undefined,
                             mgmt_interface: str | UndefinedType | None = Undefined,
                             link_tracking: LinkTracking | UndefinedType = Undefined,
@@ -78583,32 +78357,14 @@ class EosDesigns(EosDesignsRootModel):
                                    Static IPv4 management routes are not
                                    generated when the OOB management interface is configured for DHCP and to accept the default route
                                    from DHCP.
-                                mgmt_subnet:
-                                   IPv4 subnet used to calculate the OOB management address.
-                                   Selects offset `mgmt_id - 1 +
-                                   mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                                   `mgmt_id`
-                                   defaults to the resolved node `id`. The subnet prefix length is retained.
-                                   Host bits are ignored.
-                                   Network and broadcast addresses are excluded except for `/31` and `/32`.
-                                   An explicit `mgmt_ip`
-                                   (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.
-                                   Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-                                   Regenerate facts after changing addressing inputs.
                                 mgmt_id:
-                                   ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and
-                                   `ipv6_mgmt_subnet`.
+                                   ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and
+                                   `mgmt_interface_settings.ipv6.subnet`.
                                    Defaults to the resolved node `id` when unset.
-                                   Only affects management
-                                   addressing; the node ID and other addressing calculations are unchanged.
-                                   Changing the management ID,
-                                   subnet, or offset can change the calculated address.
-                                mgmt_ip_offset:
-                                   Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.
-                                   The
-                                   offset counts addresses and is added to the one-based management ID.
-                                   For example, management ID 1
-                                   and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
+                                   Only affects
+                                   management addressing; the node ID and other addressing calculations are unchanged.
+                                   Changing the
+                                   management ID, subnet, or offset can change the calculated address.
                                 mgmt_gateway:
                                    This key sets the management gateway for the device. It takes precedence over the global
                                    `mgmt_gateway`.
@@ -78623,24 +78379,6 @@ class EosDesigns(EosDesignsRootModel):
                                    default route from Router Advertisements.
                                    In this case, AVD also configures the management interface
                                    to accept the default route and honor route preferences from Router Advertisements.
-                                ipv6_mgmt_subnet:
-                                   IPv6 subnet used to calculate the OOB management address.
-                                   Selects offset `mgmt_id - 1 +
-                                   ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                                   `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-                                   Host bits are
-                                   ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is
-                                   usable.
-                                   An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no
-                                   management ID.
-                                   Gateways are not inferred or skipped; addresses are not reserved or checked for
-                                   collisions.
-                                   Regenerate facts after changing addressing inputs.
-                                ipv6_mgmt_ip_offset:
-                                   Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.
-                                   The offset counts addresses and is added to the one-based management ID.
-                                   For example, management ID
-                                   1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
                                 ipv6_mgmt_gateway:
                                    This key sets the ipv6 management gateway for the device. It takes precedence over the global
                                    `ipv6_mgmt_gateway`.
@@ -83172,13 +82910,9 @@ class EosDesigns(EosDesignsRootModel):
                         "serial_number": {"type": str},
                         "rack": {"type": str},
                         "mgmt_ip": {"type": str},
-                        "mgmt_subnet": {"type": str},
                         "mgmt_id": {"type": int},
-                        "mgmt_ip_offset": {"type": int, "default": 0},
                         "mgmt_gateway": {"type": str},
                         "ipv6_mgmt_ip": {"type": str},
-                        "ipv6_mgmt_subnet": {"type": str},
-                        "ipv6_mgmt_ip_offset": {"type": int, "default": 0},
                         "ipv6_mgmt_gateway": {"type": str},
                         "mgmt_interface": {"type": str},
                         "link_tracking": {"type": LinkTracking},
@@ -83377,39 +83111,15 @@ class EosDesigns(EosDesignsRootModel):
                     generated when the OOB management interface is configured for DHCP and to accept the default route
                     from DHCP.
                     """
-                    mgmt_subnet: str | None
-                    """
-                    IPv4 subnet used to calculate the OOB management address.
-                    Selects offset `mgmt_id - 1 +
-                    mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                    `mgmt_id`
-                    defaults to the resolved node `id`. The subnet prefix length is retained.
-                    Host bits are ignored.
-                    Network and broadcast addresses are excluded except for `/31` and `/32`.
-                    An explicit `mgmt_ip`
-                    (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.
-                    Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-                    Regenerate facts after changing addressing inputs.
-                    """
                     mgmt_id: int | None
                     """
-                    ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and
-                    `ipv6_mgmt_subnet`.
+                    ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and
+                    `mgmt_interface_settings.ipv6.subnet`.
                     Defaults to the resolved node `id` when unset.
-                    Only affects management
-                    addressing; the node ID and other addressing calculations are unchanged.
-                    Changing the management ID,
-                    subnet, or offset can change the calculated address.
-                    """
-                    mgmt_ip_offset: int
-                    """
-                    Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.
-                    The
-                    offset counts addresses and is added to the one-based management ID.
-                    For example, management ID 1
-                    and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
-
-                    Default value: `0`
+                    Only affects
+                    management addressing; the node ID and other addressing calculations are unchanged.
+                    Changing the
+                    management ID, subnet, or offset can change the calculated address.
                     """
                     mgmt_gateway: str | None
                     """
@@ -83428,30 +83138,6 @@ class EosDesigns(EosDesignsRootModel):
                     default route from Router Advertisements.
                     In this case, AVD also configures the management interface
                     to accept the default route and honor route preferences from Router Advertisements.
-                    """
-                    ipv6_mgmt_subnet: str | None
-                    """
-                    IPv6 subnet used to calculate the OOB management address.
-                    Selects offset `mgmt_id - 1 +
-                    ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                    `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-                    Host bits are
-                    ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is
-                    usable.
-                    An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no
-                    management ID.
-                    Gateways are not inferred or skipped; addresses are not reserved or checked for
-                    collisions.
-                    Regenerate facts after changing addressing inputs.
-                    """
-                    ipv6_mgmt_ip_offset: int
-                    """
-                    Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.
-                    The offset counts addresses and is added to the one-based management ID.
-                    For example, management ID
-                    1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
-
-                    Default value: `0`
                     """
                     ipv6_mgmt_gateway: str | None
                     """
@@ -84408,13 +84094,9 @@ class EosDesigns(EosDesignsRootModel):
                             serial_number: str | UndefinedType | None = Undefined,
                             rack: str | UndefinedType | None = Undefined,
                             mgmt_ip: str | UndefinedType | None = Undefined,
-                            mgmt_subnet: str | UndefinedType | None = Undefined,
                             mgmt_id: int | UndefinedType | None = Undefined,
-                            mgmt_ip_offset: int | UndefinedType = Undefined,
                             mgmt_gateway: str | UndefinedType | None = Undefined,
                             ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
-                            ipv6_mgmt_subnet: str | UndefinedType | None = Undefined,
-                            ipv6_mgmt_ip_offset: int | UndefinedType = Undefined,
                             ipv6_mgmt_gateway: str | UndefinedType | None = Undefined,
                             mgmt_interface: str | UndefinedType | None = Undefined,
                             link_tracking: LinkTracking | UndefinedType = Undefined,
@@ -84606,32 +84288,14 @@ class EosDesigns(EosDesignsRootModel):
                                    Static IPv4 management routes are not
                                    generated when the OOB management interface is configured for DHCP and to accept the default route
                                    from DHCP.
-                                mgmt_subnet:
-                                   IPv4 subnet used to calculate the OOB management address.
-                                   Selects offset `mgmt_id - 1 +
-                                   mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                                   `mgmt_id`
-                                   defaults to the resolved node `id`. The subnet prefix length is retained.
-                                   Host bits are ignored.
-                                   Network and broadcast addresses are excluded except for `/31` and `/32`.
-                                   An explicit `mgmt_ip`
-                                   (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.
-                                   Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-                                   Regenerate facts after changing addressing inputs.
                                 mgmt_id:
-                                   ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and
-                                   `ipv6_mgmt_subnet`.
+                                   ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and
+                                   `mgmt_interface_settings.ipv6.subnet`.
                                    Defaults to the resolved node `id` when unset.
-                                   Only affects management
-                                   addressing; the node ID and other addressing calculations are unchanged.
-                                   Changing the management ID,
-                                   subnet, or offset can change the calculated address.
-                                mgmt_ip_offset:
-                                   Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.
-                                   The
-                                   offset counts addresses and is added to the one-based management ID.
-                                   For example, management ID 1
-                                   and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
+                                   Only affects
+                                   management addressing; the node ID and other addressing calculations are unchanged.
+                                   Changing the
+                                   management ID, subnet, or offset can change the calculated address.
                                 mgmt_gateway:
                                    This key sets the management gateway for the device. It takes precedence over the global
                                    `mgmt_gateway`.
@@ -84646,24 +84310,6 @@ class EosDesigns(EosDesignsRootModel):
                                    default route from Router Advertisements.
                                    In this case, AVD also configures the management interface
                                    to accept the default route and honor route preferences from Router Advertisements.
-                                ipv6_mgmt_subnet:
-                                   IPv6 subnet used to calculate the OOB management address.
-                                   Selects offset `mgmt_id - 1 +
-                                   ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                                   `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-                                   Host bits are
-                                   ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is
-                                   usable.
-                                   An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no
-                                   management ID.
-                                   Gateways are not inferred or skipped; addresses are not reserved or checked for
-                                   collisions.
-                                   Regenerate facts after changing addressing inputs.
-                                ipv6_mgmt_ip_offset:
-                                   Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.
-                                   The offset counts addresses and is added to the one-based management ID.
-                                   For example, management ID
-                                   1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
                                 ipv6_mgmt_gateway:
                                    This key sets the ipv6 management gateway for the device. It takes precedence over the global
                                    `ipv6_mgmt_gateway`.
@@ -105712,13 +105358,9 @@ class EosDesigns(EosDesignsRootModel):
                         "serial_number": {"type": str},
                         "rack": {"type": str},
                         "mgmt_ip": {"type": str},
-                        "mgmt_subnet": {"type": str},
                         "mgmt_id": {"type": int},
-                        "mgmt_ip_offset": {"type": int, "default": 0},
                         "mgmt_gateway": {"type": str},
                         "ipv6_mgmt_ip": {"type": str},
-                        "ipv6_mgmt_subnet": {"type": str},
-                        "ipv6_mgmt_ip_offset": {"type": int, "default": 0},
                         "ipv6_mgmt_gateway": {"type": str},
                         "mgmt_interface": {"type": str},
                         "link_tracking": {"type": LinkTracking},
@@ -105907,39 +105549,15 @@ class EosDesigns(EosDesignsRootModel):
                     generated when the OOB management interface is configured for DHCP and to accept the default route
                     from DHCP.
                     """
-                    mgmt_subnet: str | None
-                    """
-                    IPv4 subnet used to calculate the OOB management address.
-                    Selects offset `mgmt_id - 1 +
-                    mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                    `mgmt_id`
-                    defaults to the resolved node `id`. The subnet prefix length is retained.
-                    Host bits are ignored.
-                    Network and broadcast addresses are excluded except for `/31` and `/32`.
-                    An explicit `mgmt_ip`
-                    (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.
-                    Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-                    Regenerate facts after changing addressing inputs.
-                    """
                     mgmt_id: int | None
                     """
-                    ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and
-                    `ipv6_mgmt_subnet`.
+                    ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and
+                    `mgmt_interface_settings.ipv6.subnet`.
                     Defaults to the resolved node `id` when unset.
-                    Only affects management
-                    addressing; the node ID and other addressing calculations are unchanged.
-                    Changing the management ID,
-                    subnet, or offset can change the calculated address.
-                    """
-                    mgmt_ip_offset: int
-                    """
-                    Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.
-                    The
-                    offset counts addresses and is added to the one-based management ID.
-                    For example, management ID 1
-                    and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
-
-                    Default value: `0`
+                    Only affects
+                    management addressing; the node ID and other addressing calculations are unchanged.
+                    Changing the
+                    management ID, subnet, or offset can change the calculated address.
                     """
                     mgmt_gateway: str | None
                     """
@@ -105958,30 +105576,6 @@ class EosDesigns(EosDesignsRootModel):
                     default route from Router Advertisements.
                     In this case, AVD also configures the management interface
                     to accept the default route and honor route preferences from Router Advertisements.
-                    """
-                    ipv6_mgmt_subnet: str | None
-                    """
-                    IPv6 subnet used to calculate the OOB management address.
-                    Selects offset `mgmt_id - 1 +
-                    ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                    `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-                    Host bits are
-                    ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is
-                    usable.
-                    An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no
-                    management ID.
-                    Gateways are not inferred or skipped; addresses are not reserved or checked for
-                    collisions.
-                    Regenerate facts after changing addressing inputs.
-                    """
-                    ipv6_mgmt_ip_offset: int
-                    """
-                    Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.
-                    The offset counts addresses and is added to the one-based management ID.
-                    For example, management ID
-                    1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
-
-                    Default value: `0`
                     """
                     ipv6_mgmt_gateway: str | None
                     """
@@ -106936,13 +106530,9 @@ class EosDesigns(EosDesignsRootModel):
                             serial_number: str | UndefinedType | None = Undefined,
                             rack: str | UndefinedType | None = Undefined,
                             mgmt_ip: str | UndefinedType | None = Undefined,
-                            mgmt_subnet: str | UndefinedType | None = Undefined,
                             mgmt_id: int | UndefinedType | None = Undefined,
-                            mgmt_ip_offset: int | UndefinedType = Undefined,
                             mgmt_gateway: str | UndefinedType | None = Undefined,
                             ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
-                            ipv6_mgmt_subnet: str | UndefinedType | None = Undefined,
-                            ipv6_mgmt_ip_offset: int | UndefinedType = Undefined,
                             ipv6_mgmt_gateway: str | UndefinedType | None = Undefined,
                             mgmt_interface: str | UndefinedType | None = Undefined,
                             link_tracking: LinkTracking | UndefinedType = Undefined,
@@ -107127,32 +106717,14 @@ class EosDesigns(EosDesignsRootModel):
                                    Static IPv4 management routes are not
                                    generated when the OOB management interface is configured for DHCP and to accept the default route
                                    from DHCP.
-                                mgmt_subnet:
-                                   IPv4 subnet used to calculate the OOB management address.
-                                   Selects offset `mgmt_id - 1 +
-                                   mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                                   `mgmt_id`
-                                   defaults to the resolved node `id`. The subnet prefix length is retained.
-                                   Host bits are ignored.
-                                   Network and broadcast addresses are excluded except for `/31` and `/32`.
-                                   An explicit `mgmt_ip`
-                                   (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.
-                                   Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-                                   Regenerate facts after changing addressing inputs.
                                 mgmt_id:
-                                   ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and
-                                   `ipv6_mgmt_subnet`.
+                                   ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and
+                                   `mgmt_interface_settings.ipv6.subnet`.
                                    Defaults to the resolved node `id` when unset.
-                                   Only affects management
-                                   addressing; the node ID and other addressing calculations are unchanged.
-                                   Changing the management ID,
-                                   subnet, or offset can change the calculated address.
-                                mgmt_ip_offset:
-                                   Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.
-                                   The
-                                   offset counts addresses and is added to the one-based management ID.
-                                   For example, management ID 1
-                                   and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
+                                   Only affects
+                                   management addressing; the node ID and other addressing calculations are unchanged.
+                                   Changing the
+                                   management ID, subnet, or offset can change the calculated address.
                                 mgmt_gateway:
                                    This key sets the management gateway for the device. It takes precedence over the global
                                    `mgmt_gateway`.
@@ -107167,24 +106739,6 @@ class EosDesigns(EosDesignsRootModel):
                                    default route from Router Advertisements.
                                    In this case, AVD also configures the management interface
                                    to accept the default route and honor route preferences from Router Advertisements.
-                                ipv6_mgmt_subnet:
-                                   IPv6 subnet used to calculate the OOB management address.
-                                   Selects offset `mgmt_id - 1 +
-                                   ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                                   `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-                                   Host bits are
-                                   ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is
-                                   usable.
-                                   An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no
-                                   management ID.
-                                   Gateways are not inferred or skipped; addresses are not reserved or checked for
-                                   collisions.
-                                   Regenerate facts after changing addressing inputs.
-                                ipv6_mgmt_ip_offset:
-                                   Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.
-                                   The offset counts addresses and is added to the one-based management ID.
-                                   For example, management ID
-                                   1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
                                 ipv6_mgmt_gateway:
                                    This key sets the ipv6 management gateway for the device. It takes precedence over the global
                                    `ipv6_mgmt_gateway`.
@@ -111725,13 +111279,9 @@ class EosDesigns(EosDesignsRootModel):
                             "serial_number": {"type": str},
                             "rack": {"type": str},
                             "mgmt_ip": {"type": str},
-                            "mgmt_subnet": {"type": str},
                             "mgmt_id": {"type": int},
-                            "mgmt_ip_offset": {"type": int, "default": 0},
                             "mgmt_gateway": {"type": str},
                             "ipv6_mgmt_ip": {"type": str},
-                            "ipv6_mgmt_subnet": {"type": str},
-                            "ipv6_mgmt_ip_offset": {"type": int, "default": 0},
                             "ipv6_mgmt_gateway": {"type": str},
                             "mgmt_interface": {"type": str},
                             "link_tracking": {"type": LinkTracking},
@@ -111930,39 +111480,15 @@ class EosDesigns(EosDesignsRootModel):
                         generated when the OOB management interface is configured for DHCP and to accept the default route
                         from DHCP.
                         """
-                        mgmt_subnet: str | None
-                        """
-                        IPv4 subnet used to calculate the OOB management address.
-                        Selects offset `mgmt_id - 1 +
-                        mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                        `mgmt_id`
-                        defaults to the resolved node `id`. The subnet prefix length is retained.
-                        Host bits are ignored.
-                        Network and broadcast addresses are excluded except for `/31` and `/32`.
-                        An explicit `mgmt_ip`
-                        (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.
-                        Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-                        Regenerate facts after changing addressing inputs.
-                        """
                         mgmt_id: int | None
                         """
-                        ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and
-                        `ipv6_mgmt_subnet`.
+                        ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and
+                        `mgmt_interface_settings.ipv6.subnet`.
                         Defaults to the resolved node `id` when unset.
-                        Only affects management
-                        addressing; the node ID and other addressing calculations are unchanged.
-                        Changing the management ID,
-                        subnet, or offset can change the calculated address.
-                        """
-                        mgmt_ip_offset: int
-                        """
-                        Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.
-                        The
-                        offset counts addresses and is added to the one-based management ID.
-                        For example, management ID 1
-                        and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
-
-                        Default value: `0`
+                        Only affects
+                        management addressing; the node ID and other addressing calculations are unchanged.
+                        Changing the
+                        management ID, subnet, or offset can change the calculated address.
                         """
                         mgmt_gateway: str | None
                         """
@@ -111981,30 +111507,6 @@ class EosDesigns(EosDesignsRootModel):
                         default route from Router Advertisements.
                         In this case, AVD also configures the management interface
                         to accept the default route and honor route preferences from Router Advertisements.
-                        """
-                        ipv6_mgmt_subnet: str | None
-                        """
-                        IPv6 subnet used to calculate the OOB management address.
-                        Selects offset `mgmt_id - 1 +
-                        ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                        `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-                        Host bits are
-                        ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is
-                        usable.
-                        An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no
-                        management ID.
-                        Gateways are not inferred or skipped; addresses are not reserved or checked for
-                        collisions.
-                        Regenerate facts after changing addressing inputs.
-                        """
-                        ipv6_mgmt_ip_offset: int
-                        """
-                        Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.
-                        The offset counts addresses and is added to the one-based management ID.
-                        For example, management ID
-                        1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
-
-                        Default value: `0`
                         """
                         ipv6_mgmt_gateway: str | None
                         """
@@ -112961,13 +112463,9 @@ class EosDesigns(EosDesignsRootModel):
                                 serial_number: str | UndefinedType | None = Undefined,
                                 rack: str | UndefinedType | None = Undefined,
                                 mgmt_ip: str | UndefinedType | None = Undefined,
-                                mgmt_subnet: str | UndefinedType | None = Undefined,
                                 mgmt_id: int | UndefinedType | None = Undefined,
-                                mgmt_ip_offset: int | UndefinedType = Undefined,
                                 mgmt_gateway: str | UndefinedType | None = Undefined,
                                 ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
-                                ipv6_mgmt_subnet: str | UndefinedType | None = Undefined,
-                                ipv6_mgmt_ip_offset: int | UndefinedType = Undefined,
                                 ipv6_mgmt_gateway: str | UndefinedType | None = Undefined,
                                 mgmt_interface: str | UndefinedType | None = Undefined,
                                 link_tracking: LinkTracking | UndefinedType = Undefined,
@@ -113159,32 +112657,14 @@ class EosDesigns(EosDesignsRootModel):
                                        Static IPv4 management routes are not
                                        generated when the OOB management interface is configured for DHCP and to accept the default route
                                        from DHCP.
-                                    mgmt_subnet:
-                                       IPv4 subnet used to calculate the OOB management address.
-                                       Selects offset `mgmt_id - 1 +
-                                       mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                                       `mgmt_id`
-                                       defaults to the resolved node `id`. The subnet prefix length is retained.
-                                       Host bits are ignored.
-                                       Network and broadcast addresses are excluded except for `/31` and `/32`.
-                                       An explicit `mgmt_ip`
-                                       (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.
-                                       Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-                                       Regenerate facts after changing addressing inputs.
                                     mgmt_id:
-                                       ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and
-                                       `ipv6_mgmt_subnet`.
+                                       ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and
+                                       `mgmt_interface_settings.ipv6.subnet`.
                                        Defaults to the resolved node `id` when unset.
-                                       Only affects management
-                                       addressing; the node ID and other addressing calculations are unchanged.
-                                       Changing the management ID,
-                                       subnet, or offset can change the calculated address.
-                                    mgmt_ip_offset:
-                                       Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.
-                                       The
-                                       offset counts addresses and is added to the one-based management ID.
-                                       For example, management ID 1
-                                       and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
+                                       Only affects
+                                       management addressing; the node ID and other addressing calculations are unchanged.
+                                       Changing the
+                                       management ID, subnet, or offset can change the calculated address.
                                     mgmt_gateway:
                                        This key sets the management gateway for the device. It takes precedence over the global
                                        `mgmt_gateway`.
@@ -113199,24 +112679,6 @@ class EosDesigns(EosDesignsRootModel):
                                        default route from Router Advertisements.
                                        In this case, AVD also configures the management interface
                                        to accept the default route and honor route preferences from Router Advertisements.
-                                    ipv6_mgmt_subnet:
-                                       IPv6 subnet used to calculate the OOB management address.
-                                       Selects offset `mgmt_id - 1 +
-                                       ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                                       `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-                                       Host bits are
-                                       ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is
-                                       usable.
-                                       An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no
-                                       management ID.
-                                       Gateways are not inferred or skipped; addresses are not reserved or checked for
-                                       collisions.
-                                       Regenerate facts after changing addressing inputs.
-                                    ipv6_mgmt_ip_offset:
-                                       Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.
-                                       The offset counts addresses and is added to the one-based management ID.
-                                       For example, management ID
-                                       1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
                                     ipv6_mgmt_gateway:
                                        This key sets the ipv6 management gateway for the device. It takes precedence over the global
                                        `ipv6_mgmt_gateway`.
@@ -117673,13 +117135,9 @@ class EosDesigns(EosDesignsRootModel):
                         "serial_number": {"type": str},
                         "rack": {"type": str},
                         "mgmt_ip": {"type": str},
-                        "mgmt_subnet": {"type": str},
                         "mgmt_id": {"type": int},
-                        "mgmt_ip_offset": {"type": int, "default": 0},
                         "mgmt_gateway": {"type": str},
                         "ipv6_mgmt_ip": {"type": str},
-                        "ipv6_mgmt_subnet": {"type": str},
-                        "ipv6_mgmt_ip_offset": {"type": int, "default": 0},
                         "ipv6_mgmt_gateway": {"type": str},
                         "mgmt_interface": {"type": str},
                         "link_tracking": {"type": LinkTracking},
@@ -117881,39 +117339,15 @@ class EosDesigns(EosDesignsRootModel):
                     generated when the OOB management interface is configured for DHCP and to accept the default route
                     from DHCP.
                     """
-                    mgmt_subnet: str | None
-                    """
-                    IPv4 subnet used to calculate the OOB management address.
-                    Selects offset `mgmt_id - 1 +
-                    mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                    `mgmt_id`
-                    defaults to the resolved node `id`. The subnet prefix length is retained.
-                    Host bits are ignored.
-                    Network and broadcast addresses are excluded except for `/31` and `/32`.
-                    An explicit `mgmt_ip`
-                    (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.
-                    Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-                    Regenerate facts after changing addressing inputs.
-                    """
                     mgmt_id: int | None
                     """
-                    ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and
-                    `ipv6_mgmt_subnet`.
+                    ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and
+                    `mgmt_interface_settings.ipv6.subnet`.
                     Defaults to the resolved node `id` when unset.
-                    Only affects management
-                    addressing; the node ID and other addressing calculations are unchanged.
-                    Changing the management ID,
-                    subnet, or offset can change the calculated address.
-                    """
-                    mgmt_ip_offset: int
-                    """
-                    Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.
-                    The
-                    offset counts addresses and is added to the one-based management ID.
-                    For example, management ID 1
-                    and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
-
-                    Default value: `0`
+                    Only affects
+                    management addressing; the node ID and other addressing calculations are unchanged.
+                    Changing the
+                    management ID, subnet, or offset can change the calculated address.
                     """
                     mgmt_gateway: str | None
                     """
@@ -117932,30 +117366,6 @@ class EosDesigns(EosDesignsRootModel):
                     default route from Router Advertisements.
                     In this case, AVD also configures the management interface
                     to accept the default route and honor route preferences from Router Advertisements.
-                    """
-                    ipv6_mgmt_subnet: str | None
-                    """
-                    IPv6 subnet used to calculate the OOB management address.
-                    Selects offset `mgmt_id - 1 +
-                    ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                    `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-                    Host bits are
-                    ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is
-                    usable.
-                    An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no
-                    management ID.
-                    Gateways are not inferred or skipped; addresses are not reserved or checked for
-                    collisions.
-                    Regenerate facts after changing addressing inputs.
-                    """
-                    ipv6_mgmt_ip_offset: int
-                    """
-                    Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.
-                    The offset counts addresses and is added to the one-based management ID.
-                    For example, management ID
-                    1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
-
-                    Default value: `0`
                     """
                     ipv6_mgmt_gateway: str | None
                     """
@@ -118912,13 +118322,9 @@ class EosDesigns(EosDesignsRootModel):
                             serial_number: str | UndefinedType | None = Undefined,
                             rack: str | UndefinedType | None = Undefined,
                             mgmt_ip: str | UndefinedType | None = Undefined,
-                            mgmt_subnet: str | UndefinedType | None = Undefined,
                             mgmt_id: int | UndefinedType | None = Undefined,
-                            mgmt_ip_offset: int | UndefinedType = Undefined,
                             mgmt_gateway: str | UndefinedType | None = Undefined,
                             ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
-                            ipv6_mgmt_subnet: str | UndefinedType | None = Undefined,
-                            ipv6_mgmt_ip_offset: int | UndefinedType = Undefined,
                             ipv6_mgmt_gateway: str | UndefinedType | None = Undefined,
                             mgmt_interface: str | UndefinedType | None = Undefined,
                             link_tracking: LinkTracking | UndefinedType = Undefined,
@@ -119112,32 +118518,14 @@ class EosDesigns(EosDesignsRootModel):
                                    Static IPv4 management routes are not
                                    generated when the OOB management interface is configured for DHCP and to accept the default route
                                    from DHCP.
-                                mgmt_subnet:
-                                   IPv4 subnet used to calculate the OOB management address.
-                                   Selects offset `mgmt_id - 1 +
-                                   mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                                   `mgmt_id`
-                                   defaults to the resolved node `id`. The subnet prefix length is retained.
-                                   Host bits are ignored.
-                                   Network and broadcast addresses are excluded except for `/31` and `/32`.
-                                   An explicit `mgmt_ip`
-                                   (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.
-                                   Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-                                   Regenerate facts after changing addressing inputs.
                                 mgmt_id:
-                                   ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and
-                                   `ipv6_mgmt_subnet`.
+                                   ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and
+                                   `mgmt_interface_settings.ipv6.subnet`.
                                    Defaults to the resolved node `id` when unset.
-                                   Only affects management
-                                   addressing; the node ID and other addressing calculations are unchanged.
-                                   Changing the management ID,
-                                   subnet, or offset can change the calculated address.
-                                mgmt_ip_offset:
-                                   Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.
-                                   The
-                                   offset counts addresses and is added to the one-based management ID.
-                                   For example, management ID 1
-                                   and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
+                                   Only affects
+                                   management addressing; the node ID and other addressing calculations are unchanged.
+                                   Changing the
+                                   management ID, subnet, or offset can change the calculated address.
                                 mgmt_gateway:
                                    This key sets the management gateway for the device. It takes precedence over the global
                                    `mgmt_gateway`.
@@ -119152,24 +118540,6 @@ class EosDesigns(EosDesignsRootModel):
                                    default route from Router Advertisements.
                                    In this case, AVD also configures the management interface
                                    to accept the default route and honor route preferences from Router Advertisements.
-                                ipv6_mgmt_subnet:
-                                   IPv6 subnet used to calculate the OOB management address.
-                                   Selects offset `mgmt_id - 1 +
-                                   ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                                   `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-                                   Host bits are
-                                   ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is
-                                   usable.
-                                   An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no
-                                   management ID.
-                                   Gateways are not inferred or skipped; addresses are not reserved or checked for
-                                   collisions.
-                                   Regenerate facts after changing addressing inputs.
-                                ipv6_mgmt_ip_offset:
-                                   Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.
-                                   The offset counts addresses and is added to the one-based management ID.
-                                   For example, management ID
-                                   1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
                                 ipv6_mgmt_gateway:
                                    This key sets the ipv6 management gateway for the device. It takes precedence over the global
                                    `ipv6_mgmt_gateway`.
@@ -123701,13 +123071,9 @@ class EosDesigns(EosDesignsRootModel):
                         "serial_number": {"type": str},
                         "rack": {"type": str},
                         "mgmt_ip": {"type": str},
-                        "mgmt_subnet": {"type": str},
                         "mgmt_id": {"type": int},
-                        "mgmt_ip_offset": {"type": int, "default": 0},
                         "mgmt_gateway": {"type": str},
                         "ipv6_mgmt_ip": {"type": str},
-                        "ipv6_mgmt_subnet": {"type": str},
-                        "ipv6_mgmt_ip_offset": {"type": int, "default": 0},
                         "ipv6_mgmt_gateway": {"type": str},
                         "mgmt_interface": {"type": str},
                         "link_tracking": {"type": LinkTracking},
@@ -123906,39 +123272,15 @@ class EosDesigns(EosDesignsRootModel):
                     generated when the OOB management interface is configured for DHCP and to accept the default route
                     from DHCP.
                     """
-                    mgmt_subnet: str | None
-                    """
-                    IPv4 subnet used to calculate the OOB management address.
-                    Selects offset `mgmt_id - 1 +
-                    mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                    `mgmt_id`
-                    defaults to the resolved node `id`. The subnet prefix length is retained.
-                    Host bits are ignored.
-                    Network and broadcast addresses are excluded except for `/31` and `/32`.
-                    An explicit `mgmt_ip`
-                    (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.
-                    Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-                    Regenerate facts after changing addressing inputs.
-                    """
                     mgmt_id: int | None
                     """
-                    ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and
-                    `ipv6_mgmt_subnet`.
+                    ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and
+                    `mgmt_interface_settings.ipv6.subnet`.
                     Defaults to the resolved node `id` when unset.
-                    Only affects management
-                    addressing; the node ID and other addressing calculations are unchanged.
-                    Changing the management ID,
-                    subnet, or offset can change the calculated address.
-                    """
-                    mgmt_ip_offset: int
-                    """
-                    Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.
-                    The
-                    offset counts addresses and is added to the one-based management ID.
-                    For example, management ID 1
-                    and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
-
-                    Default value: `0`
+                    Only affects
+                    management addressing; the node ID and other addressing calculations are unchanged.
+                    Changing the
+                    management ID, subnet, or offset can change the calculated address.
                     """
                     mgmt_gateway: str | None
                     """
@@ -123957,30 +123299,6 @@ class EosDesigns(EosDesignsRootModel):
                     default route from Router Advertisements.
                     In this case, AVD also configures the management interface
                     to accept the default route and honor route preferences from Router Advertisements.
-                    """
-                    ipv6_mgmt_subnet: str | None
-                    """
-                    IPv6 subnet used to calculate the OOB management address.
-                    Selects offset `mgmt_id - 1 +
-                    ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                    `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-                    Host bits are
-                    ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is
-                    usable.
-                    An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no
-                    management ID.
-                    Gateways are not inferred or skipped; addresses are not reserved or checked for
-                    collisions.
-                    Regenerate facts after changing addressing inputs.
-                    """
-                    ipv6_mgmt_ip_offset: int
-                    """
-                    Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.
-                    The offset counts addresses and is added to the one-based management ID.
-                    For example, management ID
-                    1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
-
-                    Default value: `0`
                     """
                     ipv6_mgmt_gateway: str | None
                     """
@@ -124937,13 +124255,9 @@ class EosDesigns(EosDesignsRootModel):
                             serial_number: str | UndefinedType | None = Undefined,
                             rack: str | UndefinedType | None = Undefined,
                             mgmt_ip: str | UndefinedType | None = Undefined,
-                            mgmt_subnet: str | UndefinedType | None = Undefined,
                             mgmt_id: int | UndefinedType | None = Undefined,
-                            mgmt_ip_offset: int | UndefinedType = Undefined,
                             mgmt_gateway: str | UndefinedType | None = Undefined,
                             ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
-                            ipv6_mgmt_subnet: str | UndefinedType | None = Undefined,
-                            ipv6_mgmt_ip_offset: int | UndefinedType = Undefined,
                             ipv6_mgmt_gateway: str | UndefinedType | None = Undefined,
                             mgmt_interface: str | UndefinedType | None = Undefined,
                             link_tracking: LinkTracking | UndefinedType = Undefined,
@@ -125135,32 +124449,14 @@ class EosDesigns(EosDesignsRootModel):
                                    Static IPv4 management routes are not
                                    generated when the OOB management interface is configured for DHCP and to accept the default route
                                    from DHCP.
-                                mgmt_subnet:
-                                   IPv4 subnet used to calculate the OOB management address.
-                                   Selects offset `mgmt_id - 1 +
-                                   mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                                   `mgmt_id`
-                                   defaults to the resolved node `id`. The subnet prefix length is retained.
-                                   Host bits are ignored.
-                                   Network and broadcast addresses are excluded except for `/31` and `/32`.
-                                   An explicit `mgmt_ip`
-                                   (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.
-                                   Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-                                   Regenerate facts after changing addressing inputs.
                                 mgmt_id:
-                                   ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and
-                                   `ipv6_mgmt_subnet`.
+                                   ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and
+                                   `mgmt_interface_settings.ipv6.subnet`.
                                    Defaults to the resolved node `id` when unset.
-                                   Only affects management
-                                   addressing; the node ID and other addressing calculations are unchanged.
-                                   Changing the management ID,
-                                   subnet, or offset can change the calculated address.
-                                mgmt_ip_offset:
-                                   Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.
-                                   The
-                                   offset counts addresses and is added to the one-based management ID.
-                                   For example, management ID 1
-                                   and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
+                                   Only affects
+                                   management addressing; the node ID and other addressing calculations are unchanged.
+                                   Changing the
+                                   management ID, subnet, or offset can change the calculated address.
                                 mgmt_gateway:
                                    This key sets the management gateway for the device. It takes precedence over the global
                                    `mgmt_gateway`.
@@ -125175,24 +124471,6 @@ class EosDesigns(EosDesignsRootModel):
                                    default route from Router Advertisements.
                                    In this case, AVD also configures the management interface
                                    to accept the default route and honor route preferences from Router Advertisements.
-                                ipv6_mgmt_subnet:
-                                   IPv6 subnet used to calculate the OOB management address.
-                                   Selects offset `mgmt_id - 1 +
-                                   ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-                                   `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-                                   Host bits are
-                                   ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is
-                                   usable.
-                                   An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no
-                                   management ID.
-                                   Gateways are not inferred or skipped; addresses are not reserved or checked for
-                                   collisions.
-                                   Regenerate facts after changing addressing inputs.
-                                ipv6_mgmt_ip_offset:
-                                   Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.
-                                   The offset counts addresses and is added to the one-based management ID.
-                                   For example, management ID
-                                   1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
                                 ipv6_mgmt_gateway:
                                    This key sets the ipv6 management gateway for the device. It takes precedence over the global
                                    `ipv6_mgmt_gateway`.

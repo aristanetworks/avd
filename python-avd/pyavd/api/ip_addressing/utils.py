@@ -22,11 +22,11 @@ class UtilsMixin(Protocol):
 
     @cached_property
     def _mgmt_subnet(self: AvdIpAddressingProtocol) -> str | None:
-        return self.shared_utils.node_config.mgmt_subnet
+        return self.shared_utils.mgmt_interface_settings.ipv4.subnet
 
     @cached_property
     def _ipv6_mgmt_subnet(self: AvdIpAddressingProtocol) -> str | None:
-        return self.shared_utils.node_config.ipv6_mgmt_subnet
+        return self.shared_utils.mgmt_interface_settings.ipv6.subnet
 
     @cached_property
     def _mgmt_id(self: AvdIpAddressingProtocol) -> int | None:
@@ -34,11 +34,15 @@ class UtilsMixin(Protocol):
 
     @cached_property
     def _mgmt_ip_offset(self: AvdIpAddressingProtocol) -> int:
-        return self.shared_utils.node_config.mgmt_ip_offset
+        if (offset := self.shared_utils.mgmt_interface_settings.ipv4.ip_offset) is None:
+            return 0
+        return offset
 
     @cached_property
     def _ipv6_mgmt_ip_offset(self: AvdIpAddressingProtocol) -> int:
-        return self.shared_utils.node_config.ipv6_mgmt_ip_offset
+        if (offset := self.shared_utils.mgmt_interface_settings.ipv6.ip_offset) is None:
+            return 0
+        return offset
 
     @cached_property
     def _mlag_primary_id(self: AvdIpAddressingProtocol) -> int:
