@@ -11,6 +11,12 @@ build:
   tools:
     python: "3.13"
   jobs:
+    post_checkout:
+      # Accurate page revision dates require the full Git history.
+      - |
+        if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+          git fetch --unshallow
+        fi
     install:
       # Since the install step is overridden, pip is no longer updated automatically.
       - pip install --upgrade pip

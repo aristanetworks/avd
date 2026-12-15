@@ -4,6 +4,8 @@
 
 - [Management](#management)
   - [Management Interfaces](#management-interfaces)
+- [Address Locking](#address-locking)
+- [Address Locking Interfaces](#address-locking-interfaces)
 - [Monitoring](#monitoring)
   - [SNMP](#snmp)
 - [Monitor Layer 1 Logging](#monitor-layer-1-logging)
@@ -49,6 +51,14 @@ interface Management1
    vrf MGMT
    ip address 10.73.255.122/24
 ```
+
+## Address Locking
+
+## Address Locking Interfaces
+
+| Interface | IPv4 Address Locking | IPv6 Address Locking |
+| --------- | -------------------- | -------------------- |
+| Ethernet3 | True | False |
 
 ## Monitoring
 
@@ -117,6 +127,10 @@ interface Ethernet2
    description Test portfast network keyword
    switchport
    spanning-tree portfast network
+!
+interface Ethernet3
+   description Test address locking without the global address locking block
+   address locking ipv4
 ```
 
 ### Port-Channel Interfaces

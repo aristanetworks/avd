@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdInvalidInputsError: Field substitution of the value 'interface_ip' defined under 'ipv4_acls[name=ACL-WITH-SUBSTITUTION].entries[0].source' is not supported for reference 'servers[name=server1].adapters[0].monitor_sessions[name=DMF].source_settings.access_group' for host 'monitor-session-ip-acl-from-catalog-substitution'.

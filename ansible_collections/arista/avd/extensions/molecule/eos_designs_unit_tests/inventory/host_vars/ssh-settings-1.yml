@@ -41,6 +41,7 @@ ssh_settings:
       enabled: true
       ipv4_acl: ACL-SSH-MGMT-INTERFACE
   idle_timeout: 15
+  login_timeout: 30
   client_vrfs:
     - name: use_mgmt_interface_vrf
       source_interface: Loopback1

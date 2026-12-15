@@ -26,6 +26,23 @@ ethernet_interfaces:
     enable: true
   switchport:
     enabled: false
+- name: Ethernet15
+  description: Fabric True. Profile Unset. Interface True. sFlow Support True. Subinterface Support False. Result True
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: true
+  switchport:
+    enabled: false
+- name: Ethernet15.100
+  description: Fabric True. Profile Unset. Interface True. sFlow Support True. Subinterface Support False. Result Omitted
+  shutdown: false
+  encapsulation_dot1q:
+    vlan: 100
+  ip_address: 10.10.70.8/31
+  metadata:
+    peer_type: l3_interface
 - name: Ethernet4.4
   description: P2P_hardware-features-cloudeos_Ethernet4.4
   shutdown: false

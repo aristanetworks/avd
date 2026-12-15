@@ -1,48 +1,72 @@
 ---
-type: spine
-underlay_routing_protocol: none
-overlay_routing_protocol: none
-
-avd_design_future:
-  fix_sflow_parent_subinterface_conflicts: true
+type: l3spine
 
 sflow_settings:
   destinations:
-    - destination: 10.10.10.10
+    - destination: 192.0.2.100
       vrf: default
+  vrfs:
+    - name: default
+      source_interface: Loopback0
 
-fabric_sflow:
-  l3_interfaces: true
+l3_interface_profiles:
+  - profile: SFLOW_ENABLED
+    sflow: true
+  - profile: SFLOW_DISABLED
+    sflow: false
 
-spine:
+l3spine:
   defaults:
-    platform: 7280R
-    loopback_ipv4_pool: 192.168.255.0/24
+    platform: vEOS-lab
+    loopback_ipv4_pool: 192.0.2.0/24
   nodes:
-    # Future disabled. Explicit physical interface and subinterface both retain sFlow.
-    - name: sflow-node-l3-interfaces-future-disabled-explicit-tests-spine
-      id: 4
-      l3_interfaces:
-        - name: Ethernet1.100
-          ip_address: 10.4.100.1/24
-        - name: Ethernet1
-          ip_address: 10.4.1.1/24
-    # Future disabled. An automatically created physical parent retains existing sFlow behavior.
-    - name: sflow-node-l3-interfaces-future-disabled-tests-spine
+    - name: sflow-node-l3-interfaces-disabled-tests-spine1
       id: 1
       l3_interfaces:
-        - name: Ethernet1.100
-          ip_address: 10.1.100.1/24
-    # Unsupported platform. Subinterface sFlow and the conflict fix are not applied.
-    - name: sflow-node-l3-interfaces-non-r-series-tests-spine
+        - name: Ethernet1
+          description: Fabric False. Profile Unset. Interface True. sFlow Support True. Subinterface Support False. Result True
+          sflow: true
+        - name: Ethernet2
+          description: Fabric False. Profile Unset. Interface False. sFlow Support True. Subinterface Support False. Result False
+          sflow: false
+        - name: Ethernet3
+          description: Fabric False. Profile Unset. Interface Unset. sFlow Support True. Subinterface Support False. Result False
+        - name: Ethernet4
+          description: Fabric False. Profile True. Interface Unset. sFlow Support True. Subinterface Support False. Result True
+          profile: SFLOW_ENABLED
+        - name: Ethernet5
+          description: Fabric False. Profile False. Interface Unset. sFlow Support True. Subinterface Support False. Result False
+          profile: SFLOW_DISABLED
+        - name: Ethernet6
+          description: Fabric False. Profile True. Interface False. sFlow Support True. Subinterface Support False. Result False
+          profile: SFLOW_ENABLED
+          sflow: false
+        - name: Ethernet7
+          description: Fabric False. Profile False. Interface True. sFlow Support True. Subinterface Support False. Result True
+          profile: SFLOW_DISABLED
+          sflow: true
+    - name: sflow-node-l3-interfaces-unset-tests-spine1
       id: 2
-      platform: 7050X3
       l3_interfaces:
-        - name: Ethernet1.100
-          ip_address: 10.2.100.1/24
-    # Future enabled. Disable sFlow on the automatically created physical parent.
-    - name: sflow-node-l3-interfaces-tests-spine
-      id: 3
-      l3_interfaces:
-        - name: Ethernet1.100
-          ip_address: 10.3.100.1/24
+        - name: Ethernet1
+          description: Fabric Unset. Profile Unset. Interface True. sFlow Support True. Subinterface Support False. Result True
+          sflow: true
+        - name: Ethernet2
+          description: Fabric Unset. Profile Unset. Interface False. sFlow Support True. Subinterface Support False. Result False
+          sflow: false
+        - name: Ethernet3
+          description: Fabric Unset. Profile Unset. Interface Unset. sFlow Support True. Subinterface Support False. Result Omitted
+        - name: Ethernet4
+          description: Fabric Unset. Profile True. Interface Unset. sFlow Support True. Subinterface Support False. Result True
+          profile: SFLOW_ENABLED
+        - name: Ethernet5
+          description: Fabric Unset. Profile False. Interface Unset. sFlow Support True. Subinterface Support False. Result False
+          profile: SFLOW_DISABLED
+        - name: Ethernet6
+          description: Fabric Unset. Profile True. Interface False. sFlow Support True. Subinterface Support False. Result False
+          profile: SFLOW_ENABLED
+          sflow: false
+        - name: Ethernet7
+          description: Fabric Unset. Profile False. Interface True. sFlow Support True. Subinterface Support False. Result True
+          profile: SFLOW_DISABLED
+          sflow: true
