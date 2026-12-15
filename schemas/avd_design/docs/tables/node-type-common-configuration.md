@@ -17,13 +17,9 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;serial_number</samp>](## "<node_type_keys.key>.defaults.serial_number") | String |  |  |  | Set to the Serial Number of the device.<br>Only used for documentation purpose in the fabric documentation and part of the structured_config.<br>"serial_number" can also be set directly as a hostvar.<br>If both are set, the setting under node type settings takes precedence.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;rack</samp>](## "<node_type_keys.key>.defaults.rack") | String |  |  |  | Rack that the switch is located in (only used in snmp_settings location). |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip</samp>](## "<node_type_keys.key>.defaults.mgmt_ip") | String |  |  |  | Node management interface IPv4 address/Mask or 'dhcp'.<br>Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_subnet</samp>](## "<node_type_keys.key>.defaults.mgmt_subnet") | String |  |  | Format: ipv4_cidr | IPv4 subnet used to calculate the OOB management address.<br>Selects offset `mgmt_id - 1 + mgmt_ip_offset` from the first usable address; the result must fit in the usable range.<br>`mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.<br>Host bits are ignored. Network and broadcast addresses are excluded except for `/31` and `/32`.<br>An explicit `mgmt_ip` (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.<br>Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.<br>Regenerate facts after changing addressing inputs. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_id</samp>](## "<node_type_keys.key>.defaults.mgmt_id") | Integer |  |  | Min: 1 | ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and `ipv6_mgmt_subnet`.<br>Defaults to the resolved node `id` when unset.<br>Only affects management addressing; the node ID and other addressing calculations are unchanged.<br>Changing the management ID, subnet, or offset can change the calculated address. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip_offset</samp>](## "<node_type_keys.key>.defaults.mgmt_ip_offset") | Integer |  | `0` | Min: 0 | Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.<br>The offset counts addresses and is added to the one-based management ID.<br>For example, management ID 1 and offset 10 select 10.64.0.11/24 from 10.64.0.0/24. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_id</samp>](## "<node_type_keys.key>.defaults.mgmt_id") | Integer |  |  | Min: 1 | ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and `mgmt_interface_settings.ipv6.subnet`.<br>Defaults to the resolved node `id` when unset.<br>Only affects management addressing; the node ID and other addressing calculations are unchanged.<br>Changing the management ID, subnet, or offset can change the calculated address. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "<node_type_keys.key>.defaults.mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.<br>This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip</samp>](## "<node_type_keys.key>.defaults.ipv6_mgmt_ip") | String |  |  |  | Node management interface IPv6 address with prefix length or 'auto-config'.<br>Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.<br>Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.<br>In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_subnet</samp>](## "<node_type_keys.key>.defaults.ipv6_mgmt_subnet") | String |  |  | Format: ipv6_cidr | IPv6 subnet used to calculate the OOB management address.<br>Selects offset `mgmt_id - 1 + ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.<br>`mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.<br>Host bits are ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is usable.<br>An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no management ID.<br>Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.<br>Regenerate facts after changing addressing inputs. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip_offset</samp>](## "<node_type_keys.key>.defaults.ipv6_mgmt_ip_offset") | Integer |  | `0` | Min: 0 | Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.<br>The offset counts addresses and is added to the one-based management ID.<br>For example, management ID 1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "<node_type_keys.key>.defaults.ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.<br>This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_interface</samp>](## "<node_type_keys.key>.defaults.mgmt_interface") | String |  |  |  | Management Interface Name.<br>Default -> platform_management_interface -> mgmt_interface -> "Management1".<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;lacp_port_id_range</samp>](## "<node_type_keys.key>.defaults.lacp_port_id_range") | Dictionary |  |  |  | This will generate the "lacp port-id range", "begin" and "end" values based on node "id" and the number of nodes in the "node_group".<br>Unique LACP port-id ranges are recommended for EVPN Multihoming designs.<br> |
@@ -57,13 +53,9 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;serial_number</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].serial_number") | String |  |  |  | Set to the Serial Number of the device.<br>Only used for documentation purpose in the fabric documentation and part of the structured_config.<br>"serial_number" can also be set directly as a hostvar.<br>If both are set, the setting under node type settings takes precedence.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rack</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].rack") | String |  |  |  | Rack that the switch is located in (only used in snmp_settings location). |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mgmt_ip") | String |  |  |  | Node management interface IPv4 address/Mask or 'dhcp'.<br>Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_subnet</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mgmt_subnet") | String |  |  | Format: ipv4_cidr | IPv4 subnet used to calculate the OOB management address.<br>Selects offset `mgmt_id - 1 + mgmt_ip_offset` from the first usable address; the result must fit in the usable range.<br>`mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.<br>Host bits are ignored. Network and broadcast addresses are excluded except for `/31` and `/32`.<br>An explicit `mgmt_ip` (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.<br>Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.<br>Regenerate facts after changing addressing inputs. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_id</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mgmt_id") | Integer |  |  | Min: 1 | ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and `ipv6_mgmt_subnet`.<br>Defaults to the resolved node `id` when unset.<br>Only affects management addressing; the node ID and other addressing calculations are unchanged.<br>Changing the management ID, subnet, or offset can change the calculated address. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip_offset</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mgmt_ip_offset") | Integer |  | `0` | Min: 0 | Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.<br>The offset counts addresses and is added to the one-based management ID.<br>For example, management ID 1 and offset 10 select 10.64.0.11/24 from 10.64.0.0/24. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_id</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mgmt_id") | Integer |  |  | Min: 1 | ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and `mgmt_interface_settings.ipv6.subnet`.<br>Defaults to the resolved node `id` when unset.<br>Only affects management addressing; the node ID and other addressing calculations are unchanged.<br>Changing the management ID, subnet, or offset can change the calculated address. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.<br>This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].ipv6_mgmt_ip") | String |  |  |  | Node management interface IPv6 address with prefix length or 'auto-config'.<br>Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.<br>Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.<br>In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_subnet</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].ipv6_mgmt_subnet") | String |  |  | Format: ipv6_cidr | IPv6 subnet used to calculate the OOB management address.<br>Selects offset `mgmt_id - 1 + ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.<br>`mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.<br>Host bits are ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is usable.<br>An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no management ID.<br>Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.<br>Regenerate facts after changing addressing inputs. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip_offset</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].ipv6_mgmt_ip_offset") | Integer |  | `0` | Min: 0 | Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.<br>The offset counts addresses and is added to the one-based management ID.<br>For example, management ID 1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.<br>This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_interface</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mgmt_interface") | String |  |  |  | Management Interface Name.<br>Default -> platform_management_interface -> mgmt_interface -> "Management1".<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lacp_port_id_range</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].lacp_port_id_range") | Dictionary |  |  |  | This will generate the "lacp port-id range", "begin" and "end" values based on node "id" and the number of nodes in the "node_group".<br>Unique LACP port-id ranges are recommended for EVPN Multihoming designs.<br> |
@@ -93,13 +85,9 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;serial_number</samp>](## "<node_type_keys.key>.node_groups.[].serial_number") | String |  |  |  | Set to the Serial Number of the device.<br>Only used for documentation purpose in the fabric documentation and part of the structured_config.<br>"serial_number" can also be set directly as a hostvar.<br>If both are set, the setting under node type settings takes precedence.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rack</samp>](## "<node_type_keys.key>.node_groups.[].rack") | String |  |  |  | Rack that the switch is located in (only used in snmp_settings location). |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip</samp>](## "<node_type_keys.key>.node_groups.[].mgmt_ip") | String |  |  |  | Node management interface IPv4 address/Mask or 'dhcp'.<br>Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_subnet</samp>](## "<node_type_keys.key>.node_groups.[].mgmt_subnet") | String |  |  | Format: ipv4_cidr | IPv4 subnet used to calculate the OOB management address.<br>Selects offset `mgmt_id - 1 + mgmt_ip_offset` from the first usable address; the result must fit in the usable range.<br>`mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.<br>Host bits are ignored. Network and broadcast addresses are excluded except for `/31` and `/32`.<br>An explicit `mgmt_ip` (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.<br>Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.<br>Regenerate facts after changing addressing inputs. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_id</samp>](## "<node_type_keys.key>.node_groups.[].mgmt_id") | Integer |  |  | Min: 1 | ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and `ipv6_mgmt_subnet`.<br>Defaults to the resolved node `id` when unset.<br>Only affects management addressing; the node ID and other addressing calculations are unchanged.<br>Changing the management ID, subnet, or offset can change the calculated address. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip_offset</samp>](## "<node_type_keys.key>.node_groups.[].mgmt_ip_offset") | Integer |  | `0` | Min: 0 | Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.<br>The offset counts addresses and is added to the one-based management ID.<br>For example, management ID 1 and offset 10 select 10.64.0.11/24 from 10.64.0.0/24. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_id</samp>](## "<node_type_keys.key>.node_groups.[].mgmt_id") | Integer |  |  | Min: 1 | ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and `mgmt_interface_settings.ipv6.subnet`.<br>Defaults to the resolved node `id` when unset.<br>Only affects management addressing; the node ID and other addressing calculations are unchanged.<br>Changing the management ID, subnet, or offset can change the calculated address. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "<node_type_keys.key>.node_groups.[].mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.<br>This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip</samp>](## "<node_type_keys.key>.node_groups.[].ipv6_mgmt_ip") | String |  |  |  | Node management interface IPv6 address with prefix length or 'auto-config'.<br>Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.<br>Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.<br>In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_subnet</samp>](## "<node_type_keys.key>.node_groups.[].ipv6_mgmt_subnet") | String |  |  | Format: ipv6_cidr | IPv6 subnet used to calculate the OOB management address.<br>Selects offset `mgmt_id - 1 + ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.<br>`mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.<br>Host bits are ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is usable.<br>An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no management ID.<br>Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.<br>Regenerate facts after changing addressing inputs. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip_offset</samp>](## "<node_type_keys.key>.node_groups.[].ipv6_mgmt_ip_offset") | Integer |  | `0` | Min: 0 | Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.<br>The offset counts addresses and is added to the one-based management ID.<br>For example, management ID 1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "<node_type_keys.key>.node_groups.[].ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.<br>This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_interface</samp>](## "<node_type_keys.key>.node_groups.[].mgmt_interface") | String |  |  |  | Management Interface Name.<br>Default -> platform_management_interface -> mgmt_interface -> "Management1".<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lacp_port_id_range</samp>](## "<node_type_keys.key>.node_groups.[].lacp_port_id_range") | Dictionary |  |  |  | This will generate the "lacp port-id range", "begin" and "end" values based on node "id" and the number of nodes in the "node_group".<br>Unique LACP port-id ranges are recommended for EVPN Multihoming designs.<br> |
@@ -131,13 +119,9 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;serial_number</samp>](## "<node_type_keys.key>.nodes.[].serial_number") | String |  |  |  | Set to the Serial Number of the device.<br>Only used for documentation purpose in the fabric documentation and part of the structured_config.<br>"serial_number" can also be set directly as a hostvar.<br>If both are set, the setting under node type settings takes precedence.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rack</samp>](## "<node_type_keys.key>.nodes.[].rack") | String |  |  |  | Rack that the switch is located in (only used in snmp_settings location). |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip</samp>](## "<node_type_keys.key>.nodes.[].mgmt_ip") | String |  |  |  | Node management interface IPv4 address/Mask or 'dhcp'.<br>Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_subnet</samp>](## "<node_type_keys.key>.nodes.[].mgmt_subnet") | String |  |  | Format: ipv4_cidr | IPv4 subnet used to calculate the OOB management address.<br>Selects offset `mgmt_id - 1 + mgmt_ip_offset` from the first usable address; the result must fit in the usable range.<br>`mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.<br>Host bits are ignored. Network and broadcast addresses are excluded except for `/31` and `/32`.<br>An explicit `mgmt_ip` (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.<br>Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.<br>Regenerate facts after changing addressing inputs. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_id</samp>](## "<node_type_keys.key>.nodes.[].mgmt_id") | Integer |  |  | Min: 1 | ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and `ipv6_mgmt_subnet`.<br>Defaults to the resolved node `id` when unset.<br>Only affects management addressing; the node ID and other addressing calculations are unchanged.<br>Changing the management ID, subnet, or offset can change the calculated address. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip_offset</samp>](## "<node_type_keys.key>.nodes.[].mgmt_ip_offset") | Integer |  | `0` | Min: 0 | Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.<br>The offset counts addresses and is added to the one-based management ID.<br>For example, management ID 1 and offset 10 select 10.64.0.11/24 from 10.64.0.0/24. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_id</samp>](## "<node_type_keys.key>.nodes.[].mgmt_id") | Integer |  |  | Min: 1 | ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and `mgmt_interface_settings.ipv6.subnet`.<br>Defaults to the resolved node `id` when unset.<br>Only affects management addressing; the node ID and other addressing calculations are unchanged.<br>Changing the management ID, subnet, or offset can change the calculated address. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "<node_type_keys.key>.nodes.[].mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.<br>This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip</samp>](## "<node_type_keys.key>.nodes.[].ipv6_mgmt_ip") | String |  |  |  | Node management interface IPv6 address with prefix length or 'auto-config'.<br>Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.<br>Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.<br>In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_subnet</samp>](## "<node_type_keys.key>.nodes.[].ipv6_mgmt_subnet") | String |  |  | Format: ipv6_cidr | IPv6 subnet used to calculate the OOB management address.<br>Selects offset `mgmt_id - 1 + ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.<br>`mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.<br>Host bits are ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is usable.<br>An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no management ID.<br>Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.<br>Regenerate facts after changing addressing inputs. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip_offset</samp>](## "<node_type_keys.key>.nodes.[].ipv6_mgmt_ip_offset") | Integer |  | `0` | Min: 0 | Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.<br>The offset counts addresses and is added to the one-based management ID.<br>For example, management ID 1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "<node_type_keys.key>.nodes.[].ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.<br>This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_interface</samp>](## "<node_type_keys.key>.nodes.[].mgmt_interface") | String |  |  |  | Management Interface Name.<br>Default -> platform_management_interface -> mgmt_interface -> "Management1".<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lacp_port_id_range</samp>](## "<node_type_keys.key>.nodes.[].lacp_port_id_range") | Dictionary |  |  |  | This will generate the "lacp port-id range", "begin" and "end" values based on node "id" and the number of nodes in the "node_group".<br>Unique LACP port-id ranges are recommended for EVPN Multihoming designs.<br> |
@@ -169,13 +153,9 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;serial_number</samp>](## "device_profiles.[].serial_number") | String |  |  |  | Set to the Serial Number of the device.<br>Only used for documentation purpose in the fabric documentation and part of the structured_config.<br>"serial_number" can also be set directly as a hostvar.<br>If both are set, the setting under node type settings takes precedence.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;rack</samp>](## "device_profiles.[].rack") | String |  |  |  | Rack that the switch is located in (only used in snmp_settings location). |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip</samp>](## "device_profiles.[].mgmt_ip") | String |  |  |  | Node management interface IPv4 address/Mask or 'dhcp'.<br>Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_subnet</samp>](## "device_profiles.[].mgmt_subnet") | String |  |  | Format: ipv4_cidr | IPv4 subnet used to calculate the OOB management address.<br>Selects offset `mgmt_id - 1 + mgmt_ip_offset` from the first usable address; the result must fit in the usable range.<br>`mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.<br>Host bits are ignored. Network and broadcast addresses are excluded except for `/31` and `/32`.<br>An explicit `mgmt_ip` (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.<br>Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.<br>Regenerate facts after changing addressing inputs. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_id</samp>](## "device_profiles.[].mgmt_id") | Integer |  |  | Min: 1 | ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and `ipv6_mgmt_subnet`.<br>Defaults to the resolved node `id` when unset.<br>Only affects management addressing; the node ID and other addressing calculations are unchanged.<br>Changing the management ID, subnet, or offset can change the calculated address. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip_offset</samp>](## "device_profiles.[].mgmt_ip_offset") | Integer |  | `0` | Min: 0 | Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.<br>The offset counts addresses and is added to the one-based management ID.<br>For example, management ID 1 and offset 10 select 10.64.0.11/24 from 10.64.0.0/24. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_id</samp>](## "device_profiles.[].mgmt_id") | Integer |  |  | Min: 1 | ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and `mgmt_interface_settings.ipv6.subnet`.<br>Defaults to the resolved node `id` when unset.<br>Only affects management addressing; the node ID and other addressing calculations are unchanged.<br>Changing the management ID, subnet, or offset can change the calculated address. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "device_profiles.[].mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.<br>This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip</samp>](## "device_profiles.[].ipv6_mgmt_ip") | String |  |  |  | Node management interface IPv6 address with prefix length or 'auto-config'.<br>Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.<br>Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.<br>In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_subnet</samp>](## "device_profiles.[].ipv6_mgmt_subnet") | String |  |  | Format: ipv6_cidr | IPv6 subnet used to calculate the OOB management address.<br>Selects offset `mgmt_id - 1 + ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.<br>`mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.<br>Host bits are ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is usable.<br>An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no management ID.<br>Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.<br>Regenerate facts after changing addressing inputs. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip_offset</samp>](## "device_profiles.[].ipv6_mgmt_ip_offset") | Integer |  | `0` | Min: 0 | Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.<br>The offset counts addresses and is added to the one-based management ID.<br>For example, management ID 1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "device_profiles.[].ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.<br>This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_interface</samp>](## "device_profiles.[].mgmt_interface") | String |  |  |  | Management Interface Name.<br>Default -> platform_management_interface -> mgmt_interface -> "Management1".<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;lacp_port_id_range</samp>](## "device_profiles.[].lacp_port_id_range") | Dictionary |  |  |  | This will generate the "lacp port-id range", "begin" and "end" values based on node "id" and the number of nodes in the "node_group".<br>Unique LACP port-id ranges are recommended for EVPN Multihoming designs.<br> |
@@ -207,13 +187,9 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;serial_number</samp>](## "devices.[].serial_number") | String |  |  |  | Set to the Serial Number of the device.<br>Only used for documentation purpose in the fabric documentation and part of the structured_config.<br>"serial_number" can also be set directly as a hostvar.<br>If both are set, the setting under node type settings takes precedence.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;rack</samp>](## "devices.[].rack") | String |  |  |  | Rack that the switch is located in (only used in snmp_settings location). |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip</samp>](## "devices.[].mgmt_ip") | String |  |  |  | Node management interface IPv4 address/Mask or 'dhcp'.<br>Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_subnet</samp>](## "devices.[].mgmt_subnet") | String |  |  | Format: ipv4_cidr | IPv4 subnet used to calculate the OOB management address.<br>Selects offset `mgmt_id - 1 + mgmt_ip_offset` from the first usable address; the result must fit in the usable range.<br>`mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.<br>Host bits are ignored. Network and broadcast addresses are excluded except for `/31` and `/32`.<br>An explicit `mgmt_ip` (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.<br>Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.<br>Regenerate facts after changing addressing inputs. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_id</samp>](## "devices.[].mgmt_id") | Integer |  |  | Min: 1 | ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and `ipv6_mgmt_subnet`.<br>Defaults to the resolved node `id` when unset.<br>Only affects management addressing; the node ID and other addressing calculations are unchanged.<br>Changing the management ID, subnet, or offset can change the calculated address. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip_offset</samp>](## "devices.[].mgmt_ip_offset") | Integer |  | `0` | Min: 0 | Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.<br>The offset counts addresses and is added to the one-based management ID.<br>For example, management ID 1 and offset 10 select 10.64.0.11/24 from 10.64.0.0/24. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_id</samp>](## "devices.[].mgmt_id") | Integer |  |  | Min: 1 | ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and `mgmt_interface_settings.ipv6.subnet`.<br>Defaults to the resolved node `id` when unset.<br>Only affects management addressing; the node ID and other addressing calculations are unchanged.<br>Changing the management ID, subnet, or offset can change the calculated address. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "devices.[].mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.<br>This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip</samp>](## "devices.[].ipv6_mgmt_ip") | String |  |  |  | Node management interface IPv6 address with prefix length or 'auto-config'.<br>Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.<br>Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.<br>In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_subnet</samp>](## "devices.[].ipv6_mgmt_subnet") | String |  |  | Format: ipv6_cidr | IPv6 subnet used to calculate the OOB management address.<br>Selects offset `mgmt_id - 1 + ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.<br>`mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.<br>Host bits are ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is usable.<br>An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no management ID.<br>Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.<br>Regenerate facts after changing addressing inputs. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip_offset</samp>](## "devices.[].ipv6_mgmt_ip_offset") | Integer |  | `0` | Min: 0 | Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.<br>The offset counts addresses and is added to the one-based management ID.<br>For example, management ID 1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "devices.[].ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.<br>This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_interface</samp>](## "devices.[].mgmt_interface") | String |  |  |  | Management Interface Name.<br>Default -> platform_management_interface -> mgmt_interface -> "Management1".<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;lacp_port_id_range</samp>](## "devices.[].lacp_port_id_range") | Dictionary |  |  |  | This will generate the "lacp port-id range", "begin" and "end" values based on node "id" and the number of nodes in the "node_group".<br>Unique LACP port-id ranges are recommended for EVPN Multihoming designs.<br> |
@@ -287,25 +263,11 @@
         # Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
         mgmt_ip: <str>
 
-        # IPv4 subnet used to calculate the OOB management address.
-        # Selects offset `mgmt_id - 1 + mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-        # `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-        # Host bits are ignored. Network and broadcast addresses are excluded except for `/31` and `/32`.
-        # An explicit `mgmt_ip` (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.
-        # Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-        # Regenerate facts after changing addressing inputs.
-        mgmt_subnet: <str>
-
-        # ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and `ipv6_mgmt_subnet`.
+        # ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and `mgmt_interface_settings.ipv6.subnet`.
         # Defaults to the resolved node `id` when unset.
         # Only affects management addressing; the node ID and other addressing calculations are unchanged.
         # Changing the management ID, subnet, or offset can change the calculated address.
         mgmt_id: <int; >=1>
-
-        # Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.
-        # The offset counts addresses and is added to the one-based management ID.
-        # For example, management ID 1 and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
-        mgmt_ip_offset: <int; >=0; default=0>
 
         # This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.
         # This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
@@ -316,20 +278,6 @@
         # Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
         # In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements.
         ipv6_mgmt_ip: <str>
-
-        # IPv6 subnet used to calculate the OOB management address.
-        # Selects offset `mgmt_id - 1 + ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-        # `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-        # Host bits are ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is usable.
-        # An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no management ID.
-        # Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-        # Regenerate facts after changing addressing inputs.
-        ipv6_mgmt_subnet: <str>
-
-        # Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.
-        # The offset counts addresses and is added to the one-based management ID.
-        # For example, management ID 1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
-        ipv6_mgmt_ip_offset: <int; >=0; default=0>
 
         # This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.
         # This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
@@ -473,25 +421,11 @@
               # Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
               mgmt_ip: <str>
 
-              # IPv4 subnet used to calculate the OOB management address.
-              # Selects offset `mgmt_id - 1 + mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-              # `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-              # Host bits are ignored. Network and broadcast addresses are excluded except for `/31` and `/32`.
-              # An explicit `mgmt_ip` (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.
-              # Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-              # Regenerate facts after changing addressing inputs.
-              mgmt_subnet: <str>
-
-              # ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and `ipv6_mgmt_subnet`.
+              # ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and `mgmt_interface_settings.ipv6.subnet`.
               # Defaults to the resolved node `id` when unset.
               # Only affects management addressing; the node ID and other addressing calculations are unchanged.
               # Changing the management ID, subnet, or offset can change the calculated address.
               mgmt_id: <int; >=1>
-
-              # Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.
-              # The offset counts addresses and is added to the one-based management ID.
-              # For example, management ID 1 and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
-              mgmt_ip_offset: <int; >=0; default=0>
 
               # This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.
               # This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
@@ -502,20 +436,6 @@
               # Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
               # In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements.
               ipv6_mgmt_ip: <str>
-
-              # IPv6 subnet used to calculate the OOB management address.
-              # Selects offset `mgmt_id - 1 + ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-              # `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-              # Host bits are ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is usable.
-              # An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no management ID.
-              # Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-              # Regenerate facts after changing addressing inputs.
-              ipv6_mgmt_subnet: <str>
-
-              # Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.
-              # The offset counts addresses and is added to the one-based management ID.
-              # For example, management ID 1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
-              ipv6_mgmt_ip_offset: <int; >=0; default=0>
 
               # This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.
               # This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
@@ -646,25 +566,11 @@
           # Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
           mgmt_ip: <str>
 
-          # IPv4 subnet used to calculate the OOB management address.
-          # Selects offset `mgmt_id - 1 + mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-          # `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-          # Host bits are ignored. Network and broadcast addresses are excluded except for `/31` and `/32`.
-          # An explicit `mgmt_ip` (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.
-          # Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-          # Regenerate facts after changing addressing inputs.
-          mgmt_subnet: <str>
-
-          # ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and `ipv6_mgmt_subnet`.
+          # ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and `mgmt_interface_settings.ipv6.subnet`.
           # Defaults to the resolved node `id` when unset.
           # Only affects management addressing; the node ID and other addressing calculations are unchanged.
           # Changing the management ID, subnet, or offset can change the calculated address.
           mgmt_id: <int; >=1>
-
-          # Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.
-          # The offset counts addresses and is added to the one-based management ID.
-          # For example, management ID 1 and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
-          mgmt_ip_offset: <int; >=0; default=0>
 
           # This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.
           # This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
@@ -675,20 +581,6 @@
           # Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
           # In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements.
           ipv6_mgmt_ip: <str>
-
-          # IPv6 subnet used to calculate the OOB management address.
-          # Selects offset `mgmt_id - 1 + ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-          # `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-          # Host bits are ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is usable.
-          # An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no management ID.
-          # Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-          # Regenerate facts after changing addressing inputs.
-          ipv6_mgmt_subnet: <str>
-
-          # Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.
-          # The offset counts addresses and is added to the one-based management ID.
-          # For example, management ID 1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
-          ipv6_mgmt_ip_offset: <int; >=0; default=0>
 
           # This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.
           # This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
@@ -825,25 +717,11 @@
           # Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
           mgmt_ip: <str>
 
-          # IPv4 subnet used to calculate the OOB management address.
-          # Selects offset `mgmt_id - 1 + mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-          # `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-          # Host bits are ignored. Network and broadcast addresses are excluded except for `/31` and `/32`.
-          # An explicit `mgmt_ip` (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.
-          # Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-          # Regenerate facts after changing addressing inputs.
-          mgmt_subnet: <str>
-
-          # ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and `ipv6_mgmt_subnet`.
+          # ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and `mgmt_interface_settings.ipv6.subnet`.
           # Defaults to the resolved node `id` when unset.
           # Only affects management addressing; the node ID and other addressing calculations are unchanged.
           # Changing the management ID, subnet, or offset can change the calculated address.
           mgmt_id: <int; >=1>
-
-          # Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.
-          # The offset counts addresses and is added to the one-based management ID.
-          # For example, management ID 1 and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
-          mgmt_ip_offset: <int; >=0; default=0>
 
           # This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.
           # This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
@@ -854,20 +732,6 @@
           # Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
           # In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements.
           ipv6_mgmt_ip: <str>
-
-          # IPv6 subnet used to calculate the OOB management address.
-          # Selects offset `mgmt_id - 1 + ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-          # `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-          # Host bits are ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is usable.
-          # An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no management ID.
-          # Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-          # Regenerate facts after changing addressing inputs.
-          ipv6_mgmt_subnet: <str>
-
-          # Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.
-          # The offset counts addresses and is added to the one-based management ID.
-          # For example, management ID 1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
-          ipv6_mgmt_ip_offset: <int; >=0; default=0>
 
           # This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.
           # This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
@@ -1004,25 +868,11 @@
         # Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
         mgmt_ip: <str>
 
-        # IPv4 subnet used to calculate the OOB management address.
-        # Selects offset `mgmt_id - 1 + mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-        # `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-        # Host bits are ignored. Network and broadcast addresses are excluded except for `/31` and `/32`.
-        # An explicit `mgmt_ip` (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.
-        # Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-        # Regenerate facts after changing addressing inputs.
-        mgmt_subnet: <str>
-
-        # ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and `ipv6_mgmt_subnet`.
+        # ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and `mgmt_interface_settings.ipv6.subnet`.
         # Defaults to the resolved node `id` when unset.
         # Only affects management addressing; the node ID and other addressing calculations are unchanged.
         # Changing the management ID, subnet, or offset can change the calculated address.
         mgmt_id: <int; >=1>
-
-        # Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.
-        # The offset counts addresses and is added to the one-based management ID.
-        # For example, management ID 1 and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
-        mgmt_ip_offset: <int; >=0; default=0>
 
         # This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.
         # This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
@@ -1033,20 +883,6 @@
         # Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
         # In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements.
         ipv6_mgmt_ip: <str>
-
-        # IPv6 subnet used to calculate the OOB management address.
-        # Selects offset `mgmt_id - 1 + ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-        # `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-        # Host bits are ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is usable.
-        # An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no management ID.
-        # Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-        # Regenerate facts after changing addressing inputs.
-        ipv6_mgmt_subnet: <str>
-
-        # Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.
-        # The offset counts addresses and is added to the one-based management ID.
-        # For example, management ID 1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
-        ipv6_mgmt_ip_offset: <int; >=0; default=0>
 
         # This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.
         # This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
@@ -1183,25 +1019,11 @@
         # Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
         mgmt_ip: <str>
 
-        # IPv4 subnet used to calculate the OOB management address.
-        # Selects offset `mgmt_id - 1 + mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-        # `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-        # Host bits are ignored. Network and broadcast addresses are excluded except for `/31` and `/32`.
-        # An explicit `mgmt_ip` (including `dhcp`) or applicable ACT override takes precedence and requires no management ID.
-        # Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-        # Regenerate facts after changing addressing inputs.
-        mgmt_subnet: <str>
-
-        # ID used to calculate IPv4 and IPv6 OOB management addresses from `mgmt_subnet` and `ipv6_mgmt_subnet`.
+        # ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and `mgmt_interface_settings.ipv6.subnet`.
         # Defaults to the resolved node `id` when unset.
         # Only affects management addressing; the node ID and other addressing calculations are unchanged.
         # Changing the management ID, subnet, or offset can change the calculated address.
         mgmt_id: <int; >=1>
-
-        # Additional IPv4 address offset when calculating the OOB management address from `mgmt_subnet`.
-        # The offset counts addresses and is added to the one-based management ID.
-        # For example, management ID 1 and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
-        mgmt_ip_offset: <int; >=0; default=0>
 
         # This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.
         # This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
@@ -1212,20 +1034,6 @@
         # Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
         # In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements.
         ipv6_mgmt_ip: <str>
-
-        # IPv6 subnet used to calculate the OOB management address.
-        # Selects offset `mgmt_id - 1 + ipv6_mgmt_ip_offset` from the first usable address; the result must fit in the usable range.
-        # `mgmt_id` defaults to the resolved node `id`. The subnet prefix length is retained.
-        # Host bits are ignored. Subnet-router anycast is excluded except for `/127` and `/128`; the final address is usable.
-        # An explicit `ipv6_mgmt_ip`, including `auto-config`, takes precedence and requires no management ID.
-        # Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
-        # Regenerate facts after changing addressing inputs.
-        ipv6_mgmt_subnet: <str>
-
-        # Additional IPv6 address offset when calculating the OOB management address from `ipv6_mgmt_subnet`.
-        # The offset counts addresses and is added to the one-based management ID.
-        # For example, management ID 1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
-        ipv6_mgmt_ip_offset: <int; >=0; default=0>
 
         # This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.
         # This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.

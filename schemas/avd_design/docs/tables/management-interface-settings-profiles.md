@@ -21,11 +21,15 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ztp_vlan</samp>](## "mgmt_interface_settings_profiles.[].lldp.ztp_vlan") | Integer |  |  |  | VLAN ID advertised via LLDP for Zero Touch Provisioning (ZTP). |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv4</samp>](## "mgmt_interface_settings_profiles.[].ipv4") | Dictionary |  |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gateway</samp>](## "mgmt_interface_settings_profiles.[].ipv4.gateway") | String |  |  | Format: ipv4 | OOB management IPv4 gateway used as next-hop for the default route or routes in `mgmt_destination_networks`.<br>The node-level `mgmt_gateway` takes precedence.<br>Ignored when using DHCP and accepting its learned default route. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;default_dhcp</samp>](## "mgmt_interface_settings_profiles.[].ipv4.default_dhcp") | Boolean |  | `False` |  | Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when the node's `mgmt_ip` is unset.<br>An explicit node `mgmt_ip`, including `dhcp`, takes precedence. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;subnet</samp>](## "mgmt_interface_settings_profiles.[].ipv4.subnet") | String |  |  | Format: ipv4_cidr | IPv4 subnet used to calculate the OOB management address when node `mgmt_ip` is unset.<br>Selects offset `mgmt_id - 1 + ip_offset` from the first usable address; `mgmt_id` defaults to the resolved node `id`.<br>The result must fit in the usable range and retains the subnet prefix length. Host bits are ignored.<br>Network and broadcast addresses are excluded except for `/31` and `/32`.<br>Explicit `mgmt_ip` (including `dhcp`) and applicable ACT overrides take precedence; `default_dhcp` is only a fallback.<br>Gateways are not inferred or skipped; addresses are not reserved or checked for collisions. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ip_offset</samp>](## "mgmt_interface_settings_profiles.[].ipv4.ip_offset") | Integer |  | `0` | Min: 0 | Additional IPv4 address offset when calculating the OOB management address from `subnet`.<br>For example, management ID 1 and offset 10 select 10.64.0.11/24 from 10.64.0.0/24. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;default_dhcp</samp>](## "mgmt_interface_settings_profiles.[].ipv4.default_dhcp") | Boolean |  | `False` |  | Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when neither node `mgmt_ip` nor the resolved IPv4 `subnet` is set.<br>An explicit node `mgmt_ip`, including `dhcp`, or a subnet-derived address takes precedence. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dhcp_accept_default_route</samp>](## "mgmt_interface_settings_profiles.[].ipv4.dhcp_accept_default_route") | Boolean |  | `True` |  | Accept the default route learned through DHCP.<br>When node `mgmt_ip` is set to `dhcp`, this also requires `avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true`.<br>That requirement does not apply when DHCP is enabled through `default_dhcp`.<br>When default-route acceptance is enabled, `gateway` and `mgmt_destination_networks` are ignored. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6</samp>](## "mgmt_interface_settings_profiles.[].ipv6") | Dictionary |  |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gateway</samp>](## "mgmt_interface_settings_profiles.[].ipv6.gateway") | String |  |  | Format: ipv6 | OOB management IPv6 gateway used as next-hop for the default route or routes in `ipv6_mgmt_destination_networks`.<br>The node-level `ipv6_mgmt_gateway` takes precedence.<br>Ignored when using SLAAC and accepting its learned default route. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;default_auto_config</samp>](## "mgmt_interface_settings_profiles.[].ipv6.default_auto_config") | Boolean |  | `False` |  | Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when the node's `ipv6_mgmt_ip` is unset.<br>An explicit node `ipv6_mgmt_ip`, including `auto-config`, takes precedence. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;subnet</samp>](## "mgmt_interface_settings_profiles.[].ipv6.subnet") | String |  |  | Format: ipv6_cidr | IPv6 subnet used to calculate the OOB management address when node `ipv6_mgmt_ip` is unset.<br>Selects offset `mgmt_id - 1 + ip_offset` from the first usable address; `mgmt_id` defaults to the resolved node `id`.<br>The result must fit in the usable range and retains the subnet prefix length. Host bits are ignored.<br>Subnet-router anycast is excluded except for `/127` and `/128`; the final address is usable.<br>Explicit `ipv6_mgmt_ip` (including `auto-config`) takes precedence; `default_auto_config` is only a fallback.<br>Gateways are not inferred or skipped; addresses are not reserved or checked for collisions. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ip_offset</samp>](## "mgmt_interface_settings_profiles.[].ipv6.ip_offset") | Integer |  | `0` | Min: 0 | Additional IPv6 address offset when calculating the OOB management address from `subnet`.<br>For example, management ID 1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;default_auto_config</samp>](## "mgmt_interface_settings_profiles.[].ipv6.default_auto_config") | Boolean |  | `False` |  | Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when neither node `ipv6_mgmt_ip` nor the resolved IPv6 `subnet` is set.<br>An explicit node `ipv6_mgmt_ip`, including `auto-config`, or a subnet-derived address takes precedence. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;auto_config_accept_default_route</samp>](## "mgmt_interface_settings_profiles.[].ipv6.auto_config_accept_default_route") | Boolean |  | `True` |  | Accept the default route and honor route preferences from Router Advertisements when using SLAAC.<br>When node `ipv6_mgmt_ip` is set to `auto-config`, this also requires `avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true`.<br>That requirement does not apply when IPv6 autoconfiguration (SLAAC) is enabled through `default_auto_config`.<br>When default-route acceptance is enabled, `gateway` and `ipv6_mgmt_destination_networks` are ignored. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;structured_config</samp>](## "mgmt_interface_settings_profiles.[].structured_config") | Dictionary |  |  |  | Custom structured config added under management_interfaces.[name=<management_interface>] for the EOS Config schema.<br>Applied to the resolved management interface name, even when no management addressing is configured.<br>Overrides the generated interface configuration.<br>Profiles recursively inherit unset fields from their parent profile and the global settings.<br>Set structured_config to null to clear the inherited block. |
 
@@ -81,8 +85,20 @@
           # Ignored when using DHCP and accepting its learned default route.
           gateway: <str>
 
-          # Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when the node's `mgmt_ip` is unset.
-          # An explicit node `mgmt_ip`, including `dhcp`, takes precedence.
+          # IPv4 subnet used to calculate the OOB management address when node `mgmt_ip` is unset.
+          # Selects offset `mgmt_id - 1 + ip_offset` from the first usable address; `mgmt_id` defaults to the resolved node `id`.
+          # The result must fit in the usable range and retains the subnet prefix length. Host bits are ignored.
+          # Network and broadcast addresses are excluded except for `/31` and `/32`.
+          # Explicit `mgmt_ip` (including `dhcp`) and applicable ACT overrides take precedence; `default_dhcp` is only a fallback.
+          # Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
+          subnet: <str>
+
+          # Additional IPv4 address offset when calculating the OOB management address from `subnet`.
+          # For example, management ID 1 and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
+          ip_offset: <int; >=0; default=0>
+
+          # Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when neither node `mgmt_ip` nor the resolved IPv4 `subnet` is set.
+          # An explicit node `mgmt_ip`, including `dhcp`, or a subnet-derived address takes precedence.
           default_dhcp: <bool; default=False>
 
           # Accept the default route learned through DHCP.
@@ -97,8 +113,20 @@
           # Ignored when using SLAAC and accepting its learned default route.
           gateway: <str>
 
-          # Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when the node's `ipv6_mgmt_ip` is unset.
-          # An explicit node `ipv6_mgmt_ip`, including `auto-config`, takes precedence.
+          # IPv6 subnet used to calculate the OOB management address when node `ipv6_mgmt_ip` is unset.
+          # Selects offset `mgmt_id - 1 + ip_offset` from the first usable address; `mgmt_id` defaults to the resolved node `id`.
+          # The result must fit in the usable range and retains the subnet prefix length. Host bits are ignored.
+          # Subnet-router anycast is excluded except for `/127` and `/128`; the final address is usable.
+          # Explicit `ipv6_mgmt_ip` (including `auto-config`) takes precedence; `default_auto_config` is only a fallback.
+          # Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
+          subnet: <str>
+
+          # Additional IPv6 address offset when calculating the OOB management address from `subnet`.
+          # For example, management ID 1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
+          ip_offset: <int; >=0; default=0>
+
+          # Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when neither node `ipv6_mgmt_ip` nor the resolved IPv6 `subnet` is set.
+          # An explicit node `ipv6_mgmt_ip`, including `auto-config`, or a subnet-derived address takes precedence.
           default_auto_config: <bool; default=False>
 
           # Accept the default route and honor route preferences from Router Advertisements when using SLAAC.

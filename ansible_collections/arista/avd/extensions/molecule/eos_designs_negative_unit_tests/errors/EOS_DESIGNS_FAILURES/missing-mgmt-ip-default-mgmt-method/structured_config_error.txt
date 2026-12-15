@@ -1,1 +1,1 @@
-pyavd._errors.AristaAvdInvalidInputsError: 'default_mgmt_method: oob' requires either 'mgmt_ip' or 'ipv6_mgmt_ip' to be set.
+pyavd._errors.AristaAvdInvalidInputsError: 'default_mgmt_method: oob' requires IPv4 or IPv6 management addressing. Configure a static management address or enable DHCP/SLAAC through 'mgmt_interface_settings'.

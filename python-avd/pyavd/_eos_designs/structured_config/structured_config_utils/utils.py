@@ -22,7 +22,9 @@ class UtilsMixin(Protocol):
     @cached_property
     def oob_mgmt_gateway(self: StructuredConfigUtilsProtocol) -> str | None:
         """Use the ACT gateway override when facts contain an OOB IPv4 management address."""
-        regular_mgmt_gateway = default(self.shared_utils.node_config.mgmt_gateway, self.shared_utils.mgmt_interface_settings.ipv4.gateway, self.inputs.mgmt_gateway)
+        regular_mgmt_gateway = default(
+            self.shared_utils.node_config.mgmt_gateway, self.shared_utils.mgmt_interface_settings.ipv4.gateway, self.inputs.mgmt_gateway
+        )
 
         if self.shared_utils.is_act_digital_twin and self.shared_utils.switch_facts.mgmt_ip is not None:
             return default(self.shared_utils.node_config.digital_twin.mgmt_gateway, regular_mgmt_gateway)
