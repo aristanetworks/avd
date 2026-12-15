@@ -6847,10 +6847,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         new_bgp_peer_group_cli_order: bool | None
         """
         Available from AVD 6.5.0.
-        When `true`, renders BGP peer groups globally and under address families
-        in case-sensitive natural order, matching EOS CLI ordering.
-        When `false` (default), preserves the
-        legacy case-insensitive natural order for BGP peer groups globally and under address families.
+        When this behavior is enabled, AVD renders BGP peer groups globally and
+        under address families in case-sensitive natural order, matching EOS CLI ordering.
+        Otherwise, AVD
+        preserves the legacy case-insensitive natural order for BGP peer groups globally and under address
+        families.
         """
         only_render_address_locking_with_settings: bool | None
         """
@@ -6966,10 +6967,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                        secret settings are present without a key.
                     new_bgp_peer_group_cli_order:
                        Available from AVD 6.5.0.
-                       When `true`, renders BGP peer groups globally and under address families
-                       in case-sensitive natural order, matching EOS CLI ordering.
-                       When `false` (default), preserves the
-                       legacy case-insensitive natural order for BGP peer groups globally and under address families.
+                       When this behavior is enabled, AVD renders BGP peer groups globally and
+                       under address families in case-sensitive natural order, matching EOS CLI ordering.
+                       Otherwise, AVD
+                       preserves the legacy case-insensitive natural order for BGP peer groups globally and under address
+                       families.
                     only_render_address_locking_with_settings:
                        Available from AVD 6.6.0.
                        When this behavior is enabled, AVD renders the `address locking` CLI block

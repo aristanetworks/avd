@@ -3335,6 +3335,9 @@ keys:
                 prefix:
                   description: IPv6 prefix "A:B:C:D:E:F:G:H/I".
                   type: str
+                  format: ipv6_cidr
+                  # Format annotations are not enforced by validation, so also require IPv6 prefix notation.
+                  pattern: '^[0-9a-fA-F]*:[0-9a-fA-F:.]+/[0-9]{1,3}$'
                 route_map:
                   description: Route-map name.
                   type: str

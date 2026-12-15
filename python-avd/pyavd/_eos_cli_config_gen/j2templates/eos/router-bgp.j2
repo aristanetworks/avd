@@ -2388,7 +2388,7 @@ router bgp {{ router_bgp.as }}
 {%         endif %}
 {%     endif %}
 {# address family ipv6 BGP Labeled-Unicast activation #}
-{%     if router_bgp.address_family_ipv6_labeled_unicast is arista.avd.defined %}
+{%     if router_bgp.address_family_ipv6_labeled_unicast is arista.avd.defined and router_bgp.address_family_ipv6_labeled_unicast %}
    !
    address-family ipv6 labeled-unicast
 {%         if router_bgp.address_family_ipv6_labeled_unicast.update_wait_for_convergence is arista.avd.defined(true) %}
