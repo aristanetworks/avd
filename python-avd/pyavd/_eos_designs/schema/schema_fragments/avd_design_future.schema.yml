@@ -68,14 +68,14 @@ keys:
           Standard ACLs must be referenced through the standard IPv4 ACL setting.
       fix_sflow_parent_subinterface_conflicts:
         type: bool
-        default: false
         description: |-
           Available from AVD 6.6.0.
-          Resolve sFlow conflicts between physical interfaces and their subinterfaces on platforms that support sFlow subinterfaces.
+          When enabled on platforms that support sFlow subinterfaces, AVD resolves sFlow conflicts between physical Ethernet interfaces and their subinterfaces.
           For AVD-managed fabric links, sFlow is disabled on child subinterfaces when it is enabled on the physical link.
           If sFlow is enabled on an Ethernet subinterface, it is explicitly disabled on its physical parent when the parent's sFlow setting is unset.
           This includes automatically created parents.
           An error is raised if sFlow is enabled on both a physical Ethernet interface and one of its subinterfaces.
+          Otherwise, AVD leaves parent/subinterface sFlow conflicts unresolved and does not raise an error for them.
       consistent_uplink_vlans:
         type: bool
         description: |-

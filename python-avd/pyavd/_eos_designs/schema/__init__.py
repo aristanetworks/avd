@@ -1908,7 +1908,7 @@ class EosDesigns(EosDesignsRootModel):
             "configure_inband_mgmt_ipv6_vrf": {"type": bool},
             "configure_management_eapi_ipv4_acl_from_catalog": {"type": bool},
             "configure_snmp_settings_vrfs_ipv4_acl_from_catalog": {"type": bool},
-            "fix_sflow_parent_subinterface_conflicts": {"type": bool, "default": False},
+            "fix_sflow_parent_subinterface_conflicts": {"type": bool},
             "consistent_uplink_vlans": {"type": bool},
             "fix_address_locking_dhcp_server_interfaces": {"type": bool},
             "fix_match_ipv6_prefix_list_on_mlag_route_map": {"type": bool},
@@ -2004,21 +2004,21 @@ class EosDesigns(EosDesignsRootModel):
         references these ACLs by name without loading or validating their definitions from the catalog.
         Standard ACLs must be referenced through the standard IPv4 ACL setting.
         """
-        fix_sflow_parent_subinterface_conflicts: bool
+        fix_sflow_parent_subinterface_conflicts: bool | None
         """
         Available from AVD 6.6.0.
-        Resolve sFlow conflicts between physical interfaces and their
-        subinterfaces on platforms that support sFlow subinterfaces.
-        For AVD-managed fabric links, sFlow is
-        disabled on child subinterfaces when it is enabled on the physical link.
-        If sFlow is enabled on an
-        Ethernet subinterface, it is explicitly disabled on its physical parent when the parent's sFlow
-        setting is unset.
+        When enabled on platforms that support sFlow subinterfaces, AVD resolves
+        sFlow conflicts between physical Ethernet interfaces and their subinterfaces.
+        For AVD-managed fabric
+        links, sFlow is disabled on child subinterfaces when it is enabled on the physical link.
+        If sFlow is
+        enabled on an Ethernet subinterface, it is explicitly disabled on its physical parent when the
+        parent's sFlow setting is unset.
         This includes automatically created parents.
-        An error is raised if sFlow is
-        enabled on both a physical Ethernet interface and one of its subinterfaces.
-
-        Default value: `False`
+        An error is raised if
+        sFlow is enabled on both a physical Ethernet interface and one of its subinterfaces.
+        Otherwise, AVD
+        leaves parent/subinterface sFlow conflicts unresolved and does not raise an error for them.
         """
         consistent_uplink_vlans: bool | None
         """
@@ -2214,7 +2214,7 @@ class EosDesigns(EosDesignsRootModel):
                 configure_inband_mgmt_ipv6_vrf: bool | UndefinedType | None = Undefined,
                 configure_management_eapi_ipv4_acl_from_catalog: bool | UndefinedType | None = Undefined,
                 configure_snmp_settings_vrfs_ipv4_acl_from_catalog: bool | UndefinedType | None = Undefined,
-                fix_sflow_parent_subinterface_conflicts: bool | UndefinedType = Undefined,
+                fix_sflow_parent_subinterface_conflicts: bool | UndefinedType | None = Undefined,
                 consistent_uplink_vlans: bool | UndefinedType | None = Undefined,
                 fix_address_locking_dhcp_server_interfaces: bool | UndefinedType | None = Undefined,
                 fix_match_ipv6_prefix_list_on_mlag_route_map: bool | UndefinedType | None = Undefined,
@@ -2303,16 +2303,18 @@ class EosDesigns(EosDesignsRootModel):
                        Standard ACLs must be referenced through the standard IPv4 ACL setting.
                     fix_sflow_parent_subinterface_conflicts:
                        Available from AVD 6.6.0.
-                       Resolve sFlow conflicts between physical interfaces and their
-                       subinterfaces on platforms that support sFlow subinterfaces.
-                       For AVD-managed fabric links, sFlow is
-                       disabled on child subinterfaces when it is enabled on the physical link.
-                       If sFlow is enabled on an
-                       Ethernet subinterface, it is explicitly disabled on its physical parent when the parent's sFlow
-                       setting is unset.
+                       When enabled on platforms that support sFlow subinterfaces, AVD resolves
+                       sFlow conflicts between physical Ethernet interfaces and their subinterfaces.
+                       For AVD-managed fabric
+                       links, sFlow is disabled on child subinterfaces when it is enabled on the physical link.
+                       If sFlow is
+                       enabled on an Ethernet subinterface, it is explicitly disabled on its physical parent when the
+                       parent's sFlow setting is unset.
                        This includes automatically created parents.
-                       An error is raised if sFlow is
-                       enabled on both a physical Ethernet interface and one of its subinterfaces.
+                       An error is raised if
+                       sFlow is enabled on both a physical Ethernet interface and one of its subinterfaces.
+                       Otherwise, AVD
+                       leaves parent/subinterface sFlow conflicts unresolved and does not raise an error for them.
                     consistent_uplink_vlans:
                        Available from AVD 6.2.0.
                        When this behavior is enabled, AVD configures consistent allowed VLAN
