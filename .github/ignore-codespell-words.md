@@ -26,3 +26,5 @@ intends to clarify why the words are ignored and if any action is pending
     Traffic Engineering
 - crate
     Name of package for Rust 🦀
+- ThirdParty
+    Node type in ACT Digital Twin environment

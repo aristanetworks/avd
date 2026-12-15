@@ -19,7 +19,7 @@ from ansible_collections.arista.avd.plugins.plugin_utils.utils import (
     cprofile,
     get_eos_designs_facts_path,
     get_templar,
-    get_tmp_paths,
+    get_validated_inputs_path,
     write_file,
 )
 from ansible_collections.arista.avd.plugins.plugin_utils.utils.avd_action_plugin import AVDActionPlugin, AVDLoggingConfig
@@ -172,14 +172,7 @@ class ActionModule(AVDActionPlugin):
         Returns:
             Tuple of validated inputs and lazily loaded hostvars.
         """
-        _templated_path, validated_path = get_tmp_paths(self.tmp_dir)
-        file_path = validated_path / f"{hostname}.json"
-        if not file_path.exists():
-            msg = (
-                f"Missing validated inputs for host '{hostname}'. "
-                "Ensure the 'arista.avd.validate_inputs' task ran successfully for this host and that no validation errors occurred."
-            )
-            raise FileNotFoundError(msg)
+        file_path = get_validated_inputs_path(self.tmp_dir, hostname)
 
         # Read, unvault, and parse the JSON file
         vault_handler = AVDVaultHandler(self._loader)

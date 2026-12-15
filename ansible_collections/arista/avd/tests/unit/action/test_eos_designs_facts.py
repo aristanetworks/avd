@@ -19,6 +19,7 @@ if TYPE_CHECKING:
 MODULE_PATH = "ansible_collections.arista.avd.plugins.action.eos_designs_facts"
 MOCK_TMP_DIR = "/avd/mocked/tmp"
 MOCK_OUTPUT_DIR = "/avd/mocked/output"
+TMP_PATH_HANDLERS_PATH = "ansible_collections.arista.avd.plugins.plugin_utils.utils.tmp_path_handlers"
 
 
 def test_run_raises_when_pyavd_not_installed(action_module: Callable[..., ActionModule]) -> None:
@@ -93,7 +94,7 @@ def test_load_validated_inputs_raises_when_file_missing(action_module: Callable[
     mock_validated_path.__truediv__ = MagicMock(return_value=mock_file_path)
 
     with (
-        patch(f"{MODULE_PATH}.get_tmp_paths", return_value=(MagicMock(), mock_validated_path)),
+        patch(f"{TMP_PATH_HANDLERS_PATH}.get_tmp_paths", return_value=(MagicMock(), mock_validated_path)),
         pytest.raises(
             FileNotFoundError,
             match=(
@@ -120,7 +121,7 @@ def test_load_validated_inputs_retains_lazy_hostvars(action_module: Callable[...
     file_handler.load_json.return_value = raw_hostvars
 
     with (
-        patch(f"{MODULE_PATH}.get_tmp_paths", return_value=(MagicMock(), validated_path)),
+        patch(f"{TMP_PATH_HANDLERS_PATH}.get_tmp_paths", return_value=(MagicMock(), validated_path)),
         patch(f"{MODULE_PATH}.AVDVaultHandler"),
         patch(f"{MODULE_PATH}.AVDFileHandler", return_value=file_handler),
         patch(f"{MODULE_PATH}.AVDDesign._from_dict", return_value=avd_design) as from_dict,

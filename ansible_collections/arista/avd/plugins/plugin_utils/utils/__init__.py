@@ -13,7 +13,7 @@ from .lazy_json_file_mapping import LazyJsonFileMapping
 from .parse_validation_result import build_result_message, parse_validation_result
 from .python_to_ansible_logging_handler import PythonToAnsibleContextFilter, PythonToAnsibleHandler
 from .raise_action_fail import raise_action_fail
-from .tmp_path_handlers import get_eos_designs_facts_path, get_tmp_paths
+from .tmp_path_handlers import get_eos_designs_facts_path, get_tmp_paths, get_validated_inputs_path
 from .write_file import write_file
 from .yaml_dumper import NoAliasDumper, YamlDumper
 from .yaml_loader import YamlLoader
@@ -35,6 +35,7 @@ __all__ = [
     "get_eos_designs_facts_path",
     "get_templar",
     "get_tmp_paths",
+    "get_validated_inputs_path",
     "get_workers",
     "parse_validation_result",
     "raise_action_fail",
