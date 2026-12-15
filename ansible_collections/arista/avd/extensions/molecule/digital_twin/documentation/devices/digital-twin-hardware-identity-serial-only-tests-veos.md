@@ -4,7 +4,6 @@ Serial Number: PROD-SERIAL-ONLY-VEOS-SERIAL
 
 ## Table of Contents
 
-- [Table of Contents](#table-of-contents)
 - [Management](#management)
   - [Management Interfaces](#management-interfaces)
   - [Management API HTTP](#management-api-http)

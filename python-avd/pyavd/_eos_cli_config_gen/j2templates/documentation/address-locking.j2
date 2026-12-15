@@ -10,10 +10,24 @@
 {%         do address_locking_intfs.append(ethernet_interface) %}
 {%     endif %}
 {% endfor %}
-{% if address_locking is arista.avd.defined or address_locking_intfs | length > 0 %}
+{% set address_locking_has_settings = (
+       address_locking.disabled is arista.avd.defined(true)
+       or address_locking.local_interface is arista.avd.defined
+       or address_locking.dhcp_servers_ipv4 | arista.avd.default([]) | length > 0
+       or address_locking.dhcp_server_interfaces | arista.avd.default([]) | length > 0
+       or address_locking.leases | arista.avd.default([]) | length > 0
+       or address_locking.locked_address.expiration_mac_disabled is arista.avd.defined(true)
+       or address_locking.locked_address.ipv4_enforcement_disabled is arista.avd.defined(true)
+       or address_locking.locked_address.ipv6_enforcement_disabled is arista.avd.defined(true)
+       or address_locking.logging.event.denied_address_drop is arista.avd.defined(true)
+       or address_locking.logging.event.dhcp_server_drop is arista.avd.defined(true)
+   ) %}
+{% set address_locking_rendered = address_locking is arista.avd.defined
+    and (address_locking_has_settings or eos_config_future.only_render_address_locking_with_settings is not arista.avd.defined(true)) %}
+{% if address_locking_rendered or address_locking_intfs | length > 0 %}
 
 ## Address Locking
-{%     if address_locking is arista.avd.defined %}
+{%     if address_locking_rendered %}
 
 ### Address Locking Summary
 
@@ -79,7 +93,7 @@
 | {{ locking_intf.name }} | {{ locking_intf.address_locking.ipv4 | arista.avd.default(false) }} | {{ locking_intf.address_locking.ipv6 | arista.avd.default(false) }} |
 {%         endfor %}
 {%     endif %}
-{%     if address_locking is arista.avd.defined %}
+{%     if address_locking_rendered %}
 
 ### Address Locking Device Configuration
 
