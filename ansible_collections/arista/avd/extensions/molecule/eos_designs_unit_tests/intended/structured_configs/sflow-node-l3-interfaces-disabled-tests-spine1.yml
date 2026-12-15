@@ -1,0 +1,99 @@
+aaa_root:
+  disabled: true
+config_end: true
+enable_password:
+  disabled: true
+ethernet_interfaces:
+- name: Ethernet1
+  description: Fabric False. Profile Unset. Interface True. sFlow Support True. Subinterface Support False. Result True
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: true
+  switchport:
+    enabled: false
+- name: Ethernet2
+  description: Fabric False. Profile Unset. Interface False. sFlow Support True. Subinterface Support False. Result False
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: false
+  switchport:
+    enabled: false
+- name: Ethernet3
+  description: Fabric False. Profile Unset. Interface Unset. sFlow Support True. Subinterface Support False. Result False
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: false
+  switchport:
+    enabled: false
+- name: Ethernet4
+  description: Fabric False. Profile True. Interface Unset. sFlow Support True. Subinterface Support False. Result True
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: true
+  switchport:
+    enabled: false
+- name: Ethernet5
+  description: Fabric False. Profile False. Interface Unset. sFlow Support True. Subinterface Support False. Result False
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: false
+  switchport:
+    enabled: false
+- name: Ethernet6
+  description: Fabric False. Profile True. Interface False. sFlow Support True. Subinterface Support False. Result False
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: false
+  switchport:
+    enabled: false
+- name: Ethernet7
+  description: Fabric False. Profile False. Interface True. sFlow Support True. Subinterface Support False. Result True
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: true
+  switchport:
+    enabled: false
+hostname: sflow-node-l3-interfaces-disabled-tests-spine1
+ip_igmp_snooping:
+  globally_enabled: true
+ip_routing: true
+loopback_interfaces:
+- name: Loopback0
+  description: ROUTER_ID
+  shutdown: false
+  ip_address: 192.0.2.1/32
+metadata:
+  is_deployed: true
+  platform: vEOS-lab
+  fabric_name: SFLOW_TESTS
+  validate_hardware:
+    enabled: false
+service_routing_protocols_model: multi-agent
+sflow:
+  destinations:
+  - destination: 192.0.2.100
+  source_interface: Loopback0
+  run: true
+transceiver_qsfp_default_mode_4x10: true
+vlan_internal_order:
+  allocation: ascending
+  range:
+    beginning: 1006
+    ending: 1199
+vrfs:
+- name: MGMT
+  ip_routing: false

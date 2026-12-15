@@ -1921,6 +1921,7 @@ class EosDesigns(EosDesignsRootModel):
             "remove_redundant_ipv4_unicast_for_peer_groups": {"type": bool, "default": False},
             "sort_snmp_acls_and_local_interfaces_by_vrf": {"type": bool, "default": False},
             "only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used": {"type": bool, "default": False},
+            "configure_ssh_settings_vrfs_ipv4_acl_from_catalog": {"type": bool, "default": False},
         }
         accept_dhcp_default_route_for_mgmt_ip_dhcp: bool
         """
@@ -2148,6 +2149,18 @@ class EosDesigns(EosDesignsRootModel):
 
         Default value: `False`
         """
+        configure_ssh_settings_vrfs_ipv4_acl_from_catalog: bool
+        """
+        Available from AVD 6.6.0.
+        Configure ACLs referenced by `ssh_settings.vrfs[].ipv4_acl` from
+        `ipv4_acls` for enabled SSH VRFs.
+        An error will be raised if the referenced ACL is not defined under
+        `ipv4_acls`.
+        If the referenced ACL is a standard ACL, use `ssh_settings.vrfs[].ipv4_standard_acl`
+        instead.
+
+        Default value: `False`
+        """
 
         if TYPE_CHECKING:
 
@@ -2176,6 +2189,7 @@ class EosDesigns(EosDesignsRootModel):
                 remove_redundant_ipv4_unicast_for_peer_groups: bool | UndefinedType = Undefined,
                 sort_snmp_acls_and_local_interfaces_by_vrf: bool | UndefinedType = Undefined,
                 only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used: bool | UndefinedType = Undefined,
+                configure_ssh_settings_vrfs_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
             ) -> None:
                 """
                 AvdDesignFuture.
@@ -2322,6 +2336,14 @@ class EosDesigns(EosDesignsRootModel):
                        VRF.
                        - AVD renders OOB IPv4 static routes only when `mgmt_ip` is configured (and other existing
                        route prerequisites are met).
+                    configure_ssh_settings_vrfs_ipv4_acl_from_catalog:
+                       Available from AVD 6.6.0.
+                       Configure ACLs referenced by `ssh_settings.vrfs[].ipv4_acl` from
+                       `ipv4_acls` for enabled SSH VRFs.
+                       An error will be raised if the referenced ACL is not defined under
+                       `ipv4_acls`.
+                       If the referenced ACL is a standard ACL, use `ssh_settings.vrfs[].ipv4_standard_acl`
+                       instead.
 
                 """
 
@@ -11825,6 +11847,7 @@ class EosDesigns(EosDesignsRootModel):
                 "rx_queue": {"type": RxQueue},
                 "raw_eos_cli": {"type": str},
                 "flow_tracking": {"type": FlowTracking},
+                "sflow": {"type": bool},
                 "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
             }
             name: str
@@ -12033,6 +12056,8 @@ class EosDesigns(EosDesignsRootModel):
             Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
             Subclass of AvdModel.
             """
+            sflow: bool | None
+            """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
             structured_config: EosCliConfigGen.EthernetInterfacesItem
             """Custom structured config for the Ethernet interface."""
 
@@ -12074,6 +12099,7 @@ class EosDesigns(EosDesignsRootModel):
                     rx_queue: RxQueue | UndefinedType = Undefined,
                     raw_eos_cli: str | UndefinedType | None = Undefined,
                     flow_tracking: FlowTracking | UndefinedType = Undefined,
+                    sflow: bool | UndefinedType | None = Undefined,
                     structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                 ) -> None:
                     """
@@ -12222,6 +12248,7 @@ class EosDesigns(EosDesignsRootModel):
                         flow_tracking:
                            Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                            Subclass of AvdModel.
+                        sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                         structured_config: Custom structured config for the Ethernet interface.
 
                     """
@@ -17757,6 +17784,7 @@ class EosDesigns(EosDesignsRootModel):
                 "rx_queue": {"type": RxQueue},
                 "raw_eos_cli": {"type": str},
                 "flow_tracking": {"type": FlowTracking},
+                "sflow": {"type": bool},
                 "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
             }
             name: str
@@ -17965,6 +17993,8 @@ class EosDesigns(EosDesignsRootModel):
             Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
             Subclass of AvdModel.
             """
+            sflow: bool | None
+            """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
             structured_config: EosCliConfigGen.EthernetInterfacesItem
             """Custom structured config for the Ethernet interface."""
 
@@ -18006,6 +18036,7 @@ class EosDesigns(EosDesignsRootModel):
                     rx_queue: RxQueue | UndefinedType = Undefined,
                     raw_eos_cli: str | UndefinedType | None = Undefined,
                     flow_tracking: FlowTracking | UndefinedType = Undefined,
+                    sflow: bool | UndefinedType | None = Undefined,
                     structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                 ) -> None:
                     """
@@ -18154,6 +18185,7 @@ class EosDesigns(EosDesignsRootModel):
                         flow_tracking:
                            Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                            Subclass of AvdModel.
+                        sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                         structured_config: Custom structured config for the Ethernet interface.
 
                     """
@@ -29940,6 +29972,7 @@ class EosDesigns(EosDesignsRootModel):
             "rx_queue": {"type": RxQueue},
             "raw_eos_cli": {"type": str},
             "flow_tracking": {"type": FlowTracking},
+            "sflow": {"type": bool},
             "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
         }
         profile: str
@@ -30151,6 +30184,8 @@ class EosDesigns(EosDesignsRootModel):
         Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
         Subclass of AvdModel.
         """
+        sflow: bool | None
+        """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
         structured_config: EosCliConfigGen.EthernetInterfacesItem
         """Custom structured config for the Ethernet interface."""
 
@@ -30192,6 +30227,7 @@ class EosDesigns(EosDesignsRootModel):
                 rx_queue: RxQueue | UndefinedType = Undefined,
                 raw_eos_cli: str | UndefinedType | None = Undefined,
                 flow_tracking: FlowTracking | UndefinedType = Undefined,
+                sflow: bool | UndefinedType | None = Undefined,
                 structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
             ) -> None:
                 """
@@ -30342,6 +30378,7 @@ class EosDesigns(EosDesignsRootModel):
                     flow_tracking:
                        Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                        Subclass of AvdModel.
+                    sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                     structured_config: Custom structured config for the Ethernet interface.
 
                 """
@@ -55077,7 +55114,13 @@ class EosDesigns(EosDesignsRootModel):
         class VrfsItem(AvdModel):
             """Subclass of AvdModel."""
 
-            _fields: ClassVar[dict] = {"name": {"type": str}, "enabled": {"type": bool}, "ipv4_acl": {"type": str}, "ipv6_acl": {"type": str}}
+            _fields: ClassVar[dict] = {
+                "name": {"type": str},
+                "enabled": {"type": bool},
+                "ipv4_acl": {"type": str},
+                "ipv4_standard_acl": {"type": str},
+                "ipv6_acl": {"type": str},
+            }
             name: str
             """
             VRF name.
@@ -55098,7 +55141,23 @@ class EosDesigns(EosDesignsRootModel):
             enabled: bool
             """Enable SSH in VRF."""
             ipv4_acl: str | None
-            """IPv4 access-list name."""
+            """
+            IPv4 extended access-list name.
+            For an enabled SSH VRF, when
+            `avd_design_future.configure_ssh_settings_vrfs_ipv4_acl_from_catalog` is enabled, the access-list
+            must be defined under `ipv4_acls`.
+            Otherwise, no catalog entry is required.
+            An error will be raised
+            if both `ipv4_acl` and `ipv4_standard_acl` are set.
+            Field substitution is not supported for SSH
+            references.
+            """
+            ipv4_standard_acl: str | None
+            """
+            IPv4 standard access-list name. For an enabled SSH VRF, the access-list must be defined under
+            `ipv4_standard_acls`.
+            An error will be raised if both `ipv4_acl` and `ipv4_standard_acl` are set.
+            """
             ipv6_acl: str | None
             """IPv6 access-list name."""
 
@@ -55110,6 +55169,7 @@ class EosDesigns(EosDesignsRootModel):
                     name: str | UndefinedType = Undefined,
                     enabled: bool | UndefinedType = Undefined,
                     ipv4_acl: str | UndefinedType | None = Undefined,
+                    ipv4_standard_acl: str | UndefinedType | None = Undefined,
                     ipv6_acl: str | UndefinedType | None = Undefined,
                 ) -> None:
                     """
@@ -55135,7 +55195,20 @@ class EosDesigns(EosDesignsRootModel):
                            - Any other string will be used directly as the VRF
                            name.
                         enabled: Enable SSH in VRF.
-                        ipv4_acl: IPv4 access-list name.
+                        ipv4_acl:
+                           IPv4 extended access-list name.
+                           For an enabled SSH VRF, when
+                           `avd_design_future.configure_ssh_settings_vrfs_ipv4_acl_from_catalog` is enabled, the access-list
+                           must be defined under `ipv4_acls`.
+                           Otherwise, no catalog entry is required.
+                           An error will be raised
+                           if both `ipv4_acl` and `ipv4_standard_acl` are set.
+                           Field substitution is not supported for SSH
+                           references.
+                        ipv4_standard_acl:
+                           IPv4 standard access-list name. For an enabled SSH VRF, the access-list must be defined under
+                           `ipv4_standard_acls`.
+                           An error will be raised if both `ipv4_acl` and `ipv4_standard_acl` are set.
                         ipv6_acl: IPv6 access-list name.
 
                     """
@@ -63030,6 +63103,7 @@ class EosDesigns(EosDesignsRootModel):
                             "rx_queue": {"type": RxQueue},
                             "raw_eos_cli": {"type": str},
                             "flow_tracking": {"type": FlowTracking},
+                            "sflow": {"type": bool},
                             "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
                         }
                         name: str
@@ -63238,6 +63312,8 @@ class EosDesigns(EosDesignsRootModel):
                         Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                         Subclass of AvdModel.
                         """
+                        sflow: bool | None
+                        """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
                         structured_config: EosCliConfigGen.EthernetInterfacesItem
                         """Custom structured config for the Ethernet interface."""
 
@@ -63279,6 +63355,7 @@ class EosDesigns(EosDesignsRootModel):
                                 rx_queue: RxQueue | UndefinedType = Undefined,
                                 raw_eos_cli: str | UndefinedType | None = Undefined,
                                 flow_tracking: FlowTracking | UndefinedType = Undefined,
+                                sflow: bool | UndefinedType | None = Undefined,
                                 structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                             ) -> None:
                                 """
@@ -63427,6 +63504,7 @@ class EosDesigns(EosDesignsRootModel):
                                     flow_tracking:
                                        Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                                        Subclass of AvdModel.
+                                    sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                                     structured_config: Custom structured config for the Ethernet interface.
 
                                 """
@@ -68938,6 +69016,7 @@ class EosDesigns(EosDesignsRootModel):
                                 "rx_queue": {"type": RxQueue},
                                 "raw_eos_cli": {"type": str},
                                 "flow_tracking": {"type": FlowTracking},
+                                "sflow": {"type": bool},
                                 "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
                             }
                             name: str
@@ -69146,6 +69225,8 @@ class EosDesigns(EosDesignsRootModel):
                             Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                             Subclass of AvdModel.
                             """
+                            sflow: bool | None
+                            """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
                             structured_config: EosCliConfigGen.EthernetInterfacesItem
                             """Custom structured config for the Ethernet interface."""
 
@@ -69187,6 +69268,7 @@ class EosDesigns(EosDesignsRootModel):
                                     rx_queue: RxQueue | UndefinedType = Undefined,
                                     raw_eos_cli: str | UndefinedType | None = Undefined,
                                     flow_tracking: FlowTracking | UndefinedType = Undefined,
+                                    sflow: bool | UndefinedType | None = Undefined,
                                     structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                                 ) -> None:
                                     """
@@ -69335,6 +69417,7 @@ class EosDesigns(EosDesignsRootModel):
                                         flow_tracking:
                                            Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                                            Subclass of AvdModel.
+                                        sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                                         structured_config: Custom structured config for the Ethernet interface.
 
                                     """
@@ -74787,6 +74870,7 @@ class EosDesigns(EosDesignsRootModel):
                             "rx_queue": {"type": RxQueue},
                             "raw_eos_cli": {"type": str},
                             "flow_tracking": {"type": FlowTracking},
+                            "sflow": {"type": bool},
                             "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
                         }
                         name: str
@@ -74995,6 +75079,8 @@ class EosDesigns(EosDesignsRootModel):
                         Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                         Subclass of AvdModel.
                         """
+                        sflow: bool | None
+                        """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
                         structured_config: EosCliConfigGen.EthernetInterfacesItem
                         """Custom structured config for the Ethernet interface."""
 
@@ -75036,6 +75122,7 @@ class EosDesigns(EosDesignsRootModel):
                                 rx_queue: RxQueue | UndefinedType = Undefined,
                                 raw_eos_cli: str | UndefinedType | None = Undefined,
                                 flow_tracking: FlowTracking | UndefinedType = Undefined,
+                                sflow: bool | UndefinedType | None = Undefined,
                                 structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                             ) -> None:
                                 """
@@ -75184,6 +75271,7 @@ class EosDesigns(EosDesignsRootModel):
                                     flow_tracking:
                                        Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                                        Subclass of AvdModel.
+                                    sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                                     structured_config: Custom structured config for the Ethernet interface.
 
                                 """
@@ -80714,6 +80802,7 @@ class EosDesigns(EosDesignsRootModel):
                             "rx_queue": {"type": RxQueue},
                             "raw_eos_cli": {"type": str},
                             "flow_tracking": {"type": FlowTracking},
+                            "sflow": {"type": bool},
                             "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
                         }
                         name: str
@@ -80922,6 +81011,8 @@ class EosDesigns(EosDesignsRootModel):
                         Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                         Subclass of AvdModel.
                         """
+                        sflow: bool | None
+                        """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
                         structured_config: EosCliConfigGen.EthernetInterfacesItem
                         """Custom structured config for the Ethernet interface."""
 
@@ -80963,6 +81054,7 @@ class EosDesigns(EosDesignsRootModel):
                                 rx_queue: RxQueue | UndefinedType = Undefined,
                                 raw_eos_cli: str | UndefinedType | None = Undefined,
                                 flow_tracking: FlowTracking | UndefinedType = Undefined,
+                                sflow: bool | UndefinedType | None = Undefined,
                                 structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                             ) -> None:
                                 """
@@ -81111,6 +81203,7 @@ class EosDesigns(EosDesignsRootModel):
                                     flow_tracking:
                                        Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                                        Subclass of AvdModel.
+                                    sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                                     structured_config: Custom structured config for the Ethernet interface.
 
                                 """
@@ -103341,6 +103434,7 @@ class EosDesigns(EosDesignsRootModel):
                             "rx_queue": {"type": RxQueue},
                             "raw_eos_cli": {"type": str},
                             "flow_tracking": {"type": FlowTracking},
+                            "sflow": {"type": bool},
                             "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
                         }
                         name: str
@@ -103549,6 +103643,8 @@ class EosDesigns(EosDesignsRootModel):
                         Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                         Subclass of AvdModel.
                         """
+                        sflow: bool | None
+                        """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
                         structured_config: EosCliConfigGen.EthernetInterfacesItem
                         """Custom structured config for the Ethernet interface."""
 
@@ -103590,6 +103686,7 @@ class EosDesigns(EosDesignsRootModel):
                                 rx_queue: RxQueue | UndefinedType = Undefined,
                                 raw_eos_cli: str | UndefinedType | None = Undefined,
                                 flow_tracking: FlowTracking | UndefinedType = Undefined,
+                                sflow: bool | UndefinedType | None = Undefined,
                                 structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                             ) -> None:
                                 """
@@ -103738,6 +103835,7 @@ class EosDesigns(EosDesignsRootModel):
                                     flow_tracking:
                                        Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                                        Subclass of AvdModel.
+                                    sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                                     structured_config: Custom structured config for the Ethernet interface.
 
                                 """
@@ -109249,6 +109347,7 @@ class EosDesigns(EosDesignsRootModel):
                                 "rx_queue": {"type": RxQueue},
                                 "raw_eos_cli": {"type": str},
                                 "flow_tracking": {"type": FlowTracking},
+                                "sflow": {"type": bool},
                                 "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
                             }
                             name: str
@@ -109457,6 +109556,8 @@ class EosDesigns(EosDesignsRootModel):
                             Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                             Subclass of AvdModel.
                             """
+                            sflow: bool | None
+                            """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
                             structured_config: EosCliConfigGen.EthernetInterfacesItem
                             """Custom structured config for the Ethernet interface."""
 
@@ -109498,6 +109599,7 @@ class EosDesigns(EosDesignsRootModel):
                                     rx_queue: RxQueue | UndefinedType = Undefined,
                                     raw_eos_cli: str | UndefinedType | None = Undefined,
                                     flow_tracking: FlowTracking | UndefinedType = Undefined,
+                                    sflow: bool | UndefinedType | None = Undefined,
                                     structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                                 ) -> None:
                                     """
@@ -109646,6 +109748,7 @@ class EosDesigns(EosDesignsRootModel):
                                         flow_tracking:
                                            Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                                            Subclass of AvdModel.
+                                        sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                                         structured_config: Custom structured config for the Ethernet interface.
 
                                     """
@@ -115098,6 +115201,7 @@ class EosDesigns(EosDesignsRootModel):
                             "rx_queue": {"type": RxQueue},
                             "raw_eos_cli": {"type": str},
                             "flow_tracking": {"type": FlowTracking},
+                            "sflow": {"type": bool},
                             "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
                         }
                         name: str
@@ -115306,6 +115410,8 @@ class EosDesigns(EosDesignsRootModel):
                         Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                         Subclass of AvdModel.
                         """
+                        sflow: bool | None
+                        """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
                         structured_config: EosCliConfigGen.EthernetInterfacesItem
                         """Custom structured config for the Ethernet interface."""
 
@@ -115347,6 +115453,7 @@ class EosDesigns(EosDesignsRootModel):
                                 rx_queue: RxQueue | UndefinedType = Undefined,
                                 raw_eos_cli: str | UndefinedType | None = Undefined,
                                 flow_tracking: FlowTracking | UndefinedType = Undefined,
+                                sflow: bool | UndefinedType | None = Undefined,
                                 structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                             ) -> None:
                                 """
@@ -115495,6 +115602,7 @@ class EosDesigns(EosDesignsRootModel):
                                     flow_tracking:
                                        Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                                        Subclass of AvdModel.
+                                    sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                                     structured_config: Custom structured config for the Ethernet interface.
 
                                 """
@@ -121025,6 +121133,7 @@ class EosDesigns(EosDesignsRootModel):
                             "rx_queue": {"type": RxQueue},
                             "raw_eos_cli": {"type": str},
                             "flow_tracking": {"type": FlowTracking},
+                            "sflow": {"type": bool},
                             "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
                         }
                         name: str
@@ -121233,6 +121342,8 @@ class EosDesigns(EosDesignsRootModel):
                         Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                         Subclass of AvdModel.
                         """
+                        sflow: bool | None
+                        """Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting."""
                         structured_config: EosCliConfigGen.EthernetInterfacesItem
                         """Custom structured config for the Ethernet interface."""
 
@@ -121274,6 +121385,7 @@ class EosDesigns(EosDesignsRootModel):
                                 rx_queue: RxQueue | UndefinedType = Undefined,
                                 raw_eos_cli: str | UndefinedType | None = Undefined,
                                 flow_tracking: FlowTracking | UndefinedType = Undefined,
+                                sflow: bool | UndefinedType | None = Undefined,
                                 structured_config: EosCliConfigGen.EthernetInterfacesItem | UndefinedType = Undefined,
                             ) -> None:
                                 """
@@ -121422,6 +121534,7 @@ class EosDesigns(EosDesignsRootModel):
                                     flow_tracking:
                                        Configures flow-tracking on the interface. Overrides `fabric_flow_tracking.l3_interfaces` setting.
                                        Subclass of AvdModel.
+                                    sflow: Configures sFlow on the interface. Overrides `fabric_sflow.l3_interfaces` setting.
                                     structured_config: Custom structured config for the Ethernet interface.
 
                                 """
@@ -127138,37 +127251,41 @@ class EosDesigns(EosDesignsRootModel):
     `avd_design_future.configure_management_eapi_ipv4_acl_from_catalog` is enabled.
     Field substitution
     is not supported for eAPI references.
+    They can also be referenced using
+    `ssh_settings.vrfs[].ipv4_acl` when
+    `avd_design_future.configure_ssh_settings_vrfs_ipv4_acl_from_catalog` is enabled.
+    Field substitution
+    is not supported for `ssh_settings` references.
 
-    The substitution is useful when assigning the same access-
-    list on multiple interfaces where certain fields require unique values.
-    When using substitution, the
-    interface name will be appended to the ACL name.
+    The substitution is useful when assigning the same
+    access-list on multiple interfaces where certain fields require unique values.
+    When using
+    substitution, the interface name will be appended to the ACL name.
 
-    The "interface_ip" substitution field is resolved
-    per interface type:
-    - For SVIs: resolved from `ip_address`. If not set, `ip_address_virtual` is used
-    as a fallback.
-    - For network services L3 interfaces: resolved from the node's entry in
-    `ip_addresses`.
+    The "interface_ip" substitution
+    field is resolved per interface type:
+    - For SVIs: resolved from `ip_address`. If not set,
+    `ip_address_virtual` is used as a fallback.
+    - For network services L3 interfaces: resolved from the
+    node's entry in `ip_addresses`.
     - For network services L3 port-channels: resolved from `ip_address`.
-    - For node type
-    L3 interfaces and L3 port-channels: resolved from `ip_address`. If set to "dhcp" and `dhcp_ip` is
-    set for the interface, `dhcp_ip` is used.
-    If the required field is not set, the substitution will
-    fail with an error.
+    - For node type L3 interfaces and L3 port-channels: resolved from `ip_address`. If set to "dhcp" and
+    `dhcp_ip` is set for the interface, `dhcp_ip` is used.
+    If the required field is not set, the
+    substitution will fail with an error.
 
-    The "peer_ip" substitution field is resolved per interface type:
-    - For SVIs:
-    not supported. Substitution will fail with an error if used.
-    - For network services L3 interfaces
-    and L3 port-channels: not supported. Substitution will fail with an error if used.
-    - For node type
-    L3 interfaces and L3 port-channels: resolved from `peer_ip`.
-    If `peer_ip` is not set on the
-    interface, the substitution will fail with an error.
+    The "peer_ip" substitution field is resolved per interface
+    type:
+    - For SVIs: not supported. Substitution will fail with an error if used.
+    - For network
+    services L3 interfaces and L3 port-channels: not supported. Substitution will fail with an error if
+    used.
+    - For node type L3 interfaces and L3 port-channels: resolved from `peer_ip`.
+    If `peer_ip` is
+    not set on the interface, the substitution will fail with an error.
 
-    Subclass of AvdIndexedList with `Ipv4AclsItem`
-    items. Primary key is `name` (`str`).
+    Subclass of AvdIndexedList with
+    `Ipv4AclsItem` items. Primary key is `name` (`str`).
     """
     ipv4_prefix_list_catalog: Ipv4PrefixListCatalog
     """
@@ -129431,37 +129548,41 @@ class EosDesigns(EosDesignsRootModel):
                    `avd_design_future.configure_management_eapi_ipv4_acl_from_catalog` is enabled.
                    Field substitution
                    is not supported for eAPI references.
+                   They can also be referenced using
+                   `ssh_settings.vrfs[].ipv4_acl` when
+                   `avd_design_future.configure_ssh_settings_vrfs_ipv4_acl_from_catalog` is enabled.
+                   Field substitution
+                   is not supported for `ssh_settings` references.
 
-                   The substitution is useful when assigning the same access-
-                   list on multiple interfaces where certain fields require unique values.
-                   When using substitution, the
-                   interface name will be appended to the ACL name.
+                   The substitution is useful when assigning the same
+                   access-list on multiple interfaces where certain fields require unique values.
+                   When using
+                   substitution, the interface name will be appended to the ACL name.
 
-                   The "interface_ip" substitution field is resolved
-                   per interface type:
-                   - For SVIs: resolved from `ip_address`. If not set, `ip_address_virtual` is used
-                   as a fallback.
-                   - For network services L3 interfaces: resolved from the node's entry in
-                   `ip_addresses`.
+                   The "interface_ip" substitution
+                   field is resolved per interface type:
+                   - For SVIs: resolved from `ip_address`. If not set,
+                   `ip_address_virtual` is used as a fallback.
+                   - For network services L3 interfaces: resolved from the
+                   node's entry in `ip_addresses`.
                    - For network services L3 port-channels: resolved from `ip_address`.
-                   - For node type
-                   L3 interfaces and L3 port-channels: resolved from `ip_address`. If set to "dhcp" and `dhcp_ip` is
-                   set for the interface, `dhcp_ip` is used.
-                   If the required field is not set, the substitution will
-                   fail with an error.
+                   - For node type L3 interfaces and L3 port-channels: resolved from `ip_address`. If set to "dhcp" and
+                   `dhcp_ip` is set for the interface, `dhcp_ip` is used.
+                   If the required field is not set, the
+                   substitution will fail with an error.
 
-                   The "peer_ip" substitution field is resolved per interface type:
-                   - For SVIs:
-                   not supported. Substitution will fail with an error if used.
-                   - For network services L3 interfaces
-                   and L3 port-channels: not supported. Substitution will fail with an error if used.
-                   - For node type
-                   L3 interfaces and L3 port-channels: resolved from `peer_ip`.
-                   If `peer_ip` is not set on the
-                   interface, the substitution will fail with an error.
+                   The "peer_ip" substitution field is resolved per interface
+                   type:
+                   - For SVIs: not supported. Substitution will fail with an error if used.
+                   - For network
+                   services L3 interfaces and L3 port-channels: not supported. Substitution will fail with an error if
+                   used.
+                   - For node type L3 interfaces and L3 port-channels: resolved from `peer_ip`.
+                   If `peer_ip` is
+                   not set on the interface, the substitution will fail with an error.
 
-                   Subclass of AvdIndexedList with `Ipv4AclsItem`
-                   items. Primary key is `name` (`str`).
+                   Subclass of AvdIndexedList with
+                   `Ipv4AclsItem` items. Primary key is `name` (`str`).
                 ipv4_prefix_list_catalog:
                    IPv4 prefix-list catalog.
                    Note: Entries defined in `ipv4_prefix_list_catalog` are only rendered in

@@ -130,16 +130,16 @@ repos:
         additional_dependencies:
           - 'ansible-core>=2.16.0,<2.23.0'
           - 'anta>=1.11.0'
-          - 'coverage[toml]==7.17.3'
+          - 'coverage[toml]==7.17.5'
           - 'deepmerge>=1.1.1'
           - 'gitpython>=3.2.1'
           - 'jinja2>=3.1.6'
-          - 'jsonschema-rs>=0.61.2'
+          - 'jsonschema-rs>=0.63.1'
           - 'pyavd-utils==0.0.14'
           - 'pyavd-utils-gen==0.0.14'
           - 'pytest>=9.2.0'
           - 'pytest-codspeed>=5.0.4'
-          - 'pyyaml>=6.0.3'
+          - 'pyyaml>=6.0.4'
           - 'referencing>=0.37.0'
           - 'ruff==0.17.6'
           - 'setuptools>=82.0.1'
@@ -185,7 +185,7 @@ repos:
         args: [--config, .codespellrc]
 
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: 06a39750ec31860bb44f2acf67182c40016cd1e7  # frozen: v1.32.0
+    rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8  # frozen: v1.33.1
     hooks:
       - id: zizmor
         name: Check GitHub Actions with zizmor
@@ -301,8 +301,8 @@ repos:
         pass_filenames: false
         additional_dependencies:
           - deepmerge>=1.1.1
-          - jsonschema-rs>=0.61.2
-          - PyYAML>=6.0.3
+          - jsonschema-rs>=0.63.1
+          - PyYAML>=6.0.4
           - pyavd-utils-gen==0.0.14
           - referencing>=0.37.0
           - ruff==0.17.6
