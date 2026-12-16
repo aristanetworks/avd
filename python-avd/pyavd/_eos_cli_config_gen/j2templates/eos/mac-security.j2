@@ -20,7 +20,7 @@ mac security
       cipher {{ profile.cipher }}
 {%         endif %}
 {%         for connection_key in profile.connection_keys | arista.avd.natural_sort(sort_key='id') %}
-{%             set key_cli = "key " ~ connection_key.id ~ " 7 " ~ connection_key.encrypted_key | arista.avd.hide_passwords(hide_passwords) %}
+{%             set key_cli = "key " ~ connection_key.id ~ " " ~ connection_key.key_type | arista.avd.default("7") ~ " " ~ connection_key.encrypted_key | arista.avd.hide_passwords(hide_passwords) %}
 {%             if connection_key.fallback is arista.avd.defined(true) %}
 {%                 set key_cli = key_cli ~ " fallback" %}
 {%             endif %}

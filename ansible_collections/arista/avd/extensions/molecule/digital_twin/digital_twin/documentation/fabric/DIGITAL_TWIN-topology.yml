@@ -19,6 +19,10 @@ nodes:
 - digital-twin-cloudeos-no-mgmt:
     node_type: cloudeos
     version: 4.33.2F
+- digital-twin-default-dhcp-static-override:
+    node_type: veos
+    ip_addr: 192.0.2.11/24
+    version: 4.33.1.1F
 - digital-twin-default-interfaces-digital-twin-platform:
     node_type: veos
     ip_addr: 10.10.10.100/24
@@ -51,6 +55,10 @@ nodes:
     node_type: veos
     ip_addr: 192.168.0.5/32
     version: 4.33.1.1F
+- digital-twin-enforce-eapi-6:
+    node_type: veos
+    ip_addr: 192.168.0.11/32
+    version: 4.33.1.1F
 - digital-twin-enforce-ssh-1:
     node_type: veos
     ip_addr: 192.168.0.6/32
@@ -70,6 +78,14 @@ nodes:
 - digital-twin-enforce-ssh-5:
     node_type: veos
     ip_addr: 192.168.0.10/32
+    version: 4.33.1.1F
+- digital-twin-enforce-ssh-6:
+    node_type: veos
+    ip_addr: 192.168.0.8/32
+    version: 4.33.1.1F
+- digital-twin-enforce-ssh-7:
+    node_type: veos
+    ip_addr: 192.168.0.8/32
     version: 4.33.1.1F
 - digital-twin-ethernet-ports-1:
     node_type: veos
@@ -100,6 +116,7 @@ nodes:
     node_type: third-party
     ip_addr: 192.169.3.3/32
     version: byod
+    instance_type: xlarge
 - digital-twin-hardware-identity-custom-system-mac-tests-veos:
     node_type: veos
     ip_addr: 192.168.10.20/32

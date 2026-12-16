@@ -1,0 +1,55 @@
+---
+ipv4_acls:
+  - name: shared-ext-acl
+    entries:
+      - sequence: 10
+        action: permit
+        protocol: ip
+        source: any
+        destination: any
+
+ipv4_standard_acls:
+  - name: shared-std-acl
+    entries:
+      - sequence: 10
+        action: permit
+        source: any
+
+type: l2leaf
+
+l2leaf:
+  nodes:
+    - name: snmp-settings-vrf-catalog-acl-dedup
+      id: 45
+      mgmt_ip: 10.10.10.45/26
+
+avd_design_future:
+  sort_snmp_acls_and_local_interfaces_by_vrf: true
+  configure_snmp_settings_vrfs_ipv4_acl_from_catalog: true
+
+mgmt_interface_settings:
+  vrf: MGMT
+mgmt_gateway: 10.10.10.1
+
+snmp_settings:
+  vrfs:
+    # Two VRFs sharing the same catalog extended ACL - shared-ext-acl should be rendered only once in ip_access_lists.
+    - name: default
+      enable: true
+      ipv4_acl: shared-ext-acl
+    - name: use_mgmt_interface_vrf
+      enable: true
+      ipv4_acl: shared-ext-acl
+    # Two VRFs sharing the same standard ACL - shared-std-acl should be rendered only once in standard_access_lists.
+    - name: VRF1
+      enable: true
+      ipv4_standard_acl: shared-std-acl
+    - name: VRF2
+      enable: true
+      ipv4_standard_acl: shared-std-acl
+    - name: VRF3
+      ipv4_acl: missing-from-catalog
+    - name: VRF4
+      ipv4_standard_acl: missing-std-from-catalog
+    - name: VRF5
+      enable: true

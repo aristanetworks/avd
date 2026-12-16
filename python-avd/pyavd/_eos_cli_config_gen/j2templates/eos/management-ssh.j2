@@ -63,6 +63,11 @@ management ssh
 {%     elif management_ssh.enable is arista.avd.defined(true) %}
    no shutdown
 {%     endif %}
+{%     if management_ssh.login_timeout is arista.avd.defined(0) %}
+   no login timeout
+{%     elif management_ssh.login_timeout is arista.avd.defined %}
+   login timeout {{ management_ssh.login_timeout }}
+{%     endif %}
 {%     if management_ssh.log_level is arista.avd.defined %}
    log-level {{ management_ssh.log_level }}
 {%     endif %}

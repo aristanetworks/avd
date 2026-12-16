@@ -10,6 +10,7 @@ from unittest.mock import patch
 import pytest
 from ansible.parsing.dataloader import DataLoader
 from ansible.template import Templar
+from ansible_collections.arista.avd.plugins.plugin_utils.constants import ANSIBLE_ABOVE_2_19
 
 from pyavd._utils.avd_templar import AVDTemplar
 from pyavd._utils.template import template
@@ -29,7 +30,7 @@ def test_template(tmp_path: Path) -> None:
     loader = DataLoader()
     templar = Templar(loader)
     searchpath = [str(tmp_path)]
-    avd_templar = AVDTemplar(templar, loader, searchpath, ansible_above_2_19=True)
+    avd_templar = AVDTemplar(templar, loader, searchpath, ansible_above_2_19=ANSIBLE_ABOVE_2_19)
 
     result = template(str(file), {"my_var": 42}, avd_templar)
 
@@ -43,7 +44,7 @@ def test_template_materializes_non_dict_chainmap_layers(tmp_path: Path) -> None:
 
     loader = DataLoader()
     templar = Templar(loader)
-    avd_templar = AVDTemplar(templar, loader, [str(tmp_path)], ansible_above_2_19=True)
+    avd_templar = AVDTemplar(templar, loader, [str(tmp_path)], ansible_above_2_19=ANSIBLE_ABOVE_2_19)
     template_vars = ChainMap({}, UserDict({"my_var": 42}))
 
     result = template(str(file), template_vars, avd_templar)
@@ -57,18 +58,19 @@ def test_template_reuses_user_dict_data(tmp_path: Path) -> None:
     _ = file.write_text("{{ my_var }}")
     loader = DataLoader()
     templar = Templar(loader)
-    avd_templar = AVDTemplar(templar, loader, [str(tmp_path)], ansible_above_2_19=True)
+    avd_templar = AVDTemplar(templar, loader, [str(tmp_path)], ansible_above_2_19=ANSIBLE_ABOVE_2_19)
     mapping = UserDict({"my_var": 42})
     overrides = {}
     template_vars = ChainMap(overrides, mapping)
 
-    with patch.object(templar, "copy_with_new_env", wraps=templar.copy_with_new_env) as copy_with_new_env:
+    context_method = "copy_with_new_env" if ANSIBLE_ABOVE_2_19 else "set_temporary_context"
+    with patch.object(templar, context_method, wraps=getattr(templar, context_method)) as templar_context:
         assert template(str(file), template_vars, avd_templar) == 42
         mapping["my_var"] = 43
         assert template(str(file), template_vars, avd_templar) == 43
 
-    assert copy_with_new_env.call_count == 2
-    for call in copy_with_new_env.call_args_list:
+    assert templar_context.call_count == 2
+    for call in templar_context.call_args_list:
         assert call.kwargs["available_variables"].maps[0] is overrides
         assert call.kwargs["available_variables"].maps[1] is mapping.data
     assert template_vars.maps[1] is mapping
@@ -80,7 +82,7 @@ def test_template_materializes_other_mapping_types(tmp_path: Path) -> None:
     _ = file.write_text("{{ my_var }}")
     loader = DataLoader()
     templar = Templar(loader)
-    avd_templar = AVDTemplar(templar, loader, [str(tmp_path)], ansible_above_2_19=True)
+    avd_templar = AVDTemplar(templar, loader, [str(tmp_path)], ansible_above_2_19=ANSIBLE_ABOVE_2_19)
     template_vars = ChainMap({}, MappingProxyType({"my_var": 42}))
 
     assert template(str(file), template_vars, avd_templar) == 42

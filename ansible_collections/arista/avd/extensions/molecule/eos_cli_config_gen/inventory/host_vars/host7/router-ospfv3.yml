@@ -1,0 +1,9 @@
+---
+router_ospfv3:
+  router_id: 192.0.2.1
+  address_family_ipv4:
+    enabled: true
+  # Disabled IPv6 and its helper configuration must not render.
+  address_family_ipv6:
+    enabled: false
+    graceful_restart_helper: false

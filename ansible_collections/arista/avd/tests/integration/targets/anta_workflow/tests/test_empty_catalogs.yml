@@ -1,0 +1,53 @@
+---
+- name: Test empty user catalog directory
+  arista.avd.anta_workflow:
+    device_list: "{{ anta_test_devices }}"
+    avd_catalogs:
+      enabled: false
+    user_catalogs:
+      enabled: true
+      input_dir: "{{ actual_output_dir }}/empty_catalogs"
+    runner:
+      dry_run: "{{ item }}"
+  register: empty_catalog_results
+  delegate_to: localhost
+  check_mode: false
+  run_once: true
+  loop: [true, false]
+  loop_control:
+    label: "dry_run={{ item }}"
+
+- name: Validate existing empty-catalog early return
+  ansible.builtin.assert:
+    that:
+      - item is success
+      - not item.changed
+      - item.anta_tests_summary is not defined
+  loop: "{{ empty_catalog_results.results }}"
+  loop_control:
+    label: "dry_run={{ item.item }}"
+
+- name: Test empty user catalog directory with AVD catalogs enabled
+  arista.avd.anta_workflow:
+    device_list: [anta-leaf1]
+    avd_catalogs:
+      enabled: true
+      structured_config_dir: "{{ actual_output_dir }}/structured_configs"
+      filters:
+        - run_tests: [VerifyNTP]
+    user_catalogs:
+      enabled: true
+      input_dir: "{{ actual_output_dir }}/empty_catalogs"
+    runner:
+      dry_run: true
+  register: result
+  delegate_to: localhost
+  check_mode: false
+  run_once: true
+
+- name: Validate AVD catalogs still run when user catalog directory is empty
+  ansible.builtin.assert:
+    that:
+      - result is success
+      - result.anta_tests_summary.total_tests == 1
+      - result.anta_tests_summary.tests_unset == 1

@@ -3,6 +3,8 @@
 # that can be found in the LICENSE file.
 from __future__ import annotations
 
+import warnings
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from pyavd._utils.json_path_to_string import json_path_to_string
@@ -15,32 +17,90 @@ if TYPE_CHECKING:
 
 
 class AristaAvdError(Exception):
-    host: str | None
+    message: str
 
-    def __init__(self, message: str = "An Error has occurred in an arista.avd plugin", host: str | None = None) -> None:
-        self.host = host
+    def __init__(self, message: str = "An Error has occurred in an arista.avd plugin") -> None:
         self.message = message
+        # Temporary state for facts errors that have not migrated to AristaAvdHostError yet.
+        self._host_context_added = False
         super().__init__(self.message)
 
 
-class AristaAvdInvalidInputsError(AristaAvdError):
-    host: str | None
+class AristaAvdHostError(AristaAvdError):
+    host: str
 
-    def __init__(self, message: str, host: str | None = None) -> None:
-        super().__init__(message, host=host)
+    def __init__(self, message: str, *, host: str) -> None:
+        if not isinstance(host, str):
+            msg = "host must be a string"
+            raise TypeError(msg)
+        if not host:
+            msg = "host must not be empty"
+            raise ValueError(msg)
+        self.host = host
+        super().__init__(message)
+
+    def __str__(self) -> str:
+        return f"{self.message.removesuffix('.')} for host '{self.host}'."
+
+
+class AristaAvdInvalidInputsError(AristaAvdError):
+    def as_host_error(self, hostname: str) -> AristaAvdHostInvalidInputsError:
+        """Add host context without modifying this error or replacing an existing host."""
+        if isinstance(self, AristaAvdHostInvalidInputsError):
+            return self
+        return AristaAvdHostInvalidInputsError(self.message, host=hostname)
+
+
+class AristaAvdHostInvalidInputsError(AristaAvdInvalidInputsError, AristaAvdHostError):
+    """Invalid inputs attributed to a specific host."""
 
 
 class AristaAvdMissingVariableError(AristaAvdError):
     variable: str | None
-    host: str | None
 
-    def __init__(self, variable: str | None = None, host: str | None = None) -> None:
-        """Fact host message is used only if host is set as well."""
+    def __init__(self, variable: str | None = None) -> None:
+        super().__init__(self._init_variable(variable))
+
+    def _init_variable(self, variable: str | None) -> str:
+        """Store the missing variable and build its diagnostic."""
         self.variable = variable
+        return f"'{variable}' is required but was not found."
+
+    def as_host_error(self, hostname: str) -> AristaAvdHostMissingVariableError:
+        """Rebuild this error with a hostname, preserving the missing variable."""
+        if isinstance(self, AristaAvdHostMissingVariableError):
+            return self
+        return AristaAvdHostMissingVariableError(self.variable, host=hostname)
+
+
+class AristaAvdHostMissingVariableError(AristaAvdMissingVariableError, AristaAvdHostError):
+    def __init__(self, variable: str | None = None, *, host: str) -> None:  # pylint: disable=super-init-not-called
+        message = self._init_variable(variable)
+        AristaAvdHostError.__init__(self, message, host=host)
+
+
+class AristaAvdWarning(UserWarning):
+    """Inherit Python Warning class for AVD."""
+
+    def __init__(self, message: str, host: str | None = None) -> None:
+        self.message = message
         self.host = host
-        host_msg = f" for host '{host}'" if host else ""
-        message = f"'{variable}' is required but was not found{host_msg}."
-        super().__init__(message, host=host)
+        # Initialize the parent UserWarning class
+        super().__init__(self.message)
+
+    def __str__(self) -> str:
+        """Return the formatted string representation for the warning."""
+        if self.host:
+            return f"{self.message} for host '{self.host}'"
+        return self.message
+
+    @classmethod
+    def emit(cls, message: str, host: str | None = None, stacklevel: int = 2) -> None:
+        """Helper class method to raise/emit the warning directly."""
+        # Creating an instance triggers __init__
+        warning_instance = cls(message, host)
+        # Raising it via warnings.warn triggers __str__ under the hood
+        warnings.warn(warning_instance, category=cls, stacklevel=stacklevel)
 
 
 class AvdValidationError(AristaAvdError):
@@ -99,11 +159,46 @@ class AvdDeprecationWarning(AristaAvdError, DeprecationWarning):  # noqa: N818
 
 
 class AristaAvdDuplicateDataError(AristaAvdError):
-    def __init__(self, context: str, context_item_a: str, context_item_b: str, host: str | None = None) -> None:
-        self.message = (
-            f"Found duplicate objects with conflicting data while generating configuration for {context}. {context_item_a} conflicts with {context_item_b}."
-        )
-        super().__init__(self.message, host=host)
+    @dataclass(frozen=True, slots=True)
+    class _Details:
+        """Immutable context describing two conflicting objects."""
+
+        context: str
+        context_item_a: str
+        context_item_b: str
+
+    def __init__(self, context: str, context_item_a: str, context_item_b: str) -> None:
+        super().__init__(self._init_context(context, context_item_a, context_item_b))
+
+    def _init_context(self, context: str, context_item_a: str, context_item_b: str) -> str:
+        """Store the immutable duplicate details and build their diagnostic."""
+        self._details = self._Details(context, context_item_a, context_item_b)
+        return f"Found duplicate objects with conflicting data while generating configuration for {context}. {context_item_a} conflicts with {context_item_b}."
+
+    @property
+    def context(self) -> str:
+        return self._details.context
+
+    @property
+    def context_item_a(self) -> str:
+        return self._details.context_item_a
+
+    @property
+    def context_item_b(self) -> str:
+        return self._details.context_item_b
+
+    def as_host_error(self, hostname: str) -> AristaAvdHostDuplicateDataError:
+        """Rebuild this error with a hostname, preserving the original duplicate details."""
+        if isinstance(self, AristaAvdHostDuplicateDataError):
+            return self
+        return AristaAvdHostDuplicateDataError(self.context, self.context_item_a, self.context_item_b, host=hostname)
+
+
+class AristaAvdHostDuplicateDataError(AristaAvdDuplicateDataError, AristaAvdHostError):
+    def __init__(self, context: str, context_item_a: str, context_item_b: str, *, host: str) -> None:  # pylint: disable=super-init-not-called
+        message = self._init_context(context, context_item_a, context_item_b)
+        # Initialize the host branch directly so the duplicate details are not initialized twice.
+        AristaAvdHostError.__init__(self, message, host=host)
 
 
 class AristaAvdModelDeprecationWarning(DeprecationWarning):
@@ -113,3 +208,19 @@ class AristaAvdModelDeprecationWarning(DeprecationWarning):
     TODO: Not ideal with AvdDeprecationWarning already inheriting from AristaAvdError
           but this is our legacy we have to live with for now.
     """
+
+
+class AristaAvdFutureBehaviorWarning(FutureWarning):
+    """Warning for behavior that will change when a future-behavior knob becomes the default."""
+
+    def __init__(self, message: str, *, version: str | None = None) -> None:
+        self.message = message
+        self.version = version
+        super().__init__(message)
+
+    @property
+    def detailed_message(self) -> str:
+        """Return the warning message including the version where the configuration becomes unsupported."""
+        if self.version is None:
+            return self.message
+        return f"{self.message} This configuration will be rejected in AVD {self.version}."

@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdHostInvalidInputsError: 'servers[name=ROUTED_SERVER].adapters[0].mode: routed' is not supported on nodes with 'underlay_router: false' for host 'connected-endpoints-routed-unsupported-l2leaf'.

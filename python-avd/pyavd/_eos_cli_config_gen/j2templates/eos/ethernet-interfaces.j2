@@ -1296,9 +1296,9 @@ interface {{ ethernet_interface.name }}
 {%                             endif %}
 {%                             if actions[action].traffic_allow_access_list is arista.avd.defined %}
 {%                                 if actions[action].apply_alternate is arista.avd.defined(true) %}
-{%                                     set aaa_action_config = aaa_action_config ~ " else traffic allow access list " ~ actions[action].traffic_allow_access_list %}
+{%                                     set aaa_action_config = aaa_action_config ~ " else traffic allow access-list " ~ actions[action].traffic_allow_access_list %}
 {%                                 else %}
-{%                                     set aaa_action_config = aaa_action_config ~ " traffic allow access list " ~ actions[action].traffic_allow_access_list %}
+{%                                     set aaa_action_config = aaa_action_config ~ " traffic allow access-list " ~ actions[action].traffic_allow_access_list %}
 {%                                 endif %}
 {%                             endif %}
 {%                         endif %}
