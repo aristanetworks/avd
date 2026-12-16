@@ -129,7 +129,7 @@ repos:
         # use --group dev or some othergroup to avoid maintaining this here
         # as well.
         additional_dependencies:
-          - 'ansible-core>=2.16.0,<2.23.0'
+          - 'ansible-core>=2.16.0,<2.23.0,!=2.17.*,!=2.19.*'
           - 'anta>=1.11.0'
           - 'coverage[toml]==7.18.0'
           - 'deepmerge>=1.1.1'
@@ -202,12 +202,17 @@ repos:
         name: Extract requirements from pyavd/pyproject.toml to requirements.txt
         entry: pdm export -p python-avd -o ansible_collections/arista/avd/requirements.txt --without-hashes -G ansible-collection -G self --pyproject
         language: python
+        # The shallow checkout of the pinned commit can give PDM a fallback version.
+        env:
+          PDM_CHECK_UPDATE: "false"
         files: python-avd/pyproject.toml
         pass_filenames: false
       - id: pdm-export
         name: Extract requirements from pyavd/pyproject.toml to docs/avd-requirements.txt
         entry: pdm export -p python-avd -o docs/avd-requirements.txt --without-hashes -G ansible -G self --pyproject
         language: python
+        env:
+          PDM_CHECK_UPDATE: "false"
         files: python-avd/pyproject.toml
         pass_filenames: false
 
@@ -220,8 +225,8 @@ repos:
         language: python
         files: ^(ansible_collections/arista/avd/|tools/generate_collection_files\.py$)
         pass_filenames: false
-        # Let pip select a supported Ansible release compatible with the hook's Python.
-        additional_dependencies: ['ansible-core>=2.16.0,<2.23.0']
+        additional_dependencies:
+          - 'ansible-core>=2.16.0,<2.23.0,!=2.17.*,!=2.19.*'
 
       - id: docs-plugin-modules
         name: Build documentation for collection modules and action plugins.

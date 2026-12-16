@@ -85,7 +85,11 @@ class UtilsMixin(Protocol):
 
     @cached_property
     def _loopback_ipv4_pool(self: AvdIpAddressingProtocol) -> str:
-        return self.shared_utils.loopback_ipv4_pool
+        if not (pool := self.shared_utils.node_config.loopback_ipv4_pool):
+            msg = "loopback_ipv4_pool"
+            raise AristaAvdMissingVariableError(msg)
+
+        return pool
 
     @cached_property
     def _loopback_ipv4_offset(self: AvdIpAddressingProtocol) -> int:
