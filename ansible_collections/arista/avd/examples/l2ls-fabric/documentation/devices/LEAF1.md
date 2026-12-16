@@ -335,7 +335,7 @@ interface Ethernet3
    switchport access vlan 10
    switchport mode access
    switchport
-   spanning-tree portfast
+   spanning-tree portfast edge
 !
 interface Ethernet47
    description MLAG_LEAF2_Ethernet47

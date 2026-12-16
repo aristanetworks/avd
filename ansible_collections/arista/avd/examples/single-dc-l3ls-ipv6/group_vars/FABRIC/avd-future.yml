@@ -4,5 +4,3 @@ avd_design_future:
 
 eos_config_future:
   opt_in_through: "6.6.0"
-  # Optional per-setting opt-out. In EOS 4.33.2F or greater, the edge keyword spanning-tree portfast edge is preserved in the running-config.
-  render_spanning_tree_portfast_edge: false

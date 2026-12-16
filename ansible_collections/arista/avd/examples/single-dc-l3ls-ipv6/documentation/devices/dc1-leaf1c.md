@@ -302,7 +302,7 @@ interface Ethernet5
    switchport access vlan 11
    switchport mode access
    switchport
-   spanning-tree portfast
+   spanning-tree portfast edge
 ```
 
 ### Port-Channel Interfaces

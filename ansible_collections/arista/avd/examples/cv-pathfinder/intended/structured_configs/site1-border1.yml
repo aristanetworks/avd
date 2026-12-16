@@ -19,7 +19,6 @@ enable_password:
   disabled: true
 eos_config_future:
   opt_in_through: 6.6.0
-  render_spanning_tree_portfast_edge: false
 ethernet_interfaces:
 - name: Ethernet5
   description: MLAG_site1-border2_Ethernet5

@@ -12,7 +12,6 @@ enable_password:
   disabled: true
 eos_config_future:
   opt_in_through: 6.6.0
-  render_spanning_tree_portfast_edge: false
 ethernet_interfaces:
 - name: Ethernet47
   description: MLAG_LEAF4_Ethernet47

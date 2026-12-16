@@ -313,7 +313,7 @@ interface Ethernet1
    switchport mode trunk
    switchport
    flow tracker sampled FLOW-TRACKER
-   spanning-tree portfast
+   spanning-tree portfast edge
 ```
 
 ## Routing

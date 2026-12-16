@@ -338,7 +338,7 @@ interface Port-Channel5
    switchport mode trunk
    switchport
    mlag 5
-   spanning-tree portfast
+   spanning-tree portfast edge
 !
 interface Port-Channel8
    description L2_dc1-leaf1c_Port-Channel1
