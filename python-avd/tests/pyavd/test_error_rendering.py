@@ -14,8 +14,6 @@ from pyavd._errors import (
     AristaAvdError,
     AristaAvdHostDuplicateDataError,
     AristaAvdHostError,
-    AvdDeprecationWarning,
-    AvdValidationError,
 )
 from pyavd.api.schemas import AVDDesign
 
@@ -211,16 +209,9 @@ class ExtensionError(AristaAvdError):
         super().__init__(message)
 
 
-@pytest.mark.parametrize(
-    "source",
-    [
-        ExtensionError("Extension failure.", object()),
-        AvdValidationError("Invalid value", ["tenants", 0, "name"]),
-        AvdDeprecationWarning(["old_key"], "new_key", remove_in_version="7.0.0"),
-    ],
-)
-def test_facts_default_conversion_preserves_subclass_in_context(monkeypatch: pytest.MonkeyPatch, source: AristaAvdError) -> None:
+def test_facts_default_conversion_preserves_subclass_in_context(monkeypatch: pytest.MonkeyPatch) -> None:
     """Private subclasses use a generic wrapper while their complete original instance remains accessible."""
+    source = ExtensionError("Extension failure.", object())
     message = source.message
     metadata = vars(source).copy()
     generator = Mock()

@@ -13,6 +13,7 @@
         - rendered
         - converted
         - converted_generic
+        - converted_deprecation
         - empty
       loop_control:
         loop_var: probe_case
