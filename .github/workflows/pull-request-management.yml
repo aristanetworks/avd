@@ -39,7 +39,8 @@ jobs:
       - e2e_minimum_requirements
       - molecule_anta_runner
       - ansible_test_sanity
-      - ansible_test
+      - ansible_test_unit
+      - ansible_test_integration
       - upload_ansible_coverage
       - galaxy_importer
       - ansible_lint
@@ -538,8 +539,57 @@ jobs:
         run: |
           ansible-test sanity --color yes -v ${{ matrix.skip_test }}
 
-  ansible_test:
-    name: Run ansible-test unit and integration tests (${{ matrix.ansible_version }}, Python ${{ matrix.python_version }})
+  ansible_test_unit:
+    name: Run ansible-test unit tests (${{ matrix.ansible_version }}, Python ${{ matrix.python_version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ansible_version: latest_stable
+            pip_installation: "ansible-core>=2.22.0,<2.23.0"
+            python_version: "3.14"
+          - ansible_version: ansible_core_2_18
+            python_version: "3.12"
+            pip_installation: "ansible-core>=2.18.18,<2.19.0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python 3
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python_version }}
+      - name: Install pyavd and Ansible requirements
+        id: install
+        run: |
+          pip install "${{ matrix.pip_installation }}" "./python-avd[ansible-collection]" --upgrade
+      - name: Run ansible-test units
+        id: units
+        working-directory: ansible_collections/arista/avd
+        run: ansible-test units --python "${{ matrix.python_version }}" --coverage --requirements -vv
+      - name: Generate unit coverage reports
+        id: coverage
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.units.outcome != 'skipped' }}
+        working-directory: ansible_collections/arista/avd
+        env:
+          REPORT_SUFFIX: ${{ matrix.ansible_version }}-${{ matrix.python_version }}
+        run: |
+          set -euo pipefail
+          ansible-test coverage report --group-by command --show-missing
+          ansible-test coverage xml --group-by command
+          test -s tests/output/reports/coverage=units.xml
+          mv tests/output/reports/coverage=units.xml "./units-coverage-$REPORT_SUFFIX.xml"
+      - name: Upload coverage from ansible-test units
+        if: ${{ !cancelled() && steps.coverage.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ansible-test-units-coverage-${{ matrix.ansible_version }}-${{ matrix.python_version }}
+          if-no-files-found: error
+          path: ansible_collections/arista/avd/units-coverage-${{ matrix.ansible_version }}-${{ matrix.python_version }}.xml
+
+  ansible_test_integration:
+    name: Run ansible-test integration tests (${{ matrix.ansible_version }}, Python ${{ matrix.python_version }})
     runs-on: ubuntu-latest
     # build_collection prepares the external collection dependency cache.
     needs: [build_collection, file-changes]
@@ -552,9 +602,6 @@ jobs:
           - ansible_version: latest_stable
             pip_installation: "ansible-core>=2.22.0,<2.23.0"
             integration_args: ""
-          - ansible_version: latest_stable
-            python_version: "3.14"
-            run_units: true
           # Ansible 2.21 is the newest supported version for Python 3.12.
           - ansible_version: ansible_core_2_21
             python_version: "3.12"
@@ -573,7 +620,6 @@ jobs:
           - ansible_version: ansible_core_2_18
             python_version: "3.12"
             pip_installation: "ansible-core>=2.18.18,<2.19.0"
-            run_units: true
             # TODO: Remove this exclusion once AVDActionPlugin stores log warnings in result["warnings"] for ansible-core <2.19.
             integration_args: "--exclude eos_designs_documentation"
           # Preserve role compatibility coverage for Ansible Core 2.20.
@@ -598,14 +644,7 @@ jobs:
         id: install
         run: |
           pip install "${{ matrix.pip_installation }}" "./python-avd[ansible-collection]" --upgrade
-      - name: Run ansible-test units
-        id: units
-        if: matrix.run_units == true
-        working-directory: ansible_collections/arista/avd
-        run: ansible-test units --python "${{ matrix.python_version }}" --coverage --requirements -vv
       - name: Restore Ansible collection dependencies
-        id: cache
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.ansible/collections
@@ -613,39 +652,22 @@ jobs:
           fail-on-cache-miss: true
       - name: Run ansible-test integration
         id: integration
-        # A unit-test failure must not prevent integration tests from running.
-        if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.cache.outcome == 'success' }}
         working-directory: ansible_collections/arista/avd
         run: ansible-test integration --python "${{ matrix.python_version }}" --coverage --requirements -vv ${{ matrix.integration_args }}
-      - name: Generate separate unit and integration coverage reports
+      - name: Generate integration coverage reports
         id: coverage
-        if: ${{ !cancelled() && steps.install.outcome == 'success' && (steps.units.outcome != 'skipped' || steps.integration.outcome != 'skipped') }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.integration.outcome != 'skipped' }}
         working-directory: ansible_collections/arista/avd
         env:
-          RUN_UNITS: ${{ matrix.run_units }}
-          RUN_INTEGRATION: ${{ steps.integration.outcome != 'skipped' }}
           REPORT_SUFFIX: ${{ matrix.ansible_version }}-${{ matrix.python_version }}
         run: |
           set -euo pipefail
           ansible-test coverage report --group-by command --show-missing
           ansible-test coverage xml --group-by command
-          if [[ "$RUN_UNITS" == "true" ]]; then
-            test -s tests/output/reports/coverage=units.xml
-            mv tests/output/reports/coverage=units.xml "./units-coverage-$REPORT_SUFFIX.xml"
-          fi
-          if [[ "$RUN_INTEGRATION" == "true" ]]; then
-            test -s tests/output/reports/coverage=integration.xml
-            mv tests/output/reports/coverage=integration.xml "./integration-coverage-$REPORT_SUFFIX.xml"
-          fi
-      - name: Upload coverage from ansible-test units
-        if: ${{ !cancelled() && steps.coverage.outcome == 'success' && matrix.run_units == true }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ansible-test-units-coverage-${{ matrix.ansible_version }}-${{ matrix.python_version }}
-          if-no-files-found: error
-          path: ansible_collections/arista/avd/units-coverage-${{ matrix.ansible_version }}-${{ matrix.python_version }}.xml
+          test -s tests/output/reports/coverage=integration.xml
+          mv tests/output/reports/coverage=integration.xml "./integration-coverage-$REPORT_SUFFIX.xml"
       - name: Upload coverage from ansible-test integration
-        if: ${{ !cancelled() && steps.coverage.outcome == 'success' && steps.integration.outcome != 'skipped' }}
+        if: ${{ !cancelled() && steps.coverage.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ansible-test-integration-coverage-${{ matrix.ansible_version }}-${{ matrix.python_version }}
@@ -655,11 +677,12 @@ jobs:
   upload_ansible_coverage:
     name: Upload Ansible ${{ matrix.coverage_type }} coverage to Codecov
     runs-on: ubuntu-latest
-    needs: [ansible_test]
+    needs: [ansible_test_unit, ansible_test_integration]
     if: |
       !cancelled() &&
       github.repository == 'aristanetworks/avd' &&
-      needs.ansible_test.result == 'success'
+      needs.ansible_test_unit.result == 'success' &&
+      needs.ansible_test_integration.result == 'success'
     strategy:
       fail-fast: false
       matrix:
