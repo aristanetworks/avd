@@ -594,12 +594,12 @@ jobs:
           path: ansible_collections/arista/avd/units-coverage-${{ matrix.environment }}.xml
 
   ansible_test_integration:
-    name: Run ansible-test integration tests (${{ matrix.target }}, ${{ matrix.environment }})
+    name: Run ansible-test integration tests (${{ matrix.group }}, ${{ matrix.environment }})
     runs-on: ubuntu-latest
     # build_collection prepares the external collection dependency cache.
     needs: [build_collection, file-changes]
     env:
-      INTEGRATION_TARGET: ${{ matrix.target }}
+      INTEGRATION_ARGS: ${{ matrix.integration_args }}
     strategy:
       fail-fast: false
       matrix:
@@ -611,16 +611,12 @@ jobs:
           - first_stable-py3.11
           - ansible_core_2_18-py3.11
           - ansible_core_2_18-py3.12
-        target: ${{ fromJSON(needs.build_collection.outputs.integration_targets) }}
-        exclude:
-          # TODO: Remove once AVDActionPlugin returns log warnings on ansible-core <2.19.
-          - environment: first_stable-py3.11
-            target: eos_designs_documentation
-          - environment: ansible_core_2_18-py3.11
-            target: eos_designs_documentation
-          - environment: ansible_core_2_18-py3.12
-            target: eos_designs_documentation
+        group: [folders, remaining]
         include:
+          - group: folders
+            integration_args: build_output_folders_role
+          - group: remaining
+            integration_args: --exclude build_output_folders_role
           - environment: latest_stable-py3.13
             python_version: "3.13"
             pip_installation: >-
@@ -656,28 +652,28 @@ jobs:
             pip_installation: >-
               "ansible-core>=2.18.18,<2.19.0"
               "coverage==7.6.1"
+          # TODO: Remove once AVDActionPlugin returns log warnings on ansible-core <2.19.
+          - environment: first_stable-py3.11
+            group: remaining
+            integration_args: --exclude build_output_folders_role --exclude eos_designs_documentation
+          - environment: ansible_core_2_18-py3.11
+            group: remaining
+            integration_args: --exclude build_output_folders_role --exclude eos_designs_documentation
+          - environment: ansible_core_2_18-py3.12
+            group: remaining
+            integration_args: --exclude build_output_folders_role --exclude eos_designs_documentation
           # Preserve the limited role compatibility coverage for Ansible Core 2.20.
           - environment: ansible_core_2_20-py3.12
-            target: eos_designs_role
+            group: roles
+            integration_args: eos_designs_role
             python_version: "3.12"
             pip_installation: >-
               "ansible-core>=2.20.7,<2.21.0"
               "coverage==7.10.7"
           # Exercise the design action plugins and complete roles against the Ansible milestone branch.
           - environment: devel-py3.14
-            target: eos_designs_facts
-            python_version: "3.14"
-            pip_installation: >-
-              "ansible-core @ git+https://github.com/ansible/ansible.git@milestone"
-              "coverage==7.15.4"
-          - environment: devel-py3.14
-            target: eos_designs_structured_config
-            python_version: "3.14"
-            pip_installation: >-
-              "ansible-core @ git+https://github.com/ansible/ansible.git@milestone"
-              "coverage==7.15.4"
-          - environment: devel-py3.14
-            target: eos_designs_role
+            group: designs
+            integration_args: eos_designs_facts eos_designs_structured_config eos_designs_role
             python_version: "3.14"
             pip_installation: >-
               "ansible-core @ git+https://github.com/ansible/ansible.git@milestone"
@@ -704,13 +700,15 @@ jobs:
       - name: Run ansible-test integration
         id: integration
         working-directory: ansible_collections/arista/avd
-        run: ansible-test integration --python "${{ matrix.python_version }}" --local --coverage -vv "$INTEGRATION_TARGET"
+        run: |
+          read -r -a integration_args <<< "$INTEGRATION_ARGS"
+          ansible-test integration --python "${{ matrix.python_version }}" --local --coverage -vv "${integration_args[@]}"
       - name: Generate integration coverage reports
         id: coverage
         if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.integration.outcome != 'skipped' }}
         working-directory: ansible_collections/arista/avd
         env:
-          REPORT_SUFFIX: ${{ matrix.environment }}-${{ matrix.target }}
+          REPORT_SUFFIX: ${{ matrix.environment }}-${{ matrix.group }}
         run: |
           set -euo pipefail
           ansible-test coverage report --group-by command --show-missing
@@ -721,9 +719,9 @@ jobs:
         if: ${{ !cancelled() && steps.coverage.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ansible-test-integration-coverage-${{ matrix.environment }}-${{ matrix.target }}
+          name: ansible-test-integration-coverage-${{ matrix.environment }}-${{ matrix.group }}
           if-no-files-found: error
-          path: ansible_collections/arista/avd/integration-coverage-${{ matrix.environment }}-${{ matrix.target }}.xml
+          path: ansible_collections/arista/avd/integration-coverage-${{ matrix.environment }}-${{ matrix.group }}.xml
 
   upload_ansible_coverage:
     name: Upload Ansible ${{ matrix.coverage_type }} coverage to Codecov
@@ -800,7 +798,6 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       collection_cache_key: ${{ steps.collection_cache_key.outputs.value }}
-      integration_targets: ${{ steps.integration_targets.outputs.targets }}
     steps:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -812,13 +809,6 @@ jobs:
       - name: Install Python & Ansible requirements
         run: |
           pip install "ansible-core>=2.22.0,<2.23.0" --upgrade
-      - name: List Ansible integration targets
-        id: integration_targets
-        working-directory: ansible_collections/arista/avd
-        run: |
-          set -euo pipefail
-          targets=$(ansible-test integration --list-targets | jq -Rsc 'split("\n") | map(select(length > 0))')
-          echo "targets=$targets" >> "$GITHUB_OUTPUT"
       - name: Set Ansible collection cache key
         id: collection_cache_key
         env:
