@@ -1819,7 +1819,7 @@ $defs:
             description: |-
               Name of the OOB management interface settings profile to apply to this device.
               The profile must be defined under `mgmt_interface_settings_profiles`.
-              The selected profile settings will be merged over the global `mgmt_interface_settings`.
+              The selected profile settings will be merged over the general `mgmt_interface_settings`.
           ntp_settings_profile:
             documentation_options:
               table: node-type-common-configuration

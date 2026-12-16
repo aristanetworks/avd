@@ -7,7 +7,7 @@
 
     | Variable | Type | Required | Default | Value Restrictions | Description |
     | -------- | ---- | -------- | ------- | ------------------ | ----------- |
-    | [<samp>mgmt_interface_settings_profiles</samp>](## "mgmt_interface_settings_profiles") | List, items: Dictionary |  |  |  | OOB management interface settings profiles selected with `mgmt_interface_settings_profile`.<br>Profiles inherit unset settings from their parent profile and the global `mgmt_interface_settings`. |
+    | [<samp>mgmt_interface_settings_profiles</samp>](## "mgmt_interface_settings_profiles") | List, items: Dictionary |  |  |  | OOB management interface settings profiles selected with `mgmt_interface_settings_profile`.<br>Profiles inherit unset settings from their parent profile and the general `mgmt_interface_settings`. |
     | [<samp>&nbsp;&nbsp;-&nbsp;profile</samp>](## "mgmt_interface_settings_profiles.[].profile") | String | Required, Unique |  | Min Length: 1 | Management interface settings profile name. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;parent_profile</samp>](## "mgmt_interface_settings_profiles.[].parent_profile") | String |  |  | Min Length: 1 | Inherit settings from a parent profile defined under `mgmt_interface_settings_profiles`.<br>The settings from this profile override settings inherited from the parent profile. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;description</samp>](## "mgmt_interface_settings_profiles.[].description") | String |  | `OOB_MANAGEMENT` |  | Interface description configured on the management interface. |
@@ -30,7 +30,7 @@
 
     ```yaml
     # OOB management interface settings profiles selected with `mgmt_interface_settings_profile`.
-    # Profiles inherit unset settings from their parent profile and the global `mgmt_interface_settings`.
+    # Profiles inherit unset settings from their parent profile and the general `mgmt_interface_settings`.
     mgmt_interface_settings_profiles:
 
         # Management interface settings profile name.

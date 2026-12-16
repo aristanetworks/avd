@@ -5280,7 +5280,7 @@ keys:
     primary_key: profile
     description: 'OOB management interface settings profiles selected with `mgmt_interface_settings_profile`.
 
-      Profiles inherit unset settings from their parent profile and the global `mgmt_interface_settings`.'
+      Profiles inherit unset settings from their parent profile and the general `mgmt_interface_settings`.'
     items:
       documentation_options:
         table: management-interface-settings-profiles
@@ -16244,7 +16244,7 @@ $defs:
 
               The profile must be defined under `mgmt_interface_settings_profiles`.
 
-              The selected profile settings will be merged over the global `mgmt_interface_settings`.'
+              The selected profile settings will be merged over the general `mgmt_interface_settings`.'
           ntp_settings_profile:
             documentation_options:
               table: node-type-common-configuration

@@ -14573,7 +14573,7 @@ class EosDesigns(EosDesignsRootModel):
         The profile must be
         defined under `mgmt_interface_settings_profiles`.
         The selected profile settings will be merged over
-        the global `mgmt_interface_settings`.
+        the general `mgmt_interface_settings`.
         """
         ntp_settings_profile: str | None
         """
@@ -15474,7 +15474,7 @@ class EosDesigns(EosDesignsRootModel):
                        The profile must be
                        defined under `mgmt_interface_settings_profiles`.
                        The selected profile settings will be merged over
-                       the global `mgmt_interface_settings`.
+                       the general `mgmt_interface_settings`.
                     ntp_settings_profile:
                        Name of the NTP settings profile to apply to this device.
                        The profile must be defined under
@@ -20504,7 +20504,7 @@ class EosDesigns(EosDesignsRootModel):
         The profile must be
         defined under `mgmt_interface_settings_profiles`.
         The selected profile settings will be merged over
-        the global `mgmt_interface_settings`.
+        the general `mgmt_interface_settings`.
         """
         ntp_settings_profile: str | None
         """
@@ -21413,7 +21413,7 @@ class EosDesigns(EosDesignsRootModel):
                        The profile must be
                        defined under `mgmt_interface_settings_profiles`.
                        The selected profile settings will be merged over
-                       the global `mgmt_interface_settings`.
+                       the general `mgmt_interface_settings`.
                     ntp_settings_profile:
                        Name of the NTP settings profile to apply to this device.
                        The profile must be defined under
@@ -66022,7 +66022,7 @@ class EosDesigns(EosDesignsRootModel):
                     The profile must be
                     defined under `mgmt_interface_settings_profiles`.
                     The selected profile settings will be merged over
-                    the global `mgmt_interface_settings`.
+                    the general `mgmt_interface_settings`.
                     """
                     ntp_settings_profile: str | None
                     """
@@ -66902,7 +66902,7 @@ class EosDesigns(EosDesignsRootModel):
                                    The profile must be
                                    defined under `mgmt_interface_settings_profiles`.
                                    The selected profile settings will be merged over
-                                   the global `mgmt_interface_settings`.
+                                   the general `mgmt_interface_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -71933,7 +71933,7 @@ class EosDesigns(EosDesignsRootModel):
                         The profile must be
                         defined under `mgmt_interface_settings_profiles`.
                         The selected profile settings will be merged over
-                        the global `mgmt_interface_settings`.
+                        the general `mgmt_interface_settings`.
                         """
                         ntp_settings_profile: str | None
                         """
@@ -72822,7 +72822,7 @@ class EosDesigns(EosDesignsRootModel):
                                        The profile must be
                                        defined under `mgmt_interface_settings_profiles`.
                                        The selected profile settings will be merged over
-                                       the global `mgmt_interface_settings`.
+                                       the general `mgmt_interface_settings`.
                                     ntp_settings_profile:
                                        Name of the NTP settings profile to apply to this device.
                                        The profile must be defined under
@@ -77772,7 +77772,7 @@ class EosDesigns(EosDesignsRootModel):
                     The profile must be
                     defined under `mgmt_interface_settings_profiles`.
                     The selected profile settings will be merged over
-                    the global `mgmt_interface_settings`.
+                    the general `mgmt_interface_settings`.
                     """
                     ntp_settings_profile: str | None
                     """
@@ -78663,7 +78663,7 @@ class EosDesigns(EosDesignsRootModel):
                                    The profile must be
                                    defined under `mgmt_interface_settings_profiles`.
                                    The selected profile settings will be merged over
-                                   the global `mgmt_interface_settings`.
+                                   the general `mgmt_interface_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -83685,7 +83685,7 @@ class EosDesigns(EosDesignsRootModel):
                     The profile must be
                     defined under `mgmt_interface_settings_profiles`.
                     The selected profile settings will be merged over
-                    the global `mgmt_interface_settings`.
+                    the general `mgmt_interface_settings`.
                     """
                     ntp_settings_profile: str | None
                     """
@@ -84574,7 +84574,7 @@ class EosDesigns(EosDesignsRootModel):
                                    The profile must be
                                    defined under `mgmt_interface_settings_profiles`.
                                    The selected profile settings will be merged over
-                                   the global `mgmt_interface_settings`.
+                                   the general `mgmt_interface_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -106067,7 +106067,7 @@ class EosDesigns(EosDesignsRootModel):
                     The profile must be
                     defined under `mgmt_interface_settings_profiles`.
                     The selected profile settings will be merged over
-                    the global `mgmt_interface_settings`.
+                    the general `mgmt_interface_settings`.
                     """
                     ntp_settings_profile: str | None
                     """
@@ -106947,7 +106947,7 @@ class EosDesigns(EosDesignsRootModel):
                                    The profile must be
                                    defined under `mgmt_interface_settings_profiles`.
                                    The selected profile settings will be merged over
-                                   the global `mgmt_interface_settings`.
+                                   the general `mgmt_interface_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -111978,7 +111978,7 @@ class EosDesigns(EosDesignsRootModel):
                         The profile must be
                         defined under `mgmt_interface_settings_profiles`.
                         The selected profile settings will be merged over
-                        the global `mgmt_interface_settings`.
+                        the general `mgmt_interface_settings`.
                         """
                         ntp_settings_profile: str | None
                         """
@@ -112867,7 +112867,7 @@ class EosDesigns(EosDesignsRootModel):
                                        The profile must be
                                        defined under `mgmt_interface_settings_profiles`.
                                        The selected profile settings will be merged over
-                                       the global `mgmt_interface_settings`.
+                                       the general `mgmt_interface_settings`.
                                     ntp_settings_profile:
                                        Name of the NTP settings profile to apply to this device.
                                        The profile must be defined under
@@ -117817,7 +117817,7 @@ class EosDesigns(EosDesignsRootModel):
                     The profile must be
                     defined under `mgmt_interface_settings_profiles`.
                     The selected profile settings will be merged over
-                    the global `mgmt_interface_settings`.
+                    the general `mgmt_interface_settings`.
                     """
                     ntp_settings_profile: str | None
                     """
@@ -118708,7 +118708,7 @@ class EosDesigns(EosDesignsRootModel):
                                    The profile must be
                                    defined under `mgmt_interface_settings_profiles`.
                                    The selected profile settings will be merged over
-                                   the global `mgmt_interface_settings`.
+                                   the general `mgmt_interface_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -123730,7 +123730,7 @@ class EosDesigns(EosDesignsRootModel):
                     The profile must be
                     defined under `mgmt_interface_settings_profiles`.
                     The selected profile settings will be merged over
-                    the global `mgmt_interface_settings`.
+                    the general `mgmt_interface_settings`.
                     """
                     ntp_settings_profile: str | None
                     """
@@ -124619,7 +124619,7 @@ class EosDesigns(EosDesignsRootModel):
                                    The profile must be
                                    defined under `mgmt_interface_settings_profiles`.
                                    The selected profile settings will be merged over
-                                   the global `mgmt_interface_settings`.
+                                   the general `mgmt_interface_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -127397,10 +127397,9 @@ class EosDesigns(EosDesignsRootModel):
     """
     OOB management interface settings profiles selected with `mgmt_interface_settings_profile`.
     Profiles
-    inherit unset settings from their parent profile and the global `mgmt_interface_settings`.
-
-    Subclass
-    of AvdIndexedList with `MgmtInterfaceSettingsProfilesItem` items. Primary key is `profile` (`str`).
+    inherit unset settings from their parent profile and the general `mgmt_interface_settings`.
+    Subclass of AvdIndexedList with `MgmtInterfaceSettingsProfilesItem` items. Primary key is `profile`
+    (`str`).
     """
     mgmt_interface_vrf: str
     """
@@ -129678,10 +129677,9 @@ class EosDesigns(EosDesignsRootModel):
                 mgmt_interface_settings_profiles:
                    OOB management interface settings profiles selected with `mgmt_interface_settings_profile`.
                    Profiles
-                   inherit unset settings from their parent profile and the global `mgmt_interface_settings`.
-
-                   Subclass
-                   of AvdIndexedList with `MgmtInterfaceSettingsProfilesItem` items. Primary key is `profile` (`str`).
+                   inherit unset settings from their parent profile and the general `mgmt_interface_settings`.
+                   Subclass of AvdIndexedList with `MgmtInterfaceSettingsProfilesItem` items. Primary key is `profile`
+                   (`str`).
                 mgmt_interface_vrf: OOB Management VRF.
                 mgmt_vrf_routing: Configure IP routing for the OOB Management VRF.
                 mlag_bgp_peer_description:
