@@ -248,7 +248,7 @@ class MiscMixin(Protocol):
         """Get one IPv6 ACL from the catalog without applying field substitution."""
         if (ipv6_acl := self.inputs.ipv6_acls.get(name, None)) is None:
             msg = f"ipv6_acls[name={name}]"
-            raise AristaAvdMissingVariableError(msg, host=self.hostname)
+            raise AristaAvdHostMissingVariableError(msg, host=self.hostname)
 
         for index, entry in enumerate(ipv6_acl.entries):
             if entry._get("remark"):
@@ -256,14 +256,15 @@ class MiscMixin(Protocol):
             for field in ("source", "destination"):
                 if not (field_value := entry._get(field)):
                     msg = f"ipv6_acls[name={name}].entries[{index}].{field}"
-                    raise AristaAvdMissingVariableError(msg, host=self.hostname)
+                    raise AristaAvdHostMissingVariableError(msg, host=self.hostname)
+                # TODO: AVD 7.0.0 - Remove deprecated "interface_ip" token below.
                 if field_value in ("interface_ipv6", "peer_ipv6", "interface_ip"):
                     msg = (
                         f"Field substitution of the value '{field_value}' defined under "
                         f"'ipv6_acls[name={name}].entries[{index}].{field}' "
-                        f"is not supported for reference '{context}' for host '{self.hostname}'."
+                        f"is not supported for reference '{context}'."
                     )
-                    raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+                    raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
 
         return ipv6_acl
 
