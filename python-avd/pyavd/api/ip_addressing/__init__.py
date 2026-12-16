@@ -336,7 +336,9 @@ class AvdIpAddressingProtocol(UtilsMixin, AvdFactsProtocol, Protocol):
         try:
             vtep_loopback_ipv4_pool = self._vtep_loopback_ipv4_pool
         except AristaAvdMissingVariableError as e:
-            msg = "vtep_loopback_ipv4_pool is not set to get IP address for VTEP for MLAG Leaf"
+            if e.variable != "vtep_loopback_ipv4_pool":
+                raise
+            msg = "Cannot determine vtep_ip for MLAG leaf: configure 'vtep_loopback_ipv4_pool' or set 'vtep_loopback_ipv4_address' explicitly."
             raise AristaAvdInvalidInputsError(msg) from e
 
         if template_path := self.shared_utils.node_type_key_data.ip_addressing.vtep_ip_mlag:
