@@ -71,7 +71,7 @@ class MiscMixin(Protocol):
         # Check if pool manager is activated.
         if self.inputs.fabric_numbering.node_id.algorithm == "pool_manager":
             if not isinstance(self.pool_manager, PoolManager):
-                msg = "'fabric_numbering.id.algorithm' is set to 'pool_manager' but no PoolManager instance is available."
+                msg = "'fabric_numbering.node_id.algorithm' is set to 'pool_manager' but no PoolManager instance is available."
                 raise AristaAvdError(msg)
 
             node_id = self.node_config.id

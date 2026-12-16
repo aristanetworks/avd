@@ -123,7 +123,7 @@ class RegisteringPoolManager(PoolManager):
         any_changes = False
         for collections in self._pool_collections.values():
             changes = [collection.save_updates(dumper_cls, prune_stale_assignments=False) for collection in collections.values()]
-            any_changes = any_changes or any(changes)
+            any_changes = any_changes or any(changes)  # NOSONAR
         return any_changes
 
     def begin_registration(self) -> None:
