@@ -669,7 +669,7 @@ jobs:
             pip_installation: >-
               "ansible-core>=2.20.7,<2.21.0"
               "coverage==7.10.7"
-            integration_args: eos_designs_role
+            integration_args: "eos_designs_role"
           # Exercise the design action plugins and complete roles against the Ansible milestone branch.
           - environment: devel-py3.14
             group: designs
@@ -677,7 +677,7 @@ jobs:
             pip_installation: >-
               "ansible-core @ git+https://github.com/ansible/ansible.git@milestone"
               "coverage==7.15.4"
-            integration_args: eos_designs_facts eos_designs_structured_config eos_designs_role
+            integration_args: "eos_designs_facts eos_designs_structured_config eos_designs_role"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
