@@ -542,8 +542,6 @@ jobs:
   ansible_test_unit:
     name: Run ansible-test unit tests (${{ matrix.environment }})
     runs-on: ubuntu-latest
-    env:
-      VIRTUAL_ENV: ${{ github.workspace }}/.venv
     strategy:
       fail-fast: false
       matrix:
@@ -566,18 +564,15 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python_version }}
-      - name: Create virtual environment
-        run: |
-          uv venv --python "${{ matrix.python_version }}" "$VIRTUAL_ENV"
-          echo "$VIRTUAL_ENV/bin" >> "$GITHUB_PATH"
+          activate-environment: true
       - name: Install pyavd and Ansible requirements
         id: install
         run: |
-          uv pip install --python "$VIRTUAL_ENV/bin/python" ${{ matrix.pip_installation }} "./python-avd[ansible-collection]" mock pytest pytest-mock pytest-xdist --upgrade
+          uv pip install ${{ matrix.pip_installation }} "./python-avd[ansible-collection]" mock pytest pytest-mock pytest-xdist --upgrade
       - name: Run ansible-test units
         id: units
         working-directory: ansible_collections/arista/avd
-        run: ansible-test units --local --python "${{ matrix.python_version }}" --python-interpreter "$VIRTUAL_ENV/bin/python" --coverage -vv
+        run: ansible-test units --python "${{ matrix.python_version }}" --local --coverage -vv
       - name: Generate unit coverage reports
         id: coverage
         if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.units.outcome != 'skipped' }}
@@ -604,7 +599,6 @@ jobs:
     # build_collection prepares the external collection dependency cache.
     needs: [build_collection, file-changes]
     env:
-      VIRTUAL_ENV: ${{ github.workspace }}/.venv
       INTEGRATION_TARGET: ${{ matrix.target }}
     strategy:
       fail-fast: false
@@ -696,14 +690,11 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python_version }}
-      - name: Create virtual environment
-        run: |
-          uv venv --python "${{ matrix.python_version }}" "$VIRTUAL_ENV"
-          echo "$VIRTUAL_ENV/bin" >> "$GITHUB_PATH"
+          activate-environment: true
       - name: Install pyavd and Ansible requirements
         id: install
         run: |
-          uv pip install --python "$VIRTUAL_ENV/bin/python" ${{ matrix.pip_installation }} "./python-avd[ansible-collection]" --upgrade
+          uv pip install ${{ matrix.pip_installation }} "./python-avd[ansible-collection]" --upgrade
       - name: Restore Ansible collection dependencies
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -713,7 +704,7 @@ jobs:
       - name: Run ansible-test integration
         id: integration
         working-directory: ansible_collections/arista/avd
-        run: ansible-test integration --local --python "${{ matrix.python_version }}" --python-interpreter "$VIRTUAL_ENV/bin/python" --coverage -vv "$INTEGRATION_TARGET"
+        run: ansible-test integration --python "${{ matrix.python_version }}" --local --coverage -vv "$INTEGRATION_TARGET"
       - name: Generate integration coverage reports
         id: coverage
         if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.integration.outcome != 'skipped' }}
