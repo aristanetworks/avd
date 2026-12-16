@@ -133,11 +133,10 @@ class AvdDeprecationWarning(AristaAvdError, DeprecationWarning):  # noqa: N818
             messages.append(f"The input data model '{self.path}' was removed.")
         elif conflict and new_key:
             self.new_key_path = ".".join(item for item in [json_path_to_string(key[:-1]), new_key] if item)
-            messages.append(
-                f"The input data model '{self.path}' is deprecated and cannot be used in conjunction with the new data model '{self.new_key_path}'."
-            )
+            message = f"The input data model '{self.path}' is deprecated and cannot be used in conjunction with the new data model '{self.new_key_path}'"
             if conflict_context:
-                messages.append(conflict_context)
+                message = f"{message} {conflict_context}"
+            messages.append(f"{message}.")
         else:
             messages.append(f"The input data model '{self.path}' is deprecated.")
 

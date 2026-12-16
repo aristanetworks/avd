@@ -62,26 +62,20 @@ class ProfiledDataMixin(Protocol):
         )
 
         # The schema checks conflicts with the global settings. Check the selected profile after inheritance is resolved.
-        conflicts = [
-            (legacy_key, f"mgmt_interface_settings.{settings_key}")
-            for legacy_key, settings_key in (
-                ("mgmt_interface", "interface"),
-                ("mgmt_interface_description", "description"),
-                ("mgmt_interface_vrf", "vrf"),
-                ("mgmt_vrf_routing", "vrf_routing"),
-            )
-            if self.inputs._get(legacy_key) is not None and settings._get(settings_key) is not None
-        ]
-        if conflicts:
-            (legacy_key, new_key), *remaining = conflicts
-            context = [f"The deprecated input '{old}' also conflicts with '{new}'." for old, new in remaining]
-            context.append(f"The selected management interface settings profile is '{profile_name}'.")
-            raise AvdDeprecationWarning(
-                key=[legacy_key],
-                new_key=new_key,
-                conflict=True,
-                conflict_context=" ".join(context),
-            )
+        # TODO: Report all profile conflicts during two-stage input validation.
+        for legacy_key, settings_key in (
+            ("mgmt_interface", "interface"),
+            ("mgmt_interface_description", "description"),
+            ("mgmt_interface_vrf", "vrf"),
+            ("mgmt_vrf_routing", "vrf_routing"),
+        ):
+            if self.inputs._get(legacy_key) is not None and settings._get(settings_key) is not None:
+                raise AvdDeprecationWarning(
+                    key=[legacy_key],
+                    new_key=f"mgmt_interface_settings.{settings_key}",
+                    conflict=True,
+                    conflict_context=f"which is set via the profile '{profile_name}'",
+                )
 
         return settings
 
