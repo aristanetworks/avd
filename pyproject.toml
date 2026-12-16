@@ -8,7 +8,7 @@ requires-python = ">=3.11"
 # pyavd minimal requirements when running from source
 dev = [
     "netaddr>=0.7.19",
-    "pyavd-utils==0.0.14",
+    "pyavd-utils==0.0.15",
     "python-socks[asyncio]>=2.7.2",
     {include-group = "schema-tools"},
     # dev requirements"
@@ -68,7 +68,7 @@ pytest = [
 ]
 schema-tools = [
     "jsonschema-rs>=0.46.0",
-    "pyavd-utils-gen==0.0.14",
+    "pyavd-utils-gen==0.0.15",
     "deepmerge>=1.1.0",
     "pyyaml>=6.0.0",
     "pyyaml>=6.0.4; python_version >= '3.15'",
@@ -85,6 +85,10 @@ required-version = ">=0.9.17"
 # Apply a seven-day cutoff to each distribution's upload time, including transitive dependencies.
 # Renovate's release-age check instead uses the version's earliest upload.
 exclude-newer = "7 days"
+
+[tool.uv.exclude-newer-package]
+pyavd-utils = "0 days"
+pyavd-utils-gen = "0 days"
 
 [tool.uv.workspace]
 members = ["python-avd"]
