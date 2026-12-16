@@ -540,40 +540,44 @@ jobs:
           ansible-test sanity --color yes -v ${{ matrix.skip_test }}
 
   ansible_test_unit:
-    name: Run ansible-test unit tests (${{ matrix.ansible_version }}, Python ${{ matrix.python_version }})
+    name: Run ansible-test unit tests (${{ matrix.environment }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         include:
-          - ansible_version: latest_stable
-            pip_installation: "ansible-core>=2.22.0,<2.23.0"
+          - environment: latest_stable-py3.14
+            pip_installation: >-
+              "ansible-core>=2.22.0,<2.23.0"
+              "coverage==7.15.4"
             python_version: "3.14"
-          - ansible_version: ansible_core_2_18
+          - environment: ansible_core_2_18-py3.12
             python_version: "3.12"
-            pip_installation: "ansible-core>=2.18.18,<2.19.0"
+            pip_installation: >-
+              "ansible-core>=2.18.18,<2.19.0"
+              "coverage==7.6.1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up Python 3
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Set up uv and Python
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python_version }}
       - name: Install pyavd and Ansible requirements
         id: install
         run: |
-          pip install "${{ matrix.pip_installation }}" "./python-avd[ansible-collection]" --upgrade
+          uv pip install --system ${{ matrix.pip_installation }} "./python-avd[ansible-collection]" mock pytest pytest-mock pytest-xdist --upgrade
       - name: Run ansible-test units
         id: units
         working-directory: ansible_collections/arista/avd
-        run: ansible-test units --python "${{ matrix.python_version }}" --coverage --requirements -vv
+        run: ansible-test units --local --python "${{ matrix.python_version }}" --coverage -vv
       - name: Generate unit coverage reports
         id: coverage
         if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.units.outcome != 'skipped' }}
         working-directory: ansible_collections/arista/avd
         env:
-          REPORT_SUFFIX: ${{ matrix.ansible_version }}-${{ matrix.python_version }}
+          REPORT_SUFFIX: ${{ matrix.environment }}
         run: |
           set -euo pipefail
           ansible-test coverage report --group-by command --show-missing
@@ -584,66 +588,111 @@ jobs:
         if: ${{ !cancelled() && steps.coverage.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ansible-test-units-coverage-${{ matrix.ansible_version }}-${{ matrix.python_version }}
+          name: ansible-test-units-coverage-${{ matrix.environment }}
           if-no-files-found: error
-          path: ansible_collections/arista/avd/units-coverage-${{ matrix.ansible_version }}-${{ matrix.python_version }}.xml
+          path: ansible_collections/arista/avd/units-coverage-${{ matrix.environment }}.xml
 
   ansible_test_integration:
-    name: Run ansible-test integration tests (${{ matrix.ansible_version }}, Python ${{ matrix.python_version }})
+    name: Run ansible-test integration tests (${{ matrix.target }}, ${{ matrix.environment }})
     runs-on: ubuntu-latest
     # build_collection prepares the external collection dependency cache.
     needs: [build_collection, file-changes]
+    env:
+      INTEGRATION_TARGET: ${{ matrix.target }}
     strategy:
       fail-fast: false
       matrix:
-        ansible_version: [latest_stable]
-        python_version: ["3.13", "3.14", "3.15"]
+        environment:
+          - latest_stable-py3.13
+          - latest_stable-py3.14
+          - latest_stable-py3.15
+          - ansible_core_2_21-py3.12
+          - first_stable-py3.11
+          - ansible_core_2_18-py3.11
+          - ansible_core_2_18-py3.12
+        target: ${{ fromJSON(needs.build_collection.outputs.integration_targets) }}
+        exclude:
+          # TODO: Remove once AVDActionPlugin returns log warnings on ansible-core <2.19.
+          - environment: first_stable-py3.11
+            target: eos_designs_documentation
+          - environment: ansible_core_2_18-py3.11
+            target: eos_designs_documentation
+          - environment: ansible_core_2_18-py3.12
+            target: eos_designs_documentation
         include:
-          - ansible_version: latest_stable
-            pip_installation: "ansible-core>=2.22.0,<2.23.0"
-            integration_args: ""
-          # Ansible 2.21 is the newest supported version for Python 3.12.
-          - ansible_version: ansible_core_2_21
-            python_version: "3.12"
-            pip_installation: "ansible-core>=2.21.1,<2.22.0"
-            integration_args: ""
-          # Exercise the minimum Python version with a patched controller from the oldest supported series.
-          - ansible_version: first_stable
-            python_version: "3.11"
-            pip_installation: "ansible-core>=2.16.19,<2.17.0"
-            # Log warnings are not returned in result["warnings"] on ansible-core <2.19.
-            integration_args: "--exclude eos_designs_documentation"
-          - ansible_version: ansible_core_2_18
-            python_version: "3.11"
-            pip_installation: "ansible-core>=2.18.18,<2.19.0"
-            integration_args: "--exclude eos_designs_documentation"
-          - ansible_version: ansible_core_2_18
-            python_version: "3.12"
-            pip_installation: "ansible-core>=2.18.18,<2.19.0"
-            # TODO: Remove this exclusion once AVDActionPlugin stores log warnings in result["warnings"] for ansible-core <2.19.
-            integration_args: "--exclude eos_designs_documentation"
-          # Preserve role compatibility coverage for Ansible Core 2.20.
-          - ansible_version: ansible_core_2_20
-            python_version: "3.12"
-            pip_installation: "ansible-core>=2.20.7,<2.21.0"
-            integration_args: "eos_designs_role"
-          # Exercise the design action plugins and complete roles against the Ansible milestone branch.
-          - ansible_version: devel
+          - environment: latest_stable-py3.13
+            python_version: "3.13"
+            pip_installation: >-
+              "ansible-core>=2.22.0,<2.23.0"
+              "coverage==7.15.4"
+          - environment: latest_stable-py3.14
             python_version: "3.14"
-            pip_installation: "ansible-core @ git+https://github.com/ansible/ansible.git@milestone"
-            integration_args: "eos_designs_facts eos_designs_structured_config eos_designs_role"
+            pip_installation: >-
+              "ansible-core>=2.22.0,<2.23.0"
+              "coverage==7.15.4"
+          - environment: latest_stable-py3.15
+            python_version: "3.15"
+            pip_installation: >-
+              "ansible-core>=2.22.0,<2.23.0"
+              "coverage==7.15.4"
+          - environment: ansible_core_2_21-py3.12
+            python_version: "3.12"
+            pip_installation: >-
+              "ansible-core>=2.21.1,<2.22.0"
+              "coverage==7.10.7"
+          - environment: first_stable-py3.11
+            python_version: "3.11"
+            pip_installation: >-
+              "ansible-core>=2.16.19,<2.17.0"
+              "coverage==7.3.2"
+          - environment: ansible_core_2_18-py3.11
+            python_version: "3.11"
+            pip_installation: >-
+              "ansible-core>=2.18.18,<2.19.0"
+              "coverage==7.6.1"
+          - environment: ansible_core_2_18-py3.12
+            python_version: "3.12"
+            pip_installation: >-
+              "ansible-core>=2.18.18,<2.19.0"
+              "coverage==7.6.1"
+          # Preserve the limited role compatibility coverage for Ansible Core 2.20.
+          - environment: ansible_core_2_20-py3.12
+            target: eos_designs_role
+            python_version: "3.12"
+            pip_installation: >-
+              "ansible-core>=2.20.7,<2.21.0"
+              "coverage==7.10.7"
+          # Exercise the design action plugins and complete roles against the Ansible milestone branch.
+          - environment: devel-py3.14
+            target: eos_designs_facts
+            python_version: "3.14"
+            pip_installation: >-
+              "ansible-core @ git+https://github.com/ansible/ansible.git@milestone"
+              "coverage==7.15.4"
+          - environment: devel-py3.14
+            target: eos_designs_structured_config
+            python_version: "3.14"
+            pip_installation: >-
+              "ansible-core @ git+https://github.com/ansible/ansible.git@milestone"
+              "coverage==7.15.4"
+          - environment: devel-py3.14
+            target: eos_designs_role
+            python_version: "3.14"
+            pip_installation: >-
+              "ansible-core @ git+https://github.com/ansible/ansible.git@milestone"
+              "coverage==7.15.4"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up Python 3
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Set up uv and Python
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python_version }}
       - name: Install pyavd and Ansible requirements
         id: install
         run: |
-          pip install "${{ matrix.pip_installation }}" "./python-avd[ansible-collection]" --upgrade
+          uv pip install --system ${{ matrix.pip_installation }} "./python-avd[ansible-collection]" --upgrade
       - name: Restore Ansible collection dependencies
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -653,13 +702,13 @@ jobs:
       - name: Run ansible-test integration
         id: integration
         working-directory: ansible_collections/arista/avd
-        run: ansible-test integration --python "${{ matrix.python_version }}" --coverage --requirements -vv ${{ matrix.integration_args }}
+        run: ansible-test integration --local --python "${{ matrix.python_version }}" --coverage -vv "$INTEGRATION_TARGET"
       - name: Generate integration coverage reports
         id: coverage
         if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.integration.outcome != 'skipped' }}
         working-directory: ansible_collections/arista/avd
         env:
-          REPORT_SUFFIX: ${{ matrix.ansible_version }}-${{ matrix.python_version }}
+          REPORT_SUFFIX: ${{ matrix.environment }}-${{ matrix.target }}
         run: |
           set -euo pipefail
           ansible-test coverage report --group-by command --show-missing
@@ -670,9 +719,9 @@ jobs:
         if: ${{ !cancelled() && steps.coverage.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ansible-test-integration-coverage-${{ matrix.ansible_version }}-${{ matrix.python_version }}
+          name: ansible-test-integration-coverage-${{ matrix.environment }}-${{ matrix.target }}
           if-no-files-found: error
-          path: ansible_collections/arista/avd/integration-coverage-${{ matrix.ansible_version }}-${{ matrix.python_version }}.xml
+          path: ansible_collections/arista/avd/integration-coverage-${{ matrix.environment }}-${{ matrix.target }}.xml
 
   upload_ansible_coverage:
     name: Upload Ansible ${{ matrix.coverage_type }} coverage to Codecov
@@ -749,6 +798,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       collection_cache_key: ${{ steps.collection_cache_key.outputs.value }}
+      integration_targets: ${{ steps.integration_targets.outputs.targets }}
     steps:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -760,6 +810,13 @@ jobs:
       - name: Install Python & Ansible requirements
         run: |
           pip install "ansible-core>=2.22.0,<2.23.0" --upgrade
+      - name: List Ansible integration targets
+        id: integration_targets
+        working-directory: ansible_collections/arista/avd
+        run: |
+          set -euo pipefail
+          targets=$(ansible-test integration --list-targets | jq -Rsc 'split("\n") | map(select(length > 0))')
+          echo "targets=$targets" >> "$GITHUB_OUTPUT"
       - name: Set Ansible collection cache key
         id: collection_cache_key
         env:
