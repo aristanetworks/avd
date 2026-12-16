@@ -12193,13 +12193,15 @@ keys:
             Max one level of profile inheritance: profile -> parent_profile'
         anta_host:
           type: str
-          default: use_ansible_host
           valid_values:
           - use_ansible_host
           - use_mgmt_ip
           - use_inband_mgmt_ip
           - use_default_mgmt_method_ip
           description: 'Select the connection address used by the `anta_runner` role.
+
+            When unset, inherit the value from the parent profile. If no value is
+            set after inheritance, use `use_ansible_host`.
 
             `use_ansible_host` does not generate `metadata.anta_host`.
 
