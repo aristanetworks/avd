@@ -53,7 +53,7 @@ class ManagementInterfaceMixin(Protocol):
     @structured_config_contributor
     def management_interfaces(self: AvdStructuredConfigBaseProtocol) -> None:
         """management_interfaces set based on mgmt_interface, mgmt_ip, ipv6_mgmt_ip facts, mgmt_gateway, ipv6_mgmt_gateway and mgmt_interface_vrf variables."""
-        mgmt_settings = self.inputs.mgmt_interface_settings
+        mgmt_settings = self.shared_utils.mgmt_interface_settings
 
         if self.shared_utils.mgmt_ip or self.shared_utils.ipv6_mgmt_ip:
             self.structured_config_utils.set_once_oob_mgmt_vrf()
