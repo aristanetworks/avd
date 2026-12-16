@@ -1,0 +1,2 @@
+[['csc_1_ethernet_interfaces', '0', 'name']]: 'The value is not unique among similar items. Conflicting item: csc_1_ethernet_interfaces[1].name'
+[['csc_1_ethernet_interfaces', '1', 'name']]: 'The value is not unique among similar items. Conflicting item: csc_1_ethernet_interfaces[0].name'
