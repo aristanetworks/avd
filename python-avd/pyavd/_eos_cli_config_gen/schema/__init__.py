@@ -30255,7 +30255,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         The device is still available as
         a destination target for tests from other devices.
         This setting only applies when
-        `avd_catalogs_enabled` is enabled.
+        `avd_catalogs_enabled` is `true`.
         """
         validate_no_errors_period: int | None
         """
@@ -30360,7 +30360,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                        The device is still available as
                        a destination target for tests from other devices.
                        This setting only applies when
-                       `avd_catalogs_enabled` is enabled.
+                       `avd_catalogs_enabled` is `true`.
                     validate_no_errors_period:
                        Threshold (in minutes) defining how far back to check the logging buffer for error-level logs during
                        the validation performed by the `anta_runner` role.

@@ -58898,7 +58898,7 @@ class EosDesigns(EosDesignsRootModel):
         The device is still available as
         a destination target for tests from other devices.
         This setting only applies when
-        `avd_catalogs_enabled` is enabled.
+        `avd_catalogs_enabled` is `true`.
 
         Default value: `False`
         """
@@ -58957,7 +58957,7 @@ class EosDesigns(EosDesignsRootModel):
                        The device is still available as
                        a destination target for tests from other devices.
                        This setting only applies when
-                       `avd_catalogs_enabled` is enabled.
+                       `avd_catalogs_enabled` is `true`.
                     hardware:
                        Hardware validation thresholds for the device.
                        These settings are only applied when

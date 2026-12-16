@@ -12198,7 +12198,7 @@ keys:
             The device is still available as a destination target for tests from other
             devices.
 
-            This setting only applies when `avd_catalogs_enabled` is enabled.'
+            This setting only applies when `avd_catalogs_enabled` is `true`.'
           default: false
         hardware:
           type: dict

@@ -10610,7 +10610,7 @@ keys:
           The device is still available as a destination target for tests from other
           devices.
 
-          This setting only applies when `avd_catalogs_enabled` is enabled.'
+          This setting only applies when `avd_catalogs_enabled` is `true`.'
       validate_no_errors_period:
         type: int
         description: Threshold (in minutes) defining how far back to check the logging

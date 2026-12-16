@@ -275,7 +275,6 @@ class ActionModule(AVDActionPlugin):
             STRUCTURED_CONFIGS = load_structured_configs(deployed_devices, structured_config_dir, get(PLUGIN_ARGS, "avd_catalogs.structured_config_suffix"))
             devices_to_test = filter_devices_for_validation(deployed_devices, STRUCTURED_CONFIGS)
             if deployed_devices and not devices_to_test:
-                remove_report_files(get(PLUGIN_ARGS, "report", default={}))
                 self.result["skipped"] = True
                 self.result["msg"] = "All devices are configured to skip ANTA tests."
                 return
@@ -358,13 +357,6 @@ def run_anta(devices: list[str]) -> ResultManager:
 
         LOGGER.info("ANTA %s completed for devices: %s", run_mode, joined_devices)
         return result_manager
-
-
-def remove_report_files(report_settings: dict[str, Any]) -> None:
-    """Remove existing report files at the configured output paths."""
-    for output_key in ("csv_output", "md_output", "json_output"):
-        if output_path := get(report_settings, output_key):
-            Path(output_path).unlink(missing_ok=True)
 
 
 def build_reports(

@@ -486,7 +486,6 @@ spine:
 
 The `skip_device_tests` setting prevents all tests from running on a device when set to `true`. The device remains available as a destination target for tests from other devices.
 If all devices in the run are configured to skip validation, the Ansible task is skipped.
-Any existing report files at the configured output paths are removed.
 
 ```yaml
 validation_profiles:
