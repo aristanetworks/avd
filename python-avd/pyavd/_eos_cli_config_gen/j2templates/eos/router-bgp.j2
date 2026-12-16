@@ -2495,8 +2495,7 @@ router bgp {{ router_bgp.as }}
 {%             endif %}
 {%             if peer.next_hop_self_v4_mapped_v6_source_interface is arista.avd.defined %}
       neighbor {{ peer.name }} next-hop-self v4-mapped-v6 source-interface {{ peer.next_hop_self_v4_mapped_v6_source_interface }}
-{%             endif %}
-{%             if peer.next_hop_self_source_interface is arista.avd.defined %}
+{%             elif peer.next_hop_self_source_interface is arista.avd.defined %}
       neighbor {{ peer.name }} next-hop-self source-interface {{ peer.next_hop_self_source_interface }}
 {%             endif %}
 {%             if peer.maximum_advertised_routes is arista.avd.defined %}
@@ -2592,8 +2591,7 @@ router bgp {{ router_bgp.as }}
 {%             endif %}
 {%             if neighbor.next_hop_self_v4_mapped_v6_source_interface is arista.avd.defined %}
       neighbor {{ neighbor.ip_address }} next-hop-self v4-mapped-v6 source-interface {{ neighbor.next_hop_self_v4_mapped_v6_source_interface }}
-{%             endif %}
-{%             if neighbor.next_hop_self_source_interface is arista.avd.defined %}
+{%             elif neighbor.next_hop_self_source_interface is arista.avd.defined %}
       neighbor {{ neighbor.ip_address }} next-hop-self source-interface {{ neighbor.next_hop_self_source_interface }}
 {%             endif %}
 {%             if neighbor.maximum_advertised_routes is arista.avd.defined %}

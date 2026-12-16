@@ -77,7 +77,7 @@ keys:
         description: |-
           Available from AVD 6.5.0.
           When this behavior is enabled, AVD renders BGP peer groups globally and under address families in case-sensitive natural order, matching EOS CLI ordering.
-          Otherwise, AVD preserves the legacy case-insensitive natural order for BGP peer groups globally and under address families.
+          Otherwise, AVD preserves the legacy case-insensitive natural order.
       only_render_address_locking_with_settings:
         type: bool
         description: |-

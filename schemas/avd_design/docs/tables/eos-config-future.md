@@ -17,7 +17,7 @@
     | [<samp>&nbsp;&nbsp;render_monitor_layer1_without_enabled</samp>](## "eos_config_future.render_monitor_layer1_without_enabled") | Boolean |  |  |  | Available from AVD 6.3.0.<br>When this behavior is enabled, AVD renders the `monitor layer1` CLI block when Layer 1 monitoring is explicitly enabled or when any transceiver or MAC fault logging option is enabled.<br>Otherwise, AVD renders the block only when Layer 1 monitoring is explicitly enabled. |
     | [<samp>&nbsp;&nbsp;render_spanning_tree_portfast_edge</samp>](## "eos_config_future.render_spanning_tree_portfast_edge") | Boolean |  |  |  | Available from AVD 6.3.0.<br>When this behavior is enabled, AVD renders `spanning-tree portfast edge` for Ethernet and Port-Channel interfaces configured as spanning-tree edge ports, matching the running configuration preserved by EOS 4.33.2F and later.<br>Otherwise, AVD renders the legacy `spanning-tree portfast` command without the `edge` keyword. |
     | [<samp>&nbsp;&nbsp;only_render_separator_with_boot_secret_key</samp>](## "eos_config_future.only_render_separator_with_boot_secret_key") | Boolean |  |  |  | Available from AVD 6.4.0.<br>When this behavior is enabled, AVD renders the `!` separator before `boot secret` only when a boot secret key is provided.<br>Otherwise, AVD also renders the separator when boot secret settings are present without a key. |
-    | [<samp>&nbsp;&nbsp;new_bgp_peer_group_cli_order</samp>](## "eos_config_future.new_bgp_peer_group_cli_order") | Boolean |  |  |  | Available from AVD 6.5.0.<br>When this behavior is enabled, AVD renders BGP peer groups globally and under address families in case-sensitive natural order, matching EOS CLI ordering.<br>Otherwise, AVD preserves the legacy case-insensitive natural order for BGP peer groups globally and under address families. |
+    | [<samp>&nbsp;&nbsp;new_bgp_peer_group_cli_order</samp>](## "eos_config_future.new_bgp_peer_group_cli_order") | Boolean |  |  |  | Available from AVD 6.5.0.<br>When this behavior is enabled, AVD renders BGP peer groups globally and under address families in case-sensitive natural order, matching EOS CLI ordering.<br>Otherwise, AVD preserves the legacy case-insensitive natural order. |
     | [<samp>&nbsp;&nbsp;only_render_address_locking_with_settings</samp>](## "eos_config_future.only_render_address_locking_with_settings") | Boolean |  |  |  | Available from AVD 6.6.0.<br>When this behavior is enabled, AVD renders the `address locking` CLI block only when at least one address-locking setting renders a command.<br>Otherwise, AVD also renders the block when address-locking input is present but none of its settings render a command. |
 
 === "YAML"
@@ -79,7 +79,7 @@
 
       # Available from AVD 6.5.0.
       # When this behavior is enabled, AVD renders BGP peer groups globally and under address families in case-sensitive natural order, matching EOS CLI ordering.
-      # Otherwise, AVD preserves the legacy case-insensitive natural order for BGP peer groups globally and under address families.
+      # Otherwise, AVD preserves the legacy case-insensitive natural order.
       new_bgp_peer_group_cli_order: <bool>
 
       # Available from AVD 6.6.0.

@@ -3191,10 +3191,16 @@ keys:
                 next_hop_self:
                   type: bool
                 next_hop_self_v4_mapped_v6_source_interface:
-                  description: Source interface name for IPv4-mapped IPv6 next-hops.
+                  description: |-
+                    Source interface name for IPv4-mapped IPv6 next-hops.
+                    `next_hop_self_v4_mapped_v6_source_interface` and `next_hop_self_source_interface` are mutually exclusive.
+                    `next_hop_self_v4_mapped_v6_source_interface` takes precedence.
                   type: str
                 next_hop_self_source_interface:
-                  description: Source interface name.
+                  description: |-
+                    Source interface name.
+                    `next_hop_self_v4_mapped_v6_source_interface` and `next_hop_self_source_interface` are mutually exclusive.
+                    `next_hop_self_v4_mapped_v6_source_interface` takes precedence.
                   type: str
                 next_hop_unchanged:
                   type: bool
@@ -3296,10 +3302,16 @@ keys:
                 next_hop_self:
                   type: bool
                 next_hop_self_v4_mapped_v6_source_interface:
-                  description: Source interface name for IPv4-mapped IPv6 next-hops.
+                  description: |-
+                    Source interface name for IPv4-mapped IPv6 next-hops.
+                    `next_hop_self_v4_mapped_v6_source_interface` and `next_hop_self_source_interface` are mutually exclusive.
+                    `next_hop_self_v4_mapped_v6_source_interface` takes precedence.
                   type: str
                 next_hop_self_source_interface:
-                  description: Source interface name.
+                  description: |-
+                    Source interface name.
+                    `next_hop_self_v4_mapped_v6_source_interface` and `next_hop_self_source_interface` are mutually exclusive.
+                    `next_hop_self_v4_mapped_v6_source_interface` takes precedence.
                   type: str
                 next_hop_unchanged:
                   type: bool

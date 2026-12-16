@@ -6849,8 +6849,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         When this behavior is enabled, AVD renders BGP peer groups globally and
         under address families in case-sensitive natural order, matching EOS CLI ordering.
         Otherwise, AVD
-        preserves the legacy case-insensitive natural order for BGP peer groups globally and under address
-        families.
+        preserves the legacy case-insensitive natural order.
         """
         only_render_address_locking_with_settings: bool | None
         """
@@ -6953,8 +6952,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                        When this behavior is enabled, AVD renders BGP peer groups globally and
                        under address families in case-sensitive natural order, matching EOS CLI ordering.
                        Otherwise, AVD
-                       preserves the legacy case-insensitive natural order for BGP peer groups globally and under address
-                       families.
+                       preserves the legacy case-insensitive natural order.
                     only_render_address_locking_with_settings:
                        Available from AVD 6.6.0.
                        When this behavior is enabled, AVD renders the `address locking` CLI block
@@ -55691,9 +55689,19 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 multi_path: bool | None
                 next_hop_self: bool | None
                 next_hop_self_v4_mapped_v6_source_interface: str | None
-                """Source interface name for IPv4-mapped IPv6 next-hops."""
+                """
+                Source interface name for IPv4-mapped IPv6 next-hops.
+                `next_hop_self_v4_mapped_v6_source_interface`
+                and `next_hop_self_source_interface` are mutually exclusive.
+                `next_hop_self_v4_mapped_v6_source_interface` takes precedence.
+                """
                 next_hop_self_source_interface: str | None
-                """Source interface name."""
+                """
+                Source interface name.
+                `next_hop_self_v4_mapped_v6_source_interface` and
+                `next_hop_self_source_interface` are mutually exclusive.
+                `next_hop_self_v4_mapped_v6_source_interface` takes precedence.
+                """
                 next_hop_unchanged: bool | None
                 rcf_in: str | None
                 """
@@ -55759,8 +55767,16 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                                Subclass of AvdModel.
                             multi_path: multi_path
                             next_hop_self: next_hop_self
-                            next_hop_self_v4_mapped_v6_source_interface: Source interface name for IPv4-mapped IPv6 next-hops.
-                            next_hop_self_source_interface: Source interface name.
+                            next_hop_self_v4_mapped_v6_source_interface:
+                               Source interface name for IPv4-mapped IPv6 next-hops.
+                               `next_hop_self_v4_mapped_v6_source_interface`
+                               and `next_hop_self_source_interface` are mutually exclusive.
+                               `next_hop_self_v4_mapped_v6_source_interface` takes precedence.
+                            next_hop_self_source_interface:
+                               Source interface name.
+                               `next_hop_self_v4_mapped_v6_source_interface` and
+                               `next_hop_self_source_interface` are mutually exclusive.
+                               `next_hop_self_v4_mapped_v6_source_interface` takes precedence.
                             next_hop_unchanged: next_hop_unchanged
                             rcf_in:
                                Inbound RCF function name with parenthesis.
@@ -56092,9 +56108,19 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 multi_path: bool | None
                 next_hop_self: bool | None
                 next_hop_self_v4_mapped_v6_source_interface: str | None
-                """Source interface name for IPv4-mapped IPv6 next-hops."""
+                """
+                Source interface name for IPv4-mapped IPv6 next-hops.
+                `next_hop_self_v4_mapped_v6_source_interface`
+                and `next_hop_self_source_interface` are mutually exclusive.
+                `next_hop_self_v4_mapped_v6_source_interface` takes precedence.
+                """
                 next_hop_self_source_interface: str | None
-                """Source interface name."""
+                """
+                Source interface name.
+                `next_hop_self_v4_mapped_v6_source_interface` and
+                `next_hop_self_source_interface` are mutually exclusive.
+                `next_hop_self_v4_mapped_v6_source_interface` takes precedence.
+                """
                 next_hop_unchanged: bool | None
                 rcf_in: str | None
                 """
@@ -56160,8 +56186,16 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                                Subclass of AvdModel.
                             multi_path: multi_path
                             next_hop_self: next_hop_self
-                            next_hop_self_v4_mapped_v6_source_interface: Source interface name for IPv4-mapped IPv6 next-hops.
-                            next_hop_self_source_interface: Source interface name.
+                            next_hop_self_v4_mapped_v6_source_interface:
+                               Source interface name for IPv4-mapped IPv6 next-hops.
+                               `next_hop_self_v4_mapped_v6_source_interface`
+                               and `next_hop_self_source_interface` are mutually exclusive.
+                               `next_hop_self_v4_mapped_v6_source_interface` takes precedence.
+                            next_hop_self_source_interface:
+                               Source interface name.
+                               `next_hop_self_v4_mapped_v6_source_interface` and
+                               `next_hop_self_source_interface` are mutually exclusive.
+                               `next_hop_self_v4_mapped_v6_source_interface` takes precedence.
                             next_hop_unchanged: next_hop_unchanged
                             rcf_in:
                                Inbound RCF function name with parenthesis.

@@ -1180,7 +1180,9 @@ router_bgp:
         multi_path: true
       - name: IPV6-LU-ECMP
         activate: false
+        # The mapped source interface takes precedence when both keys are set.
         next_hop_self_v4_mapped_v6_source_interface: Loopback10
+        next_hop_self_source_interface: Loopback20
         additional_paths:
           send: ecmp
           send_limit: 2
@@ -1236,7 +1238,9 @@ router_bgp:
         multi_path: true
       - ip_address: 2001:db8:ffff::2
         activate: false
+        # The mapped source interface takes precedence when both keys are set.
         next_hop_self_v4_mapped_v6_source_interface: Loopback11
+        next_hop_self_source_interface: Loopback21
         additional_paths:
           send: ecmp
           send_limit: 2

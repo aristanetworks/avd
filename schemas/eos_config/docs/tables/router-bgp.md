@@ -1002,8 +1002,8 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;include_sub_route_map</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.peer_groups.[].missing_policy.direction_out.include_sub_route_map") | Boolean |  |  |  | Include sub-route-map references in missing policy decision. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;multi_path</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.peer_groups.[].multi_path") | Boolean |  |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;next_hop_self</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.peer_groups.[].next_hop_self") | Boolean |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;next_hop_self_v4_mapped_v6_source_interface</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.peer_groups.[].next_hop_self_v4_mapped_v6_source_interface") | String |  |  |  | Source interface name for IPv4-mapped IPv6 next-hops. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;next_hop_self_source_interface</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.peer_groups.[].next_hop_self_source_interface") | String |  |  |  | Source interface name. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;next_hop_self_v4_mapped_v6_source_interface</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.peer_groups.[].next_hop_self_v4_mapped_v6_source_interface") | String |  |  |  | Source interface name for IPv4-mapped IPv6 next-hops.<br>`next_hop_self_v4_mapped_v6_source_interface` and `next_hop_self_source_interface` are mutually exclusive.<br>`next_hop_self_v4_mapped_v6_source_interface` takes precedence. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;next_hop_self_source_interface</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.peer_groups.[].next_hop_self_source_interface") | String |  |  |  | Source interface name.<br>`next_hop_self_v4_mapped_v6_source_interface` and `next_hop_self_source_interface` are mutually exclusive.<br>`next_hop_self_v4_mapped_v6_source_interface` takes precedence. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;next_hop_unchanged</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.peer_groups.[].next_hop_unchanged") | Boolean |  |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rcf_in</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.peer_groups.[].rcf_in") | String |  |  |  | Inbound RCF function name with parenthesis.<br>Example: MyFunction(myarg). |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rcf_out</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.peer_groups.[].rcf_out") | String |  |  |  | Outbound RCF function name with parenthesis.<br>Example: MyFunction(myarg). |
@@ -1040,8 +1040,8 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;include_sub_route_map</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.neighbors.[].missing_policy.direction_out.include_sub_route_map") | Boolean |  |  |  | Include sub-route-map references in missing policy decision. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;multi_path</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.neighbors.[].multi_path") | Boolean |  |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;next_hop_self</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.neighbors.[].next_hop_self") | Boolean |  |  |  |  |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;next_hop_self_v4_mapped_v6_source_interface</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.neighbors.[].next_hop_self_v4_mapped_v6_source_interface") | String |  |  |  | Source interface name for IPv4-mapped IPv6 next-hops. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;next_hop_self_source_interface</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.neighbors.[].next_hop_self_source_interface") | String |  |  |  | Source interface name. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;next_hop_self_v4_mapped_v6_source_interface</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.neighbors.[].next_hop_self_v4_mapped_v6_source_interface") | String |  |  |  | Source interface name for IPv4-mapped IPv6 next-hops.<br>`next_hop_self_v4_mapped_v6_source_interface` and `next_hop_self_source_interface` are mutually exclusive.<br>`next_hop_self_v4_mapped_v6_source_interface` takes precedence. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;next_hop_self_source_interface</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.neighbors.[].next_hop_self_source_interface") | String |  |  |  | Source interface name.<br>`next_hop_self_v4_mapped_v6_source_interface` and `next_hop_self_source_interface` are mutually exclusive.<br>`next_hop_self_v4_mapped_v6_source_interface` takes precedence. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;next_hop_unchanged</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.neighbors.[].next_hop_unchanged") | Boolean |  |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rcf_in</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.neighbors.[].rcf_in") | String |  |  |  | Inbound RCF function name with parenthesis.<br>Example: MyFunction(myarg). |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rcf_out</samp>](## "router_bgp.address_family_ipv6_labeled_unicast.neighbors.[].rcf_out") | String |  |  |  | Outbound RCF function name with parenthesis.<br>Example: MyFunction(myarg). |
@@ -4032,9 +4032,13 @@
             next_hop_self: <bool>
 
             # Source interface name for IPv4-mapped IPv6 next-hops.
+            # `next_hop_self_v4_mapped_v6_source_interface` and `next_hop_self_source_interface` are mutually exclusive.
+            # `next_hop_self_v4_mapped_v6_source_interface` takes precedence.
             next_hop_self_v4_mapped_v6_source_interface: <str>
 
             # Source interface name.
+            # `next_hop_self_v4_mapped_v6_source_interface` and `next_hop_self_source_interface` are mutually exclusive.
+            # `next_hop_self_v4_mapped_v6_source_interface` takes precedence.
             next_hop_self_source_interface: <str>
             next_hop_unchanged: <bool>
 
@@ -4129,9 +4133,13 @@
             next_hop_self: <bool>
 
             # Source interface name for IPv4-mapped IPv6 next-hops.
+            # `next_hop_self_v4_mapped_v6_source_interface` and `next_hop_self_source_interface` are mutually exclusive.
+            # `next_hop_self_v4_mapped_v6_source_interface` takes precedence.
             next_hop_self_v4_mapped_v6_source_interface: <str>
 
             # Source interface name.
+            # `next_hop_self_v4_mapped_v6_source_interface` and `next_hop_self_source_interface` are mutually exclusive.
+            # `next_hop_self_v4_mapped_v6_source_interface` takes precedence.
             next_hop_self_source_interface: <str>
             next_hop_unchanged: <bool>
 
