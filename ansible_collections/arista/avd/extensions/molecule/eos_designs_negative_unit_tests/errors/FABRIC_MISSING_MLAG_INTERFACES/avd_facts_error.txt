@@ -1,1 +1,1 @@
-pyavd._errors.AristaAvdInvalidInputsError: 'mlag_interfaces' not set for host 'missing-mlag-interfaces1'.
+pyavd._errors.AristaAvdHostInvalidInputsError: 'mlag_interfaces' not set for host 'missing-mlag-interfaces1'.

@@ -83,7 +83,7 @@ def get_facts(
             all_facts[hostname] = generator.render()
         except AristaAvdHostError:
             raise
-        except AristaAvdDuplicateDataError as e:
+        except (AristaAvdDuplicateDataError, AristaAvdInvalidInputsError, AristaAvdMissingVariableError) as e:
             # This conversion represents the same failure with host metadata.
             # Implicit context keeps Ansible 2.19+ from repeating the conflict in
             # its summary; tracebacks retain the original error and deeper causes.
@@ -104,23 +104,12 @@ def _prepare_pools(generators: Iterable[EosDesignsFactsGenerator], pool_manager:
                 pool_manager.prepare_assignment(pool_type="node_id_pools", shared_utils=shared_utils, requested_value=node_id)
 
         pool_manager.apply_prepared_assignments()
-    except AristaAvdInvalidInputsError as e:
-        if e.host is None:
-            raise
-        e.message = f"{e.message.removesuffix('.')} for host '{e.host}'."
-        e.args = (e.message,)
-        e._host_context_added = True
-        raise
     finally:
         pool_manager.discard_prepared_assignments()
 
 
 def _add_legacy_host_context(error: AristaAvdError, hostname: str) -> None:
     """Preserve enrichment for error categories that have not migrated to host errors yet."""
-    if isinstance(error, (AristaAvdInvalidInputsError, AristaAvdMissingVariableError)):
-        if not error.host:
-            error.host = hostname
-        hostname = error.host
     if error._host_context_added or not hostname:
         return
 

@@ -1,0 +1,5 @@
+---
+custom_structured_configuration_ethernet_interfaces:
+  - name: Ethernet1
+    switchport:
+      unexpected_key: true

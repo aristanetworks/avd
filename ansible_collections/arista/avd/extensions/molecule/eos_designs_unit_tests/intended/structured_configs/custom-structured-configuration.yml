@@ -16,10 +16,14 @@ aaa_server_groups:
     vrf: MGMT
   - server: 10.10.10.4
     vrf: MGMT
+  _metadata: server-group
 config_end: true
 domain_list: null
 enable_password:
   disabled: true
+ethernet_interfaces:
+- name: Ethernet1
+  shutdown: true
 hostname: custom-structured-configuration
 ip_igmp_snooping: {}
 local_users:
@@ -94,3 +98,4 @@ vlan_internal_order:
 vrfs:
 - name: MGMT
   ip_routing: false
+_metadata: root

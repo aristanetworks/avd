@@ -673,12 +673,22 @@ class AvdV6Build:
         from pyavd.api.pool_manager import PoolManager
         from pyavd.api.schemas import AVDDesign
 
+        failed_devices = []
         for device_name, validated_inputs_dict in self._validated_inputs_dict.items():
-            # Parse JSON and create AVDDesign object
-            self._loaded_avd_designs[device_name] = AVDDesign._from_dict(validated_inputs_dict)
+            try:
+                self._loaded_avd_designs[device_name] = AVDDesign._from_dict(validated_inputs_dict)
+            except Exception as e:
+                dump_exception(e, self.config, "model_load", device_name)
+                failed_devices.append(device_name)
 
         # Clear validated JSON strings - no longer needed
         self._validated_inputs_json.clear()
+
+        if not self._loaded_avd_designs or (failed_devices and not self.config.continue_on_input_errors):
+            return False
+
+        for device_name in failed_devices:
+            del self._validated_inputs_dict[device_name]
 
         pool_manager = PoolManager(self.config.full_output_dir)
         # Get avd_facts from PyAVD
