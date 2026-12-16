@@ -572,7 +572,7 @@ jobs:
       - name: Run ansible-test units
         id: units
         working-directory: ansible_collections/arista/avd
-        run: ansible-test units --python "${{ matrix.python_version }}" --local --coverage -vv
+        run: ansible-test units --python "${{ matrix.python_version }}" --coverage --local -vv
       - name: Generate unit coverage reports
         id: coverage
         if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.units.outcome != 'skipped' }}
@@ -655,29 +655,29 @@ jobs:
           # TODO: Remove once AVDActionPlugin returns log warnings on ansible-core <2.19.
           - environment: first_stable-py3.11
             group: remaining
-            integration_args: --exclude build_output_folders_role --exclude eos_designs_documentation
+            integration_args: --exclude eos_designs_documentation --exclude build_output_folders_role
           - environment: ansible_core_2_18-py3.11
             group: remaining
-            integration_args: --exclude build_output_folders_role --exclude eos_designs_documentation
+            integration_args: --exclude eos_designs_documentation --exclude build_output_folders_role
           - environment: ansible_core_2_18-py3.12
             group: remaining
-            integration_args: --exclude build_output_folders_role --exclude eos_designs_documentation
+            integration_args: --exclude eos_designs_documentation --exclude build_output_folders_role
           # Preserve the limited role compatibility coverage for Ansible Core 2.20.
           - environment: ansible_core_2_20-py3.12
             group: roles
-            integration_args: eos_designs_role
             python_version: "3.12"
             pip_installation: >-
               "ansible-core>=2.20.7,<2.21.0"
               "coverage==7.10.7"
+            integration_args: eos_designs_role
           # Exercise the design action plugins and complete roles against the Ansible milestone branch.
           - environment: devel-py3.14
             group: designs
-            integration_args: eos_designs_facts eos_designs_structured_config eos_designs_role
             python_version: "3.14"
             pip_installation: >-
               "ansible-core @ git+https://github.com/ansible/ansible.git@milestone"
               "coverage==7.15.4"
+            integration_args: eos_designs_facts eos_designs_structured_config eos_designs_role
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -702,7 +702,7 @@ jobs:
         working-directory: ansible_collections/arista/avd
         run: |
           read -r -a integration_args <<< "$INTEGRATION_ARGS"
-          ansible-test integration --python "${{ matrix.python_version }}" --local --coverage -vv "${integration_args[@]}"
+          ansible-test integration --python "${{ matrix.python_version }}" --coverage --local -vv "${integration_args[@]}"
       - name: Generate integration coverage reports
         id: coverage
         if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.integration.outcome != 'skipped' }}
