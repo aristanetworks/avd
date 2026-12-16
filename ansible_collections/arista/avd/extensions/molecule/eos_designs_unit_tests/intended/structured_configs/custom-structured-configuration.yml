@@ -21,6 +21,9 @@ config_end: true
 domain_list: null
 enable_password:
   disabled: true
+ethernet_interfaces:
+- name: Ethernet1
+  shutdown: true
 hostname: custom-structured-configuration
 ip_igmp_snooping: {}
 local_users:
