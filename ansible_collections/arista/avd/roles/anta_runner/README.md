@@ -502,18 +502,16 @@ l3leaf:
 | Value | Address source |
 | ----- | -------------- |
 | `use_ansible_host` (default) | When `metadata.anta_host` is absent, uses `ansible_host`, falling back to `inventory_hostname`. |
-| `use_mgmt_ip` | Node's out-of-band `mgmt_ip`, with the fallback described below when Digital Twin mode is disabled. |
+| `use_mgmt_ip` | Node's out-of-band `mgmt_ip`. |
 | `use_inband_mgmt_ip` | Explicit `inband_mgmt_ip` or address calculated from `inband_mgmt_subnet`, node ID, and subnet offset. |
 | `use_default_mgmt_method_ip` | Out-of-band or in-band address according to `default_mgmt_method` (`oob` or `inband`). |
-
-Outside Digital Twin mode, when node `mgmt_ip` is unset, out-of-band selection uses the first `management_interfaces` entry with a non-null `ip_address` in the final structured configuration, including custom interfaces.
-This applies to `use_mgmt_ip` and to `use_default_mgmt_method_ip` with `default_mgmt_method: oob`.
 
 For all three IP-based options, an explicit node `digital_twin.mgmt_ip` takes precedence when `avd_digital_twin_mode` is enabled and `digital_twin.environment` is `act`.
 In the example above, production rendering selects `192.0.2.10` and ACT Digital Twin rendering selects `198.51.100.10`.
 Without an explicit ACT Digital Twin override, or in other Digital Twin environments such as Containerlab, the selected regular management address is used.
-In Digital Twin mode, out-of-band selection requires node `mgmt_ip` or an explicit ACT `digital_twin.mgmt_ip` override.
-Custom management interface addresses alone do not provide the Digital Twin topology management address.
+
+For ACT deployments reached through an external address that differs from `digital_twin.mgmt_ip`, select `use_ansible_host` and configure the reachable address in the inventory.
+The IP-based selectors use AVD management addresses; external address discovery is outside this feature's scope.
 
 `eos_designs` stores the resolved address without its subnet prefix in `metadata.anta_host`:
 

@@ -1,1 +1,0 @@
-pyavd._errors.AristaAvdInvalidInputsError: 'validation_profiles[name=validation].anta_host' is set to 'use_mgmt_ip' but the 'containerlab' Digital Twin management address cannot be resolved. Set 'mgmt_ip'; custom management interface addresses do not define the topology management address.

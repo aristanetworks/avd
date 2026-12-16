@@ -17,14 +17,6 @@
 
 | POD | Type | Node | Management IP | Platform | Provisioned in CloudVision | Serial Number |
 | --- | ---- | ---- | ------------- | -------- | -------------------------- | ------------- |
-| DIGITAL_TWIN | l2leaf | anta-host-ansible | 192.0.2.11/24 | vEOS-lab | Provisioned | - |
-| DIGITAL_TWIN | l2leaf | anta-host-child-override | 192.0.2.12/24 | vEOS-lab | Provisioned | - |
-| DIGITAL_TWIN | l2leaf | anta-host-custom-default | - | vEOS-lab | Provisioned | - |
-| DIGITAL_TWIN | l2leaf | anta-host-custom-mgmt | - | vEOS-lab | Provisioned | - |
-| DIGITAL_TWIN | l2leaf | anta-host-default-inband | 192.0.2.13/24 | vEOS-lab | Provisioned | - |
-| DIGITAL_TWIN | l2leaf | anta-host-inband-calculated | 192.0.2.16/24 | vEOS-lab | Provisioned | - |
-| DIGITAL_TWIN | l2leaf | anta-host-metadata-null | 192.0.2.20/24 | vEOS-lab | Provisioned | - |
-| DIGITAL_TWIN | l2leaf | anta-host-metadata-override | 192.0.2.19/24 | vEOS-lab | Provisioned | - |
 | DIGITAL_TWIN | l2leaf | digital-twin-adjust-oob-mgmt-1 | 192.168.1.1/32 | - | Provisioned | - |
 | DIGITAL_TWIN | l2leaf | digital-twin-adjust-oob-mgmt-2 | 192.168.1.2/32 | - | Provisioned | - |
 | DIGITAL_TWIN | l2leaf | digital-twin-adjust-oob-mgmt-3 | - | - | Provisioned | - |
@@ -64,8 +56,6 @@
 
 | POD | Type | Node | Management IP | Inband Interface |
 | --- | ---- | ---- | ------------- | ---------------- |
-| DIGITAL_TWIN | l2leaf | anta-host-default-inband | 10.99.0.13/24 | Vlan4092 |
-| DIGITAL_TWIN | l2leaf | anta-host-inband-calculated | 10.99.0.19/24 | Vlan4092 |
 | DIGITAL_TWIN | l2leaf | digital-twin-adjust-oob-mgmt-3 | 192.168.1.3/32 | Vlan4092 |
 
 ## Fabric Topology
