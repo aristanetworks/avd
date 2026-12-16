@@ -1,1 +1,0 @@
-TypeError: Invalid type '<class 'dict'>'. Unable to coerce to type '<class 'pyavd._eos_cli_config_gen.schema.EosCliConfigGen.RouterBgp'>' for the value: {'as': []}

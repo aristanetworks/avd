@@ -135,11 +135,3 @@ csc_1_snmp_server:
   vrfs:
     - name: bar
       enable: true
-
-# The last item replaces the first when the primary key is repeated.
-# This behavior is incorrect and will be fixed by properly validating custom structured config before loading.
-csc_1_ethernet_interfaces:
-  - name: Ethernet1
-    description: First entry
-  - name: Ethernet1
-    shutdown: true
