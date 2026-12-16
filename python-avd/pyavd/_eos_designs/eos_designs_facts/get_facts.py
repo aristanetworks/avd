@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any
 
 from pyavd._eos_designs.eos_designs_facts.generator import EosDesignsFactsGenerator
 from pyavd._eos_designs.shared_utils import SharedUtils
+from pyavd._eos_designs.shared_utils.future_settings import resolve_design_future_flags
 from pyavd._errors import AristaAvdDuplicateDataError, AristaAvdError, AristaAvdHostError, AristaAvdInvalidInputsError, AristaAvdMissingVariableError
 
 if TYPE_CHECKING:
@@ -62,6 +63,7 @@ def get_facts(
         inputs = all_inputs[hostname]
         if not isinstance(inputs, AVDDesign):
             inputs = AVDDesign._from_dict(inputs)
+        inputs = resolve_design_future_flags(inputs)
 
         peer_facts_generators[hostname] = _create_generator_instance(
             hostname, inputs, hostvars, templar, pool_manager, digital_twin, peer_facts_generators, mlag_groups
@@ -81,8 +83,11 @@ def get_facts(
             all_facts[hostname] = generator.render()
         except AristaAvdHostError:
             raise
-        except AristaAvdDuplicateDataError as e:
-            raise e.as_host_error(hostname) from e
+        except (AristaAvdDuplicateDataError, AristaAvdInvalidInputsError, AristaAvdMissingVariableError) as e:
+            # This conversion represents the same failure with host metadata.
+            # Implicit context keeps Ansible 2.19+ from repeating the conflict in
+            # its summary; tracebacks retain the original error and deeper causes.
+            raise e.as_host_error(hostname)  # noqa: B904 - Host attribution preserves the original failure as context.
         except AristaAvdError as e:
             _add_legacy_host_context(e, hostname)
             raise
@@ -99,23 +104,12 @@ def _prepare_pools(generators: Iterable[EosDesignsFactsGenerator], pool_manager:
                 pool_manager.prepare_assignment(pool_type="node_id_pools", shared_utils=shared_utils, requested_value=node_id)
 
         pool_manager.apply_prepared_assignments()
-    except AristaAvdInvalidInputsError as e:
-        if e.host is None:
-            raise
-        e.message = f"{e.message.removesuffix('.')} for host '{e.host}'."
-        e.args = (e.message,)
-        e._host_context_added = True
-        raise
     finally:
         pool_manager.discard_prepared_assignments()
 
 
 def _add_legacy_host_context(error: AristaAvdError, hostname: str) -> None:
     """Preserve enrichment for error categories that have not migrated to host errors yet."""
-    if isinstance(error, (AristaAvdInvalidInputsError, AristaAvdMissingVariableError)):
-        if not error.host:
-            error.host = hostname
-        hostname = error.host
     if error._host_context_added or not hostname:
         return
 

@@ -93,13 +93,13 @@ def build_schema_classes() -> None:
     # Load unresolved source schemas so generation can preserve references and reuse eligible model types.
     raw_yaml_schema_paths = {schema_name: schema_paths.yaml_file for schema_name, schema_paths in SCHEMAS.items() if schema_paths.python_class}
     for schema_name, schema_paths in SCHEMAS.items():
-        if not schema_paths.python_class:
+        if not schema_paths.python_class or not schema_paths.python_class_name:
             continue
 
         LOGGER.info("Building Python Classes from schema: %s", schema_name)
         generate_python_schema_models_from_paths(
             raw_yaml_schema_paths,
-            schema_name,
+            schema_paths.python_class_name,
             schema_paths.python_class,
         )
 

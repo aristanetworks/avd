@@ -9,6 +9,12 @@ custom_structured_configuration_prefix:
   - 'csc_1_'
   - 'csc_2_'
 
+# An unrecognized EOS key is accepted at the input root.
+csc_1_unknown_key: true
+
+# Underscore-prefixed keys are accepted at the root and in known EOS models.
+csc_2__metadata: root
+
 aaa_settings:
   # DATA MODEL WITH NO PRIMARY KEY
   tacacs:
@@ -57,6 +63,7 @@ aaa_settings:
 csc_1_aaa_server_groups:
   - name: TACACS1
     type: tacacs+
+    _metadata: server-group
     servers:
       - server: 10.10.10.11 # Collides with eos_designs
         vrf: MGMT
