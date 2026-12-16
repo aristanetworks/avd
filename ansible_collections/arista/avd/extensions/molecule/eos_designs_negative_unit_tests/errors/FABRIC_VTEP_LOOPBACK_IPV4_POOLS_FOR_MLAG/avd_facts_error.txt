@@ -1,1 +1,1 @@
-Exception: vtep-loopback-ipv4-pools-for-mlag1
+pyavd._errors.AristaAvdHostInvalidInputsError: Cannot determine vtep_ip for MLAG leaf: configure 'vtep_loopback_ipv4_pool' or set 'vtep_loopback_ipv4_address' explicitly for host 'vtep-loopback-ipv4-pools-for-mlag1'.
