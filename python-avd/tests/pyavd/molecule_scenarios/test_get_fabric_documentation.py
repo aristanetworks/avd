@@ -3,10 +3,42 @@
 # that can be found in the LICENSE file.
 
 import pytest
+from yaml import CSafeLoader, load
 
 from pyavd import get_fabric_documentation
 from pyavd._eos_designs.eos_designs_facts.schema import EosDesignsFacts
 from pyavd.api.fabric_documentation import ACTDigitalTwin, ContainerlabDigitalTwin, FabricDocumentation
+from tests.models import MoleculeScenario
+
+
+@pytest.mark.digital_twin_molecule_scenarios("digital_twin_containerlab")
+def test_containerlab_topology_and_interface_mapping(molecule_scenario: MoleculeScenario) -> None:
+    """Preserve the Containerlab feature assertions previously exercised through Molecule."""
+    output = get_fabric_documentation(
+        avd_facts=molecule_scenario.avd_facts,
+        structured_configs=molecule_scenario.structured_configs,
+        fabric_name="DIGITAL_TWIN_CONTAINERLAB",
+        fabric_documentation=False,
+        digital_twin=True,
+    )
+    topology = output.digital_twin
+    assert isinstance(topology, ContainerlabDigitalTwin)
+    assert topology.name == "DIGITAL_TWIN_CONTAINERLAB"
+    assert topology.prefix == ""
+    assert topology.mgmt.ipv4_subnet == "172.16.1.0/24"
+    assert len(topology.topology.nodes) == 5
+    assert len(topology.topology.links) == 4
+    assert len({link.endpoints for link in topology.topology.links}) == 4
+    assert topology.interface_mapping is not None
+    assert topology.interface_mapping["ManagementIntf"]["eth0"] == "Management1"
+    assert topology.interface_mapping["EthernetIntf"]["eth1"] == "Ethernet1"
+
+    # E2E compares the serialized artifacts; also retain the check that their config references exist.
+    artifact_dir = molecule_scenario.path / molecule_scenario.artifacts_path_offset
+    artifact = load((artifact_dir / f"{topology.name}-topology.clab.yml").read_text(), Loader=CSafeLoader)
+    assert set(artifact["topology"]["nodes"]) == set(topology.topology.nodes)
+    for node in artifact["topology"]["nodes"].values():
+        assert (artifact_dir / node["startup-config"]).is_file(), node
 
 
 def test_get_fabric_documentation_with_no_connected_endpoints(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -95,3 +95,26 @@ def test_common_build_gates_facts_on_model_loading(tmp_path: Path, valid_devices
             get_facts.assert_not_called()
     finally:
         build.close()
+
+
+@pytest.mark.parametrize("dump_tracebacks", [False, True])
+def test_fabric_documentation_exception_is_captured(tmp_path: Path, dump_tracebacks: bool) -> None:
+    """A documentation API failure must produce a contextual diagnostic rather than aborting the runner."""
+    project = e2e_test_avd.ProjectConfig(project_dir=tmp_path, dump_tracebacks=dump_tracebacks)
+    scenario = e2e_test_avd.ScenarioConfig.from_project("default", project, e2e_test_avd.ScenarioConfigOverrides())
+    config = e2e_test_avd.FabricConfig.from_scenario("TEST_FABRIC", scenario, e2e_test_avd.FabricConfigOverrides())
+    context = create_autospec(e2e_test_avd.AvdBuildContext, instance=True)
+    build = e2e_test_avd.AvdV6Build(config, context, [])
+    build._avd_facts_shm_info = e2e_test_avd.SharedMemoryMetadata(name="unused", size=0)
+
+    with (
+        patch.object(e2e_test_avd, "_load_avd_facts_from_shm", return_value={}),
+        patch.object(build, "read_structured_configs", return_value={}),
+        patch("pyavd.get_fabric_documentation", side_effect=ValueError("documentation failed")),
+    ):
+        assert build.common_documentation_stage() is False
+
+    diagnostic = (tmp_path / "errors/TEST_FABRIC/fabric_documentation_error.txt").read_text()
+    assert "ValueError: documentation failed" in diagnostic
+    assert ("Traceback (most recent call last):" in diagnostic) == dump_tracebacks
+    assert not config.full_docs_dir.exists()

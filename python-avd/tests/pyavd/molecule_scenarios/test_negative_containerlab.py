@@ -15,7 +15,7 @@ from pyavd._errors import AristaAvdError
 from tests.models import MoleculeScenario
 
 
-@pytest.mark.molecule_scenarios("digital_twin_containerlab_negative_tests")
+@pytest.mark.digital_twin_molecule_scenarios("digital_twin_containerlab_negative_tests")
 def test_negative_containerlab_fabric_documentation(molecule_scenario: MoleculeScenario) -> None:
     """Test get_fabric_documentation errors for invalid Containerlab Digital Twin inputs."""
     tested_fabrics = set()
@@ -30,8 +30,6 @@ def test_negative_containerlab_fabric_documentation(molecule_scenario: MoleculeS
             fabric_hosts = molecule_host.hostvars["groups"][fabric_name]
             fabric_inputs = {host.name: host for host in molecule_scenario.hosts if host.name in fabric_hosts}
             molecule_structured_configs = {host.name: deepcopy(host.structured_config) for host in fabric_inputs.values()}
-            for structured_config in molecule_structured_configs.values():
-                structured_config.setdefault("metadata", {}).setdefault("digital_twin", {})["environment"] = "containerlab"
             molecule_avd_facts = {host.name: molecule_scenario.avd_facts[host.name] for host in fabric_inputs.values()}
 
             with pytest.raises(AristaAvdError, match=re.escape(molecule_host.hostvars["expected_error_message"])) as exc_info:
