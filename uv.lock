@@ -551,7 +551,7 @@ name = "build"
 version = "1.6.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "colorama", marker = "os_name == 'nt' and sys_platform != 'linux'" },
+    { name = "colorama", marker = "os_name == 'nt'" },
     { name = "packaging" },
     { name = "pyproject-hooks" },
 ]
@@ -2381,7 +2381,7 @@ requires-dist = [
 provides-extras = ["ansible", "ansible-collection"]
 
 [package.metadata.requires-dev]
-self = [{ name = "pyavd", specifier = "==6.6.0.dev1" }]
+self = [{ name = "pyavd", specifier = "==6.6.0.dev2" }]
 
 [[package]]
 name = "pyavd-utils"

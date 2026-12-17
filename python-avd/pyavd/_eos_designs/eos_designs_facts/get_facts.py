@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 from pyavd._eos_designs.eos_designs_facts.generator import EosDesignsFactsGenerator
 from pyavd._eos_designs.shared_utils import SharedUtils
 from pyavd._eos_designs.shared_utils.future_settings import resolve_design_future_flags
-from pyavd._errors import AristaAvdDuplicateDataError, AristaAvdError, AristaAvdHostError, AristaAvdInvalidInputsError, AristaAvdMissingVariableError
+from pyavd._errors import AristaAvdError, AristaAvdHostError
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, MutableMapping
@@ -83,14 +83,13 @@ def get_facts(
             all_facts[hostname] = generator.render()
         except AristaAvdHostError:
             raise
-        except (AristaAvdDuplicateDataError, AristaAvdInvalidInputsError, AristaAvdMissingVariableError) as e:
+        except AristaAvdError as e:
+            if not hostname:
+                raise
             # This conversion represents the same failure with host metadata.
             # Implicit context keeps Ansible 2.19+ from repeating the conflict in
             # its summary; tracebacks retain the original error and deeper causes.
             raise e.as_host_error(hostname)  # noqa: B904 - Host attribution preserves the original failure as context.
-        except AristaAvdError as e:
-            _add_legacy_host_context(e, hostname)
-            raise
 
     return all_facts
 
@@ -106,16 +105,6 @@ def _prepare_pools(generators: Iterable[EosDesignsFactsGenerator], pool_manager:
         pool_manager.apply_prepared_assignments()
     finally:
         pool_manager.discard_prepared_assignments()
-
-
-def _add_legacy_host_context(error: AristaAvdError, hostname: str) -> None:
-    """Preserve enrichment for error categories that have not migrated to host errors yet."""
-    if error._host_context_added or not hostname:
-        return
-
-    error.message = f"{error.message.removesuffix('.')} for host '{hostname}'."
-    error.args = (error.message,)
-    error._host_context_added = True
 
 
 def _create_generator_instance(

@@ -6181,6 +6181,7 @@ keys:
               type: bool
   hostname:
     type: str
+    min_length: 1
   interface_defaults:
     type: dict
     keys:
@@ -10602,6 +10603,15 @@ keys:
               Supported Digital Twin environments:
 
               - `act`: Applies only to `veos` and `cloudeos` node types.'
+      skip_device_tests:
+        type: bool
+        description: 'Skip all tests on this device when running the `anta_runner`
+          role.
+
+          The device is still available as a destination target for tests from other
+          devices.
+
+          This setting only applies when `avd_catalogs_enabled` is `true`.'
       validate_no_errors_period:
         type: int
         description: Threshold (in minutes) defining how far back to check the logging
