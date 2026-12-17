@@ -67,6 +67,7 @@ build_ignore:
   - changelogs/fragments
   - changelogs/fragments_backup
   - examples/**/documentation
+  - examples/**/errors
   - examples/**/intended
   - extensions
   - tests/integration

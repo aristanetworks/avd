@@ -1,1 +1,1 @@
-pyavd._errors.AristaAvdInvalidInputsError: At least 1 server must be provided for on-prem CVP cluster onprem
+pyavd._errors.AristaAvdHostInvalidInputsError: At least 1 server must be provided for on-prem CVP cluster onprem for host 'cv-settings-profile-empty-servers'.

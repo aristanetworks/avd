@@ -8,7 +8,7 @@ from hashlib import sha256
 from typing import TYPE_CHECKING, Literal, Protocol
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
-from pyavd._errors import AristaAvdError, AristaAvdInvalidInputsError, AristaAvdMissingVariableError
+from pyavd._errors import AristaAvdError, AristaAvdHostInvalidInputsError, AristaAvdHostMissingVariableError, AristaAvdInvalidInputsError
 from pyavd._utils.get import get_v2
 from pyavd._utils.short_esi_to_route_target import short_esi_to_route_target
 from pyavd._utils.undefined import Undefined, UndefinedType
@@ -110,7 +110,7 @@ class UtilsMixin(Protocol):
             return
 
         msg = f"'{adapter._internal_data.context}.mode: routed' is not supported {reason}"
-        raise AristaAvdInvalidInputsError(msg, host=shared_utils.hostname)
+        raise AristaAvdHostInvalidInputsError(msg, host=shared_utils.hostname)
 
     def _get_network_port_switch_ipv4_addresses(
         self: AvdStructuredConfigConnectedEndpointsProtocol,
@@ -134,7 +134,7 @@ class UtilsMixin(Protocol):
                 f"'{network_port._internal_data.context}.switch_ipv4_addresses' must have one address per port in the expanded 'switch_ports'. "
                 f"Got {len(switch_ipv4_addresses)} addresses for {len(switch_ports)} ports."
             )
-            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
 
         return switch_ipv4_addresses
 
@@ -375,7 +375,7 @@ class UtilsMixin(Protocol):
                 acl_found = True
             if not acl_found:
                 msg = f"ipv4_acls[name={acl_name}] or ipv6_acls[name={acl_name}]"
-                raise AristaAvdMissingVariableError(msg, host=self.shared_utils.hostname)
+                raise AristaAvdHostMissingVariableError(msg, host=self.shared_utils.hostname)
 
         return dot1x
 

@@ -1,0 +1,16 @@
+---
+# Production uses the DHCP fallback; ACT uses the static override for the same node.
+type: l2leaf
+
+mgmt_interface_settings:
+  ipv4:
+    default_dhcp: true
+
+l2leaf:
+  nodes:
+    - name: digital-twin-default-dhcp-static-override
+      id: 1
+      platform: vEOS-lab
+      digital_twin:
+        mgmt_ip: 192.0.2.11/24
+        mgmt_gateway: 192.0.2.1

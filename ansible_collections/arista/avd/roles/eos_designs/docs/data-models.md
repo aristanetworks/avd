@@ -1209,6 +1209,37 @@ schemas/avd_design/docs/tables/management-eapi.md
 schemas/avd_design/docs/tables/management-interface-settings.md
 --8<--
 
+OOB management interface settings profiles can be selected from node type defaults, node groups, nodes, devices, or device profiles using `mgmt_interface_settings_profile`.
+
+A profile inherits unset settings from its `parent_profile`, and the chain falls back to the global `mgmt_interface_settings`.
+
+In this example, `leaf1` uses `Management0` in VRF `OOB` with the description `Site OOB management`.
+
+```yaml
+fabric_name: FABRIC
+type: l2leaf
+
+mgmt_interface_settings:
+  description: Site OOB management
+
+mgmt_interface_settings_profiles:
+  - profile: common_oob
+    vrf: OOB
+  - profile: leaf_oob
+    parent_profile: common_oob
+    interface: Management0
+
+l2leaf:
+  nodes:
+    - name: leaf1
+      mgmt_ip: 192.0.2.10/24
+      mgmt_interface_settings_profile: leaf_oob
+```
+
+--8<--
+schemas/avd_design/docs/tables/management-interface-settings-profiles.md
+--8<--
+
 ### Time configuration
 
 --8<--
@@ -2382,10 +2413,23 @@ See the [Node type settings](#node-type-settings) section for available keys.
 schemas/avd_design/docs/tables/devices.md
 --8<--
 
-## Future AVD Design Behaviors
+## Future AVD Behaviors
 
-Opt-in to future AVD behaviors which will become default behaviors in a future AVD major version.
+These settings preview AVD behaviors planned as defaults in a future major release.
+
+Set a namespace's `opt_in_through` to a supported AVD release to enable behaviors introduced in that release or earlier within that namespace.
+Explicit `true` or `false` values override the selector. Omitted settings follow the selector and stay disabled when it is unset.
+
+### AVD Design behaviors
 
 --8<--
 schemas/avd_design/docs/tables/avd-design-future.md
+--8<--
+
+### EOS CLI behaviors
+
+AVD Design carries `eos_config_future` into the generated structured configuration for use by `eos_cli_config_gen`.
+
+--8<--
+schemas/avd_design/docs/tables/eos-config-future.md
 --8<--

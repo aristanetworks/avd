@@ -24,6 +24,7 @@ from ansible_collections.arista.avd.plugins.action.anta_workflow import (
     build_anta_device,
     build_anta_runner_objects,
     build_reports,
+    filter_devices_for_validation,
     get_ansible_vars,
     get_device_catalog_filters,
     load_one_structured_config,
@@ -33,6 +34,7 @@ from ansible_collections.arista.avd.plugins.action.anta_workflow import (
     update_ansible_result,
 )
 from pyavd._anta.lib import AntaCatalog, AntaInventory, AntaTest, AntaTestDefinition, AsyncEOSDevice, ResultManager
+from pyavd.api.anta import AVDFabricData
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -1052,6 +1054,130 @@ def test_build_anta_runner_objects_builds_catalog_and_inventory_without_connecti
     )
     inventory.add_device.assert_called_once_with(device)
     catalog.merge_catalogs.assert_called_once_with([user_catalog, generated_catalog])
+
+
+@pytest.mark.parametrize(
+    ("leaf1_metadata", "devices", "expected_devices"),
+    [
+        pytest.param({}, [], [], id="no_devices"),
+        pytest.param({}, ["leaf1"], ["leaf1"], id="skip_not_set"),
+        pytest.param({"skip_device_tests": False}, ["leaf1"], ["leaf1"], id="skip_false"),
+        pytest.param({"skip_device_tests": True}, ["leaf1"], [], id="all_devices_skipped"),
+        pytest.param({"skip_device_tests": True}, ["leaf1", "leaf2"], ["leaf2"], id="with_active_device"),
+        pytest.param({"skip_device_tests": True}, ["leaf1", "leaf2", "leaf3", "leaf4"], ["leaf2", "leaf4"], id="multiple_active_and_skipped_devices"),
+        pytest.param({"skip_device_tests": True}, ["leaf4", "leaf3", "leaf2", "leaf1"], ["leaf4", "leaf2"], id="preserve_device_order"),
+    ],
+)
+def test_filter_devices_for_validation(
+    caplog: pytest.LogCaptureFixture,
+    *,
+    leaf1_metadata: dict[str, bool],
+    devices: list[str],
+    expected_devices: list[str],
+) -> None:
+    """Devices configured to skip validation are filtered in order without removing structured configurations."""
+    structured_config = {
+        "leaf1": {"metadata": leaf1_metadata},
+        "leaf2": {},
+        "leaf3": {"metadata": {"skip_device_tests": True}},
+        "leaf4": {"metadata": {"skip_device_tests": False}},
+    }
+    with caplog.at_level(logging.INFO, logger=AVD_LOGGER_NAME):
+        devices_to_test = filter_devices_for_validation(devices, structured_config)
+
+    assert devices_to_test == expected_devices
+    assert list(structured_config) == ["leaf1", "leaf2", "leaf3", "leaf4"]
+    assert caplog.messages == [
+        f"<{device}> Device validation is disabled in the structured configuration - Skipping all tests" for device in devices if device not in expected_devices
+    ]
+
+
+@pytest.mark.parametrize(
+    ("generate_avd_catalogs", "expected_batches"),
+    [
+        pytest.param(True, [["leaf3", "leaf5"], ["leaf6"]], id="avd_and_user_catalogs"),
+        pytest.param(False, [["leaf1", "leaf2"], ["leaf3", "leaf4"], ["leaf5", "leaf6"]], id="user_catalogs_only"),
+    ],
+)
+def test_anta_workflow_batches_devices_for_validation(
+    action_module: Callable[..., ActionModule], *, generate_avd_catalogs: bool, expected_batches: list[list[str]]
+) -> None:
+    """Only active devices occupy batches while skipped devices remain in fabric data when AVD catalogs are enabled."""
+    module = action_module(ActionModule)
+    devices = ["leaf1", "leaf2", "leaf3", "leaf4", "leaf5", "leaf6"]
+    validated_args = {
+        "device_list": devices,
+        "avd_catalogs": {"enabled": generate_avd_catalogs, "structured_config_dir": "/configs", "structured_config_suffix": "yml"},
+        "user_catalogs": {"enabled": True, "input_dir": "/catalogs"},
+        "runner": {"batch_size": 2, "dry_run": False},
+    }
+    structured_config = {
+        name: {"hostname": name, "metadata": {"is_deployed": True, "skip_device_tests": name in ["leaf1", "leaf2", "leaf4"]}} for name in devices
+    }
+    structured_config["leaf1"]["loopback_interfaces"] = [{"name": "Loopback0", "ip_address": "192.0.2.1/32"}]
+    with (
+        patch(f"{MODULE_PATH}.HAS_PYAVD", new=True),
+        patch(f"{MODULE_PATH}.PLUGIN_ARGS", new=None),
+        patch(f"{MODULE_PATH}.ANSIBLE_VARS", new=None),
+        patch(f"{MODULE_PATH}.STRUCTURED_CONFIGS", new=None),
+        patch(f"{MODULE_PATH}.FABRIC_DATA", new=None),
+        patch(f"{MODULE_PATH}.USER_CATALOG", new=None),
+        patch(f"{MODULE_PATH}.setup_anta_debug_mode"),
+        patch.object(module, "validate_argument_spec", return_value=(MagicMock(), validated_args)),
+        patch(f"{MODULE_PATH}.ActionPluginVars"),
+        patch(f"{MODULE_PATH}.get_ansible_vars", return_value={name: {} for name in devices}),
+        patch(f"{MODULE_PATH}.load_user_catalogs", return_value=MagicMock(tests=["ExampleTest"])),
+        patch(f"{MODULE_PATH}.load_structured_configs", return_value=structured_config) as load_configs,
+        patch(f"{MODULE_PATH}.AVDFabricData.from_structured_configs", wraps=AVDFabricData.from_structured_configs) as build_fabric_data,
+        patch(f"{MODULE_PATH}.ProcessPoolExecutor") as executor,
+        patch(f"{MODULE_PATH}.build_reports", return_value={"total_tests": 1, "tests_failed": 0, "tests_error": 0}),
+    ):
+        result = module.run(task_vars={})
+        if generate_avd_catalogs:
+            load_configs.assert_called_once_with(devices, "/configs", "yml")
+            build_fabric_data.assert_called_once_with(structured_config)
+            assert list(anta_module.FABRIC_DATA.devices) == devices
+            assert str(anta_module.FABRIC_DATA.loopback0_mapping["leaf1"]) == "192.0.2.1"
+            assert anta_module.FABRIC_DATA.loopback0_mapping["leaf1"] in anta_module.FABRIC_DATA.underlay_reachability_targets
+        else:
+            load_configs.assert_not_called()
+            build_fabric_data.assert_not_called()
+
+    executor.return_value.__enter__.return_value.map.assert_called_once_with(run_anta, expected_batches)
+    assert result.get("failed", False) is False
+    assert result.get("skipped", False) is False
+
+
+def test_anta_workflow_skips_when_all_devices_skip_validation(action_module: Callable[..., ActionModule]) -> None:
+    """The Ansible task is skipped when every deployed device is configured to skip validation."""
+    module = action_module(ActionModule)
+    validated_args = {
+        "device_list": ["leaf1", "leaf2"],
+        "avd_catalogs": {"enabled": True, "structured_config_dir": "/configs"},
+        "user_catalogs": {"enabled": False},
+    }
+    structured_config = {name: {"hostname": name, "metadata": {"is_deployed": True, "skip_device_tests": True}} for name in ["leaf1", "leaf2"]}
+    with (
+        patch(f"{MODULE_PATH}.HAS_PYAVD", new=True),
+        patch(f"{MODULE_PATH}.PLUGIN_ARGS", new=None),
+        patch(f"{MODULE_PATH}.ANSIBLE_VARS", new=None),
+        patch(f"{MODULE_PATH}.STRUCTURED_CONFIGS", new=None),
+        patch(f"{MODULE_PATH}.FABRIC_DATA", new=None),
+        patch(f"{MODULE_PATH}.setup_anta_debug_mode"),
+        patch.object(module, "validate_argument_spec", return_value=(MagicMock(), validated_args)),
+        patch(f"{MODULE_PATH}.ActionPluginVars"),
+        patch(f"{MODULE_PATH}.get_ansible_vars", return_value={"leaf1": {}, "leaf2": {}}),
+        patch(f"{MODULE_PATH}.load_structured_configs", return_value=structured_config),
+        patch(f"{MODULE_PATH}.ProcessPoolExecutor") as executor,
+        patch(f"{MODULE_PATH}.build_reports") as reports,
+    ):
+        result = module.run(task_vars={})
+
+    assert result["skipped"] is True
+    assert result.get("failed", False) is False
+    assert result["msg"] == "All devices are configured to skip ANTA tests."
+    executor.assert_not_called()
+    reports.assert_not_called()
 
 
 def test_build_anta_device_applies_anta_overrides_and_connection_defaults(

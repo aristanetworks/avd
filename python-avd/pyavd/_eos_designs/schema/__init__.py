@@ -1898,279 +1898,300 @@ class EosDesigns(EosDesignsRootModel):
     class AvdDesignFuture(AvdModel):
         """Subclass of AvdModel."""
 
+        OptInThrough: TypeAlias = Literal["6.1.0", "6.2.0", "6.3.0", "6.4.0", "6.5.0", "6.6.0"]
         _fields: ClassVar[dict] = {
-            "accept_dhcp_default_route_for_mgmt_ip_dhcp": {"type": bool, "default": False},
-            "accept_ra_default_route_for_ipv6_mgmt_ip_auto_config": {"type": bool, "default": False},
-            "accept_dhcp_default_route_for_inband_mgmt_ip_dhcp": {"type": bool, "default": False},
-            "allow_recursive_profile_inheritance": {"type": bool, "default": False},
-            "configure_inband_mgmt_ipv6_vrf": {"type": bool, "default": False},
-            "configure_management_eapi_ipv4_acl_from_catalog": {"type": bool, "default": False},
-            "consistent_uplink_vlans": {"type": bool, "default": False},
-            "fix_address_locking_dhcp_server_interfaces": {"type": bool, "default": False},
-            "fix_match_ipv6_prefix_list_on_mlag_route_map": {"type": bool, "default": False},
-            "fix_mlag_ibgp_peering_ipv6_pool": {"type": bool, "default": False},
-            "fix_mlag_ibgp_peering_vrfs_address_families": {"type": bool, "default": False},
-            "fix_radius_server_group_tls": {"type": bool, "default": False},
-            "fix_virtual_source_nat_address_families": {"type": bool, "default": False},
-            "only_configure_ipv6_inband_mgmt_prefix_list_when_used": {"type": bool, "default": False},
-            "only_configure_mlag_vrfs_peer_group_when_used": {"type": bool, "default": False},
-            "only_configure_pvst_border_when_mode_is_mstp": {"type": bool, "default": False},
-            "only_configure_route_map_connected_to_bgp_vrfs_when_used": {"type": bool, "default": False},
-            "raise_for_port_channels_without_members": {"type": bool, "default": False},
-            "raise_for_underlay_router_with_uplink_type_port_channel": {"type": bool, "default": False},
-            "remove_redundant_ipv4_unicast_for_peer_groups": {"type": bool, "default": False},
-            "sort_snmp_acls_and_local_interfaces_by_vrf": {"type": bool, "default": False},
-            "only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used": {"type": bool, "default": False},
-            "configure_monitor_session_ipv4_acl_from_catalog": {"type": bool, "default": False},
-            "configure_ssh_settings_vrfs_ipv4_acl_from_catalog": {"type": bool, "default": False},
+            "opt_in_through": {"type": str},
+            "accept_dhcp_default_route_for_mgmt_ip_dhcp": {"type": bool},
+            "accept_ra_default_route_for_ipv6_mgmt_ip_auto_config": {"type": bool},
+            "accept_dhcp_default_route_for_inband_mgmt_ip_dhcp": {"type": bool},
+            "allow_recursive_profile_inheritance": {"type": bool},
+            "configure_inband_mgmt_ipv6_vrf": {"type": bool},
+            "configure_management_eapi_ipv4_acl_from_catalog": {"type": bool},
+            "configure_monitor_session_ipv4_acl_from_catalog": {"type": bool},
+            "configure_monitor_session_ipv6_acl_from_catalog": {"type": bool},
+            "configure_monitor_session_mac_acl_from_catalog": {"type": bool},
+            "configure_snmp_settings_vrfs_ipv4_acl_from_catalog": {"type": bool},
+            "consistent_uplink_vlans": {"type": bool},
+            "fix_address_locking_dhcp_server_interfaces": {"type": bool},
+            "fix_match_ipv6_prefix_list_on_mlag_route_map": {"type": bool},
+            "fix_mlag_ibgp_peering_ipv6_pool": {"type": bool},
+            "fix_mlag_ibgp_peering_vrfs_address_families": {"type": bool},
+            "fix_radius_server_group_tls": {"type": bool},
+            "fix_virtual_source_nat_address_families": {"type": bool},
+            "only_configure_ipv6_inband_mgmt_prefix_list_when_used": {"type": bool},
+            "only_configure_mlag_vrfs_peer_group_when_used": {"type": bool},
+            "only_configure_pvst_border_when_mode_is_mstp": {"type": bool},
+            "only_configure_route_map_connected_to_bgp_vrfs_when_used": {"type": bool},
+            "raise_for_port_channels_without_members": {"type": bool},
+            "raise_for_underlay_router_with_uplink_type_port_channel": {"type": bool},
+            "remove_redundant_ipv4_unicast_for_peer_groups": {"type": bool},
+            "sort_snmp_acls_and_local_interfaces_by_vrf": {"type": bool},
+            "only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used": {"type": bool},
+            "configure_ssh_settings_vrfs_ipv4_acl_from_catalog": {"type": bool},
         }
-        accept_dhcp_default_route_for_mgmt_ip_dhcp: bool
+        opt_in_through: OptInThrough | None
+        """
+        Enable all future AVD Design behaviors introduced in the selected AVD release or earlier.
+        This
+        setting only affects `avd_design_future` and does not opt in to behaviors in the other future
+        namespace.
+        Explicit individual settings take precedence.
+        When omitted, individual behaviors remain
+        disabled unless explicitly enabled.
+        """
+        accept_dhcp_default_route_for_mgmt_ip_dhcp: bool | None
         """
         Available from AVD 6.2.0.
-        Configure management interface to accept DHCP default route when the
-        management IP is set to 'dhcp'.
-
-        Default value: `False`
+        When this behavior is enabled, AVD configures the management interface to
+        accept a DHCP default route when it obtains its IPv4 address through DHCP.
+        Otherwise, AVD does not
+        configure DHCP default-route acceptance and continues to configure management static routes when a
+        gateway is provided.
         """
-        accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: bool
+        accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: bool | None
         """
         Available from AVD 6.4.0.
-        Configure management interface to accept Router Advertisement default
-        route when the IPv6 management IP is set to 'auto-config'.
-
-        Default value: `False`
+        When this behavior is enabled, AVD configures the management interface to
+        accept a Router Advertisement default route when it uses IPv6 address autoconfiguration.
+        Otherwise,
+        AVD does not configure Router Advertisement default-route acceptance and continues to configure IPv6
+        management static routes when a gateway is provided.
         """
-        accept_dhcp_default_route_for_inband_mgmt_ip_dhcp: bool
+        accept_dhcp_default_route_for_inband_mgmt_ip_dhcp: bool | None
         """
         Available from AVD 6.3.0.
-        Configure inband management interface to accept DHCP default route when
-        the inband management IP is set to 'dhcp'.
-
-        Default value: `False`
+        When this behavior is enabled, AVD configures the inband management
+        interface to accept a DHCP default route when it obtains its IPv4 address through DHCP.
+        Otherwise,
+        AVD does not configure DHCP default-route acceptance and continues to use the configured inband
+        management gateway.
         """
-        allow_recursive_profile_inheritance: bool
+        allow_recursive_profile_inheritance: bool | None
         """
         Available from AVD 6.5.0.
-        Allow `parent_profile` to inherit from its own `parent_profile` in
-        `port_profiles`, `device_profiles`, `svi_profiles` and `l2vlan_profiles`.
-
-        Default value: `False`
+        When this behavior is enabled, AVD follows the full parent-profile
+        hierarchy for port, device, SVI, and L2 VLAN profiles.
+        Otherwise, AVD inherits only one parent level
+        and ignores further ancestors.
         """
-        configure_inband_mgmt_ipv6_vrf: bool
+        configure_inband_mgmt_ipv6_vrf: bool | None
         """
         Available from AVD 6.2.0.
-        Configure `inband_mgmt_vrf` for IPv6 inband management.
-
-        Default value: `False`
+        When this behavior is enabled, AVD configures the management VRF for
+        IPv6-only inband management.
+        Otherwise, IPv6-only inband management does not cause AVD to configure
+        that VRF.
         """
-        configure_management_eapi_ipv4_acl_from_catalog: bool
+        configure_management_eapi_ipv4_acl_from_catalog: bool | None
         """
         Available from AVD 6.6.0.
-        Configure ACLs referenced by `management_eapi.vrfs[].ipv4_acl` from
-        `ipv4_acls` for enabled eAPI VRFs.
-        An error will be raised if the referenced ACL is not defined
-        under `ipv4_acls`.
-        If the referenced ACL is a standard ACL, use
-        `management_eapi.vrfs[].ipv4_standard_acl` instead.
-
-        Default value: `False`
+        When this behavior is enabled, AVD configures extended IPv4 ACLs
+        referenced by enabled eAPI VRFs from the IPv4 ACL catalog and raises an error if a referenced ACL is
+        missing.
+        Otherwise, AVD references these ACLs by name without loading or validating their
+        definitions from the catalog.
+        Standard ACLs must be referenced through the standard IPv4 ACL
+        setting.
         """
-        consistent_uplink_vlans: bool
+        configure_monitor_session_ipv4_acl_from_catalog: bool | None
+        """
+        Available from AVD 6.6.0.
+        When this behavior is enabled, AVD configures IPv4 ACLs referenced by
+        monitor-session IPv4 access groups from the IPv4 ACL catalog and raises an error if a referenced ACL
+        is missing.
+        Otherwise, AVD references these ACLs by name without loading or validating their
+        definitions from the catalog for the monitor session.
+        """
+        configure_monitor_session_ipv6_acl_from_catalog: bool | None
+        """
+        Available from AVD 6.6.0.
+        When this behavior is enabled, AVD configures IPv6 ACLs referenced by
+        monitor-session IPv6 access groups from the IPv6 ACL catalog and raises an error if a referenced ACL
+        is missing.
+        Otherwise, AVD references these ACLs by name without loading or validating their
+        definitions from the catalog for the monitor session.
+        """
+        configure_monitor_session_mac_acl_from_catalog: bool | None
+        """
+        Available from AVD 6.6.0.
+        When this behavior is enabled, AVD configures MAC ACLs referenced by
+        monitor-session MAC access groups from the MAC ACL catalog and raises an error if a referenced ACL
+        is missing.
+        Otherwise, AVD references these ACLs by name without loading or validating their
+        definitions from the catalog for the monitor session.
+        """
+        configure_snmp_settings_vrfs_ipv4_acl_from_catalog: bool | None
+        """
+        Available from AVD 6.6.0.
+        When this behavior is enabled, AVD configures extended IPv4 ACLs
+        referenced by SNMP VRFs from the IPv4 ACL catalog and raises an error if a referenced ACL is
+        missing.
+        This applies to VRFs with an explicit choice to enable or disable SNMP.
+        Otherwise, AVD
+        references these ACLs by name without loading or validating their definitions from the catalog.
+        Standard ACLs must be referenced through the standard IPv4 ACL setting.
+        """
+        consistent_uplink_vlans: bool | None
         """
         Available from AVD 6.2.0.
-        Always configure Port-Channel uplinks with consistent 'switchport trunk
-        allowed' on both ends
-        and on all 'uplink_switches' even when available VLANs differ between the
-        'uplink_switches'.
-
-        Default value: `False`
+        When this behavior is enabled, AVD configures consistent allowed VLAN
+        lists on both ends of Port-Channel uplinks and across all uplink switches, even when their available
+        VLANs differ.
+        Otherwise, AVD derives the allowed VLAN list for each Port-Channel uplink
+        independently, which can produce inconsistent lists.
         """
-        fix_address_locking_dhcp_server_interfaces: bool
+        fix_address_locking_dhcp_server_interfaces: bool | None
         """
         Available from AVD 6.4.0.
-        Fix support for `address_locking_settings.dhcp_server_interfaces` and
-        `address_locking_settings.auto_dhcp_server_interfaces`.
-        When enabled, `address_locking_settings.dhcp
-        _server_interfaces`/`address_locking_settings.auto_dhcp_server_interfaces` and
-        `address_locking_settings.local_interface` are mutually exclusive.
-
-        Default value: `False`
+        When this behavior is enabled, AVD configures explicitly selected or
+        automatically discovered DHCP server interfaces for address locking.
+        Selecting DHCP server
+        interfaces and a local interface together raises an error. Automatic discovery also raises an error
+        if no suitable L2 uplink or MLAG interface is found.
+        Otherwise, AVD ignores the DHCP server
+        interface selections and uses the local interface for address locking.
         """
-        fix_match_ipv6_prefix_list_on_mlag_route_map: bool
+        fix_match_ipv6_prefix_list_on_mlag_route_map: bool | None
         """
         Available from AVD 6.4.0.
-        Fix to properly configure the `RM-CONN-2-BGP-VRFS` route-map with `match
-        ipv6 address prefix-list`
-        instead of `match ip address prefix-list` when using
-        `underlay_ipv6_numbered`.
-
-        Default value: `False`
+        When this behavior is enabled, AVD uses `match ipv6 address prefix-list`
+        in the `RM-CONN-2-BGP-VRFS` route map for a numbered IPv6 underlay.
+        Otherwise, AVD uses `match ip
+        address prefix-list`, even when the MLAG peering prefix list contains IPv6 prefixes.
         """
-        fix_mlag_ibgp_peering_ipv6_pool: bool
+        fix_mlag_ibgp_peering_ipv6_pool: bool | None
         """
         Available from AVD 6.5.0.
-        Fix the MLAG iBGP peering BGP neighbor in VRFs when using
-        `underlay_ipv6_numbered`.
-        When enabled, the BGP neighbor is derived from the same IPv6 pool as the
-        MLAG iBGP peering SVI,
-        using `mlag_ibgp_peering_ipv6_pool` when set, and
-        `mlag_ibgp_peering_ipv4_pool` is ignored.
-
-        Default value: `False`
+        When this behavior is enabled, AVD derives each VRF's MLAG iBGP neighbor
+        address from the same IPv6 pool as its peering SVI for a numbered IPv6 underlay.
+        A VRF-specific IPv6
+        MLAG iBGP peering pool takes precedence when provided; an IPv4 peering-pool override is ignored.
+        Otherwise, AVD uses the shared MLAG iBGP peer address unless a VRF-specific IPv4 peering pool
+        overrides it, even with a numbered IPv6 underlay.
         """
-        fix_mlag_ibgp_peering_vrfs_address_families: bool
+        fix_mlag_ibgp_peering_vrfs_address_families: bool | None
         """
         Available from AVD 6.5.0.
-        Fix the BGP address families of the MLAG iBGP peerings in VRFs when using
-        `underlay_ipv6_numbered`.
-        These iBGP sessions run over IPv6, so when enabled:
-        - With
-        `overlay_mlag_rfc5549: false`, the dedicated `bgp_peer_groups.mlag_ipv4_vrfs_peer` peer group
-        activates the IPv6 address family
-          instead of the IPv4 address family. An error is raised if a VRF
-        with MLAG iBGP peering has IPv4 configured, with either the shared
-          or the dedicated peer group,
-        since IPv4 routes cannot be exchanged over these sessions without `overlay_mlag_rfc5549: true`.
-        -
-        With `overlay_mlag_rfc5549: true`, both the IPv4 address family (with `next-hop address-family ipv6
-        originate`) and the IPv6
-          address family are activated on the MLAG peer group used for VRFs, either
-        the shared `bgp_peer_groups.mlag_ipv4_underlay_peer`
-          or the dedicated
-        `bgp_peer_groups.mlag_ipv4_vrfs_peer`. `ip routing ipv6 interfaces` is configured globally when
-        using the shared
-          peer group, and `ip routing ipv6 interfaces vrf <vrf>` and `ipv6 unicast-routing
-        vrf <vrf>` are configured for VRFs with MLAG iBGP peering.
-          This allows dual-stack VRFs over a
-        numbered IPv6 underlay.
+        When this behavior is enabled, AVD configures the address families of MLAG
+        iBGP peerings in VRFs to match their IPv6 transport for a numbered IPv6 underlay.
 
-        Default value: `False`
+        - Without IPv4
+        over IPv6 next hops for overlay peerings, the dedicated VRF peer group activates the IPv6 address
+        family instead of IPv4.
+          AVD raises an error if a VRF with MLAG iBGP peering has IPv4 configured,
+        whether it uses the shared or dedicated peer group.
+        - With IPv4 over IPv6 next hops for overlay
+        peerings, both IPv4 and IPv6 address families are activated on the shared or dedicated MLAG peer
+        group.
+          AVD configures IPv6 next-hop origination for IPv4 and the IPv4-over-IPv6 and IPv6 routing
+        commands globally or per VRF as needed.
+
+        Otherwise, AVD keeps the legacy address-family activation,
+        including IPv4 activation on the dedicated VRF peer group for a numbered IPv6 underlay.
         """
-        fix_radius_server_group_tls: bool
+        fix_radius_server_group_tls: bool | None
         """
         Available from AVD 6.2.0.
-        Fix to configure TLS on RADIUS server group members to match their global
-        RADIUS server configurations.
-
-        Default value: `False`
+        When this behavior is enabled, AVD configures RADIUS server group members
+        with the TLS settings of their corresponding global RADIUS servers.
+        Otherwise, AVD omits TLS
+        settings from the server group members, even when their global server configuration uses TLS.
         """
-        fix_virtual_source_nat_address_families: bool
+        fix_virtual_source_nat_address_families: bool | None
         """
         Available from AVD 6.5.0.
-        Fix the selection of the addresses used for the IPv4 and IPv6 virtual
-        source-nat of a VRF.
-        When enabled, each address family uses the first loopback in the VRF with an
-        address of that family.
-        The VTEP diagnostic loopback is used first, followed by the VRF loopbacks in
-        input order.
-
-        Default value: `False`
+        When this behavior is enabled, AVD selects the virtual source-NAT address
+        independently for each address family, using the first loopback in the VRF with an address of that
+        family.
+        The VTEP diagnostic loopback is considered first, followed by VRF loopbacks in input order.
+        Otherwise, AVD uses the first selected loopback's addresses and only fills a missing IPv6 address
+        from subsequent tenant loopbacks.
         """
-        only_configure_ipv6_inband_mgmt_prefix_list_when_used: bool
+        only_configure_ipv6_inband_mgmt_prefix_list_when_used: bool | None
         """
         Available from AVD 6.2.0.
-        Configure `IPv6-PL-L2LEAF-INBAND-MGMT` prefix list only when it is needed.
-
-        Default value: `False`
+        When this behavior is enabled, AVD configures the `IPv6-PL-L2LEAF-INBAND-
+        MGMT` prefix list only when it is used to filter redistribution of IPv6 inband management routes.
+        Otherwise, AVD can configure the prefix list even when no route map references it.
         """
-        only_configure_mlag_vrfs_peer_group_when_used: bool
+        only_configure_mlag_vrfs_peer_group_when_used: bool | None
         """
         Available from AVD 6.2.0.
-        Configure the `mlag_ipv4_vrfs_peer` BGP peer group only when needed.
-
-        Default value: `False`
+        When this behavior is enabled, AVD configures the dedicated MLAG VRF peer
+        group only when a VRF uses MLAG iBGP peering.
+        Otherwise, AVD also configures that peer group when
+        separate MLAG VRF peer groups are selected but no VRF uses it.
         """
-        only_configure_pvst_border_when_mode_is_mstp: bool
+        only_configure_pvst_border_when_mode_is_mstp: bool | None
         """
         Available from AVD 6.3.0.
-        PVST border parameters have no effect unless the spanning-tree mode is
-        MSTP.
-        When enabled, AVD renders PVST border configuration only when the spanning-tree mode is set to
-        'mstp'.
-
-        Default value: `False`
+        When this behavior is enabled, AVD configures PVST border parameters only
+        in MSTP mode, where they take effect.
+        Otherwise, AVD also configures those parameters in other
+        spanning-tree modes.
         """
-        only_configure_route_map_connected_to_bgp_vrfs_when_used: bool
+        only_configure_route_map_connected_to_bgp_vrfs_when_used: bool | None
         """
         Available from AVD 6.3.0.
-        Configure the 'RM-CONN-2-BGP-VRFS' route map only when it is needed.
-        The
-        route map is skipped when both 'underlay_rfc5549' and 'overlay_mlag_rfc5549' are set,
-        since
-        'redistribute connected route-map' is not required in that case.
-
-        Default value: `False`
+        When this behavior is enabled, AVD omits the `RM-CONN-2-BGP-VRFS` route
+        map and its connected-route redistribution reference when both underlay and overlay peerings use
+        IPv4 over IPv6 next hops.
+        Otherwise, AVD configures the route map and reference even though they are
+        not needed in this case.
         """
-        raise_for_port_channels_without_members: bool
+        raise_for_port_channels_without_members: bool | None
         """
         Available from AVD 6.2.0.
-        Raise an error if an L3 Port-Channel is configured without any member
-        interfaces.
-
-        Default value: `False`
+        When this behavior is enabled, AVD raises an error if a routed Port-
+        Channel has no member interfaces.
+        Otherwise, AVD continues generating configuration without
+        rejecting the empty routed Port-Channel.
         """
-        raise_for_underlay_router_with_uplink_type_port_channel: bool
+        raise_for_underlay_router_with_uplink_type_port_channel: bool | None
         """
         Available from AVD 6.2.0.
-        Raise an error if a node has both 'underlay_router: true' and
-        'uplink_type: port-channel' set,
-        since this combination is not supported.
-
-        Default value: `False`
+        When this behavior is enabled, AVD raises an error if an underlay router
+        uses Port-Channel uplinks, since that combination is unsupported.
+        Otherwise, AVD continues
+        generating configuration without rejecting that combination.
         """
-        remove_redundant_ipv4_unicast_for_peer_groups: bool
+        remove_redundant_ipv4_unicast_for_peer_groups: bool | None
         """
         Available from AVD 6.1.0.
-        Deactivate the IPv4 unicast Address Family for BGP Peer Groups only when
-        IPv4 is activated by default instead of always deactivating it.
-
-        Default value: `False`
+        When this behavior is enabled, AVD deactivates the IPv4 unicast address
+        family for overlay peer groups only when IPv4 unicast is activated by default.
+        Otherwise, AVD always
+        configures the deactivation, including when it is redundant.
         """
-        sort_snmp_acls_and_local_interfaces_by_vrf: bool
-        """
-        Available from AVD 6.5.0.
-        Sort SNMP ACLs and local interfaces by VRF name in the generated
-        configuration.
-
-        Default value: `False`
-        """
-        only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used: bool
+        sort_snmp_acls_and_local_interfaces_by_vrf: bool | None
         """
         Available from AVD 6.5.0.
-        Configure OOB management VRF and OOB IPv4 static routes only when OOB
-        management is actually used.
-        When enabled:
-        - AVD renders the OOB management VRF only if
-        `default_mgmt_method` is `oob`, or if `mgmt_ip` / `ipv6_mgmt_ip` is configured.
-        - Setting only
-        `mgmt_interface_vrf` or `mgmt_interface_settings.vrf` does not by itself render the OOB management
-        VRF.
-        - AVD renders OOB IPv4 static routes only when `mgmt_ip` is configured (and other existing
-        route prerequisites are met).
-
-        Default value: `False`
+        When this behavior is enabled, AVD orders SNMP ACL and local-interface
+        commands by VRF name and rejects conflicting source interfaces for the same VRF.
+        Otherwise, AVD
+        keeps the legacy ordering by ACL or interface name.
         """
-        configure_monitor_session_ipv4_acl_from_catalog: bool
+        only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used: bool | None
         """
-        Available from AVD 6.6.0.
-        When enabled, raise an error if a monitor-session access group of type
-        `ip` references an ACL missing from `ipv4_acls`.
-        Configure the referenced ACL definition from
-        `ipv4_acls` for access groups of type `ip`.
-
-        Default value: `False`
+        Available from AVD 6.5.0.
+        When this behavior is enabled, AVD configures the out-of-band management
+        VRF only when out-of-band management is the default management method or an IPv4 or IPv6 management
+        address is configured.
+        Out-of-band IPv4 static routes also require an IPv4 management address and
+        the other route prerequisites.
+        Otherwise, AVD can configure the VRF from its name alone and IPv4
+        static routes without an IPv4 management address.
         """
-        configure_ssh_settings_vrfs_ipv4_acl_from_catalog: bool
+        configure_ssh_settings_vrfs_ipv4_acl_from_catalog: bool | None
         """
         Available from AVD 6.6.0.
-        Configure ACLs referenced by `ssh_settings.vrfs[].ipv4_acl` from
-        `ipv4_acls` for enabled SSH VRFs.
-        An error will be raised if the referenced ACL is not defined under
-        `ipv4_acls`.
-        If the referenced ACL is a standard ACL, use `ssh_settings.vrfs[].ipv4_standard_acl`
-        instead.
-
-        Default value: `False`
+        When this behavior is enabled, AVD configures extended IPv4 ACLs
+        referenced by enabled SSH VRFs from the IPv4 ACL catalog and raises an error if a referenced ACL is
+        missing.
+        Otherwise, AVD references these ACLs by name without loading or validating their
+        definitions from the catalog.
+        Standard ACLs must be referenced through the standard IPv4 ACL
+        setting.
         """
 
         if TYPE_CHECKING:
@@ -2178,30 +2199,34 @@ class EosDesigns(EosDesignsRootModel):
             def __init__(
                 self,
                 *,
-                accept_dhcp_default_route_for_mgmt_ip_dhcp: bool | UndefinedType = Undefined,
-                accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: bool | UndefinedType = Undefined,
-                accept_dhcp_default_route_for_inband_mgmt_ip_dhcp: bool | UndefinedType = Undefined,
-                allow_recursive_profile_inheritance: bool | UndefinedType = Undefined,
-                configure_inband_mgmt_ipv6_vrf: bool | UndefinedType = Undefined,
-                configure_management_eapi_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
-                consistent_uplink_vlans: bool | UndefinedType = Undefined,
-                fix_address_locking_dhcp_server_interfaces: bool | UndefinedType = Undefined,
-                fix_match_ipv6_prefix_list_on_mlag_route_map: bool | UndefinedType = Undefined,
-                fix_mlag_ibgp_peering_ipv6_pool: bool | UndefinedType = Undefined,
-                fix_mlag_ibgp_peering_vrfs_address_families: bool | UndefinedType = Undefined,
-                fix_radius_server_group_tls: bool | UndefinedType = Undefined,
-                fix_virtual_source_nat_address_families: bool | UndefinedType = Undefined,
-                only_configure_ipv6_inband_mgmt_prefix_list_when_used: bool | UndefinedType = Undefined,
-                only_configure_mlag_vrfs_peer_group_when_used: bool | UndefinedType = Undefined,
-                only_configure_pvst_border_when_mode_is_mstp: bool | UndefinedType = Undefined,
-                only_configure_route_map_connected_to_bgp_vrfs_when_used: bool | UndefinedType = Undefined,
-                raise_for_port_channels_without_members: bool | UndefinedType = Undefined,
-                raise_for_underlay_router_with_uplink_type_port_channel: bool | UndefinedType = Undefined,
-                remove_redundant_ipv4_unicast_for_peer_groups: bool | UndefinedType = Undefined,
-                sort_snmp_acls_and_local_interfaces_by_vrf: bool | UndefinedType = Undefined,
-                only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used: bool | UndefinedType = Undefined,
-                configure_monitor_session_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
-                configure_ssh_settings_vrfs_ipv4_acl_from_catalog: bool | UndefinedType = Undefined,
+                opt_in_through: OptInThrough | UndefinedType | None = Undefined,
+                accept_dhcp_default_route_for_mgmt_ip_dhcp: bool | UndefinedType | None = Undefined,
+                accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: bool | UndefinedType | None = Undefined,
+                accept_dhcp_default_route_for_inband_mgmt_ip_dhcp: bool | UndefinedType | None = Undefined,
+                allow_recursive_profile_inheritance: bool | UndefinedType | None = Undefined,
+                configure_inband_mgmt_ipv6_vrf: bool | UndefinedType | None = Undefined,
+                configure_management_eapi_ipv4_acl_from_catalog: bool | UndefinedType | None = Undefined,
+                configure_monitor_session_ipv4_acl_from_catalog: bool | UndefinedType | None = Undefined,
+                configure_monitor_session_ipv6_acl_from_catalog: bool | UndefinedType | None = Undefined,
+                configure_monitor_session_mac_acl_from_catalog: bool | UndefinedType | None = Undefined,
+                configure_snmp_settings_vrfs_ipv4_acl_from_catalog: bool | UndefinedType | None = Undefined,
+                consistent_uplink_vlans: bool | UndefinedType | None = Undefined,
+                fix_address_locking_dhcp_server_interfaces: bool | UndefinedType | None = Undefined,
+                fix_match_ipv6_prefix_list_on_mlag_route_map: bool | UndefinedType | None = Undefined,
+                fix_mlag_ibgp_peering_ipv6_pool: bool | UndefinedType | None = Undefined,
+                fix_mlag_ibgp_peering_vrfs_address_families: bool | UndefinedType | None = Undefined,
+                fix_radius_server_group_tls: bool | UndefinedType | None = Undefined,
+                fix_virtual_source_nat_address_families: bool | UndefinedType | None = Undefined,
+                only_configure_ipv6_inband_mgmt_prefix_list_when_used: bool | UndefinedType | None = Undefined,
+                only_configure_mlag_vrfs_peer_group_when_used: bool | UndefinedType | None = Undefined,
+                only_configure_pvst_border_when_mode_is_mstp: bool | UndefinedType | None = Undefined,
+                only_configure_route_map_connected_to_bgp_vrfs_when_used: bool | UndefinedType | None = Undefined,
+                raise_for_port_channels_without_members: bool | UndefinedType | None = Undefined,
+                raise_for_underlay_router_with_uplink_type_port_channel: bool | UndefinedType | None = Undefined,
+                remove_redundant_ipv4_unicast_for_peer_groups: bool | UndefinedType | None = Undefined,
+                sort_snmp_acls_and_local_interfaces_by_vrf: bool | UndefinedType | None = Undefined,
+                only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used: bool | UndefinedType | None = Undefined,
+                configure_ssh_settings_vrfs_ipv4_acl_from_catalog: bool | UndefinedType | None = Undefined,
             ) -> None:
                 """
                 AvdDesignFuture.
@@ -2210,158 +2235,214 @@ class EosDesigns(EosDesignsRootModel):
                 Subclass of AvdModel.
 
                 Args:
+                    opt_in_through:
+                       Enable all future AVD Design behaviors introduced in the selected AVD release or earlier.
+                       This
+                       setting only affects `avd_design_future` and does not opt in to behaviors in the other future
+                       namespace.
+                       Explicit individual settings take precedence.
+                       When omitted, individual behaviors remain
+                       disabled unless explicitly enabled.
                     accept_dhcp_default_route_for_mgmt_ip_dhcp:
                        Available from AVD 6.2.0.
-                       Configure management interface to accept DHCP default route when the
-                       management IP is set to 'dhcp'.
+                       When this behavior is enabled, AVD configures the management interface to
+                       accept a DHCP default route when it obtains its IPv4 address through DHCP.
+                       Otherwise, AVD does not
+                       configure DHCP default-route acceptance and continues to configure management static routes when a
+                       gateway is provided.
                     accept_ra_default_route_for_ipv6_mgmt_ip_auto_config:
                        Available from AVD 6.4.0.
-                       Configure management interface to accept Router Advertisement default
-                       route when the IPv6 management IP is set to 'auto-config'.
+                       When this behavior is enabled, AVD configures the management interface to
+                       accept a Router Advertisement default route when it uses IPv6 address autoconfiguration.
+                       Otherwise,
+                       AVD does not configure Router Advertisement default-route acceptance and continues to configure IPv6
+                       management static routes when a gateway is provided.
                     accept_dhcp_default_route_for_inband_mgmt_ip_dhcp:
                        Available from AVD 6.3.0.
-                       Configure inband management interface to accept DHCP default route when
-                       the inband management IP is set to 'dhcp'.
+                       When this behavior is enabled, AVD configures the inband management
+                       interface to accept a DHCP default route when it obtains its IPv4 address through DHCP.
+                       Otherwise,
+                       AVD does not configure DHCP default-route acceptance and continues to use the configured inband
+                       management gateway.
                     allow_recursive_profile_inheritance:
                        Available from AVD 6.5.0.
-                       Allow `parent_profile` to inherit from its own `parent_profile` in
-                       `port_profiles`, `device_profiles`, `svi_profiles` and `l2vlan_profiles`.
+                       When this behavior is enabled, AVD follows the full parent-profile
+                       hierarchy for port, device, SVI, and L2 VLAN profiles.
+                       Otherwise, AVD inherits only one parent level
+                       and ignores further ancestors.
                     configure_inband_mgmt_ipv6_vrf:
                        Available from AVD 6.2.0.
-                       Configure `inband_mgmt_vrf` for IPv6 inband management.
+                       When this behavior is enabled, AVD configures the management VRF for
+                       IPv6-only inband management.
+                       Otherwise, IPv6-only inband management does not cause AVD to configure
+                       that VRF.
                     configure_management_eapi_ipv4_acl_from_catalog:
                        Available from AVD 6.6.0.
-                       Configure ACLs referenced by `management_eapi.vrfs[].ipv4_acl` from
-                       `ipv4_acls` for enabled eAPI VRFs.
-                       An error will be raised if the referenced ACL is not defined
-                       under `ipv4_acls`.
-                       If the referenced ACL is a standard ACL, use
-                       `management_eapi.vrfs[].ipv4_standard_acl` instead.
-                    consistent_uplink_vlans:
-                       Available from AVD 6.2.0.
-                       Always configure Port-Channel uplinks with consistent 'switchport trunk
-                       allowed' on both ends
-                       and on all 'uplink_switches' even when available VLANs differ between the
-                       'uplink_switches'.
-                    fix_address_locking_dhcp_server_interfaces:
-                       Available from AVD 6.4.0.
-                       Fix support for `address_locking_settings.dhcp_server_interfaces` and
-                       `address_locking_settings.auto_dhcp_server_interfaces`.
-                       When enabled, `address_locking_settings.dhcp
-                       _server_interfaces`/`address_locking_settings.auto_dhcp_server_interfaces` and
-                       `address_locking_settings.local_interface` are mutually exclusive.
-                    fix_match_ipv6_prefix_list_on_mlag_route_map:
-                       Available from AVD 6.4.0.
-                       Fix to properly configure the `RM-CONN-2-BGP-VRFS` route-map with `match
-                       ipv6 address prefix-list`
-                       instead of `match ip address prefix-list` when using
-                       `underlay_ipv6_numbered`.
-                    fix_mlag_ibgp_peering_ipv6_pool:
-                       Available from AVD 6.5.0.
-                       Fix the MLAG iBGP peering BGP neighbor in VRFs when using
-                       `underlay_ipv6_numbered`.
-                       When enabled, the BGP neighbor is derived from the same IPv6 pool as the
-                       MLAG iBGP peering SVI,
-                       using `mlag_ibgp_peering_ipv6_pool` when set, and
-                       `mlag_ibgp_peering_ipv4_pool` is ignored.
-                    fix_mlag_ibgp_peering_vrfs_address_families:
-                       Available from AVD 6.5.0.
-                       Fix the BGP address families of the MLAG iBGP peerings in VRFs when using
-                       `underlay_ipv6_numbered`.
-                       These iBGP sessions run over IPv6, so when enabled:
-                       - With
-                       `overlay_mlag_rfc5549: false`, the dedicated `bgp_peer_groups.mlag_ipv4_vrfs_peer` peer group
-                       activates the IPv6 address family
-                         instead of the IPv4 address family. An error is raised if a VRF
-                       with MLAG iBGP peering has IPv4 configured, with either the shared
-                         or the dedicated peer group,
-                       since IPv4 routes cannot be exchanged over these sessions without `overlay_mlag_rfc5549: true`.
-                       -
-                       With `overlay_mlag_rfc5549: true`, both the IPv4 address family (with `next-hop address-family ipv6
-                       originate`) and the IPv6
-                         address family are activated on the MLAG peer group used for VRFs, either
-                       the shared `bgp_peer_groups.mlag_ipv4_underlay_peer`
-                         or the dedicated
-                       `bgp_peer_groups.mlag_ipv4_vrfs_peer`. `ip routing ipv6 interfaces` is configured globally when
-                       using the shared
-                         peer group, and `ip routing ipv6 interfaces vrf <vrf>` and `ipv6 unicast-routing
-                       vrf <vrf>` are configured for VRFs with MLAG iBGP peering.
-                         This allows dual-stack VRFs over a
-                       numbered IPv6 underlay.
-                    fix_radius_server_group_tls:
-                       Available from AVD 6.2.0.
-                       Fix to configure TLS on RADIUS server group members to match their global
-                       RADIUS server configurations.
-                    fix_virtual_source_nat_address_families:
-                       Available from AVD 6.5.0.
-                       Fix the selection of the addresses used for the IPv4 and IPv6 virtual
-                       source-nat of a VRF.
-                       When enabled, each address family uses the first loopback in the VRF with an
-                       address of that family.
-                       The VTEP diagnostic loopback is used first, followed by the VRF loopbacks in
-                       input order.
-                    only_configure_ipv6_inband_mgmt_prefix_list_when_used:
-                       Available from AVD 6.2.0.
-                       Configure `IPv6-PL-L2LEAF-INBAND-MGMT` prefix list only when it is needed.
-                    only_configure_mlag_vrfs_peer_group_when_used:
-                       Available from AVD 6.2.0.
-                       Configure the `mlag_ipv4_vrfs_peer` BGP peer group only when needed.
-                    only_configure_pvst_border_when_mode_is_mstp:
-                       Available from AVD 6.3.0.
-                       PVST border parameters have no effect unless the spanning-tree mode is
-                       MSTP.
-                       When enabled, AVD renders PVST border configuration only when the spanning-tree mode is set to
-                       'mstp'.
-                    only_configure_route_map_connected_to_bgp_vrfs_when_used:
-                       Available from AVD 6.3.0.
-                       Configure the 'RM-CONN-2-BGP-VRFS' route map only when it is needed.
-                       The
-                       route map is skipped when both 'underlay_rfc5549' and 'overlay_mlag_rfc5549' are set,
-                       since
-                       'redistribute connected route-map' is not required in that case.
-                    raise_for_port_channels_without_members:
-                       Available from AVD 6.2.0.
-                       Raise an error if an L3 Port-Channel is configured without any member
-                       interfaces.
-                    raise_for_underlay_router_with_uplink_type_port_channel:
-                       Available from AVD 6.2.0.
-                       Raise an error if a node has both 'underlay_router: true' and
-                       'uplink_type: port-channel' set,
-                       since this combination is not supported.
-                    remove_redundant_ipv4_unicast_for_peer_groups:
-                       Available from AVD 6.1.0.
-                       Deactivate the IPv4 unicast Address Family for BGP Peer Groups only when
-                       IPv4 is activated by default instead of always deactivating it.
-                    sort_snmp_acls_and_local_interfaces_by_vrf:
-                       Available from AVD 6.5.0.
-                       Sort SNMP ACLs and local interfaces by VRF name in the generated
-                       configuration.
-                    only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used:
-                       Available from AVD 6.5.0.
-                       Configure OOB management VRF and OOB IPv4 static routes only when OOB
-                       management is actually used.
-                       When enabled:
-                       - AVD renders the OOB management VRF only if
-                       `default_mgmt_method` is `oob`, or if `mgmt_ip` / `ipv6_mgmt_ip` is configured.
-                       - Setting only
-                       `mgmt_interface_vrf` or `mgmt_interface_settings.vrf` does not by itself render the OOB management
-                       VRF.
-                       - AVD renders OOB IPv4 static routes only when `mgmt_ip` is configured (and other existing
-                       route prerequisites are met).
+                       When this behavior is enabled, AVD configures extended IPv4 ACLs
+                       referenced by enabled eAPI VRFs from the IPv4 ACL catalog and raises an error if a referenced ACL is
+                       missing.
+                       Otherwise, AVD references these ACLs by name without loading or validating their
+                       definitions from the catalog.
+                       Standard ACLs must be referenced through the standard IPv4 ACL
+                       setting.
                     configure_monitor_session_ipv4_acl_from_catalog:
                        Available from AVD 6.6.0.
-                       When enabled, raise an error if a monitor-session access group of type
-                       `ip` references an ACL missing from `ipv4_acls`.
-                       Configure the referenced ACL definition from
-                       `ipv4_acls` for access groups of type `ip`.
+                       When this behavior is enabled, AVD configures IPv4 ACLs referenced by
+                       monitor-session IPv4 access groups from the IPv4 ACL catalog and raises an error if a referenced ACL
+                       is missing.
+                       Otherwise, AVD references these ACLs by name without loading or validating their
+                       definitions from the catalog for the monitor session.
+                    configure_monitor_session_ipv6_acl_from_catalog:
+                       Available from AVD 6.6.0.
+                       When this behavior is enabled, AVD configures IPv6 ACLs referenced by
+                       monitor-session IPv6 access groups from the IPv6 ACL catalog and raises an error if a referenced ACL
+                       is missing.
+                       Otherwise, AVD references these ACLs by name without loading or validating their
+                       definitions from the catalog for the monitor session.
+                    configure_monitor_session_mac_acl_from_catalog:
+                       Available from AVD 6.6.0.
+                       When this behavior is enabled, AVD configures MAC ACLs referenced by
+                       monitor-session MAC access groups from the MAC ACL catalog and raises an error if a referenced ACL
+                       is missing.
+                       Otherwise, AVD references these ACLs by name without loading or validating their
+                       definitions from the catalog for the monitor session.
+                    configure_snmp_settings_vrfs_ipv4_acl_from_catalog:
+                       Available from AVD 6.6.0.
+                       When this behavior is enabled, AVD configures extended IPv4 ACLs
+                       referenced by SNMP VRFs from the IPv4 ACL catalog and raises an error if a referenced ACL is
+                       missing.
+                       This applies to VRFs with an explicit choice to enable or disable SNMP.
+                       Otherwise, AVD
+                       references these ACLs by name without loading or validating their definitions from the catalog.
+                       Standard ACLs must be referenced through the standard IPv4 ACL setting.
+                    consistent_uplink_vlans:
+                       Available from AVD 6.2.0.
+                       When this behavior is enabled, AVD configures consistent allowed VLAN
+                       lists on both ends of Port-Channel uplinks and across all uplink switches, even when their available
+                       VLANs differ.
+                       Otherwise, AVD derives the allowed VLAN list for each Port-Channel uplink
+                       independently, which can produce inconsistent lists.
+                    fix_address_locking_dhcp_server_interfaces:
+                       Available from AVD 6.4.0.
+                       When this behavior is enabled, AVD configures explicitly selected or
+                       automatically discovered DHCP server interfaces for address locking.
+                       Selecting DHCP server
+                       interfaces and a local interface together raises an error. Automatic discovery also raises an error
+                       if no suitable L2 uplink or MLAG interface is found.
+                       Otherwise, AVD ignores the DHCP server
+                       interface selections and uses the local interface for address locking.
+                    fix_match_ipv6_prefix_list_on_mlag_route_map:
+                       Available from AVD 6.4.0.
+                       When this behavior is enabled, AVD uses `match ipv6 address prefix-list`
+                       in the `RM-CONN-2-BGP-VRFS` route map for a numbered IPv6 underlay.
+                       Otherwise, AVD uses `match ip
+                       address prefix-list`, even when the MLAG peering prefix list contains IPv6 prefixes.
+                    fix_mlag_ibgp_peering_ipv6_pool:
+                       Available from AVD 6.5.0.
+                       When this behavior is enabled, AVD derives each VRF's MLAG iBGP neighbor
+                       address from the same IPv6 pool as its peering SVI for a numbered IPv6 underlay.
+                       A VRF-specific IPv6
+                       MLAG iBGP peering pool takes precedence when provided; an IPv4 peering-pool override is ignored.
+                       Otherwise, AVD uses the shared MLAG iBGP peer address unless a VRF-specific IPv4 peering pool
+                       overrides it, even with a numbered IPv6 underlay.
+                    fix_mlag_ibgp_peering_vrfs_address_families:
+                       Available from AVD 6.5.0.
+                       When this behavior is enabled, AVD configures the address families of MLAG
+                       iBGP peerings in VRFs to match their IPv6 transport for a numbered IPv6 underlay.
+
+                       - Without IPv4
+                       over IPv6 next hops for overlay peerings, the dedicated VRF peer group activates the IPv6 address
+                       family instead of IPv4.
+                         AVD raises an error if a VRF with MLAG iBGP peering has IPv4 configured,
+                       whether it uses the shared or dedicated peer group.
+                       - With IPv4 over IPv6 next hops for overlay
+                       peerings, both IPv4 and IPv6 address families are activated on the shared or dedicated MLAG peer
+                       group.
+                         AVD configures IPv6 next-hop origination for IPv4 and the IPv4-over-IPv6 and IPv6 routing
+                       commands globally or per VRF as needed.
+
+                       Otherwise, AVD keeps the legacy address-family activation,
+                       including IPv4 activation on the dedicated VRF peer group for a numbered IPv6 underlay.
+                    fix_radius_server_group_tls:
+                       Available from AVD 6.2.0.
+                       When this behavior is enabled, AVD configures RADIUS server group members
+                       with the TLS settings of their corresponding global RADIUS servers.
+                       Otherwise, AVD omits TLS
+                       settings from the server group members, even when their global server configuration uses TLS.
+                    fix_virtual_source_nat_address_families:
+                       Available from AVD 6.5.0.
+                       When this behavior is enabled, AVD selects the virtual source-NAT address
+                       independently for each address family, using the first loopback in the VRF with an address of that
+                       family.
+                       The VTEP diagnostic loopback is considered first, followed by VRF loopbacks in input order.
+                       Otherwise, AVD uses the first selected loopback's addresses and only fills a missing IPv6 address
+                       from subsequent tenant loopbacks.
+                    only_configure_ipv6_inband_mgmt_prefix_list_when_used:
+                       Available from AVD 6.2.0.
+                       When this behavior is enabled, AVD configures the `IPv6-PL-L2LEAF-INBAND-
+                       MGMT` prefix list only when it is used to filter redistribution of IPv6 inband management routes.
+                       Otherwise, AVD can configure the prefix list even when no route map references it.
+                    only_configure_mlag_vrfs_peer_group_when_used:
+                       Available from AVD 6.2.0.
+                       When this behavior is enabled, AVD configures the dedicated MLAG VRF peer
+                       group only when a VRF uses MLAG iBGP peering.
+                       Otherwise, AVD also configures that peer group when
+                       separate MLAG VRF peer groups are selected but no VRF uses it.
+                    only_configure_pvst_border_when_mode_is_mstp:
+                       Available from AVD 6.3.0.
+                       When this behavior is enabled, AVD configures PVST border parameters only
+                       in MSTP mode, where they take effect.
+                       Otherwise, AVD also configures those parameters in other
+                       spanning-tree modes.
+                    only_configure_route_map_connected_to_bgp_vrfs_when_used:
+                       Available from AVD 6.3.0.
+                       When this behavior is enabled, AVD omits the `RM-CONN-2-BGP-VRFS` route
+                       map and its connected-route redistribution reference when both underlay and overlay peerings use
+                       IPv4 over IPv6 next hops.
+                       Otherwise, AVD configures the route map and reference even though they are
+                       not needed in this case.
+                    raise_for_port_channels_without_members:
+                       Available from AVD 6.2.0.
+                       When this behavior is enabled, AVD raises an error if a routed Port-
+                       Channel has no member interfaces.
+                       Otherwise, AVD continues generating configuration without
+                       rejecting the empty routed Port-Channel.
+                    raise_for_underlay_router_with_uplink_type_port_channel:
+                       Available from AVD 6.2.0.
+                       When this behavior is enabled, AVD raises an error if an underlay router
+                       uses Port-Channel uplinks, since that combination is unsupported.
+                       Otherwise, AVD continues
+                       generating configuration without rejecting that combination.
+                    remove_redundant_ipv4_unicast_for_peer_groups:
+                       Available from AVD 6.1.0.
+                       When this behavior is enabled, AVD deactivates the IPv4 unicast address
+                       family for overlay peer groups only when IPv4 unicast is activated by default.
+                       Otherwise, AVD always
+                       configures the deactivation, including when it is redundant.
+                    sort_snmp_acls_and_local_interfaces_by_vrf:
+                       Available from AVD 6.5.0.
+                       When this behavior is enabled, AVD orders SNMP ACL and local-interface
+                       commands by VRF name and rejects conflicting source interfaces for the same VRF.
+                       Otherwise, AVD
+                       keeps the legacy ordering by ACL or interface name.
+                    only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used:
+                       Available from AVD 6.5.0.
+                       When this behavior is enabled, AVD configures the out-of-band management
+                       VRF only when out-of-band management is the default management method or an IPv4 or IPv6 management
+                       address is configured.
+                       Out-of-band IPv4 static routes also require an IPv4 management address and
+                       the other route prerequisites.
+                       Otherwise, AVD can configure the VRF from its name alone and IPv4
+                       static routes without an IPv4 management address.
                     configure_ssh_settings_vrfs_ipv4_acl_from_catalog:
                        Available from AVD 6.6.0.
-                       Configure ACLs referenced by `ssh_settings.vrfs[].ipv4_acl` from
-                       `ipv4_acls` for enabled SSH VRFs.
-                       An error will be raised if the referenced ACL is not defined under
-                       `ipv4_acls`.
-                       If the referenced ACL is a standard ACL, use `ssh_settings.vrfs[].ipv4_standard_acl`
-                       instead.
+                       When this behavior is enabled, AVD configures extended IPv4 ACLs
+                       referenced by enabled SSH VRFs from the IPv4 ACL catalog and raises an error if a referenced ACL is
+                       missing.
+                       Otherwise, AVD references these ACLs by name without loading or validating their
+                       definitions from the catalog.
+                       Standard ACLs must be referenced through the standard IPv4 ACL
+                       setting.
 
                 """
 
@@ -4794,6 +4875,12 @@ class EosDesigns(EosDesignsRootModel):
                         """
                         When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                         of type `ip` configure the referenced ACL from `ipv4_acls`.
+                        When
+                        `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                        type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                        When
+                        `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                        `mac` configure the referenced ACL from `mac_acls`.
                         """
                         name: str | None
                         """ACL name."""
@@ -4818,6 +4905,12 @@ class EosDesigns(EosDesignsRootModel):
                                     type:
                                        When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                        of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                       When
+                                       `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                       type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                                       When
+                                       `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                       `mac` configure the referenced ACL from `mac_acls`.
                                     name: ACL name.
                                     priority: priority
 
@@ -4864,6 +4957,12 @@ class EosDesigns(EosDesignsRootModel):
                         """
                         When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                         of type `ip` configure the referenced ACL from `ipv4_acls`.
+                        When
+                        `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                        type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                        When
+                        `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                        `mac` configure the referenced ACL from `mac_acls`.
                         """
                         name: str | None
                         """ACL name."""
@@ -4881,6 +4980,12 @@ class EosDesigns(EosDesignsRootModel):
                                     type:
                                        When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                        of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                       When
+                                       `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                       type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                                       When
+                                       `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                       `mac` configure the referenced ACL from `mac_acls`.
                                     name: ACL name.
 
                                 """
@@ -13165,15 +13270,15 @@ class EosDesigns(EosDesignsRootModel):
             Desired management interface IPv4 address for the Digital Twin.
             In ACT Digital Twin mode, this
             address is used in the ACT topology.
-            If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-            address is also used for the generated OOB management interface.
+            When IPv4 management addressing is configured for production,
+            this address is also used for the generated OOB management interface.
             """
             mgmt_gateway: str | None
             """
             Desired OOB management gateway for the Digital Twin.
-            In ACT Digital Twin mode, if the regular
-            `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-            management gateway for the generated OOB management interface.
+            In ACT Digital Twin mode, when IPv4 management
+            addressing is configured for production, this gateway takes precedence over the regular management
+            gateway for the generated OOB management interface.
             """
             act_internet_access: bool | None
             """
@@ -13262,13 +13367,13 @@ class EosDesigns(EosDesignsRootModel):
                            Desired management interface IPv4 address for the Digital Twin.
                            In ACT Digital Twin mode, this
                            address is used in the ACT topology.
-                           If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                           address is also used for the generated OOB management interface.
+                           When IPv4 management addressing is configured for production,
+                           this address is also used for the generated OOB management interface.
                         mgmt_gateway:
                            Desired OOB management gateway for the Digital Twin.
-                           In ACT Digital Twin mode, if the regular
-                           `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                           management gateway for the generated OOB management interface.
+                           In ACT Digital Twin mode, when IPv4 management
+                           addressing is configured for production, this gateway takes precedence over the regular management
+                           gateway for the generated OOB management interface.
                         act_internet_access:
                            Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                            This option
@@ -13459,6 +13564,7 @@ class EosDesigns(EosDesignsRootModel):
             "aaa_settings_profile": {"type": str},
             "cv_settings_profile": {"type": str},
             "dns_settings_profile": {"type": str},
+            "mgmt_interface_settings_profile": {"type": str},
             "ntp_settings_profile": {"type": str},
         }
         name: str
@@ -13546,39 +13652,34 @@ class EosDesigns(EosDesignsRootModel):
         mgmt_ip: str | None
         """
         Node management interface IPv4 address/Mask or 'dhcp'.
-        When set to 'dhcp' and
-        'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-        `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-        expected to provide the gateway and the default route.
+        Static IPv4 management routes are not
+        generated when the OOB management interface is configured for DHCP and to accept the default route
+        from DHCP.
         """
         mgmt_gateway: str | None
         """
         This key sets the management gateway for the device. It takes precedence over the global
         `mgmt_gateway`.
-        This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-        'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-        provide the gateway.
+        This setting is ignored when the OOB management interface is configured for DHCP and
+        to accept the default route from DHCP.
         """
         ipv6_mgmt_ip: str | None
         """
         Node management interface IPv6 address with prefix length or 'auto-config'.
         Set 'auto-config' to use
         SLAAC to automatically configure the IPv6 address.
-        When set to 'auto-config' and
-        'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-        'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-        advertisements are expected to provide the gateway and the default route.
-        In this case, AVD also
-        configures the management interface to accept the default route and honor route preferences from
-        Router Advertisements.
+        Static IPv6 management routes are not generated
+        when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+        default route from Router Advertisements.
+        In this case, AVD also configures the management interface
+        to accept the default route and honor route preferences from Router Advertisements.
         """
         ipv6_mgmt_gateway: str | None
         """
         This key sets the ipv6 management gateway for the device. It takes precedence over the global
         `ipv6_mgmt_gateway`.
-        This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-        'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-        advertisements are expected to provide the gateway and the default route.
+        This setting is ignored when the OOB management interface is configured for
+        IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
         """
         mgmt_interface: str | None
         """
@@ -14496,6 +14597,14 @@ class EosDesigns(EosDesignsRootModel):
         The selected profile settings will be merged over the general
         `dns_settings`.
         """
+        mgmt_interface_settings_profile: str | None
+        """
+        Name of the OOB management interface settings profile to apply to this device.
+        The profile must be
+        defined under `mgmt_interface_settings_profiles`.
+        The selected profile settings will be merged over
+        the general `mgmt_interface_settings`.
+        """
         ntp_settings_profile: str | None
         """
         Name of the NTP settings profile to apply to this device.
@@ -14645,6 +14754,7 @@ class EosDesigns(EosDesignsRootModel):
                 aaa_settings_profile: str | UndefinedType | None = Undefined,
                 cv_settings_profile: str | UndefinedType | None = Undefined,
                 dns_settings_profile: str | UndefinedType | None = Undefined,
+                mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                 ntp_settings_profile: str | UndefinedType | None = Undefined,
             ) -> None:
                 """
@@ -14721,33 +14831,28 @@ class EosDesigns(EosDesignsRootModel):
                     rack: Rack that the switch is located in (only used in snmp_settings location).
                     mgmt_ip:
                        Node management interface IPv4 address/Mask or 'dhcp'.
-                       When set to 'dhcp' and
-                       'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                       `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                       expected to provide the gateway and the default route.
+                       Static IPv4 management routes are not
+                       generated when the OOB management interface is configured for DHCP and to accept the default route
+                       from DHCP.
                     mgmt_gateway:
                        This key sets the management gateway for the device. It takes precedence over the global
                        `mgmt_gateway`.
-                       This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                       'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                       provide the gateway.
+                       This setting is ignored when the OOB management interface is configured for DHCP and
+                       to accept the default route from DHCP.
                     ipv6_mgmt_ip:
                        Node management interface IPv6 address with prefix length or 'auto-config'.
                        Set 'auto-config' to use
                        SLAAC to automatically configure the IPv6 address.
-                       When set to 'auto-config' and
-                       'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                       'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                       advertisements are expected to provide the gateway and the default route.
-                       In this case, AVD also
-                       configures the management interface to accept the default route and honor route preferences from
-                       Router Advertisements.
+                       Static IPv6 management routes are not generated
+                       when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                       default route from Router Advertisements.
+                       In this case, AVD also configures the management interface
+                       to accept the default route and honor route preferences from Router Advertisements.
                     ipv6_mgmt_gateway:
                        This key sets the ipv6 management gateway for the device. It takes precedence over the global
                        `ipv6_mgmt_gateway`.
-                       This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                       'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                       advertisements are expected to provide the gateway and the default route.
+                       This setting is ignored when the OOB management interface is configured for
+                       IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                     mgmt_interface:
                        Management Interface Name.
                        Default -> platform_management_interface -> mgmt_interface ->
@@ -15394,6 +15499,12 @@ class EosDesigns(EosDesignsRootModel):
                        `dns_settings_profiles`.
                        The selected profile settings will be merged over the general
                        `dns_settings`.
+                    mgmt_interface_settings_profile:
+                       Name of the OOB management interface settings profile to apply to this device.
+                       The profile must be
+                       defined under `mgmt_interface_settings_profiles`.
+                       The selected profile settings will be merged over
+                       the general `mgmt_interface_settings`.
                     ntp_settings_profile:
                        Name of the NTP settings profile to apply to this device.
                        The profile must be defined under
@@ -19080,15 +19191,15 @@ class EosDesigns(EosDesignsRootModel):
             Desired management interface IPv4 address for the Digital Twin.
             In ACT Digital Twin mode, this
             address is used in the ACT topology.
-            If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-            address is also used for the generated OOB management interface.
+            When IPv4 management addressing is configured for production,
+            this address is also used for the generated OOB management interface.
             """
             mgmt_gateway: str | None
             """
             Desired OOB management gateway for the Digital Twin.
-            In ACT Digital Twin mode, if the regular
-            `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-            management gateway for the generated OOB management interface.
+            In ACT Digital Twin mode, when IPv4 management
+            addressing is configured for production, this gateway takes precedence over the regular management
+            gateway for the generated OOB management interface.
             """
             act_internet_access: bool | None
             """
@@ -19177,13 +19288,13 @@ class EosDesigns(EosDesignsRootModel):
                            Desired management interface IPv4 address for the Digital Twin.
                            In ACT Digital Twin mode, this
                            address is used in the ACT topology.
-                           If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                           address is also used for the generated OOB management interface.
+                           When IPv4 management addressing is configured for production,
+                           this address is also used for the generated OOB management interface.
                         mgmt_gateway:
                            Desired OOB management gateway for the Digital Twin.
-                           In ACT Digital Twin mode, if the regular
-                           `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                           management gateway for the generated OOB management interface.
+                           In ACT Digital Twin mode, when IPv4 management
+                           addressing is configured for production, this gateway takes precedence over the regular management
+                           gateway for the generated OOB management interface.
                         act_internet_access:
                            Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                            This option
@@ -19375,6 +19486,7 @@ class EosDesigns(EosDesignsRootModel):
             "aaa_settings_profile": {"type": str},
             "cv_settings_profile": {"type": str},
             "dns_settings_profile": {"type": str},
+            "mgmt_interface_settings_profile": {"type": str},
             "ntp_settings_profile": {"type": str},
         }
         name: str
@@ -19471,39 +19583,34 @@ class EosDesigns(EosDesignsRootModel):
         mgmt_ip: str | None
         """
         Node management interface IPv4 address/Mask or 'dhcp'.
-        When set to 'dhcp' and
-        'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-        `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-        expected to provide the gateway and the default route.
+        Static IPv4 management routes are not
+        generated when the OOB management interface is configured for DHCP and to accept the default route
+        from DHCP.
         """
         mgmt_gateway: str | None
         """
         This key sets the management gateway for the device. It takes precedence over the global
         `mgmt_gateway`.
-        This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-        'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-        provide the gateway.
+        This setting is ignored when the OOB management interface is configured for DHCP and
+        to accept the default route from DHCP.
         """
         ipv6_mgmt_ip: str | None
         """
         Node management interface IPv6 address with prefix length or 'auto-config'.
         Set 'auto-config' to use
         SLAAC to automatically configure the IPv6 address.
-        When set to 'auto-config' and
-        'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-        'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-        advertisements are expected to provide the gateway and the default route.
-        In this case, AVD also
-        configures the management interface to accept the default route and honor route preferences from
-        Router Advertisements.
+        Static IPv6 management routes are not generated
+        when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+        default route from Router Advertisements.
+        In this case, AVD also configures the management interface
+        to accept the default route and honor route preferences from Router Advertisements.
         """
         ipv6_mgmt_gateway: str | None
         """
         This key sets the ipv6 management gateway for the device. It takes precedence over the global
         `ipv6_mgmt_gateway`.
-        This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-        'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-        advertisements are expected to provide the gateway and the default route.
+        This setting is ignored when the OOB management interface is configured for
+        IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
         """
         mgmt_interface: str | None
         """
@@ -20421,6 +20528,14 @@ class EosDesigns(EosDesignsRootModel):
         The selected profile settings will be merged over the general
         `dns_settings`.
         """
+        mgmt_interface_settings_profile: str | None
+        """
+        Name of the OOB management interface settings profile to apply to this device.
+        The profile must be
+        defined under `mgmt_interface_settings_profiles`.
+        The selected profile settings will be merged over
+        the general `mgmt_interface_settings`.
+        """
         ntp_settings_profile: str | None
         """
         Name of the NTP settings profile to apply to this device.
@@ -20571,6 +20686,7 @@ class EosDesigns(EosDesignsRootModel):
                 aaa_settings_profile: str | UndefinedType | None = Undefined,
                 cv_settings_profile: str | UndefinedType | None = Undefined,
                 dns_settings_profile: str | UndefinedType | None = Undefined,
+                mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                 ntp_settings_profile: str | UndefinedType | None = Undefined,
             ) -> None:
                 """
@@ -20654,33 +20770,28 @@ class EosDesigns(EosDesignsRootModel):
                     rack: Rack that the switch is located in (only used in snmp_settings location).
                     mgmt_ip:
                        Node management interface IPv4 address/Mask or 'dhcp'.
-                       When set to 'dhcp' and
-                       'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                       `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                       expected to provide the gateway and the default route.
+                       Static IPv4 management routes are not
+                       generated when the OOB management interface is configured for DHCP and to accept the default route
+                       from DHCP.
                     mgmt_gateway:
                        This key sets the management gateway for the device. It takes precedence over the global
                        `mgmt_gateway`.
-                       This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                       'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                       provide the gateway.
+                       This setting is ignored when the OOB management interface is configured for DHCP and
+                       to accept the default route from DHCP.
                     ipv6_mgmt_ip:
                        Node management interface IPv6 address with prefix length or 'auto-config'.
                        Set 'auto-config' to use
                        SLAAC to automatically configure the IPv6 address.
-                       When set to 'auto-config' and
-                       'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                       'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                       advertisements are expected to provide the gateway and the default route.
-                       In this case, AVD also
-                       configures the management interface to accept the default route and honor route preferences from
-                       Router Advertisements.
+                       Static IPv6 management routes are not generated
+                       when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                       default route from Router Advertisements.
+                       In this case, AVD also configures the management interface
+                       to accept the default route and honor route preferences from Router Advertisements.
                     ipv6_mgmt_gateway:
                        This key sets the ipv6 management gateway for the device. It takes precedence over the global
                        `ipv6_mgmt_gateway`.
-                       This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                       'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                       advertisements are expected to provide the gateway and the default route.
+                       This setting is ignored when the OOB management interface is configured for
+                       IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                     mgmt_interface:
                        Management Interface Name.
                        Default -> platform_management_interface -> mgmt_interface ->
@@ -21327,6 +21438,12 @@ class EosDesigns(EosDesignsRootModel):
                        `dns_settings_profiles`.
                        The selected profile settings will be merged over the general
                        `dns_settings`.
+                    mgmt_interface_settings_profile:
+                       Name of the OOB management interface settings profile to apply to this device.
+                       The profile must be
+                       defined under `mgmt_interface_settings_profiles`.
+                       The selected profile settings will be merged over
+                       the general `mgmt_interface_settings`.
                     ntp_settings_profile:
                        Name of the NTP settings profile to apply to this device.
                        The profile must be defined under
@@ -30862,6 +30979,113 @@ class EosDesigns(EosDesignsRootModel):
 
                     """
 
+        class Ipv4(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"default_dhcp": {"type": bool, "default": False}, "dhcp_accept_default_route": {"type": bool, "default": True}}
+            default_dhcp: bool
+            """
+            Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when the node's
+            `mgmt_ip` is unset.
+            An explicit node `mgmt_ip`, including `dhcp`, takes precedence.
+
+            Default value: `False`
+            """
+            dhcp_accept_default_route: bool
+            """
+            Accept the default route learned through DHCP.
+            When node `mgmt_ip` is set to `dhcp`, this also
+            requires `avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true`.
+            That requirement does
+            not apply when DHCP is enabled through `default_dhcp`.
+            When default-route acceptance is enabled,
+            `mgmt_gateway` and `mgmt_destination_networks` are ignored.
+
+            Default value: `True`
+            """
+
+            if TYPE_CHECKING:
+
+                def __init__(self, *, default_dhcp: bool | UndefinedType = Undefined, dhcp_accept_default_route: bool | UndefinedType = Undefined) -> None:
+                    """
+                    Ipv4.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        default_dhcp:
+                           Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when the node's
+                           `mgmt_ip` is unset.
+                           An explicit node `mgmt_ip`, including `dhcp`, takes precedence.
+                        dhcp_accept_default_route:
+                           Accept the default route learned through DHCP.
+                           When node `mgmt_ip` is set to `dhcp`, this also
+                           requires `avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true`.
+                           That requirement does
+                           not apply when DHCP is enabled through `default_dhcp`.
+                           When default-route acceptance is enabled,
+                           `mgmt_gateway` and `mgmt_destination_networks` are ignored.
+
+                    """
+
+        class Ipv6(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {
+                "default_auto_config": {"type": bool, "default": False},
+                "auto_config_accept_default_route": {"type": bool, "default": True},
+            }
+            default_auto_config: bool
+            """
+            Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when the node's
+            `ipv6_mgmt_ip` is unset.
+            An explicit node `ipv6_mgmt_ip`, including `auto-config`, takes precedence.
+
+            Default value: `False`
+            """
+            auto_config_accept_default_route: bool
+            """
+            Accept the default route and honor route preferences from Router Advertisements when using SLAAC.
+            When node `ipv6_mgmt_ip` is set to `auto-config`, this also requires
+            `avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true`.
+            That requirement
+            does not apply when IPv6 autoconfiguration (SLAAC) is enabled through `default_auto_config`.
+            When
+            default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks` are
+            ignored.
+
+            Default value: `True`
+            """
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self, *, default_auto_config: bool | UndefinedType = Undefined, auto_config_accept_default_route: bool | UndefinedType = Undefined
+                ) -> None:
+                    """
+                    Ipv6.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        default_auto_config:
+                           Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when the node's
+                           `ipv6_mgmt_ip` is unset.
+                           An explicit node `ipv6_mgmt_ip`, including `auto-config`, takes precedence.
+                        auto_config_accept_default_route:
+                           Accept the default route and honor route preferences from Router Advertisements when using SLAAC.
+                           When node `ipv6_mgmt_ip` is set to `auto-config`, this also requires
+                           `avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true`.
+                           That requirement
+                           does not apply when IPv6 autoconfiguration (SLAAC) is enabled through `default_auto_config`.
+                           When
+                           default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks` are
+                           ignored.
+
+                    """
+
         _fields: ClassVar[dict] = {
             "description": {"type": str, "default": "OOB_MANAGEMENT"},
             "vrf": {"type": str, "default": "MGMT"},
@@ -30869,6 +31093,8 @@ class EosDesigns(EosDesignsRootModel):
             "interface": {"type": str, "default": "Management1"},
             "shutdown": {"type": str, "default": "false"},
             "lldp": {"type": Lldp},
+            "ipv4": {"type": Ipv4},
+            "ipv6": {"type": Ipv6},
         }
         description: str
         """
@@ -30904,9 +31130,9 @@ class EosDesigns(EosDesignsRootModel):
         - "auto": Configure "no shutdown"
         when management addressing is configured; otherwise, shut down the interface.
         Management addressing
-        is determined by node `mgmt_ip` or `ipv6_mgmt_ip`, including DHCP and SLAAC.
-        When shutting down an
-        interface without node management addressing, only its name and shutdown state are configured.
+        includes a static IPv4 or IPv6 address, DHCP, or IPv6 autoconfiguration (SLAAC).
+        When shutting down
+        an interface without management addressing, only its name and shutdown state are configured.
 
         Default value: `"false"`
         """
@@ -30916,6 +31142,10 @@ class EosDesigns(EosDesignsRootModel):
 
         Subclass of AvdModel.
         """
+        ipv4: Ipv4
+        """Subclass of AvdModel."""
+        ipv6: Ipv6
+        """Subclass of AvdModel."""
 
         if TYPE_CHECKING:
 
@@ -30928,6 +31158,8 @@ class EosDesigns(EosDesignsRootModel):
                 interface: str | UndefinedType = Undefined,
                 shutdown: Shutdown | UndefinedType = Undefined,
                 lldp: Lldp | UndefinedType = Undefined,
+                ipv4: Ipv4 | UndefinedType = Undefined,
+                ipv6: Ipv6 | UndefinedType = Undefined,
             ) -> None:
                 """
                 MgmtInterfaceSettings.
@@ -30949,15 +31181,296 @@ class EosDesigns(EosDesignsRootModel):
                        - "auto": Configure "no shutdown"
                        when management addressing is configured; otherwise, shut down the interface.
                        Management addressing
-                       is determined by node `mgmt_ip` or `ipv6_mgmt_ip`, including DHCP and SLAAC.
-                       When shutting down an
-                       interface without node management addressing, only its name and shutdown state are configured.
+                       includes a static IPv4 or IPv6 address, DHCP, or IPv6 autoconfiguration (SLAAC).
+                       When shutting down
+                       an interface without management addressing, only its name and shutdown state are configured.
                     lldp:
                        LLDP settings for the management interface.
 
                        Subclass of AvdModel.
+                    ipv4: Subclass of AvdModel.
+                    ipv6: Subclass of AvdModel.
 
                 """
+
+    class MgmtInterfaceSettingsProfilesItem(AvdModel):
+        """Subclass of AvdModel."""
+
+        Shutdown: TypeAlias = Literal["true", "false", "auto"]
+
+        class Lldp(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"transmit": {"type": bool}, "receive": {"type": bool}, "ztp_vlan": {"type": int}}
+            transmit: bool | None
+            """Enable LLDP transmission on the management interface."""
+            receive: bool | None
+            """Enable LLDP reception on the management interface."""
+            ztp_vlan: int | None
+            """VLAN ID advertised via LLDP for Zero Touch Provisioning (ZTP)."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    transmit: bool | UndefinedType | None = Undefined,
+                    receive: bool | UndefinedType | None = Undefined,
+                    ztp_vlan: int | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    Lldp.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        transmit: Enable LLDP transmission on the management interface.
+                        receive: Enable LLDP reception on the management interface.
+                        ztp_vlan: VLAN ID advertised via LLDP for Zero Touch Provisioning (ZTP).
+
+                    """
+
+        class Ipv4(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"default_dhcp": {"type": bool, "default": False}, "dhcp_accept_default_route": {"type": bool, "default": True}}
+            default_dhcp: bool
+            """
+            Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when the node's
+            `mgmt_ip` is unset.
+            An explicit node `mgmt_ip`, including `dhcp`, takes precedence.
+
+            Default value: `False`
+            """
+            dhcp_accept_default_route: bool
+            """
+            Accept the default route learned through DHCP.
+            When node `mgmt_ip` is set to `dhcp`, this also
+            requires `avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true`.
+            That requirement does
+            not apply when DHCP is enabled through `default_dhcp`.
+            When default-route acceptance is enabled,
+            `mgmt_gateway` and `mgmt_destination_networks` are ignored.
+
+            Default value: `True`
+            """
+
+            if TYPE_CHECKING:
+
+                def __init__(self, *, default_dhcp: bool | UndefinedType = Undefined, dhcp_accept_default_route: bool | UndefinedType = Undefined) -> None:
+                    """
+                    Ipv4.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        default_dhcp:
+                           Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when the node's
+                           `mgmt_ip` is unset.
+                           An explicit node `mgmt_ip`, including `dhcp`, takes precedence.
+                        dhcp_accept_default_route:
+                           Accept the default route learned through DHCP.
+                           When node `mgmt_ip` is set to `dhcp`, this also
+                           requires `avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true`.
+                           That requirement does
+                           not apply when DHCP is enabled through `default_dhcp`.
+                           When default-route acceptance is enabled,
+                           `mgmt_gateway` and `mgmt_destination_networks` are ignored.
+
+                    """
+
+        class Ipv6(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {
+                "default_auto_config": {"type": bool, "default": False},
+                "auto_config_accept_default_route": {"type": bool, "default": True},
+            }
+            default_auto_config: bool
+            """
+            Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when the node's
+            `ipv6_mgmt_ip` is unset.
+            An explicit node `ipv6_mgmt_ip`, including `auto-config`, takes precedence.
+
+            Default value: `False`
+            """
+            auto_config_accept_default_route: bool
+            """
+            Accept the default route and honor route preferences from Router Advertisements when using SLAAC.
+            When node `ipv6_mgmt_ip` is set to `auto-config`, this also requires
+            `avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true`.
+            That requirement
+            does not apply when IPv6 autoconfiguration (SLAAC) is enabled through `default_auto_config`.
+            When
+            default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks` are
+            ignored.
+
+            Default value: `True`
+            """
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self, *, default_auto_config: bool | UndefinedType = Undefined, auto_config_accept_default_route: bool | UndefinedType = Undefined
+                ) -> None:
+                    """
+                    Ipv6.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        default_auto_config:
+                           Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when the node's
+                           `ipv6_mgmt_ip` is unset.
+                           An explicit node `ipv6_mgmt_ip`, including `auto-config`, takes precedence.
+                        auto_config_accept_default_route:
+                           Accept the default route and honor route preferences from Router Advertisements when using SLAAC.
+                           When node `ipv6_mgmt_ip` is set to `auto-config`, this also requires
+                           `avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true`.
+                           That requirement
+                           does not apply when IPv6 autoconfiguration (SLAAC) is enabled through `default_auto_config`.
+                           When
+                           default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks` are
+                           ignored.
+
+                    """
+
+        _fields: ClassVar[dict] = {
+            "profile": {"type": str},
+            "parent_profile": {"type": str},
+            "description": {"type": str, "default": "OOB_MANAGEMENT"},
+            "vrf": {"type": str, "default": "MGMT"},
+            "vrf_routing": {"type": bool, "default": False},
+            "interface": {"type": str, "default": "Management1"},
+            "shutdown": {"type": str, "default": "false"},
+            "lldp": {"type": Lldp},
+            "ipv4": {"type": Ipv4},
+            "ipv6": {"type": Ipv6},
+        }
+        profile: str
+        """Management interface settings profile name."""
+        parent_profile: str | None
+        """
+        Inherit settings from a parent profile defined under `mgmt_interface_settings_profiles`.
+        The
+        settings from this profile override settings inherited from the parent profile.
+        """
+        description: str
+        """
+        Interface description configured on the management interface.
+
+        Default value: `"OOB_MANAGEMENT"`
+        """
+        vrf: str
+        """
+        VRF name used for the management interface.
+
+        Default value: `"MGMT"`
+        """
+        vrf_routing: bool
+        """
+        Enable IP routing in the management VRF.
+
+        Default value: `False`
+        """
+        interface: str
+        """
+        Name of the management interface (e.g. Management0, Management1).
+
+        Default value: `"Management1"`
+        """
+        shutdown: Shutdown
+        """
+        Control the management interface shutdown state.
+        - "true": Always shut down the interface, even when
+        management addressing is configured.
+        - "false": Configure "no shutdown" when management addressing
+        is configured; otherwise, generate no interface configuration.
+        - "auto": Configure "no shutdown"
+        when management addressing is configured; otherwise, shut down the interface.
+        Management addressing
+        includes a static IPv4 or IPv6 address, DHCP, or IPv6 autoconfiguration (SLAAC).
+        When shutting down
+        an interface without management addressing, only its name and shutdown state are configured.
+
+        Default value: `"false"`
+        """
+        lldp: Lldp
+        """
+        LLDP settings for the management interface.
+
+        Subclass of AvdModel.
+        """
+        ipv4: Ipv4
+        """Subclass of AvdModel."""
+        ipv6: Ipv6
+        """Subclass of AvdModel."""
+
+        if TYPE_CHECKING:
+
+            def __init__(
+                self,
+                *,
+                profile: str | UndefinedType = Undefined,
+                parent_profile: str | UndefinedType | None = Undefined,
+                description: str | UndefinedType = Undefined,
+                vrf: str | UndefinedType = Undefined,
+                vrf_routing: bool | UndefinedType = Undefined,
+                interface: str | UndefinedType = Undefined,
+                shutdown: Shutdown | UndefinedType = Undefined,
+                lldp: Lldp | UndefinedType = Undefined,
+                ipv4: Ipv4 | UndefinedType = Undefined,
+                ipv6: Ipv6 | UndefinedType = Undefined,
+            ) -> None:
+                """
+                MgmtInterfaceSettingsProfilesItem.
+
+
+                Subclass of AvdModel.
+
+                Args:
+                    profile: Management interface settings profile name.
+                    parent_profile:
+                       Inherit settings from a parent profile defined under `mgmt_interface_settings_profiles`.
+                       The
+                       settings from this profile override settings inherited from the parent profile.
+                    description: Interface description configured on the management interface.
+                    vrf: VRF name used for the management interface.
+                    vrf_routing: Enable IP routing in the management VRF.
+                    interface: Name of the management interface (e.g. Management0, Management1).
+                    shutdown:
+                       Control the management interface shutdown state.
+                       - "true": Always shut down the interface, even when
+                       management addressing is configured.
+                       - "false": Configure "no shutdown" when management addressing
+                       is configured; otherwise, generate no interface configuration.
+                       - "auto": Configure "no shutdown"
+                       when management addressing is configured; otherwise, shut down the interface.
+                       Management addressing
+                       includes a static IPv4 or IPv6 address, DHCP, or IPv6 autoconfiguration (SLAAC).
+                       When shutting down
+                       an interface without management addressing, only its name and shutdown state are configured.
+                    lldp:
+                       LLDP settings for the management interface.
+
+                       Subclass of AvdModel.
+                    ipv4: Subclass of AvdModel.
+                    ipv6: Subclass of AvdModel.
+
+                """
+
+    class MgmtInterfaceSettingsProfiles(AvdIndexedList[str, MgmtInterfaceSettingsProfilesItem]):
+        """
+        Subclass of AvdIndexedList with `MgmtInterfaceSettingsProfilesItem` items. Primary key is `profile`
+        (`str`).
+        """
+
+        _primary_key: ClassVar[str] = "profile"
+
+    MgmtInterfaceSettingsProfiles._item_type = MgmtInterfaceSettingsProfilesItem
 
     class MlagIbgpPeeringVrfs(AvdModel):
         """Subclass of AvdModel."""
@@ -32164,6 +32677,12 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                     of type `ip` configure the referenced ACL from `ipv4_acls`.
+                    When
+                    `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                    type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                    When
+                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                    `mac` configure the referenced ACL from `mac_acls`.
                     """
                     name: str | None
                     """ACL name."""
@@ -32188,6 +32707,12 @@ class EosDesigns(EosDesignsRootModel):
                                 type:
                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                   When
+                                   `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                   type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                                   When
+                                   `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                   `mac` configure the referenced ACL from `mac_acls`.
                                 name: ACL name.
                                 priority: priority
 
@@ -32234,6 +32759,12 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                     of type `ip` configure the referenced ACL from `ipv4_acls`.
+                    When
+                    `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                    type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                    When
+                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                    `mac` configure the referenced ACL from `mac_acls`.
                     """
                     name: str | None
                     """ACL name."""
@@ -32251,6 +32782,12 @@ class EosDesigns(EosDesignsRootModel):
                                 type:
                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                   When
+                                   `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                   type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                                   When
+                                   `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                   `mac` configure the referenced ACL from `mac_acls`.
                                 name: ACL name.
 
                             """
@@ -39375,6 +39912,12 @@ class EosDesigns(EosDesignsRootModel):
                             """
                             When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                             of type `ip` configure the referenced ACL from `ipv4_acls`.
+                            When
+                            `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                            type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                            When
+                            `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                            `mac` configure the referenced ACL from `mac_acls`.
                             """
                             name: str | None
                             """ACL name."""
@@ -39399,6 +39942,12 @@ class EosDesigns(EosDesignsRootModel):
                                         type:
                                            When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                            of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                           When
+                                           `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                           type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                                           When
+                                           `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                           `mac` configure the referenced ACL from `mac_acls`.
                                         name: ACL name.
                                         priority: priority
 
@@ -39445,6 +39994,12 @@ class EosDesigns(EosDesignsRootModel):
                             """
                             When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                             of type `ip` configure the referenced ACL from `ipv4_acls`.
+                            When
+                            `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                            type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                            When
+                            `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                            `mac` configure the referenced ACL from `mac_acls`.
                             """
                             name: str | None
                             """ACL name."""
@@ -39462,6 +40017,12 @@ class EosDesigns(EosDesignsRootModel):
                                         type:
                                            When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                            of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                           When
+                                           `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                           type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                                           When
+                                           `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                           `mac` configure the referenced ACL from `mac_acls`.
                                         name: ACL name.
 
                                     """
@@ -46174,6 +46735,7 @@ class EosDesigns(EosDesignsRootModel):
 
         _fields: ClassVar[dict] = {
             "server_vrf": {"type": str, "default": "use_default_mgmt_method_vrf"},
+            "local_interface": {"type": str},
             "set_first_ntp_server_as_preferred": {"type": bool, "default": True},
             "servers": {"type": Servers},
             "authenticate": {"type": bool},
@@ -46197,10 +46759,21 @@ class EosDesigns(EosDesignsRootModel):
         - `use_default_mgmt_method_vrf` will configure the VRF for NTP
         server(s) and local-interface for NTP depending on the value of `default_mgmt_method`.
         - Any other
-        string will be used directly as the VRF name but local interface must be set with
-        `custom_structured_configuration_ntp` if needed.
+        string will be used directly as the VRF name. Use `local_interface` to set the NTP local interface
+        when using a custom VRF.
 
         Default value: `"use_default_mgmt_method_vrf"`
+        """
+        local_interface: str | None
+        """
+        Override the NTP local interface. When set, this value takes precedence over the automatically
+        selected local interface for the VRF configured under `server_vrf`.
+
+        This can be used to:
+        - Set an
+        arbitrary L3 interface as the NTP source when using a custom VRF.
+        - Override the auto-selected local
+        interface when using predefined VRF keywords like `use_mgmt_interface_vrf` or `use_inband_mgmt_vrf`.
         """
         set_first_ntp_server_as_preferred: bool
         """
@@ -46232,6 +46805,7 @@ class EosDesigns(EosDesignsRootModel):
                 self,
                 *,
                 server_vrf: str | UndefinedType = Undefined,
+                local_interface: str | UndefinedType | None = Undefined,
                 set_first_ntp_server_as_preferred: bool | UndefinedType = Undefined,
                 servers: Servers | UndefinedType = Undefined,
                 authenticate: bool | UndefinedType | None = Undefined,
@@ -46261,8 +46835,17 @@ class EosDesigns(EosDesignsRootModel):
                        - `use_default_mgmt_method_vrf` will configure the VRF for NTP
                        server(s) and local-interface for NTP depending on the value of `default_mgmt_method`.
                        - Any other
-                       string will be used directly as the VRF name but local interface must be set with
-                       `custom_structured_configuration_ntp` if needed.
+                       string will be used directly as the VRF name. Use `local_interface` to set the NTP local interface
+                       when using a custom VRF.
+                    local_interface:
+                       Override the NTP local interface. When set, this value takes precedence over the automatically
+                       selected local interface for the VRF configured under `server_vrf`.
+
+                       This can be used to:
+                       - Set an
+                       arbitrary L3 interface as the NTP source when using a custom VRF.
+                       - Override the auto-selected local
+                       interface when using predefined VRF keywords like `use_mgmt_interface_vrf` or `use_inband_mgmt_vrf`.
                     set_first_ntp_server_as_preferred:
                        If 'true', AVD marks the first entry under 'ntp_settings.servers' as 'preferred'.
                        Set to 'false' to
@@ -46458,6 +47041,7 @@ class EosDesigns(EosDesignsRootModel):
             "profile": {"type": str},
             "parent_profile": {"type": str},
             "server_vrf": {"type": str, "default": "use_default_mgmt_method_vrf"},
+            "local_interface": {"type": str},
             "set_first_ntp_server_as_preferred": {"type": bool, "default": True},
             "servers": {"type": Servers},
             "authenticate": {"type": bool},
@@ -46489,10 +47073,21 @@ class EosDesigns(EosDesignsRootModel):
         - `use_default_mgmt_method_vrf` will configure the VRF for NTP
         server(s) and local-interface for NTP depending on the value of `default_mgmt_method`.
         - Any other
-        string will be used directly as the VRF name but local interface must be set with
-        `custom_structured_configuration_ntp` if needed.
+        string will be used directly as the VRF name. Use `local_interface` to set the NTP local interface
+        when using a custom VRF.
 
         Default value: `"use_default_mgmt_method_vrf"`
+        """
+        local_interface: str | None
+        """
+        Override the NTP local interface. When set, this value takes precedence over the automatically
+        selected local interface for the VRF configured under `server_vrf`.
+
+        This can be used to:
+        - Set an
+        arbitrary L3 interface as the NTP source when using a custom VRF.
+        - Override the auto-selected local
+        interface when using predefined VRF keywords like `use_mgmt_interface_vrf` or `use_inband_mgmt_vrf`.
         """
         set_first_ntp_server_as_preferred: bool
         """
@@ -46526,6 +47121,7 @@ class EosDesigns(EosDesignsRootModel):
                 profile: str | UndefinedType = Undefined,
                 parent_profile: str | UndefinedType | None = Undefined,
                 server_vrf: str | UndefinedType = Undefined,
+                local_interface: str | UndefinedType | None = Undefined,
                 set_first_ntp_server_as_preferred: bool | UndefinedType = Undefined,
                 servers: Servers | UndefinedType = Undefined,
                 authenticate: bool | UndefinedType | None = Undefined,
@@ -46560,8 +47156,17 @@ class EosDesigns(EosDesignsRootModel):
                        - `use_default_mgmt_method_vrf` will configure the VRF for NTP
                        server(s) and local-interface for NTP depending on the value of `default_mgmt_method`.
                        - Any other
-                       string will be used directly as the VRF name but local interface must be set with
-                       `custom_structured_configuration_ntp` if needed.
+                       string will be used directly as the VRF name. Use `local_interface` to set the NTP local interface
+                       when using a custom VRF.
+                    local_interface:
+                       Override the NTP local interface. When set, this value takes precedence over the automatically
+                       selected local interface for the VRF configured under `server_vrf`.
+
+                       This can be used to:
+                       - Set an
+                       arbitrary L3 interface as the NTP source when using a custom VRF.
+                       - Override the auto-selected local
+                       interface when using predefined VRF keywords like `use_mgmt_interface_vrf` or `use_inband_mgmt_vrf`.
                     set_first_ntp_server_as_preferred:
                        If 'true', AVD marks the first entry under 'ntp_settings.servers' as 'preferred'.
                        Set to 'false' to
@@ -52036,6 +52641,12 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                     of type `ip` configure the referenced ACL from `ipv4_acls`.
+                    When
+                    `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                    type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                    When
+                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                    `mac` configure the referenced ACL from `mac_acls`.
                     """
                     name: str | None
                     """ACL name."""
@@ -52060,6 +52671,12 @@ class EosDesigns(EosDesignsRootModel):
                                 type:
                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                   When
+                                   `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                   type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                                   When
+                                   `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                   `mac` configure the referenced ACL from `mac_acls`.
                                 name: ACL name.
                                 priority: priority
 
@@ -52106,6 +52723,12 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                     of type `ip` configure the referenced ACL from `ipv4_acls`.
+                    When
+                    `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                    type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                    When
+                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                    `mac` configure the referenced ACL from `mac_acls`.
                     """
                     name: str | None
                     """ACL name."""
@@ -52123,6 +52746,12 @@ class EosDesigns(EosDesignsRootModel):
                                 type:
                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                   When
+                                   `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                   type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                                   When
+                                   `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                   `mac` configure the referenced ACL from `mac_acls`.
                                 name: ACL name.
 
                             """
@@ -53740,6 +54369,7 @@ class EosDesigns(EosDesignsRootModel):
                 "enable": {"type": bool},
                 "source_interface": {"type": str},
                 "ipv4_acl": {"type": str},
+                "ipv4_standard_acl": {"type": str},
                 "ipv6_acl": {"type": str},
             }
             name: str
@@ -53770,7 +54400,27 @@ class EosDesigns(EosDesignsRootModel):
             `inband_mgmt_vrf`, this setting will take precedence.
             """
             ipv4_acl: str | None
-            """IPv4 access-list name."""
+            """
+            IPv4 extended access-list name.
+            Requires `enable` to be explicitly set to `true` or `false`,
+            otherwise this ACL is not configured.
+            When
+            `avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog` is enabled, the access-list
+            must be defined under `ipv4_acls`.
+            Otherwise, no catalog entry is required.
+            An error will be raised
+            if both `ipv4_acl` and `ipv4_standard_acl` are set.
+            Field substitution is not supported for SNMP
+            references.
+            """
+            ipv4_standard_acl: str | None
+            """
+            IPv4 standard access-list name. The access-list must be defined under `ipv4_standard_acls`.
+            Requires
+            `enable` to be explicitly set to `true` or `false`, otherwise this ACL is not configured.
+            An error
+            will be raised if both `ipv4_acl` and `ipv4_standard_acl` are set.
+            """
             ipv6_acl: str | None
             """IPv6 access-list name."""
 
@@ -53783,6 +54433,7 @@ class EosDesigns(EosDesignsRootModel):
                     enable: bool | UndefinedType | None = Undefined,
                     source_interface: str | UndefinedType | None = Undefined,
                     ipv4_acl: str | UndefinedType | None = Undefined,
+                    ipv4_standard_acl: str | UndefinedType | None = Undefined,
                     ipv6_acl: str | UndefinedType | None = Undefined,
                 ) -> None:
                     """
@@ -53814,7 +54465,24 @@ class EosDesigns(EosDesignsRootModel):
                            `use_default_mgmt_method_vrf`.
                            If set for the VRFs defined by `mgmt_interface_vrf` or
                            `inband_mgmt_vrf`, this setting will take precedence.
-                        ipv4_acl: IPv4 access-list name.
+                        ipv4_acl:
+                           IPv4 extended access-list name.
+                           Requires `enable` to be explicitly set to `true` or `false`,
+                           otherwise this ACL is not configured.
+                           When
+                           `avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog` is enabled, the access-list
+                           must be defined under `ipv4_acls`.
+                           Otherwise, no catalog entry is required.
+                           An error will be raised
+                           if both `ipv4_acl` and `ipv4_standard_acl` are set.
+                           Field substitution is not supported for SNMP
+                           references.
+                        ipv4_standard_acl:
+                           IPv4 standard access-list name. The access-list must be defined under `ipv4_standard_acls`.
+                           Requires
+                           `enable` to be explicitly set to `true` or `false`, otherwise this ACL is not configured.
+                           An error
+                           will be raised if both `ipv4_acl` and `ipv4_standard_acl` are set.
                         ipv6_acl: IPv6 access-list name.
 
                     """
@@ -58587,6 +59255,7 @@ class EosDesigns(EosDesignsRootModel):
         _fields: ClassVar[dict] = {
             "name": {"type": str},
             "parent_profile": {"type": str},
+            "skip_device_tests": {"type": bool, "default": False},
             "hardware": {"type": Hardware},
             "logging": {"type": Logging},
             "exclude_as_extra_fabric_validation_target": {"type": bool, "default": False},
@@ -58599,6 +59268,16 @@ class EosDesigns(EosDesignsRootModel):
         Inherit settings from a parent profile defined under `validation_profiles`.
         Max one level of profile
         inheritance: profile -> parent_profile
+        """
+        skip_device_tests: bool
+        """
+        Skip all tests on this device when running the `anta_runner` role.
+        The device is still available as
+        a destination target for tests from other devices.
+        This setting only applies when
+        `avd_catalogs_enabled` is `true`.
+
+        Default value: `False`
         """
         hardware: Hardware
         """
@@ -58631,6 +59310,7 @@ class EosDesigns(EosDesignsRootModel):
                 *,
                 name: str | UndefinedType = Undefined,
                 parent_profile: str | UndefinedType | None = Undefined,
+                skip_device_tests: bool | UndefinedType = Undefined,
                 hardware: Hardware | UndefinedType = Undefined,
                 logging: Logging | UndefinedType = Undefined,
                 exclude_as_extra_fabric_validation_target: bool | UndefinedType = Undefined,
@@ -58649,6 +59329,12 @@ class EosDesigns(EosDesignsRootModel):
                        Inherit settings from a parent profile defined under `validation_profiles`.
                        Max one level of profile
                        inheritance: profile -> parent_profile
+                    skip_device_tests:
+                       Skip all tests on this device when running the `anta_runner` role.
+                       The device is still available as
+                       a destination target for tests from other devices.
+                       This setting only applies when
+                       `avd_catalogs_enabled` is `true`.
                     hardware:
                        Hardware validation thresholds for the device.
                        These settings are only applied when
@@ -64116,15 +64802,15 @@ class EosDesigns(EosDesignsRootModel):
                         Desired management interface IPv4 address for the Digital Twin.
                         In ACT Digital Twin mode, this
                         address is used in the ACT topology.
-                        If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                        address is also used for the generated OOB management interface.
+                        When IPv4 management addressing is configured for production,
+                        this address is also used for the generated OOB management interface.
                         """
                         mgmt_gateway: str | None
                         """
                         Desired OOB management gateway for the Digital Twin.
-                        In ACT Digital Twin mode, if the regular
-                        `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                        management gateway for the generated OOB management interface.
+                        In ACT Digital Twin mode, when IPv4 management
+                        addressing is configured for production, this gateway takes precedence over the regular management
+                        gateway for the generated OOB management interface.
                         """
                         act_internet_access: bool | None
                         """
@@ -64213,13 +64899,13 @@ class EosDesigns(EosDesignsRootModel):
                                        Desired management interface IPv4 address for the Digital Twin.
                                        In ACT Digital Twin mode, this
                                        address is used in the ACT topology.
-                                       If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                                       address is also used for the generated OOB management interface.
+                                       When IPv4 management addressing is configured for production,
+                                       this address is also used for the generated OOB management interface.
                                     mgmt_gateway:
                                        Desired OOB management gateway for the Digital Twin.
-                                       In ACT Digital Twin mode, if the regular
-                                       `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                                       management gateway for the generated OOB management interface.
+                                       In ACT Digital Twin mode, when IPv4 management
+                                       addressing is configured for production, this gateway takes precedence over the regular management
+                                       gateway for the generated OOB management interface.
                                     act_internet_access:
                                        Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                                        This option
@@ -64406,6 +65092,7 @@ class EosDesigns(EosDesignsRootModel):
                         "aaa_settings_profile": {"type": str},
                         "cv_settings_profile": {"type": str},
                         "dns_settings_profile": {"type": str},
+                        "mgmt_interface_settings_profile": {"type": str},
                         "ntp_settings_profile": {"type": str},
                     }
                     id: int | None
@@ -64468,39 +65155,34 @@ class EosDesigns(EosDesignsRootModel):
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
-                    When set to 'dhcp' and
-                    'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                    `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                    expected to provide the gateway and the default route.
+                    Static IPv4 management routes are not
+                    generated when the OOB management interface is configured for DHCP and to accept the default route
+                    from DHCP.
                     """
                     mgmt_gateway: str | None
                     """
                     This key sets the management gateway for the device. It takes precedence over the global
                     `mgmt_gateway`.
-                    This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                    'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                    provide the gateway.
+                    This setting is ignored when the OOB management interface is configured for DHCP and
+                    to accept the default route from DHCP.
                     """
                     ipv6_mgmt_ip: str | None
                     """
                     Node management interface IPv6 address with prefix length or 'auto-config'.
                     Set 'auto-config' to use
                     SLAAC to automatically configure the IPv6 address.
-                    When set to 'auto-config' and
-                    'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                    'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                    advertisements are expected to provide the gateway and the default route.
-                    In this case, AVD also
-                    configures the management interface to accept the default route and honor route preferences from
-                    Router Advertisements.
+                    Static IPv6 management routes are not generated
+                    when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                    default route from Router Advertisements.
+                    In this case, AVD also configures the management interface
+                    to accept the default route and honor route preferences from Router Advertisements.
                     """
                     ipv6_mgmt_gateway: str | None
                     """
                     This key sets the ipv6 management gateway for the device. It takes precedence over the global
                     `ipv6_mgmt_gateway`.
-                    This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                    'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                    advertisements are expected to provide the gateway and the default route.
+                    This setting is ignored when the OOB management interface is configured for
+                    IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                     """
                     mgmt_interface: str | None
                     """
@@ -65418,6 +66100,14 @@ class EosDesigns(EosDesignsRootModel):
                     The selected profile settings will be merged over the general
                     `dns_settings`.
                     """
+                    mgmt_interface_settings_profile: str | None
+                    """
+                    Name of the OOB management interface settings profile to apply to this device.
+                    The profile must be
+                    defined under `mgmt_interface_settings_profiles`.
+                    The selected profile settings will be merged over
+                    the general `mgmt_interface_settings`.
+                    """
                     ntp_settings_profile: str | None
                     """
                     Name of the NTP settings profile to apply to this device.
@@ -65564,6 +66254,7 @@ class EosDesigns(EosDesignsRootModel):
                             aaa_settings_profile: str | UndefinedType | None = Undefined,
                             cv_settings_profile: str | UndefinedType | None = Undefined,
                             dns_settings_profile: str | UndefinedType | None = Undefined,
+                            mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                             ntp_settings_profile: str | UndefinedType | None = Undefined,
                         ) -> None:
                             """
@@ -65622,33 +66313,28 @@ class EosDesigns(EosDesignsRootModel):
                                 rack: Rack that the switch is located in (only used in snmp_settings location).
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
-                                   When set to 'dhcp' and
-                                   'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                                   `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                                   expected to provide the gateway and the default route.
+                                   Static IPv4 management routes are not
+                                   generated when the OOB management interface is configured for DHCP and to accept the default route
+                                   from DHCP.
                                 mgmt_gateway:
                                    This key sets the management gateway for the device. It takes precedence over the global
                                    `mgmt_gateway`.
-                                   This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                                   'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                                   provide the gateway.
+                                   This setting is ignored when the OOB management interface is configured for DHCP and
+                                   to accept the default route from DHCP.
                                 ipv6_mgmt_ip:
                                    Node management interface IPv6 address with prefix length or 'auto-config'.
                                    Set 'auto-config' to use
                                    SLAAC to automatically configure the IPv6 address.
-                                   When set to 'auto-config' and
-                                   'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                                   'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                                   advertisements are expected to provide the gateway and the default route.
-                                   In this case, AVD also
-                                   configures the management interface to accept the default route and honor route preferences from
-                                   Router Advertisements.
+                                   Static IPv6 management routes are not generated
+                                   when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                                   default route from Router Advertisements.
+                                   In this case, AVD also configures the management interface
+                                   to accept the default route and honor route preferences from Router Advertisements.
                                 ipv6_mgmt_gateway:
                                    This key sets the ipv6 management gateway for the device. It takes precedence over the global
                                    `ipv6_mgmt_gateway`.
-                                   This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                                   'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                                   advertisements are expected to provide the gateway and the default route.
+                                   This setting is ignored when the OOB management interface is configured for
+                                   IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                                 mgmt_interface:
                                    Management Interface Name.
                                    Default -> platform_management_interface -> mgmt_interface ->
@@ -66295,6 +66981,12 @@ class EosDesigns(EosDesignsRootModel):
                                    `dns_settings_profiles`.
                                    The selected profile settings will be merged over the general
                                    `dns_settings`.
+                                mgmt_interface_settings_profile:
+                                   Name of the OOB management interface settings profile to apply to this device.
+                                   The profile must be
+                                   defined under `mgmt_interface_settings_profiles`.
+                                   The selected profile settings will be merged over
+                                   the general `mgmt_interface_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -70009,15 +70701,15 @@ class EosDesigns(EosDesignsRootModel):
                             Desired management interface IPv4 address for the Digital Twin.
                             In ACT Digital Twin mode, this
                             address is used in the ACT topology.
-                            If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                            address is also used for the generated OOB management interface.
+                            When IPv4 management addressing is configured for production,
+                            this address is also used for the generated OOB management interface.
                             """
                             mgmt_gateway: str | None
                             """
                             Desired OOB management gateway for the Digital Twin.
-                            In ACT Digital Twin mode, if the regular
-                            `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                            management gateway for the generated OOB management interface.
+                            In ACT Digital Twin mode, when IPv4 management
+                            addressing is configured for production, this gateway takes precedence over the regular management
+                            gateway for the generated OOB management interface.
                             """
                             act_internet_access: bool | None
                             """
@@ -70106,13 +70798,13 @@ class EosDesigns(EosDesignsRootModel):
                                            Desired management interface IPv4 address for the Digital Twin.
                                            In ACT Digital Twin mode, this
                                            address is used in the ACT topology.
-                                           If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                                           address is also used for the generated OOB management interface.
+                                           When IPv4 management addressing is configured for production,
+                                           this address is also used for the generated OOB management interface.
                                         mgmt_gateway:
                                            Desired OOB management gateway for the Digital Twin.
-                                           In ACT Digital Twin mode, if the regular
-                                           `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                                           management gateway for the generated OOB management interface.
+                                           In ACT Digital Twin mode, when IPv4 management
+                                           addressing is configured for production, this gateway takes precedence over the regular management
+                                           gateway for the generated OOB management interface.
                                         act_internet_access:
                                            Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                                            This option
@@ -70301,6 +70993,7 @@ class EosDesigns(EosDesignsRootModel):
                             "aaa_settings_profile": {"type": str},
                             "cv_settings_profile": {"type": str},
                             "dns_settings_profile": {"type": str},
+                            "mgmt_interface_settings_profile": {"type": str},
                             "ntp_settings_profile": {"type": str},
                         }
                         name: str
@@ -70373,39 +71066,34 @@ class EosDesigns(EosDesignsRootModel):
                         mgmt_ip: str | None
                         """
                         Node management interface IPv4 address/Mask or 'dhcp'.
-                        When set to 'dhcp' and
-                        'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                        `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                        expected to provide the gateway and the default route.
+                        Static IPv4 management routes are not
+                        generated when the OOB management interface is configured for DHCP and to accept the default route
+                        from DHCP.
                         """
                         mgmt_gateway: str | None
                         """
                         This key sets the management gateway for the device. It takes precedence over the global
                         `mgmt_gateway`.
-                        This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                        'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                        provide the gateway.
+                        This setting is ignored when the OOB management interface is configured for DHCP and
+                        to accept the default route from DHCP.
                         """
                         ipv6_mgmt_ip: str | None
                         """
                         Node management interface IPv6 address with prefix length or 'auto-config'.
                         Set 'auto-config' to use
                         SLAAC to automatically configure the IPv6 address.
-                        When set to 'auto-config' and
-                        'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                        'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                        advertisements are expected to provide the gateway and the default route.
-                        In this case, AVD also
-                        configures the management interface to accept the default route and honor route preferences from
-                        Router Advertisements.
+                        Static IPv6 management routes are not generated
+                        when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                        default route from Router Advertisements.
+                        In this case, AVD also configures the management interface
+                        to accept the default route and honor route preferences from Router Advertisements.
                         """
                         ipv6_mgmt_gateway: str | None
                         """
                         This key sets the ipv6 management gateway for the device. It takes precedence over the global
                         `ipv6_mgmt_gateway`.
-                        This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                        'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                        advertisements are expected to provide the gateway and the default route.
+                        This setting is ignored when the OOB management interface is configured for
+                        IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                         """
                         mgmt_interface: str | None
                         """
@@ -71323,6 +72011,14 @@ class EosDesigns(EosDesignsRootModel):
                         The selected profile settings will be merged over the general
                         `dns_settings`.
                         """
+                        mgmt_interface_settings_profile: str | None
+                        """
+                        Name of the OOB management interface settings profile to apply to this device.
+                        The profile must be
+                        defined under `mgmt_interface_settings_profiles`.
+                        The selected profile settings will be merged over
+                        the general `mgmt_interface_settings`.
+                        """
                         ntp_settings_profile: str | None
                         """
                         Name of the NTP settings profile to apply to this device.
@@ -71471,6 +72167,7 @@ class EosDesigns(EosDesignsRootModel):
                                 aaa_settings_profile: str | UndefinedType | None = Undefined,
                                 cv_settings_profile: str | UndefinedType | None = Undefined,
                                 dns_settings_profile: str | UndefinedType | None = Undefined,
+                                mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                                 ntp_settings_profile: str | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
@@ -71536,33 +72233,28 @@ class EosDesigns(EosDesignsRootModel):
                                     rack: Rack that the switch is located in (only used in snmp_settings location).
                                     mgmt_ip:
                                        Node management interface IPv4 address/Mask or 'dhcp'.
-                                       When set to 'dhcp' and
-                                       'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                                       `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                                       expected to provide the gateway and the default route.
+                                       Static IPv4 management routes are not
+                                       generated when the OOB management interface is configured for DHCP and to accept the default route
+                                       from DHCP.
                                     mgmt_gateway:
                                        This key sets the management gateway for the device. It takes precedence over the global
                                        `mgmt_gateway`.
-                                       This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                                       'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                                       provide the gateway.
+                                       This setting is ignored when the OOB management interface is configured for DHCP and
+                                       to accept the default route from DHCP.
                                     ipv6_mgmt_ip:
                                        Node management interface IPv6 address with prefix length or 'auto-config'.
                                        Set 'auto-config' to use
                                        SLAAC to automatically configure the IPv6 address.
-                                       When set to 'auto-config' and
-                                       'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                                       'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                                       advertisements are expected to provide the gateway and the default route.
-                                       In this case, AVD also
-                                       configures the management interface to accept the default route and honor route preferences from
-                                       Router Advertisements.
+                                       Static IPv6 management routes are not generated
+                                       when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                                       default route from Router Advertisements.
+                                       In this case, AVD also configures the management interface
+                                       to accept the default route and honor route preferences from Router Advertisements.
                                     ipv6_mgmt_gateway:
                                        This key sets the ipv6 management gateway for the device. It takes precedence over the global
                                        `ipv6_mgmt_gateway`.
-                                       This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                                       'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                                       advertisements are expected to provide the gateway and the default route.
+                                       This setting is ignored when the OOB management interface is configured for
+                                       IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                                     mgmt_interface:
                                        Management Interface Name.
                                        Default -> platform_management_interface -> mgmt_interface ->
@@ -72209,6 +72901,12 @@ class EosDesigns(EosDesignsRootModel):
                                        `dns_settings_profiles`.
                                        The selected profile settings will be merged over the general
                                        `dns_settings`.
+                                    mgmt_interface_settings_profile:
+                                       Name of the OOB management interface settings profile to apply to this device.
+                                       The profile must be
+                                       defined under `mgmt_interface_settings_profiles`.
+                                       The selected profile settings will be merged over
+                                       the general `mgmt_interface_settings`.
                                     ntp_settings_profile:
                                        Name of the NTP settings profile to apply to this device.
                                        The profile must be defined under
@@ -75839,15 +76537,15 @@ class EosDesigns(EosDesignsRootModel):
                         Desired management interface IPv4 address for the Digital Twin.
                         In ACT Digital Twin mode, this
                         address is used in the ACT topology.
-                        If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                        address is also used for the generated OOB management interface.
+                        When IPv4 management addressing is configured for production,
+                        this address is also used for the generated OOB management interface.
                         """
                         mgmt_gateway: str | None
                         """
                         Desired OOB management gateway for the Digital Twin.
-                        In ACT Digital Twin mode, if the regular
-                        `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                        management gateway for the generated OOB management interface.
+                        In ACT Digital Twin mode, when IPv4 management
+                        addressing is configured for production, this gateway takes precedence over the regular management
+                        gateway for the generated OOB management interface.
                         """
                         act_internet_access: bool | None
                         """
@@ -75936,13 +76634,13 @@ class EosDesigns(EosDesignsRootModel):
                                        Desired management interface IPv4 address for the Digital Twin.
                                        In ACT Digital Twin mode, this
                                        address is used in the ACT topology.
-                                       If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                                       address is also used for the generated OOB management interface.
+                                       When IPv4 management addressing is configured for production,
+                                       this address is also used for the generated OOB management interface.
                                     mgmt_gateway:
                                        Desired OOB management gateway for the Digital Twin.
-                                       In ACT Digital Twin mode, if the regular
-                                       `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                                       management gateway for the generated OOB management interface.
+                                       In ACT Digital Twin mode, when IPv4 management
+                                       addressing is configured for production, this gateway takes precedence over the regular management
+                                       gateway for the generated OOB management interface.
                                     act_internet_access:
                                        Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                                        This option
@@ -76131,6 +76829,7 @@ class EosDesigns(EosDesignsRootModel):
                         "aaa_settings_profile": {"type": str},
                         "cv_settings_profile": {"type": str},
                         "dns_settings_profile": {"type": str},
+                        "mgmt_interface_settings_profile": {"type": str},
                         "ntp_settings_profile": {"type": str},
                     }
                     group: str
@@ -76206,39 +76905,34 @@ class EosDesigns(EosDesignsRootModel):
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
-                    When set to 'dhcp' and
-                    'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                    `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                    expected to provide the gateway and the default route.
+                    Static IPv4 management routes are not
+                    generated when the OOB management interface is configured for DHCP and to accept the default route
+                    from DHCP.
                     """
                     mgmt_gateway: str | None
                     """
                     This key sets the management gateway for the device. It takes precedence over the global
                     `mgmt_gateway`.
-                    This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                    'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                    provide the gateway.
+                    This setting is ignored when the OOB management interface is configured for DHCP and
+                    to accept the default route from DHCP.
                     """
                     ipv6_mgmt_ip: str | None
                     """
                     Node management interface IPv6 address with prefix length or 'auto-config'.
                     Set 'auto-config' to use
                     SLAAC to automatically configure the IPv6 address.
-                    When set to 'auto-config' and
-                    'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                    'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                    advertisements are expected to provide the gateway and the default route.
-                    In this case, AVD also
-                    configures the management interface to accept the default route and honor route preferences from
-                    Router Advertisements.
+                    Static IPv6 management routes are not generated
+                    when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                    default route from Router Advertisements.
+                    In this case, AVD also configures the management interface
+                    to accept the default route and honor route preferences from Router Advertisements.
                     """
                     ipv6_mgmt_gateway: str | None
                     """
                     This key sets the ipv6 management gateway for the device. It takes precedence over the global
                     `ipv6_mgmt_gateway`.
-                    This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                    'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                    advertisements are expected to provide the gateway and the default route.
+                    This setting is ignored when the OOB management interface is configured for
+                    IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                     """
                     mgmt_interface: str | None
                     """
@@ -77156,6 +77850,14 @@ class EosDesigns(EosDesignsRootModel):
                     The selected profile settings will be merged over the general
                     `dns_settings`.
                     """
+                    mgmt_interface_settings_profile: str | None
+                    """
+                    Name of the OOB management interface settings profile to apply to this device.
+                    The profile must be
+                    defined under `mgmt_interface_settings_profiles`.
+                    The selected profile settings will be merged over
+                    the general `mgmt_interface_settings`.
+                    """
                     ntp_settings_profile: str | None
                     """
                     Name of the NTP settings profile to apply to this device.
@@ -77304,6 +78006,7 @@ class EosDesigns(EosDesignsRootModel):
                             aaa_settings_profile: str | UndefinedType | None = Undefined,
                             cv_settings_profile: str | UndefinedType | None = Undefined,
                             dns_settings_profile: str | UndefinedType | None = Undefined,
+                            mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                             ntp_settings_profile: str | UndefinedType | None = Undefined,
                         ) -> None:
                             """
@@ -77371,33 +78074,28 @@ class EosDesigns(EosDesignsRootModel):
                                 rack: Rack that the switch is located in (only used in snmp_settings location).
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
-                                   When set to 'dhcp' and
-                                   'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                                   `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                                   expected to provide the gateway and the default route.
+                                   Static IPv4 management routes are not
+                                   generated when the OOB management interface is configured for DHCP and to accept the default route
+                                   from DHCP.
                                 mgmt_gateway:
                                    This key sets the management gateway for the device. It takes precedence over the global
                                    `mgmt_gateway`.
-                                   This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                                   'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                                   provide the gateway.
+                                   This setting is ignored when the OOB management interface is configured for DHCP and
+                                   to accept the default route from DHCP.
                                 ipv6_mgmt_ip:
                                    Node management interface IPv6 address with prefix length or 'auto-config'.
                                    Set 'auto-config' to use
                                    SLAAC to automatically configure the IPv6 address.
-                                   When set to 'auto-config' and
-                                   'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                                   'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                                   advertisements are expected to provide the gateway and the default route.
-                                   In this case, AVD also
-                                   configures the management interface to accept the default route and honor route preferences from
-                                   Router Advertisements.
+                                   Static IPv6 management routes are not generated
+                                   when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                                   default route from Router Advertisements.
+                                   In this case, AVD also configures the management interface
+                                   to accept the default route and honor route preferences from Router Advertisements.
                                 ipv6_mgmt_gateway:
                                    This key sets the ipv6 management gateway for the device. It takes precedence over the global
                                    `ipv6_mgmt_gateway`.
-                                   This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                                   'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                                   advertisements are expected to provide the gateway and the default route.
+                                   This setting is ignored when the OOB management interface is configured for
+                                   IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                                 mgmt_interface:
                                    Management Interface Name.
                                    Default -> platform_management_interface -> mgmt_interface ->
@@ -78044,6 +78742,12 @@ class EosDesigns(EosDesignsRootModel):
                                    `dns_settings_profiles`.
                                    The selected profile settings will be merged over the general
                                    `dns_settings`.
+                                mgmt_interface_settings_profile:
+                                   Name of the OOB management interface settings profile to apply to this device.
+                                   The profile must be
+                                   defined under `mgmt_interface_settings_profiles`.
+                                   The selected profile settings will be merged over
+                                   the general `mgmt_interface_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -81749,15 +82453,15 @@ class EosDesigns(EosDesignsRootModel):
                         Desired management interface IPv4 address for the Digital Twin.
                         In ACT Digital Twin mode, this
                         address is used in the ACT topology.
-                        If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                        address is also used for the generated OOB management interface.
+                        When IPv4 management addressing is configured for production,
+                        this address is also used for the generated OOB management interface.
                         """
                         mgmt_gateway: str | None
                         """
                         Desired OOB management gateway for the Digital Twin.
-                        In ACT Digital Twin mode, if the regular
-                        `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                        management gateway for the generated OOB management interface.
+                        In ACT Digital Twin mode, when IPv4 management
+                        addressing is configured for production, this gateway takes precedence over the regular management
+                        gateway for the generated OOB management interface.
                         """
                         act_internet_access: bool | None
                         """
@@ -81846,13 +82550,13 @@ class EosDesigns(EosDesignsRootModel):
                                        Desired management interface IPv4 address for the Digital Twin.
                                        In ACT Digital Twin mode, this
                                        address is used in the ACT topology.
-                                       If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                                       address is also used for the generated OOB management interface.
+                                       When IPv4 management addressing is configured for production,
+                                       this address is also used for the generated OOB management interface.
                                     mgmt_gateway:
                                        Desired OOB management gateway for the Digital Twin.
-                                       In ACT Digital Twin mode, if the regular
-                                       `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                                       management gateway for the generated OOB management interface.
+                                       In ACT Digital Twin mode, when IPv4 management
+                                       addressing is configured for production, this gateway takes precedence over the regular management
+                                       gateway for the generated OOB management interface.
                                     act_internet_access:
                                        Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                                        This option
@@ -82041,6 +82745,7 @@ class EosDesigns(EosDesignsRootModel):
                         "aaa_settings_profile": {"type": str},
                         "cv_settings_profile": {"type": str},
                         "dns_settings_profile": {"type": str},
+                        "mgmt_interface_settings_profile": {"type": str},
                         "ntp_settings_profile": {"type": str},
                     }
                     name: str
@@ -82113,39 +82818,34 @@ class EosDesigns(EosDesignsRootModel):
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
-                    When set to 'dhcp' and
-                    'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                    `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                    expected to provide the gateway and the default route.
+                    Static IPv4 management routes are not
+                    generated when the OOB management interface is configured for DHCP and to accept the default route
+                    from DHCP.
                     """
                     mgmt_gateway: str | None
                     """
                     This key sets the management gateway for the device. It takes precedence over the global
                     `mgmt_gateway`.
-                    This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                    'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                    provide the gateway.
+                    This setting is ignored when the OOB management interface is configured for DHCP and
+                    to accept the default route from DHCP.
                     """
                     ipv6_mgmt_ip: str | None
                     """
                     Node management interface IPv6 address with prefix length or 'auto-config'.
                     Set 'auto-config' to use
                     SLAAC to automatically configure the IPv6 address.
-                    When set to 'auto-config' and
-                    'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                    'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                    advertisements are expected to provide the gateway and the default route.
-                    In this case, AVD also
-                    configures the management interface to accept the default route and honor route preferences from
-                    Router Advertisements.
+                    Static IPv6 management routes are not generated
+                    when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                    default route from Router Advertisements.
+                    In this case, AVD also configures the management interface
+                    to accept the default route and honor route preferences from Router Advertisements.
                     """
                     ipv6_mgmt_gateway: str | None
                     """
                     This key sets the ipv6 management gateway for the device. It takes precedence over the global
                     `ipv6_mgmt_gateway`.
-                    This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                    'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                    advertisements are expected to provide the gateway and the default route.
+                    This setting is ignored when the OOB management interface is configured for
+                    IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                     """
                     mgmt_interface: str | None
                     """
@@ -83063,6 +83763,14 @@ class EosDesigns(EosDesignsRootModel):
                     The selected profile settings will be merged over the general
                     `dns_settings`.
                     """
+                    mgmt_interface_settings_profile: str | None
+                    """
+                    Name of the OOB management interface settings profile to apply to this device.
+                    The profile must be
+                    defined under `mgmt_interface_settings_profiles`.
+                    The selected profile settings will be merged over
+                    the general `mgmt_interface_settings`.
+                    """
                     ntp_settings_profile: str | None
                     """
                     Name of the NTP settings profile to apply to this device.
@@ -83211,6 +83919,7 @@ class EosDesigns(EosDesignsRootModel):
                             aaa_settings_profile: str | UndefinedType | None = Undefined,
                             cv_settings_profile: str | UndefinedType | None = Undefined,
                             dns_settings_profile: str | UndefinedType | None = Undefined,
+                            mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                             ntp_settings_profile: str | UndefinedType | None = Undefined,
                         ) -> None:
                             """
@@ -83276,33 +83985,28 @@ class EosDesigns(EosDesignsRootModel):
                                 rack: Rack that the switch is located in (only used in snmp_settings location).
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
-                                   When set to 'dhcp' and
-                                   'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                                   `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                                   expected to provide the gateway and the default route.
+                                   Static IPv4 management routes are not
+                                   generated when the OOB management interface is configured for DHCP and to accept the default route
+                                   from DHCP.
                                 mgmt_gateway:
                                    This key sets the management gateway for the device. It takes precedence over the global
                                    `mgmt_gateway`.
-                                   This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                                   'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                                   provide the gateway.
+                                   This setting is ignored when the OOB management interface is configured for DHCP and
+                                   to accept the default route from DHCP.
                                 ipv6_mgmt_ip:
                                    Node management interface IPv6 address with prefix length or 'auto-config'.
                                    Set 'auto-config' to use
                                    SLAAC to automatically configure the IPv6 address.
-                                   When set to 'auto-config' and
-                                   'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                                   'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                                   advertisements are expected to provide the gateway and the default route.
-                                   In this case, AVD also
-                                   configures the management interface to accept the default route and honor route preferences from
-                                   Router Advertisements.
+                                   Static IPv6 management routes are not generated
+                                   when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                                   default route from Router Advertisements.
+                                   In this case, AVD also configures the management interface
+                                   to accept the default route and honor route preferences from Router Advertisements.
                                 ipv6_mgmt_gateway:
                                    This key sets the ipv6 management gateway for the device. It takes precedence over the global
                                    `ipv6_mgmt_gateway`.
-                                   This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                                   'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                                   advertisements are expected to provide the gateway and the default route.
+                                   This setting is ignored when the OOB management interface is configured for
+                                   IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                                 mgmt_interface:
                                    Management Interface Name.
                                    Default -> platform_management_interface -> mgmt_interface ->
@@ -83949,6 +84653,12 @@ class EosDesigns(EosDesignsRootModel):
                                    `dns_settings_profiles`.
                                    The selected profile settings will be merged over the general
                                    `dns_settings`.
+                                mgmt_interface_settings_profile:
+                                   Name of the OOB management interface settings profile to apply to this device.
+                                   The profile must be
+                                   defined under `mgmt_interface_settings_profiles`.
+                                   The selected profile settings will be merged over
+                                   the general `mgmt_interface_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -85423,6 +86133,12 @@ class EosDesigns(EosDesignsRootModel):
                                 """
                                 When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                 of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                When
+                                `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                                When
+                                `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                `mac` configure the referenced ACL from `mac_acls`.
                                 """
                                 name: str | None
                                 """ACL name."""
@@ -85447,6 +86163,12 @@ class EosDesigns(EosDesignsRootModel):
                                             type:
                                                When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                                of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                               When
+                                               `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                               type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                                               When
+                                               `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                               `mac` configure the referenced ACL from `mac_acls`.
                                             name: ACL name.
                                             priority: priority
 
@@ -85493,6 +86215,12 @@ class EosDesigns(EosDesignsRootModel):
                                 """
                                 When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                 of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                When
+                                `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                                When
+                                `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                `mac` configure the referenced ACL from `mac_acls`.
                                 """
                                 name: str | None
                                 """ACL name."""
@@ -85510,6 +86238,12 @@ class EosDesigns(EosDesignsRootModel):
                                             type:
                                                When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                                of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                               When
+                                               `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                               type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                                               When
+                                               `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                               `mac` configure the referenced ACL from `mac_acls`.
                                             name: ACL name.
 
                                         """
@@ -87859,6 +88593,12 @@ class EosDesigns(EosDesignsRootModel):
                                 """
                                 When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                 of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                When
+                                `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                                When
+                                `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                `mac` configure the referenced ACL from `mac_acls`.
                                 """
                                 name: str | None
                                 """ACL name."""
@@ -87883,6 +88623,12 @@ class EosDesigns(EosDesignsRootModel):
                                             type:
                                                When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                                of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                               When
+                                               `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                               type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                                               When
+                                               `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                               `mac` configure the referenced ACL from `mac_acls`.
                                             name: ACL name.
                                             priority: priority
 
@@ -87929,6 +88675,12 @@ class EosDesigns(EosDesignsRootModel):
                                 """
                                 When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                 of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                When
+                                `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                                When
+                                `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                `mac` configure the referenced ACL from `mac_acls`.
                                 """
                                 name: str | None
                                 """ACL name."""
@@ -87946,6 +88698,12 @@ class EosDesigns(EosDesignsRootModel):
                                             type:
                                                When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                                of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                               When
+                                               `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                               type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                                               When
+                                               `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                               `mac` configure the referenced ACL from `mac_acls`.
                                             name: ACL name.
 
                                         """
@@ -94921,6 +95679,12 @@ class EosDesigns(EosDesignsRootModel):
                                     """
                                     When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                     of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                    When
+                                    `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                    type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                                    When
+                                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                    `mac` configure the referenced ACL from `mac_acls`.
                                     """
                                     name: str | None
                                     """ACL name."""
@@ -94945,6 +95709,12 @@ class EosDesigns(EosDesignsRootModel):
                                                 type:
                                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                                   When
+                                                   `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                                   type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                                                   When
+                                                   `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                                   `mac` configure the referenced ACL from `mac_acls`.
                                                 name: ACL name.
                                                 priority: priority
 
@@ -94991,6 +95761,12 @@ class EosDesigns(EosDesignsRootModel):
                                     """
                                     When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                     of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                    When
+                                    `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                    type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                                    When
+                                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                    `mac` configure the referenced ACL from `mac_acls`.
                                     """
                                     name: str | None
                                     """ACL name."""
@@ -95010,6 +95786,12 @@ class EosDesigns(EosDesignsRootModel):
                                                 type:
                                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                                   When
+                                                   `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                                   type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                                                   When
+                                                   `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
+                                                   `mac` configure the referenced ACL from `mac_acls`.
                                                 name: ACL name.
 
                                             """
@@ -104101,15 +104883,15 @@ class EosDesigns(EosDesignsRootModel):
                         Desired management interface IPv4 address for the Digital Twin.
                         In ACT Digital Twin mode, this
                         address is used in the ACT topology.
-                        If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                        address is also used for the generated OOB management interface.
+                        When IPv4 management addressing is configured for production,
+                        this address is also used for the generated OOB management interface.
                         """
                         mgmt_gateway: str | None
                         """
                         Desired OOB management gateway for the Digital Twin.
-                        In ACT Digital Twin mode, if the regular
-                        `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                        management gateway for the generated OOB management interface.
+                        In ACT Digital Twin mode, when IPv4 management
+                        addressing is configured for production, this gateway takes precedence over the regular management
+                        gateway for the generated OOB management interface.
                         """
                         act_internet_access: bool | None
                         """
@@ -104198,13 +104980,13 @@ class EosDesigns(EosDesignsRootModel):
                                        Desired management interface IPv4 address for the Digital Twin.
                                        In ACT Digital Twin mode, this
                                        address is used in the ACT topology.
-                                       If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                                       address is also used for the generated OOB management interface.
+                                       When IPv4 management addressing is configured for production,
+                                       this address is also used for the generated OOB management interface.
                                     mgmt_gateway:
                                        Desired OOB management gateway for the Digital Twin.
-                                       In ACT Digital Twin mode, if the regular
-                                       `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                                       management gateway for the generated OOB management interface.
+                                       In ACT Digital Twin mode, when IPv4 management
+                                       addressing is configured for production, this gateway takes precedence over the regular management
+                                       gateway for the generated OOB management interface.
                                     act_internet_access:
                                        Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                                        This option
@@ -104391,6 +105173,7 @@ class EosDesigns(EosDesignsRootModel):
                         "aaa_settings_profile": {"type": str},
                         "cv_settings_profile": {"type": str},
                         "dns_settings_profile": {"type": str},
+                        "mgmt_interface_settings_profile": {"type": str},
                         "ntp_settings_profile": {"type": str},
                     }
                     id: int | None
@@ -104453,39 +105236,34 @@ class EosDesigns(EosDesignsRootModel):
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
-                    When set to 'dhcp' and
-                    'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                    `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                    expected to provide the gateway and the default route.
+                    Static IPv4 management routes are not
+                    generated when the OOB management interface is configured for DHCP and to accept the default route
+                    from DHCP.
                     """
                     mgmt_gateway: str | None
                     """
                     This key sets the management gateway for the device. It takes precedence over the global
                     `mgmt_gateway`.
-                    This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                    'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                    provide the gateway.
+                    This setting is ignored when the OOB management interface is configured for DHCP and
+                    to accept the default route from DHCP.
                     """
                     ipv6_mgmt_ip: str | None
                     """
                     Node management interface IPv6 address with prefix length or 'auto-config'.
                     Set 'auto-config' to use
                     SLAAC to automatically configure the IPv6 address.
-                    When set to 'auto-config' and
-                    'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                    'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                    advertisements are expected to provide the gateway and the default route.
-                    In this case, AVD also
-                    configures the management interface to accept the default route and honor route preferences from
-                    Router Advertisements.
+                    Static IPv6 management routes are not generated
+                    when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                    default route from Router Advertisements.
+                    In this case, AVD also configures the management interface
+                    to accept the default route and honor route preferences from Router Advertisements.
                     """
                     ipv6_mgmt_gateway: str | None
                     """
                     This key sets the ipv6 management gateway for the device. It takes precedence over the global
                     `ipv6_mgmt_gateway`.
-                    This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                    'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                    advertisements are expected to provide the gateway and the default route.
+                    This setting is ignored when the OOB management interface is configured for
+                    IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                     """
                     mgmt_interface: str | None
                     """
@@ -105403,6 +106181,14 @@ class EosDesigns(EosDesignsRootModel):
                     The selected profile settings will be merged over the general
                     `dns_settings`.
                     """
+                    mgmt_interface_settings_profile: str | None
+                    """
+                    Name of the OOB management interface settings profile to apply to this device.
+                    The profile must be
+                    defined under `mgmt_interface_settings_profiles`.
+                    The selected profile settings will be merged over
+                    the general `mgmt_interface_settings`.
+                    """
                     ntp_settings_profile: str | None
                     """
                     Name of the NTP settings profile to apply to this device.
@@ -105549,6 +106335,7 @@ class EosDesigns(EosDesignsRootModel):
                             aaa_settings_profile: str | UndefinedType | None = Undefined,
                             cv_settings_profile: str | UndefinedType | None = Undefined,
                             dns_settings_profile: str | UndefinedType | None = Undefined,
+                            mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                             ntp_settings_profile: str | UndefinedType | None = Undefined,
                         ) -> None:
                             """
@@ -105607,33 +106394,28 @@ class EosDesigns(EosDesignsRootModel):
                                 rack: Rack that the switch is located in (only used in snmp_settings location).
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
-                                   When set to 'dhcp' and
-                                   'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                                   `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                                   expected to provide the gateway and the default route.
+                                   Static IPv4 management routes are not
+                                   generated when the OOB management interface is configured for DHCP and to accept the default route
+                                   from DHCP.
                                 mgmt_gateway:
                                    This key sets the management gateway for the device. It takes precedence over the global
                                    `mgmt_gateway`.
-                                   This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                                   'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                                   provide the gateway.
+                                   This setting is ignored when the OOB management interface is configured for DHCP and
+                                   to accept the default route from DHCP.
                                 ipv6_mgmt_ip:
                                    Node management interface IPv6 address with prefix length or 'auto-config'.
                                    Set 'auto-config' to use
                                    SLAAC to automatically configure the IPv6 address.
-                                   When set to 'auto-config' and
-                                   'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                                   'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                                   advertisements are expected to provide the gateway and the default route.
-                                   In this case, AVD also
-                                   configures the management interface to accept the default route and honor route preferences from
-                                   Router Advertisements.
+                                   Static IPv6 management routes are not generated
+                                   when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                                   default route from Router Advertisements.
+                                   In this case, AVD also configures the management interface
+                                   to accept the default route and honor route preferences from Router Advertisements.
                                 ipv6_mgmt_gateway:
                                    This key sets the ipv6 management gateway for the device. It takes precedence over the global
                                    `ipv6_mgmt_gateway`.
-                                   This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                                   'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                                   advertisements are expected to provide the gateway and the default route.
+                                   This setting is ignored when the OOB management interface is configured for
+                                   IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                                 mgmt_interface:
                                    Management Interface Name.
                                    Default -> platform_management_interface -> mgmt_interface ->
@@ -106280,6 +107062,12 @@ class EosDesigns(EosDesignsRootModel):
                                    `dns_settings_profiles`.
                                    The selected profile settings will be merged over the general
                                    `dns_settings`.
+                                mgmt_interface_settings_profile:
+                                   Name of the OOB management interface settings profile to apply to this device.
+                                   The profile must be
+                                   defined under `mgmt_interface_settings_profiles`.
+                                   The selected profile settings will be merged over
+                                   the general `mgmt_interface_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -109994,15 +110782,15 @@ class EosDesigns(EosDesignsRootModel):
                             Desired management interface IPv4 address for the Digital Twin.
                             In ACT Digital Twin mode, this
                             address is used in the ACT topology.
-                            If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                            address is also used for the generated OOB management interface.
+                            When IPv4 management addressing is configured for production,
+                            this address is also used for the generated OOB management interface.
                             """
                             mgmt_gateway: str | None
                             """
                             Desired OOB management gateway for the Digital Twin.
-                            In ACT Digital Twin mode, if the regular
-                            `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                            management gateway for the generated OOB management interface.
+                            In ACT Digital Twin mode, when IPv4 management
+                            addressing is configured for production, this gateway takes precedence over the regular management
+                            gateway for the generated OOB management interface.
                             """
                             act_internet_access: bool | None
                             """
@@ -110091,13 +110879,13 @@ class EosDesigns(EosDesignsRootModel):
                                            Desired management interface IPv4 address for the Digital Twin.
                                            In ACT Digital Twin mode, this
                                            address is used in the ACT topology.
-                                           If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                                           address is also used for the generated OOB management interface.
+                                           When IPv4 management addressing is configured for production,
+                                           this address is also used for the generated OOB management interface.
                                         mgmt_gateway:
                                            Desired OOB management gateway for the Digital Twin.
-                                           In ACT Digital Twin mode, if the regular
-                                           `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                                           management gateway for the generated OOB management interface.
+                                           In ACT Digital Twin mode, when IPv4 management
+                                           addressing is configured for production, this gateway takes precedence over the regular management
+                                           gateway for the generated OOB management interface.
                                         act_internet_access:
                                            Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                                            This option
@@ -110286,6 +111074,7 @@ class EosDesigns(EosDesignsRootModel):
                             "aaa_settings_profile": {"type": str},
                             "cv_settings_profile": {"type": str},
                             "dns_settings_profile": {"type": str},
+                            "mgmt_interface_settings_profile": {"type": str},
                             "ntp_settings_profile": {"type": str},
                         }
                         name: str
@@ -110358,39 +111147,34 @@ class EosDesigns(EosDesignsRootModel):
                         mgmt_ip: str | None
                         """
                         Node management interface IPv4 address/Mask or 'dhcp'.
-                        When set to 'dhcp' and
-                        'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                        `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                        expected to provide the gateway and the default route.
+                        Static IPv4 management routes are not
+                        generated when the OOB management interface is configured for DHCP and to accept the default route
+                        from DHCP.
                         """
                         mgmt_gateway: str | None
                         """
                         This key sets the management gateway for the device. It takes precedence over the global
                         `mgmt_gateway`.
-                        This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                        'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                        provide the gateway.
+                        This setting is ignored when the OOB management interface is configured for DHCP and
+                        to accept the default route from DHCP.
                         """
                         ipv6_mgmt_ip: str | None
                         """
                         Node management interface IPv6 address with prefix length or 'auto-config'.
                         Set 'auto-config' to use
                         SLAAC to automatically configure the IPv6 address.
-                        When set to 'auto-config' and
-                        'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                        'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                        advertisements are expected to provide the gateway and the default route.
-                        In this case, AVD also
-                        configures the management interface to accept the default route and honor route preferences from
-                        Router Advertisements.
+                        Static IPv6 management routes are not generated
+                        when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                        default route from Router Advertisements.
+                        In this case, AVD also configures the management interface
+                        to accept the default route and honor route preferences from Router Advertisements.
                         """
                         ipv6_mgmt_gateway: str | None
                         """
                         This key sets the ipv6 management gateway for the device. It takes precedence over the global
                         `ipv6_mgmt_gateway`.
-                        This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                        'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                        advertisements are expected to provide the gateway and the default route.
+                        This setting is ignored when the OOB management interface is configured for
+                        IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                         """
                         mgmt_interface: str | None
                         """
@@ -111308,6 +112092,14 @@ class EosDesigns(EosDesignsRootModel):
                         The selected profile settings will be merged over the general
                         `dns_settings`.
                         """
+                        mgmt_interface_settings_profile: str | None
+                        """
+                        Name of the OOB management interface settings profile to apply to this device.
+                        The profile must be
+                        defined under `mgmt_interface_settings_profiles`.
+                        The selected profile settings will be merged over
+                        the general `mgmt_interface_settings`.
+                        """
                         ntp_settings_profile: str | None
                         """
                         Name of the NTP settings profile to apply to this device.
@@ -111456,6 +112248,7 @@ class EosDesigns(EosDesignsRootModel):
                                 aaa_settings_profile: str | UndefinedType | None = Undefined,
                                 cv_settings_profile: str | UndefinedType | None = Undefined,
                                 dns_settings_profile: str | UndefinedType | None = Undefined,
+                                mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                                 ntp_settings_profile: str | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
@@ -111521,33 +112314,28 @@ class EosDesigns(EosDesignsRootModel):
                                     rack: Rack that the switch is located in (only used in snmp_settings location).
                                     mgmt_ip:
                                        Node management interface IPv4 address/Mask or 'dhcp'.
-                                       When set to 'dhcp' and
-                                       'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                                       `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                                       expected to provide the gateway and the default route.
+                                       Static IPv4 management routes are not
+                                       generated when the OOB management interface is configured for DHCP and to accept the default route
+                                       from DHCP.
                                     mgmt_gateway:
                                        This key sets the management gateway for the device. It takes precedence over the global
                                        `mgmt_gateway`.
-                                       This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                                       'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                                       provide the gateway.
+                                       This setting is ignored when the OOB management interface is configured for DHCP and
+                                       to accept the default route from DHCP.
                                     ipv6_mgmt_ip:
                                        Node management interface IPv6 address with prefix length or 'auto-config'.
                                        Set 'auto-config' to use
                                        SLAAC to automatically configure the IPv6 address.
-                                       When set to 'auto-config' and
-                                       'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                                       'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                                       advertisements are expected to provide the gateway and the default route.
-                                       In this case, AVD also
-                                       configures the management interface to accept the default route and honor route preferences from
-                                       Router Advertisements.
+                                       Static IPv6 management routes are not generated
+                                       when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                                       default route from Router Advertisements.
+                                       In this case, AVD also configures the management interface
+                                       to accept the default route and honor route preferences from Router Advertisements.
                                     ipv6_mgmt_gateway:
                                        This key sets the ipv6 management gateway for the device. It takes precedence over the global
                                        `ipv6_mgmt_gateway`.
-                                       This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                                       'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                                       advertisements are expected to provide the gateway and the default route.
+                                       This setting is ignored when the OOB management interface is configured for
+                                       IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                                     mgmt_interface:
                                        Management Interface Name.
                                        Default -> platform_management_interface -> mgmt_interface ->
@@ -112194,6 +112982,12 @@ class EosDesigns(EosDesignsRootModel):
                                        `dns_settings_profiles`.
                                        The selected profile settings will be merged over the general
                                        `dns_settings`.
+                                    mgmt_interface_settings_profile:
+                                       Name of the OOB management interface settings profile to apply to this device.
+                                       The profile must be
+                                       defined under `mgmt_interface_settings_profiles`.
+                                       The selected profile settings will be merged over
+                                       the general `mgmt_interface_settings`.
                                     ntp_settings_profile:
                                        Name of the NTP settings profile to apply to this device.
                                        The profile must be defined under
@@ -115824,15 +116618,15 @@ class EosDesigns(EosDesignsRootModel):
                         Desired management interface IPv4 address for the Digital Twin.
                         In ACT Digital Twin mode, this
                         address is used in the ACT topology.
-                        If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                        address is also used for the generated OOB management interface.
+                        When IPv4 management addressing is configured for production,
+                        this address is also used for the generated OOB management interface.
                         """
                         mgmt_gateway: str | None
                         """
                         Desired OOB management gateway for the Digital Twin.
-                        In ACT Digital Twin mode, if the regular
-                        `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                        management gateway for the generated OOB management interface.
+                        In ACT Digital Twin mode, when IPv4 management
+                        addressing is configured for production, this gateway takes precedence over the regular management
+                        gateway for the generated OOB management interface.
                         """
                         act_internet_access: bool | None
                         """
@@ -115921,13 +116715,13 @@ class EosDesigns(EosDesignsRootModel):
                                        Desired management interface IPv4 address for the Digital Twin.
                                        In ACT Digital Twin mode, this
                                        address is used in the ACT topology.
-                                       If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                                       address is also used for the generated OOB management interface.
+                                       When IPv4 management addressing is configured for production,
+                                       this address is also used for the generated OOB management interface.
                                     mgmt_gateway:
                                        Desired OOB management gateway for the Digital Twin.
-                                       In ACT Digital Twin mode, if the regular
-                                       `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                                       management gateway for the generated OOB management interface.
+                                       In ACT Digital Twin mode, when IPv4 management
+                                       addressing is configured for production, this gateway takes precedence over the regular management
+                                       gateway for the generated OOB management interface.
                                     act_internet_access:
                                        Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                                        This option
@@ -116116,6 +116910,7 @@ class EosDesigns(EosDesignsRootModel):
                         "aaa_settings_profile": {"type": str},
                         "cv_settings_profile": {"type": str},
                         "dns_settings_profile": {"type": str},
+                        "mgmt_interface_settings_profile": {"type": str},
                         "ntp_settings_profile": {"type": str},
                     }
                     group: str
@@ -116191,39 +116986,34 @@ class EosDesigns(EosDesignsRootModel):
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
-                    When set to 'dhcp' and
-                    'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                    `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                    expected to provide the gateway and the default route.
+                    Static IPv4 management routes are not
+                    generated when the OOB management interface is configured for DHCP and to accept the default route
+                    from DHCP.
                     """
                     mgmt_gateway: str | None
                     """
                     This key sets the management gateway for the device. It takes precedence over the global
                     `mgmt_gateway`.
-                    This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                    'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                    provide the gateway.
+                    This setting is ignored when the OOB management interface is configured for DHCP and
+                    to accept the default route from DHCP.
                     """
                     ipv6_mgmt_ip: str | None
                     """
                     Node management interface IPv6 address with prefix length or 'auto-config'.
                     Set 'auto-config' to use
                     SLAAC to automatically configure the IPv6 address.
-                    When set to 'auto-config' and
-                    'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                    'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                    advertisements are expected to provide the gateway and the default route.
-                    In this case, AVD also
-                    configures the management interface to accept the default route and honor route preferences from
-                    Router Advertisements.
+                    Static IPv6 management routes are not generated
+                    when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                    default route from Router Advertisements.
+                    In this case, AVD also configures the management interface
+                    to accept the default route and honor route preferences from Router Advertisements.
                     """
                     ipv6_mgmt_gateway: str | None
                     """
                     This key sets the ipv6 management gateway for the device. It takes precedence over the global
                     `ipv6_mgmt_gateway`.
-                    This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                    'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                    advertisements are expected to provide the gateway and the default route.
+                    This setting is ignored when the OOB management interface is configured for
+                    IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                     """
                     mgmt_interface: str | None
                     """
@@ -117141,6 +117931,14 @@ class EosDesigns(EosDesignsRootModel):
                     The selected profile settings will be merged over the general
                     `dns_settings`.
                     """
+                    mgmt_interface_settings_profile: str | None
+                    """
+                    Name of the OOB management interface settings profile to apply to this device.
+                    The profile must be
+                    defined under `mgmt_interface_settings_profiles`.
+                    The selected profile settings will be merged over
+                    the general `mgmt_interface_settings`.
+                    """
                     ntp_settings_profile: str | None
                     """
                     Name of the NTP settings profile to apply to this device.
@@ -117289,6 +118087,7 @@ class EosDesigns(EosDesignsRootModel):
                             aaa_settings_profile: str | UndefinedType | None = Undefined,
                             cv_settings_profile: str | UndefinedType | None = Undefined,
                             dns_settings_profile: str | UndefinedType | None = Undefined,
+                            mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                             ntp_settings_profile: str | UndefinedType | None = Undefined,
                         ) -> None:
                             """
@@ -117356,33 +118155,28 @@ class EosDesigns(EosDesignsRootModel):
                                 rack: Rack that the switch is located in (only used in snmp_settings location).
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
-                                   When set to 'dhcp' and
-                                   'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                                   `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                                   expected to provide the gateway and the default route.
+                                   Static IPv4 management routes are not
+                                   generated when the OOB management interface is configured for DHCP and to accept the default route
+                                   from DHCP.
                                 mgmt_gateway:
                                    This key sets the management gateway for the device. It takes precedence over the global
                                    `mgmt_gateway`.
-                                   This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                                   'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                                   provide the gateway.
+                                   This setting is ignored when the OOB management interface is configured for DHCP and
+                                   to accept the default route from DHCP.
                                 ipv6_mgmt_ip:
                                    Node management interface IPv6 address with prefix length or 'auto-config'.
                                    Set 'auto-config' to use
                                    SLAAC to automatically configure the IPv6 address.
-                                   When set to 'auto-config' and
-                                   'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                                   'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                                   advertisements are expected to provide the gateway and the default route.
-                                   In this case, AVD also
-                                   configures the management interface to accept the default route and honor route preferences from
-                                   Router Advertisements.
+                                   Static IPv6 management routes are not generated
+                                   when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                                   default route from Router Advertisements.
+                                   In this case, AVD also configures the management interface
+                                   to accept the default route and honor route preferences from Router Advertisements.
                                 ipv6_mgmt_gateway:
                                    This key sets the ipv6 management gateway for the device. It takes precedence over the global
                                    `ipv6_mgmt_gateway`.
-                                   This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                                   'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                                   advertisements are expected to provide the gateway and the default route.
+                                   This setting is ignored when the OOB management interface is configured for
+                                   IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                                 mgmt_interface:
                                    Management Interface Name.
                                    Default -> platform_management_interface -> mgmt_interface ->
@@ -118029,6 +118823,12 @@ class EosDesigns(EosDesignsRootModel):
                                    `dns_settings_profiles`.
                                    The selected profile settings will be merged over the general
                                    `dns_settings`.
+                                mgmt_interface_settings_profile:
+                                   Name of the OOB management interface settings profile to apply to this device.
+                                   The profile must be
+                                   defined under `mgmt_interface_settings_profiles`.
+                                   The selected profile settings will be merged over
+                                   the general `mgmt_interface_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -121734,15 +122534,15 @@ class EosDesigns(EosDesignsRootModel):
                         Desired management interface IPv4 address for the Digital Twin.
                         In ACT Digital Twin mode, this
                         address is used in the ACT topology.
-                        If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                        address is also used for the generated OOB management interface.
+                        When IPv4 management addressing is configured for production,
+                        this address is also used for the generated OOB management interface.
                         """
                         mgmt_gateway: str | None
                         """
                         Desired OOB management gateway for the Digital Twin.
-                        In ACT Digital Twin mode, if the regular
-                        `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                        management gateway for the generated OOB management interface.
+                        In ACT Digital Twin mode, when IPv4 management
+                        addressing is configured for production, this gateway takes precedence over the regular management
+                        gateway for the generated OOB management interface.
                         """
                         act_internet_access: bool | None
                         """
@@ -121831,13 +122631,13 @@ class EosDesigns(EosDesignsRootModel):
                                        Desired management interface IPv4 address for the Digital Twin.
                                        In ACT Digital Twin mode, this
                                        address is used in the ACT topology.
-                                       If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip`
-                                       address is also used for the generated OOB management interface.
+                                       When IPv4 management addressing is configured for production,
+                                       this address is also used for the generated OOB management interface.
                                     mgmt_gateway:
                                        Desired OOB management gateway for the Digital Twin.
-                                       In ACT Digital Twin mode, if the regular
-                                       `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular
-                                       management gateway for the generated OOB management interface.
+                                       In ACT Digital Twin mode, when IPv4 management
+                                       addressing is configured for production, this gateway takes precedence over the regular management
+                                       gateway for the generated OOB management interface.
                                     act_internet_access:
                                        Specifies if the ACT Digital Twin device is deployed with direct access to the Internet.
                                        This option
@@ -122026,6 +122826,7 @@ class EosDesigns(EosDesignsRootModel):
                         "aaa_settings_profile": {"type": str},
                         "cv_settings_profile": {"type": str},
                         "dns_settings_profile": {"type": str},
+                        "mgmt_interface_settings_profile": {"type": str},
                         "ntp_settings_profile": {"type": str},
                     }
                     name: str
@@ -122098,39 +122899,34 @@ class EosDesigns(EosDesignsRootModel):
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
-                    When set to 'dhcp' and
-                    'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                    `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                    expected to provide the gateway and the default route.
+                    Static IPv4 management routes are not
+                    generated when the OOB management interface is configured for DHCP and to accept the default route
+                    from DHCP.
                     """
                     mgmt_gateway: str | None
                     """
                     This key sets the management gateway for the device. It takes precedence over the global
                     `mgmt_gateway`.
-                    This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                    'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                    provide the gateway.
+                    This setting is ignored when the OOB management interface is configured for DHCP and
+                    to accept the default route from DHCP.
                     """
                     ipv6_mgmt_ip: str | None
                     """
                     Node management interface IPv6 address with prefix length or 'auto-config'.
                     Set 'auto-config' to use
                     SLAAC to automatically configure the IPv6 address.
-                    When set to 'auto-config' and
-                    'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                    'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                    advertisements are expected to provide the gateway and the default route.
-                    In this case, AVD also
-                    configures the management interface to accept the default route and honor route preferences from
-                    Router Advertisements.
+                    Static IPv6 management routes are not generated
+                    when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                    default route from Router Advertisements.
+                    In this case, AVD also configures the management interface
+                    to accept the default route and honor route preferences from Router Advertisements.
                     """
                     ipv6_mgmt_gateway: str | None
                     """
                     This key sets the ipv6 management gateway for the device. It takes precedence over the global
                     `ipv6_mgmt_gateway`.
-                    This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                    'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                    advertisements are expected to provide the gateway and the default route.
+                    This setting is ignored when the OOB management interface is configured for
+                    IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                     """
                     mgmt_interface: str | None
                     """
@@ -123048,6 +123844,14 @@ class EosDesigns(EosDesignsRootModel):
                     The selected profile settings will be merged over the general
                     `dns_settings`.
                     """
+                    mgmt_interface_settings_profile: str | None
+                    """
+                    Name of the OOB management interface settings profile to apply to this device.
+                    The profile must be
+                    defined under `mgmt_interface_settings_profiles`.
+                    The selected profile settings will be merged over
+                    the general `mgmt_interface_settings`.
+                    """
                     ntp_settings_profile: str | None
                     """
                     Name of the NTP settings profile to apply to this device.
@@ -123196,6 +124000,7 @@ class EosDesigns(EosDesignsRootModel):
                             aaa_settings_profile: str | UndefinedType | None = Undefined,
                             cv_settings_profile: str | UndefinedType | None = Undefined,
                             dns_settings_profile: str | UndefinedType | None = Undefined,
+                            mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                             ntp_settings_profile: str | UndefinedType | None = Undefined,
                         ) -> None:
                             """
@@ -123261,33 +124066,28 @@ class EosDesigns(EosDesignsRootModel):
                                 rack: Rack that the switch is located in (only used in snmp_settings location).
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
-                                   When set to 'dhcp' and
-                                   'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the
-                                   `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is
-                                   expected to provide the gateway and the default route.
+                                   Static IPv4 management routes are not
+                                   generated when the OOB management interface is configured for DHCP and to accept the default route
+                                   from DHCP.
                                 mgmt_gateway:
                                    This key sets the management gateway for the device. It takes precedence over the global
                                    `mgmt_gateway`.
-                                   This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                                   'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                                   provide the gateway.
+                                   This setting is ignored when the OOB management interface is configured for DHCP and
+                                   to accept the default route from DHCP.
                                 ipv6_mgmt_ip:
                                    Node management interface IPv6 address with prefix length or 'auto-config'.
                                    Set 'auto-config' to use
                                    SLAAC to automatically configure the IPv6 address.
-                                   When set to 'auto-config' and
-                                   'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the
-                                   'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router
-                                   advertisements are expected to provide the gateway and the default route.
-                                   In this case, AVD also
-                                   configures the management interface to accept the default route and honor route preferences from
-                                   Router Advertisements.
+                                   Static IPv6 management routes are not generated
+                                   when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the
+                                   default route from Router Advertisements.
+                                   In this case, AVD also configures the management interface
+                                   to accept the default route and honor route preferences from Router Advertisements.
                                 ipv6_mgmt_gateway:
                                    This key sets the ipv6 management gateway for the device. It takes precedence over the global
                                    `ipv6_mgmt_gateway`.
-                                   This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and
-                                   'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router
-                                   advertisements are expected to provide the gateway and the default route.
+                                   This setting is ignored when the OOB management interface is configured for
+                                   IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
                                 mgmt_interface:
                                    Management Interface Name.
                                    Default -> platform_management_interface -> mgmt_interface ->
@@ -123934,6 +124734,12 @@ class EosDesigns(EosDesignsRootModel):
                                    `dns_settings_profiles`.
                                    The selected profile settings will be merged over the general
                                    `dns_settings`.
+                                mgmt_interface_settings_profile:
+                                   Name of the OOB management interface settings profile to apply to this device.
+                                   The profile must be
+                                   defined under `mgmt_interface_settings_profiles`.
+                                   The selected profile settings will be merged over
+                                   the general `mgmt_interface_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -124169,6 +124975,7 @@ class EosDesigns(EosDesignsRootModel):
         "dns_settings_profiles": {"type": DnsSettingsProfiles},
         "dot1x_settings": {"type": Dot1xSettings},
         "enable_trunk_groups": {"type": bool, "default": False},
+        "eos_config_future": {"type": EosCliConfigGen.EosConfigFuture},
         "eos_designs_custom_templates": {"type": EosDesignsCustomTemplates},
         "eos_designs_documentation": {"type": EosDesignsDocumentation},
         "eos_designs_keep_tmp_files": {"type": bool, "default": False},
@@ -124237,6 +125044,7 @@ class EosDesigns(EosDesignsRootModel):
         "mgmt_interface": {"type": str, "default": "Management1"},
         "mgmt_interface_description": {"type": str, "default": "OOB_MANAGEMENT"},
         "mgmt_interface_settings": {"type": MgmtInterfaceSettings},
+        "mgmt_interface_settings_profiles": {"type": MgmtInterfaceSettingsProfiles},
         "mgmt_interface_vrf": {"type": str, "default": "MGMT"},
         "mgmt_vrf_routing": {"type": bool, "default": False},
         "mlag_bgp_peer_description": {"type": str, "default": "{mlag_peer}_{peer_interface}"},
@@ -125060,6 +125868,7 @@ class EosDesigns(EosDesignsRootModel):
                     {
                         "platforms": ["VEOS", "VEOS-LAB", "vEOS", "vEOS-lab"],
                         "feature_support": {
+                            "address_locking": {"ipv6_enforcement_disabled": False, "ipv6_ethernet_interface": False, "ipv6_vlan": False},
                             "dot1x_mac_based_access_list": False,
                             "bgp_update_wait_for_convergence": False,
                             "bgp_update_wait_install": False,
@@ -125104,6 +125913,7 @@ class EosDesigns(EosDesignsRootModel):
                     {
                         "platforms": ["CEOS", "cEOS", "ceos", "cEOSLab"],
                         "feature_support": {
+                            "address_locking": {"ipv6_enforcement_disabled": False, "ipv6_ethernet_interface": False, "ipv6_vlan": False},
                             "dot1x_mac_based_access_list": False,
                             "bgp_update_wait_for_convergence": False,
                             "bgp_update_wait_install": False,
@@ -125402,6 +126212,11 @@ class EosDesigns(EosDesignsRootModel):
     avd_design_future: AvdDesignFuture
     """
     Opt-in to future AVD behaviors which will become default behaviors in a future AVD major version.
+    Individual keys are unset by default. Unset keys behave as `false`, unless `opt_in_through` includes
+    the release where the behavior was introduced.
+    Explicit individual values take precedence over
+    `opt_in_through`.
+
     Subclass of AvdModel.
     """
     avd_digital_twin_mode: bool
@@ -125757,6 +126572,15 @@ class EosDesigns(EosDesignsRootModel):
     cv_settings: CvSettings
     """
     Settings for CloudVision telemetry streaming and provisioning.
+    After resolving profile and global
+    settings, each device with at least one CVaaS or on-premises CloudVision cluster must have at least
+    one server
+    in `ntp_settings.servers`.
+    At least one server in `dns_settings.servers` is also required
+    if the device has a CVaaS cluster or if any on-premises server is configured with a
+    DNS name.
+    AVD
+    uses `cvaas.clusters` only when `cvaas.enabled` is `true`.
 
     Subclass of AvdModel.
     """
@@ -126095,6 +126919,15 @@ class EosDesigns(EosDesignsRootModel):
 
     Default value: `False`
     """
+    eos_config_future: EosCliConfigGen.EosConfigFuture
+    """
+    Opt-in to future EOS CLI behaviors which will become default behaviors in a future AVD major
+    version.
+    Individual keys are unset by default. Unset keys behave as `false`, unless `opt_in_through`
+    includes the release where the behavior was introduced.
+    Explicit individual values take precedence
+    over `opt_in_through`.
+    """
     eos_designs_custom_templates: EosDesignsCustomTemplates
     """Subclass of AvdList with `EosDesignsCustomTemplatesItem` items."""
     eos_designs_documentation: EosDesignsDocumentation
@@ -126404,8 +127237,13 @@ class EosDesigns(EosDesignsRootModel):
     `avd_design_future.configure_ssh_settings_vrfs_ipv4_acl_from_catalog` is enabled.
     Field substitution
     is not supported for `ssh_settings` references.
-    Monitor sessions can also reference these access-
-    lists via `source_settings.access_group` or `session_settings.access_group` when
+    They can also be referenced using
+    `snmp_settings.vrfs[].ipv4_acl` when
+    `avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog` is enabled.
+    Field
+    substitution is not supported for `snmp_settings` references.
+    Monitor sessions can also reference
+    these access-lists via `source_settings.access_group` or `session_settings.access_group` when
     `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled and the access-group
     `type` is `ip`.
     Field substitution is not supported for `monitor_sessions` references.
@@ -126473,50 +127311,50 @@ class EosDesigns(EosDesignsRootModel):
     `l3_interfaces` and `l3_port_channels`,
     or using `dot1x.authentication_failure.allow_access_list`
     under connected endpoints, network ports, and port profiles.
-    They will only be configured on devices
-    where they are in use.
+    Monitor sessions can also reference
+    these access-lists via `source_settings.access_group` or `session_settings.access_group` when
+    `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled and the access-group
+    `type` is `ipv6`.
+    Field substitution is not supported for `monitor_sessions` references.
+    They will
+    only be configured on devices where they are in use.
 
-    The substitution is useful when assigning the same access-list on multiple
-    interfaces where certain fields require unique values.
-    When using substitution, the interface name
-    will be appended to the ACL name.
+    The substitution is useful when assigning the
+    same access-list on multiple interfaces where certain fields require unique values.
+    When using
+    substitution, the interface name will be appended to the ACL name.
 
-    The "interface_ipv6" substitution field is resolved per interface
-    type:
-    - For SVIs: resolved from `ipv6_address`. If not set, the first entry of
-    `ipv6_address_virtuals` is used as a fallback.
-    - For L3 interfaces and L3 port-channels: resolved
-    from the first entry of `ipv6_addresses`.
-    If the required field is not set, the substitution will
-    fail with an error.
+    The "interface_ipv6"
+    substitution field is resolved per interface type:
+    - For SVIs: resolved from `ipv6_address`. If not
+    set, the first entry of `ipv6_address_virtuals` is used as a fallback.
+    - For L3 interfaces and L3
+    port-channels: resolved from the first entry of `ipv6_addresses`.
+    If the required field is not set,
+    the substitution will fail with an error.
 
-    The "peer_ipv6" substitution field is resolved per interface type:
-    - For SVIs:
-    not supported. Substitution will fail with an error if used.
-    - For network services L3 interfaces
-    and L3 port-channels: not supported. Substitution will fail with an error if used.
-    - For node type
-    L3 interfaces and L3 port-channels: resolved from `peer_ipv6`.
-    If `peer_ipv6` is not set on the
-    interface, the substitution will fail with an error.
+    The "peer_ipv6" substitution field is resolved per
+    interface type:
+    - For SVIs: not supported. Substitution will fail with an error if used.
+    - For
+    network services L3 interfaces and L3 port-channels: not supported. Substitution will fail with an
+    error if used.
+    - For node type L3 interfaces and L3 port-channels: resolved from `peer_ipv6`.
+    If
+    `peer_ipv6` is not set on the interface, the substitution will fail with an error.
 
-    Note: The "interface_ip" token is deprecated
-    and will be removed in AVD 7.0.0. Use "interface_ipv6" instead.
-
-    Subclass of AvdIndexedList with
-    `Ipv6AclsItem` items. Primary key is `name` (`str`).
+    Note: The
+    "interface_ip" token is deprecated and will be removed in AVD 7.0.0. Use "interface_ipv6" instead.
+    Subclass of AvdIndexedList with `Ipv6AclsItem` items. Primary key is `name` (`str`).
     """
     ipv6_mgmt_destination_networks: Ipv6MgmtDestinationNetworks
     """
     List of IPv6 prefixes to configure as static routes towards the OOB IPv6 Management interface
     gateway.
     Replaces the default route.
-    Ignored when
-    'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true' and
-    'ipv6_mgmt_ip'
-    under node config is set to 'auto-config', since router
-    advertisements are expected to provide the
-    gateway and default route.
+    This setting is ignored when the OOB management interface is
+    configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+    Advertisements.
 
 
     Subclass of AvdList with `str` items.
@@ -126526,12 +127364,9 @@ class EosDesigns(EosDesignsRootModel):
     OOB Management interface gateway in IPv6 format.
     Used as next-hop for default gateway or static
     routes defined under 'ipv6_mgmt_destination_networks'.
-    Ignored when
-    'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true' and
-    'ipv6_mgmt_ip'
-    under node config is set to 'auto-config', since router
-    advertisements are expected to provide the
-    gateway and default route.
+    This setting is ignored when the OOB
+    management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default
+    route from Router Advertisements.
     """
     ipv6_prefix_list_catalog: Ipv6PrefixListCatalog
     """
@@ -126624,11 +127459,15 @@ class EosDesigns(EosDesignsRootModel):
     """
     MAC access-lists.
     These can be referenced under `network_ports/connected_endpoints`.
-    A MAC ACL is
-    only configured when it is referenced.
+    Monitor
+    sessions can also reference MAC access-lists via `source_settings.access_group` or
+    `session_settings.access_group` when
+    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled and the access-group
+    `type` is `mac`.
+    A MAC ACL is only configured when it is referenced.
 
-    Subclass of AvdIndexedList with `MacAclsItem` items. Primary
-    key is `name` (`str`).
+    Subclass of AvdIndexedList
+    with `MacAclsItem` items. Primary key is `name` (`str`).
     """
     mac_address_table: EosCliConfigGen.MacAddressTable
     management_eapi: ManagementEapi
@@ -126644,9 +127483,8 @@ class EosDesigns(EosDesignsRootModel):
     """
     List of IPv4 prefixes to configure as static routes towards the OOB Management interface gateway.
     Replaces the default route.
-    This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-    'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-    provide the default route.
+    This setting is ignored when the OOB management interface is configured
+    for DHCP and to accept the default route from DHCP.
 
     Subclass of AvdList with `str` items.
     """
@@ -126655,9 +127493,8 @@ class EosDesigns(EosDesignsRootModel):
     OOB Management interface gateway in IPv4 format.
     Used as next-hop for default gateway or static
     routes defined under 'mgmt_destination_networks'.
-    This setting is ignored when 'mgmt_ip' is set to
-    'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP
-    server will provide the gateway.
+    This setting is ignored when the OOB management
+    interface is configured for DHCP and to accept the default route from DHCP.
     """
     mgmt_interface: str
     """
@@ -126678,6 +127515,14 @@ class EosDesigns(EosDesignsRootModel):
     variables where applicable.
 
     Subclass of AvdModel.
+    """
+    mgmt_interface_settings_profiles: MgmtInterfaceSettingsProfiles
+    """
+    OOB management interface settings profiles selected with `mgmt_interface_settings_profile`.
+    Profiles
+    inherit unset settings from their parent profile and the general `mgmt_interface_settings`.
+    Subclass of AvdIndexedList with `MgmtInterfaceSettingsProfilesItem` items. Primary key is `profile`
+    (`str`).
     """
     mgmt_interface_vrf: str
     """
@@ -127154,7 +127999,7 @@ class EosDesigns(EosDesignsRootModel):
 
     Subclass of AvdList with `PlatformSettingsItem` items.
 
-    Default value: `lambda cls: coerce_type([{"platforms": ["default"], "feature_support": {"queue_monitor_length_notify": False}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7050X3"], "feature_support": {"queue_monitor_length_notify": False, "sflow_subinterfaces": False, "subinterface_mtu": False, "per_interface_l2_mru": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "trident_forwarding_table_partition": "flexible exact-match 16384 l2-shared 98304 l3-shared 131072", "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720XP"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "sflow_subinterfaces": False, "subinterface_mtu": False, "per_interface_l2_mru": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "trident_forwarding_table_partition": "flexible exact-match 16000 l2-shared 18000 l3-shared 22000", "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["750", "755", "758"], "management_interface": "Management0", "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DP", "720DP-24S"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DP-48S"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["722XP"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["710P"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DP-24ZS", "720DP-48ZS"], "feature_support": {"queue_monitor_length_notify": False, "poe": True, "subinterface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DF"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DT", "720DT-48S", "7010TX"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "tap_port_init": {"recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DT-24S"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7060X5"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mru": False, "hardware_counter_features": {"acl": False, "decap_group": False, "directflow": False, "ecn": False, "flow_spec": False, "mpls_interface": False, "mpls_lfib": False, "mpls_tunnel": False, "multicast": False, "nexthop": False, "pbr": False, "pdp": False, "policing_interface": False, "qos": False, "qos_dual_rate_policer": False, "route": False, "routed_port": False, "segment_security": False, "tapagg": False, "traffic_class": False, "traffic_policy": False, "vlan": False}, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7280R"], "lag_hardware_only": True, "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7280R2"], "lag_hardware_only": True, "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7020R"], "lag_hardware_only": True, "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7280R3"], "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "transceiver_adapter": {"detection": False, "recovery": False}}, "subinterface_monitor_session": False}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7388X5"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mru": False, "hardware_counter_features": {"acl": False, "decap_group": False, "directflow": False, "ecn": False, "flow_spec": False, "mpls_interface": False, "mpls_lfib": False, "mpls_tunnel": False, "multicast": False, "nexthop": False, "pbr": False, "pdp": False, "policing_interface": False, "qos": False, "qos_dual_rate_policer": False, "route": False, "routed_port": False, "segment_security": False, "tapagg": False, "traffic_class": False, "traffic_policy": False, "vlan": False}, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}}, "management_interface": "Management0", "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7500R"], "lag_hardware_only": True, "management_interface": "Management0", "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7500R2"], "lag_hardware_only": True, "management_interface": "Management0", "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7500R3"], "management_interface": "Management0", "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"per_interface_l2_mtu": False, "evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}, "subinterface_monitor_session": False}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7800R3"], "management_interface": "Management0", "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"per_interface_l2_mtu": False, "evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}, "subinterface_monitor_session": False}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7358X4"], "management_interface": "Management1/1", "reload_delay": {"mlag": 300, "non_mlag": 330}, "feature_support": {"queue_monitor_length_notify": False, "interface_storm_control": True, "subinterface_mtu": False, "per_interface_l2_mru": False, "bgp_update_wait_for_convergence": True, "bgp_update_wait_install": True, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7368X4"], "management_interface": "Management0", "reload_delay": {"mlag": 300, "non_mlag": 330}, "feature_support": {"subinterface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7300X3"], "management_interface": "Management0", "reload_delay": {"mlag": 1200, "non_mlag": 1320}, "feature_support": {"subinterface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}, "xcvr_misconfigured": {"detection": False, "recovery": False}, "xcvr_overheat": {"detection": False, "recovery": False}, "xcvr_power_unsupported": {"detection": False, "recovery": False}, "xcvr_unsupported": {"recovery": False}}}, "trident_forwarding_table_partition": "flexible exact-match 16384 l2-shared 98304 l3-shared 131072", "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["VEOS", "VEOS-LAB", "vEOS", "vEOS-lab"], "feature_support": {"dot1x_mac_based_access_list": False, "bgp_update_wait_for_convergence": False, "bgp_update_wait_install": False, "interface_storm_control": False, "explicit_interface_speed_auto_mode": False, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_l2_mtu": False, "per_interface_l2_mru": False, "evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "sflow_subinterfaces": False, "hardware_validation": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}, "xcvr_misconfigured": {"detection": False, "recovery": False}, "xcvr_overheat": {"detection": False, "recovery": False}, "xcvr_power_unsupported": {"detection": False, "recovery": False}, "xcvr_unsupported": {"recovery": False}}, "subinterface_monitor_session": False}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"act_node_type": "veos"}}, {"platforms": ["CEOS", "cEOS", "ceos", "cEOSLab"], "feature_support": {"dot1x_mac_based_access_list": False, "bgp_update_wait_for_convergence": False, "bgp_update_wait_install": False, "interface_storm_control": False, "explicit_interface_speed_auto_mode": False, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_l2_mtu": False, "per_interface_l2_mru": False, "evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "sflow_subinterfaces": False, "hardware_validation": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}, "xcvr_misconfigured": {"detection": False, "recovery": False}, "xcvr_overheat": {"detection": False, "recovery": False}, "xcvr_power_unsupported": {"detection": False, "recovery": False}, "xcvr_unsupported": {"recovery": False}}, "subinterface_monitor_session": False}, "management_interface": "Management1", "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"act_node_type": "veos"}}, {"platforms": ["CloudEOS"], "feature_support": {"dot1x_mac_based_access_list": False, "bgp_update_wait_install": False, "interface_storm_control": False, "explicit_interface_speed_auto_mode": False, "per_interface_l2_mru": False, "queue_monitor_length_notify": False, "sflow": False, "hardware_validation": False, "errdisable_causes": {"acl": {"detection": False, "recovery": False}, "dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}, "xcvr_misconfigured": {"detection": False, "recovery": False}, "xcvr_overheat": {"detection": False, "recovery": False}, "xcvr_power_unsupported": {"detection": False, "recovery": False}, "xcvr_unsupported": {"recovery": False}}, "subinterface_monitor_session": False}, "p2p_uplinks_mtu": 9194, "digital_twin": {"act_node_type": "cloudeos"}}, {"platforms": ["AWE-5310", "AWE-7230R"], "feature_support": {"bgp_update_wait_for_convergence": True, "bgp_update_wait_install": False, "interface_storm_control": False, "queue_monitor_length_notify": False, "subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mru": False, "platform_sfe_interface_profile": {"supported": True, "max_rx_queues": 6}, "sflow": False, "errdisable_causes": {"acl": {"detection": False, "recovery": False}, "dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "management_interface": "Management1/1", "p2p_uplinks_mtu": 9194, "digital_twin": {"platform": "CloudEOS"}}, {"platforms": ["AWE-5510", "AWE-7250R"], "feature_support": {"bgp_update_wait_for_convergence": True, "bgp_update_wait_install": False, "interface_storm_control": False, "queue_monitor_length_notify": False, "subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mru": False, "platform_sfe_interface_profile": {"supported": True, "max_rx_queues": 16}, "sflow": False, "errdisable_causes": {"acl": {"detection": False, "recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "management_interface": "Management1/1", "p2p_uplinks_mtu": 9194, "digital_twin": {"platform": "CloudEOS"}}, {"platforms": ["AWE-7220R"], "feature_support": {"bgp_update_wait_for_convergence": True, "bgp_update_wait_install": False, "interface_storm_control": False, "queue_monitor_length_notify": False, "poe": True, "per_interface_l2_mru": False, "sflow": False, "errdisable_causes": {"acl": {"detection": False, "recovery": False}, "dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}, "subinterface_monitor_session": False}, "management_interface": "Management1", "p2p_uplinks_mtu": 9194, "digital_twin": {"platform": "CloudEOS"}}], target_type=cls)`
+    Default value: `lambda cls: coerce_type([{"platforms": ["default"], "feature_support": {"queue_monitor_length_notify": False}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7050X3"], "feature_support": {"queue_monitor_length_notify": False, "sflow_subinterfaces": False, "subinterface_mtu": False, "per_interface_l2_mru": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "trident_forwarding_table_partition": "flexible exact-match 16384 l2-shared 98304 l3-shared 131072", "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720XP"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "sflow_subinterfaces": False, "subinterface_mtu": False, "per_interface_l2_mru": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "trident_forwarding_table_partition": "flexible exact-match 16000 l2-shared 18000 l3-shared 22000", "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["750", "755", "758"], "management_interface": "Management0", "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DP", "720DP-24S"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DP-48S"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["722XP"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["710P"], "feature_support": {"poe": True, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DP-24ZS", "720DP-48ZS"], "feature_support": {"queue_monitor_length_notify": False, "poe": True, "subinterface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DF"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DT", "720DT-48S", "7010TX"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "tap_port_init": {"recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["720DT-24S"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7060X5"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mru": False, "hardware_counter_features": {"acl": False, "decap_group": False, "directflow": False, "ecn": False, "flow_spec": False, "mpls_interface": False, "mpls_lfib": False, "mpls_tunnel": False, "multicast": False, "nexthop": False, "pbr": False, "pdp": False, "policing_interface": False, "qos": False, "qos_dual_rate_policer": False, "route": False, "routed_port": False, "segment_security": False, "tapagg": False, "traffic_class": False, "traffic_policy": False, "vlan": False}, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7280R"], "lag_hardware_only": True, "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7280R2"], "lag_hardware_only": True, "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7020R"], "lag_hardware_only": True, "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7280R3"], "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "transceiver_adapter": {"detection": False, "recovery": False}}, "subinterface_monitor_session": False}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7388X5"], "feature_support": {"queue_monitor_length_notify": False, "subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mru": False, "hardware_counter_features": {"acl": False, "decap_group": False, "directflow": False, "ecn": False, "flow_spec": False, "mpls_interface": False, "mpls_lfib": False, "mpls_tunnel": False, "multicast": False, "nexthop": False, "pbr": False, "pdp": False, "policing_interface": False, "qos": False, "qos_dual_rate_policer": False, "route": False, "routed_port": False, "segment_security": False, "tapagg": False, "traffic_class": False, "traffic_policy": False, "vlan": False}, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}}, "management_interface": "Management0", "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7500R"], "lag_hardware_only": True, "management_interface": "Management0", "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7500R2"], "lag_hardware_only": True, "management_interface": "Management0", "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mtu": False, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7500R3"], "management_interface": "Management0", "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"per_interface_l2_mtu": False, "evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}, "subinterface_monitor_session": False}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7800R3"], "management_interface": "Management0", "reload_delay": {"mlag": 900, "non_mlag": 1020}, "tcam_profile": "vxlan-routing", "feature_support": {"per_interface_l2_mtu": False, "evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "private_vlan": False, "errdisable_causes": {"acl": {"recovery": False}, "dot1x": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}}, "subinterface_monitor_session": False}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7358X4"], "management_interface": "Management1/1", "reload_delay": {"mlag": 300, "non_mlag": 330}, "feature_support": {"queue_monitor_length_notify": False, "interface_storm_control": True, "subinterface_mtu": False, "per_interface_l2_mru": False, "bgp_update_wait_for_convergence": True, "bgp_update_wait_install": True, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7368X4"], "management_interface": "Management0", "reload_delay": {"mlag": 300, "non_mlag": 330}, "feature_support": {"subinterface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["7300X3"], "management_interface": "Management0", "reload_delay": {"mlag": 1200, "non_mlag": 1320}, "feature_support": {"subinterface_mtu": False, "per_interface_l2_mru": False, "sflow_subinterfaces": False, "errdisable_causes": {"dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}, "xcvr_misconfigured": {"detection": False, "recovery": False}, "xcvr_overheat": {"detection": False, "recovery": False}, "xcvr_power_unsupported": {"detection": False, "recovery": False}, "xcvr_unsupported": {"recovery": False}}}, "trident_forwarding_table_partition": "flexible exact-match 16384 l2-shared 98304 l3-shared 131072", "digital_twin": {"platform": "vEOS-lab"}}, {"platforms": ["VEOS", "VEOS-LAB", "vEOS", "vEOS-lab"], "feature_support": {"address_locking": {"ipv6_enforcement_disabled": False, "ipv6_ethernet_interface": False, "ipv6_vlan": False}, "dot1x_mac_based_access_list": False, "bgp_update_wait_for_convergence": False, "bgp_update_wait_install": False, "interface_storm_control": False, "explicit_interface_speed_auto_mode": False, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_l2_mtu": False, "per_interface_l2_mru": False, "evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "sflow_subinterfaces": False, "hardware_validation": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}, "xcvr_misconfigured": {"detection": False, "recovery": False}, "xcvr_overheat": {"detection": False, "recovery": False}, "xcvr_power_unsupported": {"detection": False, "recovery": False}, "xcvr_unsupported": {"recovery": False}}, "subinterface_monitor_session": False}, "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"act_node_type": "veos"}}, {"platforms": ["CEOS", "cEOS", "ceos", "cEOSLab"], "feature_support": {"address_locking": {"ipv6_enforcement_disabled": False, "ipv6_ethernet_interface": False, "ipv6_vlan": False}, "dot1x_mac_based_access_list": False, "bgp_update_wait_for_convergence": False, "bgp_update_wait_install": False, "interface_storm_control": False, "explicit_interface_speed_auto_mode": False, "queue_monitor_length_notify": False, "subinterface_mtu": False, "per_interface_l2_mtu": False, "per_interface_l2_mru": False, "evpn_gateway_all_active_multihoming": True, "evpn_gateway_rd_rt_rewrite": True, "sflow_subinterfaces": False, "hardware_validation": False, "errdisable_causes": {"dot1x": {"detection": False, "recovery": False}, "dot1x_coa": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "dot1x_session_replace": {"detection": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}, "xcvr_misconfigured": {"detection": False, "recovery": False}, "xcvr_overheat": {"detection": False, "recovery": False}, "xcvr_power_unsupported": {"detection": False, "recovery": False}, "xcvr_unsupported": {"recovery": False}}, "subinterface_monitor_session": False}, "management_interface": "Management1", "reload_delay": {"mlag": 300, "non_mlag": 330}, "digital_twin": {"act_node_type": "veos"}}, {"platforms": ["CloudEOS"], "feature_support": {"dot1x_mac_based_access_list": False, "bgp_update_wait_install": False, "interface_storm_control": False, "explicit_interface_speed_auto_mode": False, "per_interface_l2_mru": False, "queue_monitor_length_notify": False, "sflow": False, "hardware_validation": False, "errdisable_causes": {"acl": {"detection": False, "recovery": False}, "dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "speed_misconfigured": {"recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}, "xcvr_misconfigured": {"detection": False, "recovery": False}, "xcvr_overheat": {"detection": False, "recovery": False}, "xcvr_power_unsupported": {"detection": False, "recovery": False}, "xcvr_unsupported": {"recovery": False}}, "subinterface_monitor_session": False}, "p2p_uplinks_mtu": 9194, "digital_twin": {"act_node_type": "cloudeos"}}, {"platforms": ["AWE-5310", "AWE-7230R"], "feature_support": {"bgp_update_wait_for_convergence": True, "bgp_update_wait_install": False, "interface_storm_control": False, "queue_monitor_length_notify": False, "subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mru": False, "platform_sfe_interface_profile": {"supported": True, "max_rx_queues": 6}, "sflow": False, "errdisable_causes": {"acl": {"detection": False, "recovery": False}, "dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "management_interface": "Management1/1", "p2p_uplinks_mtu": 9194, "digital_twin": {"platform": "CloudEOS"}}, {"platforms": ["AWE-5510", "AWE-7250R"], "feature_support": {"bgp_update_wait_for_convergence": True, "bgp_update_wait_install": False, "interface_storm_control": False, "queue_monitor_length_notify": False, "subinterface_mtu": False, "subinterface_monitor_session": False, "per_interface_l2_mru": False, "platform_sfe_interface_profile": {"supported": True, "max_rx_queues": 16}, "sflow": False, "errdisable_causes": {"acl": {"detection": False, "recovery": False}, "dot1x": {"detection": False, "recovery": False}, "dot1x_phone_classification": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}}, "management_interface": "Management1/1", "p2p_uplinks_mtu": 9194, "digital_twin": {"platform": "CloudEOS"}}, {"platforms": ["AWE-7220R"], "feature_support": {"bgp_update_wait_for_convergence": True, "bgp_update_wait_install": False, "interface_storm_control": False, "queue_monitor_length_notify": False, "poe": True, "per_interface_l2_mru": False, "sflow": False, "errdisable_causes": {"acl": {"detection": False, "recovery": False}, "dot1x": {"detection": False, "recovery": False}, "error_correction_encoding": {"detection": False, "recovery": False}, "fabric_capacity_low": {"detection": False, "recovery": False}, "hardware_speed_group": {"detection": False, "recovery": False}, "interface_speed": {"detection": False, "recovery": False}, "internal_error": {"detection": False, "recovery": False}, "port_breakout": {"detection": False, "recovery": False}, "storm_control": {"detection": False, "recovery": False}, "stuck_queue": {"recovery": False}, "switchcard_unreachable": {"detection": False, "recovery": False}, "tap_port_init": {"recovery": False}, "tapagg": {"detection": False}, "tpid": {"detection": False, "recovery": False}, "transceiver_adapter": {"detection": False, "recovery": False}}, "subinterface_monitor_session": False}, "management_interface": "Management1", "p2p_uplinks_mtu": 9194, "digital_twin": {"platform": "CloudEOS"}}], target_type=cls)`
     """
     platform_speed_groups: PlatformSpeedGroups
     """
@@ -127779,6 +128624,7 @@ class EosDesigns(EosDesignsRootModel):
             dns_settings_profiles: DnsSettingsProfiles | UndefinedType = Undefined,
             dot1x_settings: Dot1xSettings | UndefinedType = Undefined,
             enable_trunk_groups: bool | UndefinedType = Undefined,
+            eos_config_future: EosCliConfigGen.EosConfigFuture | UndefinedType = Undefined,
             eos_designs_custom_templates: EosDesignsCustomTemplates | UndefinedType = Undefined,
             eos_designs_documentation: EosDesignsDocumentation | UndefinedType = Undefined,
             eos_designs_keep_tmp_files: bool | UndefinedType = Undefined,
@@ -127844,6 +128690,7 @@ class EosDesigns(EosDesignsRootModel):
             mgmt_interface: str | UndefinedType = Undefined,
             mgmt_interface_description: str | UndefinedType = Undefined,
             mgmt_interface_settings: MgmtInterfaceSettings | UndefinedType = Undefined,
+            mgmt_interface_settings_profiles: MgmtInterfaceSettingsProfiles | UndefinedType = Undefined,
             mgmt_interface_vrf: str | UndefinedType = Undefined,
             mgmt_vrf_routing: bool | UndefinedType = Undefined,
             mlag_bgp_peer_description: str | UndefinedType = Undefined,
@@ -127973,6 +128820,11 @@ class EosDesigns(EosDesignsRootModel):
                 application_classification: Application traffic recognition configuration.
                 avd_design_future:
                    Opt-in to future AVD behaviors which will become default behaviors in a future AVD major version.
+                   Individual keys are unset by default. Unset keys behave as `false`, unless `opt_in_through` includes
+                   the release where the behavior was introduced.
+                   Explicit individual values take precedence over
+                   `opt_in_through`.
+
                    Subclass of AvdModel.
                 avd_digital_twin_mode:
                    PREVIEW: This option is marked as "preview", meaning the data models or generated configuration can
@@ -128240,6 +129092,15 @@ class EosDesigns(EosDesignsRootModel):
                    in a common group_vars file.
                 cv_settings:
                    Settings for CloudVision telemetry streaming and provisioning.
+                   After resolving profile and global
+                   settings, each device with at least one CVaaS or on-premises CloudVision cluster must have at least
+                   one server
+                   in `ntp_settings.servers`.
+                   At least one server in `dns_settings.servers` is also required
+                   if the device has a CVaaS cluster or if any on-premises server is configured with a
+                   DNS name.
+                   AVD
+                   uses `cvaas.clusters` only when `cvaas.enabled` is `true`.
 
                    Subclass of AvdModel.
                 cv_settings_profiles:
@@ -128504,6 +129365,13 @@ class EosDesigns(EosDesignsRootModel):
                    If trunk groups are not assigned to a trunk, no vlans will be
                    enabled on that trunk.
                    See "Details on enable_trunk_groups" below before enabling this feature.
+                eos_config_future:
+                   Opt-in to future EOS CLI behaviors which will become default behaviors in a future AVD major
+                   version.
+                   Individual keys are unset by default. Unset keys behave as `false`, unless `opt_in_through`
+                   includes the release where the behavior was introduced.
+                   Explicit individual values take precedence
+                   over `opt_in_through`.
                 eos_designs_custom_templates: Subclass of AvdList with `EosDesignsCustomTemplatesItem` items.
                 eos_designs_documentation:
                    Control fabric documentation generation.
@@ -128719,8 +129587,13 @@ class EosDesigns(EosDesignsRootModel):
                    `avd_design_future.configure_ssh_settings_vrfs_ipv4_acl_from_catalog` is enabled.
                    Field substitution
                    is not supported for `ssh_settings` references.
-                   Monitor sessions can also reference these access-
-                   lists via `source_settings.access_group` or `session_settings.access_group` when
+                   They can also be referenced using
+                   `snmp_settings.vrfs[].ipv4_acl` when
+                   `avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog` is enabled.
+                   Field
+                   substitution is not supported for `snmp_settings` references.
+                   Monitor sessions can also reference
+                   these access-lists via `source_settings.access_group` or `session_settings.access_group` when
                    `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled and the access-group
                    `type` is `ip`.
                    Field substitution is not supported for `monitor_sessions` references.
@@ -128782,48 +129655,48 @@ class EosDesigns(EosDesignsRootModel):
                    `l3_interfaces` and `l3_port_channels`,
                    or using `dot1x.authentication_failure.allow_access_list`
                    under connected endpoints, network ports, and port profiles.
-                   They will only be configured on devices
-                   where they are in use.
+                   Monitor sessions can also reference
+                   these access-lists via `source_settings.access_group` or `session_settings.access_group` when
+                   `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled and the access-group
+                   `type` is `ipv6`.
+                   Field substitution is not supported for `monitor_sessions` references.
+                   They will
+                   only be configured on devices where they are in use.
 
-                   The substitution is useful when assigning the same access-list on multiple
-                   interfaces where certain fields require unique values.
-                   When using substitution, the interface name
-                   will be appended to the ACL name.
+                   The substitution is useful when assigning the
+                   same access-list on multiple interfaces where certain fields require unique values.
+                   When using
+                   substitution, the interface name will be appended to the ACL name.
 
-                   The "interface_ipv6" substitution field is resolved per interface
-                   type:
-                   - For SVIs: resolved from `ipv6_address`. If not set, the first entry of
-                   `ipv6_address_virtuals` is used as a fallback.
-                   - For L3 interfaces and L3 port-channels: resolved
-                   from the first entry of `ipv6_addresses`.
-                   If the required field is not set, the substitution will
-                   fail with an error.
+                   The "interface_ipv6"
+                   substitution field is resolved per interface type:
+                   - For SVIs: resolved from `ipv6_address`. If not
+                   set, the first entry of `ipv6_address_virtuals` is used as a fallback.
+                   - For L3 interfaces and L3
+                   port-channels: resolved from the first entry of `ipv6_addresses`.
+                   If the required field is not set,
+                   the substitution will fail with an error.
 
-                   The "peer_ipv6" substitution field is resolved per interface type:
-                   - For SVIs:
-                   not supported. Substitution will fail with an error if used.
-                   - For network services L3 interfaces
-                   and L3 port-channels: not supported. Substitution will fail with an error if used.
-                   - For node type
-                   L3 interfaces and L3 port-channels: resolved from `peer_ipv6`.
-                   If `peer_ipv6` is not set on the
-                   interface, the substitution will fail with an error.
+                   The "peer_ipv6" substitution field is resolved per
+                   interface type:
+                   - For SVIs: not supported. Substitution will fail with an error if used.
+                   - For
+                   network services L3 interfaces and L3 port-channels: not supported. Substitution will fail with an
+                   error if used.
+                   - For node type L3 interfaces and L3 port-channels: resolved from `peer_ipv6`.
+                   If
+                   `peer_ipv6` is not set on the interface, the substitution will fail with an error.
 
-                   Note: The "interface_ip" token is deprecated
-                   and will be removed in AVD 7.0.0. Use "interface_ipv6" instead.
-
-                   Subclass of AvdIndexedList with
-                   `Ipv6AclsItem` items. Primary key is `name` (`str`).
+                   Note: The
+                   "interface_ip" token is deprecated and will be removed in AVD 7.0.0. Use "interface_ipv6" instead.
+                   Subclass of AvdIndexedList with `Ipv6AclsItem` items. Primary key is `name` (`str`).
                 ipv6_mgmt_destination_networks:
                    List of IPv6 prefixes to configure as static routes towards the OOB IPv6 Management interface
                    gateway.
                    Replaces the default route.
-                   Ignored when
-                   'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true' and
-                   'ipv6_mgmt_ip'
-                   under node config is set to 'auto-config', since router
-                   advertisements are expected to provide the
-                   gateway and default route.
+                   This setting is ignored when the OOB management interface is
+                   configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                   Advertisements.
 
 
                    Subclass of AvdList with `str` items.
@@ -128831,12 +129704,9 @@ class EosDesigns(EosDesignsRootModel):
                    OOB Management interface gateway in IPv6 format.
                    Used as next-hop for default gateway or static
                    routes defined under 'ipv6_mgmt_destination_networks'.
-                   Ignored when
-                   'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true' and
-                   'ipv6_mgmt_ip'
-                   under node config is set to 'auto-config', since router
-                   advertisements are expected to provide the
-                   gateway and default route.
+                   This setting is ignored when the OOB
+                   management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default
+                   route from Router Advertisements.
                 ipv6_prefix_list_catalog:
                    IPv6 prefix-list catalog.
                    Entries are only rendered when explicitly referenced by
@@ -128893,11 +129763,15 @@ class EosDesigns(EosDesignsRootModel):
                 mac_acls:
                    MAC access-lists.
                    These can be referenced under `network_ports/connected_endpoints`.
-                   A MAC ACL is
-                   only configured when it is referenced.
+                   Monitor
+                   sessions can also reference MAC access-lists via `source_settings.access_group` or
+                   `session_settings.access_group` when
+                   `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled and the access-group
+                   `type` is `mac`.
+                   A MAC ACL is only configured when it is referenced.
 
-                   Subclass of AvdIndexedList with `MacAclsItem` items. Primary
-                   key is `name` (`str`).
+                   Subclass of AvdIndexedList
+                   with `MacAclsItem` items. Primary key is `name` (`str`).
                 mac_address_table: mac_address_table
                 management_eapi:
                    Default is HTTPS management eAPI enabled.
@@ -128908,18 +129782,16 @@ class EosDesigns(EosDesignsRootModel):
                 mgmt_destination_networks:
                    List of IPv4 prefixes to configure as static routes towards the OOB Management interface gateway.
                    Replaces the default route.
-                   This setting is ignored when 'mgmt_ip' is set to 'dhcp' and
-                   'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will
-                   provide the default route.
+                   This setting is ignored when the OOB management interface is configured
+                   for DHCP and to accept the default route from DHCP.
 
                    Subclass of AvdList with `str` items.
                 mgmt_gateway:
                    OOB Management interface gateway in IPv4 format.
                    Used as next-hop for default gateway or static
                    routes defined under 'mgmt_destination_networks'.
-                   This setting is ignored when 'mgmt_ip' is set to
-                   'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP
-                   server will provide the gateway.
+                   This setting is ignored when the OOB management
+                   interface is configured for DHCP and to accept the default route from DHCP.
                 mgmt_interface: OOB Management interface.
                 mgmt_interface_description: Management interface description.
                 mgmt_interface_settings:
@@ -128928,6 +129800,12 @@ class EosDesigns(EosDesignsRootModel):
                    variables where applicable.
 
                    Subclass of AvdModel.
+                mgmt_interface_settings_profiles:
+                   OOB management interface settings profiles selected with `mgmt_interface_settings_profile`.
+                   Profiles
+                   inherit unset settings from their parent profile and the general `mgmt_interface_settings`.
+                   Subclass of AvdIndexedList with `MgmtInterfaceSettingsProfilesItem` items. Primary key is `profile`
+                   (`str`).
                 mgmt_interface_vrf: OOB Management VRF.
                 mgmt_vrf_routing: Configure IP routing for the OOB Management VRF.
                 mlag_bgp_peer_description:

@@ -1,0 +1,6 @@
+[['custom_structured_configuration_router_bgp']]: 'Invalid type 'List'. Expected 'Dict'.'
+[['custom_structured_configuration_ethernet_interfaces', '0', 'name']]: 'The value is not unique among similar items. Conflicting item: custom_structured_configuration_ethernet_interfaces[1].name'
+[['custom_structured_configuration_ethernet_interfaces', '1', 'name']]: 'The value is not unique among similar items. Conflicting item: custom_structured_configuration_ethernet_interfaces[0].name'
+[['custom_structured_configuration_ethernet_interfaces', '0', 'speed']]: 'Invalid type 'List'. Expected 'Str'.'
+[['custom_structured_configuration_ethernet_interfaces', '0', 'switchport', 'mode']]: 'The value '"invalid"' is not among the valid values ["access", "dot1q-tunnel", "trunk", "trunk phone", "tap", "tool", "tap-tool"].'
+[['custom_structured_configuration_ethernet_interfaces', '0', 'switchport', 'unexpected_key']]: 'Invalid key.'
