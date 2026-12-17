@@ -341,7 +341,6 @@ The optional settings below provide direct control over Workspace and Change Con
 
 If deployment fails with a CloudVision client error, the role automatically abandons the active Workspace before closing the connection.
 This includes failures during deployment, build, submission, or synchronization.
-If the connected CloudVision version does not support a required API method, the error identifies the method, supported versions, and connected server version.
 Workspaces already submitted, abandoned, or deleted are left in their final state.
 If abandonment also fails, both errors are reported.
 

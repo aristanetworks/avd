@@ -768,7 +768,6 @@ async def test_deploy_to_cv_unsupported_version_handling(failure_stage: str) -> 
     assert isinstance(error, CVUnsupportedVersionError)
     assert error.method_name == ("set_configlets_from_files" if failure_stage == "deployment" else "rebase_workspace")
     assert error.cv_version == cv_version
-    assert error.workspace_id == "test-workspace"
     assert result.workspace.state == "abandoned"
     mock_abandon.assert_awaited_once_with(workspace_id="test-workspace")
     if failure_stage == "deployment":

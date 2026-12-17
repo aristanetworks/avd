@@ -21,23 +21,19 @@ class CVUnsupportedVersionError(CVClientException):
     """Version reported by the connected CloudVision server."""
     supported_versions: tuple[tuple[str, str], ...]
     """Supported minimum and maximum version pairs for all implementations of the method."""
-    workspace_id: str | None
-    """Workspace ID supplied to the method, if present."""
 
     def __init__(
         self,
-        message: str = "Unsupported version of CloudVision.",
+        message: str = "API is not supported by CloudVision.",
         *,
         method_name: str,
         cv_version: str,
         supported_versions: tuple[tuple[str, str], ...],
-        workspace_id: str | None = None,
     ) -> None:
         self.message = message
         self.method_name = method_name
         self.cv_version = cv_version
         self.supported_versions = supported_versions
-        self.workspace_id = workspace_id
         super().__init__(message)
 
     def __str__(self) -> str:
@@ -46,16 +42,13 @@ class CVUnsupportedVersionError(CVClientException):
             if min_version == max_version:
                 version_ranges.append(min_version)
             elif max_version == CVAAS_VERSION_STRING:
-                version_ranges.append(f"{min_version} or later (including {CVAAS_VERSION_STRING})")
+                version_ranges.append(f"{min_version} or later (including CVaaS)")
             else:
                 version_ranges.append(f"{min_version} through {max_version}")
         context = (
-            f"API method '{self.method_name}' is not supported by the connected CloudVision server running version '{self.cv_version}'. "
-            f"Supported CloudVision versions: {', '.join(version_ranges)}."
+            f"API method: '{self.method_name}'. Detected Cloudvision version: '{self.cv_version}'. Supported CloudVision versions: {', '.join(version_ranges)}."
         )
-        if self.workspace_id is not None:
-            context += f" Workspace: '{self.workspace_id}'."
-        return f"{self.message}\n{context}" if self.message else context
+        return f"{self.message} {context}" if self.message else context
 
 
 class CVTimeoutError(CVClientException):

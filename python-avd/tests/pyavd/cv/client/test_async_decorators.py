@@ -320,30 +320,24 @@ async def test_invalid_versions(version: str, expected_exception: Exception) -> 
         pytest.param("rebase_workspace", "2026.1.0", {}, "2026.2.0", id="REBASE"),
     ],
 )
-@pytest.mark.parametrize("positional_workspace_id", [pytest.param(False, id="KEYWORD_ARGUMENT"), pytest.param(True, id="POSITIONAL_ARGUMENT")])
-async def test_unsupported_version_reports_method_and_versions(
-    method_name: str, cv_version: str, method_kwargs: dict, min_version: str, positional_workspace_id: bool
-) -> None:
-    """Version failures identify the API, version requirement, and Workspace without repeating version checks in workflows."""
+async def test_unsupported_version_reports_method_and_versions(method_name: str, cv_version: str, method_kwargs: dict, min_version: str) -> None:
+    """Version failures identify the API and version requirement without repeating version checks in workflows."""
     client = CVClient(servers="127.0.0.1")
     client._cv_version = CvVersion(cv_version)
     method = getattr(client, method_name)
-    call_args = ("test-workspace",) if positional_workspace_id else ()
-    call_kwargs = method_kwargs if positional_workspace_id else {"workspace_id": "test-workspace", **method_kwargs}
 
     with pytest.raises(CVUnsupportedVersionError) as exc_info:
-        await method(*call_args, **call_kwargs)
+        await method(workspace_id="test-workspace", **method_kwargs)
 
     error = exc_info.value
     assert isinstance(error, CVClientException)
     assert error.method_name == method_name
     assert error.cv_version == cv_version
     assert error.supported_versions == ((min_version, "CVaaS"),)
-    assert error.workspace_id == "test-workspace"
     assert str(error) == (
-        "Unsupported version of CloudVision.\n"
-        f"API method '{method_name}' is not supported by the connected CloudVision server running version '{cv_version}'. "
-        f"Supported CloudVision versions: {min_version} or later (including CVaaS). Workspace: 'test-workspace'."
+        "API is not supported by CloudVision. "
+        f"API method: '{method_name}'. Detected Cloudvision version: '{cv_version}'. "
+        f"Supported CloudVision versions: {min_version} or later (including CVaaS)."
     )
 
 

@@ -105,12 +105,10 @@ class LimitCvVersion:
                 if min_version <= cv_version <= max_version:
                     return await versioned_func(*args, **kwargs)
 
-            call_arguments = signature(func).bind(*args, **kwargs).arguments
             raise CVUnsupportedVersionError(
                 method_name=func.__name__,
                 cv_version=str(cv_version),
                 supported_versions=tuple((str(min_ver), str(max_ver)) for min_ver, max_ver in LimitCvVersion.versioned_funcs[func.__name__]),
-                workspace_id=call_arguments.get("workspace_id"),
             )
 
         return wrapper_cv_version

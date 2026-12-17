@@ -20,30 +20,25 @@ from pyavd._cv.client.exceptions import CVUnsupportedVersionError
         ),
     ],
 )
-@pytest.mark.parametrize("workspace_id", [None, "test-workspace"])
-def test_unsupported_version_error_rendering(supported_versions: tuple[tuple[str, str], ...], expected_versions: str, workspace_id: str | None) -> None:
+def test_unsupported_version_error_rendering(supported_versions: tuple[tuple[str, str], ...], expected_versions: str) -> None:
     """Rendering must preserve the stored message and diagnostic details."""
     error = CVUnsupportedVersionError(
         method_name="test_method",
         cv_version="2023.1.0",
         supported_versions=supported_versions,
-        workspace_id=workspace_id,
     )
     expected_message = (
-        "Unsupported version of CloudVision.\n"
-        "API method 'test_method' is not supported by the connected CloudVision server running version '2023.1.0'. "
+        "API is not supported by CloudVision. "
+        "API method: 'test_method'. Detected Cloudvision version: '2023.1.0'. "
         f"Supported CloudVision versions: {expected_versions}."
     )
-    if workspace_id is not None:
-        expected_message += " Workspace: 'test-workspace'."
 
     assert str(error) == expected_message
-    assert error.message == "Unsupported version of CloudVision."
-    assert error.args == ("Unsupported version of CloudVision.",)
+    assert error.message == "API is not supported by CloudVision."
+    assert error.args == ("API is not supported by CloudVision.",)
     assert error.method_name == "test_method"
     assert error.cv_version == "2023.1.0"
     assert error.supported_versions == supported_versions
-    assert error.workspace_id == workspace_id
 
 
 @pytest.mark.parametrize(
@@ -66,10 +61,9 @@ def test_unsupported_version_error_custom_message(message: str) -> None:
         supported_versions=(("2025.1.0", "CVaaS"),),
     )
 
-    expected_message = f"{message}\n" if message else ""
+    expected_message = f"{message} " if message else ""
     expected_message += (
-        "API method 'test_method' is not supported by the connected CloudVision server running version '2023.1.0'. "
-        "Supported CloudVision versions: 2025.1.0 or later (including CVaaS)."
+        "API method: 'test_method'. Detected Cloudvision version: '2023.1.0'. Supported CloudVision versions: 2025.1.0 or later (including CVaaS)."
     )
 
     assert str(error) == expected_message
