@@ -10,7 +10,7 @@ from pyavd._cv.client import CVClient
 from pyavd._cv.client.exceptions import CVClientException, CVInvalidInputsError, CVWorkspaceSynchronizationAttemptsExhausted
 
 from .create_workspace_on_cv import create_workspace_on_cv
-from .decommission_devices_on_cv import stage_devices_for_decommission_on_cv, wait_for_device_decommission_staging_on_cv
+from .decommission_devices_on_cv import reconcile_decommission_requests_on_cv, wait_for_device_decommission_staging_on_cv
 from .deploy_configs_to_cv import (
     delete_configs_from_cv,
     delete_decommissioned_device_configlets_from_cv,
@@ -54,30 +54,34 @@ async def _execute_deployment_steps(
     device_deployments: list[CVDeviceDeployment],
     strict_tags: bool,
     cv_client: CVClient,
-    existing_decommission_devices: list[CVDevice],
+    deploy_devices: list[CVDevice],
+    decommission_devices: list[CVDevice],
 ) -> None:
     """Execute all deployment sub-workflows which rely on the state of the CloudVision mainline."""
     try:
         # Stage decommission before reconciling configs and containers. CloudVision removes device-specific containers and their parent references.
-        if existing_decommission_devices:
-            staged_decommission_devices = await stage_devices_for_decommission_on_cv(
-                devices=existing_decommission_devices,
+        if decommission_devices:
+            existing_decommission_devices = [device for device in decommission_devices if device.exists_on_cv]
+            extra_device_ids = await reconcile_decommission_requests_on_cv(
+                decommission_devices=existing_decommission_devices,
+                deploy_devices=deploy_devices,
                 workspace_id=result.workspace.id,
                 cv_client=cv_client,
             )
-            if staged_decommission_devices:
-                await wait_for_device_decommission_staging_on_cv(
-                    devices=staged_decommission_devices,
-                    workspace_id=result.workspace.id,
+            await wait_for_device_decommission_staging_on_cv(
+                devices=existing_decommission_devices,
+                workspace_id=result.workspace.id,
+                result=result,
+                cv_client=cv_client,
+                extra_device_ids=extra_device_ids,
+            )
+
+            if result.removed_devices:
+                await delete_decommissioned_device_configlets_from_cv(
+                    devices=result.removed_devices,
                     result=result,
                     cv_client=cv_client,
                 )
-
-            await delete_decommissioned_device_configlets_from_cv(
-                devices=result.removed_devices,
-                result=result,
-                cv_client=cv_client,
-            )
 
         # Deploy device tags
         await deploy_tags_to_cv(
@@ -247,9 +251,12 @@ async def deploy_to_cv(
         + On CV Create or update existing Workspace with name and description.
             + In-place update workspace object.
         The following steps are executed inside the sync retry loop and repeated if CloudVision requires Workspace synchronization:
-        + Stage decommission for decommission devices that exist on CV.
-        + Wait for decommission staging to reach terminal state.
-        + Delete flat-layout configlets left behind for successfully staged decommission devices. CloudVision removes device-specific containers.
+        + If any devices are targeted for decommission:
+            + Discover all decommission requests in the Workspace and fail the deployment if any of those devices are also targeted for deployment.
+            + Stage decommission for decommission devices that exist on CV and do not already have a request.
+            + Wait for all existing and new decommission staging operations to complete, including devices outside the deployment inputs.
+              Fail the deployment if any staging operation fails.
+            + Delete flat-layout configlets left behind for successfully staged decommission devices. CloudVision removes device-specific containers.
         + On CV in "Inventory & Topology Studio" set/verify hostnames.
         + On CV in "Static Configlet Studio" upload configlets and assign to devices.
             - TODO: Consider if we should create a hierarchy of configuration containers.
@@ -356,7 +363,6 @@ async def deploy_to_cv(
                             len(missing_decommission_devices),
                             ", ".join(missing_decommission_devices),
                         )
-                existing_decommission_devices = [decommission_device for decommission_device in decommission_devices if decommission_device.exists_on_cv]
 
             except CVClientException as e:
                 result.errors.append(e)
@@ -385,7 +391,8 @@ async def deploy_to_cv(
                     device_deployments=device_deployments,
                     strict_tags=strict_tags,
                     cv_client=cv_client,
-                    existing_decommission_devices=existing_decommission_devices,
+                    deploy_devices=deploy_devices,
+                    decommission_devices=decommission_devices,
                 )
 
                 # Build, submit or abandon Workspace. If failed, we always abandon.

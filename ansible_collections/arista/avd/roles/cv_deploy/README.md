@@ -231,15 +231,19 @@ Devices with `is_deployed: false` are silently skipped. No changes are made to C
 
 **`controlled`**
 
-Devices with `is_deployed: false` are decommissioned from CloudVision. CloudVision removes device-specific containers and all device and interface tag assignments associated with the device, but it does not remove configlets or tag definitions.
-
-After decommission staging succeeds, AVD removes any leftover flat-layout device configlet, including for devices using the manifest layout. The supplied static configuration manifest remains authoritative and is reconciled after decommission staging. AVD does not delete tag definitions.
-
-If the staging request or staging completion fails for any device, AVD stops the run and abandons the Workspace.
-Configuration cleanup and deployment only proceed after decommission staging succeeds for all targeted devices.
-
 !!! note
     `cv_inventory_mode: controlled` requires **CloudVision 2025.1.0** or later.
+
+Devices with `is_deployed: false` are decommissioned from CloudVision (AVD stages them for decommission in the active Workspace). Devices already absent from CloudVision inventory are skipped without warnings.
+
+For runs targeting devices for decommission, AVD checks all existing decommission staging requests on each attempt, including after Workspace synchronization (rebase), and stages only devices without an existing request.
+If any devices with existing requests are also targeted for deployment, AVD reports all conflicting devices, abandons the Workspace and fails the deployment.
+
+Configuration cleanup and deployment wait until all decommission staging requests succeed, including requests for devices outside the current inputs (not targeted by the deployment).
+Failure of any staging request stops the run and abandons the Workspace. Staging failures are reported together and are not automatically retried.
+
+CloudVision removes device-specific containers and all device and interface tag assignments associated with the device, but it does not remove configlets or tag definitions.
+After decommission staging succeeds, AVD removes leftover flat-layout configlets for devices targeted for decommission in this run, including devices using the manifest layout.
 
 #### Role behavior configuration
 

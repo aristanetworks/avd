@@ -7,9 +7,13 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from pyavd._cv.api.arista.studio_topology.v1 import Decommission, DecommissionStatus, DeviceKey
-from pyavd._cv.client.exceptions import CVClientBulkAPIError, CVDecommissionFailed
-from pyavd._cv.workflows.decommission_devices_on_cv import stage_devices_for_decommission_on_cv, wait_for_device_decommission_staging_on_cv
+from pyavd._cv.api.arista.studio_topology.v1 import Decommission, DecommissionConfig, DecommissionStatus, DeviceKey
+from pyavd._cv.client.exceptions import CVClientBulkAPIError, CVDecommissionFailed, CVInvalidInputsError
+from pyavd._cv.workflows.decommission_devices_on_cv import (
+    reconcile_decommission_requests_on_cv,
+    stage_devices_for_decommission_on_cv,
+    wait_for_device_decommission_staging_on_cv,
+)
 from pyavd._cv.workflows.models import AvdDevice, AvdWorkspace, CVDevice, CVWorkspace, DeployToCvResult
 
 if TYPE_CHECKING:
@@ -96,6 +100,72 @@ class TestStageDevicesForDecommissionOnCv:
         assert set(stage_call_args["device_ids"]) == {"SN1"}
 
 
+# === reconcile_decommission_requests_on_cv ===
+
+
+@pytest.mark.asyncio
+class TestReconcileDecommissionRequestsOnCv:
+    """Test suite for reconcile_decommission_requests_on_cv."""
+
+    @pytest.mark.parametrize(
+        ("decommission_device_ids", "expected_staging_device_ids", "expected_extra_device_ids"),
+        [
+            pytest.param(["SN1"], [], ["SN2"], id="ALL_TARGETS_ALREADY_REQUESTED"),
+            pytest.param(["SN3", "SN1", "SN4"], ["SN3", "SN4"], ["SN2"], id="MIXED_REQUESTS"),
+            pytest.param([], [], ["SN1", "SN2"], id="NO_TARGETS_IN_INVENTORY"),
+            pytest.param(["SN1", "SN2"], [], [], id="ALL_REQUESTS_WITHIN_TARGETS"),
+        ],
+    )
+    async def test_existing_requests_are_not_staged_again(
+        self,
+        mock_cv_client: MagicMock,
+        decommission_device_ids: list[str],
+        expected_staging_device_ids: list[str],
+        expected_extra_device_ids: list[str],
+    ) -> None:
+        """
+        Test that existing requests are reused and only missing requests are staged in input order.
+
+        Parameters:
+            decommission_device_ids: IDs of devices passed to reconciliation as targets for decommission.
+            expected_staging_device_ids: Target IDs without an existing request, which should be sent to the staging API in input order.
+            expected_extra_device_ids: Existing request IDs (from SN1 and SN2) outside the input targets,
+                returned for waiting alongside the target devices.
+        """
+        mock_cv_client.get_decommission_requests.return_value = [
+            DecommissionConfig(key=DeviceKey(workspace_id=WORKSPACE.id, device_id=serial)) for serial in ["SN1", "SN2"]
+        ]
+        devices = [_device(f"leaf-{serial}", serial) for serial in decommission_device_ids]
+
+        extra_device_ids = await reconcile_decommission_requests_on_cv(
+            decommission_devices=devices, deploy_devices=[], workspace_id=WORKSPACE.id, cv_client=mock_cv_client
+        )
+
+        assert extra_device_ids == expected_extra_device_ids
+        mock_cv_client.get_decommission_requests.assert_awaited_once_with(workspace_id=WORKSPACE.id)
+        if expected_staging_device_ids:
+            mock_cv_client.stage_devices_for_decommission.assert_awaited_once_with(workspace_id=WORKSPACE.id, device_ids=expected_staging_device_ids)
+        else:
+            mock_cv_client.stage_devices_for_decommission.assert_not_awaited()
+
+    async def test_all_deployment_conflicts_are_reported(self, mock_cv_client: MagicMock) -> None:
+        """Test that all deployment conflicts are reported and no staging requests are submitted."""
+        mock_cv_client.get_decommission_requests.return_value = [
+            DecommissionConfig(key=DeviceKey(workspace_id=WORKSPACE.id, device_id=serial)) for serial in ["SN1", "SN2"]
+        ]
+
+        with pytest.raises(CVInvalidInputsError) as exc_info:
+            await reconcile_decommission_requests_on_cv(
+                decommission_devices=[],
+                deploy_devices=[_device("leaf2", "SN2"), _device("leaf3", "SN3"), _device("leaf1", "SN1")],
+                workspace_id=WORKSPACE.id,
+                cv_client=mock_cv_client,
+            )
+
+        assert str(exc_info.value) == f"Cannot deploy devices with active decommission requests in Workspace '{WORKSPACE.id}': leaf2 (SN2), leaf1 (SN1)."
+        mock_cv_client.stage_devices_for_decommission.assert_not_awaited()
+
+
 # === wait_for_device_decommission_staging_on_cv ===
 
 
@@ -104,7 +174,7 @@ class TestWaitForDeviceDecommissionStagingOnCv:
     """Test suite for wait_for_device_decommission_staging_on_cv."""
 
     async def test_no_devices_makes_no_api_call(self, mock_cv_client: MagicMock) -> None:
-        """Test that an empty device list causes an early return with no API call."""
+        """Test that no devices and no extra IDs returns without subscribing for staging results."""
         result = _result()
         await wait_for_device_decommission_staging_on_cv(devices=[], workspace_id=WORKSPACE.id, result=result, cv_client=mock_cv_client)
 
@@ -212,3 +282,37 @@ class TestWaitForDeviceDecommissionStagingOnCv:
         wait_call_args: dict = mock_cv_client.wait_for_device_decommission_staging.call_args[1]
         assert wait_call_args["workspace_id"] == WORKSPACE.id
         assert set(wait_call_args["device_ids"]) == {"SN1", "SN2"}
+
+    async def test_failures_outside_deployment_inputs_are_reported(self, mock_cv_client: MagicMock) -> None:
+        """Test that all failures for extra_device_ids are reported even when devices is empty."""
+        mock_cv_client.wait_for_device_decommission_staging.return_value = [
+            _decommission("SN1", DecommissionStatus.FAILURE, error="Test error returned by CloudVision"),
+            _decommission("SN2", DecommissionStatus.FAILURE, error="Another test error returned by CloudVision"),
+        ]
+        result = _result()
+
+        with pytest.raises(CVDecommissionFailed) as exc_info:
+            await wait_for_device_decommission_staging_on_cv(
+                devices=[], extra_device_ids=["SN1", "SN2"], workspace_id=WORKSPACE.id, result=result, cv_client=mock_cv_client
+            )
+
+        mock_cv_client.wait_for_device_decommission_staging.assert_awaited_once_with(workspace_id=WORKSPACE.id, device_ids=["SN1", "SN2"])
+        assert "SN1: FAILURE, CloudVision error: Test error returned by CloudVision" in str(exc_info.value)
+        assert "SN2: FAILURE, CloudVision error: Another test error returned by CloudVision" in str(exc_info.value)
+        assert not result.removed_devices
+
+    async def test_success_only_records_targeted_devices(self, mock_cv_client: MagicMock) -> None:
+        """Test that successful staging records only the supplied CVDevice objects in removed_devices."""
+        device = _device("leaf1", "SN1")
+        mock_cv_client.wait_for_device_decommission_staging.return_value = [
+            _decommission("SN2", DecommissionStatus.SUCCESS),
+            _decommission("SN1", DecommissionStatus.SUCCESS),
+        ]
+        result = _result()
+
+        await wait_for_device_decommission_staging_on_cv(
+            devices=[device], extra_device_ids=["SN2"], workspace_id=WORKSPACE.id, result=result, cv_client=mock_cv_client
+        )
+
+        mock_cv_client.wait_for_device_decommission_staging.assert_awaited_once_with(workspace_id=WORKSPACE.id, device_ids=["SN1", "SN2"])
+        assert result.removed_devices == [device]

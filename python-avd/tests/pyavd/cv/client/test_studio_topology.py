@@ -6,15 +6,42 @@ from __future__ import annotations
 import re
 from logging import DEBUG, ERROR
 from typing import TYPE_CHECKING
+from unittest.mock import patch
 
 import pytest
 
+from pyavd._cv.api.arista.studio_topology.v1 import DecommissionConfig, DecommissionConfigStreamRequest, DecommissionConfigStreamResponse, DeviceKey
 from pyavd._cv.client.exceptions import CVClientBulkAPIError, CVTimeoutError
 from pyavd._cv.workflows.create_workspace_on_cv import create_workspace_on_cv
 from pyavd._cv.workflows.models import AvdWorkspace, CVWorkspace
 
 if TYPE_CHECKING:
+    from collections.abc import AsyncIterator
+
     from pyavd._cv.client import CVClient
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("device_ids", [pytest.param([], id="NO_REQUESTS"), pytest.param(["SN1", "SN2"], id="EXISTING_REQUESTS")])
+async def test_get_decommission_requests(cv_client: CVClient, device_ids: list[str]) -> None:
+    """Test fetching decommission requests from an empty or populated Workspace."""
+    workspace_id = "pytest-workspace"
+    configs = [DecommissionConfig(key=DeviceKey(workspace_id=workspace_id, device_id=device_id)) for device_id in device_ids]
+
+    async def decommission_responses() -> AsyncIterator[DecommissionConfigStreamResponse]:
+        """Yield the configured Workspace requests."""
+        for config in configs:
+            yield DecommissionConfigStreamResponse(value=config)
+
+    with patch("pyavd._cv.client.studio_topology.DecommissionConfigServiceStub.get_all", return_value=decommission_responses()) as get_all_mock:
+        result = await cv_client.get_decommission_requests(workspace_id=workspace_id, timeout=10)
+
+    assert result == configs
+    get_all_mock.assert_called_once_with(
+        DecommissionConfigStreamRequest(partial_eq_filter=[DecommissionConfig(key=DeviceKey(workspace_id=workspace_id))]),
+        metadata=cv_client._metadata,
+        timeout=10,
+    )
 
 
 @pytest.mark.asyncio

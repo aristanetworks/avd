@@ -38,6 +38,7 @@ def mock_cv_client() -> MagicMock:
     client.set_tag_assignments = AsyncMock()
     client.delete_tag_assignments = AsyncMock()
 
+    client.get_decommission_requests = AsyncMock(return_value=[])
     client.stage_devices_for_decommission = AsyncMock()
     client.wait_for_device_decommission_staging = AsyncMock()
 
