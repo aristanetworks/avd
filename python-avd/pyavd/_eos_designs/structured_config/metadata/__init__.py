@@ -62,7 +62,7 @@ class AvdStructuredConfigMetadataProtocol(CvTagsMixin, CvPathfinderMixin, Digita
         self.structured_config.metadata.bgp = resolved_profile.bgp
 
     def _set_anta_host(self, validation_profile: EosDesigns.ValidationProfilesItem) -> None:
-        """Set the ANTA connection IPv4 address from the selected management address."""
+        """Set the ANTA connection IPv4 address from the resolved validation profile."""
         anta_host = validation_profile.anta_host
         if anta_host in (None, "use_ansible_host"):
             return

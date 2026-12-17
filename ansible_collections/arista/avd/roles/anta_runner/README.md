@@ -485,7 +485,8 @@ spine:
 #### Connection Address Selection
 
 The `anta_host` setting in a validation profile controls the management IPv4 address used for ANTA connections.
-When unset, the value is inherited from the parent profile. If neither profile sets a value, `use_ansible_host` is used.
+When unset, the value is inherited from the parent profile. If neither profile sets a value, the schema default `use_ansible_host` is used.
+An explicit `anta_host: null` skips inheritance of this setting and behaves like `use_ansible_host`.
 
 ```yaml
 validation_profiles:

@@ -73,7 +73,7 @@ def test_get_device_structured_config_resolves_dns_profiles() -> None:
 def test_get_device_structured_config_resolves_anta_host_after_validation(
     parent_selector: str | UndefinedType, child_selector: str | UndefinedType | None, parent_first: bool, expected_host: str | None
 ) -> None:
-    """Preserve omitted address selectors through validation and apply the fallback after profile inheritance."""
+    """Preserve ANTA address inheritance and overrides with the schema default."""
     parent_profile = {"name": "parent"}
     child_profile = {"name": "child", "parent_profile": "parent"}
     if parent_selector is not Undefined:

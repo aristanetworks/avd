@@ -58899,7 +58899,9 @@ class EosDesigns(EosDesignsRootModel):
         Select the connection address used by the `anta_runner` role.
         When unset, inherit the value from the
         parent profile.
-        Defaults to `use_ansible_host` if no value is set after inheritance.
+        If no value is set after inheritance, use the schema default `use_ansible_host`.
+        An
+        explicit `anta_host: null` skips inheritance of this setting and behaves like `use_ansible_host`.
         `use_ansible_host` does not generate `metadata.anta_host`.
         An existing `metadata.anta_host` in the
         loaded structured configuration takes precedence over inventory addressing.
@@ -58983,7 +58985,9 @@ class EosDesigns(EosDesignsRootModel):
                        Select the connection address used by the `anta_runner` role.
                        When unset, inherit the value from the
                        parent profile.
-                       Defaults to `use_ansible_host` if no value is set after inheritance.
+                       If no value is set after inheritance, use the schema default `use_ansible_host`.
+                       An
+                       explicit `anta_host: null` skips inheritance of this setting and behaves like `use_ansible_host`.
                        `use_ansible_host` does not generate `metadata.anta_host`.
                        An existing `metadata.anta_host` in the
                        loaded structured configuration takes precedence over inventory addressing.
