@@ -7,7 +7,7 @@ from functools import cached_property
 from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_designs.schema import EosDesigns
-from pyavd._errors import AristaAvdInvalidInputsError
+from pyavd._errors import AristaAvdHostInvalidInputsError
 
 if TYPE_CHECKING:
     from . import SharedUtilsProtocol
@@ -86,7 +86,7 @@ class NodeConfigMixin(Protocol):
                         f"Found the device '{self.hostname}' under '{self.node_type_key_data.key}' but it also has 'device_profile' set. "
                         "Those two models are mutually exclusive one of them must be removed for this device."
                     )
-                raise AristaAvdInvalidInputsError(
+                raise AristaAvdHostInvalidInputsError(
                     msg,
                     host=self.hostname,
                 )
@@ -99,7 +99,7 @@ class NodeConfigMixin(Protocol):
                 f"'type' is set to '{self.type}', for which node configs should use the key '{self.node_type_key_data.key}'"
                 f"but '{self.node_type_key_data.key}' was not found."
             )
-            raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+            raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
 
         node_config = self.node_type_config.nodes.get(self.hostname, default=EosDesigns._DynamicKeys.DynamicNodeTypesItem.NodeTypes.NodesItem())
 

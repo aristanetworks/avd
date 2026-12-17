@@ -15,7 +15,7 @@ from yaml import safe_dump
 from pyavd import get_avd_facts
 from pyavd._eos_designs.schema import EosDesigns
 from pyavd._eos_designs.shared_utils import SharedUtils
-from pyavd._errors import AristaAvdInvalidInputsError
+from pyavd._errors import AristaAvdHostInvalidInputsError, AristaAvdInvalidInputsError
 from pyavd._schema.store import create_store
 from pyavd.api.pool_manager import PoolManager
 from pyavd.api.pool_manager.base_classes import FILE_HEADER, Pool
@@ -554,8 +554,14 @@ def test_retry_after_failed_preparation_discards_pending_requests() -> None:
     with _mock_node_id_pool({}):
         pool_manager = PoolManager(Path(DUMMYDIR))
 
-        with pytest.raises(AristaAvdInvalidInputsError, match="testhost1"):
-            get_avd_facts(_facts_inputs({"testhost1": 1, "testhost2": 1}), pool_manager=pool_manager)
+        inputs = _facts_inputs({"testhost1": 1, "testhost2": 1})
+        with pytest.raises(AristaAvdHostInvalidInputsError, match="testhost1") as exc_info:
+            get_avd_facts(inputs, pool_manager=pool_manager)
+
+        error = exc_info.value
+        assert str(error).count(f"for host '{error.host}'") == 1
+        assert error.message == error.args[0]
+        assert "for host" not in error.message
 
         # Neither device requests an explicit ID on retry, so the failed requests must not carry over.
         facts = get_avd_facts(_facts_inputs({"testhost1": None, "testhost2": None}), pool_manager=pool_manager)
