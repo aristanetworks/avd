@@ -129,6 +129,7 @@ class AvdDeprecationWarning(AristaAvdError, DeprecationWarning):  # noqa: N818
         *,
         removed: bool = False,
         conflict: bool = False,
+        conflict_context: str | None = None,
     ) -> None:
         messages = []
         self.path = json_path_to_string(key)
@@ -141,10 +142,10 @@ class AvdDeprecationWarning(AristaAvdError, DeprecationWarning):  # noqa: N818
             messages.append(f"The input data model '{self.path}' was removed.")
         elif conflict and new_key:
             self.new_key_path = ".".join(item for item in [json_path_to_string(key[:-1]), new_key] if item)
-            messages.append(
-                f"The input data model '{self.path}' is deprecated and cannot be used in conjunction with the new data model '{self.new_key_path}'. "
-                "This usually happens when a data model has been updated and custom structured configuration still uses the old model."
-            )
+            message = f"The input data model '{self.path}' is deprecated and cannot be used in conjunction with the new data model '{self.new_key_path}'"
+            if conflict_context:
+                message = f"{message} {conflict_context}"
+            messages.append(f"{message}.")
         else:
             messages.append(f"The input data model '{self.path}' is deprecated.")
 
@@ -208,3 +209,19 @@ class AristaAvdModelDeprecationWarning(DeprecationWarning):
     TODO: Not ideal with AvdDeprecationWarning already inheriting from AristaAvdError
           but this is our legacy we have to live with for now.
     """
+
+
+class AristaAvdFutureBehaviorWarning(FutureWarning):
+    """Warning for behavior that will change when a future-behavior knob becomes the default."""
+
+    def __init__(self, message: str, *, version: str | None = None) -> None:
+        self.message = message
+        self.version = version
+        super().__init__(message)
+
+    @property
+    def detailed_message(self) -> str:
+        """Return the warning message including the version where the configuration becomes unsupported."""
+        if self.version is None:
+            return self.message
+        return f"{self.message} This configuration will be rejected in AVD {self.version}."

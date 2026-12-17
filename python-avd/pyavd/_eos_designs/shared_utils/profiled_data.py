@@ -6,7 +6,7 @@ from __future__ import annotations
 from functools import cached_property
 from typing import TYPE_CHECKING, Protocol
 
-from pyavd._errors import AristaAvdHostInvalidInputsError
+from pyavd._errors import AristaAvdHostInvalidInputsError, AvdDeprecationWarning
 from pyavd._utils.profiles import resolve_profile
 
 if TYPE_CHECKING:
@@ -47,6 +47,37 @@ class ProfiledDataMixin(Protocol):
         Read without inserting a default empty list into the resolved DNS settings.
         """
         return self.dns_settings._get("servers") or None
+
+    @cached_property
+    def mgmt_interface_settings(self: SharedUtilsProtocol) -> EosDesigns.MgmtInterfaceSettings:
+        """Return the global OOB management interface settings with the selected profile applied."""
+        if not (profile_name := self.node_config.mgmt_interface_settings_profile):
+            return self.inputs.mgmt_interface_settings
+
+        settings = resolve_profile(
+            self.inputs.mgmt_interface_settings,
+            self.inputs.mgmt_interface_settings_profiles,
+            profile_name,
+            target_name="mgmt_interface_settings",
+        )
+
+        # The schema checks conflicts with the global settings. Check the selected profile after inheritance is resolved.
+        # TODO: Report all profile conflicts during two-stage input validation.
+        for legacy_key, settings_key in (
+            ("mgmt_interface", "interface"),
+            ("mgmt_interface_description", "description"),
+            ("mgmt_interface_vrf", "vrf"),
+            ("mgmt_vrf_routing", "vrf_routing"),
+        ):
+            if self.inputs._get(legacy_key) is not None and settings._get(settings_key) is not None:
+                raise AvdDeprecationWarning(
+                    key=[legacy_key],
+                    new_key=f"mgmt_interface_settings.{settings_key}",
+                    conflict=True,
+                    conflict_context=f"which is set via the profile '{profile_name}'",
+                )
+
+        return settings
 
     @cached_property
     def ntp_settings(self: SharedUtilsProtocol) -> EosDesigns.NtpSettings:

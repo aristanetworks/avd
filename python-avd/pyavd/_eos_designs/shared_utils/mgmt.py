@@ -27,21 +27,18 @@ class MgmtMixin(Protocol):
     @cached_property
     def mgmt_interface(self: SharedUtilsProtocol) -> str:
         """
-        mgmt_interface.
+        Resolve the OOB management interface name.
 
-        mgmt_interface is inherited from
-        Global var mgmt_interface ->
-          Platform Settings management_interface ->
-            Fabric Topology data model mgmt_interface.
-        If in Digital Twin mode, the returned value is modified to meet the requirements of the target environment:
-            ACT: Management1.
+        Use the first configured value from the node, platform settings, resolved management interface settings,
+        deprecated global `mgmt_interface`, or CloudVision topology. Default to `Management1`.
+        For ACT Digital Twin vEOS and CloudEOS nodes, always use `Management1`.
         """
         mgmt_interface = default(
             self.node_config.mgmt_interface,
-            # Notice that we actually have a default value for the next two, but the precedence order would break if we use it.
-            # TODO: Evaluate if we should remove the default values from either or both.
+            # Notice that we actually have a default value for the next three, but the precedence order would break if we use it.
+            # TODO: Evaluate if we should remove the default values from them.
             self.platform_settings._get("management_interface", None),
-            self.inputs.mgmt_interface_settings._get("interface", None),
+            self.mgmt_interface_settings._get("interface", None),
             self.inputs._get("mgmt_interface", None),
             self.cv_topology_config.mgmt_interface,
             "Management1",
@@ -63,14 +60,14 @@ class MgmtMixin(Protocol):
 
     @cached_property
     def mgmt_interface_description(self: SharedUtilsProtocol) -> str:
-        if self.inputs.mgmt_interface_settings._get_defined_attr("description"):
-            return self.inputs.mgmt_interface_settings.description
+        if self.mgmt_interface_settings._get_defined_attr("description"):
+            return self.mgmt_interface_settings.description
         return self.inputs.mgmt_interface_description
 
     @cached_property
     def mgmt_interface_vrf(self: SharedUtilsProtocol) -> str:
-        if self.inputs.mgmt_interface_settings._get_defined_attr("vrf"):
-            return self.inputs.mgmt_interface_settings.vrf
+        if self.mgmt_interface_settings._get_defined_attr("vrf"):
+            return self.mgmt_interface_settings.vrf
         return self.inputs.mgmt_interface_vrf
 
     @cached_property
@@ -83,7 +80,7 @@ class MgmtMixin(Protocol):
         if self.node_config.mgmt_ip:
             return self.node_config.mgmt_ip
 
-        if self.inputs.mgmt_interface_settings.ipv4.default_dhcp:
+        if self.mgmt_interface_settings.ipv4.default_dhcp:
             return "dhcp"
 
         # Both address helpers preserve the original value when fallback is disabled for compatibility with legacy consumers (#7728).
@@ -111,7 +108,7 @@ class MgmtMixin(Protocol):
         if self.node_config.ipv6_mgmt_ip:
             return self.node_config.ipv6_mgmt_ip
 
-        if self.inputs.mgmt_interface_settings.ipv6.default_auto_config:
+        if self.mgmt_interface_settings.ipv6.default_auto_config:
             return "auto-config"
 
         return self.node_config.ipv6_mgmt_ip
@@ -122,7 +119,7 @@ class MgmtMixin(Protocol):
         if self.node_config.mgmt_ip and not self.inputs.avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp:
             return False
 
-        return self.inputs.mgmt_interface_settings.ipv4.dhcp_accept_default_route
+        return self.mgmt_interface_settings.ipv4.dhcp_accept_default_route
 
     @cached_property
     def ipv6_mgmt_ip_auto_config_accept_default_route(self: SharedUtilsProtocol) -> bool:
@@ -130,12 +127,12 @@ class MgmtMixin(Protocol):
         if self.node_config.ipv6_mgmt_ip and not self.inputs.avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config:
             return False
 
-        return self.inputs.mgmt_interface_settings.ipv6.auto_config_accept_default_route
+        return self.mgmt_interface_settings.ipv6.auto_config_accept_default_route
 
     @cached_property
     def mgmt_vrf_routing(self: SharedUtilsProtocol) -> bool:
-        if self.inputs.mgmt_interface_settings._get_defined_attr("vrf_routing"):
-            return self.inputs.mgmt_interface_settings.vrf_routing
+        if (vrf_routing := self.mgmt_interface_settings._get("vrf_routing")) is not None:
+            return vrf_routing
         return self.inputs.mgmt_vrf_routing
 
     @cached_property

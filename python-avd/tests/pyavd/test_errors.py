@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Arista Networks, Inc.
 # Use of this source code is governed by the Apache License 2.0
 # that can be found in the LICENSE file.
+
 from __future__ import annotations
 
 import traceback
@@ -11,6 +12,7 @@ import pytest
 from pyavd._eos_designs.eos_designs_facts.get_facts import get_facts
 from pyavd._errors import (
     AristaAvdError,
+    AristaAvdFutureBehaviorWarning,
     AristaAvdHostError,
     AristaAvdHostInvalidInputsError,
     AristaAvdHostMissingVariableError,
@@ -90,6 +92,21 @@ def test_facts_invalid_inputs_preserves_host_and_exception_chain(monkeypatch: py
         assert error.__cause__ is original_cause
         assert "Original cause" in "".join(traceback.format_exception(result))
     assert error.__traceback__ is not None
+
+
+def test_future_behavior_warning_is_visible_by_default() -> None:
+    """Future-behavior warnings must target end users and remain visible under Python's default warning filters."""
+    assert issubclass(AristaAvdFutureBehaviorWarning, FutureWarning)
+    assert not issubclass(AristaAvdFutureBehaviorWarning, DeprecationWarning)
+
+
+def test_future_behavior_warning_detailed_message() -> None:
+    """The detailed message must include the future version without changing the normal warning message."""
+    warning = AristaAvdFutureBehaviorWarning("This configuration is unsupported.", version="7.0.0")
+
+    assert str(warning) == "This configuration is unsupported."
+    assert warning.version == "7.0.0"
+    assert warning.detailed_message == "This configuration is unsupported. This configuration will be rejected in AVD 7.0.0."
 
 
 @pytest.mark.parametrize("variable", [None, "", "bgp_as", "tenants[name=Tenant_A].vrfs[name=VRF_A].svis[id=10].ip_address"])

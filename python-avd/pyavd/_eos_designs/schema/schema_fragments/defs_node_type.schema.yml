@@ -1811,6 +1811,15 @@ $defs:
               Name of the DNS settings profile to apply to this device.
               The profile must be defined under `dns_settings_profiles`.
               The selected profile settings will be merged over the general `dns_settings`.
+          mgmt_interface_settings_profile:
+            documentation_options:
+              table: node-type-common-configuration
+            type: str
+            min_length: 1
+            description: |-
+              Name of the OOB management interface settings profile to apply to this device.
+              The profile must be defined under `mgmt_interface_settings_profiles`.
+              The selected profile settings will be merged over the general `mgmt_interface_settings`.
           ntp_settings_profile:
             documentation_options:
               table: node-type-common-configuration
