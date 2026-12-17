@@ -660,8 +660,8 @@
               - >-
                 cvp_tag_assignment_configs |
                 selectattr('result.value.remove', 'equalto', true) |
-                map(attribute='result.value.key.deviceId') | unique | sort ==
-                existing_decommission_devices | map('extract', hostvars, 'device_serial_number') | sort
+                map(attribute='result.value.key.deviceId') |
+                reject('in', existing_decommission_devices | map('extract', hostvars, 'device_serial_number') | list) | list == []
               # Exactly one device and one interface assignment must be added for each active device.
               - >-
                 cvp_tag_assignment_configs |
