@@ -146,7 +146,7 @@ repos:
           - 'setuptools>=82.0.1'
 
   - repo: https://github.com/pycqa/pylint
-    rev: 66f15584d893078464e0d8ceab88db0a8117e8ec  # frozen: v4.1.5
+    rev: 70b41b7a88ca64fd6d82b2617f469e19865c8fab  # frozen: v4.2.0
     hooks:
       - id: pylint # Use pylintrc file in repository
         name: Check for Linting errors on Python files outside the Ansible collection.
