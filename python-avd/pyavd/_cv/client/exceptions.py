@@ -46,7 +46,7 @@ class CVUnsupportedVersionError(CVClientException):
             else:
                 version_ranges.append(f"{min_version} through {max_version}")
         context = (
-            f"API method: '{self.method_name}'. Detected Cloudvision version: '{self.cv_version}'. Supported CloudVision versions: {', '.join(version_ranges)}."
+            f"API method: '{self.method_name}'. Detected CloudVision version: '{self.cv_version}'. Supported CloudVision versions: {', '.join(version_ranges)}."
         )
         return f"{self.message} {context}" if self.message else context
 

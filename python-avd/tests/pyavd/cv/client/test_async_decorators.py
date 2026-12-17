@@ -336,7 +336,7 @@ async def test_unsupported_version_reports_method_and_versions(method_name: str,
     assert error.supported_versions == ((min_version, "CVaaS"),)
     assert str(error) == (
         "API is not supported by CloudVision. "
-        f"API method: '{method_name}'. Detected Cloudvision version: '{cv_version}'. "
+        f"API method: '{method_name}'. Detected CloudVision version: '{cv_version}'. "
         f"Supported CloudVision versions: {min_version} or later (including CVaaS)."
     )
 

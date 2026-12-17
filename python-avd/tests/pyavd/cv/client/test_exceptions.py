@@ -29,7 +29,7 @@ def test_unsupported_version_error_rendering(supported_versions: tuple[tuple[str
     )
     expected_message = (
         "API is not supported by CloudVision. "
-        "API method: 'test_method'. Detected Cloudvision version: '2023.1.0'. "
+        "API method: 'test_method'. Detected CloudVision version: '2023.1.0'. "
         f"Supported CloudVision versions: {expected_versions}."
     )
 
@@ -63,7 +63,7 @@ def test_unsupported_version_error_custom_message(message: str) -> None:
 
     expected_message = f"{message} " if message else ""
     expected_message += (
-        "API method: 'test_method'. Detected Cloudvision version: '2023.1.0'. Supported CloudVision versions: 2025.1.0 or later (including CVaaS)."
+        "API method: 'test_method'. Detected CloudVision version: '2023.1.0'. Supported CloudVision versions: 2025.1.0 or later (including CVaaS)."
     )
 
     assert str(error) == expected_message
