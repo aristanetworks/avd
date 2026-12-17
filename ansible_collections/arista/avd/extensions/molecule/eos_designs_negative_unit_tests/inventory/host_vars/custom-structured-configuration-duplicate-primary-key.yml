@@ -1,0 +1,9 @@
+---
+custom_structured_configuration_prefix:
+  - csc_1_
+
+csc_1_ethernet_interfaces:
+  - name: Ethernet1
+    description: First entry
+  - name: Ethernet1
+    shutdown: true

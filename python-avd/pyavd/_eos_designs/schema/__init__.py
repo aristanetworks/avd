@@ -1907,6 +1907,9 @@ class EosDesigns(EosDesignsRootModel):
             "allow_recursive_profile_inheritance": {"type": bool},
             "configure_inband_mgmt_ipv6_vrf": {"type": bool},
             "configure_management_eapi_ipv4_acl_from_catalog": {"type": bool},
+            "configure_monitor_session_ipv4_acl_from_catalog": {"type": bool},
+            "configure_monitor_session_ipv6_acl_from_catalog": {"type": bool},
+            "configure_monitor_session_mac_acl_from_catalog": {"type": bool},
             "configure_snmp_settings_vrfs_ipv4_acl_from_catalog": {"type": bool},
             "consistent_uplink_vlans": {"type": bool},
             "fix_address_locking_dhcp_server_interfaces": {"type": bool},
@@ -1924,8 +1927,6 @@ class EosDesigns(EosDesignsRootModel):
             "remove_redundant_ipv4_unicast_for_peer_groups": {"type": bool},
             "sort_snmp_acls_and_local_interfaces_by_vrf": {"type": bool},
             "only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used": {"type": bool},
-            "configure_monitor_session_ipv4_acl_from_catalog": {"type": bool},
-            "configure_monitor_session_mac_acl_from_catalog": {"type": bool},
             "configure_ssh_settings_vrfs_ipv4_acl_from_catalog": {"type": bool},
         }
         opt_in_through: OptInThrough | None
@@ -1991,6 +1992,33 @@ class EosDesigns(EosDesignsRootModel):
         definitions from the catalog.
         Standard ACLs must be referenced through the standard IPv4 ACL
         setting.
+        """
+        configure_monitor_session_ipv4_acl_from_catalog: bool | None
+        """
+        Available from AVD 6.6.0.
+        When this behavior is enabled, AVD configures IPv4 ACLs referenced by
+        monitor-session IPv4 access groups from the IPv4 ACL catalog and raises an error if a referenced ACL
+        is missing.
+        Otherwise, AVD references these ACLs by name without loading or validating their
+        definitions from the catalog for the monitor session.
+        """
+        configure_monitor_session_ipv6_acl_from_catalog: bool | None
+        """
+        Available from AVD 6.6.0.
+        When this behavior is enabled, AVD configures IPv6 ACLs referenced by
+        monitor-session IPv6 access groups from the IPv6 ACL catalog and raises an error if a referenced ACL
+        is missing.
+        Otherwise, AVD references these ACLs by name without loading or validating their
+        definitions from the catalog for the monitor session.
+        """
+        configure_monitor_session_mac_acl_from_catalog: bool | None
+        """
+        Available from AVD 6.6.0.
+        When this behavior is enabled, AVD configures MAC ACLs referenced by
+        monitor-session MAC access groups from the MAC ACL catalog and raises an error if a referenced ACL
+        is missing.
+        Otherwise, AVD references these ACLs by name without loading or validating their
+        definitions from the catalog for the monitor session.
         """
         configure_snmp_settings_vrfs_ipv4_acl_from_catalog: bool | None
         """
@@ -2154,24 +2182,6 @@ class EosDesigns(EosDesignsRootModel):
         Otherwise, AVD can configure the VRF from its name alone and IPv4
         static routes without an IPv4 management address.
         """
-        configure_monitor_session_ipv4_acl_from_catalog: bool | None
-        """
-        Available from AVD 6.6.0.
-        When this behavior is enabled, AVD configures IPv4 ACLs referenced by
-        monitor-session IPv4 access groups from the IPv4 ACL catalog and raises an error if a referenced ACL
-        is missing.
-        Otherwise, AVD references these ACLs by name without loading or validating their
-        definitions from the catalog for the monitor session.
-        """
-        configure_monitor_session_mac_acl_from_catalog: bool | None
-        """
-        Available from AVD 6.6.0.
-        When this behavior is enabled, AVD configures MAC ACLs referenced by
-        monitor-session MAC access groups from the MAC ACL catalog and raises an error if a referenced ACL
-        is missing.
-        Otherwise, AVD references these ACLs by name without loading or validating their
-        definitions from the catalog for the monitor session.
-        """
         configure_ssh_settings_vrfs_ipv4_acl_from_catalog: bool | None
         """
         Available from AVD 6.6.0.
@@ -2196,6 +2206,9 @@ class EosDesigns(EosDesignsRootModel):
                 allow_recursive_profile_inheritance: bool | UndefinedType | None = Undefined,
                 configure_inband_mgmt_ipv6_vrf: bool | UndefinedType | None = Undefined,
                 configure_management_eapi_ipv4_acl_from_catalog: bool | UndefinedType | None = Undefined,
+                configure_monitor_session_ipv4_acl_from_catalog: bool | UndefinedType | None = Undefined,
+                configure_monitor_session_ipv6_acl_from_catalog: bool | UndefinedType | None = Undefined,
+                configure_monitor_session_mac_acl_from_catalog: bool | UndefinedType | None = Undefined,
                 configure_snmp_settings_vrfs_ipv4_acl_from_catalog: bool | UndefinedType | None = Undefined,
                 consistent_uplink_vlans: bool | UndefinedType | None = Undefined,
                 fix_address_locking_dhcp_server_interfaces: bool | UndefinedType | None = Undefined,
@@ -2213,8 +2226,6 @@ class EosDesigns(EosDesignsRootModel):
                 remove_redundant_ipv4_unicast_for_peer_groups: bool | UndefinedType | None = Undefined,
                 sort_snmp_acls_and_local_interfaces_by_vrf: bool | UndefinedType | None = Undefined,
                 only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used: bool | UndefinedType | None = Undefined,
-                configure_monitor_session_ipv4_acl_from_catalog: bool | UndefinedType | None = Undefined,
-                configure_monitor_session_mac_acl_from_catalog: bool | UndefinedType | None = Undefined,
                 configure_ssh_settings_vrfs_ipv4_acl_from_catalog: bool | UndefinedType | None = Undefined,
             ) -> None:
                 """
@@ -2274,6 +2285,27 @@ class EosDesigns(EosDesignsRootModel):
                        definitions from the catalog.
                        Standard ACLs must be referenced through the standard IPv4 ACL
                        setting.
+                    configure_monitor_session_ipv4_acl_from_catalog:
+                       Available from AVD 6.6.0.
+                       When this behavior is enabled, AVD configures IPv4 ACLs referenced by
+                       monitor-session IPv4 access groups from the IPv4 ACL catalog and raises an error if a referenced ACL
+                       is missing.
+                       Otherwise, AVD references these ACLs by name without loading or validating their
+                       definitions from the catalog for the monitor session.
+                    configure_monitor_session_ipv6_acl_from_catalog:
+                       Available from AVD 6.6.0.
+                       When this behavior is enabled, AVD configures IPv6 ACLs referenced by
+                       monitor-session IPv6 access groups from the IPv6 ACL catalog and raises an error if a referenced ACL
+                       is missing.
+                       Otherwise, AVD references these ACLs by name without loading or validating their
+                       definitions from the catalog for the monitor session.
+                    configure_monitor_session_mac_acl_from_catalog:
+                       Available from AVD 6.6.0.
+                       When this behavior is enabled, AVD configures MAC ACLs referenced by
+                       monitor-session MAC access groups from the MAC ACL catalog and raises an error if a referenced ACL
+                       is missing.
+                       Otherwise, AVD references these ACLs by name without loading or validating their
+                       definitions from the catalog for the monitor session.
                     configure_snmp_settings_vrfs_ipv4_acl_from_catalog:
                        Available from AVD 6.6.0.
                        When this behavior is enabled, AVD configures extended IPv4 ACLs
@@ -2402,20 +2434,6 @@ class EosDesigns(EosDesignsRootModel):
                        the other route prerequisites.
                        Otherwise, AVD can configure the VRF from its name alone and IPv4
                        static routes without an IPv4 management address.
-                    configure_monitor_session_ipv4_acl_from_catalog:
-                       Available from AVD 6.6.0.
-                       When this behavior is enabled, AVD configures IPv4 ACLs referenced by
-                       monitor-session IPv4 access groups from the IPv4 ACL catalog and raises an error if a referenced ACL
-                       is missing.
-                       Otherwise, AVD references these ACLs by name without loading or validating their
-                       definitions from the catalog for the monitor session.
-                    configure_monitor_session_mac_acl_from_catalog:
-                       Available from AVD 6.6.0.
-                       When this behavior is enabled, AVD configures MAC ACLs referenced by
-                       monitor-session MAC access groups from the MAC ACL catalog and raises an error if a referenced ACL
-                       is missing.
-                       Otherwise, AVD references these ACLs by name without loading or validating their
-                       definitions from the catalog for the monitor session.
                     configure_ssh_settings_vrfs_ipv4_acl_from_catalog:
                        Available from AVD 6.6.0.
                        When this behavior is enabled, AVD configures extended IPv4 ACLs
@@ -4858,6 +4876,9 @@ class EosDesigns(EosDesignsRootModel):
                         When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                         of type `ip` configure the referenced ACL from `ipv4_acls`.
                         When
+                        `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                        type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                        When
                         `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
                         `mac` configure the referenced ACL from `mac_acls`.
                         """
@@ -4884,6 +4905,9 @@ class EosDesigns(EosDesignsRootModel):
                                     type:
                                        When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                        of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                       When
+                                       `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                       type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                        When
                                        `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
                                        `mac` configure the referenced ACL from `mac_acls`.
@@ -4934,6 +4958,9 @@ class EosDesigns(EosDesignsRootModel):
                         When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                         of type `ip` configure the referenced ACL from `ipv4_acls`.
                         When
+                        `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                        type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                        When
                         `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
                         `mac` configure the referenced ACL from `mac_acls`.
                         """
@@ -4953,6 +4980,9 @@ class EosDesigns(EosDesignsRootModel):
                                     type:
                                        When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                        of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                       When
+                                       `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                       type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                        When
                                        `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
                                        `mac` configure the referenced ACL from `mac_acls`.
@@ -13534,6 +13564,7 @@ class EosDesigns(EosDesignsRootModel):
             "aaa_settings_profile": {"type": str},
             "cv_settings_profile": {"type": str},
             "dns_settings_profile": {"type": str},
+            "mgmt_interface_settings_profile": {"type": str},
             "ntp_settings_profile": {"type": str},
         }
         name: str
@@ -14566,6 +14597,14 @@ class EosDesigns(EosDesignsRootModel):
         The selected profile settings will be merged over the general
         `dns_settings`.
         """
+        mgmt_interface_settings_profile: str | None
+        """
+        Name of the OOB management interface settings profile to apply to this device.
+        The profile must be
+        defined under `mgmt_interface_settings_profiles`.
+        The selected profile settings will be merged over
+        the general `mgmt_interface_settings`.
+        """
         ntp_settings_profile: str | None
         """
         Name of the NTP settings profile to apply to this device.
@@ -14715,6 +14754,7 @@ class EosDesigns(EosDesignsRootModel):
                 aaa_settings_profile: str | UndefinedType | None = Undefined,
                 cv_settings_profile: str | UndefinedType | None = Undefined,
                 dns_settings_profile: str | UndefinedType | None = Undefined,
+                mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                 ntp_settings_profile: str | UndefinedType | None = Undefined,
             ) -> None:
                 """
@@ -15459,6 +15499,12 @@ class EosDesigns(EosDesignsRootModel):
                        `dns_settings_profiles`.
                        The selected profile settings will be merged over the general
                        `dns_settings`.
+                    mgmt_interface_settings_profile:
+                       Name of the OOB management interface settings profile to apply to this device.
+                       The profile must be
+                       defined under `mgmt_interface_settings_profiles`.
+                       The selected profile settings will be merged over
+                       the general `mgmt_interface_settings`.
                     ntp_settings_profile:
                        Name of the NTP settings profile to apply to this device.
                        The profile must be defined under
@@ -19440,6 +19486,7 @@ class EosDesigns(EosDesignsRootModel):
             "aaa_settings_profile": {"type": str},
             "cv_settings_profile": {"type": str},
             "dns_settings_profile": {"type": str},
+            "mgmt_interface_settings_profile": {"type": str},
             "ntp_settings_profile": {"type": str},
         }
         name: str
@@ -20481,6 +20528,14 @@ class EosDesigns(EosDesignsRootModel):
         The selected profile settings will be merged over the general
         `dns_settings`.
         """
+        mgmt_interface_settings_profile: str | None
+        """
+        Name of the OOB management interface settings profile to apply to this device.
+        The profile must be
+        defined under `mgmt_interface_settings_profiles`.
+        The selected profile settings will be merged over
+        the general `mgmt_interface_settings`.
+        """
         ntp_settings_profile: str | None
         """
         Name of the NTP settings profile to apply to this device.
@@ -20631,6 +20686,7 @@ class EosDesigns(EosDesignsRootModel):
                 aaa_settings_profile: str | UndefinedType | None = Undefined,
                 cv_settings_profile: str | UndefinedType | None = Undefined,
                 dns_settings_profile: str | UndefinedType | None = Undefined,
+                mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                 ntp_settings_profile: str | UndefinedType | None = Undefined,
             ) -> None:
                 """
@@ -21382,6 +21438,12 @@ class EosDesigns(EosDesignsRootModel):
                        `dns_settings_profiles`.
                        The selected profile settings will be merged over the general
                        `dns_settings`.
+                    mgmt_interface_settings_profile:
+                       Name of the OOB management interface settings profile to apply to this device.
+                       The profile must be
+                       defined under `mgmt_interface_settings_profiles`.
+                       The selected profile settings will be merged over
+                       the general `mgmt_interface_settings`.
                     ntp_settings_profile:
                        Name of the NTP settings profile to apply to this device.
                        The profile must be defined under
@@ -31131,6 +31193,285 @@ class EosDesigns(EosDesignsRootModel):
 
                 """
 
+    class MgmtInterfaceSettingsProfilesItem(AvdModel):
+        """Subclass of AvdModel."""
+
+        Shutdown: TypeAlias = Literal["true", "false", "auto"]
+
+        class Lldp(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"transmit": {"type": bool}, "receive": {"type": bool}, "ztp_vlan": {"type": int}}
+            transmit: bool | None
+            """Enable LLDP transmission on the management interface."""
+            receive: bool | None
+            """Enable LLDP reception on the management interface."""
+            ztp_vlan: int | None
+            """VLAN ID advertised via LLDP for Zero Touch Provisioning (ZTP)."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    transmit: bool | UndefinedType | None = Undefined,
+                    receive: bool | UndefinedType | None = Undefined,
+                    ztp_vlan: int | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    Lldp.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        transmit: Enable LLDP transmission on the management interface.
+                        receive: Enable LLDP reception on the management interface.
+                        ztp_vlan: VLAN ID advertised via LLDP for Zero Touch Provisioning (ZTP).
+
+                    """
+
+        class Ipv4(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"default_dhcp": {"type": bool, "default": False}, "dhcp_accept_default_route": {"type": bool, "default": True}}
+            default_dhcp: bool
+            """
+            Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when the node's
+            `mgmt_ip` is unset.
+            An explicit node `mgmt_ip`, including `dhcp`, takes precedence.
+
+            Default value: `False`
+            """
+            dhcp_accept_default_route: bool
+            """
+            Accept the default route learned through DHCP.
+            When node `mgmt_ip` is set to `dhcp`, this also
+            requires `avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true`.
+            That requirement does
+            not apply when DHCP is enabled through `default_dhcp`.
+            When default-route acceptance is enabled,
+            `mgmt_gateway` and `mgmt_destination_networks` are ignored.
+
+            Default value: `True`
+            """
+
+            if TYPE_CHECKING:
+
+                def __init__(self, *, default_dhcp: bool | UndefinedType = Undefined, dhcp_accept_default_route: bool | UndefinedType = Undefined) -> None:
+                    """
+                    Ipv4.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        default_dhcp:
+                           Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when the node's
+                           `mgmt_ip` is unset.
+                           An explicit node `mgmt_ip`, including `dhcp`, takes precedence.
+                        dhcp_accept_default_route:
+                           Accept the default route learned through DHCP.
+                           When node `mgmt_ip` is set to `dhcp`, this also
+                           requires `avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true`.
+                           That requirement does
+                           not apply when DHCP is enabled through `default_dhcp`.
+                           When default-route acceptance is enabled,
+                           `mgmt_gateway` and `mgmt_destination_networks` are ignored.
+
+                    """
+
+        class Ipv6(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {
+                "default_auto_config": {"type": bool, "default": False},
+                "auto_config_accept_default_route": {"type": bool, "default": True},
+            }
+            default_auto_config: bool
+            """
+            Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when the node's
+            `ipv6_mgmt_ip` is unset.
+            An explicit node `ipv6_mgmt_ip`, including `auto-config`, takes precedence.
+
+            Default value: `False`
+            """
+            auto_config_accept_default_route: bool
+            """
+            Accept the default route and honor route preferences from Router Advertisements when using SLAAC.
+            When node `ipv6_mgmt_ip` is set to `auto-config`, this also requires
+            `avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true`.
+            That requirement
+            does not apply when IPv6 autoconfiguration (SLAAC) is enabled through `default_auto_config`.
+            When
+            default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks` are
+            ignored.
+
+            Default value: `True`
+            """
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self, *, default_auto_config: bool | UndefinedType = Undefined, auto_config_accept_default_route: bool | UndefinedType = Undefined
+                ) -> None:
+                    """
+                    Ipv6.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        default_auto_config:
+                           Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when the node's
+                           `ipv6_mgmt_ip` is unset.
+                           An explicit node `ipv6_mgmt_ip`, including `auto-config`, takes precedence.
+                        auto_config_accept_default_route:
+                           Accept the default route and honor route preferences from Router Advertisements when using SLAAC.
+                           When node `ipv6_mgmt_ip` is set to `auto-config`, this also requires
+                           `avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true`.
+                           That requirement
+                           does not apply when IPv6 autoconfiguration (SLAAC) is enabled through `default_auto_config`.
+                           When
+                           default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks` are
+                           ignored.
+
+                    """
+
+        _fields: ClassVar[dict] = {
+            "profile": {"type": str},
+            "parent_profile": {"type": str},
+            "description": {"type": str, "default": "OOB_MANAGEMENT"},
+            "vrf": {"type": str, "default": "MGMT"},
+            "vrf_routing": {"type": bool, "default": False},
+            "interface": {"type": str, "default": "Management1"},
+            "shutdown": {"type": str, "default": "false"},
+            "lldp": {"type": Lldp},
+            "ipv4": {"type": Ipv4},
+            "ipv6": {"type": Ipv6},
+        }
+        profile: str
+        """Management interface settings profile name."""
+        parent_profile: str | None
+        """
+        Inherit settings from a parent profile defined under `mgmt_interface_settings_profiles`.
+        The
+        settings from this profile override settings inherited from the parent profile.
+        """
+        description: str
+        """
+        Interface description configured on the management interface.
+
+        Default value: `"OOB_MANAGEMENT"`
+        """
+        vrf: str
+        """
+        VRF name used for the management interface.
+
+        Default value: `"MGMT"`
+        """
+        vrf_routing: bool
+        """
+        Enable IP routing in the management VRF.
+
+        Default value: `False`
+        """
+        interface: str
+        """
+        Name of the management interface (e.g. Management0, Management1).
+
+        Default value: `"Management1"`
+        """
+        shutdown: Shutdown
+        """
+        Control the management interface shutdown state.
+        - "true": Always shut down the interface, even when
+        management addressing is configured.
+        - "false": Configure "no shutdown" when management addressing
+        is configured; otherwise, generate no interface configuration.
+        - "auto": Configure "no shutdown"
+        when management addressing is configured; otherwise, shut down the interface.
+        Management addressing
+        includes a static IPv4 or IPv6 address, DHCP, or IPv6 autoconfiguration (SLAAC).
+        When shutting down
+        an interface without management addressing, only its name and shutdown state are configured.
+
+        Default value: `"false"`
+        """
+        lldp: Lldp
+        """
+        LLDP settings for the management interface.
+
+        Subclass of AvdModel.
+        """
+        ipv4: Ipv4
+        """Subclass of AvdModel."""
+        ipv6: Ipv6
+        """Subclass of AvdModel."""
+
+        if TYPE_CHECKING:
+
+            def __init__(
+                self,
+                *,
+                profile: str | UndefinedType = Undefined,
+                parent_profile: str | UndefinedType | None = Undefined,
+                description: str | UndefinedType = Undefined,
+                vrf: str | UndefinedType = Undefined,
+                vrf_routing: bool | UndefinedType = Undefined,
+                interface: str | UndefinedType = Undefined,
+                shutdown: Shutdown | UndefinedType = Undefined,
+                lldp: Lldp | UndefinedType = Undefined,
+                ipv4: Ipv4 | UndefinedType = Undefined,
+                ipv6: Ipv6 | UndefinedType = Undefined,
+            ) -> None:
+                """
+                MgmtInterfaceSettingsProfilesItem.
+
+
+                Subclass of AvdModel.
+
+                Args:
+                    profile: Management interface settings profile name.
+                    parent_profile:
+                       Inherit settings from a parent profile defined under `mgmt_interface_settings_profiles`.
+                       The
+                       settings from this profile override settings inherited from the parent profile.
+                    description: Interface description configured on the management interface.
+                    vrf: VRF name used for the management interface.
+                    vrf_routing: Enable IP routing in the management VRF.
+                    interface: Name of the management interface (e.g. Management0, Management1).
+                    shutdown:
+                       Control the management interface shutdown state.
+                       - "true": Always shut down the interface, even when
+                       management addressing is configured.
+                       - "false": Configure "no shutdown" when management addressing
+                       is configured; otherwise, generate no interface configuration.
+                       - "auto": Configure "no shutdown"
+                       when management addressing is configured; otherwise, shut down the interface.
+                       Management addressing
+                       includes a static IPv4 or IPv6 address, DHCP, or IPv6 autoconfiguration (SLAAC).
+                       When shutting down
+                       an interface without management addressing, only its name and shutdown state are configured.
+                    lldp:
+                       LLDP settings for the management interface.
+
+                       Subclass of AvdModel.
+                    ipv4: Subclass of AvdModel.
+                    ipv6: Subclass of AvdModel.
+
+                """
+
+    class MgmtInterfaceSettingsProfiles(AvdIndexedList[str, MgmtInterfaceSettingsProfilesItem]):
+        """
+        Subclass of AvdIndexedList with `MgmtInterfaceSettingsProfilesItem` items. Primary key is `profile`
+        (`str`).
+        """
+
+        _primary_key: ClassVar[str] = "profile"
+
+    MgmtInterfaceSettingsProfiles._item_type = MgmtInterfaceSettingsProfilesItem
+
     class MlagIbgpPeeringVrfs(AvdModel):
         """Subclass of AvdModel."""
 
@@ -32337,6 +32678,9 @@ class EosDesigns(EosDesignsRootModel):
                     When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                     of type `ip` configure the referenced ACL from `ipv4_acls`.
                     When
+                    `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                    type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                    When
                     `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
                     `mac` configure the referenced ACL from `mac_acls`.
                     """
@@ -32363,6 +32707,9 @@ class EosDesigns(EosDesignsRootModel):
                                 type:
                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                   When
+                                   `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                   type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                    When
                                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
                                    `mac` configure the referenced ACL from `mac_acls`.
@@ -32413,6 +32760,9 @@ class EosDesigns(EosDesignsRootModel):
                     When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                     of type `ip` configure the referenced ACL from `ipv4_acls`.
                     When
+                    `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                    type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                    When
                     `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
                     `mac` configure the referenced ACL from `mac_acls`.
                     """
@@ -32432,6 +32782,9 @@ class EosDesigns(EosDesignsRootModel):
                                 type:
                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                   When
+                                   `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                   type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                    When
                                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
                                    `mac` configure the referenced ACL from `mac_acls`.
@@ -39560,6 +39913,9 @@ class EosDesigns(EosDesignsRootModel):
                             When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                             of type `ip` configure the referenced ACL from `ipv4_acls`.
                             When
+                            `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                            type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                            When
                             `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
                             `mac` configure the referenced ACL from `mac_acls`.
                             """
@@ -39586,6 +39942,9 @@ class EosDesigns(EosDesignsRootModel):
                                         type:
                                            When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                            of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                           When
+                                           `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                           type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                            When
                                            `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
                                            `mac` configure the referenced ACL from `mac_acls`.
@@ -39636,6 +39995,9 @@ class EosDesigns(EosDesignsRootModel):
                             When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                             of type `ip` configure the referenced ACL from `ipv4_acls`.
                             When
+                            `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                            type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                            When
                             `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
                             `mac` configure the referenced ACL from `mac_acls`.
                             """
@@ -39655,6 +40017,9 @@ class EosDesigns(EosDesignsRootModel):
                                         type:
                                            When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                            of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                           When
+                                           `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                           type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                            When
                                            `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
                                            `mac` configure the referenced ACL from `mac_acls`.
@@ -52277,6 +52642,9 @@ class EosDesigns(EosDesignsRootModel):
                     When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                     of type `ip` configure the referenced ACL from `ipv4_acls`.
                     When
+                    `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                    type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                    When
                     `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
                     `mac` configure the referenced ACL from `mac_acls`.
                     """
@@ -52303,6 +52671,9 @@ class EosDesigns(EosDesignsRootModel):
                                 type:
                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                   When
+                                   `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                   type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                    When
                                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
                                    `mac` configure the referenced ACL from `mac_acls`.
@@ -52353,6 +52724,9 @@ class EosDesigns(EosDesignsRootModel):
                     When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                     of type `ip` configure the referenced ACL from `ipv4_acls`.
                     When
+                    `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                    type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                    When
                     `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
                     `mac` configure the referenced ACL from `mac_acls`.
                     """
@@ -52372,6 +52746,9 @@ class EosDesigns(EosDesignsRootModel):
                                 type:
                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                   When
+                                   `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                   type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                    When
                                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
                                    `mac` configure the referenced ACL from `mac_acls`.
@@ -64697,6 +65074,7 @@ class EosDesigns(EosDesignsRootModel):
                         "aaa_settings_profile": {"type": str},
                         "cv_settings_profile": {"type": str},
                         "dns_settings_profile": {"type": str},
+                        "mgmt_interface_settings_profile": {"type": str},
                         "ntp_settings_profile": {"type": str},
                     }
                     id: int | None
@@ -65704,6 +66082,14 @@ class EosDesigns(EosDesignsRootModel):
                     The selected profile settings will be merged over the general
                     `dns_settings`.
                     """
+                    mgmt_interface_settings_profile: str | None
+                    """
+                    Name of the OOB management interface settings profile to apply to this device.
+                    The profile must be
+                    defined under `mgmt_interface_settings_profiles`.
+                    The selected profile settings will be merged over
+                    the general `mgmt_interface_settings`.
+                    """
                     ntp_settings_profile: str | None
                     """
                     Name of the NTP settings profile to apply to this device.
@@ -65850,6 +66236,7 @@ class EosDesigns(EosDesignsRootModel):
                             aaa_settings_profile: str | UndefinedType | None = Undefined,
                             cv_settings_profile: str | UndefinedType | None = Undefined,
                             dns_settings_profile: str | UndefinedType | None = Undefined,
+                            mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                             ntp_settings_profile: str | UndefinedType | None = Undefined,
                         ) -> None:
                             """
@@ -66576,6 +66963,12 @@ class EosDesigns(EosDesignsRootModel):
                                    `dns_settings_profiles`.
                                    The selected profile settings will be merged over the general
                                    `dns_settings`.
+                                mgmt_interface_settings_profile:
+                                   Name of the OOB management interface settings profile to apply to this device.
+                                   The profile must be
+                                   defined under `mgmt_interface_settings_profiles`.
+                                   The selected profile settings will be merged over
+                                   the general `mgmt_interface_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -70582,6 +70975,7 @@ class EosDesigns(EosDesignsRootModel):
                             "aaa_settings_profile": {"type": str},
                             "cv_settings_profile": {"type": str},
                             "dns_settings_profile": {"type": str},
+                            "mgmt_interface_settings_profile": {"type": str},
                             "ntp_settings_profile": {"type": str},
                         }
                         name: str
@@ -71599,6 +71993,14 @@ class EosDesigns(EosDesignsRootModel):
                         The selected profile settings will be merged over the general
                         `dns_settings`.
                         """
+                        mgmt_interface_settings_profile: str | None
+                        """
+                        Name of the OOB management interface settings profile to apply to this device.
+                        The profile must be
+                        defined under `mgmt_interface_settings_profiles`.
+                        The selected profile settings will be merged over
+                        the general `mgmt_interface_settings`.
+                        """
                         ntp_settings_profile: str | None
                         """
                         Name of the NTP settings profile to apply to this device.
@@ -71747,6 +72149,7 @@ class EosDesigns(EosDesignsRootModel):
                                 aaa_settings_profile: str | UndefinedType | None = Undefined,
                                 cv_settings_profile: str | UndefinedType | None = Undefined,
                                 dns_settings_profile: str | UndefinedType | None = Undefined,
+                                mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                                 ntp_settings_profile: str | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
@@ -72480,6 +72883,12 @@ class EosDesigns(EosDesignsRootModel):
                                        `dns_settings_profiles`.
                                        The selected profile settings will be merged over the general
                                        `dns_settings`.
+                                    mgmt_interface_settings_profile:
+                                       Name of the OOB management interface settings profile to apply to this device.
+                                       The profile must be
+                                       defined under `mgmt_interface_settings_profiles`.
+                                       The selected profile settings will be merged over
+                                       the general `mgmt_interface_settings`.
                                     ntp_settings_profile:
                                        Name of the NTP settings profile to apply to this device.
                                        The profile must be defined under
@@ -76402,6 +76811,7 @@ class EosDesigns(EosDesignsRootModel):
                         "aaa_settings_profile": {"type": str},
                         "cv_settings_profile": {"type": str},
                         "dns_settings_profile": {"type": str},
+                        "mgmt_interface_settings_profile": {"type": str},
                         "ntp_settings_profile": {"type": str},
                     }
                     group: str
@@ -77422,6 +77832,14 @@ class EosDesigns(EosDesignsRootModel):
                     The selected profile settings will be merged over the general
                     `dns_settings`.
                     """
+                    mgmt_interface_settings_profile: str | None
+                    """
+                    Name of the OOB management interface settings profile to apply to this device.
+                    The profile must be
+                    defined under `mgmt_interface_settings_profiles`.
+                    The selected profile settings will be merged over
+                    the general `mgmt_interface_settings`.
+                    """
                     ntp_settings_profile: str | None
                     """
                     Name of the NTP settings profile to apply to this device.
@@ -77570,6 +77988,7 @@ class EosDesigns(EosDesignsRootModel):
                             aaa_settings_profile: str | UndefinedType | None = Undefined,
                             cv_settings_profile: str | UndefinedType | None = Undefined,
                             dns_settings_profile: str | UndefinedType | None = Undefined,
+                            mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                             ntp_settings_profile: str | UndefinedType | None = Undefined,
                         ) -> None:
                             """
@@ -78305,6 +78724,12 @@ class EosDesigns(EosDesignsRootModel):
                                    `dns_settings_profiles`.
                                    The selected profile settings will be merged over the general
                                    `dns_settings`.
+                                mgmt_interface_settings_profile:
+                                   Name of the OOB management interface settings profile to apply to this device.
+                                   The profile must be
+                                   defined under `mgmt_interface_settings_profiles`.
+                                   The selected profile settings will be merged over
+                                   the general `mgmt_interface_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -82302,6 +82727,7 @@ class EosDesigns(EosDesignsRootModel):
                         "aaa_settings_profile": {"type": str},
                         "cv_settings_profile": {"type": str},
                         "dns_settings_profile": {"type": str},
+                        "mgmt_interface_settings_profile": {"type": str},
                         "ntp_settings_profile": {"type": str},
                     }
                     name: str
@@ -83319,6 +83745,14 @@ class EosDesigns(EosDesignsRootModel):
                     The selected profile settings will be merged over the general
                     `dns_settings`.
                     """
+                    mgmt_interface_settings_profile: str | None
+                    """
+                    Name of the OOB management interface settings profile to apply to this device.
+                    The profile must be
+                    defined under `mgmt_interface_settings_profiles`.
+                    The selected profile settings will be merged over
+                    the general `mgmt_interface_settings`.
+                    """
                     ntp_settings_profile: str | None
                     """
                     Name of the NTP settings profile to apply to this device.
@@ -83467,6 +83901,7 @@ class EosDesigns(EosDesignsRootModel):
                             aaa_settings_profile: str | UndefinedType | None = Undefined,
                             cv_settings_profile: str | UndefinedType | None = Undefined,
                             dns_settings_profile: str | UndefinedType | None = Undefined,
+                            mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                             ntp_settings_profile: str | UndefinedType | None = Undefined,
                         ) -> None:
                             """
@@ -84200,6 +84635,12 @@ class EosDesigns(EosDesignsRootModel):
                                    `dns_settings_profiles`.
                                    The selected profile settings will be merged over the general
                                    `dns_settings`.
+                                mgmt_interface_settings_profile:
+                                   Name of the OOB management interface settings profile to apply to this device.
+                                   The profile must be
+                                   defined under `mgmt_interface_settings_profiles`.
+                                   The selected profile settings will be merged over
+                                   the general `mgmt_interface_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -85675,6 +86116,9 @@ class EosDesigns(EosDesignsRootModel):
                                 When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                 of type `ip` configure the referenced ACL from `ipv4_acls`.
                                 When
+                                `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                                When
                                 `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
                                 `mac` configure the referenced ACL from `mac_acls`.
                                 """
@@ -85701,6 +86145,9 @@ class EosDesigns(EosDesignsRootModel):
                                             type:
                                                When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                                of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                               When
+                                               `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                               type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                                When
                                                `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
                                                `mac` configure the referenced ACL from `mac_acls`.
@@ -85751,6 +86198,9 @@ class EosDesigns(EosDesignsRootModel):
                                 When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                 of type `ip` configure the referenced ACL from `ipv4_acls`.
                                 When
+                                `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                                When
                                 `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
                                 `mac` configure the referenced ACL from `mac_acls`.
                                 """
@@ -85770,6 +86220,9 @@ class EosDesigns(EosDesignsRootModel):
                                             type:
                                                When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                                of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                               When
+                                               `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                               type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                                When
                                                `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
                                                `mac` configure the referenced ACL from `mac_acls`.
@@ -88123,6 +88576,9 @@ class EosDesigns(EosDesignsRootModel):
                                 When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                 of type `ip` configure the referenced ACL from `ipv4_acls`.
                                 When
+                                `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                                When
                                 `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
                                 `mac` configure the referenced ACL from `mac_acls`.
                                 """
@@ -88149,6 +88605,9 @@ class EosDesigns(EosDesignsRootModel):
                                             type:
                                                When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                                of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                               When
+                                               `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                               type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                                When
                                                `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
                                                `mac` configure the referenced ACL from `mac_acls`.
@@ -88199,6 +88658,9 @@ class EosDesigns(EosDesignsRootModel):
                                 When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                 of type `ip` configure the referenced ACL from `ipv4_acls`.
                                 When
+                                `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                                When
                                 `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
                                 `mac` configure the referenced ACL from `mac_acls`.
                                 """
@@ -88218,6 +88680,9 @@ class EosDesigns(EosDesignsRootModel):
                                             type:
                                                When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                                of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                               When
+                                               `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                               type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                                When
                                                `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
                                                `mac` configure the referenced ACL from `mac_acls`.
@@ -95197,6 +95662,9 @@ class EosDesigns(EosDesignsRootModel):
                                     When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                     of type `ip` configure the referenced ACL from `ipv4_acls`.
                                     When
+                                    `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                    type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                                    When
                                     `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
                                     `mac` configure the referenced ACL from `mac_acls`.
                                     """
@@ -95223,6 +95691,9 @@ class EosDesigns(EosDesignsRootModel):
                                                 type:
                                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                                   When
+                                                   `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                                   type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                                    When
                                                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
                                                    `mac` configure the referenced ACL from `mac_acls`.
@@ -95273,6 +95744,9 @@ class EosDesigns(EosDesignsRootModel):
                                     When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                     of type `ip` configure the referenced ACL from `ipv4_acls`.
                                     When
+                                    `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                    type `ipv6` configure the referenced ACL from `ipv6_acls`.
+                                    When
                                     `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
                                     `mac` configure the referenced ACL from `mac_acls`.
                                     """
@@ -95294,6 +95768,9 @@ class EosDesigns(EosDesignsRootModel):
                                                 type:
                                                    When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled, access groups
                                                    of type `ip` configure the referenced ACL from `ipv4_acls`.
+                                                   When
+                                                   `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled, access groups of
+                                                   type `ipv6` configure the referenced ACL from `ipv6_acls`.
                                                    When
                                                    `avd_design_future.configure_monitor_session_mac_acl_from_catalog` is enabled, access groups of type
                                                    `mac` configure the referenced ACL from `mac_acls`.
@@ -104678,6 +105155,7 @@ class EosDesigns(EosDesignsRootModel):
                         "aaa_settings_profile": {"type": str},
                         "cv_settings_profile": {"type": str},
                         "dns_settings_profile": {"type": str},
+                        "mgmt_interface_settings_profile": {"type": str},
                         "ntp_settings_profile": {"type": str},
                     }
                     id: int | None
@@ -105685,6 +106163,14 @@ class EosDesigns(EosDesignsRootModel):
                     The selected profile settings will be merged over the general
                     `dns_settings`.
                     """
+                    mgmt_interface_settings_profile: str | None
+                    """
+                    Name of the OOB management interface settings profile to apply to this device.
+                    The profile must be
+                    defined under `mgmt_interface_settings_profiles`.
+                    The selected profile settings will be merged over
+                    the general `mgmt_interface_settings`.
+                    """
                     ntp_settings_profile: str | None
                     """
                     Name of the NTP settings profile to apply to this device.
@@ -105831,6 +106317,7 @@ class EosDesigns(EosDesignsRootModel):
                             aaa_settings_profile: str | UndefinedType | None = Undefined,
                             cv_settings_profile: str | UndefinedType | None = Undefined,
                             dns_settings_profile: str | UndefinedType | None = Undefined,
+                            mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                             ntp_settings_profile: str | UndefinedType | None = Undefined,
                         ) -> None:
                             """
@@ -106557,6 +107044,12 @@ class EosDesigns(EosDesignsRootModel):
                                    `dns_settings_profiles`.
                                    The selected profile settings will be merged over the general
                                    `dns_settings`.
+                                mgmt_interface_settings_profile:
+                                   Name of the OOB management interface settings profile to apply to this device.
+                                   The profile must be
+                                   defined under `mgmt_interface_settings_profiles`.
+                                   The selected profile settings will be merged over
+                                   the general `mgmt_interface_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -110563,6 +111056,7 @@ class EosDesigns(EosDesignsRootModel):
                             "aaa_settings_profile": {"type": str},
                             "cv_settings_profile": {"type": str},
                             "dns_settings_profile": {"type": str},
+                            "mgmt_interface_settings_profile": {"type": str},
                             "ntp_settings_profile": {"type": str},
                         }
                         name: str
@@ -111580,6 +112074,14 @@ class EosDesigns(EosDesignsRootModel):
                         The selected profile settings will be merged over the general
                         `dns_settings`.
                         """
+                        mgmt_interface_settings_profile: str | None
+                        """
+                        Name of the OOB management interface settings profile to apply to this device.
+                        The profile must be
+                        defined under `mgmt_interface_settings_profiles`.
+                        The selected profile settings will be merged over
+                        the general `mgmt_interface_settings`.
+                        """
                         ntp_settings_profile: str | None
                         """
                         Name of the NTP settings profile to apply to this device.
@@ -111728,6 +112230,7 @@ class EosDesigns(EosDesignsRootModel):
                                 aaa_settings_profile: str | UndefinedType | None = Undefined,
                                 cv_settings_profile: str | UndefinedType | None = Undefined,
                                 dns_settings_profile: str | UndefinedType | None = Undefined,
+                                mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                                 ntp_settings_profile: str | UndefinedType | None = Undefined,
                             ) -> None:
                                 """
@@ -112461,6 +112964,12 @@ class EosDesigns(EosDesignsRootModel):
                                        `dns_settings_profiles`.
                                        The selected profile settings will be merged over the general
                                        `dns_settings`.
+                                    mgmt_interface_settings_profile:
+                                       Name of the OOB management interface settings profile to apply to this device.
+                                       The profile must be
+                                       defined under `mgmt_interface_settings_profiles`.
+                                       The selected profile settings will be merged over
+                                       the general `mgmt_interface_settings`.
                                     ntp_settings_profile:
                                        Name of the NTP settings profile to apply to this device.
                                        The profile must be defined under
@@ -116383,6 +116892,7 @@ class EosDesigns(EosDesignsRootModel):
                         "aaa_settings_profile": {"type": str},
                         "cv_settings_profile": {"type": str},
                         "dns_settings_profile": {"type": str},
+                        "mgmt_interface_settings_profile": {"type": str},
                         "ntp_settings_profile": {"type": str},
                     }
                     group: str
@@ -117403,6 +117913,14 @@ class EosDesigns(EosDesignsRootModel):
                     The selected profile settings will be merged over the general
                     `dns_settings`.
                     """
+                    mgmt_interface_settings_profile: str | None
+                    """
+                    Name of the OOB management interface settings profile to apply to this device.
+                    The profile must be
+                    defined under `mgmt_interface_settings_profiles`.
+                    The selected profile settings will be merged over
+                    the general `mgmt_interface_settings`.
+                    """
                     ntp_settings_profile: str | None
                     """
                     Name of the NTP settings profile to apply to this device.
@@ -117551,6 +118069,7 @@ class EosDesigns(EosDesignsRootModel):
                             aaa_settings_profile: str | UndefinedType | None = Undefined,
                             cv_settings_profile: str | UndefinedType | None = Undefined,
                             dns_settings_profile: str | UndefinedType | None = Undefined,
+                            mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                             ntp_settings_profile: str | UndefinedType | None = Undefined,
                         ) -> None:
                             """
@@ -118286,6 +118805,12 @@ class EosDesigns(EosDesignsRootModel):
                                    `dns_settings_profiles`.
                                    The selected profile settings will be merged over the general
                                    `dns_settings`.
+                                mgmt_interface_settings_profile:
+                                   Name of the OOB management interface settings profile to apply to this device.
+                                   The profile must be
+                                   defined under `mgmt_interface_settings_profiles`.
+                                   The selected profile settings will be merged over
+                                   the general `mgmt_interface_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -122283,6 +122808,7 @@ class EosDesigns(EosDesignsRootModel):
                         "aaa_settings_profile": {"type": str},
                         "cv_settings_profile": {"type": str},
                         "dns_settings_profile": {"type": str},
+                        "mgmt_interface_settings_profile": {"type": str},
                         "ntp_settings_profile": {"type": str},
                     }
                     name: str
@@ -123300,6 +123826,14 @@ class EosDesigns(EosDesignsRootModel):
                     The selected profile settings will be merged over the general
                     `dns_settings`.
                     """
+                    mgmt_interface_settings_profile: str | None
+                    """
+                    Name of the OOB management interface settings profile to apply to this device.
+                    The profile must be
+                    defined under `mgmt_interface_settings_profiles`.
+                    The selected profile settings will be merged over
+                    the general `mgmt_interface_settings`.
+                    """
                     ntp_settings_profile: str | None
                     """
                     Name of the NTP settings profile to apply to this device.
@@ -123448,6 +123982,7 @@ class EosDesigns(EosDesignsRootModel):
                             aaa_settings_profile: str | UndefinedType | None = Undefined,
                             cv_settings_profile: str | UndefinedType | None = Undefined,
                             dns_settings_profile: str | UndefinedType | None = Undefined,
+                            mgmt_interface_settings_profile: str | UndefinedType | None = Undefined,
                             ntp_settings_profile: str | UndefinedType | None = Undefined,
                         ) -> None:
                             """
@@ -124181,6 +124716,12 @@ class EosDesigns(EosDesignsRootModel):
                                    `dns_settings_profiles`.
                                    The selected profile settings will be merged over the general
                                    `dns_settings`.
+                                mgmt_interface_settings_profile:
+                                   Name of the OOB management interface settings profile to apply to this device.
+                                   The profile must be
+                                   defined under `mgmt_interface_settings_profiles`.
+                                   The selected profile settings will be merged over
+                                   the general `mgmt_interface_settings`.
                                 ntp_settings_profile:
                                    Name of the NTP settings profile to apply to this device.
                                    The profile must be defined under
@@ -124485,6 +125026,7 @@ class EosDesigns(EosDesignsRootModel):
         "mgmt_interface": {"type": str, "default": "Management1"},
         "mgmt_interface_description": {"type": str, "default": "OOB_MANAGEMENT"},
         "mgmt_interface_settings": {"type": MgmtInterfaceSettings},
+        "mgmt_interface_settings_profiles": {"type": MgmtInterfaceSettingsProfiles},
         "mgmt_interface_vrf": {"type": str, "default": "MGMT"},
         "mgmt_vrf_routing": {"type": bool, "default": False},
         "mlag_bgp_peer_description": {"type": str, "default": "{mlag_peer}_{peer_interface}"},
@@ -126751,38 +127293,41 @@ class EosDesigns(EosDesignsRootModel):
     `l3_interfaces` and `l3_port_channels`,
     or using `dot1x.authentication_failure.allow_access_list`
     under connected endpoints, network ports, and port profiles.
-    They will only be configured on devices
-    where they are in use.
+    Monitor sessions can also reference
+    these access-lists via `source_settings.access_group` or `session_settings.access_group` when
+    `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled and the access-group
+    `type` is `ipv6`.
+    Field substitution is not supported for `monitor_sessions` references.
+    They will
+    only be configured on devices where they are in use.
 
-    The substitution is useful when assigning the same access-list on multiple
-    interfaces where certain fields require unique values.
-    When using substitution, the interface name
-    will be appended to the ACL name.
+    The substitution is useful when assigning the
+    same access-list on multiple interfaces where certain fields require unique values.
+    When using
+    substitution, the interface name will be appended to the ACL name.
 
-    The "interface_ipv6" substitution field is resolved per interface
-    type:
-    - For SVIs: resolved from `ipv6_address`. If not set, the first entry of
-    `ipv6_address_virtuals` is used as a fallback.
-    - For L3 interfaces and L3 port-channels: resolved
-    from the first entry of `ipv6_addresses`.
-    If the required field is not set, the substitution will
-    fail with an error.
+    The "interface_ipv6"
+    substitution field is resolved per interface type:
+    - For SVIs: resolved from `ipv6_address`. If not
+    set, the first entry of `ipv6_address_virtuals` is used as a fallback.
+    - For L3 interfaces and L3
+    port-channels: resolved from the first entry of `ipv6_addresses`.
+    If the required field is not set,
+    the substitution will fail with an error.
 
-    The "peer_ipv6" substitution field is resolved per interface type:
-    - For SVIs:
-    not supported. Substitution will fail with an error if used.
-    - For network services L3 interfaces
-    and L3 port-channels: not supported. Substitution will fail with an error if used.
-    - For node type
-    L3 interfaces and L3 port-channels: resolved from `peer_ipv6`.
-    If `peer_ipv6` is not set on the
-    interface, the substitution will fail with an error.
+    The "peer_ipv6" substitution field is resolved per
+    interface type:
+    - For SVIs: not supported. Substitution will fail with an error if used.
+    - For
+    network services L3 interfaces and L3 port-channels: not supported. Substitution will fail with an
+    error if used.
+    - For node type L3 interfaces and L3 port-channels: resolved from `peer_ipv6`.
+    If
+    `peer_ipv6` is not set on the interface, the substitution will fail with an error.
 
-    Note: The "interface_ip" token is deprecated
-    and will be removed in AVD 7.0.0. Use "interface_ipv6" instead.
-
-    Subclass of AvdIndexedList with
-    `Ipv6AclsItem` items. Primary key is `name` (`str`).
+    Note: The
+    "interface_ip" token is deprecated and will be removed in AVD 7.0.0. Use "interface_ipv6" instead.
+    Subclass of AvdIndexedList with `Ipv6AclsItem` items. Primary key is `name` (`str`).
     """
     ipv6_mgmt_destination_networks: Ipv6MgmtDestinationNetworks
     """
@@ -126952,6 +127497,14 @@ class EosDesigns(EosDesignsRootModel):
     variables where applicable.
 
     Subclass of AvdModel.
+    """
+    mgmt_interface_settings_profiles: MgmtInterfaceSettingsProfiles
+    """
+    OOB management interface settings profiles selected with `mgmt_interface_settings_profile`.
+    Profiles
+    inherit unset settings from their parent profile and the general `mgmt_interface_settings`.
+    Subclass of AvdIndexedList with `MgmtInterfaceSettingsProfilesItem` items. Primary key is `profile`
+    (`str`).
     """
     mgmt_interface_vrf: str
     """
@@ -128119,6 +128672,7 @@ class EosDesigns(EosDesignsRootModel):
             mgmt_interface: str | UndefinedType = Undefined,
             mgmt_interface_description: str | UndefinedType = Undefined,
             mgmt_interface_settings: MgmtInterfaceSettings | UndefinedType = Undefined,
+            mgmt_interface_settings_profiles: MgmtInterfaceSettingsProfiles | UndefinedType = Undefined,
             mgmt_interface_vrf: str | UndefinedType = Undefined,
             mgmt_vrf_routing: bool | UndefinedType = Undefined,
             mlag_bgp_peer_description: str | UndefinedType = Undefined,
@@ -129083,38 +129637,41 @@ class EosDesigns(EosDesignsRootModel):
                    `l3_interfaces` and `l3_port_channels`,
                    or using `dot1x.authentication_failure.allow_access_list`
                    under connected endpoints, network ports, and port profiles.
-                   They will only be configured on devices
-                   where they are in use.
+                   Monitor sessions can also reference
+                   these access-lists via `source_settings.access_group` or `session_settings.access_group` when
+                   `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled and the access-group
+                   `type` is `ipv6`.
+                   Field substitution is not supported for `monitor_sessions` references.
+                   They will
+                   only be configured on devices where they are in use.
 
-                   The substitution is useful when assigning the same access-list on multiple
-                   interfaces where certain fields require unique values.
-                   When using substitution, the interface name
-                   will be appended to the ACL name.
+                   The substitution is useful when assigning the
+                   same access-list on multiple interfaces where certain fields require unique values.
+                   When using
+                   substitution, the interface name will be appended to the ACL name.
 
-                   The "interface_ipv6" substitution field is resolved per interface
-                   type:
-                   - For SVIs: resolved from `ipv6_address`. If not set, the first entry of
-                   `ipv6_address_virtuals` is used as a fallback.
-                   - For L3 interfaces and L3 port-channels: resolved
-                   from the first entry of `ipv6_addresses`.
-                   If the required field is not set, the substitution will
-                   fail with an error.
+                   The "interface_ipv6"
+                   substitution field is resolved per interface type:
+                   - For SVIs: resolved from `ipv6_address`. If not
+                   set, the first entry of `ipv6_address_virtuals` is used as a fallback.
+                   - For L3 interfaces and L3
+                   port-channels: resolved from the first entry of `ipv6_addresses`.
+                   If the required field is not set,
+                   the substitution will fail with an error.
 
-                   The "peer_ipv6" substitution field is resolved per interface type:
-                   - For SVIs:
-                   not supported. Substitution will fail with an error if used.
-                   - For network services L3 interfaces
-                   and L3 port-channels: not supported. Substitution will fail with an error if used.
-                   - For node type
-                   L3 interfaces and L3 port-channels: resolved from `peer_ipv6`.
-                   If `peer_ipv6` is not set on the
-                   interface, the substitution will fail with an error.
+                   The "peer_ipv6" substitution field is resolved per
+                   interface type:
+                   - For SVIs: not supported. Substitution will fail with an error if used.
+                   - For
+                   network services L3 interfaces and L3 port-channels: not supported. Substitution will fail with an
+                   error if used.
+                   - For node type L3 interfaces and L3 port-channels: resolved from `peer_ipv6`.
+                   If
+                   `peer_ipv6` is not set on the interface, the substitution will fail with an error.
 
-                   Note: The "interface_ip" token is deprecated
-                   and will be removed in AVD 7.0.0. Use "interface_ipv6" instead.
-
-                   Subclass of AvdIndexedList with
-                   `Ipv6AclsItem` items. Primary key is `name` (`str`).
+                   Note: The
+                   "interface_ip" token is deprecated and will be removed in AVD 7.0.0. Use "interface_ipv6" instead.
+                   Subclass of AvdIndexedList with `Ipv6AclsItem` items. Primary key is `name` (`str`).
                 ipv6_mgmt_destination_networks:
                    List of IPv6 prefixes to configure as static routes towards the OOB IPv6 Management interface
                    gateway.
@@ -129225,6 +129782,12 @@ class EosDesigns(EosDesignsRootModel):
                    variables where applicable.
 
                    Subclass of AvdModel.
+                mgmt_interface_settings_profiles:
+                   OOB management interface settings profiles selected with `mgmt_interface_settings_profile`.
+                   Profiles
+                   inherit unset settings from their parent profile and the general `mgmt_interface_settings`.
+                   Subclass of AvdIndexedList with `MgmtInterfaceSettingsProfilesItem` items. Primary key is `profile`
+                   (`str`).
                 mgmt_interface_vrf: OOB Management VRF.
                 mgmt_vrf_routing: Configure IP routing for the OOB Management VRF.
                 mlag_bgp_peer_description:

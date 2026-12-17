@@ -57,17 +57,26 @@ class AristaAvdHostInvalidInputsError(AristaAvdInvalidInputsError, AristaAvdHost
 
 class AristaAvdMissingVariableError(AristaAvdError):
     variable: str | None
-    host: str | None
 
-    def __init__(self, variable: str | None = None, host: str | None = None) -> None:
-        """Fact host message is used only if host is set as well."""
+    def __init__(self, variable: str | None = None) -> None:
+        super().__init__(self._init_variable(variable))
+
+    def _init_variable(self, variable: str | None) -> str:
+        """Store the missing variable and build its diagnostic."""
         self.variable = variable
-        self.host = host
-        host_msg = f" for host '{host}'" if host else ""
-        message = f"'{variable}' is required but was not found{host_msg}."
-        super().__init__(message)
-        # This constructor already includes a nonempty host in its diagnostic.
-        self._host_context_added = bool(host)
+        return f"'{variable}' is required but was not found."
+
+    def as_host_error(self, hostname: str) -> AristaAvdHostMissingVariableError:
+        """Rebuild this error with a hostname, preserving the missing variable."""
+        if isinstance(self, AristaAvdHostMissingVariableError):
+            return self
+        return AristaAvdHostMissingVariableError(self.variable, host=hostname)
+
+
+class AristaAvdHostMissingVariableError(AristaAvdMissingVariableError, AristaAvdHostError):
+    def __init__(self, variable: str | None = None, *, host: str) -> None:  # pylint: disable=super-init-not-called
+        message = self._init_variable(variable)
+        AristaAvdHostError.__init__(self, message, host=host)
 
 
 class AristaAvdWarning(UserWarning):
@@ -120,6 +129,7 @@ class AvdDeprecationWarning(AristaAvdError, DeprecationWarning):  # noqa: N818
         *,
         removed: bool = False,
         conflict: bool = False,
+        conflict_context: str | None = None,
     ) -> None:
         messages = []
         self.path = json_path_to_string(key)
@@ -132,10 +142,10 @@ class AvdDeprecationWarning(AristaAvdError, DeprecationWarning):  # noqa: N818
             messages.append(f"The input data model '{self.path}' was removed.")
         elif conflict and new_key:
             self.new_key_path = ".".join(item for item in [json_path_to_string(key[:-1]), new_key] if item)
-            messages.append(
-                f"The input data model '{self.path}' is deprecated and cannot be used in conjunction with the new data model '{self.new_key_path}'. "
-                "This usually happens when a data model has been updated and custom structured configuration still uses the old model."
-            )
+            message = f"The input data model '{self.path}' is deprecated and cannot be used in conjunction with the new data model '{self.new_key_path}'"
+            if conflict_context:
+                message = f"{message} {conflict_context}"
+            messages.append(f"{message}.")
         else:
             messages.append(f"The input data model '{self.path}' is deprecated.")
 
@@ -199,3 +209,19 @@ class AristaAvdModelDeprecationWarning(DeprecationWarning):
     TODO: Not ideal with AvdDeprecationWarning already inheriting from AristaAvdError
           but this is our legacy we have to live with for now.
     """
+
+
+class AristaAvdFutureBehaviorWarning(FutureWarning):
+    """Warning for behavior that will change when a future-behavior knob becomes the default."""
+
+    def __init__(self, message: str, *, version: str | None = None) -> None:
+        self.message = message
+        self.version = version
+        super().__init__(message)
+
+    @property
+    def detailed_message(self) -> str:
+        """Return the warning message including the version where the configuration becomes unsupported."""
+        if self.version is None:
+            return self.message
+        return f"{self.message} This configuration will be rejected in AVD {self.version}."
