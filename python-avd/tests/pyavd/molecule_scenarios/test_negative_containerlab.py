@@ -11,7 +11,7 @@ import pytest
 
 from pyavd import get_fabric_documentation
 from pyavd._eos_designs.structured_config.metadata.digital_twin import DigitalTwinMixin
-from pyavd._errors import AristaAvdError
+from pyavd._errors import AristaAvdInvalidInputsError
 from tests.models import MoleculeScenario
 
 
@@ -34,7 +34,7 @@ def test_negative_containerlab_fabric_documentation(molecule_scenario: MoleculeS
                 structured_config.setdefault("metadata", {}).setdefault("digital_twin", {})["environment"] = "containerlab"
             molecule_avd_facts = {host.name: molecule_scenario.avd_facts[host.name] for host in fabric_inputs.values()}
 
-            with pytest.raises(AristaAvdError, match=re.escape(molecule_host.hostvars["expected_error_message"])) as exc_info:
+            with pytest.raises(AristaAvdInvalidInputsError, match=re.escape(molecule_host.hostvars["expected_error_message"])) as exc_info:
                 get_fabric_documentation(
                     avd_facts=molecule_avd_facts,
                     structured_configs=molecule_structured_configs,
