@@ -3,6 +3,8 @@ aaa_root:
 config_end: true
 enable_password:
   disabled: true
+eos_config_future:
+  opt_in_through: 6.6.0
 ethernet_interfaces:
 - name: Ethernet3
   description: P2P_p1_Ethernet3
@@ -190,12 +192,6 @@ router_bgp:
     metadata:
       peer: rr2
     description: rr2_Loopback0
-  address_family_ipv4:
-    peer_groups:
-    - name: MPLS-OVERLAY-PEERS
-      activate: false
-    - name: RR-OVERLAY-PEERS
-      activate: false
   address_family_vpn_ipv4:
     peer_groups:
     - name: MPLS-OVERLAY-PEERS
