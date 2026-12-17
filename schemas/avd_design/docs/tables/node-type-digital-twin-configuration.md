@@ -20,7 +20,7 @@
     | [<samp>&nbsp;&nbsp;node_groups</samp>](## "<node_type_keys.key>.node_groups") | List, items: Dictionary |  |  |  | Define variables related to all nodes part of this group. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;group</samp>](## "<node_type_keys.key>.node_groups.[].group") | String | Required, Unique |  |  | The Node Group Name is used for MLAG domain unless set with 'mlag_domain_id'.<br>The Node Group Name is also used for peer description on downstream switches' uplinks.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;nodes</samp>](## "<node_type_keys.key>.node_groups.[].nodes") | List, items: Dictionary |  |  |  | Define variables per node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;name</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].name") | String | Required, Unique |  |  | The Node Name is used as "hostname". |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;name</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].name") | String | Required, Unique |  | Min Length: 1 | The Node Name is used as "hostname". |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;digital_twin</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].digital_twin") | Dictionary |  |  |  | PREVIEW: This option is marked as "preview", meaning the data models or generated configuration can change at any time.<br>Set the OS version, management IP address, and management gateway for the digital twin of the associated node(s). |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;act_os_version</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].digital_twin.act_os_version") | String |  |  |  | Desired ACT Digital Twin OS version.<br>Overrides global `digital_twin.fabric.act_os_version` flag. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].digital_twin.mgmt_ip") | String |  |  | Format: cidr | Desired management interface IPv4 address for the Digital Twin.<br>In ACT Digital Twin mode, this address is used in the ACT topology.<br>When IPv4 management addressing is configured for production, this address is also used for the generated OOB management interface. |
@@ -38,7 +38,7 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;system_mac_address</samp>](## "<node_type_keys.key>.node_groups.[].digital_twin.system_mac_address") | String |  |  | Min Length: 1 | System MAC address or AVD string formatter template for this ACT Digital Twin device.<br>Overrides the global `digital_twin.fabric.system_mac_address_template` for this device.<br>When set, the rendered value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the device metadata, and provided as the system MAC address in the ACT topology.<br>Supports the same AVD string formatter template syntax, variables, MAC address formats, and normalization as `digital_twin.fabric.system_mac_address_template`.<br>The rendered value must be a unicast MAC address in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal digit). The all-zero address is reserved and not accepted by EOS.<br>Regardless of the input format, the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.<br>The rendered value should be unique across all devices in the fabric. AVD does not enforce uniqueness automatically.<br>Applies only to `veos` and `cloudeos` node types. Ignored for all other ACT node types.<br>Ignored when `digital_twin.environment` is `containerlab`. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ztp</samp>](## "<node_type_keys.key>.node_groups.[].digital_twin.ztp") | Boolean |  |  |  | Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.<br>Supported Digital Twin environments:<br>- `act`: Applies only to `veos` and `cloudeos` node types. Ignored for all other node types.<br>Overrides global `digital_twin.fabric.ztp` when defined. |
     | [<samp>&nbsp;&nbsp;nodes</samp>](## "<node_type_keys.key>.nodes") | List, items: Dictionary |  |  |  | Define variables per node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;name</samp>](## "<node_type_keys.key>.nodes.[].name") | String | Required, Unique |  |  | The Node Name is used as "hostname". |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;name</samp>](## "<node_type_keys.key>.nodes.[].name") | String | Required, Unique |  | Min Length: 1 | The Node Name is used as "hostname". |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;digital_twin</samp>](## "<node_type_keys.key>.nodes.[].digital_twin") | Dictionary |  |  |  | PREVIEW: This option is marked as "preview", meaning the data models or generated configuration can change at any time.<br>Set the OS version, management IP address, and management gateway for the digital twin of the associated node(s). |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;act_os_version</samp>](## "<node_type_keys.key>.nodes.[].digital_twin.act_os_version") | String |  |  |  | Desired ACT Digital Twin OS version.<br>Overrides global `digital_twin.fabric.act_os_version` flag. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip</samp>](## "<node_type_keys.key>.nodes.[].digital_twin.mgmt_ip") | String |  |  | Format: cidr | Desired management interface IPv4 address for the Digital Twin.<br>In ACT Digital Twin mode, this address is used in the ACT topology.<br>When IPv4 management addressing is configured for production, this address is also used for the generated OOB management interface. |
@@ -58,7 +58,7 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;system_mac_address</samp>](## "device_profiles.[].digital_twin.system_mac_address") | String |  |  | Min Length: 1 | System MAC address or AVD string formatter template for this ACT Digital Twin device.<br>Overrides the global `digital_twin.fabric.system_mac_address_template` for this device.<br>When set, the rendered value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the device metadata, and provided as the system MAC address in the ACT topology.<br>Supports the same AVD string formatter template syntax, variables, MAC address formats, and normalization as `digital_twin.fabric.system_mac_address_template`.<br>The rendered value must be a unicast MAC address in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal digit). The all-zero address is reserved and not accepted by EOS.<br>Regardless of the input format, the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.<br>The rendered value should be unique across all devices in the fabric. AVD does not enforce uniqueness automatically.<br>Applies only to `veos` and `cloudeos` node types. Ignored for all other ACT node types.<br>Ignored when `digital_twin.environment` is `containerlab`. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ztp</samp>](## "device_profiles.[].digital_twin.ztp") | Boolean |  |  |  | Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.<br>Supported Digital Twin environments:<br>- `act`: Applies only to `veos` and `cloudeos` node types. Ignored for all other node types.<br>Overrides global `digital_twin.fabric.ztp` when defined. |
     | [<samp>devices</samp>](## "devices") | List, items: Dictionary |  |  |  | PREVIEW - This datamodel is still under development and may change or get removed at any time. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;name</samp>](## "devices.[].name") | String | Required, Unique |  |  | The Node Name is used as "hostname". |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;name</samp>](## "devices.[].name") | String | Required, Unique |  | Min Length: 1 | The Node Name is used as "hostname". |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;digital_twin</samp>](## "devices.[].digital_twin") | Dictionary |  |  |  | PREVIEW: This option is marked as "preview", meaning the data models or generated configuration can change at any time.<br>Set the OS version, management IP address, and management gateway for the digital twin of the associated node(s). |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;act_os_version</samp>](## "devices.[].digital_twin.act_os_version") | String |  |  |  | Desired ACT Digital Twin OS version.<br>Overrides global `digital_twin.fabric.act_os_version` flag. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip</samp>](## "devices.[].digital_twin.mgmt_ip") | String |  |  | Format: cidr | Desired management interface IPv4 address for the Digital Twin.<br>In ACT Digital Twin mode, this address is used in the ACT topology.<br>When IPv4 management addressing is configured for production, this address is also used for the generated OOB management interface. |
@@ -136,7 +136,7 @@
           nodes:
 
               # The Node Name is used as "hostname".
-            - name: <str; required; unique>
+            - name: <str; length >=1; required; unique>
 
               # PREVIEW: This option is marked as "preview", meaning the data models or generated configuration can change at any time.
               # Set the OS version, management IP address, and management gateway for the digital twin of the associated node(s).
@@ -240,7 +240,7 @@
       nodes:
 
           # The Node Name is used as "hostname".
-        - name: <str; required; unique>
+        - name: <str; length >=1; required; unique>
 
           # PREVIEW: This option is marked as "preview", meaning the data models or generated configuration can change at any time.
           # Set the OS version, management IP address, and management gateway for the digital twin of the associated node(s).
@@ -350,7 +350,7 @@
     devices:
 
         # The Node Name is used as "hostname".
-        name: <str; required; unique>
+        name: <str; length >=1; required; unique>
 
         # PREVIEW: This option is marked as "preview", meaning the data models or generated configuration can change at any time.
         # Set the OS version, management IP address, and management gateway for the digital twin of the associated node(s).
