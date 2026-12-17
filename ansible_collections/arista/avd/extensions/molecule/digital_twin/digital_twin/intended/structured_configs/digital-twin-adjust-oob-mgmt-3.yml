@@ -11,7 +11,7 @@ management_api_http:
   enable_vrfs:
   - name: INBAND_MGMT
 metadata:
-  anta_host: 192.168.10.3
+  anta_host: 192.168.1.3
   is_deployed: true
   platform: vEOS-lab
   fabric_name: DIGITAL_TWIN

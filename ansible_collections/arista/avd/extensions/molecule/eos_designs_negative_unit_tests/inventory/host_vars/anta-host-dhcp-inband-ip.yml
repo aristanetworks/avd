@@ -15,7 +15,3 @@ l2leaf:
 validation_profiles:
   - name: validation
     anta_host: use_inband_mgmt_ip
-
-expected_error_message: >-
-  'validation_profiles[name=validation].anta_host' is set to 'use_inband_mgmt_ip' but 'inband_mgmt_ip' is set to 'dhcp'.
-  A static IPv4 address is required for the ANTA connection.

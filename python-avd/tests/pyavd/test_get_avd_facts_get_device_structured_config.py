@@ -10,6 +10,7 @@ Covering API input variants and validation behavior not already handled in e2e-t
 import pytest
 
 from pyavd import get_avd_facts, get_device_structured_config, validate_inputs
+from pyavd._errors import AristaAvdHostInvalidInputsError
 from pyavd.api.schemas import AVDDesign
 
 INPUTS = {
@@ -93,5 +94,56 @@ def test_get_device_structured_config_resolves_anta_host_after_validation(
 
     facts = get_avd_facts({"testhost1": model})
     structured_config = get_device_structured_config("testhost1", model, facts)
+
+    assert structured_config.metadata.anta_host == expected_host
+
+
+@pytest.mark.parametrize(
+    ("environment", "selector", "management_method", "expected_host"),
+    [
+        pytest.param("act", "use_mgmt_ip", "oob", "198.51.100.10", id="act-oob-override"),
+        pytest.param("act", "use_inband_mgmt_ip", "inband", "192.0.2.20", id="act-inband-ignores-twin-ip"),
+        pytest.param("act", "use_default_mgmt_method_ip", "oob", "198.51.100.10", id="act-default-oob-override"),
+        pytest.param("act", "use_default_mgmt_method_ip", "inband", "192.0.2.20", id="act-default-inband-ignores-twin-ip"),
+        pytest.param("containerlab", "use_mgmt_ip", "oob", "192.0.2.10", id="containerlab-oob-ignores-twin-ip"),
+        pytest.param("containerlab", "use_inband_mgmt_ip", "inband", "192.0.2.20", id="containerlab-inband-ignores-twin-ip"),
+        pytest.param("act", "use_default_mgmt_method_ip", "none", None, id="act-no-default-management-method"),
+        pytest.param("containerlab", "use_default_mgmt_method_ip", "none", None, id="containerlab-no-default-management-method"),
+    ],
+)
+def test_get_device_structured_config_preserves_anta_host_management_source(
+    environment: str, selector: str, management_method: str, expected_host: str | None
+) -> None:
+    """Apply ACT management overrides only when selecting an out-of-band address."""
+    inputs = {
+        "fabric_name": "FABRIC",
+        "default_mgmt_method": management_method,
+        "management_eapi": {"enabled": False},
+        "digital_twin": {"environment": environment, "fabric": {}},
+        "devices": [
+            {
+                "name": "testhost1",
+                "type": "l2leaf",
+                "id": 1,
+                "platform": "vEOS-lab",
+                "mgmt_ip": "192.0.2.10/24",
+                "inband_mgmt_ip": "192.0.2.20/24",
+                "digital_twin": {"mgmt_ip": "198.51.100.10/24"},
+                "validation_profile": "management",
+            }
+        ],
+        "validation_profiles": [{"name": "management", "anta_host": selector}],
+    }
+    validated = validate_inputs(inputs)
+    assert validated.validation_result.violations == []
+    assert validated.validated_data is not None
+    facts = get_avd_facts({"testhost1": validated.validated_data}, digital_twin=True)
+
+    if management_method == "none":
+        with pytest.raises(AristaAvdHostInvalidInputsError, match="'default_mgmt_method' is set to 'none'"):
+            get_device_structured_config("testhost1", validated.validated_data, facts, digital_twin=True)
+        return
+
+    structured_config = get_device_structured_config("testhost1", validated.validated_data, facts, digital_twin=True)
 
     assert structured_config.metadata.anta_host == expected_host

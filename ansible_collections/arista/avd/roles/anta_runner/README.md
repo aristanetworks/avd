@@ -508,9 +508,10 @@ l3leaf:
 | `use_inband_mgmt_ip` | Uses the explicit `inband_mgmt_ip` or an address calculated from `inband_mgmt_subnet`, node ID, and subnet offset. |
 | `use_default_mgmt_method_ip` | Uses the out-of-band or in-band address according to `default_mgmt_method` (`oob` or `inband`). |
 
-For IP-based options, an explicit node `digital_twin.mgmt_ip` takes precedence when `avd_digital_twin_mode: true` and `digital_twin.environment: act`.
+For out-of-band selection (`use_mgmt_ip` or `use_default_mgmt_method_ip` with `default_mgmt_method: oob`), an explicit node `digital_twin.mgmt_ip` takes precedence when `avd_digital_twin_mode: true` and `digital_twin.environment: act`.
 In the example above, production rendering selects `192.0.2.10` and ACT Digital Twin rendering selects `198.51.100.10`.
-Otherwise, the selected regular management address is used. Containerlab ignores `digital_twin.mgmt_ip`.
+In-band selection uses the regular in-band management address in all environments. Containerlab ignores `digital_twin.mgmt_ip`.
+The selected address must be reachable from the Ansible control node.
 
 For ACT deployments reached through an external address that differs from `digital_twin.mgmt_ip`, select `use_ansible_host` and configure the reachable address in the inventory.
 
@@ -525,7 +526,7 @@ metadata:
 The connection address precedence is `metadata.anta_host` -> `ansible_host` -> `inventory_hostname`. Device names in reports remain the inventory names.
 
 IP-based options require a static IPv4 address. Missing addresses, DHCP, and invalid IPv4 addresses or prefixes raise an error during configuration generation.
-For `use_default_mgmt_method_ip`, `default_mgmt_method: none` raises an error unless an explicit ACT Digital Twin management IP override applies.
+For `use_default_mgmt_method_ip`, `default_mgmt_method: none` raises an error.
 
 Generate the production or Digital Twin structured configurations from the same inventory and set `structured_dir` to the corresponding directory. See [Directory Configuration](#directory-configuration) for details.
 

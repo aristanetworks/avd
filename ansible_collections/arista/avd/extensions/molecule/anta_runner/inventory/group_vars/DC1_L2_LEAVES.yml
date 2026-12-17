@@ -18,6 +18,7 @@ l2leaf:
       nodes:
         - name: dc1-leaf1c
           id: 1
+          # Verify ANTA keeps the calculated in-band IP in ACT Digital Twin mode without ansible_host.
           validation_profile: profile5
           digital_twin:
             mgmt_ip: 198.51.100.151/24

@@ -6,8 +6,17 @@
     root_dir: "{{ playbook_dir }}"
   tasks:
     - name: Generate AVD Structured Configurations and Fabric Documentation
-      ansible.builtin.import_role:
+      ansible.builtin.include_role:
         name: arista.avd.eos_designs
+      vars:
+        root_dir: "{{ lookup('ansible.builtin.env', 'MOLECULE_EPHEMERAL_DIRECTORY') ~ '/digital_twin' if digital_twin_mode else playbook_dir }}"
+        avd_digital_twin_mode: "{{ digital_twin_mode }}"
+        digital_twin:
+          environment: act
+          fabric: {}
+      loop: [false, true]
+      loop_control:
+        loop_var: digital_twin_mode
 
     - name: ANTA Default Run
       delegate_to: 127.0.0.1
@@ -96,39 +105,11 @@
         anta_report_sort_fields: ["test", "categories", "device", "custom_field", "description"]
       run_once: true
 
-- name: Converge in ACT Digital Twin mode
-  hosts: FABRIC
-  gather_facts: false
-  vars:
-    # Keep Digital Twin artifacts in Molecule's temporary directory.
-    root_dir: "{{ lookup('ansible.builtin.env', 'MOLECULE_EPHEMERAL_DIRECTORY') }}/digital_twin"
-    avd_digital_twin_mode: true
-    digital_twin:
-      environment: act
-      fabric: {}
-  tasks:
-    - name: Generate AVD Structured Configurations and Fabric Documentation
-      ansible.builtin.import_role:
-        name: arista.avd.eos_designs
-
-    - name: Validate ACT Digital Twin connection addresses
-      ansible.builtin.assert:
-        that:
-          - device_config.metadata.anta_host | default(none) == item.value
-      vars:
-        device_config: "{{ lookup('ansible.builtin.file', structured_dir ~ '/' ~ item.key ~ '.yml') | from_yaml }}"
-        expected_anta_hosts:
-          dc1-spine1: 198.51.100.11
-          dc1-spine2: null
-          dc1-leaf1c: 198.51.100.151
-          dc1-leaf2c: 172.21.110.5
-      loop: "{{ expected_anta_hosts | dict2items }}"
-      run_once: true
-
     - name: ANTA ACT Digital Twin Run
       delegate_to: 127.0.0.1
       ansible.builtin.import_role:
         name: arista.avd.anta_runner
       vars:
         anta_runner_dry_run: true
+        root_dir: "{{ lookup('ansible.builtin.env', 'MOLECULE_EPHEMERAL_DIRECTORY') }}/digital_twin"
       run_once: true

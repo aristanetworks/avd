@@ -13,6 +13,7 @@ from pyavd._eos_designs.structured_config.structured_config_generator import (
     structured_config_contributor,
 )
 from pyavd._errors import AristaAvdHostInvalidInputsError
+from pyavd._utils.default import default
 
 from .cv_pathfinder import CvPathfinderMixin
 from .cv_tags import CvTagsMixin
@@ -63,19 +64,20 @@ class AvdStructuredConfigMetadataProtocol(CvTagsMixin, CvPathfinderMixin, Digita
 
     def _set_anta_host(self, validation_profile: EosDesigns.ValidationProfilesItem) -> None:
         """Set the ANTA connection IPv4 address from the selected management address."""
-        anta_host = validation_profile.anta_host
-        if anta_host in (None, "use_ansible_host"):
+        anta_host = default(validation_profile.anta_host, "use_ansible_host")
+        if anta_host == "use_ansible_host":
             return
 
         context = f"validation_profiles[name={validation_profile.name}].anta_host"
         node_config = self.shared_utils.node_config
         management_method = self.inputs.default_mgmt_method if anta_host == "use_default_mgmt_method_ip" else None
-        if self.shared_utils.is_act_digital_twin and node_config.digital_twin.mgmt_ip is not None:
-            ip_prefix = node_config.digital_twin.mgmt_ip
-            address_source = "digital_twin.mgmt_ip"
-        elif anta_host == "use_mgmt_ip" or management_method == "oob":
-            ip_prefix = self.shared_utils.oob_mgmt_ip
-            address_source = "mgmt_ip"
+        if anta_host == "use_mgmt_ip" or management_method == "oob":
+            if self.shared_utils.is_act_digital_twin and node_config.digital_twin.mgmt_ip is not None:
+                ip_prefix = node_config.digital_twin.mgmt_ip
+                address_source = "digital_twin.mgmt_ip"
+            else:
+                ip_prefix = self.shared_utils.oob_mgmt_ip
+                address_source = "mgmt_ip"
         elif anta_host == "use_inband_mgmt_ip" or management_method == "inband":
             ip_prefix = self.shared_utils.inband_mgmt_ip
             address_source = "inband_mgmt_ip"

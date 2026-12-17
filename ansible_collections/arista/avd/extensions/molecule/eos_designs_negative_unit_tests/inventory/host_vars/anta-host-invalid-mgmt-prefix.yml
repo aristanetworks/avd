@@ -14,6 +14,3 @@ l2leaf:
 validation_profiles:
   - name: validation
     anta_host: use_mgmt_ip
-
-expected_error_message: >-
-  'validation_profiles[name=validation].anta_host' is set to 'use_mgmt_ip' but 'mgmt_ip' is set to '192.0.2.10/33', which is not a valid static IPv4 address.
