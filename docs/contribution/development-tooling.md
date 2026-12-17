@@ -339,11 +339,12 @@ CI tests Python 3.11, 3.12, 3.13 and 3.14, using coverage on Python 3.12.
 
 ### Coverage
 
-Use the prepared environment to run pytest under coverage. You can append test paths and pytest options to the `coverage run -m pytest` command.
+Use the prepared environment to run the PyAVD tests under coverage. To focus on specific tests, narrow the path or add pytest options.
+Run the coverage plugin tests separately because they manage their own coverage sessions.
 
 ```shell
 uv run --no-project python -m coverage erase
-uv run --no-project python -m coverage run -m pytest
+uv run --no-project python -m coverage run -m pytest python-avd/tests
 ```
 
 After a successful test run, combine the parallel coverage data, write the XML report, and check the configured threshold:
@@ -355,5 +356,6 @@ uv run --no-project python -m coverage report
 ```
 
 `coverage erase` removes results from earlier runs, and `coverage combine` is required because the repository enables parallel coverage data files.
-The XML report is written before checking the threshold, so a below-threshold result still produces an updated `coverage.xml`.
-This local report measures pytest coverage; CI combines pytest and end-to-end coverage before checking the repository threshold.
+The local `coverage report` command checks the threshold configured in `pyproject.toml` against pytest coverage.
+The preceding command writes `coverage.xml` even if local coverage falls below that threshold.
+CI exports separate XML reports for PyAVD pytest and end-to-end coverage and uploads them to Codecov for pull request coverage checks.

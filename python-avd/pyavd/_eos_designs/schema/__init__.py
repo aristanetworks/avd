@@ -59501,6 +59501,7 @@ class EosDesigns(EosDesignsRootModel):
         _fields: ClassVar[dict] = {
             "name": {"type": str},
             "parent_profile": {"type": str},
+            "skip_device_tests": {"type": bool, "default": False},
             "hardware": {"type": Hardware},
             "logging": {"type": Logging},
             "exclude_as_extra_fabric_validation_target": {"type": bool, "default": False},
@@ -59513,6 +59514,16 @@ class EosDesigns(EosDesignsRootModel):
         Inherit settings from a parent profile defined under `validation_profiles`.
         Max one level of profile
         inheritance: profile -> parent_profile
+        """
+        skip_device_tests: bool
+        """
+        Skip all tests on this device when running the `anta_runner` role.
+        The device is still available as
+        a destination target for tests from other devices.
+        This setting only applies when
+        `avd_catalogs_enabled` is `true`.
+
+        Default value: `False`
         """
         hardware: Hardware
         """
@@ -59545,6 +59556,7 @@ class EosDesigns(EosDesignsRootModel):
                 *,
                 name: str | UndefinedType = Undefined,
                 parent_profile: str | UndefinedType | None = Undefined,
+                skip_device_tests: bool | UndefinedType = Undefined,
                 hardware: Hardware | UndefinedType = Undefined,
                 logging: Logging | UndefinedType = Undefined,
                 exclude_as_extra_fabric_validation_target: bool | UndefinedType = Undefined,
@@ -59563,6 +59575,12 @@ class EosDesigns(EosDesignsRootModel):
                        Inherit settings from a parent profile defined under `validation_profiles`.
                        Max one level of profile
                        inheritance: profile -> parent_profile
+                    skip_device_tests:
+                       Skip all tests on this device when running the `anta_runner` role.
+                       The device is still available as
+                       a destination target for tests from other devices.
+                       This setting only applies when
+                       `avd_catalogs_enabled` is `true`.
                     hardware:
                        Hardware validation thresholds for the device.
                        These settings are only applied when
