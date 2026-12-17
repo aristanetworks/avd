@@ -58880,7 +58880,7 @@ class EosDesigns(EosDesignsRootModel):
         _fields: ClassVar[dict] = {
             "name": {"type": str},
             "parent_profile": {"type": str},
-            "anta_host": {"type": str},
+            "anta_host": {"type": str, "default": "use_ansible_host"},
             "hardware": {"type": Hardware},
             "logging": {"type": Logging},
             "exclude_as_extra_fabric_validation_target": {"type": bool, "default": False},
@@ -58894,7 +58894,7 @@ class EosDesigns(EosDesignsRootModel):
         Max one level of profile
         inheritance: profile -> parent_profile
         """
-        anta_host: AntaHost | None
+        anta_host: AntaHost
         """
         Select the connection address used by the `anta_runner` role.
         When unset, inherit the value from the
@@ -58926,6 +58926,8 @@ class EosDesigns(EosDesignsRootModel):
         `use_ansible_host` and configure that address in the inventory.
         The role consumes this metadata when
         AVD-generated catalogs are enabled and structured configurations are loaded.
+
+        Default value: `"use_ansible_host"`
         """
         hardware: Hardware
         """
@@ -58958,7 +58960,7 @@ class EosDesigns(EosDesignsRootModel):
                 *,
                 name: str | UndefinedType = Undefined,
                 parent_profile: str | UndefinedType | None = Undefined,
-                anta_host: AntaHost | UndefinedType | None = Undefined,
+                anta_host: AntaHost | UndefinedType = Undefined,
                 hardware: Hardware | UndefinedType = Undefined,
                 logging: Logging | UndefinedType = Undefined,
                 exclude_as_extra_fabric_validation_target: bool | UndefinedType = Undefined,

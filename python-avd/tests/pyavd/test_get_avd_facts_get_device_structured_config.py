@@ -11,6 +11,7 @@ import pytest
 
 from pyavd import get_avd_facts, get_device_structured_config, validate_inputs
 from pyavd._errors import AristaAvdHostInvalidInputsError
+from pyavd._utils.undefined import Undefined, UndefinedType
 from pyavd.api.schemas import AVDDesign
 
 INPUTS = {
@@ -59,38 +60,41 @@ def test_get_device_structured_config_resolves_dns_profiles() -> None:
 
 
 @pytest.mark.parametrize(
-    ("parent_selector", "child_selector", "expected_host"),
+    ("parent_selector", "child_selector", "parent_first", "expected_host"),
     [
-        pytest.param("use_mgmt_ip", None, "192.0.2.10", id="inherit-parent-selector"),
-        pytest.param("use_mgmt_ip", "use_ansible_host", None, id="child-inventory-override"),
-        pytest.param("use_mgmt_ip", "use_inband_mgmt_ip", "192.0.2.20", id="child-management-override"),
-        pytest.param(None, None, None, id="inventory-fallback-after-inheritance"),
+        pytest.param("use_mgmt_ip", Undefined, False, "192.0.2.10", id="inherit-parent-selector"),
+        pytest.param("use_mgmt_ip", Undefined, True, "192.0.2.10", id="inherit-parent-selector-parent-first"),
+        pytest.param("use_mgmt_ip", "use_ansible_host", False, None, id="child-inventory-override"),
+        pytest.param("use_mgmt_ip", "use_inband_mgmt_ip", False, "192.0.2.20", id="child-management-override"),
+        pytest.param("use_mgmt_ip", None, False, None, id="child-null-inventory-fallback"),
+        pytest.param(Undefined, Undefined, False, None, id="inventory-fallback-after-inheritance"),
     ],
 )
 def test_get_device_structured_config_resolves_anta_host_after_validation(
-    parent_selector: str | None, child_selector: str | None, expected_host: str | None
+    parent_selector: str | UndefinedType, child_selector: str | UndefinedType | None, parent_first: bool, expected_host: str | None
 ) -> None:
     """Preserve omitted address selectors through validation and apply the fallback after profile inheritance."""
     parent_profile = {"name": "parent"}
     child_profile = {"name": "child", "parent_profile": "parent"}
-    if parent_selector is not None:
+    if parent_selector is not Undefined:
         parent_profile["anta_host"] = parent_selector
-    if child_selector is not None:
+    if child_selector is not Undefined:
         child_profile["anta_host"] = child_selector
     inputs = {
         "fabric_name": "FABRIC",
         "devices": [
             {"name": "testhost1", "type": "l2leaf", "id": 1, "mgmt_ip": "192.0.2.10/24", "inband_mgmt_ip": "192.0.2.20/24", "validation_profile": "child"}
         ],
-        "validation_profiles": [child_profile, parent_profile],
+        "validation_profiles": [parent_profile, child_profile] if parent_first else [child_profile, parent_profile],
     }
     validated = validate_inputs(inputs)
     assert validated.validation_result.violations == []
     assert validated.validated_data is not None
     model = AVDDesign._from_dict(validated.validated_data)
-    if child_selector is None:
-        assert "anta_host" not in validated.validated_data["validation_profiles"][0]
-        assert model.validation_profiles["child"]._dump(include_default_values=True)["anta_host"] is None
+    if child_selector is Undefined:
+        validated_child_profile = next(profile for profile in validated.validated_data["validation_profiles"] if profile["name"] == "child")
+        assert "anta_host" not in validated_child_profile
+        assert "anta_host" not in model.validation_profiles["child"]._dump()
 
     facts = get_avd_facts({"testhost1": model})
     structured_config = get_device_structured_config("testhost1", model, facts)

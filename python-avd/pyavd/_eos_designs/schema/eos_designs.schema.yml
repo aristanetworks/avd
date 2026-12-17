@@ -12193,6 +12193,7 @@ keys:
             Max one level of profile inheritance: profile -> parent_profile'
         anta_host:
           type: str
+          default: use_ansible_host
           valid_values:
           - use_ansible_host
           - use_mgmt_ip

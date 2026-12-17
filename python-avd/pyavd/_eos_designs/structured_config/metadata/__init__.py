@@ -13,7 +13,6 @@ from pyavd._eos_designs.structured_config.structured_config_generator import (
     structured_config_contributor,
 )
 from pyavd._errors import AristaAvdHostInvalidInputsError
-from pyavd._utils.default import default
 
 from .cv_pathfinder import CvPathfinderMixin
 from .cv_tags import CvTagsMixin
@@ -64,8 +63,8 @@ class AvdStructuredConfigMetadataProtocol(CvTagsMixin, CvPathfinderMixin, Digita
 
     def _set_anta_host(self, validation_profile: EosDesigns.ValidationProfilesItem) -> None:
         """Set the ANTA connection IPv4 address from the selected management address."""
-        anta_host = default(validation_profile.anta_host, "use_ansible_host")
-        if anta_host == "use_ansible_host":
+        anta_host = validation_profile.anta_host
+        if anta_host in (None, "use_ansible_host"):
             return
 
         context = f"validation_profiles[name={validation_profile.name}].anta_host"
