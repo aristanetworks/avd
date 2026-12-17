@@ -6181,6 +6181,7 @@ keys:
               type: bool
   hostname:
     type: str
+    min_length: 1
   interface_defaults:
     type: dict
     keys:
