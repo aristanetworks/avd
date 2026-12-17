@@ -7694,16 +7694,20 @@ keys:
                 description: Sequence ID.
               action:
                 type: str
-                description: 'Action as string.
+                description: 'Permit or deny matching packets.
 
-                  '
+                  Entries without a remark are rendered only when both
+
+                  `action` and `source` are provided.'
                 valid_values:
                 - permit
                 - deny
               remark:
                 type: str
-                description: Specify a comment. If remark is specified other keys
-                  of the entry are ignored.
+                description: 'Specify a comment. When provided, only `sequence` and
+                  `remark`
+
+                  are used; other fields of the entry are ignored.'
               source:
                 type: str
                 description: 'Required for non-remark entries.
@@ -7720,6 +7724,7 @@ keys:
                 description: Match packets by VLAN value. Requires `vlan_mask`.
               vlan_mask:
                 type: str
+                pattern: ^0x[0-9A-Fa-f]{1,3}$
                 description: 'VLAN mask. Range "0x000"-"0xFFF". Required when `vlan`
                   is defined.
 
@@ -7731,6 +7736,7 @@ keys:
                 description: Match packets by inner VLAN value. Requires `inner_vlan_mask`.
               inner_vlan_mask:
                 type: str
+                pattern: ^0x[0-9A-Fa-f]{1,3}$
                 description: 'Inner VLAN mask. Range 0x000-0xFFF. Required when `inner_vlan`
                   is defined.
 

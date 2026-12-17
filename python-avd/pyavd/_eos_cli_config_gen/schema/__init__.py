@@ -21838,9 +21838,18 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             sequence: int | None
             """Sequence ID."""
             action: Action | None
-            """Action as string."""
+            """
+            Permit or deny matching packets.
+            Entries without a remark are rendered only when both
+            `action` and
+            `source` are provided.
+            """
             remark: str | None
-            """Specify a comment. If remark is specified other keys of the entry are ignored."""
+            """
+            Specify a comment. When provided, only `sequence` and `remark`
+            are used; other fields of the entry
+            are ignored.
+            """
             source: str | None
             """
             Required for non-remark entries.
@@ -21899,8 +21908,15 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                     Args:
                         sequence: Sequence ID.
-                        action: Action as string.
-                        remark: Specify a comment. If remark is specified other keys of the entry are ignored.
+                        action:
+                           Permit or deny matching packets.
+                           Entries without a remark are rendered only when both
+                           `action` and
+                           `source` are provided.
+                        remark:
+                           Specify a comment. When provided, only `sequence` and `remark`
+                           are used; other fields of the entry
+                           are ignored.
                         source:
                            Required for non-remark entries.
                            The value can be:
