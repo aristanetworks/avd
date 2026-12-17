@@ -18,6 +18,10 @@ package = false
 required-version = ">=0.9.17"
 exclude-newer = "7 days"
 
+[tool.uv.exclude-newer-package]
+pyavd-utils = "0 days"
+pyavd-utils-gen = "0 days"
+
 [tool.uv.sources]
 # Read runtime requirements from source; CI installs the separately built wheel.
 pyavd = { path = "../../../python-avd", package = false }

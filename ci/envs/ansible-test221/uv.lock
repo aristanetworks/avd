@@ -6,6 +6,10 @@ requires-python = "==3.12.*"
 exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
 exclude-newer-span = "P7D"
 
+[options.exclude-newer-package]
+pyavd-utils = { timestamp = "0001-01-01T00:00:00Z", span = "PT0S" }
+pyavd-utils-gen = { timestamp = "0001-01-01T00:00:00Z", span = "PT0S" }
+
 [[package]]
 name = "annotated-types"
 version = "0.8.0"
@@ -476,7 +480,7 @@ requires-dist = [
     { name = "jinja2", specifier = ">=3.0" },
     { name = "netaddr", marker = "extra == 'ansible-collection'", specifier = ">=0.7.19" },
     { name = "pyavd", extras = ["ansible-collection"], marker = "extra == 'ansible'" },
-    { name = "pyavd-utils", specifier = "==0.0.14" },
+    { name = "pyavd-utils", specifier = "==0.0.15" },
     { name = "python-socks", extras = ["asyncio"], specifier = ">=2.7.2" },
     { name = "pyyaml", specifier = ">=6.0.0" },
     { name = "pyyaml", marker = "python_full_version >= '3.15'", specifier = ">=6.0.4" },
@@ -485,20 +489,20 @@ requires-dist = [
 provides-extras = ["ansible", "ansible-collection"]
 
 [package.metadata.requires-dev]
-self = [{ name = "pyavd", specifier = "==6.6.0.dev1" }]
+self = [{ name = "pyavd", specifier = "==6.6.0.dev2" }]
 
 [[package]]
 name = "pyavd-utils"
-version = "0.0.14"
+version = "0.0.15"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7b/22/a99a8d61ba333a08011317ad653d77f80a1e43da8ad8df565bb9d5d3d463/pyavd_utils-0.0.14-cp310-abi3-macosx_10_12_x86_64.whl", hash = "sha256:53f24db3790eb52bffbb588ec5d798a156dfbf538685572393fcf6e8f39061bd", size = 1443653, upload-time = "2026-11-05T13:15:07.631Z" },
-    { url = "https://files.pythonhosted.org/packages/4a/3a/d520cc0500de271e35ef05bc48264864290d4de047f08d77b040d8c6c0f2/pyavd_utils-0.0.14-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:fd1f3cdf18b1b4a0c6ce11be77d0b15ee2b31e617155397d04371856679e963e", size = 1363508, upload-time = "2026-11-05T13:15:09.376Z" },
-    { url = "https://files.pythonhosted.org/packages/e1/28/8339e207e7892a2845b2e72e30eace81a4a4f03396cfef3688cba262ff1a/pyavd_utils-0.0.14-cp310-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:81ecf1581b5b95a999146bb12544ffd0fbaa3a95ee560def5a8c67f5a21b719e", size = 1501954, upload-time = "2026-11-05T13:15:11.056Z" },
-    { url = "https://files.pythonhosted.org/packages/94/46/e389d6c8e317b49f9b45d3c074dbfd3cb71ccc010c6dd9ad5afba8e908df/pyavd_utils-0.0.14-cp310-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:03fd06552b1da73ed03ae16a61f68aa0209e13b1ce3548f44de16a5737aaa293", size = 1575344, upload-time = "2026-11-05T13:15:12.607Z" },
-    { url = "https://files.pythonhosted.org/packages/d6/8a/b1baca536ed627a55585d68f4b138fb070e8aac52dee41f19762ec5268a7/pyavd_utils-0.0.14-cp310-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:fb036bfb41533367f552598cb2a312d6bb71acffc93c6e4d3297293b3278baf2", size = 1566638, upload-time = "2026-11-05T13:15:14.286Z" },
-    { url = "https://files.pythonhosted.org/packages/53/45/b5e5f7cb4d378585428994101a4c9eab4f4e90e6fffb91c4e708a95a6f6c/pyavd_utils-0.0.14-cp310-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:22b00c0000db4f06df79a981d55bdbc0795cc88ed959e5aec9a30133c9e4fbf0", size = 1655394, upload-time = "2026-11-05T13:15:16.037Z" },
-    { url = "https://files.pythonhosted.org/packages/b4/d5/bf72d0a5b6e5ab338131e50c46f6781a5d54898fc95d83e14f5e466431c9/pyavd_utils-0.0.14-cp310-abi3-win_amd64.whl", hash = "sha256:35cc840f5bb52249b3589d7e6050d97b5bf98d5cedd5a3595f693f5f43176177", size = 1243497, upload-time = "2026-11-05T13:15:17.704Z" },
+    { url = "https://files.pythonhosted.org/packages/9d/5b/6386a4a422ee6b7af1607ee36466b9d9f7b758d5ac61973b26a6630e49eb/pyavd_utils-0.0.15-cp311-abi3-macosx_10_12_x86_64.whl", hash = "sha256:c76e0390616017f7e3785ca6cfc8f76bdb696093c998c7392487569d18ca4393", size = 1424109, upload-time = "2026-12-12T16:16:10.221Z" },
+    { url = "https://files.pythonhosted.org/packages/61/9d/4d3e17e2a1d0bada0524635e120076a8718c5751de21fedd45acc58709ac/pyavd_utils-0.0.15-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:13612e0092a6e81d9bf4036afc74d2268c964c896484bee316ef15154db63d95", size = 1356619, upload-time = "2026-12-12T16:16:11.618Z" },
+    { url = "https://files.pythonhosted.org/packages/dd/31/8545811397067738cc9438b4b052865b4ebfacadc3690d5a97ebecdbd1c4/pyavd_utils-0.0.15-cp311-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:d8b4dad44f99e932ff848d61d59f1802de20f8fcfff87d2213dd34c8b9bcd928", size = 1497928, upload-time = "2026-12-12T16:16:13.128Z" },
+    { url = "https://files.pythonhosted.org/packages/50/7d/4c3670db1dbf468b4fa15b2c65e95a3acdf303a81567c8ff989a05a0a3bf/pyavd_utils-0.0.15-cp311-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:cd46fa0942e946ab998ab8132d80ddc6bbef90a6e2f5f81db775f90ec7fa865a", size = 1550353, upload-time = "2026-12-12T16:16:17.551Z" },
+    { url = "https://files.pythonhosted.org/packages/a3/6c/e3ba3dd7c981c1b16299b6d852e85c1649af83548fe4bfbfd4f632685212/pyavd_utils-0.0.15-cp311-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:48ca92ddf3e9e8ca61c2ccb10ea24a823831de7e6bc4dc5c97816f993f0d6312", size = 1564135, upload-time = "2026-12-12T16:16:18.874Z" },
+    { url = "https://files.pythonhosted.org/packages/26/0a/4673f380ccdc64481592fdd6653b1d0ef963d36ec7170ac72bc718965a9b/pyavd_utils-0.0.15-cp311-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:8743a4a83a58915ecbf17538271cac3ada4905e62b43c31c0c8bf64d05a2b103", size = 1647267, upload-time = "2026-12-12T16:16:20.352Z" },
+    { url = "https://files.pythonhosted.org/packages/73/de/bf2b3d529ab5fecf50b717dfeefbffcb59086873feea6ee45510546ea829/pyavd_utils-0.0.15-cp311-abi3-win_amd64.whl", hash = "sha256:82648b1a90c72f4e88ac0123770f83ad6dbed4c178110acbc90928482d162fce", size = 1242971, upload-time = "2026-12-12T16:16:21.814Z" },
 ]
 
 [[package]]
