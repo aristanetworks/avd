@@ -6,8 +6,17 @@
     root_dir: "{{ playbook_dir }}"
   tasks:
     - name: Generate AVD Structured Configurations and Fabric Documentation
-      ansible.builtin.import_role:
+      ansible.builtin.include_role:
         name: arista.avd.eos_designs
+      vars:
+        root_dir: "{{ lookup('ansible.builtin.env', 'MOLECULE_EPHEMERAL_DIRECTORY') ~ '/digital_twin' if digital_twin_mode else playbook_dir }}"
+        avd_digital_twin_mode: "{{ digital_twin_mode }}"
+        digital_twin:
+          environment: act
+          fabric: {}
+      loop: [false, true]
+      loop_control:
+        loop_var: digital_twin_mode
 
     - name: ANTA Default Run
       delegate_to: 127.0.0.1
@@ -94,4 +103,13 @@
         anta_reports_dir: "{{ root_dir }}/anta/reports/default_run_sorted_report"
         # Same test name on same device will be sorted by the custom field or description
         anta_report_sort_fields: ["test", "categories", "device", "custom_field", "description"]
+      run_once: true
+
+    - name: ANTA ACT Digital Twin Run
+      delegate_to: 127.0.0.1
+      ansible.builtin.import_role:
+        name: arista.avd.anta_runner
+      vars:
+        anta_runner_dry_run: true
+        root_dir: "{{ lookup('ansible.builtin.env', 'MOLECULE_EPHEMERAL_DIRECTORY') }}/digital_twin"
       run_once: true

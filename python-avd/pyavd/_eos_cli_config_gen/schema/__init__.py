@@ -30174,6 +30174,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     """
 
         _fields: ClassVar[dict] = {
+            "anta_host": {"type": str},
             "is_deployed": {"type": bool},
             "platform": {"type": str},
             "system_mac_address": {"type": str},
@@ -30192,6 +30193,13 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             "interfaces": {"type": Interfaces},
             "bgp": {"type": Bgp},
         }
+        anta_host: str | None
+        """
+        ANTA connection IPv4 address used by the `anta_runner` role, without a subnet prefix.
+        Takes
+        precedence over the inventory variables `ansible_host` and `inventory_hostname` when structured
+        configurations are loaded.
+        """
         is_deployed: bool | None
         """Key only used for documentation or validation purposes."""
         platform: str | None
@@ -30276,6 +30284,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             def __init__(
                 self,
                 *,
+                anta_host: str | UndefinedType | None = Undefined,
                 is_deployed: bool | UndefinedType | None = Undefined,
                 platform: str | UndefinedType | None = Undefined,
                 system_mac_address: str | UndefinedType | None = Undefined,
@@ -30301,6 +30310,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 Subclass of AvdModel.
 
                 Args:
+                    anta_host:
+                       ANTA connection IPv4 address used by the `anta_runner` role, without a subnet prefix.
+                       Takes
+                       precedence over the inventory variables `ansible_host` and `inventory_hostname` when structured
+                       configurations are loaded.
                     is_deployed: Key only used for documentation or validation purposes.
                     platform: platform
                     system_mac_address: system_mac_address

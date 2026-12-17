@@ -130,6 +130,7 @@ validation_profiles:
       check_tcp_queues: false
       minimum_established_time: 10000
   - name: profile2
+    anta_host: use_mgmt_ip
     logging:
       validate_no_errors_period: 1
     interfaces:
@@ -141,3 +142,7 @@ validation_profiles:
     parent_profile: profile1
     hardware:
       ignore_no_transceivers: false
+  - name: profile5
+    anta_host: use_inband_mgmt_ip
+  - name: profile6
+    anta_host: use_default_mgmt_method_ip

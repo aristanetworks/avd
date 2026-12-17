@@ -24,6 +24,7 @@ management_interfaces:
   ip_address: 192.168.200.105/24
   type: oob
 metadata:
+  anta_host: 192.168.200.105
   is_deployed: true
   platform: vEOS-LAB
   fabric_name: EOS_DESIGNS_UNIT_TESTS

@@ -6,11 +6,16 @@ l2leaf:
   nodes:
     - name: digital-twin-adjust-oob-mgmt-1
       id: 1
+      validation_profile: oob
       mgmt_ip: 192.168.1.1/32
       mgmt_gateway: 192.168.1.254
       digital_twin:
         mgmt_ip: 192.168.10.1/32
         mgmt_gateway: 192.168.10.254
+
+validation_profiles:
+  - name: oob
+    anta_host: use_mgmt_ip
 
 # NTP must use the regular address in production and the overridden address in ACT.
 ntp_settings:

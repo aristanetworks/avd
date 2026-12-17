@@ -12,13 +12,8 @@ l3leaf:
       validation_profile: profile1
 
 validation_profiles:
-  - name: profile1
-    parent_profile: profile2
-    hardware:
-      min_power_supplies: 2
-      transceiver_manufacturers:
-        - Third-party vendor profile1
   - name: profile2
+    anta_host: use_mgmt_ip
     hardware:
       min_fans: 4
       min_power_supplies: 4
@@ -36,3 +31,10 @@ validation_profiles:
     bgp:
       check_tcp_queues: false
       minimum_established_time: 10000
+  # Verify profile1 inherits use_mgmt_ip from profile2 when anta_host is omitted.
+  - name: profile1
+    parent_profile: profile2
+    hardware:
+      min_power_supplies: 2
+      transceiver_manufacturers:
+        - Third-party vendor profile1

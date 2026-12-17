@@ -12,6 +12,8 @@ spine:
       id: 1
       mgmt_ip: 172.16.1.11/24
       validation_profile: profile2
+      digital_twin:
+        mgmt_ip: 198.51.100.11/24
       # Custom BGP configuration for BGP tests
       structured_config:
         router_bgp:

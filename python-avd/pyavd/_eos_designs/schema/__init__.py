@@ -59148,6 +59148,8 @@ class EosDesigns(EosDesignsRootModel):
     class ValidationProfilesItem(AvdModel):
         """Subclass of AvdModel."""
 
+        AntaHost: TypeAlias = Literal["use_ansible_host", "use_mgmt_ip", "use_inband_mgmt_ip", "use_default_mgmt_method_ip"]
+
         class Hardware(AvdModel):
             """Subclass of AvdModel."""
 
@@ -59255,6 +59257,7 @@ class EosDesigns(EosDesignsRootModel):
         _fields: ClassVar[dict] = {
             "name": {"type": str},
             "parent_profile": {"type": str},
+            "anta_host": {"type": str, "default": "use_ansible_host"},
             "hardware": {"type": Hardware},
             "logging": {"type": Logging},
             "exclude_as_extra_fabric_validation_target": {"type": bool, "default": False},
@@ -59267,6 +59270,43 @@ class EosDesigns(EosDesignsRootModel):
         Inherit settings from a parent profile defined under `validation_profiles`.
         Max one level of profile
         inheritance: profile -> parent_profile
+        """
+        anta_host: AntaHost
+        """
+        Select the connection address used by the `anta_runner` role.
+        When unset, inherit the value from the
+        parent profile.
+        If no value is set after inheritance, use the schema default `use_ansible_host`.
+        An
+        explicit `anta_host: null` skips inheritance of this setting and behaves like `use_ansible_host`.
+        `use_ansible_host` does not generate `metadata.anta_host`.
+        An existing `metadata.anta_host` in the
+        loaded structured configuration takes precedence over inventory addressing.
+        When no metadata address
+        is present, the runner uses `ansible_host`, falling back to `inventory_hostname`.
+        `use_mgmt_ip` uses
+        the node's out-of-band `mgmt_ip`.
+        `use_inband_mgmt_ip` uses the explicit or calculated in-band
+        management IPv4 address.
+        `use_default_mgmt_method_ip` selects the out-of-band or in-band management
+        IPv4 address according to `default_mgmt_method`.
+        For out-of-band selection, an explicit node
+        `digital_twin.mgmt_ip` takes precedence when Digital Twin mode is enabled and
+        `digital_twin.environment` is `act`.
+        In-band selection uses the regular in-band management address
+        in all environments.
+        Containerlab ignores `digital_twin.mgmt_ip` and uses the selected regular
+        management address.
+        `use_default_mgmt_method_ip` with `default_mgmt_method: none` raises an error.
+        A
+        static IPv4 address is required. The resolved address is stored without its subnet prefix in
+        `metadata.anta_host`.
+        For ACT deployments reached through an external address, use
+        `use_ansible_host` and configure that address in the inventory.
+        The role consumes this metadata when
+        AVD-generated catalogs are enabled and structured configurations are loaded.
+
+        Default value: `"use_ansible_host"`
         """
         hardware: Hardware
         """
@@ -59299,6 +59339,7 @@ class EosDesigns(EosDesignsRootModel):
                 *,
                 name: str | UndefinedType = Undefined,
                 parent_profile: str | UndefinedType | None = Undefined,
+                anta_host: AntaHost | UndefinedType = Undefined,
                 hardware: Hardware | UndefinedType = Undefined,
                 logging: Logging | UndefinedType = Undefined,
                 exclude_as_extra_fabric_validation_target: bool | UndefinedType = Undefined,
@@ -59317,6 +59358,39 @@ class EosDesigns(EosDesignsRootModel):
                        Inherit settings from a parent profile defined under `validation_profiles`.
                        Max one level of profile
                        inheritance: profile -> parent_profile
+                    anta_host:
+                       Select the connection address used by the `anta_runner` role.
+                       When unset, inherit the value from the
+                       parent profile.
+                       If no value is set after inheritance, use the schema default `use_ansible_host`.
+                       An
+                       explicit `anta_host: null` skips inheritance of this setting and behaves like `use_ansible_host`.
+                       `use_ansible_host` does not generate `metadata.anta_host`.
+                       An existing `metadata.anta_host` in the
+                       loaded structured configuration takes precedence over inventory addressing.
+                       When no metadata address
+                       is present, the runner uses `ansible_host`, falling back to `inventory_hostname`.
+                       `use_mgmt_ip` uses
+                       the node's out-of-band `mgmt_ip`.
+                       `use_inband_mgmt_ip` uses the explicit or calculated in-band
+                       management IPv4 address.
+                       `use_default_mgmt_method_ip` selects the out-of-band or in-band management
+                       IPv4 address according to `default_mgmt_method`.
+                       For out-of-band selection, an explicit node
+                       `digital_twin.mgmt_ip` takes precedence when Digital Twin mode is enabled and
+                       `digital_twin.environment` is `act`.
+                       In-band selection uses the regular in-band management address
+                       in all environments.
+                       Containerlab ignores `digital_twin.mgmt_ip` and uses the selected regular
+                       management address.
+                       `use_default_mgmt_method_ip` with `default_mgmt_method: none` raises an error.
+                       A
+                       static IPv4 address is required. The resolved address is stored without its subnet prefix in
+                       `metadata.anta_host`.
+                       For ACT deployments reached through an external address, use
+                       `use_ansible_host` and configure that address in the inventory.
+                       The role consumes this metadata when
+                       AVD-generated catalogs are enabled and structured configurations are loaded.
                     hardware:
                        Hardware validation thresholds for the device.
                        These settings are only applied when
@@ -128419,13 +128493,16 @@ class EosDesigns(EosDesignsRootModel):
     """
     validation_profiles: ValidationProfiles
     """
-    List of validation profiles used to customize the default test catalog generated by the
-    `anta_runner` role for a device.
-    These profiles modify test behavior and do not affect device
-    configuration.
-    Validation profiles can be referenced from node definitions (e.g.,
-    `l3leaf.nodes[].validation_profile`) and support single-level inheritance using `parent_profile`.
-    Subclass of AvdIndexedList with `ValidationProfilesItem` items. Primary key is `name` (`str`).
+    List of validation profiles used to customize connection address selection and the default test
+    catalog generated by the `anta_runner` role for a device.
+    These profiles modify validation behavior
+    and do not affect device configuration.
+    Validation profiles can be referenced from node definitions
+    (e.g., `l3leaf.nodes[].validation_profile`) and support single-level inheritance using
+    `parent_profile`.
+
+    Subclass of AvdIndexedList with `ValidationProfilesItem` items. Primary key is
+    `name` (`str`).
     """
     vtep_loopback_description: str
     """
@@ -130456,13 +130533,16 @@ class EosDesigns(EosDesignsRootModel):
                    Requires both `cv_topology` and `cv_topology_levels` to be set.
                 use_router_general_for_router_id: Use `router general` to set router ID for all routing protocols and VRFs.
                 validation_profiles:
-                   List of validation profiles used to customize the default test catalog generated by the
-                   `anta_runner` role for a device.
-                   These profiles modify test behavior and do not affect device
-                   configuration.
-                   Validation profiles can be referenced from node definitions (e.g.,
-                   `l3leaf.nodes[].validation_profile`) and support single-level inheritance using `parent_profile`.
-                   Subclass of AvdIndexedList with `ValidationProfilesItem` items. Primary key is `name` (`str`).
+                   List of validation profiles used to customize connection address selection and the default test
+                   catalog generated by the `anta_runner` role for a device.
+                   These profiles modify validation behavior
+                   and do not affect device configuration.
+                   Validation profiles can be referenced from node definitions
+                   (e.g., `l3leaf.nodes[].validation_profile`) and support single-level inheritance using
+                   `parent_profile`.
+
+                   Subclass of AvdIndexedList with `ValidationProfilesItem` items. Primary key is
+                   `name` (`str`).
                 vtep_loopback_description: Customize the description on the VTEP interface, typically Loopback1.
                 vtep_vvtep_ip:
                    IP Address used as Virtual VTEP. Will be configured as secondary IP on Loopback1.
