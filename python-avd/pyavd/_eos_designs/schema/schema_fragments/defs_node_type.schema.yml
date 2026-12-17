@@ -613,7 +613,7 @@ $defs:
               table: node-type-l2-mlag-configuration
             description: |
               Enable MLAG VTEPs to utilize the multi-VTEP MLAG feature.
-              When enabled, the VTEP loopback will be used as the local VTEP IP.
+              When enabled, the `Loopback0` is used as the VTEP IP and `vtep_loopback` is used as MLAG VTEP IP.
               Cannot be enabled when evpn_gateway.evpn_l2/evpn_l3 or underlay_ipv6 is enabled.
             type: bool
             default: false
