@@ -18,18 +18,24 @@ mgmt_interface_settings_profiles:
       transmit: false
       receive: false
       ztp_vlan: 84
+    structured_config:
+      mtu: 1600
   - profile: common
     vrf: INHERITED_OOB
     ipv4:
       default_dhcp: true
     ipv6:
       default_auto_config: true
+    structured_config:
+      speed: 100full
     # The child inherits this null and clears the global LLDP settings.
     lldp: null
   - profile: leaf
     parent_profile: common
     interface: Management2
     vrf_routing: false
+    # An empty custom config inherits the global MTU and the parent's speed.
+    structured_config: {}
     ipv6:
       auto_config_accept_default_route: false
 
