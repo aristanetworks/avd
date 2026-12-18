@@ -97,6 +97,17 @@ ethernet_interfaces:
     mode: trunk
     trunk:
       allowed_vlan: 110,120,600-602
+- name: Ethernet12
+  description: network_ports winner vlan_tags=[ESX] -> 110,600-601
+  shutdown: false
+  metadata:
+    peer_type: network_port
+    peer_key: network_ports
+  switchport:
+    enabled: true
+    mode: trunk
+    trunk:
+      allowed_vlan: 110,600-601
 hostname: connected-endpoints-vlan-tags
 ip_igmp_snooping:
   globally_enabled: true

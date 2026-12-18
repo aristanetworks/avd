@@ -63,6 +63,16 @@ network_ports:
     mode: trunk
     vlan_tags: [ESX, ESX2]
     description: network_ports vlan_tags=[ESX,ESX2] -> 110,120,600-602
+  - switches: [connected-endpoints-vlan-tags]
+    switch_ports: [Ethernet12]
+    mode: trunk
+    vlan_tags: [UNKNOWN_TAG]
+    description: loser - no matching VLANs - overridden by next entry
+  - switches: [connected-endpoints-vlan-tags]
+    switch_ports: [Ethernet12]
+    mode: trunk
+    vlan_tags: [ESX]
+    description: network_ports winner vlan_tags=[ESX] -> 110,600-601
 
 tenants:
   - name: TENANT_A
