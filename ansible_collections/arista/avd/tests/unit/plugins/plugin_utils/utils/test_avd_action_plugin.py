@@ -640,6 +640,20 @@ class TestAVDActionPlugin:
                 },
                 id="deprecation_warning_date_over_version",
             ),
+            pytest.param(
+                AvdDeprecationWarning(["old_key"], remove_in_version="7.0.0", remove_after_date="2027-01-01").as_host_error("leaf1"),
+                {
+                    "warnings": [],
+                    "deprecations": [
+                        {
+                            "msg": "The input data model 'old_key' is deprecated for host 'leaf1'.",
+                            "date": "2027-01-01",
+                            "collection_name": "arista.avd",
+                        }
+                    ],
+                },
+                id="host_deprecation_warning_date_over_version",
+            ),
         ],
     )
     @pytest.mark.parametrize("warning_source", ["parent", "parent_queued", "worker", "worker_thread", "worker_no_sinks", "mixed"])

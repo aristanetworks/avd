@@ -200,7 +200,7 @@ def _get_digital_twin_containerlab(fabric_documentation_facts: FabricDocumentati
     Containerlab nodes with management addresses under `topology.nodes` and
     inter-switch links under `topology.links`.
     """
-    from pyavd._errors import AristaAvdError  # noqa: PLC0415
+    from pyavd._errors import AristaAvdInvalidInputsError  # noqa: PLC0415
 
     sorted_avd_facts = sorted(fabric_documentation_facts.avd_facts.items())
 
@@ -210,7 +210,7 @@ def _get_digital_twin_containerlab(fabric_documentation_facts: FabricDocumentati
             "Containerlab Digital Twin is unsupported for nodes without a static management IPv4 address. "
             f"Found unsupported management IPv4 address settings: {', '.join(unsupported_devices)}."
         )
-        raise AristaAvdError(msg)
+        raise AristaAvdInvalidInputsError(msg)
 
     mgmt_ips = [(device, cast("str", facts.mgmt_ip)) for device, facts in sorted_avd_facts]
     nodes = {device: ContainerlabNode(mgmt_ipv4=get_ip_from_ip_prefix(mgmt_ip)) for device, mgmt_ip in mgmt_ips}
@@ -239,7 +239,7 @@ def _get_digital_twin_containerlab(fabric_documentation_facts: FabricDocumentati
     if len(unique_mgmt_networks) > 1:
         mgmt_networks = ", ".join(f"{network}" for network in unique_mgmt_networks)
         msg = f"Containerlab Digital Twin requires all node management IPv4 addresses to belong to the same subnet. Found multiple subnets: {mgmt_networks}."
-        raise AristaAvdError(msg)
+        raise AristaAvdInvalidInputsError(msg)
 
     return ContainerlabDigitalTwin(
         name=f"{fabric_documentation_facts.fabric_name}",

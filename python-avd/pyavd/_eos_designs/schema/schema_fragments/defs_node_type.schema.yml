@@ -1866,6 +1866,7 @@ $defs:
           keys:
             name:
               type: str
+              min_length: 1
               description: The Node Name is used as "hostname".
             downlink_pools:
               documentation_options:
