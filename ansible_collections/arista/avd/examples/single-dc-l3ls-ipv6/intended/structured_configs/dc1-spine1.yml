@@ -13,6 +13,8 @@ daemon_terminattr:
   smashexcludes: ale,flexCounter,hardware,kni,pulse,strata
 enable_password:
   disabled: true
+eos_config_future:
+  opt_in_through: 6.6.0
 ethernet_interfaces:
 - name: Ethernet1
   description: P2P_dc1-leaf1a_Ethernet1
@@ -214,10 +216,6 @@ router_bgp:
     peer_groups:
     - name: EVPN-OVERLAY-PEERS
       activate: true
-  address_family_ipv4:
-    peer_groups:
-    - name: EVPN-OVERLAY-PEERS
-      activate: false
   address_family_ipv6:
     peer_groups:
     - name: IPv6-UNDERLAY-PEERS

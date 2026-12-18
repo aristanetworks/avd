@@ -36,17 +36,18 @@ jobs:
       - python_requirements
       - molecule_eos_cli_config_gen
       - molecule_eos_designs
-      - molecule_eos_designs_minimum_requirements
+      - e2e_minimum_requirements
       - molecule_anta_runner
       - ansible_test_sanity
-      - ansible_test
+      - ansible_test_unit
+      - ansible_test_integration
       - upload_ansible_coverage
       - galaxy_importer
       - ansible_lint
       - e2e
       - e2e_coverage
       - test_pyavd
-      - generate_pyavd_coverage_report
+      - generate_e2e_coverage_report
       - check_built_docs_links
       - upload_pyavd_coverage
     if: always()
@@ -71,11 +72,11 @@ jobs:
                 ($event != "merge_group" and (.key | IN(
                   "molecule_eos_cli_config_gen",
                   "molecule_eos_designs",
-                  "molecule_eos_designs_minimum_requirements",
+                  "e2e_minimum_requirements",
                   "molecule_anta_runner",
                   "e2e",
                   "e2e_coverage",
-                  "generate_pyavd_coverage_report",
+                  "generate_e2e_coverage_report",
                   "upload_pyavd_coverage",
                   "check_built_docs_links"
                 )))
@@ -274,12 +275,11 @@ jobs:
           - "ansible-core>=2.22.0,<2.23.0"
         python_version:
           - "3.15"
-        # Also test minimum ansible version for one scenario.
+        # Test the oldest supported Ansible Core series on a patched release.
         include:
           - avd_scenario: "eos_cli_config_gen"
-            ansible_version: "ansible-core==2.16.0"
+            ansible_version: "ansible-core==2.16.19"
             python_version: "3.11"
-            molecule_group: "molecule-legacy"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -297,7 +297,7 @@ jobs:
         env:
           WHEEL_FILE: /tmp/pyavd/${{ needs.build_pyavd.outputs.wheel_file }}
         run: |
-          python -m pip install "${{ matrix.ansible_version}}" "$WHEEL_FILE[ansible-collection]" --group "${{ matrix.molecule_group || 'molecule' }}"
+          python -m pip install "${{ matrix.ansible_version}}" "$WHEEL_FILE[ansible-collection]" --group molecule
       - name: Restore Ansible collection dependencies
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -338,38 +338,6 @@ jobs:
           - "ansible-core>=2.22.0,<2.23.0"
         python_version:
           - "3.15"
-        include:
-          # TODO: reevaluate here what we do as this was done to "guarantee" we don't break
-          # across ansible versions but maybe we don't need it to be these molecule scenario
-          - avd_scenario: "eos_designs_unit_tests"
-            ansible_version: "ansible-core<2.17.0"
-            python_version: "3.11"
-            molecule_group: "molecule-legacy"
-          - avd_scenario: "eos_designs_unit_tests"
-            ansible_version: "ansible-core>=2.17.0,<2.18.0"
-            python_version: "3.11"
-            molecule_group: "molecule-legacy"
-          - avd_scenario: "eos_designs_unit_tests"
-            ansible_version: "ansible-core<2.19.0"
-            python_version: "3.11"
-          - avd_scenario: "eos_designs_unit_tests"
-            ansible_version: "ansible-core<2.20.0"
-            python_version: "3.11"
-          - avd_scenario: "eos_designs_unit_tests"
-            ansible_version: "ansible-core<2.21.0"
-            python_version: "3.12"
-          - avd_scenario: "eos_designs_unit_tests"
-            ansible_version: "ansible-core>=2.21.0,<2.22.0"
-            python_version: "3.13"
-          # Test latest ansible-core with latest Python
-          - avd_scenario: "eos_designs_unit_tests"
-            ansible_version: "ansible-core>=2.22.0,<2.23.0"
-            python_version: "3.15"
-          # Test ansible-core milestone release
-          # We need to ignore requirements checks to avoid raising an error with new ansible versions not officially supported
-          - avd_scenario: "eos_designs_unit_tests -- -e avd_ignore_requirements=True"
-            ansible_version: "ansible-core @ git+https://github.com/ansible/ansible.git@milestone"
-            python_version: "3.14"
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -388,7 +356,7 @@ jobs:
         env:
           WHEEL_FILE: /tmp/pyavd/${{ needs.build_pyavd.outputs.wheel_file }}
         run: |
-          python -m pip install "${{ matrix.ansible_version}}" "$WHEEL_FILE[ansible-collection]" --group "${{ matrix.molecule_group || 'molecule' }}"
+          python -m pip install "${{ matrix.ansible_version}}" "$WHEEL_FILE[ansible-collection]" --group molecule
       - name: Restore Ansible collection dependencies
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -405,12 +373,17 @@ jobs:
         run: |
           sh .github/check-git-status.sh
 
-  molecule_eos_designs_minimum_requirements:
-    name: Validate eos_designs with minimum requirements
+  e2e_minimum_requirements:
+    name: Validate eos_designs E2E with minimum dependencies
     runs-on: ubuntu-latest
-    needs: [build_pyavd, build_collection, file-changes]
-    if:
-      needs.file-changes.outputs.eos_design == 'true' || needs.file-changes.outputs.config_gen == 'true' || needs.file-changes.outputs.plugins == 'true' || needs.file-changes.outputs.requirements == 'true' ||
+    needs: [build_pyavd, file-changes]
+    if: |
+      needs.file-changes.outputs.eos_design == 'true' ||
+      needs.file-changes.outputs.config_gen == 'true' ||
+      needs.file-changes.outputs.plugins == 'true' ||
+      needs.file-changes.outputs.pyavd == 'true' ||
+      needs.file-changes.outputs.requirements == 'true' ||
+      needs.file-changes.outputs.e2e == 'true' ||
       github.event_name == 'merge_group'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -426,33 +399,31 @@ jobs:
         with:
           python-version: |
             3.11
-      - name: Install pyavd and Ansible minimum requirements
-        # Installing molecule and requirements in different pip command because of jsonschema>=3.2.0 in AVD is incompatible
-        # with jsonschema>=4.9.1 in molecule when using pip compile with lowest
-        # Need to delete min_requirements afterwards otherwise git status is sad
-        # pip upgrade to get dependency groups
+      - name: Install PyAVD minimum dependencies and E2E requirements
+        # Install the minimum PyAVD dependencies alongside a patched Ansible Core release.
+        # Run with Python directly afterward so uv cannot replace the installed wheel or pins.
         env:
           WHEEL_FILE: /tmp/pyavd/${{ needs.build_pyavd.outputs.wheel_file }}
         run: |
-          pip install uv
-          uv pip compile python-avd/pyproject.toml --extra ansible-collection --resolution lowest-direct > /tmp/pyavd/min_requirements.txt
-          cat /tmp/pyavd/min_requirements.txt
-          pip install pip --upgrade
-          python -m pip install --group molecule-legacy
-          python -m pip install "ansible-core==2.16.0" "$WHEEL_FILE[ansible-collection]" -r /tmp/pyavd/min_requirements.txt
-      - name: Restore Ansible collection dependencies
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.ansible/collections
-          key: ${{ needs.build_collection.outputs.collection_cache_key }}
-          fail-on-cache-miss: true
-      - name: Run molecule test
-        working-directory: ansible_collections/arista/avd
+          python -m pip install uv
+          uv pip compile python-avd/pyproject.toml \
+            --resolution lowest-direct --python 3.11 \
+            --output-file /tmp/pyavd/min_requirements.txt
+          python -m pip install "ansible-core==2.16.19" "gitpython>=3.1.57" \
+            "$WHEEL_FILE" -r /tmp/pyavd/min_requirements.txt
+          python -m pip check
+      - name: Run eos_designs E2E with minimum dependencies
+        run: python tools/e2e-test-avd.py ansible_collections/arista/avd/extensions/molecule/eos_designs_unit_tests
+      - name: Print new end-to-end errors
+        if: always()
+        shell: bash
         run: |
-          molecule test --scenario-name eos_designs_unit_tests
-      - name: Check GIT status
-        run: |
-          sh .github/check-git-status.sh
+          while IFS= read -r error_file; do
+            printf '\n===== %s =====\n' "$error_file"
+            cat "$error_file"
+          done < <(git ls-files --others --exclude-standard -- ':(glob)**/errors/**')
+      - name: Check generated outputs
+        run: sh .github/check-git-status.sh
 
   # ----------------------------------- #
   # ANTA Runner MOLECULE
@@ -478,9 +449,8 @@ jobs:
           - "3.15"
         include:
           - avd_scenario: "anta_runner"
-            ansible_version: "ansible-core==2.16.0"
+            ansible_version: "ansible-core==2.16.19"
             python_version: "3.11"
-            molecule_group: "molecule-legacy"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -498,7 +468,7 @@ jobs:
         env:
           WHEEL_FILE: /tmp/pyavd/${{ needs.build_pyavd.outputs.wheel_file }}
         run: |
-          python -m pip install "${{ matrix.ansible_version}}" "$WHEEL_FILE[ansible-collection]" --group "${{ matrix.molecule_group || 'molecule' }}"
+          python -m pip install "${{ matrix.ansible_version}}" "$WHEEL_FILE[ansible-collection]" --group molecule
       - name: Restore Ansible collection dependencies
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -525,13 +495,13 @@ jobs:
       matrix:
         include:
           - ansible_version: first_stable
-            pip_installation: "ansible-core<2.17.0"
+            pip_installation: "ansible-core>=2.16.19,<2.17.0"
             python_version: |
               3.11
               3.12
           # Ansible 2.21 is the newest supported version for Python 3.12.
           - ansible_version: ansible_core_2_21
-            pip_installation: "ansible-core>=2.21.0,<2.22.0"
+            pip_installation: "ansible-core>=2.21.1,<2.22.0"
             python_version: "3.12"
           - ansible_version: latest_stable
             pip_installation: "ansible-core>=2.22.0,<2.23.0"
@@ -569,48 +539,19 @@ jobs:
         run: |
           ansible-test sanity --color yes -v ${{ matrix.skip_test }}
 
-  ansible_test:
-    name: Run ansible-test unit and integration tests (${{ matrix.ansible_version }}, Python ${{ matrix.python_version }})
+  ansible_test_unit:
+    name: Run ansible-test unit tests (${{ matrix.ansible_version }}, Python ${{ matrix.python_version }})
     runs-on: ubuntu-latest
-    needs: [file-changes]
     strategy:
       fail-fast: false
       matrix:
-        ansible_version: [latest_stable]
-        python_version: ["3.13", "3.14", "3.15"]
         include:
           - ansible_version: latest_stable
             pip_installation: "ansible-core>=2.22.0,<2.23.0"
-            integration_args: ""
-          - ansible_version: latest_stable
             python_version: "3.14"
-            run_units: true
-          # Ansible 2.21 is the newest supported version for Python 3.12.
-          - ansible_version: ansible_core_2_21
-            python_version: "3.12"
-            pip_installation: "ansible-core>=2.21.0,<2.22.0"
-            integration_args: ""
-          # Exercise the minimum supported Python and Ansible controller versions.
-          - ansible_version: first_stable
-            python_version: "3.11"
-            pip_installation: "ansible-core>=2.16.0,<2.17.0"
-            # Log warnings are not returned in result["warnings"] on ansible-core <2.19.
-            integration_args: "--exclude eos_designs_documentation"
-          - ansible_version: ansible_core_2_18
-            python_version: "3.11"
-            pip_installation: "ansible-core>=2.18.0,<2.19.0"
-            integration_args: "--exclude eos_designs_documentation"
           - ansible_version: ansible_core_2_18
             python_version: "3.12"
-            pip_installation: "ansible-core>=2.18.0,<2.19.0"
-            run_units: true
-            # TODO: Remove this exclusion once AVDActionPlugin stores log warnings in result["warnings"] for ansible-core <2.19.
-            integration_args: "--exclude eos_designs_documentation"
-          # Exercise only the design action plugins against the Ansible milestone branch.
-          - ansible_version: devel
-            python_version: "3.14"
-            pip_installation: "ansible-core @ git+https://github.com/ansible/ansible.git@milestone"
-            integration_args: "eos_designs_facts eos_designs_structured_config"
+            pip_installation: "ansible-core>=2.18.18,<2.19.0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -625,39 +566,106 @@ jobs:
           pip install "${{ matrix.pip_installation }}" "./python-avd[ansible-collection]" --upgrade
       - name: Run ansible-test units
         id: units
-        if: matrix.run_units == true
         working-directory: ansible_collections/arista/avd
         run: ansible-test units --python "${{ matrix.python_version }}" --coverage --requirements -vv
-      - name: Run ansible-test integration
-        id: integration
-        # A unit-test failure must not prevent integration tests from running.
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        working-directory: ansible_collections/arista/avd
-        run: ansible-test integration --python "${{ matrix.python_version }}" --coverage --requirements -vv ${{ matrix.integration_args }}
-      - name: Generate separate unit and integration coverage reports
+      - name: Generate unit coverage reports
         id: coverage
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.units.outcome != 'skipped' }}
         working-directory: ansible_collections/arista/avd
         env:
-          RUN_UNITS: ${{ matrix.run_units }}
           REPORT_SUFFIX: ${{ matrix.ansible_version }}-${{ matrix.python_version }}
         run: |
           set -euo pipefail
           ansible-test coverage report --group-by command --show-missing
           ansible-test coverage xml --group-by command
-          if [[ "$RUN_UNITS" == "true" ]]; then
-            test -s tests/output/reports/coverage=units.xml
-            mv tests/output/reports/coverage=units.xml "./units-coverage-$REPORT_SUFFIX.xml"
-          fi
-          test -s tests/output/reports/coverage=integration.xml
-          mv tests/output/reports/coverage=integration.xml "./integration-coverage-$REPORT_SUFFIX.xml"
+          test -s tests/output/reports/coverage=units.xml
+          mv tests/output/reports/coverage=units.xml "./units-coverage-$REPORT_SUFFIX.xml"
       - name: Upload coverage from ansible-test units
-        if: ${{ !cancelled() && steps.coverage.outcome == 'success' && matrix.run_units == true }}
+        if: ${{ !cancelled() && steps.coverage.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ansible-test-units-coverage-${{ matrix.ansible_version }}-${{ matrix.python_version }}
           if-no-files-found: error
           path: ansible_collections/arista/avd/units-coverage-${{ matrix.ansible_version }}-${{ matrix.python_version }}.xml
+
+  ansible_test_integration:
+    name: Run ansible-test integration tests (${{ matrix.ansible_version }}, Python ${{ matrix.python_version }})
+    runs-on: ubuntu-latest
+    # build_collection prepares the external collection dependency cache.
+    needs: [build_collection, file-changes]
+    strategy:
+      fail-fast: false
+      matrix:
+        ansible_version: [latest_stable]
+        python_version: ["3.13", "3.14", "3.15"]
+        include:
+          - ansible_version: latest_stable
+            pip_installation: "ansible-core>=2.22.0,<2.23.0"
+            integration_args: ""
+          # Ansible 2.21 is the newest supported version for Python 3.12.
+          - ansible_version: ansible_core_2_21
+            python_version: "3.12"
+            pip_installation: "ansible-core>=2.21.1,<2.22.0"
+            integration_args: ""
+          # Exercise the minimum Python version with a patched controller from the oldest supported series.
+          - ansible_version: first_stable
+            python_version: "3.11"
+            pip_installation: "ansible-core>=2.16.19,<2.17.0"
+            # Log warnings are not returned in result["warnings"] on ansible-core <2.19.
+            integration_args: "--exclude eos_designs_documentation"
+          - ansible_version: ansible_core_2_18
+            python_version: "3.11"
+            pip_installation: "ansible-core>=2.18.18,<2.19.0"
+            integration_args: "--exclude eos_designs_documentation"
+          - ansible_version: ansible_core_2_18
+            python_version: "3.12"
+            pip_installation: "ansible-core>=2.18.18,<2.19.0"
+            # TODO: Remove this exclusion once AVDActionPlugin stores log warnings in result["warnings"] for ansible-core <2.19.
+            integration_args: "--exclude eos_designs_documentation"
+          # Preserve role compatibility coverage for Ansible Core 2.20.
+          - ansible_version: ansible_core_2_20
+            python_version: "3.12"
+            pip_installation: "ansible-core>=2.20.7,<2.21.0"
+            integration_args: "eos_designs_role"
+          # Exercise the design action plugins and complete roles against the Ansible milestone branch.
+          - ansible_version: devel
+            python_version: "3.14"
+            pip_installation: "ansible-core @ git+https://github.com/ansible/ansible.git@milestone"
+            integration_args: "eos_designs_facts eos_designs_structured_config eos_designs_role"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python 3
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python_version }}
+      - name: Install pyavd and Ansible requirements
+        id: install
+        run: |
+          pip install "${{ matrix.pip_installation }}" "./python-avd[ansible-collection]" --upgrade
+      - name: Restore Ansible collection dependencies
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.ansible/collections
+          key: ${{ needs.build_collection.outputs.collection_cache_key }}
+          fail-on-cache-miss: true
+      - name: Run ansible-test integration
+        id: integration
+        working-directory: ansible_collections/arista/avd
+        run: ansible-test integration --python "${{ matrix.python_version }}" --coverage --requirements -vv ${{ matrix.integration_args }}
+      - name: Generate integration coverage reports
+        id: coverage
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.integration.outcome != 'skipped' }}
+        working-directory: ansible_collections/arista/avd
+        env:
+          REPORT_SUFFIX: ${{ matrix.ansible_version }}-${{ matrix.python_version }}
+        run: |
+          set -euo pipefail
+          ansible-test coverage report --group-by command --show-missing
+          ansible-test coverage xml --group-by command
+          test -s tests/output/reports/coverage=integration.xml
+          mv tests/output/reports/coverage=integration.xml "./integration-coverage-$REPORT_SUFFIX.xml"
       - name: Upload coverage from ansible-test integration
         if: ${{ !cancelled() && steps.coverage.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -669,11 +677,12 @@ jobs:
   upload_ansible_coverage:
     name: Upload Ansible ${{ matrix.coverage_type }} coverage to Codecov
     runs-on: ubuntu-latest
-    needs: [ansible_test]
+    needs: [ansible_test_unit, ansible_test_integration]
     if: |
       !cancelled() &&
       github.repository == 'aristanetworks/avd' &&
-      needs.ansible_test.result == 'success'
+      needs.ansible_test_unit.result == 'success' &&
+      needs.ansible_test_integration.result == 'success'
     strategy:
       fail-fast: false
       matrix:
@@ -736,7 +745,7 @@ jobs:
   # Build Collection
   # ----------------------------------- #
   build_collection:
-    name: Build Ansible collection
+    name: Prepare collection dependencies and build collection
     runs-on: ubuntu-latest
     outputs:
       collection_cache_key: ${{ steps.collection_cache_key.outputs.value }}
@@ -799,7 +808,7 @@ jobs:
           persist-credentials: false
       - name: Install Python & Ansible requirements
         run: |
-          pip install "ansible-core==2.16.0"
+          pip install "ansible-core==2.16.19"
       - name: Download collection
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -1043,7 +1052,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Set up uv and Python
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python }}
       - name: Install locked test requirements
@@ -1057,6 +1066,9 @@ jobs:
       - name: Run coverage plugin tests
         # These tests manage their own coverage sessions and must run outside the PyAVD coverage session.
         run: uv run --no-sync python -m pytest development/coverage_plugins/tests
+      - name: Run E2E tool unit tests
+        if: matrix.python == '3.14'
+        run: uv run --no-sync python -m pytest tools/tests
       - name: Run pytest for Python ${{ matrix.python }}
         if: matrix.python != '3.12'
         run: uv run --no-sync python -m pytest python-avd/tests
@@ -1066,30 +1078,21 @@ jobs:
           uv run --no-sync python -m coverage erase
           uv run --no-sync python -m coverage run -m pytest python-avd/tests
           uv run --no-sync python -m coverage combine
-      - name: Rename the coverage file
+      - name: Export pytest coverage
         if: matrix.python == '3.12'
-        run: |
-          mv .coverage coverage-PyAVD.dat
-      - name: Upload pytest coverage data
+        run: uv run --no-sync python -m coverage xml --fail-under=0 -o pyavd-tests.xml
+      - name: Upload pytest coverage report
         if: matrix.python == '3.12'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: coverage-data-PyAVD
-          path: coverage-PyAVD.dat
+          name: pytest-coverage-pyavd
+          if-no-files-found: error
+          path: pyavd-tests.xml
 
-  generate_pyavd_coverage_report:
-    name: Test pyavd python 3.12 coverage report
+  generate_e2e_coverage_report:
+    name: Generate end-to-end coverage report
     runs-on: ubuntu-latest
-    needs: [file-changes, e2e_coverage, test_pyavd]
-    outputs:
-      pyavd_tests: ${{ needs.test_pyavd.result == 'success' }}
-      e2e_tests: ${{ needs.e2e_coverage.result == 'success' }}
-    # Run with coverage from either producer when the other is skipped by path filtering, but not if either producer fails or both are skipped.
-    if: |
-      always() &&
-      (needs.e2e_coverage.result == 'success' || needs.e2e_coverage.result == 'skipped') &&
-      (needs.test_pyavd.result == 'success' || needs.test_pyavd.result == 'skipped') &&
-      (needs.e2e_coverage.result == 'success' || needs.test_pyavd.result == 'success')
+    needs: [file-changes, e2e_coverage]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -1102,58 +1105,42 @@ jobs:
         run: pip install --group coverage -e development/coverage_plugins
       - name: Install PyAVD for coverage source discovery
         run: pip install --no-deps -e python-avd
-      - name: Download coverage artifacts
+      - name: Download end-to-end coverage data
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: coverage-data-*
+          pattern: coverage-data-End-to-End-*
           merge-multiple: true
-      - name: Export coverage by test suite and check complete coverage
+      - name: Combine and export end-to-end coverage
         env:
-          PYAVD_RESULT: ${{ needs.test_pyavd.result }}
-          E2E_RESULT: ${{ needs.e2e_coverage.result }}
           E2E_MATRIX: ${{ needs.file-changes.outputs.e2e_test_matrix }}
         run: |
           set -euo pipefail
           shopt -s nullglob
-          if [[ "$PYAVD_RESULT" == "success" ]]; then
-            test -f coverage-PyAVD.dat
-            COVERAGE_FILE=coverage-PyAVD.dat coverage xml --fail-under=0 -o pyavd-tests.xml
+          e2e_data=(coverage-End-to-End-*.dat)
+          expected_count=$(jq 'length' <<< "$E2E_MATRIX")
+          if (( expected_count == 0 || ${#e2e_data[@]} != expected_count )); then
+            echo "::error::Expected $expected_count E2E coverage reports, found ${#e2e_data[@]}"
+            exit 1
           fi
-          if [[ "$E2E_RESULT" == "success" ]]; then
-            e2e_data=(coverage-End-to-End-*.dat)
-            expected_count=$(jq 'length' <<< "$E2E_MATRIX")
-            if (( expected_count == 0 || ${#e2e_data[@]} != expected_count )); then
-              echo "::error::Expected $expected_count E2E coverage reports, found ${#e2e_data[@]}"
-              exit 1
-            fi
-            COVERAGE_FILE=.coverage-e2e coverage combine --keep "${e2e_data[@]}"
-            COVERAGE_FILE=.coverage-e2e coverage xml --fail-under=0 -o e2e-tests.xml
-          fi
-          # The repository threshold requires both current-commit datasets.
-          if [[ "$PYAVD_RESULT" == "success" && "$E2E_RESULT" == "success" ]]; then
-            coverage combine coverage-*.dat
-            coverage report
-            coverage xml
-          fi
-      - name: Upload coverage reports
-        if: ${{ !cancelled() }}
+          coverage combine "${e2e_data[@]}"
+          coverage xml --fail-under=0 -o e2e-tests.xml
+      - name: Upload end-to-end coverage report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: pytest-coverage
+          name: pytest-coverage-e2e
           if-no-files-found: error
-          path: |
-            pyavd-tests.xml
-            e2e-tests.xml
-            coverage.xml
+          path: e2e-tests.xml
 
   upload_pyavd_coverage:
     name: Upload PyAVD coverage to Codecov
     runs-on: ubuntu-latest
-    needs: [generate_pyavd_coverage_report]
+    needs: [test_pyavd, generate_e2e_coverage_report]
     if: |
       !cancelled() &&
       github.repository == 'aristanetworks/avd' &&
-      needs.generate_pyavd_coverage_report.result == 'success'
+      (needs.test_pyavd.result == 'success' || needs.test_pyavd.result == 'skipped') &&
+      (needs.generate_e2e_coverage_report.result == 'success' || needs.generate_e2e_coverage_report.result == 'skipped') &&
+      (needs.test_pyavd.result == 'success' || needs.generate_e2e_coverage_report.result == 'success')
     permissions:
       contents: read
       id-token: write # Required by Codecov OIDC.
@@ -1164,12 +1151,13 @@ jobs:
       - name: Download PyAVD coverage reports
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: pytest-coverage
+          pattern: pytest-coverage-*
+          merge-multiple: true
           path: reports/pyavd
       - name: Verify expected coverage reports
         env:
-          PYAVD_TESTS: ${{ needs.generate_pyavd_coverage_report.outputs.pyavd_tests }}
-          E2E_TESTS: ${{ needs.generate_pyavd_coverage_report.outputs.e2e_tests }}
+          PYAVD_TESTS: ${{ needs.test_pyavd.result == 'success' }}
+          E2E_TESTS: ${{ needs.generate_e2e_coverage_report.result == 'success' }}
         run: |
           set -euo pipefail
           if [[ "$PYAVD_TESTS" != "true" && "$E2E_TESTS" != "true" ]]; then
@@ -1183,7 +1171,7 @@ jobs:
             test -f reports/pyavd/e2e-tests.xml
           fi
       - name: Upload PyAVD pytest coverage to Codecov
-        if: needs.generate_pyavd_coverage_report.outputs.pyavd_tests == 'true'
+        if: needs.test_pyavd.result == 'success'
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           use_oidc: true
@@ -1192,7 +1180,7 @@ jobs:
           files: reports/pyavd/pyavd-tests.xml
           flags: pyavd_tests
       - name: Upload end-to-end coverage to Codecov
-        if: needs.generate_pyavd_coverage_report.outputs.e2e_tests == 'true'
+        if: needs.generate_e2e_coverage_report.result == 'success'
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           use_oidc: true

@@ -106,10 +106,19 @@ Each discovered fabric is built in turn. A matching entry from the scenario's `f
 ```mermaid
 flowchart TD
   Start[Fabric devices] --> Validate[Validate device inputs]
-  Validate --> AnyValid{Any valid devices?}
-  AnyValid -->|No| Stop[Stop this fabric]
-  AnyValid -->|Yes| Design{avd_design?}
-  Design -->|Yes| Facts[Build common AVD facts]
+  Validate --> Result{Validation result}
+  Result -->|All devices valid| Design{avd_design?}
+  Result -->|No valid devices| Stop[Stop this fabric]
+  Result -->|Mixed results| Continue{continue_on_input_errors?}
+  Continue -->|Yes| Design
+  Continue -->|No, the default| Stop
+  Design -->|Yes| Load[Load AVD design models]
+  Load --> LoadResult{Model loading result}
+  LoadResult -->|All models loaded| Facts[Build common AVD facts]
+  LoadResult -->|No models loaded| Stop
+  LoadResult -->|Mixed results| LoadContinue{continue_on_input_errors?}
+  LoadContinue -->|Yes| Facts
+  LoadContinue -->|No, the default| Stop
   Facts --> FactsOK{Facts succeeded?}
   FactsOK -->|No| Stop
   FactsOK -->|Yes| Devices[Build devices]
@@ -128,14 +137,17 @@ flowchart TD
 - With `avd_design = true`, inputs are validated against the AVD design schema.
 - With `avd_design = false`, inputs are validated as EOS structured configuration.
 - Deprecations and violations are written per device.
-- Only devices with valid inputs proceed to later stages.
-- If every device fails, the remaining stages for the fabric are skipped.
+- By default, any input validation error stops the remaining stages for the fabric.
+- With `continue_on_input_errors = true`, only devices with valid inputs proceed.
+- A fabric with no valid devices always stops after input validation.
 
 Validated data is retained in both serialized and dictionary form in the main process for the common and device stages.
 
 ### Common facts
 
-When AVD design processing is enabled, `common_build_stage` converts validated inputs to `AVDDesign` objects and calls `get_facts` for the valid devices. `PoolManager` supplies and persists fabric-wide allocations below the output directory.
+When AVD design processing is enabled, `common_build_stage` converts validated inputs to `AVDDesign` objects. Each loading failure is written to the device's `model_load_error.txt`. By default, any loading failure stops the fabric. With `continue_on_input_errors = true`, the runner proceeds with the devices whose models loaded successfully. If no models load, the fabric always stops.
+
+The runner calls `get_facts` for the devices whose models loaded. `PoolManager` supplies and persists fabric-wide allocations below the output directory.
 
 The resulting AVD facts are serialized once into a multiprocessing shared-memory block. Workers receive only the block name and size, avoiding a separate copy through the process-pool task queue for every device.
 
@@ -239,9 +251,8 @@ Because output paths may be shared, configuration order matters:
 
 Validation deprecations and violations, along with AVD warnings emitted during structured-config generation, are written as text files. Exceptions from selected build stages are written either as exception summaries or full tracebacks according to `dump_tracebacks`. Diagnostics are grouped under the configured error directory by fabric and, where applicable, device.
 
-Captured stage failures are local:
+After [input validation](#input-validation), captured failures remain local:
 
-- an invalid device is removed from later processing;
 - a device build failure stops that device but not other devices;
 - a common-facts failure stops the remaining stages for that fabric; and
 - processing then continues with later fabrics, scenarios, or projects where possible.

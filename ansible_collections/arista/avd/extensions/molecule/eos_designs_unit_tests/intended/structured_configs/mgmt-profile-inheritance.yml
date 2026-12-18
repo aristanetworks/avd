@@ -1,0 +1,58 @@
+aaa_root:
+  disabled: true
+config_end: true
+enable_password:
+  disabled: true
+hostname: mgmt-profile-inheritance
+ip_domain_lookup:
+  source_interfaces:
+  - name: Management2
+    vrf: INHERITED_OOB
+ip_igmp_snooping:
+  globally_enabled: true
+ip_name_server:
+  vrfs:
+  - name: INHERITED_OOB
+    servers:
+    - ip_address: 192.0.2.53
+ipv6_static_routes:
+- vrf: INHERITED_OOB
+  prefix: ::/0
+  next_hop: 2001:db8::1
+management_interfaces:
+- name: Management2
+  description: Global OOB management
+  shutdown: false
+  vrf: INHERITED_OOB
+  ip_address: 192.0.2.11/24
+  ipv6_enable: true
+  ipv6_address_auto_config: true
+  type: oob
+  gateway: 192.0.2.1
+  ipv6_gateway: 2001:db8::1
+metadata:
+  is_deployed: true
+  fabric_name: EOS_DESIGNS_UNIT_TESTS
+ntp:
+  local_interface:
+    name: Management2
+    vrf: INHERITED_OOB
+  servers:
+  - name: 192.0.2.123
+    preferred: true
+  vrf: INHERITED_OOB
+service_routing_protocols_model: multi-agent
+static_routes:
+- vrf: INHERITED_OOB
+  prefix: 0.0.0.0/0
+  next_hop: 192.0.2.1
+transceiver_qsfp_default_mode_4x10: true
+vlan_internal_order:
+  allocation: ascending
+  range:
+    beginning: 1006
+    ending: 1199
+vrfs:
+- name: INHERITED_OOB
+  ip_routing: false
+  ipv6_routing: false

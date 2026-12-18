@@ -17,7 +17,7 @@
     | [<samp>&nbsp;&nbsp;node_groups</samp>](## "<node_type_keys.key>.node_groups") | List, items: Dictionary |  |  |  | Define variables related to all nodes part of this group. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;group</samp>](## "<node_type_keys.key>.node_groups.[].group") | String | Required, Unique |  |  | The Node Group Name is used for MLAG domain unless set with 'mlag_domain_id'.<br>The Node Group Name is also used for peer description on downstream switches' uplinks.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;nodes</samp>](## "<node_type_keys.key>.node_groups.[].nodes") | List, items: Dictionary |  |  |  | Define variables per node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;name</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].name") | String | Required, Unique |  |  | The Node Name is used as "hostname". |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;name</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].name") | String | Required, Unique |  | Min Length: 1 | The Node Name is used as "hostname". |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;site</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].site") | String |  |  |  | Physical building or data center facility where the switch is located.<br>The node configuration value takes precedence over the global `site` value. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;location</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].location") | String |  |  |  | Room, floor, data hall, or cage within the site where the switch is located.<br>The node configuration value takes precedence over the global `location` value. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;row</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].row") | String |  |  |  | Row within the location where the switch is located.<br>The node configuration value takes precedence over the global `row` value. |
@@ -29,7 +29,7 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rack</samp>](## "<node_type_keys.key>.node_groups.[].rack") | String |  |  |  | Rack within the row where the switch is located.<br>The node configuration value takes precedence over the global `rack` value.<br>Used for CloudVision topology tags and SNMP location settings when enabled. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rack_unit</samp>](## "<node_type_keys.key>.node_groups.[].rack_unit") | String |  |  |  | Rack unit or range of rack units occupied by the switch.<br>The node configuration value takes precedence over the global `rack_unit` value. |
     | [<samp>&nbsp;&nbsp;nodes</samp>](## "<node_type_keys.key>.nodes") | List, items: Dictionary |  |  |  | Define variables per node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;name</samp>](## "<node_type_keys.key>.nodes.[].name") | String | Required, Unique |  |  | The Node Name is used as "hostname". |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;name</samp>](## "<node_type_keys.key>.nodes.[].name") | String | Required, Unique |  | Min Length: 1 | The Node Name is used as "hostname". |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;site</samp>](## "<node_type_keys.key>.nodes.[].site") | String |  |  |  | Physical building or data center facility where the switch is located.<br>The node configuration value takes precedence over the global `site` value. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;location</samp>](## "<node_type_keys.key>.nodes.[].location") | String |  |  |  | Room, floor, data hall, or cage within the site where the switch is located.<br>The node configuration value takes precedence over the global `location` value. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;row</samp>](## "<node_type_keys.key>.nodes.[].row") | String |  |  |  | Row within the location where the switch is located.<br>The node configuration value takes precedence over the global `row` value. |
@@ -43,7 +43,7 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;rack</samp>](## "device_profiles.[].rack") | String |  |  |  | Rack within the row where the switch is located.<br>The node configuration value takes precedence over the global `rack` value.<br>Used for CloudVision topology tags and SNMP location settings when enabled. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;rack_unit</samp>](## "device_profiles.[].rack_unit") | String |  |  |  | Rack unit or range of rack units occupied by the switch.<br>The node configuration value takes precedence over the global `rack_unit` value. |
     | [<samp>devices</samp>](## "devices") | List, items: Dictionary |  |  |  | PREVIEW - This datamodel is still under development and may change or get removed at any time. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;name</samp>](## "devices.[].name") | String | Required, Unique |  |  | The Node Name is used as "hostname". |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;name</samp>](## "devices.[].name") | String | Required, Unique |  | Min Length: 1 | The Node Name is used as "hostname". |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;site</samp>](## "devices.[].site") | String |  |  |  | Physical building or data center facility where the switch is located.<br>The node configuration value takes precedence over the global `site` value. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;location</samp>](## "devices.[].location") | String |  |  |  | Room, floor, data hall, or cage within the site where the switch is located.<br>The node configuration value takes precedence over the global `location` value. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;row</samp>](## "devices.[].row") | String |  |  |  | Row within the location where the switch is located.<br>The node configuration value takes precedence over the global `row` value. |
@@ -90,7 +90,7 @@
           nodes:
 
               # The Node Name is used as "hostname".
-            - name: <str; required; unique>
+            - name: <str; length >=1; required; unique>
 
               # Physical building or data center facility where the switch is located.
               # The node configuration value takes precedence over the global `site` value.
@@ -138,7 +138,7 @@
       nodes:
 
           # The Node Name is used as "hostname".
-        - name: <str; required; unique>
+        - name: <str; length >=1; required; unique>
 
           # Physical building or data center facility where the switch is located.
           # The node configuration value takes precedence over the global `site` value.
@@ -192,7 +192,7 @@
     devices:
 
         # The Node Name is used as "hostname".
-        name: <str; required; unique>
+        name: <str; length >=1; required; unique>
 
         # Physical building or data center facility where the switch is located.
         # The node configuration value takes precedence over the global `site` value.
