@@ -35,7 +35,17 @@ if TYPE_CHECKING:  # pragma: no cover
 PLUGIN_NAME = "arista.avd.anta_workflow"
 
 try:
-    from pyavd._anta.lib import AntaCatalog, AntaInventory, AsyncEOSDevice, MDReportGenerator, ReportCsv, ResultManager, TestResult, anta_runner
+    from pyavd._anta.lib import (
+        AntaCatalog,
+        AntaInventory,
+        AntaRunFilters,
+        AntaRunner,
+        AsyncEOSDevice,
+        MDReportGenerator,
+        ReportCsv,
+        ResultManager,
+        TestResult,
+    )
     from pyavd._utils.default import default
     from pyavd._utils.get import get
     from pyavd._utils.strip_empties import strip_empties_from_dict
@@ -250,21 +260,7 @@ class ActionModule(AVDActionPlugin):
         generate_user_catalogs = get(PLUGIN_ARGS, "user_catalogs.enabled")
         user_catalog_dir = get(PLUGIN_ARGS, "user_catalogs.input_dir")
 
-        if generate_avd_catalogs is False and generate_user_catalogs is False:
-            msg = "At least one of 'avd_catalogs.enabled' or 'user_catalogs.enabled' must be set to True"
-            raise AnsibleActionFail(msg)
-        if generate_avd_catalogs is True and structured_config_dir is None:
-            msg = (
-                "When 'avd_catalogs.enabled' is True, a directory with device structured configurations "
-                "must be provided using the 'avd_catalogs.structured_config_dir' argument"
-            )
-            raise AnsibleActionFail(msg)
-        if generate_user_catalogs is True and user_catalog_dir is None:
-            msg = (
-                "When 'user_catalogs.enabled' is True, a directory with user-defined ANTA catalogs "
-                "must be provided using the 'user_catalogs.input_dir' argument"
-            )
-            raise AnsibleActionFail(msg)
+        validate_catalog_settings(get(PLUGIN_ARGS, "avd_catalogs", default={}), get(PLUGIN_ARGS, "user_catalogs", default={}))
 
         # Load the user-defined ANTA catalogs if provided
         if generate_user_catalogs and user_catalog_dir is not None:
@@ -274,8 +270,14 @@ class ActionModule(AVDActionPlugin):
                 return
 
         # Load the structured configs and build the minimal structured configs if needed
+        devices_to_test = deployed_devices
         if generate_avd_catalogs:
             STRUCTURED_CONFIGS = load_structured_configs(deployed_devices, structured_config_dir, get(PLUGIN_ARGS, "avd_catalogs.structured_config_suffix"))
+            devices_to_test = filter_devices_for_validation(deployed_devices, STRUCTURED_CONFIGS)
+            if deployed_devices and not devices_to_test:
+                self.result["skipped"] = True
+                self.result["msg"] = "All devices are configured to skip ANTA tests."
+                return
             FABRIC_DATA = AVDFabricData.from_structured_configs(STRUCTURED_CONFIGS)
 
         # TODO: Remove this suppression when ANTA multiprocessing moves from fork-inherited state
@@ -289,7 +291,7 @@ class ActionModule(AVDActionPlugin):
             test_execution_start_time = datetime.now(UTC)
             with ProcessPoolExecutor(max_workers=max((ansible_forks - 1), 1), mp_context=get_context("fork")) as executor:
                 batch_size = get(PLUGIN_ARGS, "runner.batch_size")
-                batches = [deployed_devices[i : i + batch_size] for i in range(0, len(deployed_devices), batch_size)]
+                batches = [devices_to_test[i : i + batch_size] for i in range(0, len(devices_to_test), batch_size)]
                 batch_results = executor.map(run_anta, batches)
             test_execution_end_time = datetime.now(UTC)
 
@@ -299,7 +301,32 @@ class ActionModule(AVDActionPlugin):
             test_execution_end_time=test_execution_end_time,
         )
         anta_tests_summary = build_reports(batch_results, report_settings=get(PLUGIN_ARGS, "report"), run_overview_data=run_overview_data)
-        update_ansible_result(self.result, anta_tests_summary)
+        update_ansible_result(self.result, anta_tests_summary, dry_run=get(PLUGIN_ARGS, "runner.dry_run"))
+
+
+def validate_catalog_settings(avd_catalog_settings: dict[str, Any], user_catalog_settings: dict[str, Any]) -> None:
+    """
+    Validate AVD and user-defined catalog settings before loading catalogs.
+
+    Args:
+        avd_catalog_settings: The settings from the plugin argument `avd_catalogs`.
+        user_catalog_settings: The settings from the plugin argument `user_catalogs`.
+
+    Raises:
+        AnsibleActionFail: If both catalog types are disabled or a required input directory is missing.
+    """
+    if get(avd_catalog_settings, "enabled") is False and get(user_catalog_settings, "enabled") is False:
+        msg = "At least one of 'avd_catalogs.enabled' or 'user_catalogs.enabled' must be set to True"
+        raise AnsibleActionFail(msg)
+    if get(avd_catalog_settings, "enabled") is True and get(avd_catalog_settings, "structured_config_dir") is None:
+        msg = (
+            "When 'avd_catalogs.enabled' is True, a directory with device structured configurations "
+            "must be provided using the 'avd_catalogs.structured_config_dir' argument"
+        )
+        raise AnsibleActionFail(msg)
+    if get(user_catalog_settings, "enabled") is True and get(user_catalog_settings, "input_dir") is None:
+        msg = "When 'user_catalogs.enabled' is True, a directory with user-defined ANTA catalogs must be provided using the 'user_catalogs.input_dir' argument"
+        raise AnsibleActionFail(msg)
 
 
 def run_anta(devices: list[str]) -> ResultManager:
@@ -315,7 +342,18 @@ def run_anta(devices: list[str]) -> ResultManager:
         # Run ANTA
         joined_devices = ", ".join(devices)
         LOGGER.info("Starting ANTA %s for devices: %s", run_mode, joined_devices)
-        run(anta_runner(result_manager, inventory, catalog, tags=tags, dry_run=dry_run))
+        filters = AntaRunFilters(tags=tags)
+        runner = AntaRunner()
+        run(
+            runner.run(
+                inventory=inventory,
+                catalog=catalog,
+                result_manager=result_manager,
+                filters=filters,
+                dry_run=dry_run,
+                disconnect=True,
+            )
+        )
 
         LOGGER.info("ANTA %s completed for devices: %s", run_mode, joined_devices)
         return result_manager
@@ -445,7 +483,7 @@ def sort_result_manager(result_manager: ResultManager, status_priority: list[str
     result_manager.results = sorted(result_manager.results, key=sort_key)
 
 
-def update_ansible_result(result: dict[str, Any], anta_tests_summary: dict[str, Any]) -> dict[str, Any]:
+def update_ansible_result(result: dict[str, Any], anta_tests_summary: dict[str, Any], *, dry_run: bool = False) -> dict[str, Any]:
     """
     Update the Ansible result dictionary from aggregated ANTA test results.
 
@@ -456,6 +494,7 @@ def update_ansible_result(result: dict[str, Any], anta_tests_summary: dict[str, 
     Args:
         result: The Ansible result dictionary to update.
         anta_tests_summary: The dictionary created from `build_reports` containing aggregated test statistics.
+        dry_run: Whether ANTA is running in dry-run mode.
 
     Returns:
         dict: The updated Ansible result dictionary.
@@ -463,8 +502,9 @@ def update_ansible_result(result: dict[str, Any], anta_tests_summary: dict[str, 
     has_test_issues = anta_tests_summary["tests_failed"] > 0 or anta_tests_summary["tests_error"] > 0
     no_tests_run = anta_tests_summary["total_tests"] == 0
 
-    # Fail the task if no tests were run
-    if no_tests_run:
+    if no_tests_run and dry_run:
+        result["msg"] = "ANTA dry-run completed with no tests to preview."
+    elif no_tests_run:
         result["failed"] = True
         result["msg"] = "No ANTA tests were run."
     # Fail the task if tests have issues
@@ -496,6 +536,28 @@ def get_ansible_vars(device_list: list[str], action_plugin_vars: ActionPluginVar
         ansible_vars[device] = {key: get(device_vars, key) for key in ANSIBLE_CONNECTION_VARS + ANTA_VARS}
 
     return ansible_vars
+
+
+def filter_devices_for_validation(device_list: list[str], structured_configs: dict[str, Any]) -> list[str]:
+    """
+    Return devices that are not configured to skip ANTA tests.
+
+    The structured configurations are preserved so excluded devices remain available as fabric targets.
+
+    Args:
+        device_list: The deployed devices selected for the run.
+        structured_configs: The structured configurations for all deployed devices.
+
+    Returns:
+        list: The devices to test, in the order provided.
+    """
+    devices_to_test = []
+    for device in device_list:
+        if get(structured_configs[device], "metadata.skip_device_tests", default=False):
+            LOGGER.info("<%s> Device validation is disabled in the structured configuration - Skipping all tests", device)
+            continue
+        devices_to_test.append(device)
+    return devices_to_test
 
 
 def build_anta_runner_objects(devices: list[str]) -> tuple[ResultManager, AntaInventory, AntaCatalog]:

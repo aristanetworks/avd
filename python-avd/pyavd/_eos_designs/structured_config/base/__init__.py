@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from functools import cached_property
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._eos_designs.structured_config.structured_config_generator import (
@@ -13,10 +13,11 @@ from pyavd._eos_designs.structured_config.structured_config_generator import (
     structured_config_contributor,
 )
 from pyavd._errors import (
-    AristaAvdDuplicateDataError,
+    AristaAvdHostDuplicateDataError,
+    AristaAvdHostInvalidInputsError,
+    AristaAvdHostMissingVariableError,
     AristaAvdInvalidInputsError,
-    AristaAvdMissingVariableError,
-    AvdDeprecationWarning,
+    AvdHostDeprecationWarning,
 )
 from pyavd._utils.default import default
 from pyavd._utils.get import get_v2
@@ -41,6 +42,9 @@ from .router_general import RouterGeneralMixin
 from .snmp_server import SnmpServerMixin
 from .system import SystemMixin
 from .utils import UtilsMixin
+
+if TYPE_CHECKING:
+    from pyavd._eos_designs.schema import EosDesigns
 
 
 class AvdStructuredConfigBaseProtocol(
@@ -84,11 +88,17 @@ class AvdStructuredConfigBaseProtocol(
         self.structured_config.hostname = self.shared_utils.hostname
 
     @structured_config_contributor
+    def eos_config_future(self) -> None:
+        """Carry EOS Config future settings into the structured config for rendering."""
+        if isinstance(future_settings := self.inputs._get_defined_attr("eos_config_future"), EosCliConfigGen.EosConfigFuture):
+            self.structured_config.eos_config_future = future_settings._deepcopy()
+
+    @structured_config_contributor
     def static_routes(self) -> None:
         """static_routes set based on mgmt_gateway, mgmt_destination_networks and mgmt_interface_vrf."""
-        # Skip static routes if mgmt_ip is set to "dhcp" and avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true,
+        # Skip static routes when DHCP is expected to provide the default route,
         # since DHCP will provide the default route
-        if self.shared_utils.oob_mgmt_ip == "dhcp" and self.inputs.avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp:
+        if self.shared_utils.oob_mgmt_ip == "dhcp" and self.shared_utils.mgmt_ip_dhcp_accept_default_route:
             return
 
         # Future behavior: skip OOB IPv4 static route rendering when no OOB IPv4 management address is configured.
@@ -113,10 +123,10 @@ class AvdStructuredConfigBaseProtocol(
     @structured_config_contributor
     def ipv6_static_routes(self) -> None:
         """ipv6_static_routes set based on ipv6_mgmt_gateway, ipv6_mgmt_destination_networks and mgmt_interface_vrf."""
-        if self.shared_utils.ipv6_mgmt_gateway is None or self.shared_utils.node_config.ipv6_mgmt_ip is None:
+        if self.shared_utils.ipv6_mgmt_gateway is None or self.shared_utils.ipv6_mgmt_ip is None:
             return
 
-        if self.shared_utils.node_config.ipv6_mgmt_ip == "auto-config" and self.inputs.avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config:
+        if self.shared_utils.ipv6_mgmt_ip == "auto-config" and self.shared_utils.ipv6_mgmt_ip_auto_config_accept_default_route:
             return
 
         if self.inputs.ipv6_mgmt_destination_networks:
@@ -399,7 +409,7 @@ class AvdStructuredConfigBaseProtocol(
         for additional_tcam_profile_name in additional_tcam_profile_names:
             if additional_tcam_profile_name not in self.inputs.tcam_profiles:
                 msg = f"TCAM profile '{additional_tcam_profile_name}' referenced under 'additional_tcam_profiles' is not defined under 'tcam_profiles'."
-                raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+                raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
             if additional_tcam_profile_name != tcam_profile_name:
                 tcam_profiles.append(self.inputs.tcam_profiles[additional_tcam_profile_name])
 
@@ -458,16 +468,36 @@ class AvdStructuredConfigBaseProtocol(
                 default_services=self.inputs.management_eapi.default_services,
             )
 
-            for vrf in self.inputs.management_eapi.vrfs:
-                if vrf.enabled:
-                    vrf_name = self.shared_utils.get_vrf(vrf.name, context=f"self.inputs.management_eapi.vrfs[name={vrf.name}]")
-                    self.structured_config.management_api_http.enable_vrfs.append_new(name=vrf_name, access_group=vrf.ipv4_acl, ipv6_access_group=vrf.ipv6_acl)
+            self._set_management_eapi_vrfs(self.inputs.management_eapi.vrfs)
 
         # Enforce eAPI management access in default VRF for ACT Digital Twin if required
         if self._act_ensure_eapi_access:
             self.structured_config.management_api_http.enable_https = True
-            # Create item for default VRF if not present. If present, remove IPv4 ACL.
+            # Create item for default VRF if not present. If present, remove the IPv4 ACL reference.
+            # Keep ACL definitions for ipv4_standard_acl and for ipv4_acl when configure_management_eapi_ipv4_acl_from_catalog is enabled.
             self.structured_config.management_api_http.enable_vrfs.obtain("default").access_group = None
+
+    def _set_management_eapi_vrfs(self, vrfs: EosDesigns.ManagementEapi.Vrfs) -> None:
+        """Configure enabled eAPI VRFs and their ACL references."""
+        for vrf in vrfs:
+            if not vrf.enabled:
+                continue
+
+            context = f"management_eapi.vrfs[name={vrf.name}]"
+            vrf_name = self.shared_utils.get_vrf(vrf.name, context=f"self.inputs.{context}")
+            self.structured_config_utils._validate_ipv4_acl_exclusion(vrf.ipv4_acl, vrf.ipv4_standard_acl, "ipv4_acl", "ipv4_standard_acl", context)
+
+            enable_vrf = EosCliConfigGen.ManagementApiHttp.EnableVrfsItem(name=vrf_name, ipv6_access_group=vrf.ipv6_acl)
+            if vrf.ipv4_standard_acl is not None:
+                self.structured_config_utils._set_ipv4_standard_acl(vrf.ipv4_standard_acl)
+                enable_vrf.access_group = vrf.ipv4_standard_acl
+            elif vrf.ipv4_acl is not None and self.inputs.avd_design_future.configure_management_eapi_ipv4_acl_from_catalog:
+                acl = self.shared_utils.get_ipv4_acl(name=vrf.ipv4_acl, context=f"{context}.ipv4_acl")
+                self.structured_config_utils._set_ipv4_acl(acl)
+                enable_vrf.access_group = vrf.ipv4_acl
+            else:
+                enable_vrf.access_group = vrf.ipv4_acl
+            self.structured_config.management_api_http.enable_vrfs.append(enable_vrf)
 
     @structured_config_contributor
     def link_tracking_groups(self) -> None:
@@ -504,10 +534,11 @@ class AvdStructuredConfigBaseProtocol(
     def ip_ssh_client(self) -> None:
         """Parse ssh_settings.client_vrfs (or source_interfaces.ssh_client) and set list of source_interfaces."""
         if self.inputs.ssh_settings.client_vrfs and self.inputs.source_interfaces.ssh_client:
-            raise AvdDeprecationWarning(
+            raise AvdHostDeprecationWarning(
                 key=["source_interfaces.ssh_client"],
                 new_key="ssh_settings.client_vrfs",
                 conflict=True,
+                host=self.shared_utils.hostname,
             )
 
         if self.inputs.ssh_settings.client_vrfs:
@@ -520,10 +551,10 @@ class AvdStructuredConfigBaseProtocol(
                 source_interface = self.shared_utils.get_source_interface(client_vrf.name, client_vrf.source_interface)
                 if source_interface is None:
                     msg = f"ssh_settings.client_vrfs[name={client_vrf.name}].source_interface"
-                    raise AristaAvdMissingVariableError(msg, host=self.shared_utils.hostname)
+                    raise AristaAvdHostMissingVariableError(msg, host=self.shared_utils.hostname)
 
                 if vrf_name == "default" and ip_ssh_client.source_interface and ip_ssh_client.source_interface != source_interface:
-                    raise AristaAvdDuplicateDataError(
+                    raise AristaAvdHostDuplicateDataError(
                         context="ssh_settings.client_vrfs",
                         context_item_a=str({"name": vrf_name, "source_interface": source_interface}),
                         context_item_b=str({"name": vrf_name, "source_interface": ip_ssh_client.source_interface}),

@@ -46,3 +46,30 @@
   loop: "{{ catalog_results.results }}"
   loop_control:
     label: "{{ item.item }}"
+
+- name: Test mixed eAPI and no-eAPI devices
+  arista.avd.anta_workflow:
+    device_list: [anta-leaf1, anta-no-eapi]
+    avd_catalogs:
+      structured_config_dir: "{{ actual_output_dir }}/structured_configs"
+      filters:
+        - run_tests: [VerifyNTP]
+    runner:
+      dry_run: true
+    report:
+      json_output: "{{ actual_output_dir }}/mixed_eapi.json"
+  register: mixed_eapi_result
+  delegate_to: localhost
+  check_mode: false
+  run_once: true
+
+- name: Validate mixed eAPI and no-eAPI devices result
+  ansible.builtin.assert:
+    that:
+      - mixed_eapi_result is success
+      - mixed_eapi_result.anta_tests_summary.total_tests == 1
+      - mixed_eapi_result.anta_tests_summary.tests_unset == 1
+      - report_data | map(attribute='name') | list == ['anta-leaf1']
+      - report_data | map(attribute='test') | list == ['VerifyNTP']
+  vars:
+    report_data: "{{ lookup('file', actual_output_dir ~ '/mixed_eapi.json') | from_json }}"

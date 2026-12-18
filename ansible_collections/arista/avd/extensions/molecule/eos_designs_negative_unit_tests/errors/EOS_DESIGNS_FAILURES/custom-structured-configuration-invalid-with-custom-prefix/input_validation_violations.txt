@@ -1,0 +1,1 @@
+[['patch_router_bgp', 'as']]: 'Invalid type 'List'. Expected 'Str'.'

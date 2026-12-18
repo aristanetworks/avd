@@ -13,6 +13,8 @@ daemon_terminattr:
   smashexcludes: ale,flexCounter,hardware,kni,pulse,strata
 enable_password:
   disabled: true
+eos_config_future:
+  opt_in_through: 6.6.0
 ethernet_interfaces:
 - name: Ethernet3
   description: MLAG_dc1-leaf1b_Ethernet3
@@ -91,7 +93,7 @@ ip_name_server:
   - name: MGMT
     servers:
     - ip_address: 192.168.1.1
-ip_routing: true
+ip_routing_ipv6_interfaces: true
 ip_virtual_router_mac_address: 00:1c:73:00:00:99
 ipv6_prefix_lists:
 - name: PL-LOOPBACKS-EVPN-OVERLAY-V6
@@ -385,8 +387,12 @@ router_bgp:
       activate: true
   address_family_ipv4:
     peer_groups:
-    - name: EVPN-OVERLAY-PEERS
-      activate: false
+    - name: MLAG-IPv6-UNDERLAY-PEER
+      activate: true
+      next_hop:
+        address_family_ipv6:
+          enabled: true
+          originate: true
   address_family_ipv6:
     peer_groups:
     - name: MLAG-IPv6-UNDERLAY-PEER
@@ -659,19 +665,20 @@ vrfs:
 - name: MGMT
   ip_routing: false
 - name: VRF10
-  ip_routing: true
+  ipv6_routing: true
+  ip_routing_ipv6_interfaces: true
   metadata:
     tenants:
     - TENANT1
 - name: VRF11
-  ip_routing: true
   ipv6_routing: true
+  ip_routing_ipv6_interfaces: true
   metadata:
     tenants:
     - TENANT1
 - name: VRF12
-  ip_routing: true
   ipv6_routing: true
+  ip_routing_ipv6_interfaces: true
   metadata:
     tenants:
     - TENANT1

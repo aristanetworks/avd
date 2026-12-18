@@ -36,6 +36,21 @@ ethernet_interfaces:
     peer_type: l3leaf
   switchport:
     enabled: false
+- name: Ethernet15
+  description: Fabric True. Profile Unset. Interface True. sFlow Support False. Subinterface Support True. Result Omitted
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  switchport:
+    enabled: false
+- name: Ethernet15.100
+  description: Fabric True. Profile Unset. Interface True. sFlow Support False. Subinterface Support True. Result Omitted
+  shutdown: false
+  encapsulation_dot1q:
+    vlan: 100
+  ip_address: 10.10.70.0/31
+  metadata:
+    peer_type: l3_interface
 - name: Ethernet4
   description: P2P_hardware-features-veos-lab_Ethernet4
   shutdown: false

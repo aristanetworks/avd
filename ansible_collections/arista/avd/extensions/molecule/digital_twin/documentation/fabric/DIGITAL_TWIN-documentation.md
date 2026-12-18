@@ -22,6 +22,7 @@
 | DIGITAL_TWIN | l2leaf | digital-twin-adjust-oob-mgmt-3 | - | - | Provisioned | - |
 | DIGITAL_TWIN | l2leaf | digital-twin-adjust-oob-mgmt-4 | 192.168.1.4/32 | custom-platform | Provisioned | - |
 | DIGITAL_TWIN | l2leaf | digital-twin-cloudeos-no-mgmt | - | CloudEOS | Provisioned | - |
+| DIGITAL_TWIN | l2leaf | digital-twin-default-dhcp-static-override | dhcp | vEOS-lab | Provisioned | - |
 | DIGITAL_TWIN | l2spine | digital-twin-default-interfaces-digital-twin-platform | 10.10.10.100/24 | CUSTOM_PLATFORM | Provisioned | - |
 | DIGITAL_TWIN | l2leaf | digital-twin-default-interfaces-original-platform | 10.10.10.101/24 | CUSTOM_PLATFORM | Provisioned | - |
 | DIGITAL_TWIN | l2leaf | digital-twin-enforce-eapi-1 | 192.168.0.1/32 | - | Provisioned | - |
@@ -29,11 +30,14 @@
 | DIGITAL_TWIN | l2leaf | digital-twin-enforce-eapi-3 | 192.168.0.3/32 | - | Provisioned | - |
 | DIGITAL_TWIN | l2leaf | digital-twin-enforce-eapi-4 | 192.168.0.4/32 | - | Provisioned | - |
 | DIGITAL_TWIN | l2leaf | digital-twin-enforce-eapi-5 | 192.168.0.5/32 | - | Provisioned | - |
+| DIGITAL_TWIN | l2leaf | digital-twin-enforce-eapi-6 | 192.168.0.11/32 | - | Provisioned | - |
 | DIGITAL_TWIN | l2leaf | digital-twin-enforce-ssh-1 | 192.168.0.6/32 | - | Provisioned | - |
 | DIGITAL_TWIN | l2leaf | digital-twin-enforce-ssh-2 | 192.168.0.7/32 | - | Provisioned | - |
 | DIGITAL_TWIN | l2leaf | digital-twin-enforce-ssh-3 | 192.168.0.8/32 | - | Provisioned | - |
 | DIGITAL_TWIN | l2leaf | digital-twin-enforce-ssh-4 | 192.168.0.9/32 | - | Provisioned | - |
 | DIGITAL_TWIN | l2leaf | digital-twin-enforce-ssh-5 | 192.168.0.10/32 | - | Provisioned | - |
+| DIGITAL_TWIN | l2leaf | digital-twin-enforce-ssh-6 | 192.168.0.8/32 | - | Provisioned | - |
+| DIGITAL_TWIN | l2leaf | digital-twin-enforce-ssh-7 | 192.168.0.8/32 | - | Provisioned | - |
 | DIGITAL_TWIN | l3leaf | digital-twin-ethernet-ports-1 | 192.169.3.1/32 | - | Provisioned | - |
 | DIGITAL_TWIN | l3leaf | digital-twin-ethernet-ports-3 | 192.169.3.3/32 | custom-platform | Provisioned | - |
 | DIGITAL_TWIN | l2leaf | digital-twin-hardware-identity-custom-system-mac-tests-veos | 192.168.10.20/32 | - | Provisioned | PROD-CUSTOM-SYSTEM-MAC-VEOS-SERIAL |

@@ -8,6 +8,7 @@ l2leaf:
   nodes:
     - name: mgmt-interface-settings-2
       mgmt_ip: 192.168.0.3/24
+      mgmt_interface_settings_profile: clear_structured_config
       ipv6_mgmt_ip: 2001:db8::3/64
 mgmt_interface_settings:
   description: description from mgmt_interface_settings
@@ -15,3 +16,16 @@ mgmt_interface_settings:
   vrf_routing: true
   interface: Management0
   shutdown: true
+  ipv6: # This would be ignored because node_config.ipv6_mgmt_ip is set
+    default_auto_config: true
+    auto_config_accept_default_route: true
+  ipv4: # This would be ignored because node_config.mgmt_ip is set
+    default_dhcp: true
+    dhcp_accept_default_route: true
+  structured_config:
+    mtu: 1600
+
+# Null prevents the global custom MTU from being inherited without changing the generated interface settings.
+mgmt_interface_settings_profiles:
+  - profile: clear_structured_config
+    structured_config: null

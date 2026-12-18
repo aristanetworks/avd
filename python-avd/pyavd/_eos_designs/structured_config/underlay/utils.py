@@ -330,7 +330,7 @@ class UtilsMixin(Protocol):
         if interface_ipv6 is not None and "/" in interface_ipv6:
             interface_ipv6 = get_ip_from_ip_prefix(interface_ipv6)
 
-        return self.shared_utils.get_ipv6_acl(
+        return self.shared_utils.get_ipv6_acl_with_substitution(
             name=acl_name,
             interface_name=interface.name,
             interface_ipv6=interface_ipv6,

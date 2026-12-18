@@ -84,6 +84,31 @@ def test_build_replaces_database_without_cleaning_siblings(source_root: Path, tm
     assert set(directory.iterdir()) == {out, sibling}
 
 
+def test_cross_reference_uses_browser_module_name(source_root: Path, tmp_path: Path) -> None:
+    source = source_root / GENERATE.SCHEMA_SOURCE_FILES["eos_designs"]
+    source.write_text(
+        json.dumps(
+            {
+                "type": "dict",
+                "keys": {
+                    "hidden": {
+                        "type": "dict",
+                        "$ref": "eos_cli_config_gen#",
+                        "documentation_options": {"hide_keys": True},
+                    },
+                },
+            }
+        ),
+        encoding="UTF-8",
+    )
+    out = tmp_path / "schema.sqlite"
+    GENERATE.build(source_root, out)
+    with closing(sqlite3.connect(out)) as connection:
+        assert connection.execute("SELECT key_path, cross_ref FROM schema_vars WHERE module = 'eos_designs'").fetchall() == [
+            ("hidden", "eos_cli_config_gen#"),
+        ]
+
+
 def test_schema_failure_preserves_database(source_root: Path, tmp_path: Path) -> None:
     source = source_root / GENERATE.SCHEMA_SOURCE_FILES["eos_designs"]
     source.write_text(json.dumps({"type": "dict", "keys": {"broken": {"type": "dict", "$ref": "absent#"}}}), encoding="UTF-8")
@@ -95,27 +120,37 @@ def test_schema_failure_preserves_database(source_root: Path, tmp_path: Path) ->
     assert not list(tmp_path.glob(".schema-explorer-*"))
 
 
-def test_sqlite_failure_preserves_database(source_root: Path, tmp_path: Path) -> None:
-    source = source_root / GENERATE.SCHEMA_SOURCE_FILES["eos_designs"]
-    # Deliberately colliding Explorer paths reach the database's unique index.
-    # This exercises import failure without adding instrumentation to production.
-    source.write_text(
-        json.dumps({"type": "dict", "keys": {"<selector.key>": {"type": "str"}}, "dynamic_keys": {"selector.key": {"type": "str"}}}),
-        encoding="UTF-8",
-    )
+def test_sqlite_failure_preserves_database(source_root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    export = GENERATE.generate_schema_explorer_jsonl_from_paths
+
+    def export_with_duplicate(sources: dict[str, Path], names: list[str], destination: Path) -> dict[str, int]:
+        counts = export(sources, names, destination)
+        rows = destination.read_text(encoding="UTF-8")
+        destination.write_text(rows + rows, encoding="UTF-8")
+        return counts
+
+    monkeypatch.setattr(GENERATE, "generate_schema_explorer_jsonl_from_paths", export_with_duplicate)
     out = tmp_path / "schema.sqlite"
     out.write_bytes(b"old database")
-    with pytest.raises(sqlite3.IntegrityError):
+    with pytest.raises(sqlite3.IntegrityError, match=r"schema_vars\.module, schema_vars\.key_path"):
         GENERATE.build(source_root, out)
     assert out.read_bytes() == b"old database"
     assert not list(tmp_path.glob(".schema-explorer-*"))
 
 
-def test_static_assets_copy_is_independent_of_database(tmp_path: Path) -> None:
-    database = tmp_path / "data" / "schema.sqlite"
-    database.parent.mkdir()
+def test_copy_static_assets_publishes_only_allowlisted_entries(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    static = tmp_path / "static"
+    static.mkdir()
+    (static / "index.html").write_text("explorer", encoding="UTF-8")
+    (static / "unpublished.txt").write_text("draft", encoding="UTF-8")
+    for name in ("css", "js", "vendor"):
+        (static / name).mkdir()
+    monkeypatch.setattr(GENERATE, "STATIC_DIR", static)
+    site = tmp_path / "site"
+    database = site / "data" / "schema.sqlite"
+    database.parent.mkdir(parents=True)
     database.write_bytes(b"database")
-    GENERATE._copy_static_assets(tmp_path)
-    assert (tmp_path / "index.html").read_bytes() == (GENERATE.STATIC_DIR / "index.html").read_bytes()
-    assert (tmp_path / "js" / "app.js").read_bytes() == (GENERATE.STATIC_DIR / "js" / "app.js").read_bytes()
+    GENERATE._copy_static_assets(site)
+    assert {entry.name for entry in site.iterdir()} == {"index.html", "css", "js", "vendor", "data"}
+    assert (site / "index.html").read_text(encoding="UTF-8") == "explorer"
     assert database.read_bytes() == b"database"

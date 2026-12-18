@@ -53,6 +53,11 @@ class ActNodeTypeSettings:
 
 
 @dataclass(frozen=True)
+class ActSettings:
+    legacy_eos_versioning: bool | None
+
+
+@dataclass(frozen=True)
 class ActNodeSettings:
     node_type: str
     ip_addr: str | None
@@ -63,12 +68,14 @@ class ActNodeSettings:
     # internet_access attribute is only applicable to cloudeos and veos node types and is ignored by ACT for all other node types
     internet_access: bool | None
     ports: tuple[str, ...] | None
+    instance_type: str | None
 
 
 @dataclass(frozen=True)
 class ACTDigitalTwin:
     """ACT Digital Twin fabric documentation dataclass."""
 
+    settings: ActSettings | None = field(default=None, kw_only=True)
     nodes: tuple[dict[str, ActNodeSettings], ...]
     cloudeos: ActNodeTypeSettings | None = None
     cvp: ActNodeTypeSettings | None = None

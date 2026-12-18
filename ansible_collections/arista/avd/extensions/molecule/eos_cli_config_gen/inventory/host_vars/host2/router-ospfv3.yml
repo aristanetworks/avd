@@ -3,6 +3,16 @@ router_ospfv3:
   bfd_default: true
   bfd_adjacency_state_any: true
   passive_interface_default: true
+  lsa:
+    limit: 20000
+    disabled_time: 30
+    incident_count:
+      limit: 10
+      clear_timeout: 20
+    warning_limit: 80
+    exceed_action_warn: true # won't render as incident_count is set
+  graceful_restart:
+    enabled: true
   address_family_ipv4:
     enabled: true
     redistribute:
@@ -44,6 +54,10 @@ router_ospfv3:
         bfd_adjacency_state_any: true
         auto_cost_reference_bandwidth: 500
         passive_interface_default: true
+        lsa:
+          limit: 5000
+          warning_limit: 70
+          exceed_action_warn: true
         redistribute:
           bgp:
             enabled: true
@@ -73,6 +87,17 @@ router_ospfv3:
         bfd_adjacency_state_any: true
         auto_cost_reference_bandwidth: 500
         passive_interface_default: true
+        lsa:
+          limit: 6000
+          disabled_time: 15
+          incident_count:
+            limit: 4
+            clear_timeout: 12
+          warning_limit: 75
+          exceed_action_warn: true # won't render as incident_count is set
+        graceful_restart:
+          enabled: false
+          grace_period: 28
         redistribute:
           bgp:
             enabled: true
@@ -103,6 +128,13 @@ router_ospfv3:
       address_family_ipv4:
         enabled: true
         auto_cost_reference_bandwidth: 1000
+        lsa:
+          limit: 7000
+          incident_count:
+            limit: 3
+            clear_timeout: 6
+          warning_limit: 90
+          exceed_action_warn: true # won't render as incident_count is set
         redistribute:
           bgp:
             enabled: true
@@ -124,6 +156,10 @@ router_ospfv3:
       address_family_ipv6:
         enabled: true
         auto_cost_reference_bandwidth: 1000
+        lsa:
+          limit: 8000
+          warning_limit: 65
+          exceed_action_warn: true
         redistribute:
           bgp:
             enabled: true
@@ -148,9 +184,19 @@ router_ospfv3:
       router_id: 2.2.2.2
       auto_cost_reference_bandwidth: 100
       passive_interface_default: true
+      lsa:
+        limit: 4000
+        warning_limit: 75
+        exceed_action_warn: true
       address_family_ipv4:
         enabled: true
         passive_interface_default: false
+        lsa:
+          limit: 4100
+          disabled_time: 9
+          exceed_action_warn: true # won't render as disabled_time is set
+        graceful_restart:
+          enabled: true
         redistribute:
           bgp:
             enabled: true
@@ -166,6 +212,9 @@ router_ospfv3:
       address_family_ipv6:
         enabled: true
         passive_interface_default: true
+        graceful_restart:
+          enabled: true
+        graceful_restart_helper: false
         redistribute:
           bgp:
             enabled: true
@@ -181,9 +230,18 @@ router_ospfv3:
           dhcp:
             enabled: true
     - name: Test
+      # An explicit address-family setting takes precedence over the shared setting, including enabled: false.
+      graceful_restart:
+        enabled: true
+        grace_period: 23
+      graceful_restart_helper: false
       address_family_ipv4:
         enabled: true
         router_id: 1.1.1.1
+        graceful_restart:
+          enabled: false
+          grace_period: 27
+        graceful_restart_helper: true
         redistribute:
           ospfv3:
             leaked:
@@ -195,6 +253,10 @@ router_ospfv3:
       address_family_ipv6:
         enabled: true
         passive_interface_default: true
+        graceful_restart:
+          enabled: true
+          grace_period: 25
+        graceful_restart_helper: true
         redistribute:
           ospfv3:
             leaked:
@@ -204,6 +266,35 @@ router_ospfv3:
             leaked_match_nssa_external:
               enabled: true
     - name: Test_VRF
+      # The shared setting is rendered when an enabled address family does not define graceful_restart.
       router_id: 1.1.1.1
       passive_interface_default: true
       auto_cost_reference_bandwidth: 1000
+      lsa:
+        limit: 4500
+        disabled_time: 7
+        incident_count:
+          limit: 2
+          clear_timeout: 5
+        exceed_action_warn: true # won't render as incident_count is set
+    - name: WARN_ONLY
+      lsa:
+        limit: 8000
+        warning_limit: 65
+        exceed_action_warn: true
+    - name: WARN_FALSE
+      lsa:
+        limit: 8000
+        warning_limit: 65
+        exceed_action_warn: false
+    - name: ZERO_LIMIT
+      lsa:
+        limit: 0
+      graceful_restart:
+        enabled: true
+        grace_period: 22
+      graceful_restart_helper: false
+      address_family_ipv4:
+        enabled: true
+        # Duplicate negative helper configuration is rendered only at the address-family level.
+        graceful_restart_helper: false

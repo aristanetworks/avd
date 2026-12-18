@@ -36,3 +36,25 @@
   loop: "{{ catalog_results.results }}"
   loop_control:
     label: "{{ item.item }}"
+
+- name: Test malformed user catalog fails in dry-run
+  arista.avd.anta_workflow:
+    device_list: [anta-leaf1]
+    avd_catalogs:
+      enabled: false
+    user_catalogs:
+      enabled: true
+      input_dir: "{{ actual_output_dir }}/malformed_catalogs"
+    runner:
+      dry_run: true
+  ignore_errors: true
+  register: malformed_catalog_result
+  delegate_to: localhost
+  check_mode: false
+  run_once: true
+
+- name: Validate malformed user catalog failure
+  ansible.builtin.assert:
+    that:
+      - malformed_catalog_result is failed
+      - malformed_catalog_result.msg.startswith("Error during plugin 'arista.avd.anta_workflow' execution:")

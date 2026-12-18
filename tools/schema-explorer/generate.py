@@ -32,6 +32,8 @@ SCHEMA_SOURCE_FILES = {
     "eos_cli_config_gen": Path("python-avd/pyavd/_eos_cli_config_gen/schema/eos_cli_config_gen.schema.yml"),
     "eos_designs": Path("python-avd/pyavd/_eos_designs/schema/eos_designs.schema.yml"),
 }
+EXPORT_MODULE_NAMES = {"eos_designs": "avd_design", "eos_cli_config_gen": "eos_config"}
+BROWSER_MODULE_NAMES = {exported: browser for browser, exported in EXPORT_MODULE_NAMES.items()}
 HERE = Path(__file__).resolve().parent
 STATIC_DIR = HERE / "static"
 
@@ -73,8 +75,12 @@ def _create_schema(conn: sqlite3.Connection) -> None:
 
 
 def _database_row(line: str) -> dict:
-    """Encode JSON-valued columns as text; SQLite stores JSON booleans as integers."""
+    """Adapt exported rows to the browser's module names and SQLite column types."""
     row = json.loads(line)
+    row["module"] = BROWSER_MODULE_NAMES[row["module"]]
+    if cross_ref := row["cross_ref"]:
+        module, separator, path = cross_ref.partition("#")
+        row["cross_ref"] = BROWSER_MODULE_NAMES.get(module, module) + separator + path
     for column in ("default_value", "constraints"):
         value = row[column]
         row[column] = json.dumps(value) if value is not None else None
@@ -95,7 +101,8 @@ def build(avd_root: Path, out: Path) -> dict[str, int]:
     with tempfile.TemporaryDirectory(prefix=".schema-explorer-", dir=out.parent) as temporary_dir:
         temporary = Path(temporary_dir)
         jsonl = temporary / "schema.jsonl"
-        counts = generate_schema_explorer_jsonl_from_paths(sources, list(SCHEMA_IDS), jsonl)
+        exported_counts = generate_schema_explorer_jsonl_from_paths(sources, list(SCHEMA_IDS), jsonl)
+        counts = {name: exported_counts[EXPORT_MODULE_NAMES[name]] for name in SCHEMA_IDS}
         tmp_out = temporary / "schema.sqlite"
         conn = sqlite3.connect(tmp_out)
         with closing(conn), conn:
@@ -124,19 +131,18 @@ def build(avd_root: Path, out: Path) -> dict[str, int]:
 
 
 def _copy_static_assets(site_dir: Path) -> None:
-    """Copy index.html / css/ / js/ from static/ into site_dir."""
-    if not STATIC_DIR.is_dir():
-        msg = f"Static asset dir not found: {STATIC_DIR}"
-        raise FileNotFoundError(msg)
+    """Publish the allowlisted Schema Explorer static assets."""
     site_dir.mkdir(parents=True, exist_ok=True)
-    for entry in STATIC_DIR.iterdir():
-        target = site_dir / entry.name
-        if entry.is_dir():
-            if target.exists():
-                shutil.rmtree(target)
-            shutil.copytree(entry, target)
-        else:
-            shutil.copy2(entry, target)
+    shutil.copy2(STATIC_DIR / "index.html", site_dir / "index.html")
+    for name in ("css", "js", "vendor"):
+        source = STATIC_DIR / name
+        if not source.is_dir():
+            msg = f"Required Schema Explorer asset directory missing: {source}"
+            raise FileNotFoundError(msg)
+        target = site_dir / name
+        if target.exists():
+            shutil.rmtree(target)
+        shutil.copytree(source, target)
     print(f"  copied static assets → {site_dir}")
 
 

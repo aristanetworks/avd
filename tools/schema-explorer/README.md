@@ -11,8 +11,6 @@ A static, [sql.js](https://github.com/sql-js/sql.js)-based browser of the AVD
 docs site. All queries run in the browser against a local SQLite file —
 no backend, no managed runtime, no live database.
 
-Tracked in `aristanetworks/avd-internal#503`.
-
 ## Two ways to consume it
 
 | Mode | Syntax / URL | When to use |
@@ -117,8 +115,9 @@ The generator exports one JSONL row per visible field occurrence:
 
 The script streams those rows into SQLite in their exported order, preserving
 schema-order row IDs. Defaults and constraints are encoded as JSON text columns.
-It owns the database tables and indexes; schema interpretation lives in
-pyavd-utils-gen. The JSONL and intermediate database live in a temporary
+Module names and cross-reference targets use the existing browser IDs
+`eos_designs` and `eos_cli_config_gen`. The script owns the database tables and
+indexes, and pyavd-utils-gen interprets the schemas. The JSONL and intermediate database live in a temporary
 directory. A successful build replaces only the requested database, never
 cleans its parent directory, and leaves the old database intact on failure.
 
@@ -185,7 +184,7 @@ fragments. If you changed files under `schema_fragments/`, regenerate the full
 schemas before rebuilding the explorer:
 
 ```bash
-pre-commit run schemas --all-files
+prek run schemas --all-files
 make schema-explorer-build
 ```
 
@@ -193,9 +192,25 @@ Each documentation build regenerates the explorer from the combined YAML
 sources. Fragment-only edits appear after the repository schema workflow
 regenerates those combined files.
 
-## Architecture decisions
+## Vendored runtime dependencies
 
-See `aristanetworks/avd-internal#503` for the full thread. Short version:
+Same-origin copies under `static/vendor/`. See [SECURITY.md](SECURITY.md) for
+threat model and update expectations.
+
+| Asset | Version | Source | Loaded from |
+| ----- | ------- | ------ | ----------- |
+| Bootstrap CSS/JS | 5.3.3 | [getbootstrap.com](https://getbootstrap.com/) | Standalone `index.html`; JS lazy-loaded in embeds |
+| Bootstrap Icons | 1.11.3 | [icons.getbootstrap.com](https://icons.getbootstrap.com/) | Lazy-loaded when an explorer mounts |
+| sql.js (WASM) | 1.10.3 (`sql-wasm.js` + `sql-wasm.wasm`) | [sql-js/sql.js v1.10.3](https://github.com/sql-js/sql.js/releases/tag/v1.10.3) | Lazy-loaded when an explorer mounts |
+
+**Update policy:** bump vendored files deliberately (not via live CDN), refresh
+`integrity=` attributes in `static/index.html` and the matching `RUNTIME_DEPS`
+entries in `static/js/app.js`. When updating `sql-wasm.wasm`, also refresh its
+separate `SQL_WASM.integrity` hash in `static/js/app.js`; the runtime verifies
+that hash before initializing sql.js. Document the version in this table and
+run the syntax and build checks documented in [SECURITY.md](SECURITY.md#verification).
+
+## Architecture decisions
 
 - **MkDocs static + sql.js**, not App Engine — picked at the May 8th
   maintainers call.
