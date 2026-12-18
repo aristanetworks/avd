@@ -1,1 +1,1 @@
-pyavd._errors.AvdDeprecationWarning: The input data model 'mgmt_vrf_routing' is deprecated and cannot be used in conjunction with the new data model 'mgmt_interface_settings.vrf_routing' which is set via the profile 'child' for host 'mgmt-profile-legacy-vrf-routing'.
+pyavd._errors.AvdHostDeprecationWarning: The input data model 'mgmt_vrf_routing' is deprecated and cannot be used in conjunction with the new data model 'mgmt_interface_settings.vrf_routing' which is set via the profile 'child' for host 'mgmt-profile-legacy-vrf-routing'.
