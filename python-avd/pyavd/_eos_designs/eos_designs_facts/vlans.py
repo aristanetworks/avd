@@ -57,27 +57,22 @@ class VlansMixin(EosDesignsFactsProtocol, Protocol):
         # Return an empty VLAN set and defined trunk groups if VLANs are explicitly set to "none"
         if adapter_settings.vlans == "none":
             return vlans, trunk_groups
-        # Update vlans set if adapter_settings.vlans is an actual range of vlan(s) or vlan_tags are set.
-        if (adapter_settings.vlans and adapter_settings.vlans not in ["all", "defined_vlans"]) or (
-            adapter_settings.mode == "trunk" and adapter_settings.vlan_tags
-        ):
-            if adapter_settings.vlans and adapter_settings.vlans not in ["all", "defined_vlans"]:
-                vlans.update(map(int, range_expand(adapter_settings.vlans)))
-            if adapter_settings.mode == "trunk" and adapter_settings.vlan_tags:
-                # VLANs carrying any of the vlan_tags are allowed on the trunk, so they are considered in use.
-                vlans.update(self.shared_utils.get_vlans_from_vlan_tags(adapter_settings.vlan_tags))
-        elif adapter_settings.mode == "trunk" and not trunk_groups:
-            # No vlans, trunk_groups, or vlan_tags defined, but this is a trunk, so default is all vlans allowed
-            # Both "all" and "defined_vlans" effectively make all network services VLANs scoped for the switch to be presented towards the endpoint
-            # No need to check further, since the list is now containing all vlans.
-            return set(range(1, 4094)), trunk_groups
-        elif adapter_settings.mode == "trunk phone":
-            # # EOS default native VLAN is VLAN 1
-            if not adapter_settings.native_vlan:
-                vlans.add(1)
-        else:
-            # No vlans or mode defined so this is an access port with only vlan 1 allowed
-            vlans.add(1)
+        if explicit_range := adapter_settings.vlans if adapter_settings.vlans not in ("all", "defined_vlans") else None:
+            vlans.update(map(int, range_expand(explicit_range)))
+
+        if trunk_vlan_tags := adapter_settings.vlan_tags if adapter_settings.mode == "trunk" else ():
+            vlans.update(self.shared_utils.get_vlans_from_vlan_tags(trunk_vlan_tags))
+
+        # Infer defaults from the port mode only when neither selector was supplied.
+        if not explicit_range and not trunk_vlan_tags:
+            match adapter_settings.mode:
+                case "trunk" if not trunk_groups:
+                    return set(range(1, 4094)), trunk_groups
+                case "trunk phone":
+                    if not adapter_settings.native_vlan:
+                        vlans.add(1)
+                case _:
+                    vlans.add(1)
 
         if adapter_settings.native_vlan:
             vlans.add(adapter_settings.native_vlan)
