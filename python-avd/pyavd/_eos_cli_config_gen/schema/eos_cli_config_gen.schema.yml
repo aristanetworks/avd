@@ -2423,7 +2423,6 @@ keys:
               description: Prefix-list name.
   eapol_mac_destination_rx_physical:
     type: bool
-    display_name: EAPoL
     description: Enable receiving EAPoL frames addressed to the physical interface
       MAC address.
   enable_password:
@@ -8611,7 +8610,6 @@ keys:
                     to frames addressed to the physical interface MAC address.
                 tx:
                   type: str
-                  format: mac
                   description: Destination MAC address for transmitted EAPoL frames.
             connection_keys:
               type: list

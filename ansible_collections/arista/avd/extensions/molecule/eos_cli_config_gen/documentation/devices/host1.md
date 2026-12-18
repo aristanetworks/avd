@@ -14872,15 +14872,9 @@ Receiving EAPoL frames addressed to the physical interface MAC address is enable
 
 ###### Settings
 
-| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window |
-| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ |
-| aes128-gcm | 100 | 30 | True | allow | - | - |
-
-###### EAPoL
-
-| Receive Physical MAC Only | Transmit Destination MAC Address |
-| ------------------------- | -------------------------------- |
-| True | 001c.7300.0001 |
+| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window | EAPoL RX Physical Only | EAPoL TX Destination MAC |
+| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ | ---------------------- | ------------------------ |
+| aes128-gcm | 100 | 30 | True | allow | - | - | True | 001c.7300.0001 |
 
 ###### Keys
 
@@ -14900,9 +14894,9 @@ Receiving EAPoL frames addressed to the physical interface MAC address is enable
 
 ###### Settings
 
-| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window |
-| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ |
-| - | - | - | - | allow active-sak | True | - |
+| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window | EAPoL RX Physical Only | EAPoL TX Destination MAC |
+| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ | ---------------------- | ------------------------ |
+| - | - | - | - | allow active-sak | True | - | - | - |
 
 ###### Keys
 
@@ -14914,15 +14908,9 @@ Receiving EAPoL frames addressed to the physical interface MAC address is enable
 
 ###### Settings
 
-| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window |
-| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ |
-| aes256-gcm-xpn | - | - | - | drop | - | 20000 |
-
-###### EAPoL
-
-| Receive Physical MAC Only | Transmit Destination MAC Address |
-| ------------------------- | -------------------------------- |
-| False | 001c.7300.0003 |
+| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window | EAPoL RX Physical Only | EAPoL TX Destination MAC |
+| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ | ---------------------- | ------------------------ |
+| aes256-gcm-xpn | - | - | - | drop | - | 20000 | False | 001c.7300.0003 |
 
 ###### Keys
 
@@ -14934,23 +14922,17 @@ Receiving EAPoL frames addressed to the physical interface MAC address is enable
 
 ###### Settings
 
-| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window |
-| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ |
-| - | - | - | - | - | - | - |
-
-###### EAPoL
-
-| Receive Physical MAC Only | Transmit Destination MAC Address |
-| ------------------------- | -------------------------------- |
-| True | - |
+| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window | EAPoL RX Physical Only | EAPoL TX Destination MAC |
+| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ | ---------------------- | ------------------------ |
+| - | - | - | - | - | - | - | True | - |
 
 ##### Profile Connection_with_key_type_0
 
 ###### Settings
 
-| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window |
-| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ |
-| - | - | - | - | - | - | - |
+| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window | EAPoL RX Physical Only | EAPoL TX Destination MAC |
+| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ | ---------------------- | ------------------------ |
+| - | - | - | - | - | - | - | - | - |
 
 ###### Keys
 
@@ -14962,9 +14944,9 @@ Receiving EAPoL frames addressed to the physical interface MAC address is enable
 
 ###### Settings
 
-| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window |
-| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ |
-| - | - | - | - | - | - | - |
+| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window | EAPoL RX Physical Only | EAPoL TX Destination MAC |
+| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ | ---------------------- | ------------------------ |
+| - | - | - | - | - | - | - | - | - |
 
 ###### Keys
 
@@ -14976,9 +14958,9 @@ Receiving EAPoL frames addressed to the physical interface MAC address is enable
 
 ###### Settings
 
-| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window |
-| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ |
-| - | - | - | - | - | - | - |
+| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window | EAPoL RX Physical Only | EAPoL TX Destination MAC |
+| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ | ---------------------- | ------------------------ |
+| - | - | - | - | - | - | - | - | - |
 
 ###### Keys
 
