@@ -1,1 +1,1 @@
-pyavd._errors.AristaAvdError: Containerlab Digital Twin requires all node management IPv4 addresses to belong to the same subnet. Found multiple subnets: 172.16.1.0/24, 172.16.2.0/24.
+pyavd._errors.AristaAvdInvalidInputsError: Containerlab Digital Twin requires all node management IPv4 addresses to belong to the same subnet. Found multiple subnets: 172.16.1.0/24, 172.16.2.0/24.
