@@ -5289,6 +5289,24 @@ keys:
 
               When default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks`
               are ignored.'
+      structured_config:
+        type: dict
+        relaxed_validation: true
+        description: 'Custom structured config added under management_interfaces.[name=<management_interface>]
+          for the EOS Config schema.
+
+          Applied to the resolved management interface name, even when no management
+          addressing is configured.
+
+          Overrides the generated interface configuration.
+
+          Profiles recursively inherit unset fields from their parent profile and
+          the global settings.
+
+          Set structured_config to null to clear the inherited block.'
+        documentation_options:
+          hide_keys: true
+        $ref: eos_cli_config_gen#/keys/management_interfaces/items
   mgmt_interface_settings_profiles:
     documentation_options:
       table: management-interface-settings-profiles

@@ -1,5 +1,6 @@
 ---
 # Only the interface name and shutdown state should be generated for an unused management interface.
+# Custom structured config is applied afterwards, including without management addressing.
 type: l2leaf
 default_mgmt_method: none
 avd_design_future:
@@ -16,3 +17,5 @@ mgmt_interface_settings:
     transmit: false
     receive: false
     ztp_vlan: 111
+  structured_config:
+    mtu: 1600
