@@ -55,6 +55,11 @@ class ManagementInterfaceMixin(Protocol):
         """management_interfaces set based on mgmt_interface, mgmt_ip, ipv6_mgmt_ip facts, mgmt_gateway, ipv6_mgmt_gateway and mgmt_interface_vrf variables."""
         mgmt_settings = self.shared_utils.mgmt_interface_settings
 
+        if mgmt_settings.structured_config:
+            self.custom_structured_configs.nested.management_interfaces.obtain(self.shared_utils.mgmt_interface)._deepmerge(
+                mgmt_settings.structured_config, list_merge=self.custom_structured_configs.list_merge_strategy
+            )
+
         if self.facts.mgmt_ip or self.facts.ipv6_mgmt_ip:
             self.structured_config_utils.set_once_oob_mgmt_vrf()
 

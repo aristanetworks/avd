@@ -79,6 +79,8 @@ dps_interfaces:
     hardware: FLOW-TRACKER
 enable_password:
   disabled: true
+eos_config_future:
+  opt_in_through: 6.6.0
 ethernet_interfaces:
 - name: Ethernet1
   description: ACME-MPLS-INC_mpls-pf1_mpls-cloud_Ethernet1
@@ -594,12 +596,6 @@ router_bgp:
       encapsulation: path-selection
     next_hop:
       resolution_disabled: true
-  address_family_ipv4:
-    peer_groups:
-    - name: WAN-OVERLAY-PEERS
-      activate: false
-    - name: WAN-RR-OVERLAY-PEERS
-      activate: false
   address_family_ipv4_sr_te:
     peer_groups:
     - name: WAN-OVERLAY-PEERS

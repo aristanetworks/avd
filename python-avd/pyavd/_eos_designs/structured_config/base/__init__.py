@@ -17,7 +17,7 @@ from pyavd._errors import (
     AristaAvdHostInvalidInputsError,
     AristaAvdHostMissingVariableError,
     AristaAvdInvalidInputsError,
-    AvdDeprecationWarning,
+    AvdHostDeprecationWarning,
 )
 from pyavd._utils.default import default
 from pyavd._utils.get import get_v2
@@ -534,10 +534,11 @@ class AvdStructuredConfigBaseProtocol(
     def ip_ssh_client(self) -> None:
         """Parse ssh_settings.client_vrfs (or source_interfaces.ssh_client) and set list of source_interfaces."""
         if self.inputs.ssh_settings.client_vrfs and self.inputs.source_interfaces.ssh_client:
-            raise AvdDeprecationWarning(
+            raise AvdHostDeprecationWarning(
                 key=["source_interfaces.ssh_client"],
                 new_key="ssh_settings.client_vrfs",
                 conflict=True,
+                host=self.shared_utils.hostname,
             )
 
         if self.inputs.ssh_settings.client_vrfs:
