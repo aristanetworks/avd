@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import re
 from functools import cached_property
-from ipaddress import ip_network
+from ipaddress import IPv4Address, IPv4Interface, ip_interface, ip_network
 from itertools import islice
 from typing import TYPE_CHECKING, Literal, Protocol, TypeVar, cast
 
@@ -23,6 +23,8 @@ if TYPE_CHECKING:
 T_P2pLinksItem = TypeVar("T_P2pLinksItem", EosDesigns.CoreInterfaces.P2pLinksItem, EosDesigns.L3Edge.P2pLinksItem)
 T_P2pLinksProfiles = TypeVar("T_P2pLinksProfiles", EosDesigns.CoreInterfaces.P2pLinksProfiles, EosDesigns.L3Edge.P2pLinksProfiles)
 T_Ptp = TypeVar("T_Ptp", EosCliConfigGen.EthernetInterfacesItem.Ptp, EosCliConfigGen.PortChannelInterfacesItem.Ptp)
+
+PHYSICAL_ETHERNET_INTERFACE_RE = re.compile(r"^eth(?:ernet)?\d+(?:/\d+)*$", re.IGNORECASE)
 
 
 class UtilsMixin(Protocol):
@@ -52,7 +54,7 @@ class UtilsMixin(Protocol):
             return []
 
         # Resolve IPs from subnet or p2p_pools.
-        p2p_links_with_index = [(idx, self._resolve_p2p_ips(p2p_link)) for idx, p2p_link in p2p_links_with_index]
+        p2p_links_with_index = [(idx, self._resolve_p2p_ips(p2p_link, p2p_link_index=idx)) for idx, p2p_link in p2p_links_with_index]
 
         # Parse P2P data model and create simplified data
         return [(p2p_link, self._get_p2p_data(p2p_link, p2p_link_index=idx)) for idx, p2p_link in p2p_links_with_index]
@@ -66,11 +68,46 @@ class UtilsMixin(Protocol):
         profile_as_p2p_link_item = self.inputs_data.p2p_links_profiles[p2p_link.profile]._cast_as(type(p2p_link), ignore_extra_keys=True)
         return p2p_link._deepinherited(profile_as_p2p_link_item)
 
-    def _resolve_p2p_ips(self: AvdStructuredConfigCoreInterfacesAndL3EdgeProtocol, p2p_link: T_P2pLinksItem) -> T_P2pLinksItem:
-        """Resolve both IPv4 and IPv6 addresses for a p2p_link."""
+    def _resolve_p2p_ips(
+        self: AvdStructuredConfigCoreInterfacesAndL3EdgeProtocol,
+        p2p_link: T_P2pLinksItem,
+        p2p_link_index: int | None = None,
+    ) -> T_P2pLinksItem:
+        """Resolve IPv4, IPv6, and tunnel source addresses for a p2p_link."""
         self._resolve_p2p_ipv4(p2p_link)
         self._resolve_p2p_ipv6(p2p_link)
+        self._resolve_tunnel_source_ips(p2p_link, p2p_link_index=p2p_link_index)
         return p2p_link
+
+    def _resolve_tunnel_source_ips(
+        self: AvdStructuredConfigCoreInterfacesAndL3EdgeProtocol,
+        p2p_link: T_P2pLinksItem,
+        p2p_link_index: int | None = None,
+    ) -> None:
+        """Resolve tunnel source IPs from IP pool if not already set."""
+        if not p2p_link.tunnel or not p2p_link.tunnel.mode or p2p_link.tunnel.source_ips or not p2p_link.tunnel.source_ip_pool:
+            return
+
+        if not p2p_link.id or p2p_link.id < 1:
+            msg = f"'id' (>= 1) must be set for {self.data_model}.p2p_links[{p2p_link_index}] when 'tunnel.source_ip_pool' is configured."
+            raise AristaAvdInvalidInputsError(msg)
+
+        pool_name = p2p_link.tunnel.source_ip_pool
+        if pool_name not in self.inputs_data.p2p_links_ip_pools:
+            msg = (
+                f"Tunnel source IP pool '{pool_name}' referenced under {self.data_model}.p2p_links[{p2p_link_index}] "
+                f"does not exist in '{self.data_model}.p2p_links_ip_pools'."
+            )
+            raise AristaAvdInvalidInputsError(msg)
+
+        ip_pool = self.inputs_data.p2p_links_ip_pools[pool_name]
+        if not ip_pool.ipv4_pool:
+            msg = f"Tunnel source IP pool '{pool_name}' under {self.data_model}.p2p_links_ip_pools must define 'ipv4_pool'."
+            raise AristaAvdInvalidInputsError(msg)
+
+        p2p_link.tunnel.source_ips.extend(
+            [f"{get_ip_from_pool(ip_pool.ipv4_pool, ip_pool.prefix_size, p2p_link.id - 1, host_offset)}/{ip_pool.prefix_size}" for host_offset in [0, 1]]
+        )
 
     def _resolve_p2p_ipv4(self: AvdStructuredConfigCoreInterfacesAndL3EdgeProtocol, p2p_link: T_P2pLinksItem) -> None:
         """Resolve IPv4 addresses from subnet or IP pool if not already set."""
@@ -178,44 +215,22 @@ class UtilsMixin(Protocol):
             "description": description,
         }
 
+        if p2p_link.tunnel:
+            data.update(self._get_tunnel_p2p_data(p2p_link, index, peer_index, p2p_link_index))
+            return data
+
         if (
             self.shared_utils.hostname in p2p_link.port_channel.nodes_child_interfaces
             and p2p_link.port_channel.nodes_child_interfaces[self.shared_utils.hostname].interfaces
         ):
-            node_data = p2p_link.port_channel.nodes_child_interfaces[self.shared_utils.hostname]
-            # Port-channel
-            portchannel_id = self._get_channel_id(p2p_link, node_data)
-
-            if peer not in p2p_link.port_channel.nodes_child_interfaces:
-                msg = f"{peer} under {self.data_model}.p2p_links.[].port_channel.nodes_child_interfaces"
-                raise AristaAvdMissingVariableError(msg)
-
-            peer_data = p2p_link.port_channel.nodes_child_interfaces[peer]
-            default_peer_channel_id = int("".join(re.findall(r"\d", peer_data.interfaces[0])))
-            peer_id = peer_data.channel_id or default_peer_channel_id
-
-            data.update(
-                {
-                    "interface": f"Port-Channel{portchannel_id}",
-                    "peer_interface": f"Port-Channel{peer_id}",
-                    "port_channel_id": portchannel_id,
-                    "peer_port_channel_id": peer_id,
-                    "port_channel_description": p2p_link.port_channel.description,
-                    "port_channel_members": [
-                        {
-                            "interface": interface,
-                            "peer_interface": peer_data.interfaces[index],
-                        }
-                        for index, interface in enumerate(node_data.interfaces)
-                    ],
-                },
-            )
+            data.update(self._get_port_channel_p2p_data(p2p_link, peer))
             return data
 
         if p2p_link.interfaces:
             # Ethernet
             data.update(
                 {
+                    "is_tunnel": False,
                     "interface": p2p_link.interfaces[index],
                     "peer_interface": p2p_link.interfaces[peer_index],
                     "port_channel_id": None,
@@ -228,6 +243,117 @@ class UtilsMixin(Protocol):
 
         msg = f"{self.data_model}.p2p_links must have either 'interfaces' or 'port_channel' with correct members set."
         raise AristaAvdInvalidInputsError(msg)
+
+    def _get_port_channel_p2p_data(
+        self: AvdStructuredConfigCoreInterfacesAndL3EdgeProtocol,
+        p2p_link: T_P2pLinksItem,
+        peer: str,
+    ) -> dict:
+        """Extract port-channel specific data for a p2p_link."""
+        node_data = p2p_link.port_channel.nodes_child_interfaces[self.shared_utils.hostname]
+        portchannel_id = self._get_channel_id(p2p_link, node_data)
+
+        if peer not in p2p_link.port_channel.nodes_child_interfaces:
+            msg = f"{peer} under {self.data_model}.p2p_links.[].port_channel.nodes_child_interfaces"
+            raise AristaAvdMissingVariableError(msg)
+
+        peer_data = p2p_link.port_channel.nodes_child_interfaces[peer]
+        default_peer_channel_id = int("".join(re.findall(r"\d", peer_data.interfaces[0])))
+        peer_id = peer_data.channel_id or default_peer_channel_id
+
+        return {
+            "is_tunnel": False,
+            "interface": f"Port-Channel{portchannel_id}",
+            "peer_interface": f"Port-Channel{peer_id}",
+            "port_channel_id": portchannel_id,
+            "peer_port_channel_id": peer_id,
+            "port_channel_description": p2p_link.port_channel.description,
+            "port_channel_members": [
+                {
+                    "interface": interface,
+                    "peer_interface": peer_data.interfaces[idx],
+                }
+                for idx, interface in enumerate(node_data.interfaces)
+            ],
+        }
+
+    def _validate_tunnel_p2p_link(
+        self: AvdStructuredConfigCoreInterfacesAndL3EdgeProtocol,
+        p2p_link: T_P2pLinksItem,
+        p2p_link_index: int | None,
+    ) -> None:
+        """Validate required fields and constraints for a tunnel p2p_link."""
+        if p2p_link.port_channel.nodes_child_interfaces:
+            msg = f"'tunnel' is not supported for {self.data_model}.p2p_links[{p2p_link_index}] when 'port_channel' is configured."
+            raise AristaAvdInvalidInputsError(msg)
+        if not p2p_link.tunnel.mode:
+            msg = f"{self.data_model}.p2p_links[{p2p_link_index}].tunnel must have 'mode' set."
+            raise AristaAvdInvalidInputsError(msg)
+        if p2p_link.tunnel.ipsec_profile and p2p_link.tunnel.mode != "ipsec":
+            msg = f"'tunnel.ipsec_profile' is only supported when 'tunnel.mode' is 'ipsec' for {self.data_model}.p2p_links[{p2p_link_index}]."
+            raise AristaAvdInvalidInputsError(msg)
+        if not p2p_link.interfaces:
+            msg = f"{self.data_model}.p2p_links[{p2p_link_index}] must have 'interfaces' set for tunnel links."
+            raise AristaAvdInvalidInputsError(msg)
+        if not p2p_link.tunnel.source_interfaces:
+            msg = f"{self.data_model}.p2p_links[{p2p_link_index}].tunnel must have 'source_interfaces' set."
+            raise AristaAvdInvalidInputsError(msg)
+        for source_intf in p2p_link.tunnel.source_interfaces:
+            if not PHYSICAL_ETHERNET_INTERFACE_RE.match(source_intf):
+                msg = (
+                    f"Invalid tunnel source interface '{source_intf}' in {self.data_model}.p2p_links[{p2p_link_index}].tunnel.source_interfaces. "
+                    "Only physical Ethernet interfaces (e.g., 'Ethernet1', 'Ethernet1/1') are supported; "
+                    "subinterfaces and non-Ethernet interfaces are not allowed."
+                )
+                raise AristaAvdInvalidInputsError(msg)
+        if not p2p_link.tunnel.source_ips:
+            msg = f"{self.data_model}.p2p_links[{p2p_link_index}].tunnel must have either 'source_ips' or 'source_ip_pool' (with 'id') set."
+            raise AristaAvdInvalidInputsError(msg)
+
+    def _get_tunnel_p2p_data(
+        self: AvdStructuredConfigCoreInterfacesAndL3EdgeProtocol,
+        p2p_link: T_P2pLinksItem,
+        index: int,
+        peer_index: int,
+        p2p_link_index: int | None,
+    ) -> dict:
+        """Validate tunnel p2p_link inputs and extract tunnel-specific data."""
+        self._validate_tunnel_p2p_link(p2p_link, p2p_link_index)
+
+        source_ip = p2p_link.tunnel.source_ips[index]
+        peer_source_ip_cidr = p2p_link.tunnel.source_ips[peer_index]
+        local_source_iface = self._parse_ipv4_interface(source_ip)
+        peer_source_iface = self._parse_ipv4_interface(peer_source_ip_cidr)
+        self._validate_slash30_host(local_source_iface)
+        self._validate_slash30_host(peer_source_iface)
+
+        if local_source_iface.ip == peer_source_iface.ip:
+            msg = (
+                f"Tunnel source IPs in {self.data_model}.p2p_links[{p2p_link_index}].tunnel.source_ips "
+                f"must be distinct (both nodes resolved to '{local_source_iface.ip}')."
+            )
+            raise AristaAvdInvalidInputsError(msg)
+
+        peer_source_ip = str(peer_source_iface.ip)
+
+        # Only derive a crypto peer next-hop when the remote tunnel endpoint is outside the local source subnet.
+        crypto_peer_ip = None if peer_source_iface.ip in local_source_iface.network else self._get_crypto_peer_ip(local_source_iface)
+
+        return {
+            "is_tunnel": True,
+            "interface": p2p_link.interfaces[index],
+            "peer_interface": p2p_link.interfaces[peer_index],
+            "port_channel_id": None,
+            "peer_port_channel_id": None,
+            "port_channel_description": None,
+            "port_channel_members": [],
+            "tunnel_mode": p2p_link.tunnel.mode,
+            "source_interface": p2p_link.tunnel.source_interfaces[index],
+            "peer_source_interface": p2p_link.tunnel.source_interfaces[peer_index],
+            "source_ip": source_ip,
+            "peer_source_ip": peer_source_ip,
+            "crypto_peer_ip": crypto_peer_ip,
+        }
 
     def _get_ptp_config_interface(self: AvdStructuredConfigCoreInterfacesAndL3EdgeProtocol, p2p_link: T_P2pLinksItem, output_type: type[T_Ptp]) -> T_Ptp:
         """
@@ -317,56 +443,8 @@ class UtilsMixin(Protocol):
             if (self.inputs.underlay_rfc5549 and p2p_link.routing_protocol != "ebgp") or p2p_link.ipv6_enable is True:
                 interface.ipv6_enable = True
 
-            if self.shared_utils.underlay_ospf:
-                interface._update(ospf_network_point_to_point=True, ospf_area=self.inputs.underlay_ospf_area)
-                if p2p_link.use_underlay_ospf_authentication is True:
-                    if not self.inputs.underlay_ospf_authentication.enabled:
-                        msg = (
-                            f"'use_underlay_ospf_authentication' is set to true for {self.data_model}.p2p_links"
-                            f"[{p2p_link_data['p2p_link_index']}] but 'underlay_ospf_authentication.enabled' is false. "
-                            "Enable 'underlay_ospf_authentication.enabled'."
-                        )
-                        raise AristaAvdInvalidInputsError(msg)
-                    interface.ospf_authentication = "message-digest"
-                    for ospf_key in self.inputs.underlay_ospf_authentication.message_digest_keys:
-                        interface.ospf_message_digest_keys.append_new(
-                            id=ospf_key.id,
-                            hash_algorithm=ospf_key.hash_algorithm,
-                            key=ospf_message_digest_encrypt(
-                                password=ospf_key.cleartext_key,
-                                key=interface.name,
-                                hash_algorithm=ospf_key.hash_algorithm,
-                                key_id=str(ospf_key.id),
-                            ),
-                        )
-
-            if self.shared_utils.underlay_isis:
-                interface._update(
-                    isis_enable=self.shared_utils.isis_instance_name,
-                    isis_bfd=self.inputs.underlay_isis_bfd or None,
-                    isis_metric=default(p2p_link.isis_metric, self.inputs.isis_default_metric),
-                    isis_network_point_to_point=p2p_link.isis_network_type == "point-to-point",
-                    isis_hello_padding=p2p_link.isis_hello_padding,
-                )
-                isis_circuit_type: Literal["level-1", "level-2", "level-1-2"] = default(p2p_link.isis_circuit_type, self.inputs.isis_default_circuit_type)
-                interface.isis_circuit_type = isis_circuit_type
-
-                mode: Literal["md5", "text"] | None = default(p2p_link.isis_authentication_mode, self.inputs.underlay_isis_authentication_mode)
-                interface.isis_authentication.both.mode = mode
-
-                if p2p_link.isis_authentication_key is not None:
-                    interface.isis_authentication.both._update(key=p2p_link.isis_authentication_key, key_type="7")
-                elif p2p_link.isis_authentication_cleartext_key is not None:
-                    interface.isis_authentication.both._update(
-                        key=isis_encrypt(
-                            password=p2p_link.isis_authentication_cleartext_key,
-                            key=cast("str", self.shared_utils.isis_instance_name),
-                            mode=mode or "none",
-                        ),
-                        key_type="7",
-                    )
-                elif (isis_authentication_key := self.shared_utils.underlay_isis_authentication_key) is not None:
-                    interface.isis_authentication.both._update(key=isis_authentication_key, key_type="7")
+            self._apply_underlay_ospf_config(p2p_link, p2p_link_data, interface)
+            self._apply_underlay_isis_config(p2p_link, interface)
 
         interface.sflow.enable = self.structured_config_utils.get_interface_sflow(
             interface.name,
@@ -380,11 +458,89 @@ class UtilsMixin(Protocol):
                 interface.mac_security.profile = p2p_link.macsec_profile
             interface._update(flow_tracker=self.shared_utils.get_flow_tracker(p2p_link.flow_tracking, output_type=interface.FlowTracker))
 
-        if self.shared_utils.mpls_lsr and default(p2p_link.mpls_ip, True):  # noqa: FBT003
-            interface.mpls.ip = True
-            if p2p_link.include_in_underlay_protocol is True and self.shared_utils.underlay_ldp and default(p2p_link.mpls_ldp, True):  # noqa: FBT003
-                interface.mpls.ldp.interface = True
-                interface.mpls.ldp.igp_sync = True
+        self._apply_underlay_mpls_config(p2p_link, interface)
+
+    def _apply_underlay_ospf_config(
+        self: AvdStructuredConfigCoreInterfacesAndL3EdgeProtocol,
+        p2p_link: T_P2pLinksItem,
+        p2p_link_data: dict,
+        interface: EosCliConfigGen.EthernetInterfacesItem | EosCliConfigGen.PortChannelInterfacesItem | EosCliConfigGen.TunnelInterfacesItem,
+    ) -> None:
+        """Apply OSPF underlay config to an interface. Shared by ethernet, port-channel, and tunnel interfaces."""
+        if not self.shared_utils.underlay_ospf:
+            return
+
+        interface._update(ospf_network_point_to_point=True, ospf_area=self.inputs.underlay_ospf_area)
+        if p2p_link.use_underlay_ospf_authentication is True:
+            if not self.inputs.underlay_ospf_authentication.enabled:
+                msg = (
+                    f"'use_underlay_ospf_authentication' is set to true for {self.data_model}.p2p_links"
+                    f"[{p2p_link_data['p2p_link_index']}] but 'underlay_ospf_authentication.enabled' is false. "
+                    "Enable 'underlay_ospf_authentication.enabled'."
+                )
+                raise AristaAvdInvalidInputsError(msg)
+            interface.ospf_authentication = "message-digest"
+            for ospf_key in self.inputs.underlay_ospf_authentication.message_digest_keys:
+                interface.ospf_message_digest_keys.append_new(
+                    id=ospf_key.id,
+                    hash_algorithm=ospf_key.hash_algorithm,
+                    key=ospf_message_digest_encrypt(
+                        password=ospf_key.cleartext_key,
+                        key=interface.name,
+                        hash_algorithm=ospf_key.hash_algorithm,
+                        key_id=str(ospf_key.id),
+                    ),
+                )
+
+    def _apply_underlay_isis_config(
+        self: AvdStructuredConfigCoreInterfacesAndL3EdgeProtocol,
+        p2p_link: T_P2pLinksItem,
+        interface: EosCliConfigGen.EthernetInterfacesItem | EosCliConfigGen.PortChannelInterfacesItem | EosCliConfigGen.TunnelInterfacesItem,
+    ) -> None:
+        """Apply ISIS underlay config to an interface. Shared by ethernet, port-channel, and tunnel interfaces."""
+        if not self.shared_utils.underlay_isis:
+            return
+
+        interface._update(
+            isis_enable=self.shared_utils.isis_instance_name,
+            isis_bfd=self.inputs.underlay_isis_bfd or None,
+            isis_metric=default(p2p_link.isis_metric, self.inputs.isis_default_metric),
+            isis_network_point_to_point=p2p_link.isis_network_type == "point-to-point",
+            isis_hello_padding=p2p_link.isis_hello_padding,
+        )
+        isis_circuit_type: Literal["level-1", "level-2", "level-1-2"] = default(p2p_link.isis_circuit_type, self.inputs.isis_default_circuit_type)
+        interface.isis_circuit_type = isis_circuit_type
+
+        mode: Literal["md5", "text"] | None = default(p2p_link.isis_authentication_mode, self.inputs.underlay_isis_authentication_mode)
+        interface.isis_authentication.both.mode = mode
+
+        if p2p_link.isis_authentication_key is not None:
+            interface.isis_authentication.both._update(key=p2p_link.isis_authentication_key, key_type="7")
+        elif p2p_link.isis_authentication_cleartext_key is not None:
+            interface.isis_authentication.both._update(
+                key=isis_encrypt(
+                    password=p2p_link.isis_authentication_cleartext_key,
+                    key=cast("str", self.shared_utils.isis_instance_name),
+                    mode=mode or "none",
+                ),
+                key_type="7",
+            )
+        elif (isis_authentication_key := self.shared_utils.underlay_isis_authentication_key) is not None:
+            interface.isis_authentication.both._update(key=isis_authentication_key, key_type="7")
+
+    def _apply_underlay_mpls_config(
+        self: AvdStructuredConfigCoreInterfacesAndL3EdgeProtocol,
+        p2p_link: T_P2pLinksItem,
+        interface: EosCliConfigGen.EthernetInterfacesItem | EosCliConfigGen.PortChannelInterfacesItem | EosCliConfigGen.TunnelInterfacesItem,
+    ) -> None:
+        """Apply MPLS underlay config to an interface. Shared by ethernet, port-channel, and tunnel interfaces."""
+        if not (self.shared_utils.mpls_lsr and default(p2p_link.mpls_ip, True)):  # noqa: FBT003
+            return
+
+        interface.mpls.ip = True
+        if p2p_link.include_in_underlay_protocol is True and self.shared_utils.underlay_ldp and default(p2p_link.mpls_ldp, True):  # noqa: FBT003
+            interface.mpls.ldp.interface = True
+            interface.mpls.ldp.igp_sync = True
 
     def _get_channel_id(
         self: AvdStructuredConfigCoreInterfacesAndL3EdgeProtocol,
@@ -403,6 +559,46 @@ class UtilsMixin(Protocol):
 
         # channel_id_algorithm "first_port"
         return int("".join(re.findall(r"\d", node_data.interfaces[0])))
+
+    @staticmethod
+    def _parse_ipv4_interface(ip_cidr: str) -> IPv4Interface:
+        """Parse an IPv4 CIDR string (e.g., '10.0.0.0/31') and return an IPv4Interface."""
+        if "/" not in ip_cidr:
+            msg = f"Tunnel source IP '{ip_cidr}' must include a subnet mask (e.g., '10.0.0.0/31')."
+            raise AristaAvdInvalidInputsError(msg)
+        try:
+            iface = ip_interface(ip_cidr)
+        except ValueError as e:
+            msg = f"Invalid tunnel source IP '{ip_cidr}': {e}"
+            raise AristaAvdInvalidInputsError(msg) from e
+        if not isinstance(iface, IPv4Interface):
+            msg = f"Tunnel source IP '{ip_cidr}' must be an IPv4 address with mask (IPv6 is not supported)."
+            raise AristaAvdInvalidInputsError(msg)
+        return iface
+
+    @staticmethod
+    def _validate_slash30_host(iface: IPv4Interface) -> None:
+        """Ensure a /30 interface address is a usable host address (not network or broadcast)."""
+        if iface.network.prefixlen == 30:
+            host_offset = int(iface.ip) - int(iface.network.network_address)
+            if host_offset not in (1, 2):
+                msg = f"Source IP '{iface}' is not a usable host address in a /30 subnet."
+                raise AristaAvdInvalidInputsError(msg)
+
+    @staticmethod
+    def _get_crypto_peer_ip(source_ip: IPv4Interface | str) -> str:
+        """Given an IPv4 IP/mask like '10.0.0.0/31' (or IPv4Interface), return the other host in the subnet (e.g., '10.0.0.1')."""
+        iface = source_ip if isinstance(source_ip, IPv4Interface) else UtilsMixin._parse_ipv4_interface(source_ip)
+        prefixlen = iface.network.prefixlen
+        if prefixlen == 31:
+            return str(IPv4Address(int(iface.ip) ^ 1))
+        if prefixlen == 30:
+            UtilsMixin._validate_slash30_host(iface)
+            host_offset = int(iface.ip) - int(iface.network.network_address)
+            peer_offset = 3 - host_offset
+            return str(iface.network.network_address + peer_offset)
+        msg = f"Cannot derive crypto peer IP from '{source_ip}'. Only /30 and /31 subnets are supported."
+        raise AristaAvdInvalidInputsError(msg)
 
     def _update_interface_multicast_config(
         self: AvdStructuredConfigCoreInterfacesAndL3EdgeProtocol,
