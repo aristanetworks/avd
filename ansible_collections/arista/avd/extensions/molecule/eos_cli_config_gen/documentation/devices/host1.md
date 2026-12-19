@@ -14983,15 +14983,17 @@ License is installed.
 
 FIPS restrictions enabled.
 
+Receiving EAPoL frames addressed to the physical interface MAC address is enabled globally.
+
 #### MACsec Profiles Summary
 
 ##### Profile A1
 
 ###### Settings
 
-| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window |
-| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ |
-| aes128-gcm | 100 | 30 | True | allow | - | - |
+| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window | EAPoL RX Physical Only | EAPoL TX Destination MAC |
+| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ | ---------------------- | ------------------------ |
+| aes128-gcm | 100 | 30 | True | allow | - | - | True | 001c.7300.0001 |
 
 ###### Keys
 
@@ -15011,9 +15013,9 @@ FIPS restrictions enabled.
 
 ###### Settings
 
-| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window |
-| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ |
-| - | - | - | - | allow active-sak | True | - |
+| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window | EAPoL RX Physical Only | EAPoL TX Destination MAC |
+| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ | ---------------------- | ------------------------ |
+| - | - | - | - | allow active-sak | True | - | - | - |
 
 ###### Keys
 
@@ -15025,9 +15027,9 @@ FIPS restrictions enabled.
 
 ###### Settings
 
-| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window |
-| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ |
-| aes256-gcm-xpn | - | - | - | drop | - | 20000 |
+| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window | EAPoL RX Physical Only | EAPoL TX Destination MAC |
+| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ | ---------------------- | ------------------------ |
+| aes256-gcm-xpn | - | - | - | drop | - | 20000 | False | 001c.7300.0003 |
 
 ###### Keys
 
@@ -15035,13 +15037,21 @@ FIPS restrictions enabled.
 | ------ | -------- |
 | ab | False |
 
+##### Profile A4
+
+###### Settings
+
+| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window | EAPoL RX Physical Only | EAPoL TX Destination MAC |
+| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ | ---------------------- | ------------------------ |
+| - | - | - | - | - | - | - | True | - |
+
 ##### Profile Connection_with_key_type_0
 
 ###### Settings
 
-| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window |
-| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ |
-| - | - | - | - | - | - | - |
+| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window | EAPoL RX Physical Only | EAPoL TX Destination MAC |
+| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ | ---------------------- | ------------------------ |
+| - | - | - | - | - | - | - | - | - |
 
 ###### Keys
 
@@ -15053,9 +15063,9 @@ FIPS restrictions enabled.
 
 ###### Settings
 
-| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window |
-| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ |
-| - | - | - | - | - | - | - |
+| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window | EAPoL RX Physical Only | EAPoL TX Destination MAC |
+| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ | ---------------------- | ------------------------ |
+| - | - | - | - | - | - | - | - | - |
 
 ###### Keys
 
@@ -15067,9 +15077,9 @@ FIPS restrictions enabled.
 
 ###### Settings
 
-| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window |
-| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ |
-| - | - | - | - | - | - | - |
+| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window | EAPoL RX Physical Only | EAPoL TX Destination MAC |
+| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ | ---------------------- | ------------------------ |
+| - | - | - | - | - | - | - | - | - |
 
 ###### Keys
 
@@ -15080,6 +15090,8 @@ FIPS restrictions enabled.
 ### MACsec Device Configuration
 
 ```eos
+!
+eapol mac destination rx physical
 !
 mac security
    license license1 123456
@@ -15095,6 +15107,8 @@ mac security
       sci
       l2-protocol lldp bypass unauthorized
       l2-protocol ethernet-flow-control bypass
+      eapol mac destination rx physical only
+      eapol mac destination tx 001c.7300.0001
    !
    profile A2
       key 1234b 7 <removed>
@@ -15106,6 +15120,10 @@ mac security
       key ab 7 <removed>
       traffic unprotected drop
       replay protection window 20000
+      eapol mac destination tx 001c.7300.0003
+   !
+   profile A4
+      eapol mac destination rx physical only
    !
    profile Connection_with_key_type_0
       key 11 0 <removed>
