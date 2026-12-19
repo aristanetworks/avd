@@ -75,7 +75,7 @@ class MiscMixin(Protocol):
                 raise AristaAvdError(msg)
 
             node_id = self.node_config.id
-            if isinstance(self.pool_manager, PoolManagerRegistrationProtocol) and self.pool_manager.registration_complete and node_id is not None:
+            if node_id is not None and isinstance(self.pool_manager, PoolManagerRegistrationProtocol) and self.pool_manager.registration_complete:
                 return node_id
 
             id_from_pool = self.pool_manager.get_assignment(pool_type="node_id_pools", shared_utils=self, requested_value=node_id)
@@ -169,7 +169,7 @@ class MiscMixin(Protocol):
     def fabric_name(self: SharedUtilsProtocol) -> str:
         if not self.inputs.fabric_name:
             msg = "fabric_name"
-            raise AristaAvdMissingVariableError(msg)
+            raise AristaAvdHostMissingVariableError(msg, host=self.hostname)
 
         return self.inputs.fabric_name
 

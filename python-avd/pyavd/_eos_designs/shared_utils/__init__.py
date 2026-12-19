@@ -3,6 +3,7 @@
 # that can be found in the LICENSE file.
 from __future__ import annotations
 
+from functools import cached_property
 from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_designs.schema import EosDesigns
@@ -39,6 +40,7 @@ if TYPE_CHECKING:
     from pyavd._eos_designs.schema import EosDesigns
     from pyavd._utils.avd_templar import AVDTemplar
     from pyavd.api.pool_manager import PoolManager
+    from pyavd.api.pool_manager.base_classes import PoolAssignmentContext
 
 
 class SharedUtilsProtocol(
@@ -91,6 +93,11 @@ class SharedUtils(SharedUtilsProtocol):
     general conditions and just return the value. We expect the logic that determines the relevancy of the
     value to be handled in calling function.
     """
+
+    @cached_property
+    def _pool_manager_contexts(self) -> dict[str, PoolAssignmentContext]:
+        """Keep registration lookups on the device so managers do not retain facts generators between runs."""
+        return {}
 
     def __init__(
         self,

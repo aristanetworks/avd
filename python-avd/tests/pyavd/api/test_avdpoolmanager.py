@@ -6,7 +6,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 from unittest import mock
 
 import pytest
@@ -15,14 +15,17 @@ from yaml import safe_dump
 from pyavd import get_avd_facts
 from pyavd._eos_designs.schema import EosDesigns
 from pyavd._eos_designs.shared_utils import SharedUtils
-from pyavd._errors import AristaAvdHostInvalidInputsError, AristaAvdInvalidInputsError
+from pyavd._errors import AristaAvdHostError, AristaAvdHostInvalidInputsError, AristaAvdHostMissingVariableError, AristaAvdInvalidInputsError
 from pyavd._schema.store import create_store
 from pyavd.api.pool_manager import PoolManager, PoolManagerRegistrationProtocol, RegisteringPoolManager
-from pyavd.api.pool_manager.base_classes import FILE_HEADER, Pool
+from pyavd.api.pool_manager._errors import InvalidPoolValueError, PoolAssignmentConflictError
+from pyavd.api.pool_manager.base_classes import FILE_HEADER, Pool, PoolAssignmentRequest
 from pyavd.api.pool_manager.node_id_pools import NodeIdPoolCollection
 
 if TYPE_CHECKING:
     from collections.abc import Generator
+
+    from pyavd.api.pool_manager import PoolType
 
 # Load schema from pickled file into lru_cache before we start mocking the file open.
 create_store(load_from_yaml=False)
@@ -615,7 +618,7 @@ def test_prepare_assignments_preserves_dictionary_identity_when_unchanged() -> N
         pool = collection.get_pool("fabric_name=pool_manager_tests/type=l2leaf")
         original_assignments = pool.assignments
 
-        assert pool.prepare_assignments({"hostname=testhost1": 1}) is original_assignments
+        assert pool.prepare_assignments({"hostname=testhost1": PoolAssignmentRequest(value=1, host="testhost1")}) is original_assignments
 
 
 def test_registration_reuses_removed_allocations_across_runs() -> None:
@@ -658,3 +661,94 @@ def test_legacy_pool_manager_subclass_receives_explicit_and_automatic_requests()
 
     assert {hostname: fact.id for hostname, fact in facts.items()} == {"testhost1": 3, "testhost2": 7}
     assert pool_manager.requests == [("testhost1", 3), ("testhost2", None)]
+
+
+def test_registered_lookup_reuses_context_for_each_pool_type() -> None:
+    @dataclass
+    class OtherPoolCollection(NodeIdPoolCollection):
+        pools_key: str = "other_pools"
+        min_value: int = 100
+
+        @staticmethod
+        def _pools_file_from_shared_utils(output_dir: Path, shared_utils: SharedUtils) -> Path:  # noqa: ARG004
+            return output_dir / "other.yml"
+
+    with _mock_node_id_pool({"testhost1": 1}):
+        inputs = _facts_inputs({"testhost1": None})["testhost1"]
+        shared_utils = SharedUtils(hostname="testhost1", hostvars=inputs, inputs=EosDesigns._from_dict(inputs), templar=None, peer_facts={})
+        pool_manager = RegisteringPoolManager(Path(DUMMYDIR))
+        other_pool_type = cast("PoolType", "other_pools")
+        with (
+            mock.patch.object(pool_manager, "_pool_collection_types", {"node_id_pools": NodeIdPoolCollection, "other_pools": OtherPoolCollection}),
+            mock.patch.object(PoolManager, "get_pool", autospec=True, side_effect=PoolManager.get_pool) as get_pool_mock,
+        ):
+            pool_manager.begin_registration()
+            pool_manager.register_assignment("node_id_pools", shared_utils)
+            pool_manager.register_assignment(other_pool_type, shared_utils)
+            pool_manager.resolve_assignments()
+
+            assert pool_manager.get_assignment("node_id_pools", shared_utils) == 1
+            assert pool_manager.get_assignment(other_pool_type, shared_utils) == 100
+            assert get_pool_mock.call_count == 2
+            for collections in pool_manager._pool_collections.values():
+                for collection in collections.values():
+                    assert all(not assignment.accessed for pool in collection._pools.values() for assignment in pool.assignments.values())
+
+            # A changed request still uses the legacy allocation rules, and the cache reads the updated assignment.
+            assert pool_manager.get_assignment("node_id_pools", shared_utils, requested_value=3) == 3
+            assert pool_manager.get_assignment("node_id_pools", shared_utils) == 3
+            assert get_pool_mock.call_count == 3
+
+            # The inherited immediate API still works before a new registration has completed.
+            pool_manager.begin_registration()
+            assert pool_manager.get_assignment("node_id_pools", shared_utils) == 3
+            assert get_pool_mock.call_count == 4
+
+
+def test_invalid_pool_request_uses_host_independent_of_assignment_key() -> None:
+    with _mock_node_id_pool({}):
+        pool = NodeIdPoolCollection(pools_file=Path(DUMMYDIR) / "ids.yml").get_pool("arbitrary_pool")
+        with pytest.raises(InvalidPoolValueError) as exc_info:
+            pool.prepare_assignments({"opaque-key": PoolAssignmentRequest(value=0, host="requesting-host")})
+
+        assert isinstance(exc_info.value, AristaAvdHostError)
+        assert exc_info.value.host == "requesting-host"
+        assert not pool.assignments
+
+
+def test_conflicting_pool_request_uses_host_independent_of_assignment_key() -> None:
+    with _mock_node_id_pool({}):
+        pool = NodeIdPoolCollection(pools_file=Path(DUMMYDIR) / "ids.yml").get_pool("arbitrary_pool")
+        with pytest.raises(PoolAssignmentConflictError) as exc_info:
+            pool.prepare_assignments(
+                {"first-key": PoolAssignmentRequest(value=1, host="first-host"), "second-key": PoolAssignmentRequest(value=1, host="second-host")}
+            )
+
+        assert exc_info.value.host == "second-host"
+        assert exc_info.value.assigned_key == "first-key"
+        assert not pool.assignments
+
+
+def test_exhausted_pool_attributes_error_to_pending_request() -> None:
+    with _mock_node_id_pool({}):
+        collection = NodeIdPoolCollection(pools_file=Path(DUMMYDIR) / "ids.yml", max_value=1)
+        pool = collection.get_pool("arbitrary_pool")
+        with pytest.raises(AristaAvdHostError, match="No available values") as exc_info:
+            pool.prepare_assignments(
+                {"first-key": PoolAssignmentRequest(value=None, host="first-host"), "second-key": PoolAssignmentRequest(value=None, host="second-host")}
+            )
+
+        assert exc_info.value.host == "second-host"
+        assert isinstance(exc_info.value.__cause__, ValueError)
+        assert not pool.assignments
+
+
+def test_registration_missing_fabric_name_has_host_context() -> None:
+    inputs = _facts_inputs({"testhost1": None})
+    del inputs["testhost1"]["fabric_name"]
+
+    with _mock_node_id_pool({}), pytest.raises(AristaAvdHostMissingVariableError, match="fabric_name") as exc_info:
+        get_avd_facts(inputs, pool_manager=RegisteringPoolManager(Path(DUMMYDIR)))
+
+    assert exc_info.value.host == "testhost1"
+    assert str(exc_info.value).count("for host 'testhost1'") == 1

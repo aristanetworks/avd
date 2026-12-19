@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, ClassVar, Literal, Protocol, runtime_checkable
 from yaml import CSafeDumper
 
 from ._errors import InvalidPoolValueError, PoolAssignmentConflictError
+from .base_classes import PoolAssignmentContext, PoolAssignmentRequest
 from .node_id_pools import NodeIdPoolCollection
 
 if TYPE_CHECKING:
@@ -113,7 +114,19 @@ class RegisteringPoolManager(PoolManager):
     def __init__(self, output_dir: Path) -> None:
         super().__init__(output_dir)
         self.registration_complete = False
-        self._assignment_requests: dict[tuple[PoolType, Path, str], dict[str, int | str | None]] = {}
+        self._assignment_requests: dict[tuple[PoolType, Path, str], dict[str, PoolAssignmentRequest[int | str]]] = {}
+        self._registration_generation = object()
+
+    def get_assignment(self, pool_type: PoolType, shared_utils: SharedUtilsProtocol, requested_value: int | str | None = None) -> int:
+        """Retrieve resolved assignments without rebuilding their pool lookup context."""
+        if self.registration_complete:
+            contexts: dict[str, PoolAssignmentContext] | None = getattr(shared_utils, "_pool_manager_contexts", None)
+            if contexts is not None and (context := contexts.get(pool_type)) is not None and context.generation is self._registration_generation:
+                # Resolution can replace the assignments dictionary, so retain the pool/key rather than an assignment object.
+                assignment = context.pool.assignments.get(context.key)
+                if assignment is not None and (requested_value is None or requested_value == assignment.value):
+                    return assignment.value
+        return super().get_assignment(pool_type, shared_utils, requested_value)
 
     def save_updated_pools(self, dumper_cls: type = CSafeDumper) -> bool:
         """Persist resolved assignments without repeating accessed-based cleanup."""
@@ -129,6 +142,7 @@ class RegisteringPoolManager(PoolManager):
     def begin_registration(self) -> None:
         """Start a new run, discarding pending requests and resetting the completion flag."""
         self.registration_complete = False
+        self._registration_generation = object()
         self.discard_registration()
 
     def register_assignment(self, pool_type: PoolType, shared_utils: SharedUtilsProtocol, requested_value: int | str | None = None) -> None:
@@ -140,7 +154,10 @@ class RegisteringPoolManager(PoolManager):
         pool = self.get_pool(pool_type, shared_utils)
         requests = self._assignment_requests.setdefault((pool_type, pool.collection.pools_file, pool.pool_key), {})
         key = self._pool_collection_types[pool_type]._assignment_key_from_shared_utils(shared_utils)
-        requests[key] = requested_value
+        requests[key] = PoolAssignmentRequest(value=requested_value, host=shared_utils.hostname)
+        contexts: dict[str, PoolAssignmentContext] | None = getattr(shared_utils, "_pool_manager_contexts", None)
+        if contexts is not None:
+            contexts[pool_type] = PoolAssignmentContext(self._registration_generation, pool, key)
 
     def resolve_assignments(self) -> None:
         """Plan all pools before applying any changes, preserving active allocations and pruning omitted ones."""
@@ -158,8 +175,6 @@ class RegisteringPoolManager(PoolManager):
             if pool.assignments is not assignments:
                 pool.assignments = assignments
                 pool.collection.changed = True
-            for assignment in pool.assignments.values():
-                assignment.accessed = True
         self.registration_complete = True
         self.discard_registration()
 

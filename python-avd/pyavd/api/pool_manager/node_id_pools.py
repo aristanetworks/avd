@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, ClassVar
 
-from pyavd._errors import AristaAvdHostInvalidInputsError, AristaAvdInvalidInputsError
+from pyavd._errors import AristaAvdHostInvalidInputsError
 from pyavd._utils.default import default
 from pyavd._utils.format_string import AvdStringFormatter
 
@@ -30,7 +30,7 @@ class NodeIdPoolCollection(PoolCollection[int]):
     value_type: type = int
     min_value: int = 1
 
-    def _assignment_error(self, error: InvalidPoolValueError | PoolAssignmentConflictError) -> AristaAvdInvalidInputsError:
+    def _assignment_error(self, error: InvalidPoolValueError | PoolAssignmentConflictError) -> AristaAvdHostInvalidInputsError:
         if isinstance(error, InvalidPoolValueError):
             valid_range = f"at least {self.min_value}" if self.max_value is None else f"between {self.min_value} and {self.max_value}"
             message = f"The given 'id: {error.value}' is not a valid Node ID. The 'id' setting must be {valid_range}."
@@ -38,7 +38,7 @@ class NodeIdPoolCollection(PoolCollection[int]):
             assigned_hostname = error.assigned_key.removeprefix("hostname=")
             message = f"The given 'id: {error.value}' is already assigned to '{assigned_hostname}'. The 'id' setting must either be removed or changed."
 
-        return AristaAvdHostInvalidInputsError(self.assignment_error_prefix + message, host=error.key.removeprefix("hostname="))
+        return AristaAvdHostInvalidInputsError(self.assignment_error_prefix + message, host=error.host)
 
     @staticmethod
     def _pool_key_from_shared_utils(shared_utils: SharedUtilsProtocol) -> str:
