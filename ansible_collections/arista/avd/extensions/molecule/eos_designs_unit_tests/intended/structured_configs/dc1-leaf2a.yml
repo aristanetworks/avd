@@ -554,7 +554,11 @@ management_interfaces:
 metadata:
   is_deployed: true
   platform: 7280R
+  site: Vancouver Campus - Building A
+  location: Hall 1
+  row: '2'
   rack: rackC
+  rack_unit: '044'
   fabric_name: EOS_DESIGNS_UNIT_TESTS
 monitor_sessions:
 - name: MonitoringSessionServer18
