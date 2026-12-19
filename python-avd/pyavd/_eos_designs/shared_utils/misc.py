@@ -7,7 +7,6 @@ from functools import cached_property
 from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
-from pyavd._eos_designs.eos_designs_facts.schema import EosDesignsFacts
 from pyavd._eos_designs.schema import EosDesigns
 from pyavd._errors import (
     AristaAvdError,
@@ -19,7 +18,6 @@ from pyavd._errors import (
 from pyavd._utils.default import default
 from pyavd._utils.password_utils.password import simple_7_encrypt
 from pyavd.api.interface_descriptions import InterfaceDescriptionData
-from pyavd.api.pool_manager import PoolManager, PoolManagerRegistrationProtocol
 from pyavd.j2filters import range_expand
 
 if TYPE_CHECKING:
@@ -47,57 +45,8 @@ class MiscMixin(Protocol):
 
     @cached_property
     def id(self: SharedUtilsProtocol) -> int | None:
-        """
-        Node ID.
-
-        Will be sourced from different places depending on the context.
-
-        If running under eos_designs_structured_config:
-            Use 'id' from EosDesignsFacts or None
-
-        If running under eos_designs_facts and pool manager is activated:
-            After registration, use explicit IDs directly and retrieve resolved dynamic assignments.
-            Without registration, request the configured ID and check that the pool manager honors it.
-
-        If running under eos_designs_facts and pool manager is _not_ activated:
-            Use 'self.node_config.id' which is the ID defined in the node type config or None.
-        """
-        # Check if we are running from eos_designs_structured_config (facts is an instance of EosDesignsFacts and not EosDesignsFactsGenerator)
-        if isinstance(self.switch_facts, EosDesignsFacts):
-            # Return id or None
-            return self.switch_facts.id
-
-        # We are running from eos_designs_facts.
-        # Check if pool manager is activated.
-        if self.inputs.fabric_numbering.node_id.algorithm == "pool_manager":
-            if not isinstance(self.pool_manager, PoolManager):
-                msg = "'fabric_numbering.node_id.algorithm' is set to 'pool_manager' but no PoolManager instance is available."
-                raise AristaAvdError(msg)
-
-            node_id = self.node_config.id
-            if node_id is not None and isinstance(self.pool_manager, PoolManagerRegistrationProtocol) and self.pool_manager.registration_complete:
-                return node_id
-
-            id_from_pool = self.pool_manager.get_assignment(pool_type="node_id_pools", shared_utils=self, requested_value=node_id)
-            if node_id is not None and node_id != id_from_pool:
-                pool = self.pool_manager.get_pool(pool_type="node_id_pools", shared_utils=self)
-                msg = (
-                    "When 'fabric_numbering.node_id.algorithm' is set to 'pool_manager', "
-                    "any explicitly configured 'id' is reserved in the pool to prevent duplicate allocations."
-                )
-                if (assignment := pool.get_assignment_by_value(node_id)) is None:
-                    msg += f" The given 'id: {node_id}' is not a valid Node ID for the Pool Manager."
-                else:
-                    msg += f" The given 'id: {node_id}' is already assigned to '{assignment.key.removeprefix('hostname=')}'."
-                msg += (
-                    f" The 'id' setting must either be removed or changed. If you prefer to keep the 'id' setting, the next available value is {id_from_pool}."
-                )
-                raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
-
-            return id_from_pool
-
-        # Pool manager is not activated. Return 'id' from node settings or None.
-        return self.node_config.id
+        """Node ID from the facts generator or the completed device facts."""
+        return self.switch_facts.id
 
     @cached_property
     def filter_tags(self: SharedUtilsProtocol) -> list:

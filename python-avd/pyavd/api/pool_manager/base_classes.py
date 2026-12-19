@@ -16,7 +16,7 @@ from pyavd.j2filters import natural_sort
 from ._errors import InvalidPoolValueError, PoolAssignmentConflictError
 
 if TYPE_CHECKING:
-    from collections.abc import Collection, Iterator, Mapping
+    from collections.abc import Iterator, Mapping
     from pathlib import Path
     from typing import Any
 
@@ -33,9 +33,9 @@ FILE_HEADER = """\
 
 @dataclass(frozen=True)
 class PoolAssignmentRequest(Generic[T_RequestValueType]):
-    """An explicit value or automatic allocation requested on behalf of a host."""
+    """An explicit allocation requested on behalf of a host."""
 
-    value: T_RequestValueType | None
+    value: T_RequestValueType
     host: str
 
 
@@ -46,13 +46,17 @@ class PoolAssignment(Generic[T_ValueType]):
     accessed: bool = False
 
 
-@dataclass(frozen=True)
-class PoolAssignmentContext:
-    """A device's pool lookup, valid for one registration run."""
+@dataclass(slots=True)
+class DeferredPoolAssignment(Generic[T_ValueType]):
+    """An assignment retrieved or allocated on first use after registration completes."""
 
-    generation: object
-    pool: Pool
+    pool: Pool[T_ValueType]
     key: str
+    host: str
+
+    @property
+    def value(self) -> T_ValueType:
+        return self.pool._get_deferred_assignment(self.key, self.host).value
 
 
 @dataclass
@@ -62,6 +66,25 @@ class Pool(Generic[T_ValueType]):
     collection: PoolCollection[T_ValueType]
     pool_key: str
     assignments: dict[str, PoolAssignment[T_ValueType]]
+
+    _registered_keys: set[str] = field(default_factory=set, init=False, repr=False)
+    _available_values: Iterator[T_ValueType] | None = field(default=None, init=False, repr=False)
+
+    def _get_deferred_assignment(self, key: str, host: str) -> PoolAssignment[T_ValueType]:
+        """Consume the pool's shared iterator only when a registered assignment is actually needed."""
+        if (assignment := self.assignments.get(key)) is not None:
+            return assignment
+        if self._available_values is None:
+            self._available_values = self._next_available_iter()
+        try:
+            value = next(self._available_values)
+        except ValueError as e:
+            self._available_values = None
+            raise AristaAvdHostError(str(e), host=host) from e
+        assignment = self.collection.assignment_cls(key=key, value=value)
+        self.assignments[key] = assignment
+        self.collection.changed = True
+        return assignment
 
     def _is_value_valid(self, value: T_ValueType) -> bool:
         if self.collection.value_type is int and isinstance(value, int):
@@ -73,22 +96,21 @@ class Pool(Generic[T_ValueType]):
     def _is_value_available(self, value: T_ValueType) -> bool:
         return self._is_value_valid(value) and all(assignment.value != value for assignment in self.assignments.values())
 
-    def _next_available(self, occupied_values: Collection[T_ValueType] | None = None) -> T_ValueType:
+    def _next_available(self) -> T_ValueType:
         """
         Get the next available item.
 
         Start a fresh iterator on each call to reflect changes in occupied values.
-        During registration, RegisteringPoolManager.resolve_assignments() instead
-        calls prepare_assignments(), which shares one iterator across automatic requests.
+        Registered automatic misses instead share one iterator through deferred lookups.
         """
-        return next(self._next_available_iter(occupied_values))
+        return next(self._next_available_iter())
 
-    def _next_available_iter(self, occupied_values: Collection[T_ValueType] | None = None) -> Iterator[T_ValueType]:
+    def _next_available_iter(self) -> Iterator[T_ValueType]:
         """Yield available values in ascending order, raising ValueError when the pool is exhausted."""
         if self.collection.value_type is int:
             collection = cast("PoolCollection[int]", self.collection)
             assignments = cast("dict[str, PoolAssignment[int]]", self.assignments)
-            existing_ids = {assignment.value for assignment in assignments.values()} if occupied_values is None else cast("Collection[int]", occupied_values)
+            existing_ids = {assignment.value for assignment in assignments.values()}
             for next_available in filterfalse(existing_ids.__contains__, count(collection.min_value)):
                 if collection.max_value is not None and next_available > collection.max_value:
                     msg = (
@@ -101,47 +123,35 @@ class Pool(Generic[T_ValueType]):
         msg = f"Currently we only support pools of Integers. Got {self.collection.value_type}."
         raise NotImplementedError(msg)
 
-    def prepare_assignments(self, requested_assignments: Mapping[str, PoolAssignmentRequest[T_ValueType]]) -> dict[str, PoolAssignment[T_ValueType]]:
+    def prepare_assignments(
+        self,
+        requested_assignments: Mapping[str, PoolAssignmentRequest[T_ValueType]],
+        *,
+        registered_keys: set[str],
+    ) -> dict[str, PoolAssignment[T_ValueType]]:
         """
-        Resolve a complete set of explicit and automatic requests without modifying the pool.
+        Prepare registered membership and new or changed explicit assignments without modifying the pool.
 
-        A request with value None requests an automatic allocation. Retain existing automatic and matching explicit assignments
-        without revalidating them. Omitted keys and changed explicit assignments release their old values.
-        Reserve new explicit values together before allocating automatic misses.
+        Retain registered assignments except those requesting a changed explicit value. Release omitted keys and changed
+        explicit assignments together, then reserve explicit values. Automatic misses are allocated when consumed.
         """
-        assignments = {
-            key: existing
-            for key, request in requested_assignments.items()
-            if (existing := self.assignments.get(key)) is not None and (request.value is None or existing.value == request.value)
-        }
-        if len(assignments) == len(self.assignments) == len(requested_assignments):
-            # Preserve identity: RegisteringPoolManager uses it to detect whether assignments changed.
+        if not requested_assignments and self.assignments.keys() <= registered_keys:
+            # Automatic misses need no assignment yet, and unchanged pools need no copy or value index.
             return self.assignments
+        assignments = {key: existing for key, existing in self.assignments.items() if key in registered_keys and key not in requested_assignments}
+        if not requested_assignments:
+            return assignments
 
         assigned_values = {assignment.value: assignment.key for assignment in assignments.values()}
-
         for key, request in requested_assignments.items():
             value = request.value
-            if value is None or key in assignments:
-                continue
             if not self._is_value_valid(value):
                 raise InvalidPoolValueError(key, value, self.pool_key, host=request.host)
-
             if value in assigned_values:
                 raise PoolAssignmentConflictError(key, value, self.pool_key, assigned_values[value], host=request.host)
 
             assignments[key] = self.collection.assignment_cls(key=key, value=value)
             assigned_values[value] = key
-
-        # Explicit values are reserved above, so one forward scan can serve all automatic requests.
-        available_values = self._next_available_iter(assigned_values)
-        for key, request in requested_assignments.items():
-            if key not in assignments:
-                try:
-                    value = next(available_values)
-                except ValueError as e:
-                    raise AristaAvdHostError(str(e), host=request.host) from e
-                assignments[key] = self.collection.assignment_cls(key=key, value=value)
 
         return assignments
 
@@ -155,11 +165,13 @@ class Pool(Generic[T_ValueType]):
         For new assignments this value will be used.
         """
         if key not in self.assignments:
+            self._available_values = None
             # No existing assignment. Use the requested value if given and available. Otherwise use next available.
             new_assignment_value = requested_value if requested_value is not None and self._is_value_available(requested_value) else self._next_available()
             self.assignments[key] = self.collection.assignment_cls(key=key, value=new_assignment_value, accessed=True)
             self.collection.changed = True
         elif requested_value is not None and requested_value != self.assignments[key].value and self._is_value_available(requested_value):
+            self._available_values = None
             # Existing assignment but not with the requested value. Change the existing assignment to the requested_value.
             self.assignments[key] = self.collection.assignment_cls(key=key, value=requested_value, accessed=True)
             self.collection.changed = True

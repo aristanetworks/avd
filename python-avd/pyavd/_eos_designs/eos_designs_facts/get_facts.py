@@ -96,13 +96,15 @@ def get_facts(
 
 
 def _prepare_pools(generators: Iterable[EosDesignsFactsGenerator], pool_manager: PoolManagerRegistrationProtocol) -> None:
-    """Register all explicit and automatic requests, then resolve them before generating facts."""
+    """Register membership and reserve explicit allocations before generating facts; automatic misses remain deferred."""
     pool_manager.begin_registration()
     try:
         for generator in generators:
             shared_utils = generator.shared_utils
             if shared_utils.inputs.fabric_numbering.node_id.algorithm == "pool_manager":
-                pool_manager.register_assignment(pool_type="node_id_pools", shared_utils=shared_utils, requested_value=shared_utils.node_config.id)
+                generator.pool_manager_node_id_allocation = pool_manager.register_assignment(
+                    pool_type="node_id_pools", shared_utils=shared_utils, requested_value=shared_utils.node_config.id
+                )
 
         pool_manager.resolve_assignments()
     finally:
