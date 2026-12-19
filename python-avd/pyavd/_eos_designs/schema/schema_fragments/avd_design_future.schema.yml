@@ -197,3 +197,9 @@ keys:
           When this behavior is enabled, AVD configures extended IPv4 ACLs referenced by enabled SSH VRFs from the IPv4 ACL catalog and raises an error if a referenced ACL is missing.
           Otherwise, AVD references these ACLs by name without loading or validating their definitions from the catalog.
           Standard ACLs must be referenced through the standard IPv4 ACL setting.
+      allow_mlag_in_shared_node_groups:
+        type: bool
+        description: |-
+          Available from AVD 6.6.0.
+          When this behavior is enabled on both peers, AVD supports MLAG pairing in a node group with more than two nodes when exactly two members have `mlag: true`.
+          Otherwise, AVD supports MLAG pairing through node groups with exactly two members.

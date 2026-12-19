@@ -36,6 +36,7 @@
     | [<samp>&nbsp;&nbsp;sort_snmp_acls_and_local_interfaces_by_vrf</samp>](## "avd_design_future.sort_snmp_acls_and_local_interfaces_by_vrf") | Boolean |  |  |  | Available from AVD 6.5.0.<br>When this behavior is enabled, AVD orders SNMP ACL and local-interface commands by VRF name and rejects conflicting source interfaces for the same VRF.<br>Otherwise, AVD keeps the legacy ordering by ACL or interface name. |
     | [<samp>&nbsp;&nbsp;only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used</samp>](## "avd_design_future.only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used") | Boolean |  |  |  | Available from AVD 6.5.0.<br>When this behavior is enabled, AVD configures the out-of-band management VRF only when out-of-band management is the default management method or an IPv4 or IPv6 management address is configured.<br>Out-of-band IPv4 static routes also require an IPv4 management address and the other route prerequisites.<br>Otherwise, AVD can configure the VRF from its name alone and IPv4 static routes without an IPv4 management address. |
     | [<samp>&nbsp;&nbsp;configure_ssh_settings_vrfs_ipv4_acl_from_catalog</samp>](## "avd_design_future.configure_ssh_settings_vrfs_ipv4_acl_from_catalog") | Boolean |  |  |  | Available from AVD 6.6.0.<br>When this behavior is enabled, AVD configures extended IPv4 ACLs referenced by enabled SSH VRFs from the IPv4 ACL catalog and raises an error if a referenced ACL is missing.<br>Otherwise, AVD references these ACLs by name without loading or validating their definitions from the catalog.<br>Standard ACLs must be referenced through the standard IPv4 ACL setting. |
+    | [<samp>&nbsp;&nbsp;allow_mlag_in_shared_node_groups</samp>](## "avd_design_future.allow_mlag_in_shared_node_groups") | Boolean |  |  |  | Available from AVD 6.6.0.<br>When this behavior is enabled on both peers, AVD supports MLAG pairing in a node group with more than two nodes when exactly two members have `mlag: true`.<br>Otherwise, AVD supports MLAG pairing through node groups with exactly two members. |
 
 === "YAML"
 
@@ -199,4 +200,9 @@
       # Otherwise, AVD references these ACLs by name without loading or validating their definitions from the catalog.
       # Standard ACLs must be referenced through the standard IPv4 ACL setting.
       configure_ssh_settings_vrfs_ipv4_acl_from_catalog: <bool>
+
+      # Available from AVD 6.6.0.
+      # When this behavior is enabled on both peers, AVD supports MLAG pairing in a node group with more than two nodes when exactly two members have `mlag: true`.
+      # Otherwise, AVD supports MLAG pairing through node groups with exactly two members.
+      allow_mlag_in_shared_node_groups: <bool>
     ```
