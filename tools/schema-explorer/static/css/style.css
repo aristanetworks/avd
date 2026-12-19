@@ -2226,6 +2226,17 @@ html.style-none #schema-navbar { display: none !important; }
 }
 
 
+/* Markdown inline code must remain distinct from the plain detail metadata
+   above. Exclude preformatted blocks so YAML keeps its own presentation. */
+:is(.schema-spa-host, .schema-embed) :is(.schema-description, .schema-description-text, .schema-reference-prose) :not(pre) > code {
+  background: rgba(127, 127, 127, 0.2) !important;
+  color: inherit !important;
+  padding: 0.08em 0.3em !important;
+  border-radius: 0.2em !important;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
 /* Keep Reference and YAML typography aligned. */
 :where(.schema-spa-host, .schema-embed) :where(.schema-reference-nav-key, .schema-reference-key-table, .schema-reference-key-table td, .schema-reference-key-table th, .schema-reference-prose, .schema-reference-prose p, .schema-reference-prose li, .schema-reference-note, .schema-reference-breadcrumb, .schema-reference-detail-inner p, .schema-reference-detail-inner li, .schema-reference-detail-inner code) {
   font-size: 0.82rem !important;
