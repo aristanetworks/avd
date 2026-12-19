@@ -672,7 +672,7 @@ class AvdV6Build:
 
         Load validated inputs from main process dict (created during validation)
         """
-        from pyavd.api.pool_manager import PoolManager
+        from pyavd.api.pool_manager import RegisteringPoolManager
         from pyavd.api.schemas import AVDDesign
 
         failed_devices = []
@@ -692,7 +692,7 @@ class AvdV6Build:
         for device_name in failed_devices:
             del self._validated_inputs_dict[device_name]
 
-        pool_manager = PoolManager(self.config.full_output_dir)
+        pool_manager = RegisteringPoolManager(self.config.full_output_dir)
         # Get avd_facts from PyAVD
         captured_warnings: list[warnings.WarningMessage] = []
         try:
