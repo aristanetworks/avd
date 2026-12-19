@@ -1,0 +1,83 @@
+---
+type: l2leaf
+mgmt_gateway: 10.64.0.1
+ipv6_mgmt_gateway: 2001:db8:100::1
+mgmt_interface_settings:
+  shutdown: auto
+  vrf_routing: true
+  ipv4:
+    ip_offset: 10
+  ipv6:
+    ip_offset: 16
+mgmt_interface_settings_profiles:
+  - profile: SUBNET_IPV4
+    ipv4:
+      subnet: 10.64.0.0/24
+  - profile: SUBNET_IPV6
+    ipv6:
+      subnet: 2001:db8:100::/64
+  - profile: SUBNET_DUAL_STACK
+    parent_profile: SUBNET_IPV4
+    ipv6:
+      subnet: 2001:db8:100::/64
+  - profile: SUBNET_INDEPENDENT_OFFSETS
+    parent_profile: SUBNET_DUAL_STACK
+    ipv4:
+      ip_offset: 100
+    ipv6:
+      ip_offset: 0
+  - profile: SUBNET_NORMALIZED # One contrasting case clears both inherited offsets with null.
+    ipv4:
+      subnet: 10.64.4.200/25
+      ip_offset: null
+    ipv6:
+      subnet: 2001:db8:700::abcd/64
+      ip_offset: null
+  - profile: SUBNET_IPV6_LARGE
+    ipv6:
+      subnet: 2001:db8:300::/64
+      ip_offset: 0
+avd_design_future:
+  accept_dhcp_default_route_for_mgmt_ip_dhcp: true
+  accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true
+  only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used: true
+l2leaf:
+  nodes:
+    - name: mgmt-subnet-v4
+      id: 1
+      mgmt_interface_settings_profile: SUBNET_IPV4
+    - name: mgmt-subnet-v6
+      id: 2
+      mgmt_interface_settings_profile: SUBNET_IPV6
+    - name: mgmt-subnet-dual
+      id: 3
+      mgmt_interface_settings_profile: SUBNET_DUAL_STACK
+    - name: mgmt-subnet-id-override
+      id: 4
+      mgmt_id: 20
+      mgmt_interface_settings_profile: SUBNET_DUAL_STACK
+    - name: mgmt-subnet-independent-offsets
+      id: 5
+      mgmt_interface_settings_profile: SUBNET_INDEPENDENT_OFFSETS
+    - name: mgmt-subnet-explicit
+      mgmt_interface_settings_profile: SUBNET_DUAL_STACK
+      mgmt_ip: 10.64.4.10/24
+      ipv6_mgmt_ip: 2001:db8:ffff::10/64
+    - name: mgmt-subnet-dynamic
+      mgmt_interface_settings_profile: SUBNET_DUAL_STACK
+      mgmt_ip: dhcp
+      ipv6_mgmt_ip: auto-config
+    - name: mgmt-subnet-dhcp-v6
+      id: 6
+      mgmt_interface_settings_profile: SUBNET_DUAL_STACK
+      mgmt_ip: dhcp
+    - name: mgmt-subnet-v4-slaac
+      id: 7
+      mgmt_interface_settings_profile: SUBNET_DUAL_STACK
+      ipv6_mgmt_ip: auto-config
+    - name: mgmt-subnet-normalized
+      id: 1
+      mgmt_interface_settings_profile: SUBNET_NORMALIZED
+    - name: mgmt-subnet-v6-large
+      mgmt_id: 4294967296
+      mgmt_interface_settings_profile: SUBNET_IPV6_LARGE

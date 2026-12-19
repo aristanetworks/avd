@@ -98,14 +98,14 @@ class AvdStructuredConfigBaseProtocol(
         """static_routes set based on mgmt_gateway, mgmt_destination_networks and mgmt_interface_vrf."""
         # Skip static routes when DHCP is expected to provide the default route,
         # since DHCP will provide the default route
-        if self.shared_utils.oob_mgmt_ip == "dhcp" and self.shared_utils.mgmt_ip_dhcp_accept_default_route:
+        if self.facts.mgmt_ip == "dhcp" and self.shared_utils.mgmt_ip_dhcp_accept_default_route:
             return
 
         # Future behavior: skip OOB IPv4 static route rendering when no OOB IPv4 management address is configured.
-        if self.inputs.avd_design_future.only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used and self.shared_utils.oob_mgmt_ip is None:
+        if self.inputs.avd_design_future.only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used and self.facts.mgmt_ip is None:
             return
 
-        if self.shared_utils.oob_mgmt_gateway is None:
+        if self.structured_config_utils.oob_mgmt_gateway is None:
             return
 
         self.structured_config_utils.set_once_oob_mgmt_vrf()
@@ -113,20 +113,20 @@ class AvdStructuredConfigBaseProtocol(
         if self.inputs.mgmt_destination_networks:
             for mgmt_destination_network in self.inputs.mgmt_destination_networks:
                 self.structured_config.static_routes.append_new(
-                    vrf=self.shared_utils.mgmt_interface_vrf, prefix=mgmt_destination_network, next_hop=self.shared_utils.oob_mgmt_gateway
+                    vrf=self.shared_utils.mgmt_interface_vrf, prefix=mgmt_destination_network, next_hop=self.structured_config_utils.oob_mgmt_gateway
                 )
         else:
             self.structured_config.static_routes.append_new(
-                vrf=self.shared_utils.mgmt_interface_vrf, prefix="0.0.0.0/0", next_hop=self.shared_utils.oob_mgmt_gateway
+                vrf=self.shared_utils.mgmt_interface_vrf, prefix="0.0.0.0/0", next_hop=self.structured_config_utils.oob_mgmt_gateway
             )
 
     @structured_config_contributor
     def ipv6_static_routes(self) -> None:
         """ipv6_static_routes set based on ipv6_mgmt_gateway, ipv6_mgmt_destination_networks and mgmt_interface_vrf."""
-        if self.shared_utils.ipv6_mgmt_gateway is None or self.shared_utils.ipv6_mgmt_ip is None:
+        if self.shared_utils.ipv6_mgmt_gateway is None or self.facts.ipv6_mgmt_ip is None:
             return
 
-        if self.shared_utils.ipv6_mgmt_ip == "auto-config" and self.shared_utils.ipv6_mgmt_ip_auto_config_accept_default_route:
+        if self.facts.ipv6_mgmt_ip == "auto-config" and self.shared_utils.ipv6_mgmt_ip_auto_config_accept_default_route:
             return
 
         if self.inputs.ipv6_mgmt_destination_networks:

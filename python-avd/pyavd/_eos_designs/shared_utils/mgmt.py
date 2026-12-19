@@ -71,49 +71,6 @@ class MgmtMixin(Protocol):
         return self.inputs.mgmt_interface_vrf
 
     @cached_property
-    def mgmt_ip(self: SharedUtilsProtocol) -> str | None:
-        """
-        Management IPv4 address.
-
-        Returns an IPv4 address, or "dhcp", or None if not configured
-        """
-        if self.node_config.mgmt_ip:
-            return self.node_config.mgmt_ip
-
-        if self.mgmt_interface_settings.ipv4.default_dhcp:
-            return "dhcp"
-
-        # Both address helpers preserve the original value when fallback is disabled for compatibility with legacy consumers (#7728).
-        return self.node_config.mgmt_ip
-
-    @cached_property
-    def oob_mgmt_ip(self: SharedUtilsProtocol) -> str | None:
-        """
-        Management IPv4 address used for the generated OOB management interface.
-
-        In ACT Digital Twin mode, `digital_twin.mgmt_ip` takes precedence over the regular node `mgmt_ip`.
-        """
-        if self.is_act_digital_twin and self.mgmt_ip is not None:
-            return default(self.node_config.digital_twin.mgmt_ip, self.mgmt_ip)
-
-        return self.mgmt_ip
-
-    @cached_property
-    def ipv6_mgmt_ip(self: SharedUtilsProtocol) -> str | None:
-        """
-        Management IPv6 address.
-
-        Returns an IPv6 address, or "auto-config", or None if not configured
-        """
-        if self.node_config.ipv6_mgmt_ip:
-            return self.node_config.ipv6_mgmt_ip
-
-        if self.mgmt_interface_settings.ipv6.default_auto_config:
-            return "auto-config"
-
-        return self.node_config.ipv6_mgmt_ip
-
-    @cached_property
     def mgmt_ip_dhcp_accept_default_route(self: SharedUtilsProtocol) -> bool:
         """Whether to accept the DHCP-provided default route for the generated OOB management interface."""
         if self.node_config.mgmt_ip and not self.inputs.avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp:
@@ -136,20 +93,6 @@ class MgmtMixin(Protocol):
         return self.inputs.mgmt_vrf_routing
 
     @cached_property
-    def oob_mgmt_gateway(self: SharedUtilsProtocol) -> str | None:
-        """
-        Management IPv4 gateway used for the generated OOB management interface.
-
-        In ACT Digital Twin mode, `digital_twin.mgmt_gateway` takes precedence over the regular management gateway.
-        """
-        regular_mgmt_gateway = default(self.node_config.mgmt_gateway, self.inputs.mgmt_gateway)
-
-        if self.is_act_digital_twin and self.mgmt_ip is not None:
-            return default(self.node_config.digital_twin.mgmt_gateway, regular_mgmt_gateway)
-
-        return regular_mgmt_gateway
-
-    @cached_property
     def ipv6_mgmt_gateway(self: SharedUtilsProtocol) -> str | None:
         return default(self.node_config.ipv6_mgmt_gateway, self.inputs.ipv6_mgmt_gateway)
 
@@ -162,7 +105,7 @@ class MgmtMixin(Protocol):
         """
         default_mgmt_method = self.inputs.default_mgmt_method
         if default_mgmt_method == "oob":
-            if self.oob_mgmt_ip is None and self.ipv6_mgmt_ip is None:
+            if self.switch_facts.mgmt_ip is None and self.switch_facts.ipv6_mgmt_ip is None:
                 msg = (
                     "'default_mgmt_method: oob' requires IPv4 or IPv6 management addressing. "
                     "Configure a static management address or enable DHCP/SLAAC through 'mgmt_interface_settings'."

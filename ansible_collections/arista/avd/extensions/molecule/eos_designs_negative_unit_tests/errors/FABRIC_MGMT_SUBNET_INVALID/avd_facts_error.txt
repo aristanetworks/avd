@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdHostInvalidInputsError: Invalid 'mgmt_interface_settings.ipv4.subnet: not-a-subnet': Expected 4 octets in 'not-a-subnet' for host 'mgmt-subnet-invalid'.

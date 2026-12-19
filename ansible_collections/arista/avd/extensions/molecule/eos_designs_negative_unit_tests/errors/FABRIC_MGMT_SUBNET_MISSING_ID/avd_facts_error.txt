@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdHostInvalidInputsError: A positive 'mgmt_id' or resolved node 'id' is required to calculate 'mgmt_interface_settings.ipv4.subnet: 10.64.0.0/24'. Got 'id: None' for host 'mgmt-subnet-missing-id'.

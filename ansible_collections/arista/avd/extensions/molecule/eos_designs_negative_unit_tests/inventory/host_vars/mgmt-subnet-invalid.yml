@@ -1,0 +1,10 @@
+---
+fabric_name: FABRIC_MGMT_SUBNET_INVALID
+type: l2leaf
+mgmt_interface_settings:
+  ipv4:
+    subnet: not-a-subnet
+l2leaf:
+  nodes:
+    - name: mgmt-subnet-invalid
+      id: 1

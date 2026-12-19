@@ -1,0 +1,14 @@
+---
+type: l2leaf
+# Custom management address providers do not need a subnet or node ID.
+custom_node_type_keys:
+  - key: l2leaf
+    type: l2leaf
+    underlay_router: false
+    connected_endpoints: true
+    ip_addressing:
+      python_module: custom_mgmt_ip_addressing
+      python_class_name: CustomManagementIpAddressing
+l2leaf:
+  nodes:
+    - name: mgmt-subnet-custom

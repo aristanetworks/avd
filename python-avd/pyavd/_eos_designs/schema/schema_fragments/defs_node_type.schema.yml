@@ -79,6 +79,16 @@ $defs:
               Node management interface IPv4 address/Mask or 'dhcp'.
               Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
             type: str
+          mgmt_id:
+            documentation_options:
+              table: node-type-common-configuration
+            type: int
+            min: 1
+            description: |-
+              ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and `mgmt_interface_settings.ipv6.subnet`.
+              Defaults to the resolved node `id` when unset.
+              Only affects management addressing; the node ID and other addressing calculations are unchanged.
+              Changing the management ID, subnet, or offset can change the calculated address.
           # TODO 7.0: Move mgmt_gateway to metadata
           mgmt_gateway:
             documentation_options:
