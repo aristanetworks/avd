@@ -2,29 +2,56 @@
 ### IPv6 Standard ACLs ###
 ipv6_standard_access_lists:
   - name: TEST4
-    sequence_numbers:
-      - sequence: 10
-        action: "permit fe90::/64"
+    entries:
       - sequence: 5
-        action: "deny fe80::/64"
+        remark: Restrict IPv6 management access
+        action: deny
+        source: any
+      - sequence: 10
+        action: permit
+        source: 2001:db8::1
+        vlan: 10
+        vlan_mask: "0x001"
+        mirror_session: mirror1
+      - sequence: 20
+        action: permit
+        source: 2001:db8::/64
+        inner_vlan: 20
+        inner_vlan_mask: "0x002"
+        log: true
+      - sequence: 30
+        action: deny
+        source: any
+        vlan: 10
+        vlan_mask: "0x001"
+        inner_vlan: 20
+        inner_vlan_mask: "0x002"
+        mirror_session: mirror1
+        log: true
   - name: TEST5
     counters_per_entry: true
-    sequence_numbers:
-      - sequence: 5
-        action: "permit 2001:db8::/64"
-      - sequence: 10
-        action: "deny 2001:db8::/32"
+    entries:
+      - remark: Entries without explicit sequence numbers
+        vlan_mask: "0xFFF"
+        inner_vlan_mask: "0xFFF"
+      - action: deny
+        source: fe80::/64
+        log: false
+      - action: permit
+        source: any
   - name: TEST6
     counters_per_entry: false
-    sequence_numbers:
+    entries:
+      # Incomplete rules appear in the summary and are omitted from the CLI.
       - sequence: 5
-        action: "deny 2001:db8:1000::/64"
+        action: permit
       - sequence: 10
-        action: "permit 2001:db8::/32"
+        source: 2001:db8::1
+      - sequence: 15
+        action: permit
+        source: 2001:db8::1
+        vlan: 10
+        inner_vlan: 20
   - name: ipv6_test1
-    counters_per_entry: false
-    sequence_numbers:
-      - sequence: 5
-        action: "deny 2001:db8:1000::/64"
-      - sequence: 10
-        action: "permit 2001:db8::/32"
+    entries: []
+  - name: ipv6_test2

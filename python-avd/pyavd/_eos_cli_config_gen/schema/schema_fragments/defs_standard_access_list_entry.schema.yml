@@ -1,0 +1,50 @@
+# Copyright (c) 2023-2026 Arista Networks, Inc.
+# Use of this source code is governed by the Apache License 2.0
+# that can be found in the LICENSE file.
+# yaml-language-server: $schema=../../../_schema/avd_meta_schema.json
+# Line above is used by RedHat's YAML Schema vscode extension
+# Use Ctrl + Space to get suggestions for every field. Autocomplete will pop up after typing 2 letters.
+type: dict
+$defs:
+  standard_access_list_entry:
+    type: dict
+    keys:
+      sequence:
+        type: int
+        description: Sequence ID.
+      action:
+        type: str
+        description: |-
+          Permit or deny matching packets.
+          Entries without a remark are rendered only when both
+          `action` and `source` are provided.
+        valid_values: [ permit, deny ]
+      remark:
+        type: str
+        description: |-
+          Specify a comment. When provided, only `sequence` and `remark`
+          are used; other fields of the entry are ignored.
+      vlan:
+        type: int
+        description: Match packets by VLAN value. Requires `vlan_mask`.
+      vlan_mask:
+        type: str
+        description: |-
+          VLAN mask. Range "0x000"-"0xFFF". Required when `vlan` is defined.
+          To ensure that a value like 0x001 is treated strictly as a string
+          and not converted to a decimal (like 1), use single or double quotes.
+      inner_vlan:
+        type: int
+        description: Match packets by inner VLAN value. Requires `inner_vlan_mask`.
+      inner_vlan_mask:
+        type: str
+        description: |-
+          Inner VLAN mask. Range 0x000-0xFFF. Required when `inner_vlan` is defined.
+          To ensure that a value like 0x001 is treated strictly as a string
+          and not converted to a decimal (like 1), use single or double quotes.
+      log:
+        type: bool
+        description: Enable logging when a packet matches the ACL rule.
+      mirror_session:
+        type: str
+        description: Mirror session to mirror matches against this rule.
