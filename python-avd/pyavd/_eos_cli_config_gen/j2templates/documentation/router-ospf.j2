@@ -321,6 +321,7 @@
 {%     set port_channel_interface_ospf = namespace(configured=false) %}
 {%     set vlan_interface_ospf = namespace(configured=false) %}
 {%     set loopback_interface_ospf = namespace(configured=false) %}
+{%     set tunnel_interface_ospf = namespace(configured=false) %}
 {%     for vlan_interface in vlan_interfaces | arista.avd.natural_sort('name') %}
 {%         if vlan_interface.ospf_area is arista.avd.defined %}
 {%             set vlan_interface_ospf.configured = true %}
@@ -341,7 +342,12 @@
 {%             set loopback_interface_ospf.configured = true %}
 {%         endif %}
 {%     endfor %}
-{%     if vlan_interface_ospf.configured or ethernet_interface_ospf.configured or port_channel_interface_ospf.configured or loopback_interface_ospf.configured %}
+{%     for tunnel_interface in tunnel_interfaces | arista.avd.natural_sort('name') %}
+{%         if tunnel_interface.ospf_area is arista.avd.defined %}
+{%             set tunnel_interface_ospf.configured = true %}
+{%         endif %}
+{%     endfor %}
+{%     if vlan_interface_ospf.configured or ethernet_interface_ospf.configured or port_channel_interface_ospf.configured or loopback_interface_ospf.configured or tunnel_interface_ospf.configured %}
 
 #### OSPF Interfaces
 
@@ -384,6 +390,16 @@
 {%                     set ospf_cost = loopback_interface.ospf_cost | arista.avd.default('-') %}
 {%                     set ospf_network_point_to_point = loopback_interface.ospf_network_point_to_point | arista.avd.default('-') %}
 | {{ loopback_interface.name }} | {{ ospf_area }} | {{ ospf_cost }} | {{ ospf_network_point_to_point }} |
+{%                 endif %}
+{%             endfor %}
+{%         endif %}
+{%         if tunnel_interface_ospf.configured %}
+{%             for tunnel_interface in tunnel_interfaces | arista.avd.natural_sort('name') %}
+{%                 if tunnel_interface.ospf_area is arista.avd.defined %}
+{%                     set ospf_area = tunnel_interface.ospf_area %}
+{%                     set ospf_cost = tunnel_interface.ospf_cost | arista.avd.default('-') %}
+{%                     set ospf_network_point_to_point = tunnel_interface.ospf_network_point_to_point | arista.avd.default('-') %}
+| {{ tunnel_interface.name }} | {{ ospf_area }} | {{ ospf_cost }} | {{ ospf_network_point_to_point }} |
 {%                 endif %}
 {%             endfor %}
 {%         endif %}
