@@ -1,0 +1,38 @@
+---
+# Testing 'vlan_tags' with 'filter.deny_vrfs' — SVI from denied VRF must be excluded.
+# Expected allowed VLAN: 600,610
+type: l2leaf
+l2leaf:
+  nodes:
+    - name: connected-endpoints-vlan-tags-deny-vrf
+      mgmt_ip: 192.168.0.2/24
+      filter:
+        tags: [ESX]
+        deny_vrfs: [VRF_B]
+
+servers:
+  - name: server_1
+    adapters:
+      - switches: [connected-endpoints-vlan-tags-deny-vrf]
+        switch_ports: [Ethernet1]
+        mode: trunk
+        vlan_tags: [ESX]
+        description: vlan_tags=[ESX] deny_vrfs=[VRF_B] -> 600,610
+
+tenants:
+  - name: TENANT_A
+    vrfs:
+      - name: VRF_A
+        svis:
+          - id: 610
+            name: SVI_A
+            tags: [ESX]
+      - name: VRF_B
+        svis:
+          - id: 620
+            name: SVI_B
+            tags: [ESX]
+    l2vlans:
+      - id: 600
+        name: L2VLAN_ESX
+        tags: [ESX]

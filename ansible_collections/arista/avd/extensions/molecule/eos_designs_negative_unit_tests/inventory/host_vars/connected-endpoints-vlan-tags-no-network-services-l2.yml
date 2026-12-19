@@ -1,0 +1,18 @@
+custom_node_type_keys:
+  - key: custom_connected_leaf
+    type: custom_connected_leaf
+    connected_endpoints: true
+    underlay_router: false
+
+type: custom_connected_leaf
+custom_connected_leaf:
+  nodes:
+    - name: connected-endpoints-vlan-tags-no-network-services-l2
+
+servers:
+  - name: server_1
+    adapters:
+      - switches: [connected-endpoints-vlan-tags-no-network-services-l2]
+        switch_ports: [Ethernet1]
+        mode: trunk
+        vlan_tags: [ESX]

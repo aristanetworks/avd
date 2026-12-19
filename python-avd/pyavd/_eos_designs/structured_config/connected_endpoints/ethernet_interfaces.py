@@ -71,41 +71,58 @@ class EthernetInterfacesMixin(Protocol):
         # We need this since network ports can override each other, so the last one "wins"
         # Values are the real structured config and the custom structured config for this interface.
         network_ports_ethernet_interfaces: dict[str, tuple[EosCliConfigGen.EthernetInterfacesItem, EosCliConfigGen.EthernetInterfacesItem]] = {}
+
+        # First pass: collect the winning network_port per port (last-writer-wins) without generating
+        # ethernet interfaces, so validation (e.g. "vlan_tags") only fires for the winning entry.
+        # _validate_routed_port_support is called here for all routed entries — even those fully
+        # shadowed by connected_endpoints — since platform constraints apply unconditionally.
+        winning_network_port_per_port: dict[
+            str,
+            tuple[
+                EosDesigns.NetworkPortsItem,
+                int,
+                EosDesigns._DynamicKeys.DynamicConnectedEndpointsItem.ConnectedEndpointsItem,
+            ],
+        ] = {}
         for network_port in self.shared_utils.filtered_network_ports:
             connected_endpoint = EosDesigns._DynamicKeys.DynamicConnectedEndpointsItem.ConnectedEndpointsItem(name=network_port.endpoint or Undefined)
             connected_endpoint.type = "network_port"
             connected_endpoint._internal_data.context = "network_ports"
-            network_port_as_adapter = network_port._cast_as(
-                EosDesigns._DynamicKeys.DynamicConnectedEndpointsItem.ConnectedEndpointsItem.AdaptersItem, ignore_extra_keys=True
-            )
-            network_port_as_adapter._internal_data.context = network_port._internal_data.context
             if network_port.mode == "routed":
+                network_port_as_adapter = network_port._cast_as(
+                    EosDesigns._DynamicKeys.DynamicConnectedEndpointsItem.ConnectedEndpointsItem.AdaptersItem, ignore_extra_keys=True
+                )
+                network_port_as_adapter._internal_data.context = network_port._internal_data.context
                 self._validate_routed_port_support(network_port_as_adapter)
             switch_ports = range_expand(network_port.switch_ports)
-            switch_ipv4_addresses = self._get_network_port_switch_ipv4_addresses(network_port, switch_ports)
             for port_index, ethernet_interface_name in enumerate(switch_ports):
                 # Skip the interface if it was already created by some other feature like connected endpoints or uplinks etc.
                 if ethernet_interface_name in self.structured_config.ethernet_interfaces:
                     continue
+                winning_network_port_per_port[ethernet_interface_name] = (network_port, port_index, connected_endpoint)
 
-                # Override switches and switch_ports to only render for a single interface
-                network_port_as_adapter.switch_ports = EosDesigns._DynamicKeys.DynamicConnectedEndpointsItem.ConnectedEndpointsItem.AdaptersItem.SwitchPorts(
-                    [ethernet_interface_name]
-                )
-                network_port_as_adapter.switches = EosDesigns._DynamicKeys.DynamicConnectedEndpointsItem.ConnectedEndpointsItem.AdaptersItem.Switches(
-                    [self.shared_utils.hostname]
-                )
-                if switch_ipv4_addresses:
-                    network_port_as_adapter.switch_ipv4_addresses = (
-                        EosDesigns._DynamicKeys.DynamicConnectedEndpointsItem.ConnectedEndpointsItem.AdaptersItem.SwitchIpv4Addresses(
-                            [switch_ipv4_addresses[port_index]]
-                        )
+        # Second pass: validate and generate ethernet interfaces for winning entries only.
+        for ethernet_interface_name, (network_port, port_index, connected_endpoint) in winning_network_port_per_port.items():
+            network_port_as_adapter = network_port._cast_as(
+                EosDesigns._DynamicKeys.DynamicConnectedEndpointsItem.ConnectedEndpointsItem.AdaptersItem, ignore_extra_keys=True
+            )
+            network_port_as_adapter._internal_data.context = network_port._internal_data.context
+            switch_ports = range_expand(network_port.switch_ports)
+            switch_ipv4_addresses = self._get_network_port_switch_ipv4_addresses(network_port, switch_ports)
+            network_port_as_adapter.switch_ports = EosDesigns._DynamicKeys.DynamicConnectedEndpointsItem.ConnectedEndpointsItem.AdaptersItem.SwitchPorts(
+                [ethernet_interface_name]
+            )
+            network_port_as_adapter.switches = EosDesigns._DynamicKeys.DynamicConnectedEndpointsItem.ConnectedEndpointsItem.AdaptersItem.Switches(
+                [self.shared_utils.hostname]
+            )
+            if switch_ipv4_addresses:
+                network_port_as_adapter.switch_ipv4_addresses = (
+                    EosDesigns._DynamicKeys.DynamicConnectedEndpointsItem.ConnectedEndpointsItem.AdaptersItem.SwitchIpv4Addresses(
+                        [switch_ipv4_addresses[port_index]]
                     )
-
-                # Using __setitem__ to replace any previous network_port.
-                ethernet_interface = self._get_ethernet_interface_cfg(network_port_as_adapter, 0, connected_endpoint)
-
-                network_ports_ethernet_interfaces[ethernet_interface_name] = ethernet_interface, network_port_as_adapter.structured_config
+                )
+            ethernet_interface = self._get_ethernet_interface_cfg(network_port_as_adapter, 0, connected_endpoint)
+            network_ports_ethernet_interfaces[ethernet_interface_name] = ethernet_interface, network_port_as_adapter.structured_config
 
         # Now insert into the actual structured config and custom structured config
         for ethernet_interface, structured_config in network_ports_ethernet_interfaces.values():
@@ -135,6 +152,7 @@ class EthernetInterfacesMixin(Protocol):
             ethernet_interface.name, default(adapter.sflow, self.inputs.fabric_sflow.endpoints)
         )
 
+        self._validate_adapter_vlan_tags(adapter)
         if adapter.mode == "routed":
             # L2 settings are rejected for routed adapters in shared_utils.get_merged_adapter_settings.
             ethernet_interface.switchport.enabled = False

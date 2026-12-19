@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdHostInvalidInputsError: 'vlan_tags' requires 'mode: trunk'. 'mode' is not set under 'servers[name=server_1].adapters[0]' for host 'connected-endpoints-vlan-tags-port-channel-subinterfaces'.

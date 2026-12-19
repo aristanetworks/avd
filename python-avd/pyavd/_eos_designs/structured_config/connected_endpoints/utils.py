@@ -12,6 +12,7 @@ from pyavd._errors import AristaAvdError, AristaAvdHostInvalidInputsError, Arist
 from pyavd._utils.get import get_v2
 from pyavd._utils.short_esi_to_route_target import short_esi_to_route_target
 from pyavd._utils.undefined import Undefined, UndefinedType
+from pyavd.j2filters import list_compress, range_expand
 
 if TYPE_CHECKING:
     from typing import TypeVar
@@ -394,6 +395,9 @@ class UtilsMixin(Protocol):
         adapter: EosDesigns._DynamicKeys.DynamicConnectedEndpointsItem.ConnectedEndpointsItem.AdaptersItem,
     ) -> str | UndefinedType:
         """Return a list of allowed VLANs for a Trunk port for one adapter."""
+        if adapter.vlan_tags:
+            return self._get_adapter_vlans_from_vlan_tags(adapter)
+
         if adapter.mode == "trunk":
             if adapter.vlans == "defined_vlans":
                 return self.facts.vlans or "none"
@@ -405,3 +409,51 @@ class UtilsMixin(Protocol):
                 return adapter.vlans
 
         return Undefined
+
+    def _validate_adapter_vlan_tags(
+        self: AvdStructuredConfigConnectedEndpointsProtocol,
+        adapter: EosDesigns._DynamicKeys.DynamicConnectedEndpointsItem.ConnectedEndpointsItem.AdaptersItem,
+    ) -> None:
+        """Raise AristaAvdInvalidInputsError if "vlan_tags" is set together with an unsupported "mode" or "vlans" value."""
+        if not adapter.vlan_tags:
+            return
+
+        if adapter.mode != "trunk":
+            mode_msg = f"Found 'mode: {adapter.mode}'" if adapter.mode is not None else "'mode' is not set"
+            msg = f"'vlan_tags' requires 'mode: trunk'. {mode_msg} under '{adapter._internal_data.context}'."
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
+
+        if adapter.vlans in ["all", "defined_vlans", "none"]:
+            msg = f"'vlan_tags' cannot be combined with 'vlans: {adapter.vlans}'. Found under '{adapter._internal_data.context}'."
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
+
+        if adapter.subinterfaces:
+            msg = f"'vlan_tags' cannot be combined with 'subinterfaces'. Found under '{adapter._internal_data.context}'."
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
+
+        if adapter.port_channel.subinterfaces:
+            msg = f"'vlan_tags' cannot be combined with 'port_channel.subinterfaces'. Found under '{adapter._internal_data.context}'."
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
+
+    def _get_adapter_vlans_from_vlan_tags(
+        self: AvdStructuredConfigConnectedEndpointsProtocol,
+        adapter: EosDesigns._DynamicKeys.DynamicConnectedEndpointsItem.ConnectedEndpointsItem.AdaptersItem,
+    ) -> str:
+        """
+        Return the allowed VLANs for a trunk port using "vlan_tags".
+
+        The result is the union of the VLANs set in "vlans" (if any) and the VLANs configured on this device
+        carrying at least one of the tags in "vlan_tags".
+        Inputs are validated by "_validate_adapter_vlan_tags" before this is called.
+
+        Raises AristaAvdInvalidInputsError if no VLANs configured on this device match "vlan_tags".
+        """
+        tagged_vlans = self.shared_utils.get_vlans_from_vlan_tags(adapter.vlan_tags).intersection(self.shared_utils.accepted_vlans)
+        if not tagged_vlans:
+            msg = f"No VLANs configured on this device match 'vlan_tags: [{', '.join(adapter.vlan_tags)}]'. Found under '{adapter._internal_data.context}'."
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
+
+        vlans = {int(vlan) for vlan in range_expand(adapter.vlans)} if adapter.vlans else set()
+        vlans.update(tagged_vlans)
+
+        return list_compress(list(vlans))
