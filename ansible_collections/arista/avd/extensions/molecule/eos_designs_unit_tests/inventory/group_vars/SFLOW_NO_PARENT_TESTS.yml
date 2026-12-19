@@ -1,0 +1,44 @@
+---
+type: spine
+underlay_routing_protocol: none
+overlay_routing_protocol: none
+
+avd_design_future:
+  fix_sflow_parent_subinterface_conflicts: true
+
+sflow_settings:
+  destinations:
+    - destination: 10.10.10.10
+      vrf: default
+
+spine:
+  defaults:
+    platform: 7280R
+    loopback_ipv4_pool: 192.168.255.0/24
+  nodes:
+    - name: sflow-core-interfaces-no-parent-tests-spine
+      id: 1
+    - name: sflow-l3-edge-no-parent-tests-spine
+      id: 2
+
+# Neither data model registers Ethernet4 as a required parent for Ethernet4.4
+# sFlow conflict validation must tolerate its absence from the structured configuration
+core_interfaces:
+  p2p_links:
+    - nodes:
+        - sflow-core-interfaces-no-parent-tests-spine
+        - sflow-peer
+      interfaces: [Ethernet4.4, Ethernet4.4]
+      subnet: 192.0.2.0/31
+      include_in_underlay_protocol: false
+      sflow: true
+
+l3_edge:
+  p2p_links:
+    - nodes:
+        - sflow-l3-edge-no-parent-tests-spine
+        - sflow-peer
+      interfaces: [Ethernet4.4, Ethernet4.4]
+      subnet: 198.51.100.0/31
+      include_in_underlay_protocol: false
+      sflow: true

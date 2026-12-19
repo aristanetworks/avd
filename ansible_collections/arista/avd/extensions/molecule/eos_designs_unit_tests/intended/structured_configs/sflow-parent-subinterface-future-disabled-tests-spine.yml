@@ -1,0 +1,206 @@
+aaa_root:
+  disabled: true
+config_end: true
+enable_password:
+  disabled: true
+ethernet_interfaces:
+- name: Ethernet2
+  shutdown: false
+  ip_address: 10.2.0.1/24
+  metadata:
+    peer_type: l3_interface
+  switchport:
+    enabled: false
+- name: Ethernet3
+  description: P2P_sflow-peer_Ethernet3
+  shutdown: false
+  mtu: 9214
+  metadata:
+    peer: sflow-peer
+    peer_interface: Ethernet3
+    peer_type: other
+  switchport:
+    enabled: false
+- name: Ethernet4
+  description: P2P_sflow-peer_Ethernet4
+  shutdown: false
+  mtu: 9214
+  metadata:
+    peer: sflow-peer
+    peer_interface: Ethernet4
+    peer_type: other
+  switchport:
+    enabled: false
+- name: Ethernet1.100
+  shutdown: false
+  encapsulation_dot1q:
+    vlan: 100
+  ip_address: 10.1.100.1/24
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: true
+- name: Ethernet1
+  shutdown: false
+  ip_address: 10.1.0.1/24
+  metadata:
+    peer_type: l3_interface
+  switchport:
+    enabled: false
+- name: Ethernet1.200
+  shutdown: false
+  encapsulation_dot1q:
+    vlan: 200
+  ip_address: 10.1.200.1/24
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: true
+- name: Ethernet2.100
+  shutdown: false
+  encapsulation_dot1q:
+    vlan: 100
+  ip_address: 10.2.100.1/24
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: true
+- name: Ethernet3.100
+  shutdown: false
+  encapsulation_dot1q:
+    vlan: 100
+  ip_address: 10.3.100.1/24
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: true
+- name: Ethernet4.100
+  shutdown: false
+  encapsulation_dot1q:
+    vlan: 100
+  ip_address: 10.4.100.1/24
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: true
+- name: Ethernet5.100
+  shutdown: false
+  encapsulation_dot1q:
+    vlan: 100
+  ip_address: 10.5.100.1/24
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: true
+- name: Ethernet5.200
+  shutdown: false
+  encapsulation_dot1q:
+    vlan: 200
+  ip_address: 10.5.200.1/24
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: true
+- name: Ethernet6
+  shutdown: false
+  ip_address: 10.6.0.1/24
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: false
+  switchport:
+    enabled: false
+- name: Ethernet6.100
+  shutdown: false
+  encapsulation_dot1q:
+    vlan: 100
+  ip_address: 10.6.100.1/24
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: true
+- name: Ethernet7
+  shutdown: false
+  ip_address: 10.7.0.1/24
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: true
+  switchport:
+    enabled: false
+- name: Ethernet7.100
+  shutdown: false
+  encapsulation_dot1q:
+    vlan: 100
+  ip_address: 10.7.100.1/24
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: false
+- name: Ethernet8.100
+  shutdown: false
+  encapsulation_dot1q:
+    vlan: 100
+  ip_address: 10.8.100.1/24
+  metadata:
+    peer_type: l3_interface
+- name: Ethernet9.100
+  shutdown: false
+  encapsulation_dot1q:
+    vlan: 100
+  ip_address: 10.9.100.1/24
+  metadata:
+    peer_type: l3_interface
+  sflow:
+    enable: false
+- name: Ethernet5
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  switchport:
+    enabled: false
+- name: Ethernet8
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  switchport:
+    enabled: false
+- name: Ethernet9
+  shutdown: false
+  metadata:
+    peer_type: l3_interface
+  switchport:
+    enabled: false
+hostname: sflow-parent-subinterface-future-disabled-tests-spine
+ip_routing: true
+loopback_interfaces:
+- name: Loopback0
+  description: ROUTER_ID
+  shutdown: false
+  ip_address: 192.168.255.2/32
+metadata:
+  is_deployed: true
+  platform: 7280R
+  fabric_name: EOS_DESIGNS_UNIT_TESTS
+platform:
+  sand:
+    lag:
+      hardware_only: true
+service_routing_protocols_model: multi-agent
+sflow:
+  destinations:
+  - destination: 10.10.10.10
+  run: true
+spanning_tree:
+  mode: none
+tcam_profile:
+  system: vxlan-routing
+transceiver_qsfp_default_mode_4x10: true
+vlan_internal_order:
+  allocation: ascending
+  range:
+    beginning: 1006
+    ending: 1199
+vrfs:
+- name: MGMT
+  ip_routing: false
