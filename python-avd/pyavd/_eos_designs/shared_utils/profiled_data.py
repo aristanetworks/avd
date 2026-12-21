@@ -98,6 +98,19 @@ class ProfiledDataMixin(Protocol):
         )
 
     @cached_property
+    def spanning_tree_settings(self: SharedUtilsProtocol) -> EosDesigns.SpanningTreeSettings:
+        """Return the global spanning-tree settings with the selected profile applied."""
+        if not (profile_name := self.node_config.spanning_tree_settings_profile):
+            return self.inputs.spanning_tree_settings
+
+        return resolve_profile(
+            self.inputs.spanning_tree_settings,
+            self.inputs.spanning_tree_settings_profiles,
+            profile_name,
+            target_name="spanning_tree_settings",
+        )
+
+    @cached_property
     def aaa_settings(self: SharedUtilsProtocol) -> EosDesigns.AaaSettings:
         """
         AAA settings with the node's `aaa_settings_profile` resolved and merged in.

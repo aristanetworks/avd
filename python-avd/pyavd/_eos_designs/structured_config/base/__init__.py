@@ -327,14 +327,14 @@ class AvdStructuredConfigBaseProtocol(
 
     @structured_config_contributor
     def spanning_tree(self) -> None:
-        """spanning_tree set based on spanning_tree_root_super, spanning_tree_mode and spanning_tree_priority."""
+        """Configure spanning tree using the resolved settings and node type overrides."""
+        stp_settings = self.shared_utils.spanning_tree_settings
         if not self.shared_utils.network_services_l2:
             self.structured_config.spanning_tree.mode = "none"
             return
 
         # If both set, settings from node configs get precedence
         node_config = self.shared_utils.node_config
-        stp_settings = self.inputs.spanning_tree_settings
 
         spanning_tree_mode = node_config.spanning_tree_mode or stp_settings.mode
         # Added None here as default returns empty PortIdAllocationPortChannelRange object

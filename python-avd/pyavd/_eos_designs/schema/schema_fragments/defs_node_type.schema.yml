@@ -1049,6 +1049,14 @@ $defs:
               - rstp
               - rapid-pvst
               - none
+          spanning_tree_settings_profile:
+            documentation_options:
+              table: node-type-l2-mlag-configuration
+            type: str
+            min_length: 1
+            description: |-
+              Name of the profile under `spanning_tree_settings_profiles` to apply over global `spanning_tree_settings`.
+              Node type settings for spanning-tree mode, priority, and port-channel port-ID range take precedence.
           spanning_tree_priority:
             documentation_options:
               table: node-type-l2-mlag-configuration

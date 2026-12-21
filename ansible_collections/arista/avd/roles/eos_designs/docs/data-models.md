@@ -1348,6 +1348,15 @@ schemas/avd_design/docs/tables/dot1x-settings.md
 schemas/avd_design/docs/tables/spanning-tree-settings.md
 --8<--
 
+### Spanning tree settings profiles
+
+Use `spanning_tree_settings_profile` in node type settings to select a profile. Profiles inherit global `spanning_tree_settings` and can inherit from a named parent profile.
+Existing node type overrides for mode, priority, and port-channel port-ID range take precedence over the resolved profile.
+
+--8<--
+schemas/avd_design/docs/tables/spanning-tree-settings-profiles.md
+--8<--
+
 ## Monitoring
 
 ### Event monitor

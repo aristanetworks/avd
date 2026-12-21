@@ -13517,6 +13517,7 @@ class EosDesigns(EosDesignsRootModel):
             "mlag_port_channel_id": {"type": int},
             "mlag_domain_id": {"type": str},
             "spanning_tree_mode": {"type": str},
+            "spanning_tree_settings_profile": {"type": str},
             "spanning_tree_priority": {"type": int, "default": 32768},
             "spanning_tree_root_super": {"type": bool, "default": False},
             "spanning_tree_mst_pvst_boundary": {"type": bool},
@@ -14190,6 +14191,13 @@ class EosDesigns(EosDesignsRootModel):
         mlag_domain_id: str | None
         """MLAG Domain ID. If not set the node group name (Set with "group" key) will be used."""
         spanning_tree_mode: SpanningTreeMode | None
+        spanning_tree_settings_profile: str | None
+        """
+        Name of the profile under `spanning_tree_settings_profiles` to apply over global
+        `spanning_tree_settings`.
+        Node type settings for spanning-tree mode, priority, and port-channel
+        port-ID range take precedence.
+        """
         spanning_tree_priority: int
         """
         Spanning-tree priority configured for the selected mode.
@@ -14707,6 +14715,7 @@ class EosDesigns(EosDesignsRootModel):
                 mlag_port_channel_id: int | UndefinedType | None = Undefined,
                 mlag_domain_id: str | UndefinedType | None = Undefined,
                 spanning_tree_mode: SpanningTreeMode | UndefinedType | None = Undefined,
+                spanning_tree_settings_profile: str | UndefinedType | None = Undefined,
                 spanning_tree_priority: int | UndefinedType = Undefined,
                 spanning_tree_root_super: bool | UndefinedType = Undefined,
                 spanning_tree_mst_pvst_boundary: bool | UndefinedType | None = Undefined,
@@ -15205,6 +15214,11 @@ class EosDesigns(EosDesignsRootModel):
                        999999 > for EOS >= 4.25.0F.
                     mlag_domain_id: MLAG Domain ID. If not set the node group name (Set with "group" key) will be used.
                     spanning_tree_mode: spanning_tree_mode
+                    spanning_tree_settings_profile:
+                       Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                       `spanning_tree_settings`.
+                       Node type settings for spanning-tree mode, priority, and port-channel
+                       port-ID range take precedence.
                     spanning_tree_priority:
                        Spanning-tree priority configured for the selected mode.
                        For `rapid-pvst` the priority can also be
@@ -19439,6 +19453,7 @@ class EosDesigns(EosDesignsRootModel):
             "mlag_port_channel_id": {"type": int},
             "mlag_domain_id": {"type": str},
             "spanning_tree_mode": {"type": str},
+            "spanning_tree_settings_profile": {"type": str},
             "spanning_tree_priority": {"type": int, "default": 32768},
             "spanning_tree_root_super": {"type": bool, "default": False},
             "spanning_tree_mst_pvst_boundary": {"type": bool},
@@ -20121,6 +20136,13 @@ class EosDesigns(EosDesignsRootModel):
         mlag_domain_id: str | None
         """MLAG Domain ID. If not set the node group name (Set with "group" key) will be used."""
         spanning_tree_mode: SpanningTreeMode | None
+        spanning_tree_settings_profile: str | None
+        """
+        Name of the profile under `spanning_tree_settings_profiles` to apply over global
+        `spanning_tree_settings`.
+        Node type settings for spanning-tree mode, priority, and port-channel
+        port-ID range take precedence.
+        """
         spanning_tree_priority: int
         """
         Spanning-tree priority configured for the selected mode.
@@ -20639,6 +20661,7 @@ class EosDesigns(EosDesignsRootModel):
                 mlag_port_channel_id: int | UndefinedType | None = Undefined,
                 mlag_domain_id: str | UndefinedType | None = Undefined,
                 spanning_tree_mode: SpanningTreeMode | UndefinedType | None = Undefined,
+                spanning_tree_settings_profile: str | UndefinedType | None = Undefined,
                 spanning_tree_priority: int | UndefinedType = Undefined,
                 spanning_tree_root_super: bool | UndefinedType = Undefined,
                 spanning_tree_mst_pvst_boundary: bool | UndefinedType | None = Undefined,
@@ -21144,6 +21167,11 @@ class EosDesigns(EosDesignsRootModel):
                        999999 > for EOS >= 4.25.0F.
                     mlag_domain_id: MLAG Domain ID. If not set the node group name (Set with "group" key) will be used.
                     spanning_tree_mode: spanning_tree_mode
+                    spanning_tree_settings_profile:
+                       Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                       `spanning_tree_settings`.
+                       Node type settings for spanning-tree mode, priority, and port-channel
+                       port-ID range take precedence.
                     spanning_tree_priority:
                        Spanning-tree priority configured for the selected mode.
                        For `rapid-pvst` the priority can also be
@@ -55389,6 +55417,122 @@ class EosDesigns(EosDesignsRootModel):
 
                 """
 
+    class SpanningTreeSettingsProfilesItem(AvdModel):
+        """Subclass of AvdModel."""
+
+        Mode: TypeAlias = Literal["mstp", "rstp", "rapid-pvst", "none"]
+        _fields: ClassVar[dict] = {
+            "profile": {"type": str},
+            "parent_profile": {"type": str},
+            "mode": {"type": str},
+            "priority": {"type": int, "default": 32768},
+            "port_id_allocation_port_channel_range": {"type": EosCliConfigGen.SpanningTree.PortIdAllocationPortChannelRange},
+            "loop_guard_default": {"type": bool, "default": False},
+            "edge_port_bpduguard_default": {"type": bool, "default": False},
+        }
+        profile: str
+        """Spanning-tree settings profile name."""
+        parent_profile: str | None
+        """
+        Inherit settings from a parent profile defined under `spanning_tree_settings_profiles`.
+        The settings
+        from this profile override settings inherited from the parent profile.
+        """
+        mode: Mode | None
+        """
+        Spanning tree operating mode.
+        'spanning_tree_mode' can also be set under node type settings.
+        If both
+        are set, the setting under node type settings takes precedence.
+        """
+        priority: int
+        """
+        Spanning-tree priority configured for the selected mode.
+        For 'rapid-pvst' the priority can also be
+        set per VLAN under network services.
+        'spanning_tree_priority' can also be set under node type
+        settings.
+        If both are set, the setting under node type settings takes precedence.
+
+        Default value: `32768`
+        """
+        port_id_allocation_port_channel_range: EosCliConfigGen.SpanningTree.PortIdAllocationPortChannelRange
+        """
+        Specify range of port-ids to reserve for port-channels.
+        'spanning_tree_port_id_allocation_port_channel_range' can also be set under node type settings.
+        If
+        both are set, the setting under node type settings takes precedence.
+        """
+        loop_guard_default: bool
+        """
+        Enable loopguard by default on all ports.
+
+        Default value: `False`
+        """
+        edge_port_bpduguard_default: bool
+        """
+        Enable BPDU Guard on portfast interfaces.
+
+        Default value: `False`
+        """
+
+        if TYPE_CHECKING:
+
+            def __init__(
+                self,
+                *,
+                profile: str | UndefinedType = Undefined,
+                parent_profile: str | UndefinedType | None = Undefined,
+                mode: Mode | UndefinedType | None = Undefined,
+                priority: int | UndefinedType = Undefined,
+                port_id_allocation_port_channel_range: EosCliConfigGen.SpanningTree.PortIdAllocationPortChannelRange | UndefinedType = Undefined,
+                loop_guard_default: bool | UndefinedType = Undefined,
+                edge_port_bpduguard_default: bool | UndefinedType = Undefined,
+            ) -> None:
+                """
+                SpanningTreeSettingsProfilesItem.
+
+
+                Subclass of AvdModel.
+
+                Args:
+                    profile: Spanning-tree settings profile name.
+                    parent_profile:
+                       Inherit settings from a parent profile defined under `spanning_tree_settings_profiles`.
+                       The settings
+                       from this profile override settings inherited from the parent profile.
+                    mode:
+                       Spanning tree operating mode.
+                       'spanning_tree_mode' can also be set under node type settings.
+                       If both
+                       are set, the setting under node type settings takes precedence.
+                    priority:
+                       Spanning-tree priority configured for the selected mode.
+                       For 'rapid-pvst' the priority can also be
+                       set per VLAN under network services.
+                       'spanning_tree_priority' can also be set under node type
+                       settings.
+                       If both are set, the setting under node type settings takes precedence.
+                    port_id_allocation_port_channel_range:
+                       Specify range of port-ids to reserve for port-channels.
+                       'spanning_tree_port_id_allocation_port_channel_range' can also be set under node type settings.
+                       If
+                       both are set, the setting under node type settings takes precedence.
+                    loop_guard_default: Enable loopguard by default on all ports.
+                    edge_port_bpduguard_default: Enable BPDU Guard on portfast interfaces.
+
+                """
+
+    class SpanningTreeSettingsProfiles(AvdIndexedList[str, SpanningTreeSettingsProfilesItem]):
+        """
+        Subclass of AvdIndexedList with `SpanningTreeSettingsProfilesItem` items. Primary key is `profile`
+        (`str`).
+        """
+
+        _primary_key: ClassVar[str] = "profile"
+
+    SpanningTreeSettingsProfiles._item_type = SpanningTreeSettingsProfilesItem
+
     class SshSettings(AvdModel):
         """Subclass of AvdModel."""
 
@@ -65093,6 +65237,7 @@ class EosDesigns(EosDesignsRootModel):
                         "mlag_port_channel_id": {"type": int},
                         "mlag_domain_id": {"type": str},
                         "spanning_tree_mode": {"type": str},
+                        "spanning_tree_settings_profile": {"type": str},
                         "spanning_tree_priority": {"type": int, "default": 32768},
                         "spanning_tree_root_super": {"type": bool, "default": False},
                         "spanning_tree_mst_pvst_boundary": {"type": bool},
@@ -65741,6 +65886,13 @@ class EosDesigns(EosDesignsRootModel):
                     mlag_domain_id: str | None
                     """MLAG Domain ID. If not set the node group name (Set with "group" key) will be used."""
                     spanning_tree_mode: SpanningTreeMode | None
+                    spanning_tree_settings_profile: str | None
+                    """
+                    Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                    `spanning_tree_settings`.
+                    Node type settings for spanning-tree mode, priority, and port-channel
+                    port-ID range take precedence.
+                    """
                     spanning_tree_priority: int
                     """
                     Spanning-tree priority configured for the selected mode.
@@ -66254,6 +66406,7 @@ class EosDesigns(EosDesignsRootModel):
                             mlag_port_channel_id: int | UndefinedType | None = Undefined,
                             mlag_domain_id: str | UndefinedType | None = Undefined,
                             spanning_tree_mode: SpanningTreeMode | UndefinedType | None = Undefined,
+                            spanning_tree_settings_profile: str | UndefinedType | None = Undefined,
                             spanning_tree_priority: int | UndefinedType = Undefined,
                             spanning_tree_root_super: bool | UndefinedType = Undefined,
                             spanning_tree_mst_pvst_boundary: bool | UndefinedType | None = Undefined,
@@ -66735,6 +66888,11 @@ class EosDesigns(EosDesignsRootModel):
                                    999999 > for EOS >= 4.25.0F.
                                 mlag_domain_id: MLAG Domain ID. If not set the node group name (Set with "group" key) will be used.
                                 spanning_tree_mode: spanning_tree_mode
+                                spanning_tree_settings_profile:
+                                   Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                                   `spanning_tree_settings`.
+                                   Node type settings for spanning-tree mode, priority, and port-channel
+                                   port-ID range take precedence.
                                 spanning_tree_priority:
                                    Spanning-tree priority configured for the selected mode.
                                    For `rapid-pvst` the priority can also be
@@ -70994,6 +71152,7 @@ class EosDesigns(EosDesignsRootModel):
                             "mlag_port_channel_id": {"type": int},
                             "mlag_domain_id": {"type": str},
                             "spanning_tree_mode": {"type": str},
+                            "spanning_tree_settings_profile": {"type": str},
                             "spanning_tree_priority": {"type": int, "default": 32768},
                             "spanning_tree_root_super": {"type": bool, "default": False},
                             "spanning_tree_mst_pvst_boundary": {"type": bool},
@@ -71652,6 +71811,13 @@ class EosDesigns(EosDesignsRootModel):
                         mlag_domain_id: str | None
                         """MLAG Domain ID. If not set the node group name (Set with "group" key) will be used."""
                         spanning_tree_mode: SpanningTreeMode | None
+                        spanning_tree_settings_profile: str | None
+                        """
+                        Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                        `spanning_tree_settings`.
+                        Node type settings for spanning-tree mode, priority, and port-channel
+                        port-ID range take precedence.
+                        """
                         spanning_tree_priority: int
                         """
                         Spanning-tree priority configured for the selected mode.
@@ -72167,6 +72333,7 @@ class EosDesigns(EosDesignsRootModel):
                                 mlag_port_channel_id: int | UndefinedType | None = Undefined,
                                 mlag_domain_id: str | UndefinedType | None = Undefined,
                                 spanning_tree_mode: SpanningTreeMode | UndefinedType | None = Undefined,
+                                spanning_tree_settings_profile: str | UndefinedType | None = Undefined,
                                 spanning_tree_priority: int | UndefinedType = Undefined,
                                 spanning_tree_root_super: bool | UndefinedType = Undefined,
                                 spanning_tree_mst_pvst_boundary: bool | UndefinedType | None = Undefined,
@@ -72655,6 +72822,11 @@ class EosDesigns(EosDesignsRootModel):
                                        999999 > for EOS >= 4.25.0F.
                                     mlag_domain_id: MLAG Domain ID. If not set the node group name (Set with "group" key) will be used.
                                     spanning_tree_mode: spanning_tree_mode
+                                    spanning_tree_settings_profile:
+                                       Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                                       `spanning_tree_settings`.
+                                       Node type settings for spanning-tree mode, priority, and port-channel
+                                       port-ID range take precedence.
                                     spanning_tree_priority:
                                        Spanning-tree priority configured for the selected mode.
                                        For `rapid-pvst` the priority can also be
@@ -76830,6 +77002,7 @@ class EosDesigns(EosDesignsRootModel):
                         "mlag_port_channel_id": {"type": int},
                         "mlag_domain_id": {"type": str},
                         "spanning_tree_mode": {"type": str},
+                        "spanning_tree_settings_profile": {"type": str},
                         "spanning_tree_priority": {"type": int, "default": 32768},
                         "spanning_tree_root_super": {"type": bool, "default": False},
                         "spanning_tree_mst_pvst_boundary": {"type": bool},
@@ -77491,6 +77664,13 @@ class EosDesigns(EosDesignsRootModel):
                     mlag_domain_id: str | None
                     """MLAG Domain ID. If not set the node group name (Set with "group" key) will be used."""
                     spanning_tree_mode: SpanningTreeMode | None
+                    spanning_tree_settings_profile: str | None
+                    """
+                    Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                    `spanning_tree_settings`.
+                    Node type settings for spanning-tree mode, priority, and port-channel
+                    port-ID range take precedence.
+                    """
                     spanning_tree_priority: int
                     """
                     Spanning-tree priority configured for the selected mode.
@@ -78006,6 +78186,7 @@ class EosDesigns(EosDesignsRootModel):
                             mlag_port_channel_id: int | UndefinedType | None = Undefined,
                             mlag_domain_id: str | UndefinedType | None = Undefined,
                             spanning_tree_mode: SpanningTreeMode | UndefinedType | None = Undefined,
+                            spanning_tree_settings_profile: str | UndefinedType | None = Undefined,
                             spanning_tree_priority: int | UndefinedType = Undefined,
                             spanning_tree_root_super: bool | UndefinedType = Undefined,
                             spanning_tree_mst_pvst_boundary: bool | UndefinedType | None = Undefined,
@@ -78496,6 +78677,11 @@ class EosDesigns(EosDesignsRootModel):
                                    999999 > for EOS >= 4.25.0F.
                                 mlag_domain_id: MLAG Domain ID. If not set the node group name (Set with "group" key) will be used.
                                 spanning_tree_mode: spanning_tree_mode
+                                spanning_tree_settings_profile:
+                                   Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                                   `spanning_tree_settings`.
+                                   Node type settings for spanning-tree mode, priority, and port-channel
+                                   port-ID range take precedence.
                                 spanning_tree_priority:
                                    Spanning-tree priority configured for the selected mode.
                                    For `rapid-pvst` the priority can also be
@@ -82746,6 +82932,7 @@ class EosDesigns(EosDesignsRootModel):
                         "mlag_port_channel_id": {"type": int},
                         "mlag_domain_id": {"type": str},
                         "spanning_tree_mode": {"type": str},
+                        "spanning_tree_settings_profile": {"type": str},
                         "spanning_tree_priority": {"type": int, "default": 32768},
                         "spanning_tree_root_super": {"type": bool, "default": False},
                         "spanning_tree_mst_pvst_boundary": {"type": bool},
@@ -83404,6 +83591,13 @@ class EosDesigns(EosDesignsRootModel):
                     mlag_domain_id: str | None
                     """MLAG Domain ID. If not set the node group name (Set with "group" key) will be used."""
                     spanning_tree_mode: SpanningTreeMode | None
+                    spanning_tree_settings_profile: str | None
+                    """
+                    Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                    `spanning_tree_settings`.
+                    Node type settings for spanning-tree mode, priority, and port-channel
+                    port-ID range take precedence.
+                    """
                     spanning_tree_priority: int
                     """
                     Spanning-tree priority configured for the selected mode.
@@ -83919,6 +84113,7 @@ class EosDesigns(EosDesignsRootModel):
                             mlag_port_channel_id: int | UndefinedType | None = Undefined,
                             mlag_domain_id: str | UndefinedType | None = Undefined,
                             spanning_tree_mode: SpanningTreeMode | UndefinedType | None = Undefined,
+                            spanning_tree_settings_profile: str | UndefinedType | None = Undefined,
                             spanning_tree_priority: int | UndefinedType = Undefined,
                             spanning_tree_root_super: bool | UndefinedType = Undefined,
                             spanning_tree_mst_pvst_boundary: bool | UndefinedType | None = Undefined,
@@ -84407,6 +84602,11 @@ class EosDesigns(EosDesignsRootModel):
                                    999999 > for EOS >= 4.25.0F.
                                 mlag_domain_id: MLAG Domain ID. If not set the node group name (Set with "group" key) will be used.
                                 spanning_tree_mode: spanning_tree_mode
+                                spanning_tree_settings_profile:
+                                   Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                                   `spanning_tree_settings`.
+                                   Node type settings for spanning-tree mode, priority, and port-channel
+                                   port-ID range take precedence.
                                 spanning_tree_priority:
                                    Spanning-tree priority configured for the selected mode.
                                    For `rapid-pvst` the priority can also be
@@ -105174,6 +105374,7 @@ class EosDesigns(EosDesignsRootModel):
                         "mlag_port_channel_id": {"type": int},
                         "mlag_domain_id": {"type": str},
                         "spanning_tree_mode": {"type": str},
+                        "spanning_tree_settings_profile": {"type": str},
                         "spanning_tree_priority": {"type": int, "default": 32768},
                         "spanning_tree_root_super": {"type": bool, "default": False},
                         "spanning_tree_mst_pvst_boundary": {"type": bool},
@@ -105822,6 +106023,13 @@ class EosDesigns(EosDesignsRootModel):
                     mlag_domain_id: str | None
                     """MLAG Domain ID. If not set the node group name (Set with "group" key) will be used."""
                     spanning_tree_mode: SpanningTreeMode | None
+                    spanning_tree_settings_profile: str | None
+                    """
+                    Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                    `spanning_tree_settings`.
+                    Node type settings for spanning-tree mode, priority, and port-channel
+                    port-ID range take precedence.
+                    """
                     spanning_tree_priority: int
                     """
                     Spanning-tree priority configured for the selected mode.
@@ -106335,6 +106543,7 @@ class EosDesigns(EosDesignsRootModel):
                             mlag_port_channel_id: int | UndefinedType | None = Undefined,
                             mlag_domain_id: str | UndefinedType | None = Undefined,
                             spanning_tree_mode: SpanningTreeMode | UndefinedType | None = Undefined,
+                            spanning_tree_settings_profile: str | UndefinedType | None = Undefined,
                             spanning_tree_priority: int | UndefinedType = Undefined,
                             spanning_tree_root_super: bool | UndefinedType = Undefined,
                             spanning_tree_mst_pvst_boundary: bool | UndefinedType | None = Undefined,
@@ -106816,6 +107025,11 @@ class EosDesigns(EosDesignsRootModel):
                                    999999 > for EOS >= 4.25.0F.
                                 mlag_domain_id: MLAG Domain ID. If not set the node group name (Set with "group" key) will be used.
                                 spanning_tree_mode: spanning_tree_mode
+                                spanning_tree_settings_profile:
+                                   Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                                   `spanning_tree_settings`.
+                                   Node type settings for spanning-tree mode, priority, and port-channel
+                                   port-ID range take precedence.
                                 spanning_tree_priority:
                                    Spanning-tree priority configured for the selected mode.
                                    For `rapid-pvst` the priority can also be
@@ -111075,6 +111289,7 @@ class EosDesigns(EosDesignsRootModel):
                             "mlag_port_channel_id": {"type": int},
                             "mlag_domain_id": {"type": str},
                             "spanning_tree_mode": {"type": str},
+                            "spanning_tree_settings_profile": {"type": str},
                             "spanning_tree_priority": {"type": int, "default": 32768},
                             "spanning_tree_root_super": {"type": bool, "default": False},
                             "spanning_tree_mst_pvst_boundary": {"type": bool},
@@ -111733,6 +111948,13 @@ class EosDesigns(EosDesignsRootModel):
                         mlag_domain_id: str | None
                         """MLAG Domain ID. If not set the node group name (Set with "group" key) will be used."""
                         spanning_tree_mode: SpanningTreeMode | None
+                        spanning_tree_settings_profile: str | None
+                        """
+                        Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                        `spanning_tree_settings`.
+                        Node type settings for spanning-tree mode, priority, and port-channel
+                        port-ID range take precedence.
+                        """
                         spanning_tree_priority: int
                         """
                         Spanning-tree priority configured for the selected mode.
@@ -112248,6 +112470,7 @@ class EosDesigns(EosDesignsRootModel):
                                 mlag_port_channel_id: int | UndefinedType | None = Undefined,
                                 mlag_domain_id: str | UndefinedType | None = Undefined,
                                 spanning_tree_mode: SpanningTreeMode | UndefinedType | None = Undefined,
+                                spanning_tree_settings_profile: str | UndefinedType | None = Undefined,
                                 spanning_tree_priority: int | UndefinedType = Undefined,
                                 spanning_tree_root_super: bool | UndefinedType = Undefined,
                                 spanning_tree_mst_pvst_boundary: bool | UndefinedType | None = Undefined,
@@ -112736,6 +112959,11 @@ class EosDesigns(EosDesignsRootModel):
                                        999999 > for EOS >= 4.25.0F.
                                     mlag_domain_id: MLAG Domain ID. If not set the node group name (Set with "group" key) will be used.
                                     spanning_tree_mode: spanning_tree_mode
+                                    spanning_tree_settings_profile:
+                                       Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                                       `spanning_tree_settings`.
+                                       Node type settings for spanning-tree mode, priority, and port-channel
+                                       port-ID range take precedence.
                                     spanning_tree_priority:
                                        Spanning-tree priority configured for the selected mode.
                                        For `rapid-pvst` the priority can also be
@@ -116911,6 +117139,7 @@ class EosDesigns(EosDesignsRootModel):
                         "mlag_port_channel_id": {"type": int},
                         "mlag_domain_id": {"type": str},
                         "spanning_tree_mode": {"type": str},
+                        "spanning_tree_settings_profile": {"type": str},
                         "spanning_tree_priority": {"type": int, "default": 32768},
                         "spanning_tree_root_super": {"type": bool, "default": False},
                         "spanning_tree_mst_pvst_boundary": {"type": bool},
@@ -117572,6 +117801,13 @@ class EosDesigns(EosDesignsRootModel):
                     mlag_domain_id: str | None
                     """MLAG Domain ID. If not set the node group name (Set with "group" key) will be used."""
                     spanning_tree_mode: SpanningTreeMode | None
+                    spanning_tree_settings_profile: str | None
+                    """
+                    Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                    `spanning_tree_settings`.
+                    Node type settings for spanning-tree mode, priority, and port-channel
+                    port-ID range take precedence.
+                    """
                     spanning_tree_priority: int
                     """
                     Spanning-tree priority configured for the selected mode.
@@ -118087,6 +118323,7 @@ class EosDesigns(EosDesignsRootModel):
                             mlag_port_channel_id: int | UndefinedType | None = Undefined,
                             mlag_domain_id: str | UndefinedType | None = Undefined,
                             spanning_tree_mode: SpanningTreeMode | UndefinedType | None = Undefined,
+                            spanning_tree_settings_profile: str | UndefinedType | None = Undefined,
                             spanning_tree_priority: int | UndefinedType = Undefined,
                             spanning_tree_root_super: bool | UndefinedType = Undefined,
                             spanning_tree_mst_pvst_boundary: bool | UndefinedType | None = Undefined,
@@ -118577,6 +118814,11 @@ class EosDesigns(EosDesignsRootModel):
                                    999999 > for EOS >= 4.25.0F.
                                 mlag_domain_id: MLAG Domain ID. If not set the node group name (Set with "group" key) will be used.
                                 spanning_tree_mode: spanning_tree_mode
+                                spanning_tree_settings_profile:
+                                   Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                                   `spanning_tree_settings`.
+                                   Node type settings for spanning-tree mode, priority, and port-channel
+                                   port-ID range take precedence.
                                 spanning_tree_priority:
                                    Spanning-tree priority configured for the selected mode.
                                    For `rapid-pvst` the priority can also be
@@ -122827,6 +123069,7 @@ class EosDesigns(EosDesignsRootModel):
                         "mlag_port_channel_id": {"type": int},
                         "mlag_domain_id": {"type": str},
                         "spanning_tree_mode": {"type": str},
+                        "spanning_tree_settings_profile": {"type": str},
                         "spanning_tree_priority": {"type": int, "default": 32768},
                         "spanning_tree_root_super": {"type": bool, "default": False},
                         "spanning_tree_mst_pvst_boundary": {"type": bool},
@@ -123485,6 +123728,13 @@ class EosDesigns(EosDesignsRootModel):
                     mlag_domain_id: str | None
                     """MLAG Domain ID. If not set the node group name (Set with "group" key) will be used."""
                     spanning_tree_mode: SpanningTreeMode | None
+                    spanning_tree_settings_profile: str | None
+                    """
+                    Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                    `spanning_tree_settings`.
+                    Node type settings for spanning-tree mode, priority, and port-channel
+                    port-ID range take precedence.
+                    """
                     spanning_tree_priority: int
                     """
                     Spanning-tree priority configured for the selected mode.
@@ -124000,6 +124250,7 @@ class EosDesigns(EosDesignsRootModel):
                             mlag_port_channel_id: int | UndefinedType | None = Undefined,
                             mlag_domain_id: str | UndefinedType | None = Undefined,
                             spanning_tree_mode: SpanningTreeMode | UndefinedType | None = Undefined,
+                            spanning_tree_settings_profile: str | UndefinedType | None = Undefined,
                             spanning_tree_priority: int | UndefinedType = Undefined,
                             spanning_tree_root_super: bool | UndefinedType = Undefined,
                             spanning_tree_mst_pvst_boundary: bool | UndefinedType | None = Undefined,
@@ -124488,6 +124739,11 @@ class EosDesigns(EosDesignsRootModel):
                                    999999 > for EOS >= 4.25.0F.
                                 mlag_domain_id: MLAG Domain ID. If not set the node group name (Set with "group" key) will be used.
                                 spanning_tree_mode: spanning_tree_mode
+                                spanning_tree_settings_profile:
+                                   Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                                   `spanning_tree_settings`.
+                                   Node type settings for spanning-tree mode, priority, and port-channel
+                                   port-ID range take precedence.
                                 spanning_tree_priority:
                                    Spanning-tree priority configured for the selected mode.
                                    For `rapid-pvst` the priority can also be
@@ -126183,6 +126439,7 @@ class EosDesigns(EosDesignsRootModel):
         "snmp_settings": {"type": SnmpSettings},
         "source_interfaces": {"type": SourceInterfaces},
         "spanning_tree_settings": {"type": SpanningTreeSettings},
+        "spanning_tree_settings_profiles": {"type": SpanningTreeSettingsProfiles},
         "ssh_settings": {"type": SshSettings},
         "svi_profiles": {"type": SviProfiles},
         "system_mac_address": {"type": str},
@@ -128160,6 +128417,16 @@ class EosDesigns(EosDesignsRootModel):
     """
     spanning_tree_settings: SpanningTreeSettings
     """Subclass of AvdModel."""
+    spanning_tree_settings_profiles: SpanningTreeSettingsProfiles
+    """
+    List of spanning-tree settings profiles that can be applied to devices using
+    `spanning_tree_settings_profile` under node type settings.
+    Profiles inherit from global
+    `spanning_tree_settings` and can override settings inherited from a `parent_profile`.
+
+    Subclass of
+    AvdIndexedList with `SpanningTreeSettingsProfilesItem` items. Primary key is `profile` (`str`).
+    """
     ssh_settings: SshSettings
     """Subclass of AvdModel."""
     svi_profiles: SviProfiles
@@ -128791,6 +129058,7 @@ class EosDesigns(EosDesignsRootModel):
             snmp_settings: SnmpSettings | UndefinedType = Undefined,
             source_interfaces: SourceInterfaces | UndefinedType = Undefined,
             spanning_tree_settings: SpanningTreeSettings | UndefinedType = Undefined,
+            spanning_tree_settings_profiles: SpanningTreeSettingsProfiles | UndefinedType = Undefined,
             ssh_settings: SshSettings | UndefinedType = Undefined,
             svi_profiles: SviProfiles | UndefinedType = Undefined,
             system_mac_address: str | UndefinedType | None = Undefined,
@@ -130286,6 +130554,14 @@ class EosDesigns(EosDesignsRootModel):
                    Errors will also be raised if an interface is not found for a device.
                    Subclass of AvdModel.
                 spanning_tree_settings: Subclass of AvdModel.
+                spanning_tree_settings_profiles:
+                   List of spanning-tree settings profiles that can be applied to devices using
+                   `spanning_tree_settings_profile` under node type settings.
+                   Profiles inherit from global
+                   `spanning_tree_settings` and can override settings inherited from a `parent_profile`.
+
+                   Subclass of
+                   AvdIndexedList with `SpanningTreeSettingsProfilesItem` items. Primary key is `profile` (`str`).
                 ssh_settings: Subclass of AvdModel.
                 svi_profiles:
                    Profiles to share common settings for SVIs under `<network_services_key>.[].vrfs.svis`.
