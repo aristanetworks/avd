@@ -6,29 +6,9 @@
   register: test_directory
 
 - name: Test output folder management
-  vars:
-    stale_files:
-      - "{{ expected_configs }}/old.cfg"
-      - "{{ expected_structured }}/old.yml"
-      - "{{ expected_cvp }}/old.yml"
-      - "{{ expected_output }}/obsolete/nested/old.txt"
-      - "{{ expected_avd_catalogs }}/old.yml"
-      - "{{ expected_reports }}/old.csv"
-      - "{{ expected_anta }}/obsolete/nested/old.txt"
-    preserved_files:
-      - "{{ expected_documentation }}/keep.txt"
-      - "{{ expected_fabric }}/keep.txt"
-      - "{{ expected_devices }}/keep.txt"
-      - "{{ expected_pre_backup }}/keep.txt"
-      - "{{ expected_post_backup }}/keep.txt"
-      - "{{ expected_snapshots }}/keep.txt"
-      - "{{ expected_user_catalogs }}/nested/keep.yml"
-      - "{{ expected_anta }}/keep.txt"
   block:
     - name: Test default directory names
-      ansible.builtin.include_tasks: test.yml
       vars:
-        test_check_mode: true
         root_dir: "{{ test_directory.path }}/defaults"
         expected_output: "{{ root_dir }}/intended"
         expected_structured: "{{ expected_output }}/structured_configs"
@@ -44,10 +24,51 @@
         expected_user_catalogs: "{{ expected_anta }}/user_catalogs"
         expected_avd_catalogs: "{{ expected_anta }}/avd_catalogs"
         expected_reports: "{{ expected_anta }}/reports"
+      block:
+        - name: Test folder creation in check mode
+          ansible.builtin.include_role:
+            name: arista.avd.build_output_folders
+            apply:
+              check_mode: true
+
+        - name: Inspect test directory after check mode
+          ansible.builtin.find:
+            paths: "{{ test_directory.path }}"
+            file_type: any
+            hidden: true
+          register: check_mode_entries
+
+        - name: Verify check mode did not create directories
+          ansible.builtin.assert:
+            that: check_mode_entries.matched == 0
+
+        - name: Create default output folders
+          ansible.builtin.include_role:
+            name: arista.avd.build_output_folders
+
+        - name: Verify default directory creation
+          ansible.builtin.include_tasks: verify_directories.yml
 
     - name: Test custom directory names
       ansible.builtin.include_tasks: test.yml
       vars:
+        stale_files:
+          - "{{ expected_configs }}/old.cfg"
+          - "{{ expected_structured }}/old.yml"
+          - "{{ expected_cvp }}/old.yml"
+          - "{{ expected_output }}/obsolete/nested/old.txt"
+          - "{{ expected_avd_catalogs }}/old.yml"
+          - "{{ expected_reports }}/old.csv"
+          - "{{ expected_anta }}/obsolete/nested/old.txt"
+        preserved_files:
+          - "{{ expected_documentation }}/keep.txt"
+          - "{{ expected_fabric }}/keep.txt"
+          - "{{ expected_devices }}/keep.txt"
+          - "{{ expected_pre_backup }}/keep.txt"
+          - "{{ expected_post_backup }}/keep.txt"
+          - "{{ expected_snapshots }}/keep.txt"
+          - "{{ expected_user_catalogs }}/nested/keep.yml"
+          - "{{ expected_anta }}/keep.txt"
         root_dir: "{{ test_directory.path }}/names"
         output_dir_name: generated
         structured_dir_name: data
@@ -79,7 +100,6 @@
         expected_reports: "{{ expected_anta }}/results"
 
     - name: Test explicit directory paths outside root_dir
-      ansible.builtin.include_tasks: test.yml
       vars:
         root_dir: "{{ test_directory.path }}/unused"
         output_dir: "{{ test_directory.path }}/paths/generated"
@@ -93,8 +113,7 @@
         post_running_config_backup_dir: "{{ test_directory.path }}/paths/after"
         snapshots_backup_dir: "{{ test_directory.path }}/paths/state"
         anta_dir: "{{ test_directory.path }}/paths/tests"
-        user_catalogs_dir_name: custom
-        user_catalogs_dir: "{{ anta_dir }}/custom"
+        user_catalogs_dir: "{{ test_directory.path }}/paths/custom"
         avd_catalogs_dir: "{{ anta_dir }}/catalogs"
         anta_reports_dir: "{{ anta_dir }}/results"
         expected_output: "{{ test_directory.path }}/paths/generated"
@@ -108,18 +127,61 @@
         expected_post_backup: "{{ test_directory.path }}/paths/after"
         expected_snapshots: "{{ test_directory.path }}/paths/state"
         expected_anta: "{{ test_directory.path }}/paths/tests"
-        expected_user_catalogs: "{{ expected_anta }}/custom"
+        expected_user_catalogs: "{{ test_directory.path }}/paths/custom"
         expected_avd_catalogs: "{{ expected_anta }}/catalogs"
         expected_reports: "{{ expected_anta }}/results"
+        explicit_stale_dirs:
+          - "{{ expected_output }}/obsolete"
+          - "{{ expected_anta }}/obsolete"
+      block:
+        - name: Prepare directories at the overridden paths
+          ansible.builtin.file:
+            path: "{{ item }}"
+            state: directory
+            mode: "0755"
+          loop: "{{ explicit_stale_dirs + [expected_user_catalogs] }}"
 
-    - name: Inspect unused root directory
-      ansible.builtin.stat:
-        path: "{{ test_directory.path }}/unused"
-      register: unused_root
+        - name: Seed stale files at the overridden paths
+          ansible.builtin.copy:
+            dest: "{{ item }}/old.txt"
+            content: "stale output\n"
+            mode: "0644"
+          loop: "{{ explicit_stale_dirs }}"
 
-    - name: Verify explicit paths do not create root_dir
-      ansible.builtin.assert:
-        that: not unused_root.stat.exists
+        - name: Seed catalog outside the overridden ANTA directory
+          ansible.builtin.copy:
+            dest: "{{ expected_user_catalogs }}/keep.yml"
+            content: "keep this content\n"
+            mode: "0644"
+
+        - name: Clean and create folders at the overridden paths
+          ansible.builtin.include_role:
+            name: arista.avd.build_output_folders
+
+        - name: Verify directory creation at the overridden paths
+          ansible.builtin.include_tasks: verify_directories.yml
+
+        - name: Inspect obsolete paths and unused root directory
+          ansible.builtin.stat:
+            path: "{{ item }}"
+          loop: "{{ explicit_stale_dirs + [root_dir] }}"
+          register: explicit_absent_paths
+
+        - name: Verify cleanup used the overridden paths and left root_dir absent
+          ansible.builtin.assert:
+            that: not item.stat.exists
+          loop: "{{ explicit_absent_paths.results }}"
+          loop_control:
+            label: "{{ item.item }}"
+
+        - name: Read catalog from the overridden path
+          ansible.builtin.slurp:
+            src: "{{ expected_user_catalogs }}/keep.yml"
+          register: explicit_catalog
+
+        - name: Verify the overridden catalog was preserved
+          ansible.builtin.assert:
+            that: explicit_catalog.content | b64decode == 'keep this content\n'
 
   always:
     - name: Remove isolated test directory

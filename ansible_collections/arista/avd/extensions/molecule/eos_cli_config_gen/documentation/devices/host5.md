@@ -283,6 +283,10 @@ router bgp 65005
    address-family ipv6
       neighbor IPV4-UNDERLAY-PEERS activate
       neighbor evpn-overlay-peers activate
+   !
+   address-family ipv6 labeled-unicast
+      bgp additional-paths send any
+      next-hop resolution ribs tunnel-rib system-tunnel-rib
 ```
 
 ## Multicast

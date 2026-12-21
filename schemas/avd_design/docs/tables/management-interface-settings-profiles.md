@@ -25,6 +25,7 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6</samp>](## "mgmt_interface_settings_profiles.[].ipv6") | Dictionary |  |  |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;default_auto_config</samp>](## "mgmt_interface_settings_profiles.[].ipv6.default_auto_config") | Boolean |  | `False` |  | Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when the node's `ipv6_mgmt_ip` is unset.<br>An explicit node `ipv6_mgmt_ip`, including `auto-config`, takes precedence. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;auto_config_accept_default_route</samp>](## "mgmt_interface_settings_profiles.[].ipv6.auto_config_accept_default_route") | Boolean |  | `True` |  | Accept the default route and honor route preferences from Router Advertisements when using SLAAC.<br>When node `ipv6_mgmt_ip` is set to `auto-config`, this also requires `avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true`.<br>That requirement does not apply when IPv6 autoconfiguration (SLAAC) is enabled through `default_auto_config`.<br>When default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks` are ignored. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;structured_config</samp>](## "mgmt_interface_settings_profiles.[].structured_config") | Dictionary |  |  |  | Custom structured config added under management_interfaces.[name=<management_interface>] for the EOS Config schema.<br>Applied to the resolved management interface name, even when no management addressing is configured.<br>Overrides the generated interface configuration.<br>Profiles recursively inherit unset fields from their parent profile and the global settings.<br>Set structured_config to null to clear the inherited block. |
 
 === "YAML"
 
@@ -93,4 +94,11 @@
           # That requirement does not apply when IPv6 autoconfiguration (SLAAC) is enabled through `default_auto_config`.
           # When default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks` are ignored.
           auto_config_accept_default_route: <bool; default=True>
+
+        # Custom structured config added under management_interfaces.[name=<management_interface>] for the EOS Config schema.
+        # Applied to the resolved management interface name, even when no management addressing is configured.
+        # Overrides the generated interface configuration.
+        # Profiles recursively inherit unset fields from their parent profile and the global settings.
+        # Set structured_config to null to clear the inherited block.
+        structured_config: <dict>
     ```

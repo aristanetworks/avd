@@ -15,7 +15,8 @@
       Error during plugin 'error_chaining_probe' execution{{
         '' if probe_case == 'empty' else
         ': ' ~ converted_diagnostic if probe_case == 'converted' else
-        ": CHAIN_VISIBLE_DIAGNOSTIC for host 'leaf1'." if probe_case == 'rendered' else
+        ': ' ~ deprecation_diagnostic if probe_case == 'converted_deprecation' else
+        ": CHAIN_VISIBLE_DIAGNOSTIC for host 'leaf1'." if probe_case in ['rendered', 'converted_generic'] else
         ': CHAIN_VISIBLE_DIAGNOSTIC'
       }}
     expected_cause: >-
@@ -23,3 +24,5 @@
     converted_diagnostic: >-
       Found duplicate objects with conflicting data while generating configuration for CHAIN_DUPLICATE_CONTEXT.
       CHAIN_ITEM_A conflicts with CHAIN_ITEM_B for host 'leaf1'.
+    deprecation_diagnostic: >-
+      The input data model 'link.old_key' is deprecated. Use 'new_key' instead for host 'leaf1'.

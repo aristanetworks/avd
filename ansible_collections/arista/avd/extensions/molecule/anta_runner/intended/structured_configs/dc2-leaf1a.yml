@@ -60,6 +60,16 @@ ethernet_interfaces:
     peer: dc2-leaf1c
     peer_interface: Ethernet1
     peer_type: l2leaf
+- name: Ethernet9
+  description: L2_dc2-leaf4c_Ethernet1
+  shutdown: false
+  channel_group:
+    id: 9
+    mode: active
+  metadata:
+    peer: dc2-leaf4c
+    peer_interface: Ethernet1
+    peer_type: l2leaf
 - name: Ethernet5
   description: SERVER_dc2-leaf1-server1_PCI1
   shutdown: false
@@ -147,6 +157,14 @@ port_channel_interfaces:
   description: L2_dc2-leaf1c_Port-Channel1
   shutdown: false
   mlag: 8
+  switchport:
+    enabled: true
+    mode: trunk
+    trunk:
+      allowed_vlan: 11-12,21-22,3401-3402
+- name: Port-Channel9
+  description: L2_dc2-leaf4c_Port-Channel1
+  shutdown: false
   switchport:
     enabled: true
     mode: trunk
