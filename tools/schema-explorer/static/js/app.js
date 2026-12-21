@@ -746,7 +746,7 @@ function renderModule(db, module, options = {}) {
     <div class="d-flex align-items-center mb-3 schema-browser-heading">
       ${embedded ? "" : `<a href="#/" class="link-brand me-3"><i class="bi bi-arrow-left fs-4"></i></a>`}
       <div>
-        <h4 class="mb-1 fw-bold brand-color"><i class="bi ${info.icon} me-2"></i>${escapeHtml(info.name)}${isAll ? "" : ` <small class="text-muted fw-normal" style="font-size:0.6em;"><code>${escapeHtml(module)}</code></small>`}</h4>
+        <h4 class="mb-1 fw-bold brand-color"><i class="bi ${info.icon} me-2"></i>${escapeHtml(info.name)}${isAll ? "" : ` <span class="text-muted fw-normal" style="font-size:0.6em;"><code>${escapeHtml(module)}</code></span>`}</h4>
       </div>
     </div>
     <p class="text-muted small mb-3">${escapeHtml(info.description)}</p>`;
