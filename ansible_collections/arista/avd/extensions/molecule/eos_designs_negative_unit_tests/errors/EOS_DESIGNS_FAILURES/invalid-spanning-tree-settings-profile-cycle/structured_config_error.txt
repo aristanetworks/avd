@@ -1,1 +1,0 @@
-pyavd._errors.AristaAvdInvalidInputsError: Cycle detected while trying to resolve profiles for 'spanning_tree_settings': campus -> access -> campus
