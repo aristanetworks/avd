@@ -17,9 +17,9 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;serial_number</samp>](## "<node_type_keys.key>.defaults.serial_number") | String |  |  |  | Set to the Serial Number of the device.<br>Only used for documentation purpose in the fabric documentation and part of the structured_config.<br>"serial_number" can also be set directly as a hostvar.<br>If both are set, the setting under node type settings takes precedence.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;rack</samp>](## "<node_type_keys.key>.defaults.rack") | String |  |  |  | Rack that the switch is located in (only used in snmp_settings location). |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip</samp>](## "<node_type_keys.key>.defaults.mgmt_ip") | String |  |  |  | Node management interface IPv4 address/Mask or 'dhcp'.<br>Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "<node_type_keys.key>.defaults.mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.<br>This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "<node_type_keys.key>.defaults.mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.<br>This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip</samp>](## "<node_type_keys.key>.defaults.ipv6_mgmt_ip") | String |  |  |  | Node management interface IPv6 address with prefix length or 'auto-config'.<br>Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.<br>Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.<br>In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "<node_type_keys.key>.defaults.ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.<br>This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "<node_type_keys.key>.defaults.ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.<br>This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_interface</samp>](## "<node_type_keys.key>.defaults.mgmt_interface") | String |  |  |  | Management Interface Name.<br>Default -> platform_management_interface -> mgmt_interface -> "Management1".<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;lacp_port_id_range</samp>](## "<node_type_keys.key>.defaults.lacp_port_id_range") | Dictionary |  |  |  | This will generate the "lacp port-id range", "begin" and "end" values based on node "id" and the number of nodes in the "node_group".<br>Unique LACP port-id ranges are recommended for EVPN Multihoming designs.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;enabled</samp>](## "<node_type_keys.key>.defaults.lacp_port_id_range.enabled") | Boolean |  | `False` |  |  |
@@ -52,9 +52,9 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;serial_number</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].serial_number") | String |  |  |  | Set to the Serial Number of the device.<br>Only used for documentation purpose in the fabric documentation and part of the structured_config.<br>"serial_number" can also be set directly as a hostvar.<br>If both are set, the setting under node type settings takes precedence.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rack</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].rack") | String |  |  |  | Rack that the switch is located in (only used in snmp_settings location). |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mgmt_ip") | String |  |  |  | Node management interface IPv4 address/Mask or 'dhcp'.<br>Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.<br>This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.<br>This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].ipv6_mgmt_ip") | String |  |  |  | Node management interface IPv6 address with prefix length or 'auto-config'.<br>Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.<br>Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.<br>In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.<br>This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.<br>This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_interface</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mgmt_interface") | String |  |  |  | Management Interface Name.<br>Default -> platform_management_interface -> mgmt_interface -> "Management1".<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lacp_port_id_range</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].lacp_port_id_range") | Dictionary |  |  |  | This will generate the "lacp port-id range", "begin" and "end" values based on node "id" and the number of nodes in the "node_group".<br>Unique LACP port-id ranges are recommended for EVPN Multihoming designs.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;enabled</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].lacp_port_id_range.enabled") | Boolean |  | `False` |  |  |
@@ -83,9 +83,9 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;serial_number</samp>](## "<node_type_keys.key>.node_groups.[].serial_number") | String |  |  |  | Set to the Serial Number of the device.<br>Only used for documentation purpose in the fabric documentation and part of the structured_config.<br>"serial_number" can also be set directly as a hostvar.<br>If both are set, the setting under node type settings takes precedence.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rack</samp>](## "<node_type_keys.key>.node_groups.[].rack") | String |  |  |  | Rack that the switch is located in (only used in snmp_settings location). |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip</samp>](## "<node_type_keys.key>.node_groups.[].mgmt_ip") | String |  |  |  | Node management interface IPv4 address/Mask or 'dhcp'.<br>Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "<node_type_keys.key>.node_groups.[].mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.<br>This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "<node_type_keys.key>.node_groups.[].mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.<br>This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip</samp>](## "<node_type_keys.key>.node_groups.[].ipv6_mgmt_ip") | String |  |  |  | Node management interface IPv6 address with prefix length or 'auto-config'.<br>Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.<br>Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.<br>In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "<node_type_keys.key>.node_groups.[].ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.<br>This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "<node_type_keys.key>.node_groups.[].ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.<br>This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_interface</samp>](## "<node_type_keys.key>.node_groups.[].mgmt_interface") | String |  |  |  | Management Interface Name.<br>Default -> platform_management_interface -> mgmt_interface -> "Management1".<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lacp_port_id_range</samp>](## "<node_type_keys.key>.node_groups.[].lacp_port_id_range") | Dictionary |  |  |  | This will generate the "lacp port-id range", "begin" and "end" values based on node "id" and the number of nodes in the "node_group".<br>Unique LACP port-id ranges are recommended for EVPN Multihoming designs.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;enabled</samp>](## "<node_type_keys.key>.node_groups.[].lacp_port_id_range.enabled") | Boolean |  | `False` |  |  |
@@ -116,9 +116,9 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;serial_number</samp>](## "<node_type_keys.key>.nodes.[].serial_number") | String |  |  |  | Set to the Serial Number of the device.<br>Only used for documentation purpose in the fabric documentation and part of the structured_config.<br>"serial_number" can also be set directly as a hostvar.<br>If both are set, the setting under node type settings takes precedence.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rack</samp>](## "<node_type_keys.key>.nodes.[].rack") | String |  |  |  | Rack that the switch is located in (only used in snmp_settings location). |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip</samp>](## "<node_type_keys.key>.nodes.[].mgmt_ip") | String |  |  |  | Node management interface IPv4 address/Mask or 'dhcp'.<br>Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "<node_type_keys.key>.nodes.[].mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.<br>This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "<node_type_keys.key>.nodes.[].mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.<br>This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip</samp>](## "<node_type_keys.key>.nodes.[].ipv6_mgmt_ip") | String |  |  |  | Node management interface IPv6 address with prefix length or 'auto-config'.<br>Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.<br>Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.<br>In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "<node_type_keys.key>.nodes.[].ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.<br>This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "<node_type_keys.key>.nodes.[].ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.<br>This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_interface</samp>](## "<node_type_keys.key>.nodes.[].mgmt_interface") | String |  |  |  | Management Interface Name.<br>Default -> platform_management_interface -> mgmt_interface -> "Management1".<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lacp_port_id_range</samp>](## "<node_type_keys.key>.nodes.[].lacp_port_id_range") | Dictionary |  |  |  | This will generate the "lacp port-id range", "begin" and "end" values based on node "id" and the number of nodes in the "node_group".<br>Unique LACP port-id ranges are recommended for EVPN Multihoming designs.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;enabled</samp>](## "<node_type_keys.key>.nodes.[].lacp_port_id_range.enabled") | Boolean |  | `False` |  |  |
@@ -149,9 +149,9 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;serial_number</samp>](## "device_profiles.[].serial_number") | String |  |  |  | Set to the Serial Number of the device.<br>Only used for documentation purpose in the fabric documentation and part of the structured_config.<br>"serial_number" can also be set directly as a hostvar.<br>If both are set, the setting under node type settings takes precedence.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;rack</samp>](## "device_profiles.[].rack") | String |  |  |  | Rack that the switch is located in (only used in snmp_settings location). |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip</samp>](## "device_profiles.[].mgmt_ip") | String |  |  |  | Node management interface IPv4 address/Mask or 'dhcp'.<br>Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "device_profiles.[].mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.<br>This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "device_profiles.[].mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.<br>This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip</samp>](## "device_profiles.[].ipv6_mgmt_ip") | String |  |  |  | Node management interface IPv6 address with prefix length or 'auto-config'.<br>Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.<br>Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.<br>In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "device_profiles.[].ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.<br>This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "device_profiles.[].ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.<br>This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_interface</samp>](## "device_profiles.[].mgmt_interface") | String |  |  |  | Management Interface Name.<br>Default -> platform_management_interface -> mgmt_interface -> "Management1".<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;lacp_port_id_range</samp>](## "device_profiles.[].lacp_port_id_range") | Dictionary |  |  |  | This will generate the "lacp port-id range", "begin" and "end" values based on node "id" and the number of nodes in the "node_group".<br>Unique LACP port-id ranges are recommended for EVPN Multihoming designs.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;enabled</samp>](## "device_profiles.[].lacp_port_id_range.enabled") | Boolean |  | `False` |  |  |
@@ -182,9 +182,9 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;serial_number</samp>](## "devices.[].serial_number") | String |  |  |  | Set to the Serial Number of the device.<br>Only used for documentation purpose in the fabric documentation and part of the structured_config.<br>"serial_number" can also be set directly as a hostvar.<br>If both are set, the setting under node type settings takes precedence.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;rack</samp>](## "devices.[].rack") | String |  |  |  | Rack that the switch is located in (only used in snmp_settings location). |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip</samp>](## "devices.[].mgmt_ip") | String |  |  |  | Node management interface IPv4 address/Mask or 'dhcp'.<br>Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "devices.[].mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.<br>This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "devices.[].mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.<br>This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip</samp>](## "devices.[].ipv6_mgmt_ip") | String |  |  |  | Node management interface IPv6 address with prefix length or 'auto-config'.<br>Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.<br>Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.<br>In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "devices.[].ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.<br>This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "devices.[].ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.<br>This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_interface</samp>](## "devices.[].mgmt_interface") | String |  |  |  | Management Interface Name.<br>Default -> platform_management_interface -> mgmt_interface -> "Management1".<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;lacp_port_id_range</samp>](## "devices.[].lacp_port_id_range") | Dictionary |  |  |  | This will generate the "lacp port-id range", "begin" and "end" values based on node "id" and the number of nodes in the "node_group".<br>Unique LACP port-id ranges are recommended for EVPN Multihoming designs.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;enabled</samp>](## "devices.[].lacp_port_id_range.enabled") | Boolean |  | `False` |  |  |
@@ -257,7 +257,7 @@
         # Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
         mgmt_ip: <str>
 
-        # This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.
+        # This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.
         # This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
         mgmt_gateway: <str>
 
@@ -267,7 +267,7 @@
         # In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements.
         ipv6_mgmt_ip: <str>
 
-        # This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.
+        # This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.
         # This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
         ipv6_mgmt_gateway: <str>
 
@@ -409,7 +409,7 @@
               # Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
               mgmt_ip: <str>
 
-              # This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.
+              # This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.
               # This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
               mgmt_gateway: <str>
 
@@ -419,7 +419,7 @@
               # In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements.
               ipv6_mgmt_ip: <str>
 
-              # This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.
+              # This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.
               # This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
               ipv6_mgmt_gateway: <str>
 
@@ -548,7 +548,7 @@
           # Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
           mgmt_ip: <str>
 
-          # This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.
+          # This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.
           # This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
           mgmt_gateway: <str>
 
@@ -558,7 +558,7 @@
           # In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements.
           ipv6_mgmt_ip: <str>
 
-          # This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.
+          # This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.
           # This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
           ipv6_mgmt_gateway: <str>
 
@@ -693,7 +693,7 @@
           # Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
           mgmt_ip: <str>
 
-          # This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.
+          # This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.
           # This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
           mgmt_gateway: <str>
 
@@ -703,7 +703,7 @@
           # In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements.
           ipv6_mgmt_ip: <str>
 
-          # This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.
+          # This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.
           # This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
           ipv6_mgmt_gateway: <str>
 
@@ -838,7 +838,7 @@
         # Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
         mgmt_ip: <str>
 
-        # This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.
+        # This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.
         # This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
         mgmt_gateway: <str>
 
@@ -848,7 +848,7 @@
         # In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements.
         ipv6_mgmt_ip: <str>
 
-        # This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.
+        # This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.
         # This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
         ipv6_mgmt_gateway: <str>
 
@@ -983,7 +983,7 @@
         # Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
         mgmt_ip: <str>
 
-        # This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.
+        # This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.
         # This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
         mgmt_gateway: <str>
 
@@ -993,7 +993,7 @@
         # In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements.
         ipv6_mgmt_ip: <str>
 
-        # This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.
+        # This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.
         # This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
         ipv6_mgmt_gateway: <str>
 

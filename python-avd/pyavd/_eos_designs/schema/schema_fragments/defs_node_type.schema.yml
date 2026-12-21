@@ -85,7 +85,7 @@ $defs:
               table: node-type-common-configuration
             type: str
             description: |-
-              This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.
+              This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.
               This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
           ipv6_mgmt_ip:
             documentation_options:
@@ -102,7 +102,7 @@ $defs:
               table: node-type-common-configuration
             type: str
             description: |-
-              This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.
+              This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.
               This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
           mgmt_interface:
             documentation_options:

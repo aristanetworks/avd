@@ -13659,10 +13659,9 @@ class EosDesigns(EosDesignsRootModel):
         mgmt_gateway: str | None
         """
         This key sets the management gateway for the device. It takes precedence over
-        `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.
-        This setting is
-        ignored when the OOB management interface is configured for DHCP and to accept the default route
-        from DHCP.
+        `mgmt_interface_settings.ipv4.gateway`.
+        This setting is ignored when the OOB management interface is
+        configured for DHCP and to accept the default route from DHCP.
         """
         ipv6_mgmt_ip: str | None
         """
@@ -13678,10 +13677,10 @@ class EosDesigns(EosDesignsRootModel):
         ipv6_mgmt_gateway: str | None
         """
         This key sets the ipv6 management gateway for the device. It takes precedence over
-        `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.
-        This setting
-        is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to
-        accept the default route from Router Advertisements.
+        `mgmt_interface_settings.ipv6.gateway`.
+        This setting is ignored when the OOB management interface is
+        configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+        Advertisements.
         """
         mgmt_interface: str | None
         """
@@ -14838,10 +14837,9 @@ class EosDesigns(EosDesignsRootModel):
                        from DHCP.
                     mgmt_gateway:
                        This key sets the management gateway for the device. It takes precedence over
-                       `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.
-                       This setting is
-                       ignored when the OOB management interface is configured for DHCP and to accept the default route
-                       from DHCP.
+                       `mgmt_interface_settings.ipv4.gateway`.
+                       This setting is ignored when the OOB management interface is
+                       configured for DHCP and to accept the default route from DHCP.
                     ipv6_mgmt_ip:
                        Node management interface IPv6 address with prefix length or 'auto-config'.
                        Set 'auto-config' to use
@@ -14853,10 +14851,10 @@ class EosDesigns(EosDesignsRootModel):
                        to accept the default route and honor route preferences from Router Advertisements.
                     ipv6_mgmt_gateway:
                        This key sets the ipv6 management gateway for the device. It takes precedence over
-                       `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.
-                       This setting
-                       is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to
-                       accept the default route from Router Advertisements.
+                       `mgmt_interface_settings.ipv6.gateway`.
+                       This setting is ignored when the OOB management interface is
+                       configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                       Advertisements.
                     mgmt_interface:
                        Management Interface Name.
                        Default -> platform_management_interface -> mgmt_interface ->
@@ -19594,10 +19592,9 @@ class EosDesigns(EosDesignsRootModel):
         mgmt_gateway: str | None
         """
         This key sets the management gateway for the device. It takes precedence over
-        `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.
-        This setting is
-        ignored when the OOB management interface is configured for DHCP and to accept the default route
-        from DHCP.
+        `mgmt_interface_settings.ipv4.gateway`.
+        This setting is ignored when the OOB management interface is
+        configured for DHCP and to accept the default route from DHCP.
         """
         ipv6_mgmt_ip: str | None
         """
@@ -19613,10 +19610,10 @@ class EosDesigns(EosDesignsRootModel):
         ipv6_mgmt_gateway: str | None
         """
         This key sets the ipv6 management gateway for the device. It takes precedence over
-        `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.
-        This setting
-        is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to
-        accept the default route from Router Advertisements.
+        `mgmt_interface_settings.ipv6.gateway`.
+        This setting is ignored when the OOB management interface is
+        configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+        Advertisements.
         """
         mgmt_interface: str | None
         """
@@ -20781,10 +20778,9 @@ class EosDesigns(EosDesignsRootModel):
                        from DHCP.
                     mgmt_gateway:
                        This key sets the management gateway for the device. It takes precedence over
-                       `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.
-                       This setting is
-                       ignored when the OOB management interface is configured for DHCP and to accept the default route
-                       from DHCP.
+                       `mgmt_interface_settings.ipv4.gateway`.
+                       This setting is ignored when the OOB management interface is
+                       configured for DHCP and to accept the default route from DHCP.
                     ipv6_mgmt_ip:
                        Node management interface IPv6 address with prefix length or 'auto-config'.
                        Set 'auto-config' to use
@@ -20796,10 +20792,10 @@ class EosDesigns(EosDesignsRootModel):
                        to accept the default route and honor route preferences from Router Advertisements.
                     ipv6_mgmt_gateway:
                        This key sets the ipv6 management gateway for the device. It takes precedence over
-                       `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.
-                       This setting
-                       is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to
-                       accept the default route from Router Advertisements.
+                       `mgmt_interface_settings.ipv6.gateway`.
+                       This setting is ignored when the OOB management interface is
+                       configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                       Advertisements.
                     mgmt_interface:
                        Management Interface Name.
                        Default -> platform_management_interface -> mgmt_interface ->
@@ -65300,10 +65296,9 @@ class EosDesigns(EosDesignsRootModel):
                     mgmt_gateway: str | None
                     """
                     This key sets the management gateway for the device. It takes precedence over
-                    `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.
-                    This setting is
-                    ignored when the OOB management interface is configured for DHCP and to accept the default route
-                    from DHCP.
+                    `mgmt_interface_settings.ipv4.gateway`.
+                    This setting is ignored when the OOB management interface is
+                    configured for DHCP and to accept the default route from DHCP.
                     """
                     ipv6_mgmt_ip: str | None
                     """
@@ -65319,10 +65314,10 @@ class EosDesigns(EosDesignsRootModel):
                     ipv6_mgmt_gateway: str | None
                     """
                     This key sets the ipv6 management gateway for the device. It takes precedence over
-                    `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.
-                    This setting
-                    is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to
-                    accept the default route from Router Advertisements.
+                    `mgmt_interface_settings.ipv6.gateway`.
+                    This setting is ignored when the OOB management interface is
+                    configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                    Advertisements.
                     """
                     mgmt_interface: str | None
                     """
@@ -66458,10 +66453,9 @@ class EosDesigns(EosDesignsRootModel):
                                    from DHCP.
                                 mgmt_gateway:
                                    This key sets the management gateway for the device. It takes precedence over
-                                   `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.
-                                   This setting is
-                                   ignored when the OOB management interface is configured for DHCP and to accept the default route
-                                   from DHCP.
+                                   `mgmt_interface_settings.ipv4.gateway`.
+                                   This setting is ignored when the OOB management interface is
+                                   configured for DHCP and to accept the default route from DHCP.
                                 ipv6_mgmt_ip:
                                    Node management interface IPv6 address with prefix length or 'auto-config'.
                                    Set 'auto-config' to use
@@ -66473,10 +66467,10 @@ class EosDesigns(EosDesignsRootModel):
                                    to accept the default route and honor route preferences from Router Advertisements.
                                 ipv6_mgmt_gateway:
                                    This key sets the ipv6 management gateway for the device. It takes precedence over
-                                   `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.
-                                   This setting
-                                   is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to
-                                   accept the default route from Router Advertisements.
+                                   `mgmt_interface_settings.ipv6.gateway`.
+                                   This setting is ignored when the OOB management interface is
+                                   configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                                   Advertisements.
                                 mgmt_interface:
                                    Management Interface Name.
                                    Default -> platform_management_interface -> mgmt_interface ->
@@ -71215,10 +71209,9 @@ class EosDesigns(EosDesignsRootModel):
                         mgmt_gateway: str | None
                         """
                         This key sets the management gateway for the device. It takes precedence over
-                        `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.
-                        This setting is
-                        ignored when the OOB management interface is configured for DHCP and to accept the default route
-                        from DHCP.
+                        `mgmt_interface_settings.ipv4.gateway`.
+                        This setting is ignored when the OOB management interface is
+                        configured for DHCP and to accept the default route from DHCP.
                         """
                         ipv6_mgmt_ip: str | None
                         """
@@ -71234,10 +71227,10 @@ class EosDesigns(EosDesignsRootModel):
                         ipv6_mgmt_gateway: str | None
                         """
                         This key sets the ipv6 management gateway for the device. It takes precedence over
-                        `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.
-                        This setting
-                        is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to
-                        accept the default route from Router Advertisements.
+                        `mgmt_interface_settings.ipv6.gateway`.
+                        This setting is ignored when the OOB management interface is
+                        configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                        Advertisements.
                         """
                         mgmt_interface: str | None
                         """
@@ -72382,10 +72375,9 @@ class EosDesigns(EosDesignsRootModel):
                                        from DHCP.
                                     mgmt_gateway:
                                        This key sets the management gateway for the device. It takes precedence over
-                                       `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.
-                                       This setting is
-                                       ignored when the OOB management interface is configured for DHCP and to accept the default route
-                                       from DHCP.
+                                       `mgmt_interface_settings.ipv4.gateway`.
+                                       This setting is ignored when the OOB management interface is
+                                       configured for DHCP and to accept the default route from DHCP.
                                     ipv6_mgmt_ip:
                                        Node management interface IPv6 address with prefix length or 'auto-config'.
                                        Set 'auto-config' to use
@@ -72397,10 +72389,10 @@ class EosDesigns(EosDesignsRootModel):
                                        to accept the default route and honor route preferences from Router Advertisements.
                                     ipv6_mgmt_gateway:
                                        This key sets the ipv6 management gateway for the device. It takes precedence over
-                                       `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.
-                                       This setting
-                                       is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to
-                                       accept the default route from Router Advertisements.
+                                       `mgmt_interface_settings.ipv6.gateway`.
+                                       This setting is ignored when the OOB management interface is
+                                       configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                                       Advertisements.
                                     mgmt_interface:
                                        Management Interface Name.
                                        Default -> platform_management_interface -> mgmt_interface ->
@@ -77058,10 +77050,9 @@ class EosDesigns(EosDesignsRootModel):
                     mgmt_gateway: str | None
                     """
                     This key sets the management gateway for the device. It takes precedence over
-                    `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.
-                    This setting is
-                    ignored when the OOB management interface is configured for DHCP and to accept the default route
-                    from DHCP.
+                    `mgmt_interface_settings.ipv4.gateway`.
+                    This setting is ignored when the OOB management interface is
+                    configured for DHCP and to accept the default route from DHCP.
                     """
                     ipv6_mgmt_ip: str | None
                     """
@@ -77077,10 +77068,10 @@ class EosDesigns(EosDesignsRootModel):
                     ipv6_mgmt_gateway: str | None
                     """
                     This key sets the ipv6 management gateway for the device. It takes precedence over
-                    `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.
-                    This setting
-                    is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to
-                    accept the default route from Router Advertisements.
+                    `mgmt_interface_settings.ipv6.gateway`.
+                    This setting is ignored when the OOB management interface is
+                    configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                    Advertisements.
                     """
                     mgmt_interface: str | None
                     """
@@ -78227,10 +78218,9 @@ class EosDesigns(EosDesignsRootModel):
                                    from DHCP.
                                 mgmt_gateway:
                                    This key sets the management gateway for the device. It takes precedence over
-                                   `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.
-                                   This setting is
-                                   ignored when the OOB management interface is configured for DHCP and to accept the default route
-                                   from DHCP.
+                                   `mgmt_interface_settings.ipv4.gateway`.
+                                   This setting is ignored when the OOB management interface is
+                                   configured for DHCP and to accept the default route from DHCP.
                                 ipv6_mgmt_ip:
                                    Node management interface IPv6 address with prefix length or 'auto-config'.
                                    Set 'auto-config' to use
@@ -78242,10 +78232,10 @@ class EosDesigns(EosDesignsRootModel):
                                    to accept the default route and honor route preferences from Router Advertisements.
                                 ipv6_mgmt_gateway:
                                    This key sets the ipv6 management gateway for the device. It takes precedence over
-                                   `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.
-                                   This setting
-                                   is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to
-                                   accept the default route from Router Advertisements.
+                                   `mgmt_interface_settings.ipv6.gateway`.
+                                   This setting is ignored when the OOB management interface is
+                                   configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                                   Advertisements.
                                 mgmt_interface:
                                    Management Interface Name.
                                    Default -> platform_management_interface -> mgmt_interface ->
@@ -82975,10 +82965,9 @@ class EosDesigns(EosDesignsRootModel):
                     mgmt_gateway: str | None
                     """
                     This key sets the management gateway for the device. It takes precedence over
-                    `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.
-                    This setting is
-                    ignored when the OOB management interface is configured for DHCP and to accept the default route
-                    from DHCP.
+                    `mgmt_interface_settings.ipv4.gateway`.
+                    This setting is ignored when the OOB management interface is
+                    configured for DHCP and to accept the default route from DHCP.
                     """
                     ipv6_mgmt_ip: str | None
                     """
@@ -82994,10 +82983,10 @@ class EosDesigns(EosDesignsRootModel):
                     ipv6_mgmt_gateway: str | None
                     """
                     This key sets the ipv6 management gateway for the device. It takes precedence over
-                    `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.
-                    This setting
-                    is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to
-                    accept the default route from Router Advertisements.
+                    `mgmt_interface_settings.ipv6.gateway`.
+                    This setting is ignored when the OOB management interface is
+                    configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                    Advertisements.
                     """
                     mgmt_interface: str | None
                     """
@@ -84142,10 +84131,9 @@ class EosDesigns(EosDesignsRootModel):
                                    from DHCP.
                                 mgmt_gateway:
                                    This key sets the management gateway for the device. It takes precedence over
-                                   `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.
-                                   This setting is
-                                   ignored when the OOB management interface is configured for DHCP and to accept the default route
-                                   from DHCP.
+                                   `mgmt_interface_settings.ipv4.gateway`.
+                                   This setting is ignored when the OOB management interface is
+                                   configured for DHCP and to accept the default route from DHCP.
                                 ipv6_mgmt_ip:
                                    Node management interface IPv6 address with prefix length or 'auto-config'.
                                    Set 'auto-config' to use
@@ -84157,10 +84145,10 @@ class EosDesigns(EosDesignsRootModel):
                                    to accept the default route and honor route preferences from Router Advertisements.
                                 ipv6_mgmt_gateway:
                                    This key sets the ipv6 management gateway for the device. It takes precedence over
-                                   `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.
-                                   This setting
-                                   is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to
-                                   accept the default route from Router Advertisements.
+                                   `mgmt_interface_settings.ipv6.gateway`.
+                                   This setting is ignored when the OOB management interface is
+                                   configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                                   Advertisements.
                                 mgmt_interface:
                                    Management Interface Name.
                                    Default -> platform_management_interface -> mgmt_interface ->
@@ -105397,10 +105385,9 @@ class EosDesigns(EosDesignsRootModel):
                     mgmt_gateway: str | None
                     """
                     This key sets the management gateway for the device. It takes precedence over
-                    `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.
-                    This setting is
-                    ignored when the OOB management interface is configured for DHCP and to accept the default route
-                    from DHCP.
+                    `mgmt_interface_settings.ipv4.gateway`.
+                    This setting is ignored when the OOB management interface is
+                    configured for DHCP and to accept the default route from DHCP.
                     """
                     ipv6_mgmt_ip: str | None
                     """
@@ -105416,10 +105403,10 @@ class EosDesigns(EosDesignsRootModel):
                     ipv6_mgmt_gateway: str | None
                     """
                     This key sets the ipv6 management gateway for the device. It takes precedence over
-                    `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.
-                    This setting
-                    is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to
-                    accept the default route from Router Advertisements.
+                    `mgmt_interface_settings.ipv6.gateway`.
+                    This setting is ignored when the OOB management interface is
+                    configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                    Advertisements.
                     """
                     mgmt_interface: str | None
                     """
@@ -106555,10 +106542,9 @@ class EosDesigns(EosDesignsRootModel):
                                    from DHCP.
                                 mgmt_gateway:
                                    This key sets the management gateway for the device. It takes precedence over
-                                   `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.
-                                   This setting is
-                                   ignored when the OOB management interface is configured for DHCP and to accept the default route
-                                   from DHCP.
+                                   `mgmt_interface_settings.ipv4.gateway`.
+                                   This setting is ignored when the OOB management interface is
+                                   configured for DHCP and to accept the default route from DHCP.
                                 ipv6_mgmt_ip:
                                    Node management interface IPv6 address with prefix length or 'auto-config'.
                                    Set 'auto-config' to use
@@ -106570,10 +106556,10 @@ class EosDesigns(EosDesignsRootModel):
                                    to accept the default route and honor route preferences from Router Advertisements.
                                 ipv6_mgmt_gateway:
                                    This key sets the ipv6 management gateway for the device. It takes precedence over
-                                   `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.
-                                   This setting
-                                   is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to
-                                   accept the default route from Router Advertisements.
+                                   `mgmt_interface_settings.ipv6.gateway`.
+                                   This setting is ignored when the OOB management interface is
+                                   configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                                   Advertisements.
                                 mgmt_interface:
                                    Management Interface Name.
                                    Default -> platform_management_interface -> mgmt_interface ->
@@ -111312,10 +111298,9 @@ class EosDesigns(EosDesignsRootModel):
                         mgmt_gateway: str | None
                         """
                         This key sets the management gateway for the device. It takes precedence over
-                        `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.
-                        This setting is
-                        ignored when the OOB management interface is configured for DHCP and to accept the default route
-                        from DHCP.
+                        `mgmt_interface_settings.ipv4.gateway`.
+                        This setting is ignored when the OOB management interface is
+                        configured for DHCP and to accept the default route from DHCP.
                         """
                         ipv6_mgmt_ip: str | None
                         """
@@ -111331,10 +111316,10 @@ class EosDesigns(EosDesignsRootModel):
                         ipv6_mgmt_gateway: str | None
                         """
                         This key sets the ipv6 management gateway for the device. It takes precedence over
-                        `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.
-                        This setting
-                        is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to
-                        accept the default route from Router Advertisements.
+                        `mgmt_interface_settings.ipv6.gateway`.
+                        This setting is ignored when the OOB management interface is
+                        configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                        Advertisements.
                         """
                         mgmt_interface: str | None
                         """
@@ -112479,10 +112464,9 @@ class EosDesigns(EosDesignsRootModel):
                                        from DHCP.
                                     mgmt_gateway:
                                        This key sets the management gateway for the device. It takes precedence over
-                                       `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.
-                                       This setting is
-                                       ignored when the OOB management interface is configured for DHCP and to accept the default route
-                                       from DHCP.
+                                       `mgmt_interface_settings.ipv4.gateway`.
+                                       This setting is ignored when the OOB management interface is
+                                       configured for DHCP and to accept the default route from DHCP.
                                     ipv6_mgmt_ip:
                                        Node management interface IPv6 address with prefix length or 'auto-config'.
                                        Set 'auto-config' to use
@@ -112494,10 +112478,10 @@ class EosDesigns(EosDesignsRootModel):
                                        to accept the default route and honor route preferences from Router Advertisements.
                                     ipv6_mgmt_gateway:
                                        This key sets the ipv6 management gateway for the device. It takes precedence over
-                                       `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.
-                                       This setting
-                                       is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to
-                                       accept the default route from Router Advertisements.
+                                       `mgmt_interface_settings.ipv6.gateway`.
+                                       This setting is ignored when the OOB management interface is
+                                       configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                                       Advertisements.
                                     mgmt_interface:
                                        Management Interface Name.
                                        Default -> platform_management_interface -> mgmt_interface ->
@@ -117155,10 +117139,9 @@ class EosDesigns(EosDesignsRootModel):
                     mgmt_gateway: str | None
                     """
                     This key sets the management gateway for the device. It takes precedence over
-                    `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.
-                    This setting is
-                    ignored when the OOB management interface is configured for DHCP and to accept the default route
-                    from DHCP.
+                    `mgmt_interface_settings.ipv4.gateway`.
+                    This setting is ignored when the OOB management interface is
+                    configured for DHCP and to accept the default route from DHCP.
                     """
                     ipv6_mgmt_ip: str | None
                     """
@@ -117174,10 +117157,10 @@ class EosDesigns(EosDesignsRootModel):
                     ipv6_mgmt_gateway: str | None
                     """
                     This key sets the ipv6 management gateway for the device. It takes precedence over
-                    `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.
-                    This setting
-                    is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to
-                    accept the default route from Router Advertisements.
+                    `mgmt_interface_settings.ipv6.gateway`.
+                    This setting is ignored when the OOB management interface is
+                    configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                    Advertisements.
                     """
                     mgmt_interface: str | None
                     """
@@ -118324,10 +118307,9 @@ class EosDesigns(EosDesignsRootModel):
                                    from DHCP.
                                 mgmt_gateway:
                                    This key sets the management gateway for the device. It takes precedence over
-                                   `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.
-                                   This setting is
-                                   ignored when the OOB management interface is configured for DHCP and to accept the default route
-                                   from DHCP.
+                                   `mgmt_interface_settings.ipv4.gateway`.
+                                   This setting is ignored when the OOB management interface is
+                                   configured for DHCP and to accept the default route from DHCP.
                                 ipv6_mgmt_ip:
                                    Node management interface IPv6 address with prefix length or 'auto-config'.
                                    Set 'auto-config' to use
@@ -118339,10 +118321,10 @@ class EosDesigns(EosDesignsRootModel):
                                    to accept the default route and honor route preferences from Router Advertisements.
                                 ipv6_mgmt_gateway:
                                    This key sets the ipv6 management gateway for the device. It takes precedence over
-                                   `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.
-                                   This setting
-                                   is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to
-                                   accept the default route from Router Advertisements.
+                                   `mgmt_interface_settings.ipv6.gateway`.
+                                   This setting is ignored when the OOB management interface is
+                                   configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                                   Advertisements.
                                 mgmt_interface:
                                    Management Interface Name.
                                    Default -> platform_management_interface -> mgmt_interface ->
@@ -123072,10 +123054,9 @@ class EosDesigns(EosDesignsRootModel):
                     mgmt_gateway: str | None
                     """
                     This key sets the management gateway for the device. It takes precedence over
-                    `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.
-                    This setting is
-                    ignored when the OOB management interface is configured for DHCP and to accept the default route
-                    from DHCP.
+                    `mgmt_interface_settings.ipv4.gateway`.
+                    This setting is ignored when the OOB management interface is
+                    configured for DHCP and to accept the default route from DHCP.
                     """
                     ipv6_mgmt_ip: str | None
                     """
@@ -123091,10 +123072,10 @@ class EosDesigns(EosDesignsRootModel):
                     ipv6_mgmt_gateway: str | None
                     """
                     This key sets the ipv6 management gateway for the device. It takes precedence over
-                    `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.
-                    This setting
-                    is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to
-                    accept the default route from Router Advertisements.
+                    `mgmt_interface_settings.ipv6.gateway`.
+                    This setting is ignored when the OOB management interface is
+                    configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                    Advertisements.
                     """
                     mgmt_interface: str | None
                     """
@@ -124239,10 +124220,9 @@ class EosDesigns(EosDesignsRootModel):
                                    from DHCP.
                                 mgmt_gateway:
                                    This key sets the management gateway for the device. It takes precedence over
-                                   `mgmt_interface_settings.ipv4.gateway` and the deprecated global `mgmt_gateway`.
-                                   This setting is
-                                   ignored when the OOB management interface is configured for DHCP and to accept the default route
-                                   from DHCP.
+                                   `mgmt_interface_settings.ipv4.gateway`.
+                                   This setting is ignored when the OOB management interface is
+                                   configured for DHCP and to accept the default route from DHCP.
                                 ipv6_mgmt_ip:
                                    Node management interface IPv6 address with prefix length or 'auto-config'.
                                    Set 'auto-config' to use
@@ -124254,10 +124234,10 @@ class EosDesigns(EosDesignsRootModel):
                                    to accept the default route and honor route preferences from Router Advertisements.
                                 ipv6_mgmt_gateway:
                                    This key sets the ipv6 management gateway for the device. It takes precedence over
-                                   `mgmt_interface_settings.ipv6.gateway` and the deprecated global `ipv6_mgmt_gateway`.
-                                   This setting
-                                   is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to
-                                   accept the default route from Router Advertisements.
+                                   `mgmt_interface_settings.ipv6.gateway`.
+                                   This setting is ignored when the OOB management interface is
+                                   configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                                   Advertisements.
                                 mgmt_interface:
                                    Management Interface Name.
                                    Default -> platform_management_interface -> mgmt_interface ->
