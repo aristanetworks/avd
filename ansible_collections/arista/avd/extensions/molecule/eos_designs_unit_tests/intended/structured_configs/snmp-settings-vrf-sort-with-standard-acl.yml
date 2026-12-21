@@ -29,14 +29,14 @@ snmp_server:
 standard_access_lists:
 - name: SNMP-VRF-ACL
   entries:
-  - sequence: 10
+  - source: 10.0.0.14
+    sequence: 10
     action: permit
-    source: 10.0.0.14
 - name: SNMP-DEFAULT-ACL
   entries:
-  - sequence: 10
+  - source: 10.0.0.15
+    sequence: 10
     action: permit
-    source: 10.0.0.15
 static_routes:
 - vrf: MGMT
   prefix: 0.0.0.0/0

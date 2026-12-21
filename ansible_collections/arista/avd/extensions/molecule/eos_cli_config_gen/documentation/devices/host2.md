@@ -2030,7 +2030,7 @@ ASN Notation: asplain
 | -------- | ----- |
 | Graceful-restart | Enabled |
 
-##### BGP LU RIB
+#### BGP LU RIB
 
 | RIB | Enabled | Route-map |
 | --- | ------- | --------- |
@@ -2121,6 +2121,9 @@ router bgp 65101
       redistribute ospfv3 match external include leaked
       redistribute ospfv3 match nssa-external 1 include leaked route-map RM-REDISTRIBUTE-OSPF-NSSA-EXTERNAL
       redistribute static include leaked rcf RCF_IPV6_STATIC_TO_BGP()
+   !
+   address-family ipv6 labeled-unicast
+      no bgp additional-paths send
    !
    address-family ipv6 multicast
       redistribute isis rcf Router_BGP_Isis()

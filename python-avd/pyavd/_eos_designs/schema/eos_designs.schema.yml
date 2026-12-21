@@ -5289,6 +5289,24 @@ keys:
 
               When default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks`
               are ignored.'
+      structured_config:
+        type: dict
+        relaxed_validation: true
+        description: 'Custom structured config added under management_interfaces.[name=<management_interface>]
+          for the EOS Config schema.
+
+          Applied to the resolved management interface name, even when no management
+          addressing is configured.
+
+          Overrides the generated interface configuration.
+
+          Profiles recursively inherit unset fields from their parent profile and
+          the global settings.
+
+          Set structured_config to null to clear the inherited block.'
+        documentation_options:
+          hide_keys: true
+        $ref: eos_cli_config_gen#/keys/management_interfaces/items
   mgmt_interface_settings_profiles:
     documentation_options:
       table: management-interface-settings-profiles
@@ -12232,6 +12250,16 @@ keys:
           description: 'Inherit settings from a parent profile defined under `validation_profiles`.
 
             Max one level of profile inheritance: profile -> parent_profile'
+        skip_device_tests:
+          type: bool
+          description: 'Skip all tests on this device when running the `anta_runner`
+            role.
+
+            The device is still available as a destination target for tests from other
+            devices.
+
+            This setting only applies when `avd_catalogs_enabled` is `true`.'
+          default: false
         hardware:
           type: dict
           description: 'Hardware validation thresholds for the device.
@@ -16321,6 +16349,7 @@ $defs:
           keys:
             name:
               type: str
+              min_length: 1
               description: The Node Name is used as "hostname".
             downlink_pools:
               documentation_options:

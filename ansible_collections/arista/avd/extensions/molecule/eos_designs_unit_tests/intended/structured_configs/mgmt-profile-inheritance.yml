@@ -23,6 +23,8 @@ management_interfaces:
 - name: Management2
   description: Global OOB management
   shutdown: false
+  speed: 100full
+  mtu: 1600
   vrf: INHERITED_OOB
   ip_address: 192.0.2.11/24
   ipv6_enable: true

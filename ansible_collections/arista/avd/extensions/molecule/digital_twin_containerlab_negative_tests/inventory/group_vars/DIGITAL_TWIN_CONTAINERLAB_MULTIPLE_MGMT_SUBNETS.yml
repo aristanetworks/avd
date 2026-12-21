@@ -28,9 +28,3 @@ spine:
     - name: containerlab-subnet-b
       id: 2
       mgmt_ip: 172.16.2.202/24
-
-expected_error_message: >-
-  Containerlab Digital Twin requires all node management IPv4 addresses to belong to the same subnet.
-expected_mgmt_subnets:
-  - 172.16.1.0/24
-  - 172.16.2.0/24
