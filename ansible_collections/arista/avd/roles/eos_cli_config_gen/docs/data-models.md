@@ -202,6 +202,12 @@ schemas/eos_config/docs/tables/dot1x.md
 schemas/eos_config/docs/tables/mac-security.md
 --8<--
 
+#### EAPoL
+
+--8<--
+schemas/eos_config/docs/tables/eapol-mac-destination-rx-physical.md
+--8<--
+
 ## Filters and policies
 
 ### AS path
