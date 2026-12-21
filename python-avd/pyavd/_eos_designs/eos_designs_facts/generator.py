@@ -192,7 +192,7 @@ class EosDesignsFactsGeneratorProtocol(
         if self.shared_utils.node_config.vtep_loopback == "Loopback0":
             return None
         if self.shared_utils.overlay_vtep or self.shared_utils.is_wan_router:
-            return self.shared_utils.vtep_loopback_ipv4_pool
+            return self.shared_utils.node_config.vtep_loopback_ipv4_pool
         return None
 
     @remove_cached_property_type
