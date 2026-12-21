@@ -20,7 +20,7 @@ service_routing_protocols_model: multi-agent
 spanning_tree:
   root_super: true
   mode: rstp
-  rstp_priority: 4096
+  rstp_priority: 0
   port_id_allocation_port_channel_range:
     minimum: 401
     maximum: 2002
