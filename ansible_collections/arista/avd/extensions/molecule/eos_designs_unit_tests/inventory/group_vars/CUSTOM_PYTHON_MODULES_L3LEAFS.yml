@@ -16,14 +16,17 @@ l3leaf:
   node_groups:
     - group: CUSTOM_PYTHON_MODULES_L3LEAF1
       bgp_as: 65101
+      # Both peers use allocated management facts, including for dual-primary detection.
+      mlag_dual_primary_detection: true
+      mgmt_interface_settings_profile: mgmt_parent
       nodes:
         - name: custom-python-modules-l3leaf1a
           id: 1
-          mgmt_ip: 192.168.200.101/24
           uplink_switch_interfaces: [Ethernet1]
         - name: custom-python-modules-l3leaf1b
           id: 2
-          mgmt_ip: 192.168.200.102/24
+          mgmt_id: 3
+          mgmt_interface_settings_profile: mgmt_child
           uplink_switch_interfaces: [Ethernet2]
   nodes:
     - name: custom-python-modules-l3leaf2
@@ -61,3 +64,20 @@ core_interfaces:
       nodes: [custom-python-modules-l3leaf1a, RTR-1]
       interfaces: [Ethernet11, Ethernet2]
       include_in_underlay_protocol: false
+
+# Independent family offsets preserve the existing IPv4 addresses while exercising generated IPv6 addresses.
+mgmt_interface_settings_profiles:
+  - profile: mgmt_parent
+    ipv4:
+      subnet: 192.168.200.0/24
+      ip_offset: 100
+    ipv6:
+      subnet: 2001:db8:400::/64
+      ip_offset: 64
+      gateway: 2001:db8:400::1
+  - profile: mgmt_child
+    parent_profile: mgmt_parent
+    ipv4:
+      ip_offset: 99
+    ipv6:
+      ip_offset: 0

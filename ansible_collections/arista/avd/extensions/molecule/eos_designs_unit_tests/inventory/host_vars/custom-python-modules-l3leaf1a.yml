@@ -1,4 +1,5 @@
 ---
+# NTP source addresses use both families of allocated management facts from the existing custom MLAG topology.
 ntp_settings:
   server_vrf: use_mgmt_interface_vrf
   servers:

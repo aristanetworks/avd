@@ -1,8 +1,11 @@
-# Minimum config to test mgmt_ip: dhcp feature.
+---
+# Explicit dynamic management addressing overrides the subnet without an ID; learned-default-route acceptance is preserved.
 type: l2leaf
 mgmt_interface_settings:
   vrf: MGMT
-  description: "Management Interface - DHCP"
+  description: Management Interface - DHCP
+  ipv4:
+    subnet: 10.64.0.0/24
 avd_design_future:
   accept_dhcp_default_route_for_mgmt_ip_dhcp: true
 l2leaf:
@@ -10,5 +13,4 @@ l2leaf:
   nodes:
     - name: mgmt-interface-dhcp
       mgmt_ip: dhcp
-      mgmt_gateway: 10.1.1.1 # Suppressed mgmt_gateway with avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true and mgmt_ip: dhcp
-      id: 201
+      mgmt_gateway: 10.1.1.1

@@ -1,8 +1,8 @@
 ---
+# A custom provider can supply both management addresses without a subnet or node ID.
 type: l2leaf
 custom_mgmt_ip: 10.64.2.11/24
 custom_ipv6_mgmt_ip: 2001:db8:600::11/64
-# Custom management address providers do not need a subnet or node ID.
 custom_node_type_keys:
   - key: l2leaf
     type: l2leaf

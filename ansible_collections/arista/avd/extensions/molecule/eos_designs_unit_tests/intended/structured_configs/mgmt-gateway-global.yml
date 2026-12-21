@@ -18,7 +18,7 @@ management_interfaces:
   ip_address: 10.64.0.10/24
   ipv6_enable: true
   ipv6_addresses:
-  - 2001:db8:64::10/64
+  - 2001:db8:64::a/64
   type: oob
   gateway: 10.64.0.1
   ipv6_gateway: 2001:db8:64::1

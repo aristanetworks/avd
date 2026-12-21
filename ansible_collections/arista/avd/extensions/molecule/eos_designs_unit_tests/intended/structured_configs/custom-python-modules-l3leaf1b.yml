@@ -40,6 +40,10 @@ ip_igmp_snooping:
   globally_enabled: true
 ip_routing: true
 ip_virtual_router_mac_address: 00:dc:00:00:00:0a
+ipv6_static_routes:
+- vrf: MGMT
+  prefix: ::/0
+  next_hop: 2001:db8:400::1
 loopback_interfaces:
 - name: Loopback0
   description: TEST_CUSTOM_PREFIX_EVPN_Overlay_Peering_L3LEAF
@@ -55,8 +59,12 @@ management_interfaces:
   shutdown: false
   vrf: MGMT
   ip_address: 192.168.200.102/24
+  ipv6_enable: true
+  ipv6_addresses:
+  - 2001:db8:400::3/64
   type: oob
   gateway: 192.168.200.1
+  ipv6_gateway: 2001:db8:400::1
 metadata:
   is_deployed: true
   platform: vEOS-LAB
@@ -65,6 +73,10 @@ mlag_configuration:
   domain_id: CUSTOM_PYTHON_MODULES_L3LEAF1
   local_interface: Vlan4094
   peer_address: 10.255.252.10
+  peer_address_heartbeat:
+    peer_ip: 192.168.200.101
+    vrf: MGMT
+  dual_primary_detection_delay: 5
   peer_link: Port-Channel3
   reload_delay_mlag: '300'
   reload_delay_non_mlag: '330'
@@ -292,6 +304,7 @@ vlans:
 vrfs:
 - name: MGMT
   ip_routing: false
+  ipv6_routing: false
 - name: TEST_VRF
   ip_routing: true
   metadata:
