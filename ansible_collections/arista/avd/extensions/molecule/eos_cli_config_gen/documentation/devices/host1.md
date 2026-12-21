@@ -13475,54 +13475,60 @@ ip access-list acl_aaa_short
 
 ##### ipv6_test1
 
-| Sequence | Action |
-| -------- | ------ |
-| 5 | deny 2001:db8:1000::/64 |
-| 10 | permit 2001:db8::/32 |
+| Sequence | Action | Source | Remark | VLAN/Mask | Inner VLAN/Mask | Log | Mirror Session |
+| -------- | ------ | ------ | ------ | ---- | ---------- | --- | -------------- |
+
+##### ipv6_test2
 
 ##### TEST4
 
-| Sequence | Action |
-| -------- | ------ |
-| 5 | deny fe80::/64 |
-| 10 | permit fe90::/64 |
+| Sequence | Action | Source | Remark | VLAN/Mask | Inner VLAN/Mask | Log | Mirror Session |
+| -------- | ------ | ------ | ------ | ---- | ---------- | --- | -------------- |
+| 5 | deny | any | Restrict IPv6 management access | - | - | - | - |
+| 10 | permit | 2001:db8::1 | - | 10 0x001 | - | - | mirror1 |
+| 20 | permit | 2001:db8::/64 | - | - | 20 0x002 | True | - |
+| 30 | deny | any | - | 10 0x001 | 20 0x002 | True | mirror1 |
 
 ##### TEST5
 
 ACL has counting mode `counters per-entry` enabled!
 
-| Sequence | Action |
-| -------- | ------ |
-| 5 | permit 2001:db8::/64 |
-| 10 | deny 2001:db8::/32 |
+| Sequence | Action | Source | Remark | VLAN/Mask | Inner VLAN/Mask | Log | Mirror Session |
+| -------- | ------ | ------ | ------ | ---- | ---------- | --- | -------------- |
+| - | - | - | Entries without explicit sequence numbers | - | - | - | - |
+| - | deny | fe80::/64 | - | - | - | False | - |
+| - | permit | any | - | - | - | - | - |
 
 ##### TEST6
 
-| Sequence | Action |
-| -------- | ------ |
-| 5 | deny 2001:db8:1000::/64 |
-| 10 | permit 2001:db8::/32 |
+| Sequence | Action | Source | Remark | VLAN/Mask | Inner VLAN/Mask | Log | Mirror Session |
+| -------- | ------ | ------ | ------ | ---- | ---------- | --- | -------------- |
+| 5 | permit | - | - | - | - | - | - |
+| 10 | - | 2001:db8::1 | - | - | - | - | - |
+| 15 | permit | 2001:db8::1 | - | 10 | 20 | - | - |
 
 #### IPv6 Standard Access-lists Device Configuration
 
 ```eos
 !
 ipv6 access-list standard TEST4
-   5 deny fe80::/64
-   10 permit fe90::/64
+   5 remark Restrict IPv6 management access
+   10 permit vlan 10 0x001 host 2001:db8::1 mirror session mirror1
+   20 permit vlan inner 20 0x002 2001:db8::/64 log
+   30 deny vlan 10 0x001 inner 20 0x002 any mirror session mirror1 log
 !
 ipv6 access-list standard TEST5
    counters per-entry
-   5 permit 2001:db8::/64
-   10 deny 2001:db8::/32
+   remark Entries without explicit sequence numbers
+   deny fe80::/64
+   permit any
 !
 ipv6 access-list standard TEST6
-   5 deny 2001:db8:1000::/64
-   10 permit 2001:db8::/32
+   15 permit host 2001:db8::1
 !
 ipv6 access-list standard ipv6_test1
-   5 deny 2001:db8:1000::/64
-   10 permit 2001:db8::/32
+!
+ipv6 access-list standard ipv6_test2
 ```
 
 ### IPv6 Extended Access-lists
@@ -14983,15 +14989,17 @@ License is installed.
 
 FIPS restrictions enabled.
 
+Receiving EAPoL frames addressed to the physical interface MAC address is enabled globally.
+
 #### MACsec Profiles Summary
 
 ##### Profile A1
 
 ###### Settings
 
-| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window |
-| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ |
-| aes128-gcm | 100 | 30 | True | allow | - | - |
+| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window | EAPoL RX Physical Only | EAPoL TX Destination MAC |
+| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ | ---------------------- | ------------------------ |
+| aes128-gcm | 100 | 30 | True | allow | - | - | True | 001c.7300.0001 |
 
 ###### Keys
 
@@ -15011,9 +15019,9 @@ FIPS restrictions enabled.
 
 ###### Settings
 
-| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window |
-| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ |
-| - | - | - | - | allow active-sak | True | - |
+| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window | EAPoL RX Physical Only | EAPoL TX Destination MAC |
+| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ | ---------------------- | ------------------------ |
+| - | - | - | - | allow active-sak | True | - | - | - |
 
 ###### Keys
 
@@ -15025,9 +15033,9 @@ FIPS restrictions enabled.
 
 ###### Settings
 
-| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window |
-| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ |
-| aes256-gcm-xpn | - | - | - | drop | - | 20000 |
+| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window | EAPoL RX Physical Only | EAPoL TX Destination MAC |
+| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ | ---------------------- | ------------------------ |
+| aes256-gcm-xpn | - | - | - | drop | - | 20000 | False | 001c.7300.0003 |
 
 ###### Keys
 
@@ -15035,13 +15043,21 @@ FIPS restrictions enabled.
 | ------ | -------- |
 | ab | False |
 
+##### Profile A4
+
+###### Settings
+
+| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window | EAPoL RX Physical Only | EAPoL TX Destination MAC |
+| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ | ---------------------- | ------------------------ |
+| - | - | - | - | - | - | - | True | - |
+
 ##### Profile Connection_with_key_type_0
 
 ###### Settings
 
-| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window |
-| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ |
-| - | - | - | - | - | - | - |
+| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window | EAPoL RX Physical Only | EAPoL TX Destination MAC |
+| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ | ---------------------- | ------------------------ |
+| - | - | - | - | - | - | - | - | - |
 
 ###### Keys
 
@@ -15053,9 +15069,9 @@ FIPS restrictions enabled.
 
 ###### Settings
 
-| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window |
-| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ |
-| - | - | - | - | - | - | - |
+| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window | EAPoL RX Physical Only | EAPoL TX Destination MAC |
+| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ | ---------------------- | ------------------------ |
+| - | - | - | - | - | - | - | - | - |
 
 ###### Keys
 
@@ -15067,9 +15083,9 @@ FIPS restrictions enabled.
 
 ###### Settings
 
-| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window |
-| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ |
-| - | - | - | - | - | - | - |
+| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window | EAPoL RX Physical Only | EAPoL TX Destination MAC |
+| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ | ---------------------- | ------------------------ |
+| - | - | - | - | - | - | - | - | - |
 
 ###### Keys
 
@@ -15080,6 +15096,8 @@ FIPS restrictions enabled.
 ### MACsec Device Configuration
 
 ```eos
+!
+eapol mac destination rx physical
 !
 mac security
    license license1 123456
@@ -15095,6 +15113,8 @@ mac security
       sci
       l2-protocol lldp bypass unauthorized
       l2-protocol ethernet-flow-control bypass
+      eapol mac destination rx physical only
+      eapol mac destination tx 001c.7300.0001
    !
    profile A2
       key 1234b 7 <removed>
@@ -15106,6 +15126,10 @@ mac security
       key ab 7 <removed>
       traffic unprotected drop
       replay protection window 20000
+      eapol mac destination tx 001c.7300.0003
+   !
+   profile A4
+      eapol mac destination rx physical only
    !
    profile Connection_with_key_type_0
       key 11 0 <removed>
