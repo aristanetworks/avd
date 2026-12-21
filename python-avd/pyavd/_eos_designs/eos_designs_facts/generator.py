@@ -110,7 +110,7 @@ class EosDesignsFactsGeneratorProtocol(
         """
         if "evpn" not in self.shared_utils.overlay_address_families:
             return None
-        if self.inputs.evpn_multicast and self.shared_utils.vtep:
+        if self.inputs.evpn_multicast and self.shared_utils.overlay_vtep:
             if not (self.shared_utils.underlay_multicast_pim_sm_enabled and self.shared_utils.igmp_snooping_enabled):
                 msg = (
                     "'evpn_multicast: True' is only supported in combination with and 'igmp_snooping_enabled : true' "
@@ -191,7 +191,7 @@ class EosDesignsFactsGeneratorProtocol(
             return None
         if self.shared_utils.node_config.vtep_loopback == "Loopback0":
             return None
-        if self.shared_utils.overlay_vtep and self.shared_utils.is_wan_router:
+        if self.shared_utils.overlay_vtep or self.shared_utils.is_wan_router:
             return self.shared_utils.vtep_loopback_ipv4_pool
         return None
 

@@ -165,7 +165,7 @@ class Dot1xMixin(Protocol):
         if not dhcp_profiling.enabled:
             return
 
-        if self.shared_utils.vtep:
+        if self.shared_utils.overlay_vtep or self.shared_utils.is_wan_router:
             msg = "'dot1x_settings.device_profiling.dhcp' is not supported on VTEP devices."
             raise AristaAvdInvalidInputsError(msg)
 
