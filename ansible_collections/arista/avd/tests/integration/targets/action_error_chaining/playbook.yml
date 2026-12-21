@@ -14,7 +14,6 @@
         - converted
         - converted_generic
         - converted_deprecation
-        - template
         - empty
       loop_control:
         loop_var: probe_case
