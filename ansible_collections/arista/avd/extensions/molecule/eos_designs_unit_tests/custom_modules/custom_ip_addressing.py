@@ -7,6 +7,18 @@ from pyavd.api.ip_addressing import AvdIpAddressing
 
 
 class CustomAvdIpAddressing(AvdIpAddressing):
+    def mgmt_ip(self) -> str | None:
+        """Use the custom management IPv4 address when supplied, otherwise keep the built-in resolution."""
+        if (mgmt_ip := self._hostvars.get("custom_mgmt_ip")) is not None:
+            return mgmt_ip
+        return super().mgmt_ip()
+
+    def ipv6_mgmt_ip(self) -> str | None:
+        """Use the custom management IPv6 address when supplied, otherwise keep the built-in resolution."""
+        if (ipv6_mgmt_ip := self._hostvars.get("custom_ipv6_mgmt_ip")) is not None:
+            return ipv6_mgmt_ip
+        return super().ipv6_mgmt_ip()
+
     @cached_property
     def _custom_ip_offset_10(self) -> int:
         return int(self._hostvars.get("ip_offset_10", 0))
