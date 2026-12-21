@@ -1,0 +1,10 @@
+---
+fabric_name: FABRIC_MGMT_SUBNET_WRONG_FAMILY
+type: l2leaf
+mgmt_interface_settings:
+  ipv4:
+    subnet: 2001:db8::/64
+l2leaf:
+  nodes:
+    - name: mgmt-subnet-wrong-family
+      id: 1

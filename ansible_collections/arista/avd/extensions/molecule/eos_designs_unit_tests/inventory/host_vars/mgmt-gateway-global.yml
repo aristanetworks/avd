@@ -1,0 +1,27 @@
+---
+# Gateway routes use allocated addresses; host bits are normalized and null clears inherited offsets to zero for both families.
+type: l2leaf
+mgmt_interface_settings:
+  ipv4:
+    gateway: 10.64.0.1
+    ip_offset: 20
+  ipv6:
+    gateway: 2001:db8:64::1
+    ip_offset: 16
+mgmt_destination_networks:
+  - 10.0.0.0/8
+ipv6_mgmt_destination_networks:
+  - 2001:db8:100::/64
+devices:
+  - name: mgmt-gateway-global
+    type: l2leaf
+    mgmt_id: 10
+    mgmt_interface_settings_profile: normalized
+mgmt_interface_settings_profiles:
+  - profile: normalized
+    ipv4:
+      subnet: 10.64.0.200/24
+      ip_offset: null
+    ipv6:
+      subnet: 2001:db8:64::abcd/64
+      ip_offset: null

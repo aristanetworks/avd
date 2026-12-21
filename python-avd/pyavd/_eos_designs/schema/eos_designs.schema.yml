@@ -4717,6 +4717,11 @@ keys:
       IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
 
       '
+    deprecation:
+      warning: true
+      removed: false
+      new_key: mgmt_interface_settings.ipv6.gateway
+      remove_in_version: 7.0.0
   ipv6_prefix_list_catalog:
     type: list
     primary_key: name
@@ -5157,6 +5162,11 @@ keys:
       DHCP and to accept the default route from DHCP.
 
       '
+    deprecation:
+      warning: true
+      removed: false
+      new_key: mgmt_interface_settings.ipv4.gateway
+      remove_in_version: 7.0.0
   mgmt_interface:
     documentation_options:
       table: management-interface-settings
@@ -5185,6 +5195,8 @@ keys:
     documentation_options:
       table: management-interface-settings
     description: 'Out-of-Band (OOB) management interface settings.
+
+      Static management addresses must differ from their effective gateways.
 
       These settings override the corresponding global variables where applicable.'
     type: dict
@@ -5245,13 +5257,52 @@ keys:
       ipv4:
         type: dict
         keys:
+          gateway:
+            type: str
+            format: ipv4
+            description: 'OOB management IPv4 gateway used as next-hop for the default
+              route or routes in `mgmt_destination_networks`.
+
+              The node-level `mgmt_gateway` takes precedence.
+
+              Ignored when using DHCP and accepting its learned default route.'
+          subnet:
+            type: str
+            format: ipv4_cidr
+            description: 'IPv4 subnet used to calculate the OOB management address
+              when node `mgmt_ip` is unset.
+
+              Selects offset `mgmt_id - 1 + ip_offset` from the first usable address;
+              `mgmt_id` defaults to the resolved node `id`.
+
+              The result must fit in the usable range and retains the subnet prefix
+              length. Host bits are ignored.
+
+              Network and broadcast addresses are excluded except for `/31` and `/32`.
+
+              Explicit `mgmt_ip` (including `dhcp`) and applicable ACT overrides take
+              precedence; `default_dhcp` is only a fallback.
+
+              Gateways are not inferred or skipped; duplicate addresses across devices
+              are not checked.'
+          ip_offset:
+            type: int
+            min: 0
+            default: 0
+            description: 'Additional IPv4 address offset when calculating the OOB
+              management address from `subnet`.
+
+              For example, management ID 1 and offset 10 select 10.64.0.11/24 from
+              10.64.0.0/24.'
           default_dhcp:
             type: bool
             default: false
             description: 'Use DHCP (Dynamic Host Configuration Protocol) for IPv4
-              management addressing when the node''s `mgmt_ip` is unset.
+              management addressing when neither node `mgmt_ip` nor the resolved IPv4
+              `subnet` is set.
 
-              An explicit node `mgmt_ip`, including `dhcp`, takes precedence.'
+              An explicit node `mgmt_ip`, including `dhcp`, or a subnet-derived address
+              takes precedence.'
           dhcp_accept_default_route:
             type: bool
             default: true
@@ -5262,18 +5313,58 @@ keys:
 
               That requirement does not apply when DHCP is enabled through `default_dhcp`.
 
-              When default-route acceptance is enabled, `mgmt_gateway` and `mgmt_destination_networks`
+              When default-route acceptance is enabled, `gateway` and `mgmt_destination_networks`
               are ignored.'
       ipv6:
         type: dict
         keys:
+          gateway:
+            type: str
+            format: ipv6
+            description: 'OOB management IPv6 gateway used as next-hop for the default
+              route or routes in `ipv6_mgmt_destination_networks`.
+
+              The node-level `ipv6_mgmt_gateway` takes precedence.
+
+              Ignored when using SLAAC and accepting its learned default route.'
+          subnet:
+            type: str
+            format: ipv6_cidr
+            description: 'IPv6 subnet used to calculate the OOB management address
+              when node `ipv6_mgmt_ip` is unset.
+
+              Selects offset `mgmt_id - 1 + ip_offset` from the first usable address;
+              `mgmt_id` defaults to the resolved node `id`.
+
+              The result must fit in the usable range and retains the subnet prefix
+              length. Host bits are ignored.
+
+              Subnet-router anycast is excluded except for `/127` and `/128`; the
+              final address is usable.
+
+              Explicit `ipv6_mgmt_ip` (including `auto-config`) takes precedence;
+              `default_auto_config` is only a fallback.
+
+              Gateways are not inferred or skipped; duplicate addresses across devices
+              are not checked.'
+          ip_offset:
+            type: int
+            min: 0
+            default: 0
+            description: 'Additional IPv6 address offset when calculating the OOB
+              management address from `subnet`.
+
+              For example, management ID 1 and offset 16 select 2001:db8::11/64 from
+              2001:db8::/64.'
           default_auto_config:
             type: bool
             default: false
             description: 'Use SLAAC (Stateless Address Autoconfiguration) for IPv6
-              management addressing when the node''s `ipv6_mgmt_ip` is unset.
+              management addressing when neither node `ipv6_mgmt_ip` nor the resolved
+              IPv6 `subnet` is set.
 
-              An explicit node `ipv6_mgmt_ip`, including `auto-config`, takes precedence.'
+              An explicit node `ipv6_mgmt_ip`, including `auto-config`, or a subnet-derived
+              address takes precedence.'
           auto_config_accept_default_route:
             type: bool
             default: true
@@ -5287,7 +5378,7 @@ keys:
               That requirement does not apply when IPv6 autoconfiguration (SLAAC)
               is enabled through `default_auto_config`.
 
-              When default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks`
+              When default-route acceptance is enabled, `gateway` and `ipv6_mgmt_destination_networks`
               are ignored.'
       structured_config:
         type: dict
@@ -14100,12 +14191,27 @@ $defs:
               interface is configured for DHCP and to accept the default route from
               DHCP.'
             type: str
+          mgmt_id:
+            documentation_options:
+              table: node-type-common-configuration
+            type: int
+            min: 1
+            description: 'ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet`
+              and `mgmt_interface_settings.ipv6.subnet`.
+
+              Defaults to the resolved node `id` when unset.
+
+              Only affects management addressing; the node ID and other addressing
+              calculations are unchanged.
+
+              Changing the management ID, subnet, or offset can change the calculated
+              address.'
           mgmt_gateway:
             documentation_options:
               table: node-type-common-configuration
             type: str
             description: 'This key sets the management gateway for the device. It
-              takes precedence over the global `mgmt_gateway`.
+              takes precedence over `mgmt_interface_settings.ipv4.gateway`.
 
               This setting is ignored when the OOB management interface is configured
               for DHCP and to accept the default route from DHCP.'
@@ -14130,7 +14236,7 @@ $defs:
               table: node-type-common-configuration
             type: str
             description: 'This key sets the ipv6 management gateway for the device.
-              It takes precedence over the global `ipv6_mgmt_gateway`.
+              It takes precedence over `mgmt_interface_settings.ipv6.gateway`.
 
               This setting is ignored when the OOB management interface is configured
               for IPv6 autoconfiguration (SLAAC) and to accept the default route from

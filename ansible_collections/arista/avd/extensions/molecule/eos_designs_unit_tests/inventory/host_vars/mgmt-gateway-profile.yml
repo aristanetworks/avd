@@ -1,0 +1,36 @@
+---
+# Device profiles inherit the management-profile selector; gateway/subnet inheritance and an explicit zero offset are resolved together.
+type: l2leaf
+mgmt_interface_settings:
+  ipv4:
+    gateway: 10.64.0.1
+  ipv6:
+    gateway: 2001:db8:64::1
+mgmt_interface_settings_profiles:
+  - profile: parent
+    ipv4:
+      gateway: 10.64.0.2
+      subnet: 10.64.0.0/24
+      ip_offset: 20
+    ipv6:
+      gateway: 2001:db8:64::2
+      subnet: 2001:db8:64::/64
+      ip_offset: 32
+  - profile: child
+    parent_profile: parent
+    ipv6:
+      gateway: 2001:db8:64::3
+    ipv4:
+      ip_offset: 0
+devices:
+  - name: mgmt-gateway-profile
+    type: l2leaf
+    profile: child
+    id: 4
+    mgmt_id: 10
+device_profiles:
+  - name: parent
+    mgmt_interface_settings_profile: parent
+  - name: child
+    parent_profile: parent
+    mgmt_interface_settings_profile: child

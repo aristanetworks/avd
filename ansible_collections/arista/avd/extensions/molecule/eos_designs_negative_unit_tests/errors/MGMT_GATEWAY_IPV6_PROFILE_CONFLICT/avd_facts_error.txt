@@ -1,0 +1,1 @@
+pyavd._errors.AvdHostDeprecationWarning: The input data model 'ipv6_mgmt_gateway' is deprecated and cannot be used in conjunction with the new data model 'mgmt_interface_settings.ipv6.gateway' which is set via the profile 'child' for host 'mgmt-gateway-ipv6-profile-conflict'.

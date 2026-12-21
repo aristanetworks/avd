@@ -20,7 +20,7 @@ class ManagementInterfaceMixin(Protocol):
     """
 
     def _update_ipv4_config(self: AvdStructuredConfigBaseProtocol, interface_settings: EosCliConfigGen.ManagementInterfacesItem) -> None:
-        mgmt_ip = self.shared_utils.oob_mgmt_ip
+        mgmt_ip = self.facts.mgmt_ip
         if not mgmt_ip:
             return
 
@@ -30,10 +30,11 @@ class ManagementInterfaceMixin(Protocol):
             return
 
         # For static IP, set gateway (metadata field, actual routing done via static_routes)
-        interface_settings.gateway = self.shared_utils.oob_mgmt_gateway
+        interface_settings.gateway = self.structured_config_utils.oob_mgmt_gateway
+        self.structured_config_utils.validate_mgmt_ip_and_gateway(mgmt_ip, interface_settings.gateway, 4)
 
     def _update_ipv6_config(self: AvdStructuredConfigBaseProtocol, interface_settings: EosCliConfigGen.ManagementInterfacesItem) -> None:
-        ipv6_mgmt_ip = self.shared_utils.ipv6_mgmt_ip
+        ipv6_mgmt_ip = self.facts.ipv6_mgmt_ip
 
         if not ipv6_mgmt_ip:
             return
@@ -49,6 +50,7 @@ class ManagementInterfaceMixin(Protocol):
             interface_settings.ipv6_addresses.append(ipv6_mgmt_ip)
 
         interface_settings.ipv6_gateway = self.shared_utils.ipv6_mgmt_gateway
+        self.structured_config_utils.validate_mgmt_ip_and_gateway(ipv6_mgmt_ip, interface_settings.ipv6_gateway, 6)
 
     @structured_config_contributor
     def management_interfaces(self: AvdStructuredConfigBaseProtocol) -> None:
@@ -60,7 +62,7 @@ class ManagementInterfaceMixin(Protocol):
                 mgmt_settings.structured_config, list_merge=self.custom_structured_configs.list_merge_strategy
             )
 
-        if self.shared_utils.mgmt_ip or self.shared_utils.ipv6_mgmt_ip:
+        if self.facts.mgmt_ip or self.facts.ipv6_mgmt_ip:
             self.structured_config_utils.set_once_oob_mgmt_vrf()
 
             interface_settings = EosCliConfigGen.ManagementInterfacesItem(

@@ -1,0 +1,10 @@
+---
+fabric_name: FABRIC_MGMT_SUBNET_V6_OVERFLOW
+type: l2leaf
+mgmt_interface_settings:
+  ipv6:
+    subnet: 2001:db8::/126
+l2leaf:
+  nodes:
+    - name: mgmt-subnet-v6-overflow
+      id: 4

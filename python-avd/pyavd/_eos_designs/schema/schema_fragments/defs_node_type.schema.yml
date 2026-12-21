@@ -79,13 +79,23 @@ $defs:
               Node management interface IPv4 address/Mask or 'dhcp'.
               Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
             type: str
+          mgmt_id:
+            documentation_options:
+              table: node-type-common-configuration
+            type: int
+            min: 1
+            description: |-
+              ID used to calculate OOB management addresses from `mgmt_interface_settings.ipv4.subnet` and `mgmt_interface_settings.ipv6.subnet`.
+              Defaults to the resolved node `id` when unset.
+              Only affects management addressing; the node ID and other addressing calculations are unchanged.
+              Changing the management ID, subnet, or offset can change the calculated address.
           # TODO 7.0: Move mgmt_gateway to metadata
           mgmt_gateway:
             documentation_options:
               table: node-type-common-configuration
             type: str
             description: |-
-              This key sets the management gateway for the device. It takes precedence over the global `mgmt_gateway`.
+              This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.
               This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
           ipv6_mgmt_ip:
             documentation_options:
@@ -102,7 +112,7 @@ $defs:
               table: node-type-common-configuration
             type: str
             description: |-
-              This key sets the ipv6 management gateway for the device. It takes precedence over the global `ipv6_mgmt_gateway`.
+              This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.
               This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
           mgmt_interface:
             documentation_options:

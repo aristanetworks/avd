@@ -1,0 +1,11 @@
+---
+fabric_name: FABRIC_MGMT_SUBNET_OVERFLOW
+type: l2leaf
+mgmt_interface_settings:
+  ipv4:
+    subnet: 10.64.0.0/24
+    ip_offset: 10
+l2leaf:
+  nodes:
+    - name: mgmt-subnet-overflow
+      id: 245

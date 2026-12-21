@@ -1,10 +1,12 @@
 ---
-# Test for mgmt_interface_settings
+# Management settings and custom config apply to an allocated address; default mgmt_id 2 overrides node id 1.
 type: l2leaf
 l2leaf:
   nodes:
     - name: mgmt-interface-settings-1
-      mgmt_ip: 192.168.0.2/24
+      id: 1
+  defaults:
+    mgmt_id: 2
 mgmt_interface_settings:
   description: description from mgmt_interface_settings
   vrf: vrf_from_mgmt_interface_settings
@@ -15,8 +17,9 @@ mgmt_interface_settings:
     transmit: false
     receive: false
     ztp_vlan: 111
-  # Custom config augments the interface and overrides the generated LLDP transmit setting.
   structured_config:
     mtu: 1600
     lldp:
       transmit: true
+  ipv4:
+    subnet: 192.168.0.0/24

@@ -47,6 +47,8 @@
 | DIGITAL_TWIN | l2leaf | digital-twin-hardware-identity-tests-cloudeos | 192.168.10.12/32 | CloudEOS | Provisioned | PROD-CLOUDEOS-SERIAL |
 | DIGITAL_TWIN | l2leaf | digital-twin-hardware-identity-tests-third-party | 192.168.10.13/32 | hardware-identity-third-party | Provisioned | PROD-THIRD-PARTY-SERIAL |
 | DIGITAL_TWIN | l2leaf | digital-twin-hardware-identity-tests-veos | 192.168.10.11/32 | - | Provisioned | PROD-VEOS-SERIAL |
+| DIGITAL_TWIN | l2leaf | digital-twin-mgmt-subnet | 10.64.10.3/24 | - | Provisioned | - |
+| DIGITAL_TWIN | l2leaf | digital-twin-profile-gateway | 10.64.0.10/24 | vEOS-lab | Provisioned | - |
 | DIGITAL_TWIN | l2leaf | digital-twin-veos-no-mgmt | - | - | Provisioned | - |
 | DIGITAL_TWIN | l3leaf | digital.twin.ethernet.ports.2 | 192.169.3.2/32 | - | Provisioned | - |
 

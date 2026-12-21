@@ -1,8 +1,11 @@
-# Minimum config to test mgmt_ip: dhcp feature.
+---
+# IPv4 DHCP retains its configured gateway when acceptance is disabled; IPv6 is allocated independently.
 type: l2leaf
 mgmt_interface_settings:
   vrf: MGMT
-  description: "Management Interface - DHCP"
+  description: Management Interface - DHCP
+  ipv6:
+    subnet: 2001:db8:64::/64
 avd_design_future:
   accept_dhcp_default_route_for_mgmt_ip_dhcp: false
 l2leaf:
