@@ -142,7 +142,7 @@ class MgmtMixin(Protocol):
 
         In ACT Digital Twin mode, `digital_twin.mgmt_gateway` takes precedence over the regular management gateway.
         """
-        regular_mgmt_gateway = default(self.node_config.mgmt_gateway, self.inputs.mgmt_gateway)
+        regular_mgmt_gateway = default(self.node_config.mgmt_gateway, self.mgmt_interface_settings.ipv4.gateway, self.inputs.mgmt_gateway)
 
         if self.is_act_digital_twin and self.mgmt_ip is not None:
             return default(self.node_config.digital_twin.mgmt_gateway, regular_mgmt_gateway)
@@ -151,7 +151,7 @@ class MgmtMixin(Protocol):
 
     @cached_property
     def ipv6_mgmt_gateway(self: SharedUtilsProtocol) -> str | None:
-        return default(self.node_config.ipv6_mgmt_gateway, self.inputs.ipv6_mgmt_gateway)
+        return default(self.node_config.ipv6_mgmt_gateway, self.mgmt_interface_settings.ipv6.gateway, self.inputs.ipv6_mgmt_gateway)
 
     @cached_property
     def default_mgmt_method(self: SharedUtilsProtocol) -> str | None:

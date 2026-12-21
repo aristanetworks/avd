@@ -7,6 +7,7 @@ from functools import cached_property
 from typing import TYPE_CHECKING, Protocol
 
 from pyavd._errors import AristaAvdHostInvalidInputsError, AvdHostDeprecationWarning
+from pyavd._utils.get import get_v2
 from pyavd._utils.profiles import resolve_profile
 
 if TYPE_CHECKING:
@@ -68,8 +69,10 @@ class ProfiledDataMixin(Protocol):
             ("mgmt_interface_description", "description"),
             ("mgmt_interface_vrf", "vrf"),
             ("mgmt_vrf_routing", "vrf_routing"),
+            ("mgmt_gateway", "ipv4.gateway"),
+            ("ipv6_mgmt_gateway", "ipv6.gateway"),
         ):
-            if self.inputs._get(legacy_key) is not None and settings._get(settings_key) is not None:
+            if self.inputs._get(legacy_key) is not None and get_v2(settings, settings_key) is not None:
                 raise AvdHostDeprecationWarning(
                     key=[legacy_key],
                     new_key=f"mgmt_interface_settings.{settings_key}",

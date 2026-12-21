@@ -1,7 +1,9 @@
 ---
-mgmt_gateway: 192.0.2.1
-ipv6_mgmt_gateway: 2001:db8::1
 mgmt_interface_settings:
+  ipv6:
+    gateway: 2001:db8::1
+  ipv4:
+    gateway: 192.0.2.1
   description: Global OOB management
   vrf: GLOBAL_OOB
   vrf_routing: true
