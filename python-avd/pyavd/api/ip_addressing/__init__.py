@@ -70,7 +70,7 @@ class AvdIpAddressingProtocol(UtilsMixin, AvdFactsProtocol, Protocol):
         try:
             network = IPv4Network(subnet, strict=False) if version == 4 else IPv6Network(subnet, strict=False)
         except (TypeError, ValueError) as error:
-            msg = f"Invalid '{subnet_key}: {subnet}': {error}"
+            msg = f"Invalid '{subnet_key}: {subnet}': Must be a valid IPv{version} subnet with mask."
             raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname) from error
 
         mgmt_id = self._mgmt_id
