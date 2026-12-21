@@ -21842,6 +21842,135 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
     class Ipv6StandardAccessListsItem(AvdModel):
         """Subclass of AvdModel."""
 
+        class EntriesItem(AvdModel):
+            """Subclass of AvdModel."""
+
+            Action: TypeAlias = Literal["permit", "deny"]
+            _fields: ClassVar[dict] = {
+                "source": {"type": str},
+                "vlan_mask": {"type": str},
+                "inner_vlan_mask": {"type": str},
+                "sequence": {"type": int},
+                "action": {"type": str},
+                "remark": {"type": str},
+                "vlan": {"type": int},
+                "inner_vlan": {"type": int},
+                "log": {"type": bool},
+                "mirror_session": {"type": str},
+            }
+            source: str | None
+            """
+            Required for non-remark entries.
+            The value can be:
+            1. A single IPv6 source address.
+            2. An IPv6
+            source prefix, e.g. '2001:db8::/32'.
+            3. 'any' source address.
+            """
+            vlan_mask: str | None
+            """
+            VLAN mask. Range "0x000"-"0xFFF". Required when `vlan` is defined.
+            To ensure that a value like 0x001
+            is treated strictly as a string
+            and not converted to a decimal (like 1), use single or double
+            quotes.
+            """
+            inner_vlan_mask: str | None
+            """
+            Inner VLAN mask. Range 0x000-0xFFF. Required when `inner_vlan` is defined.
+            To ensure that a value
+            like 0x001 is treated strictly as a string
+            and not converted to a decimal (like 1), use single or
+            double quotes.
+            """
+            sequence: int | None
+            """Sequence ID."""
+            action: Action | None
+            """
+            Permit or deny matching packets.
+            Entries without a remark are rendered only when both
+            `action` and
+            `source` are provided.
+            """
+            remark: str | None
+            """
+            Specify a comment. When provided, only `sequence` and `remark`
+            are used; other fields of the entry
+            are ignored.
+            """
+            vlan: int | None
+            """Match packets by VLAN value. Requires `vlan_mask`."""
+            inner_vlan: int | None
+            """Match packets by inner VLAN value. Requires `inner_vlan_mask`."""
+            log: bool | None
+            """Enable logging when a packet matches the ACL rule."""
+            mirror_session: str | None
+            """Mirror session to mirror matches against this rule."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    source: str | UndefinedType | None = Undefined,
+                    vlan_mask: str | UndefinedType | None = Undefined,
+                    inner_vlan_mask: str | UndefinedType | None = Undefined,
+                    sequence: int | UndefinedType | None = Undefined,
+                    action: Action | UndefinedType | None = Undefined,
+                    remark: str | UndefinedType | None = Undefined,
+                    vlan: int | UndefinedType | None = Undefined,
+                    inner_vlan: int | UndefinedType | None = Undefined,
+                    log: bool | UndefinedType | None = Undefined,
+                    mirror_session: str | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    EntriesItem.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        source:
+                           Required for non-remark entries.
+                           The value can be:
+                           1. A single IPv6 source address.
+                           2. An IPv6
+                           source prefix, e.g. '2001:db8::/32'.
+                           3. 'any' source address.
+                        vlan_mask:
+                           VLAN mask. Range "0x000"-"0xFFF". Required when `vlan` is defined.
+                           To ensure that a value like 0x001
+                           is treated strictly as a string
+                           and not converted to a decimal (like 1), use single or double
+                           quotes.
+                        inner_vlan_mask:
+                           Inner VLAN mask. Range 0x000-0xFFF. Required when `inner_vlan` is defined.
+                           To ensure that a value
+                           like 0x001 is treated strictly as a string
+                           and not converted to a decimal (like 1), use single or
+                           double quotes.
+                        sequence: Sequence ID.
+                        action:
+                           Permit or deny matching packets.
+                           Entries without a remark are rendered only when both
+                           `action` and
+                           `source` are provided.
+                        remark:
+                           Specify a comment. When provided, only `sequence` and `remark`
+                           are used; other fields of the entry
+                           are ignored.
+                        vlan: Match packets by VLAN value. Requires `vlan_mask`.
+                        inner_vlan: Match packets by inner VLAN value. Requires `inner_vlan_mask`.
+                        log: Enable logging when a packet matches the ACL rule.
+                        mirror_session: Mirror session to mirror matches against this rule.
+
+                    """
+
+        class Entries(AvdList[EntriesItem]):
+            """Subclass of AvdList with `EntriesItem` items."""
+
+        Entries._item_type = EntriesItem
+
         class SequenceNumbersItem(AvdModel):
             """Subclass of AvdModel."""
 
@@ -21878,10 +22007,17 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
         SequenceNumbers._item_type = SequenceNumbersItem
 
-        _fields: ClassVar[dict] = {"name": {"type": str}, "counters_per_entry": {"type": bool}, "sequence_numbers": {"type": SequenceNumbers}}
+        _fields: ClassVar[dict] = {
+            "name": {"type": str},
+            "counters_per_entry": {"type": bool},
+            "entries": {"type": Entries},
+            "sequence_numbers": {"type": SequenceNumbers},
+        }
         name: str
         """Access-list Name."""
         counters_per_entry: bool | None
+        entries: Entries
+        """Subclass of AvdList with `EntriesItem` items."""
         sequence_numbers: SequenceNumbers
         """Subclass of AvdIndexedList with `SequenceNumbersItem` items. Primary key is `sequence` (`int`)."""
 
@@ -21892,6 +22028,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 *,
                 name: str | UndefinedType = Undefined,
                 counters_per_entry: bool | UndefinedType | None = Undefined,
+                entries: Entries | UndefinedType = Undefined,
                 sequence_numbers: SequenceNumbers | UndefinedType = Undefined,
             ) -> None:
                 """
@@ -21903,6 +22040,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 Args:
                     name: Access-list Name.
                     counters_per_entry: counters_per_entry
+                    entries: Subclass of AvdList with `EntriesItem` items.
                     sequence_numbers: Subclass of AvdIndexedList with `SequenceNumbersItem` items. Primary key is `sequence` (`int`).
 
                 """
@@ -24107,6 +24245,35 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
             Cipher: TypeAlias = Literal["aes128-gcm", "aes128-gcm-xpn", "aes256-gcm", "aes256-gcm-xpn"]
 
+            class EapolMacDestination(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"rx_physical_only": {"type": bool}, "tx": {"type": str}}
+                rx_physical_only: bool | None
+                """
+                Restrict EAPoL reception for this MAC security profile to frames addressed to the physical interface
+                MAC address.
+                """
+                tx: str | None
+                """Destination MAC address for transmitted EAPoL frames."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, rx_physical_only: bool | UndefinedType | None = Undefined, tx: str | UndefinedType | None = Undefined) -> None:
+                        """
+                        EapolMacDestination.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            rx_physical_only:
+                               Restrict EAPoL reception for this MAC security profile to frames addressed to the physical interface
+                               MAC address.
+                            tx: Destination MAC address for transmitted EAPoL frames.
+
+                        """
+
             class ConnectionKeysItem(AvdModel):
                 """Subclass of AvdModel."""
 
@@ -24318,6 +24485,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             _fields: ClassVar[dict] = {
                 "name": {"type": str},
                 "cipher": {"type": str},
+                "eapol_mac_destination": {"type": EapolMacDestination},
                 "connection_keys": {"type": ConnectionKeys},
                 "mka": {"type": Mka},
                 "sci": {"type": bool},
@@ -24328,6 +24496,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             name: str
             """Profile-Name."""
             cipher: Cipher | None
+            eapol_mac_destination: EapolMacDestination
+            """Subclass of AvdModel."""
             connection_keys: ConnectionKeys
             """
             EOS renders up to two connection keys per profile: one primary key and one fallback key.
@@ -24352,6 +24522,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     *,
                     name: str | UndefinedType = Undefined,
                     cipher: Cipher | UndefinedType | None = Undefined,
+                    eapol_mac_destination: EapolMacDestination | UndefinedType = Undefined,
                     connection_keys: ConnectionKeys | UndefinedType = Undefined,
                     mka: Mka | UndefinedType = Undefined,
                     sci: bool | UndefinedType | None = Undefined,
@@ -24368,6 +24539,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     Args:
                         name: Profile-Name.
                         cipher: cipher
+                        eapol_mac_destination: Subclass of AvdModel.
                         connection_keys:
                            EOS renders up to two connection keys per profile: one primary key and one fallback key.
 
@@ -76979,10 +77151,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
             Action: TypeAlias = Literal["permit", "deny"]
             _fields: ClassVar[dict] = {
+                "source": {"type": str},
                 "sequence": {"type": int},
                 "action": {"type": str},
                 "remark": {"type": str},
-                "source": {"type": str},
                 "vlan": {"type": int},
                 "vlan_mask": {"type": str},
                 "inner_vlan": {"type": int},
@@ -76990,23 +77162,32 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 "log": {"type": bool},
                 "mirror_session": {"type": str},
             }
-            sequence: int | None
-            """Sequence ID."""
-            action: Action | None
-            """Action as string."""
-            remark: str | None
-            """Specify a comment. If remark is specified other keys of the entry are ignored."""
             source: str | None
             """
             Required for non-remark entries.
             The value can be:
-            1. A single source address.
-            2. Source address
-            with mask. e.g. '10.0.0.1/8'.
+            1. A single IPv4 source address.
+            2. An IPv4
+            source prefix, e.g. '10.0.0.0/8'.
             3. 'any' source address.
             """
+            sequence: int | None
+            """Sequence ID."""
+            action: Action | None
+            """
+            Permit or deny matching packets.
+            Entries without a remark are rendered only when both
+            `action` and
+            `source` are provided.
+            """
+            remark: str | None
+            """
+            Specify a comment. When provided, only `sequence` and `remark`
+            are used; other fields of the entry
+            are ignored.
+            """
             vlan: int | None
-            """Match packets by VLAN value."""
+            """Match packets by VLAN value. Requires `vlan_mask`."""
             vlan_mask: str | None
             """
             VLAN mask. Range "0x000"-"0xFFF". Required when `vlan` is defined.
@@ -77016,7 +77197,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             quotes.
             """
             inner_vlan: int | None
-            """Match packets by inner VLAN value."""
+            """Match packets by inner VLAN value. Requires `inner_vlan_mask`."""
             inner_vlan_mask: str | None
             """
             Inner VLAN mask. Range 0x000-0xFFF. Required when `inner_vlan` is defined.
@@ -77035,10 +77216,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 def __init__(
                     self,
                     *,
+                    source: str | UndefinedType | None = Undefined,
                     sequence: int | UndefinedType | None = Undefined,
                     action: Action | UndefinedType | None = Undefined,
                     remark: str | UndefinedType | None = Undefined,
-                    source: str | UndefinedType | None = Undefined,
                     vlan: int | UndefinedType | None = Undefined,
                     vlan_mask: str | UndefinedType | None = Undefined,
                     inner_vlan: int | UndefinedType | None = Undefined,
@@ -77053,24 +77234,31 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     Subclass of AvdModel.
 
                     Args:
-                        sequence: Sequence ID.
-                        action: Action as string.
-                        remark: Specify a comment. If remark is specified other keys of the entry are ignored.
                         source:
                            Required for non-remark entries.
                            The value can be:
-                           1. A single source address.
-                           2. Source address
-                           with mask. e.g. '10.0.0.1/8'.
+                           1. A single IPv4 source address.
+                           2. An IPv4
+                           source prefix, e.g. '10.0.0.0/8'.
                            3. 'any' source address.
-                        vlan: Match packets by VLAN value.
+                        sequence: Sequence ID.
+                        action:
+                           Permit or deny matching packets.
+                           Entries without a remark are rendered only when both
+                           `action` and
+                           `source` are provided.
+                        remark:
+                           Specify a comment. When provided, only `sequence` and `remark`
+                           are used; other fields of the entry
+                           are ignored.
+                        vlan: Match packets by VLAN value. Requires `vlan_mask`.
                         vlan_mask:
                            VLAN mask. Range "0x000"-"0xFFF". Required when `vlan` is defined.
                            To ensure that a value like 0x001
                            is treated strictly as a string
                            and not converted to a decimal (like 1), use single or double
                            quotes.
-                        inner_vlan: Match packets by inner VLAN value.
+                        inner_vlan: Match packets by inner VLAN value. Requires `inner_vlan_mask`.
                         inner_vlan_mask:
                            Inner VLAN mask. Range 0x000-0xFFF. Required when `inner_vlan` is defined.
                            To ensure that a value
@@ -84385,6 +84573,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         "dot1x": {"type": Dot1x},
         "dps_interfaces": {"type": DpsInterfaces},
         "dynamic_prefix_lists": {"type": DynamicPrefixLists},
+        "eapol_mac_destination_rx_physical": {"type": bool},
         "enable_password": {"type": EnablePassword},
         "environment_fan_speed": {"type": EnvironmentFanSpeed},
         "eos_cli": {"type": str},
@@ -84730,6 +84919,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
     """Subclass of AvdIndexedList with `DpsInterfacesItem` items. Primary key is `name` (`str`)."""
     dynamic_prefix_lists: DynamicPrefixLists
     """Subclass of AvdIndexedList with `DynamicPrefixListsItem` items. Primary key is `name` (`str`)."""
+    eapol_mac_destination_rx_physical: bool | None
+    """Enable receiving EAPoL frames addressed to the physical interface MAC address."""
     enable_password: EnablePassword
     """Subclass of AvdModel."""
     environment_fan_speed: EnvironmentFanSpeed
@@ -85277,6 +85468,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             dot1x: Dot1x | UndefinedType = Undefined,
             dps_interfaces: DpsInterfaces | UndefinedType = Undefined,
             dynamic_prefix_lists: DynamicPrefixLists | UndefinedType = Undefined,
+            eapol_mac_destination_rx_physical: bool | UndefinedType | None = Undefined,
             enable_password: EnablePassword | UndefinedType = Undefined,
             environment_fan_speed: EnvironmentFanSpeed | UndefinedType = Undefined,
             eos_cli: str | UndefinedType | None = Undefined,
@@ -85576,6 +85768,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 dot1x: Subclass of AvdModel.
                 dps_interfaces: Subclass of AvdIndexedList with `DpsInterfacesItem` items. Primary key is `name` (`str`).
                 dynamic_prefix_lists: Subclass of AvdIndexedList with `DynamicPrefixListsItem` items. Primary key is `name` (`str`).
+                eapol_mac_destination_rx_physical: Enable receiving EAPoL frames addressed to the physical interface MAC address.
                 enable_password: Subclass of AvdModel.
                 environment_fan_speed:
                    Environment fan-speed settings.
