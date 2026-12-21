@@ -8,6 +8,7 @@ keys:
       table: management-interface-settings
     description: |-
       Out-of-Band (OOB) management interface settings.
+      Static management addresses must differ from their effective gateways.
       These settings override the corresponding global variables where applicable.
     type: dict
     keys:
@@ -79,7 +80,7 @@ keys:
               The result must fit in the usable range and retains the subnet prefix length. Host bits are ignored.
               Network and broadcast addresses are excluded except for `/31` and `/32`.
               Explicit `mgmt_ip` (including `dhcp`) and applicable ACT overrides take precedence; `default_dhcp` is only a fallback.
-              Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
+              Gateways are not inferred or skipped; duplicate addresses across devices are not checked.
           ip_offset:
             type: int
             min: 0
@@ -120,7 +121,7 @@ keys:
               The result must fit in the usable range and retains the subnet prefix length. Host bits are ignored.
               Subnet-router anycast is excluded except for `/127` and `/128`; the final address is usable.
               Explicit `ipv6_mgmt_ip` (including `auto-config`) takes precedence; `default_auto_config` is only a fallback.
-              Gateways are not inferred or skipped; addresses are not reserved or checked for collisions.
+              Gateways are not inferred or skipped; duplicate addresses across devices are not checked.
           ip_offset:
             type: int
             min: 0

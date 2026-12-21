@@ -4,7 +4,8 @@
 from __future__ import annotations
 
 from functools import cached_property
-from typing import TYPE_CHECKING, Protocol
+from ipaddress import IPv4Address, IPv4Interface, IPv6Address, IPv6Interface
+from typing import TYPE_CHECKING, Literal, Protocol
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._errors import AristaAvdHostInvalidInputsError, AristaAvdHostMissingVariableError, AristaAvdMissingVariableError
@@ -30,6 +31,27 @@ class UtilsMixin(Protocol):
             return default(self.shared_utils.node_config.digital_twin.mgmt_gateway, regular_mgmt_gateway)
 
         return regular_mgmt_gateway
+
+    def validate_mgmt_ip_and_gateway(self: StructuredConfigUtilsProtocol, mgmt_ip: str | None, gateway: str | None, version: Literal[4, 6]) -> None:
+        """Reject a static OOB management address that matches its effective gateway."""
+        if not mgmt_ip or mgmt_ip in ("dhcp", "auto-config") or gateway is None:
+            return
+
+        try:
+            address = (IPv4Interface(mgmt_ip) if version == 4 else IPv6Interface(mgmt_ip)).ip
+        except (TypeError, ValueError) as error:
+            msg = f"Invalid OOB IPv{version} management address '{mgmt_ip}': Must be a valid IPv{version} address with optional prefix length."
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname) from error
+
+        try:
+            gateway_address = IPv4Address(gateway) if version == 4 else IPv6Address(gateway)
+        except (TypeError, ValueError) as error:
+            msg = f"Invalid OOB IPv{version} management gateway '{gateway}': Must be a valid IPv{version} address."
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname) from error
+
+        if int(address) == int(gateway_address):
+            msg = f"Management IPv{version} address '{mgmt_ip}' conflicts with gateway '{gateway}'."
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
 
     def get_interface_speed(
         self: StructuredConfigUtilsProtocol, configured_speed: EosCliConfigGen.EthernetInterfacesItem.Speed | None

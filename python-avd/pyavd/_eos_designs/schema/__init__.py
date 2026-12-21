@@ -31053,8 +31053,7 @@ class EosDesigns(EosDesignsRootModel):
             Explicit
             `mgmt_ip` (including `dhcp`) and applicable ACT overrides take precedence; `default_dhcp` is only a
             fallback.
-            Gateways are not inferred or skipped; addresses are not reserved or checked for
-            collisions.
+            Gateways are not inferred or skipped; duplicate addresses across devices are not checked.
             """
             ip_offset: int
             """
@@ -31121,8 +31120,7 @@ class EosDesigns(EosDesignsRootModel):
                            Explicit
                            `mgmt_ip` (including `dhcp`) and applicable ACT overrides take precedence; `default_dhcp` is only a
                            fallback.
-                           Gateways are not inferred or skipped; addresses are not reserved or checked for
-                           collisions.
+                           Gateways are not inferred or skipped; duplicate addresses across devices are not checked.
                         ip_offset:
                            Additional IPv4 address offset when calculating the OOB management address from `subnet`.
                            For
@@ -31173,8 +31171,8 @@ class EosDesigns(EosDesignsRootModel):
             usable.
             Explicit `ipv6_mgmt_ip` (including `auto-config`) takes precedence; `default_auto_config` is
             only a fallback.
-            Gateways are not inferred or skipped; addresses are not reserved or checked for
-            collisions.
+            Gateways are not inferred or skipped; duplicate addresses across devices are not
+            checked.
             """
             ip_offset: int
             """
@@ -31241,8 +31239,8 @@ class EosDesigns(EosDesignsRootModel):
                            usable.
                            Explicit `ipv6_mgmt_ip` (including `auto-config`) takes precedence; `default_auto_config` is
                            only a fallback.
-                           Gateways are not inferred or skipped; addresses are not reserved or checked for
-                           collisions.
+                           Gateways are not inferred or skipped; duplicate addresses across devices are not
+                           checked.
                         ip_offset:
                            Additional IPv6 address offset when calculating the OOB management address from `subnet`.
                            For
@@ -31462,8 +31460,7 @@ class EosDesigns(EosDesignsRootModel):
             Explicit
             `mgmt_ip` (including `dhcp`) and applicable ACT overrides take precedence; `default_dhcp` is only a
             fallback.
-            Gateways are not inferred or skipped; addresses are not reserved or checked for
-            collisions.
+            Gateways are not inferred or skipped; duplicate addresses across devices are not checked.
             """
             ip_offset: int
             """
@@ -31530,8 +31527,7 @@ class EosDesigns(EosDesignsRootModel):
                            Explicit
                            `mgmt_ip` (including `dhcp`) and applicable ACT overrides take precedence; `default_dhcp` is only a
                            fallback.
-                           Gateways are not inferred or skipped; addresses are not reserved or checked for
-                           collisions.
+                           Gateways are not inferred or skipped; duplicate addresses across devices are not checked.
                         ip_offset:
                            Additional IPv4 address offset when calculating the OOB management address from `subnet`.
                            For
@@ -31582,8 +31578,8 @@ class EosDesigns(EosDesignsRootModel):
             usable.
             Explicit `ipv6_mgmt_ip` (including `auto-config`) takes precedence; `default_auto_config` is
             only a fallback.
-            Gateways are not inferred or skipped; addresses are not reserved or checked for
-            collisions.
+            Gateways are not inferred or skipped; duplicate addresses across devices are not
+            checked.
             """
             ip_offset: int
             """
@@ -31650,8 +31646,8 @@ class EosDesigns(EosDesignsRootModel):
                            usable.
                            Explicit `ipv6_mgmt_ip` (including `auto-config`) takes precedence; `default_auto_config` is
                            only a fallback.
-                           Gateways are not inferred or skipped; addresses are not reserved or checked for
-                           collisions.
+                           Gateways are not inferred or skipped; duplicate addresses across devices are not
+                           checked.
                         ip_offset:
                            Additional IPv6 address offset when calculating the OOB management address from `subnet`.
                            For
@@ -128045,9 +128041,9 @@ class EosDesigns(EosDesignsRootModel):
     mgmt_interface_settings: MgmtInterfaceSettings
     """
     Out-of-Band (OOB) management interface settings.
-    These settings override the corresponding global
-    variables where applicable.
-
+    Static management addresses must differ from their
+    effective gateways.
+    These settings override the corresponding global variables where applicable.
     Subclass of AvdModel.
     """
     mgmt_interface_settings_profiles: MgmtInterfaceSettingsProfiles
@@ -130330,9 +130326,9 @@ class EosDesigns(EosDesignsRootModel):
                 mgmt_interface_description: Management interface description.
                 mgmt_interface_settings:
                    Out-of-Band (OOB) management interface settings.
-                   These settings override the corresponding global
-                   variables where applicable.
-
+                   Static management addresses must differ from their
+                   effective gateways.
+                   These settings override the corresponding global variables where applicable.
                    Subclass of AvdModel.
                 mgmt_interface_settings_profiles:
                    OOB management interface settings profiles selected with `mgmt_interface_settings_profile`.

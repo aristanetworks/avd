@@ -1,0 +1,11 @@
+---
+# Compare allocated IPv6 addresses numerically, including differently written gateway addresses.
+type: l2leaf
+mgmt_interface_settings:
+  ipv6:
+    subnet: 2001:db8::/64
+    gateway: 2001:0db8:0:0:0:0:0:1
+devices:
+  - name: mgmt-gateway-ipv6-clash
+    type: l2leaf
+    id: 1

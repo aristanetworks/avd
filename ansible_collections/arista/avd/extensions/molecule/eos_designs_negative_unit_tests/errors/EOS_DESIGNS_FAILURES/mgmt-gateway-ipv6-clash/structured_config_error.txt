@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdHostInvalidInputsError: Management IPv6 address '2001:db8::1/64' conflicts with gateway '2001:0db8:0:0:0:0:0:1' for host 'mgmt-gateway-ipv6-clash'.

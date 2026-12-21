@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdHostInvalidInputsError: Management IPv4 address '10.64.0.1/24' conflicts with gateway '10.64.0.1' for host 'mgmt-gateway-ipv4-clash'.

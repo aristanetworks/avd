@@ -1,0 +1,10 @@
+---
+# Explicit addresses are checked even when no subnet allocation is requested.
+type: l2leaf
+mgmt_interface_settings:
+  ipv4:
+    gateway: 10.64.0.1
+devices:
+  - name: mgmt-gateway-ipv4-clash
+    type: l2leaf
+    mgmt_ip: 10.64.0.1/24
