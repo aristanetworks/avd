@@ -30,13 +30,14 @@ l2leaf:
     mlag_interfaces: [Ethernet3-4]
     uplink_interfaces: [Ethernet1-2]
     uplink_switches: [invalid-uplink-port-channel-id-1-l3leaf-1, invalid-uplink-port-channel-id-1-l3leaf-2]
-    uplink_port_channel_id: 2001 # <<<<< invalid ID
   node_groups:
     - group: MLAG_PAIR
       nodes:
+        # Render the secondary first (inventory order) to verify that a failure on its primary names the primary.
+        - name: invalid-uplink-port-channel-id-1-l2leaf-2
+          uplink_port_channel_id: 2001 # <<<<< invalid ID on the primary only
+          uplink_switch_interfaces: [Ethernet2, Ethernet2]
+          id: 2
         - name: invalid-uplink-port-channel-id-1-l2leaf-1
           uplink_switch_interfaces: [Ethernet1, Ethernet1]
           id: 1
-        - name: invalid-uplink-port-channel-id-1-l2leaf-2
-          uplink_switch_interfaces: [Ethernet2, Ethernet2]
-          id: 2
