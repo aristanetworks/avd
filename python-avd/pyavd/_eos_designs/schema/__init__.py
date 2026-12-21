@@ -25114,8 +25114,9 @@ class EosDesigns(EosDesignsRootModel):
             By default the path is:
             `<root_dir>/intended/data/<fabric_name>-ids.yml`.
 
-            Note: Since the pool manager will remove stale
-            entries after every run, each fabric should be using its own file.
+            Note: Each fabric must use its own file.
+            Assignments for devices no longer in the fabric are automatically reclaimed and can be reused by new
+            devices during the same run.
             """
 
             if TYPE_CHECKING:
@@ -25144,8 +25145,9 @@ class EosDesigns(EosDesignsRootModel):
                            By default the path is:
                            `<root_dir>/intended/data/<fabric_name>-ids.yml`.
 
-                           Note: Since the pool manager will remove stale
-                           entries after every run, each fabric should be using its own file.
+                           Note: Each fabric must use its own file.
+                           Assignments for devices no longer in the fabric are automatically reclaimed and can be reused by new
+                           devices during the same run.
 
                     """
 
