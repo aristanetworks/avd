@@ -92,6 +92,7 @@ keys:
                 - vni encap
                 - vtep decap
                 - vtep encap
+                - eapol
               required: true
             direction:
               type: str
