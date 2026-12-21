@@ -6,6 +6,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from functools import cached_property
+from ipaddress import IPv4Address, IPv6Address
 from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
@@ -13,6 +14,7 @@ from pyavd._eos_designs.schema import EosDesigns
 from pyavd._eos_designs.structured_config.models import InterfaceData
 from pyavd._eos_designs.structured_config.structured_config_generator import structured_config_contributor
 from pyavd._errors import AristaAvdInvalidInputsError
+from pyavd._utils.get_ip_from_ip_prefix import get_ip_from_ip_prefix
 from pyavd._utils.groupby import groupby_obj
 from pyavd.j2filters import range_expand
 
@@ -80,9 +82,13 @@ class MonitorSessionsMixin(Protocol):
                     source.access_group = session.monitor_session.source_settings.access_group._cast_as(
                         EosCliConfigGen.MonitorSessionsItem.SourcesItem.AccessGroup
                     )
-                    self._configure_monitor_session_acl_from_catalog(
-                        source.access_group,
-                        context=f"{session.interface_data.context}.monitor_sessions[name={session_name}].source_settings.access_group",
+                    source.access_group.name = (
+                        self._configure_monitor_session_acl_from_catalog(
+                            source.access_group,
+                            context=(f"{session.interface_data.context}.monitor_sessions[name={session_name}].source_settings.access_group"),
+                            interface_data=session.interface_data,
+                        )
+                        or source.access_group.name
                     )
                 monitor_session.sources.append(source)
 
@@ -109,17 +115,34 @@ class MonitorSessionsMixin(Protocol):
         access_group: EosCliConfigGen.MonitorSessionsItem.AccessGroup | EosCliConfigGen.MonitorSessionsItem.SourcesItem.AccessGroup,
         *,
         context: str,
+        interface_data: InterfaceData | None = None,
     ) -> None:
         """Configure a referenced ACL from its catalog when enabled."""
         if not access_group.name:
             return
 
         if access_group.type == "ip" and self.inputs.avd_design_future.configure_monitor_session_ipv4_acl_from_catalog:
-            acl = self.shared_utils.get_ipv4_acl(name=access_group.name, context=context)
+            if interface_data is None:
+                acl = self.shared_utils.get_ipv4_acl(name=access_group.name, context=context)
+            else:
+                acl = self.shared_utils.get_ipv4_acl_with_substitution(
+                    name=access_group.name,
+                    interface_name=interface_data.interface,
+                    interface_ip=str(interface_data.interface_ip) if interface_data.interface_ip is not None else None,
+                )
             self.structured_config_utils._set_ipv4_acl(acl)
+
         elif access_group.type == "ipv6" and self.inputs.avd_design_future.configure_monitor_session_ipv6_acl_from_catalog:
-            acl = self.shared_utils.get_ipv6_acl(name=access_group.name, context=context)
+            if interface_data is None:
+                acl = self.shared_utils.get_ipv6_acl(name=access_group.name, context=context)
+            else:
+                acl = self.shared_utils.get_ipv6_acl_with_substitution(
+                    name=access_group.name,
+                    interface_name=interface_data.interface,
+                    interface_ipv6=str(interface_data.interface_ipv6) if interface_data.interface_ipv6 is not None else None,
+                )
             self.structured_config_utils._set_ipv6_acl(acl)
+
         elif access_group.type == "mac" and self.inputs.avd_design_future.configure_monitor_session_mac_acl_from_catalog:
             self.structured_config_utils._set_mac_acl(access_group.name)
 
@@ -232,6 +255,10 @@ class MonitorSessionsMixin(Protocol):
 
                         interface_name = l3_interface.interfaces[node_index]
                         context = f"{tenant._internal_data.context}[name={tenant.name}].vrfs[name={vrf.name}].l3_interfaces[{l3_interface_index}]"
+                        interface_ip_raw = l3_interface.ip_addresses[node_index] if l3_interface.ip_addresses else None
+                        interface_ip = IPv4Address(get_ip_from_ip_prefix(interface_ip_raw)) if interface_ip_raw else None
+                        interface_ipv6_raw = l3_interface.ipv6_addresses[node_index] if l3_interface.ipv6_addresses else None
+                        interface_ipv6 = IPv6Address(get_ip_from_ip_prefix(interface_ipv6_raw)) if interface_ipv6_raw else None
                         # TODO: DO not raise the error for digital twin
                         if "." in interface_name and not self.shared_utils.platform_settings.feature_support.subinterface_monitor_session:
                             msg = (
@@ -242,6 +269,8 @@ class MonitorSessionsMixin(Protocol):
                         interface_data = InterfaceData(
                             interface=interface_name,
                             context=context,
+                            interface_ip=interface_ip,
+                            interface_ipv6=interface_ipv6,
                         )
                         for monitor_session in l3_interface.monitor_sessions:
                             self._validate_monitor_session_on_subinterface(interface_name, monitor_session, context)

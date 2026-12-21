@@ -5026,7 +5026,11 @@ class EosDesigns(EosDesignsRootModel):
                     header_remove_size: int | None
                     """Number of bytes to remove from header."""
                     access_group: AccessGroup
-                    """Subclass of AvdModel."""
+                    """
+                    Field substitution is not supported for session-level access groups.
+
+                    Subclass of AvdModel.
+                    """
                     rate_limit_per_ingress_chip: str | None
                     """
                     Ratelimit and unit as string.
@@ -5069,7 +5073,10 @@ class EosDesigns(EosDesignsRootModel):
                             Args:
                                 encapsulation_gre_metadata_tx: encapsulation_gre_metadata_tx
                                 header_remove_size: Number of bytes to remove from header.
-                                access_group: Subclass of AvdModel.
+                                access_group:
+                                   Field substitution is not supported for session-level access groups.
+
+                                   Subclass of AvdModel.
                                 rate_limit_per_ingress_chip:
                                    Ratelimit and unit as string.
                                    Examples:  # fmt: skip
@@ -32828,7 +32835,11 @@ class EosDesigns(EosDesignsRootModel):
                 header_remove_size: int | None
                 """Number of bytes to remove from header."""
                 access_group: AccessGroup
-                """Subclass of AvdModel."""
+                """
+                Field substitution is not supported for session-level access groups.
+
+                Subclass of AvdModel.
+                """
                 rate_limit_per_ingress_chip: str | None
                 """
                 Ratelimit and unit as string.
@@ -32871,7 +32882,10 @@ class EosDesigns(EosDesignsRootModel):
                         Args:
                             encapsulation_gre_metadata_tx: encapsulation_gre_metadata_tx
                             header_remove_size: Number of bytes to remove from header.
-                            access_group: Subclass of AvdModel.
+                            access_group:
+                               Field substitution is not supported for session-level access groups.
+
+                               Subclass of AvdModel.
                             rate_limit_per_ingress_chip:
                                Ratelimit and unit as string.
                                Examples:  # fmt: skip
@@ -40063,7 +40077,11 @@ class EosDesigns(EosDesignsRootModel):
                         header_remove_size: int | None
                         """Number of bytes to remove from header."""
                         access_group: AccessGroup
-                        """Subclass of AvdModel."""
+                        """
+                        Field substitution is not supported for session-level access groups.
+
+                        Subclass of AvdModel.
+                        """
                         rate_limit_per_ingress_chip: str | None
                         """
                         Ratelimit and unit as string.
@@ -40106,7 +40124,10 @@ class EosDesigns(EosDesignsRootModel):
                                 Args:
                                     encapsulation_gre_metadata_tx: encapsulation_gre_metadata_tx
                                     header_remove_size: Number of bytes to remove from header.
-                                    access_group: Subclass of AvdModel.
+                                    access_group:
+                                       Field substitution is not supported for session-level access groups.
+
+                                       Subclass of AvdModel.
                                     rate_limit_per_ingress_chip:
                                        Ratelimit and unit as string.
                                        Examples:  # fmt: skip
@@ -52792,7 +52813,11 @@ class EosDesigns(EosDesignsRootModel):
                 header_remove_size: int | None
                 """Number of bytes to remove from header."""
                 access_group: AccessGroup
-                """Subclass of AvdModel."""
+                """
+                Field substitution is not supported for session-level access groups.
+
+                Subclass of AvdModel.
+                """
                 rate_limit_per_ingress_chip: str | None
                 """
                 Ratelimit and unit as string.
@@ -52835,7 +52860,10 @@ class EosDesigns(EosDesignsRootModel):
                         Args:
                             encapsulation_gre_metadata_tx: encapsulation_gre_metadata_tx
                             header_remove_size: Number of bytes to remove from header.
-                            access_group: Subclass of AvdModel.
+                            access_group:
+                               Field substitution is not supported for session-level access groups.
+
+                               Subclass of AvdModel.
                             rate_limit_per_ingress_chip:
                                Ratelimit and unit as string.
                                Examples:  # fmt: skip
@@ -86268,7 +86296,11 @@ class EosDesigns(EosDesignsRootModel):
                             header_remove_size: int | None
                             """Number of bytes to remove from header."""
                             access_group: AccessGroup
-                            """Subclass of AvdModel."""
+                            """
+                            Field substitution is not supported for session-level access groups.
+
+                            Subclass of AvdModel.
+                            """
                             rate_limit_per_ingress_chip: str | None
                             """
                             Ratelimit and unit as string.
@@ -86311,7 +86343,10 @@ class EosDesigns(EosDesignsRootModel):
                                     Args:
                                         encapsulation_gre_metadata_tx: encapsulation_gre_metadata_tx
                                         header_remove_size: Number of bytes to remove from header.
-                                        access_group: Subclass of AvdModel.
+                                        access_group:
+                                           Field substitution is not supported for session-level access groups.
+
+                                           Subclass of AvdModel.
                                         rate_limit_per_ingress_chip:
                                            Ratelimit and unit as string.
                                            Examples:  # fmt: skip
@@ -88728,7 +88763,11 @@ class EosDesigns(EosDesignsRootModel):
                             header_remove_size: int | None
                             """Number of bytes to remove from header."""
                             access_group: AccessGroup
-                            """Subclass of AvdModel."""
+                            """
+                            Field substitution is not supported for session-level access groups.
+
+                            Subclass of AvdModel.
+                            """
                             rate_limit_per_ingress_chip: str | None
                             """
                             Ratelimit and unit as string.
@@ -88771,7 +88810,10 @@ class EosDesigns(EosDesignsRootModel):
                                     Args:
                                         encapsulation_gre_metadata_tx: encapsulation_gre_metadata_tx
                                         header_remove_size: Number of bytes to remove from header.
-                                        access_group: Subclass of AvdModel.
+                                        access_group:
+                                           Field substitution is not supported for session-level access groups.
+
+                                           Subclass of AvdModel.
                                         rate_limit_per_ingress_chip:
                                            Ratelimit and unit as string.
                                            Examples:  # fmt: skip
@@ -95816,7 +95858,11 @@ class EosDesigns(EosDesignsRootModel):
                                 header_remove_size: int | None
                                 """Number of bytes to remove from header."""
                                 access_group: AccessGroup
-                                """Subclass of AvdModel."""
+                                """
+                                Field substitution is not supported for session-level access groups.
+
+                                Subclass of AvdModel.
+                                """
                                 rate_limit_per_ingress_chip: str | None
                                 """
                                 Ratelimit and unit as string.
@@ -95859,7 +95905,10 @@ class EosDesigns(EosDesignsRootModel):
                                         Args:
                                             encapsulation_gre_metadata_tx: encapsulation_gre_metadata_tx
                                             header_remove_size: Number of bytes to remove from header.
-                                            access_group: Subclass of AvdModel.
+                                            access_group:
+                                               Field substitution is not supported for session-level access groups.
+
+                                               Subclass of AvdModel.
                                             rate_limit_per_ingress_chip:
                                                Ratelimit and unit as string.
                                                Examples:  # fmt: skip
@@ -127228,38 +127277,42 @@ class EosDesigns(EosDesignsRootModel):
     these access-lists via `source_settings.access_group` or `session_settings.access_group` when
     `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled and the access-group
     `type` is `ip`.
-    Field substitution is not supported for `monitor_sessions` references.
+    Field substitution using `interface_ip` is supported for source-level
+    `source_settings.access_group` references when source interfaces have IPv4 addresses.
+    Field
+    substitution is not supported for session-level `session_settings.access_group` references or for
+    `peer_ip` in monitor-session references.
 
-    The
-    substitution is useful when assigning the same access-list on multiple interfaces where certain
-    fields require unique values.
-    When using substitution, the interface name will be appended to the
-    ACL name.
+    The substitution is useful when assigning the same access-
+    list on multiple interfaces where certain fields require unique values.
+    When using substitution, the
+    interface name will be appended to the ACL name.
 
-    The "interface_ip" substitution field is resolved per interface type:
+    The "interface_ip" substitution field is resolved
+    per interface type:
+    - For SVIs: resolved from `ip_address`. If not set, `ip_address_virtual` is used
+    as a fallback.
+    - For network services L3 interfaces: resolved from the node's entry in
+    `ip_addresses`.
+    - For network services L3 port-channels: resolved from `ip_address`.
+    - For node type
+    L3 interfaces and L3 port-channels: resolved from `ip_address`. If set to "dhcp" and `dhcp_ip` is
+    set for the interface, `dhcp_ip` is used.
+    If the required field is not set, the substitution will
+    fail with an error.
+
+    The "peer_ip" substitution field is resolved per interface type:
     - For SVIs:
-    resolved from `ip_address`. If not set, `ip_address_virtual` is used as a fallback.
-    - For network
-    services L3 interfaces: resolved from the node's entry in `ip_addresses`.
-    - For network services L3
-    port-channels: resolved from `ip_address`.
-    - For node type L3 interfaces and L3 port-channels:
-    resolved from `ip_address`. If set to "dhcp" and `dhcp_ip` is set for the interface, `dhcp_ip` is
-    used.
-    If the required field is not set, the substitution will fail with an error.
+    not supported. Substitution will fail with an error if used.
+    - For network services L3 interfaces
+    and L3 port-channels: not supported. Substitution will fail with an error if used.
+    - For node type
+    L3 interfaces and L3 port-channels: resolved from `peer_ip`.
+    If `peer_ip` is not set on the
+    interface, the substitution will fail with an error.
 
-    The "peer_ip"
-    substitution field is resolved per interface type:
-    - For SVIs: not supported. Substitution will fail
-    with an error if used.
-    - For network services L3 interfaces and L3 port-channels: not supported.
-    Substitution will fail with an error if used.
-    - For node type L3 interfaces and L3 port-channels:
-    resolved from `peer_ip`.
-    If `peer_ip` is not set on the interface, the substitution will fail with
-    an error.
-
-    Subclass of AvdIndexedList with `Ipv4AclsItem` items. Primary key is `name` (`str`).
+    Subclass of AvdIndexedList with `Ipv4AclsItem`
+    items. Primary key is `name` (`str`).
     """
     ipv4_prefix_list_catalog: Ipv4PrefixListCatalog
     """
@@ -127297,37 +127350,43 @@ class EosDesigns(EosDesignsRootModel):
     these access-lists via `source_settings.access_group` or `session_settings.access_group` when
     `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled and the access-group
     `type` is `ipv6`.
-    Field substitution is not supported for `monitor_sessions` references.
-    They will
-    only be configured on devices where they are in use.
+    Field substitution using `interface_ipv6` is supported for source-level
+    `source_settings.access_group` references when source interfaces have IPv6 addresses.
+    Field
+    substitution is not supported for session-level `session_settings.access_group` references or for
+    `peer_ipv6` in monitor-session references.
+    They will only be configured on devices where they are in
+    use.
 
-    The substitution is useful when assigning the
-    same access-list on multiple interfaces where certain fields require unique values.
-    When using
-    substitution, the interface name will be appended to the ACL name.
+    The substitution is useful when assigning the same access-list on multiple interfaces where
+    certain fields require unique values.
+    When using substitution, the interface name will be appended
+    to the ACL name.
 
-    The "interface_ipv6"
-    substitution field is resolved per interface type:
-    - For SVIs: resolved from `ipv6_address`. If not
-    set, the first entry of `ipv6_address_virtuals` is used as a fallback.
-    - For L3 interfaces and L3
-    port-channels: resolved from the first entry of `ipv6_addresses`.
-    If the required field is not set,
-    the substitution will fail with an error.
-
-    The "peer_ipv6" substitution field is resolved per
-    interface type:
-    - For SVIs: not supported. Substitution will fail with an error if used.
+    The "interface_ipv6" substitution field is resolved per interface type:
     - For
-    network services L3 interfaces and L3 port-channels: not supported. Substitution will fail with an
-    error if used.
-    - For node type L3 interfaces and L3 port-channels: resolved from `peer_ipv6`.
-    If
-    `peer_ipv6` is not set on the interface, the substitution will fail with an error.
+    SVIs: resolved from `ipv6_address`. If not set, the first entry of `ipv6_address_virtuals` is used
+    as a fallback.
+    - For L3 interfaces and L3 port-channels: resolved from the first entry of
+    `ipv6_addresses`.
+    If the required field is not set, the substitution will fail with an error.
 
-    Note: The
-    "interface_ip" token is deprecated and will be removed in AVD 7.0.0. Use "interface_ipv6" instead.
-    Subclass of AvdIndexedList with `Ipv6AclsItem` items. Primary key is `name` (`str`).
+    The
+    "peer_ipv6" substitution field is resolved per interface type:
+    - For SVIs: not supported.
+    Substitution will fail with an error if used.
+    - For network services L3 interfaces and L3 port-
+    channels: not supported. Substitution will fail with an error if used.
+    - For node type L3 interfaces
+    and L3 port-channels: resolved from `peer_ipv6`.
+    If `peer_ipv6` is not set on the interface, the
+    substitution will fail with an error.
+
+    Note: The "interface_ip" token is deprecated and will be
+    removed in AVD 7.0.0. Use "interface_ipv6" instead.
+
+    Subclass of AvdIndexedList with `Ipv6AclsItem`
+    items. Primary key is `name` (`str`).
     """
     ipv6_mgmt_destination_networks: Ipv6MgmtDestinationNetworks
     """
@@ -129578,38 +129637,42 @@ class EosDesigns(EosDesignsRootModel):
                    these access-lists via `source_settings.access_group` or `session_settings.access_group` when
                    `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled and the access-group
                    `type` is `ip`.
-                   Field substitution is not supported for `monitor_sessions` references.
+                   Field substitution using `interface_ip` is supported for source-level
+                   `source_settings.access_group` references when source interfaces have IPv4 addresses.
+                   Field
+                   substitution is not supported for session-level `session_settings.access_group` references or for
+                   `peer_ip` in monitor-session references.
 
-                   The
-                   substitution is useful when assigning the same access-list on multiple interfaces where certain
-                   fields require unique values.
-                   When using substitution, the interface name will be appended to the
-                   ACL name.
+                   The substitution is useful when assigning the same access-
+                   list on multiple interfaces where certain fields require unique values.
+                   When using substitution, the
+                   interface name will be appended to the ACL name.
 
-                   The "interface_ip" substitution field is resolved per interface type:
+                   The "interface_ip" substitution field is resolved
+                   per interface type:
+                   - For SVIs: resolved from `ip_address`. If not set, `ip_address_virtual` is used
+                   as a fallback.
+                   - For network services L3 interfaces: resolved from the node's entry in
+                   `ip_addresses`.
+                   - For network services L3 port-channels: resolved from `ip_address`.
+                   - For node type
+                   L3 interfaces and L3 port-channels: resolved from `ip_address`. If set to "dhcp" and `dhcp_ip` is
+                   set for the interface, `dhcp_ip` is used.
+                   If the required field is not set, the substitution will
+                   fail with an error.
+
+                   The "peer_ip" substitution field is resolved per interface type:
                    - For SVIs:
-                   resolved from `ip_address`. If not set, `ip_address_virtual` is used as a fallback.
-                   - For network
-                   services L3 interfaces: resolved from the node's entry in `ip_addresses`.
-                   - For network services L3
-                   port-channels: resolved from `ip_address`.
-                   - For node type L3 interfaces and L3 port-channels:
-                   resolved from `ip_address`. If set to "dhcp" and `dhcp_ip` is set for the interface, `dhcp_ip` is
-                   used.
-                   If the required field is not set, the substitution will fail with an error.
+                   not supported. Substitution will fail with an error if used.
+                   - For network services L3 interfaces
+                   and L3 port-channels: not supported. Substitution will fail with an error if used.
+                   - For node type
+                   L3 interfaces and L3 port-channels: resolved from `peer_ip`.
+                   If `peer_ip` is not set on the
+                   interface, the substitution will fail with an error.
 
-                   The "peer_ip"
-                   substitution field is resolved per interface type:
-                   - For SVIs: not supported. Substitution will fail
-                   with an error if used.
-                   - For network services L3 interfaces and L3 port-channels: not supported.
-                   Substitution will fail with an error if used.
-                   - For node type L3 interfaces and L3 port-channels:
-                   resolved from `peer_ip`.
-                   If `peer_ip` is not set on the interface, the substitution will fail with
-                   an error.
-
-                   Subclass of AvdIndexedList with `Ipv4AclsItem` items. Primary key is `name` (`str`).
+                   Subclass of AvdIndexedList with `Ipv4AclsItem`
+                   items. Primary key is `name` (`str`).
                 ipv4_prefix_list_catalog:
                    IPv4 prefix-list catalog.
                    Note: Entries defined in `ipv4_prefix_list_catalog` are only rendered in
@@ -129641,37 +129704,43 @@ class EosDesigns(EosDesignsRootModel):
                    these access-lists via `source_settings.access_group` or `session_settings.access_group` when
                    `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog` is enabled and the access-group
                    `type` is `ipv6`.
-                   Field substitution is not supported for `monitor_sessions` references.
-                   They will
-                   only be configured on devices where they are in use.
+                   Field substitution using `interface_ipv6` is supported for source-level
+                   `source_settings.access_group` references when source interfaces have IPv6 addresses.
+                   Field
+                   substitution is not supported for session-level `session_settings.access_group` references or for
+                   `peer_ipv6` in monitor-session references.
+                   They will only be configured on devices where they are in
+                   use.
 
-                   The substitution is useful when assigning the
-                   same access-list on multiple interfaces where certain fields require unique values.
-                   When using
-                   substitution, the interface name will be appended to the ACL name.
+                   The substitution is useful when assigning the same access-list on multiple interfaces where
+                   certain fields require unique values.
+                   When using substitution, the interface name will be appended
+                   to the ACL name.
 
-                   The "interface_ipv6"
-                   substitution field is resolved per interface type:
-                   - For SVIs: resolved from `ipv6_address`. If not
-                   set, the first entry of `ipv6_address_virtuals` is used as a fallback.
-                   - For L3 interfaces and L3
-                   port-channels: resolved from the first entry of `ipv6_addresses`.
-                   If the required field is not set,
-                   the substitution will fail with an error.
-
-                   The "peer_ipv6" substitution field is resolved per
-                   interface type:
-                   - For SVIs: not supported. Substitution will fail with an error if used.
+                   The "interface_ipv6" substitution field is resolved per interface type:
                    - For
-                   network services L3 interfaces and L3 port-channels: not supported. Substitution will fail with an
-                   error if used.
-                   - For node type L3 interfaces and L3 port-channels: resolved from `peer_ipv6`.
-                   If
-                   `peer_ipv6` is not set on the interface, the substitution will fail with an error.
+                   SVIs: resolved from `ipv6_address`. If not set, the first entry of `ipv6_address_virtuals` is used
+                   as a fallback.
+                   - For L3 interfaces and L3 port-channels: resolved from the first entry of
+                   `ipv6_addresses`.
+                   If the required field is not set, the substitution will fail with an error.
 
-                   Note: The
-                   "interface_ip" token is deprecated and will be removed in AVD 7.0.0. Use "interface_ipv6" instead.
-                   Subclass of AvdIndexedList with `Ipv6AclsItem` items. Primary key is `name` (`str`).
+                   The
+                   "peer_ipv6" substitution field is resolved per interface type:
+                   - For SVIs: not supported.
+                   Substitution will fail with an error if used.
+                   - For network services L3 interfaces and L3 port-
+                   channels: not supported. Substitution will fail with an error if used.
+                   - For node type L3 interfaces
+                   and L3 port-channels: resolved from `peer_ipv6`.
+                   If `peer_ipv6` is not set on the interface, the
+                   substitution will fail with an error.
+
+                   Note: The "interface_ip" token is deprecated and will be
+                   removed in AVD 7.0.0. Use "interface_ipv6" instead.
+
+                   Subclass of AvdIndexedList with `Ipv6AclsItem`
+                   items. Primary key is `name` (`str`).
                 ipv6_mgmt_destination_networks:
                    List of IPv6 prefixes to configure as static routes towards the OOB IPv6 Management interface
                    gateway.

@@ -191,7 +191,7 @@ class MiscMixin(Protocol):
         """
         if name not in self.inputs.ipv4_acls:
             msg = f"ipv4_acls[name={name}]"
-            raise AristaAvdMissingVariableError(msg)
+            raise AristaAvdHostMissingVariableError(msg, host=self.hostname)
         org_ipv4_acl = self.inputs.ipv4_acls[name]
         # deepcopy to avoid inplace updates below from modifying the original.
         ipv4_acl = org_ipv4_acl._deepcopy()
@@ -207,10 +207,10 @@ class MiscMixin(Protocol):
             err_context = f"ipv4_acls[name={name}].entries[{index}]"
             if not entry.source:
                 msg = f"{err_context}.source"
-                raise AristaAvdMissingVariableError(msg)
+                raise AristaAvdHostMissingVariableError(msg, host=self.hostname)
             if not entry.destination:
                 msg = f"{err_context}.destination"
-                raise AristaAvdMissingVariableError(msg)
+                raise AristaAvdHostMissingVariableError(msg, host=self.hostname)
 
             entry.source = self._get_acl_field_with_substitution(entry.source, ip_replacements, f"{err_context}.source", interface_name)
             entry.destination = self._get_acl_field_with_substitution(entry.destination, ip_replacements, f"{err_context}.destination", interface_name)
@@ -278,7 +278,7 @@ class MiscMixin(Protocol):
         """
         if name not in self.inputs.ipv6_acls:
             msg = f"ipv6_acls[name={name}]"
-            raise AristaAvdMissingVariableError(msg)
+            raise AristaAvdHostMissingVariableError(msg, host=self.hostname)
         org_ipv6_acl = self.inputs.ipv6_acls[name]
         # deepcopy to avoid inplace updates below from modifying the original.
         ipv6_acl = org_ipv6_acl._deepcopy()
@@ -296,10 +296,10 @@ class MiscMixin(Protocol):
             err_context = f"ipv6_acls[name={name}].entries[{index}]"
             if not entry.source:
                 msg = f"{err_context}.source"
-                raise AristaAvdMissingVariableError(msg)
+                raise AristaAvdHostMissingVariableError(msg, host=self.hostname)
             if not entry.destination:
                 msg = f"{err_context}.destination"
-                raise AristaAvdMissingVariableError(msg)
+                raise AristaAvdHostMissingVariableError(msg, host=self.hostname)
 
             entry.source = self._get_acl_field_with_substitution(entry.source, ip_replacements, f"{err_context}.source", interface_name)
             entry.destination = self._get_acl_field_with_substitution(entry.destination, ip_replacements, f"{err_context}.destination", interface_name)

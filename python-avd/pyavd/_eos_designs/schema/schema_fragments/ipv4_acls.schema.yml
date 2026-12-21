@@ -23,7 +23,8 @@ keys:
       They can also be referenced using `snmp_settings.vrfs[].ipv4_acl` when `avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog` is enabled.
       Field substitution is not supported for `snmp_settings` references.
       Monitor sessions can also reference these access-lists via `source_settings.access_group` or `session_settings.access_group` when `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog` is enabled and the access-group `type` is `ip`.
-      Field substitution is not supported for `monitor_sessions` references.
+      Field substitution using `interface_ip` is supported for source-level `source_settings.access_group` references when source interfaces have IPv4 addresses.
+      Field substitution is not supported for session-level `session_settings.access_group` references or for `peer_ip` in monitor-session references.
 
       The substitution is useful when assigning the same access-list on multiple interfaces where certain fields require unique values.
       When using substitution, the interface name will be appended to the ACL name.

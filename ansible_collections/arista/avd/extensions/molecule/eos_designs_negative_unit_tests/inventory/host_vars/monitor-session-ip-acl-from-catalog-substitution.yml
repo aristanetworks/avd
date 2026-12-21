@@ -16,10 +16,11 @@ servers:
       - switches: [monitor-session-ip-acl-from-catalog-substitution]
         switch_ports: [Ethernet1]
         monitor_sessions:
-          - name: DMF
+          - name: IPV4-ACL-SUBSTITUTION
             role: source
             source_settings:
               direction: rx
+            session_settings:
               access_group:
                 type: ip
                 name: ACL-WITH-SUBSTITUTION

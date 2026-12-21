@@ -63,6 +63,7 @@ $defs:
               description: Number of bytes to remove from header.
             access_group:
               type: dict
+              description: Field substitution is not supported for session-level access groups.
               keys:
                 type:
                   type: str

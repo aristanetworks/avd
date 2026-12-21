@@ -1,5 +1,10 @@
 ---
-# This yml file is being used to test ipv6_addresses and ipv6_acl_in/out support for l3_interfaces under network_services
+# Tests IPv6 addressing and ACL support on network services L3 interfaces, plus source-level monitor-session ACL
+# substitution across multiple interfaces.
+avd_design_future:
+  configure_monitor_session_ipv4_acl_from_catalog: true
+  configure_monitor_session_ipv6_acl_from_catalog: true
+
 ipv4_standard_acls:
   - name: STD-L3INTF-ACL-IN
     entries:
@@ -11,6 +16,20 @@ ipv4_standard_acls:
       - sequence: 10
         action: permit
         source: 192.168.0.0/16
+
+ipv4_acls:
+  - name: ACL-MONITOR-IP
+    entries:
+      - sequence: 10
+        action: permit
+        protocol: ip
+        source: interface_ip
+        destination: any
+      - sequence: 20
+        action: permit
+        protocol: ip
+        source: any
+        destination: interface_ip
 
 ipv6_acls:
   # Static ACL - no field substitution, name is used as-is.
@@ -29,6 +48,18 @@ ipv6_acls:
         protocol: ipv6
         source: interface_ip
         destination: any
+  - name: ACL-MONITOR-IPV6
+    entries:
+      - sequence: 10
+        action: permit
+        protocol: ipv6
+        source: interface_ipv6
+        destination: any
+      - sequence: 20
+        action: permit
+        protocol: ipv6
+        source: any
+        destination: interface_ipv6
 
 type: l3leaf
 l3leaf:
@@ -56,6 +87,20 @@ tenants:
             ipv6_addresses: ["2001:db8:10::1/64"]
             enabled: true
             description: "ipv6-only-default-vrf"
+            monitor_sessions:
+              - name: MONITOR-IP
+                role: destination
+                session_settings:
+                  rate_limit_per_egress_chip: 20 mbps
+              - name: MONITOR-IPV6
+                role: source
+                source_settings:
+                  direction: rx
+                  access_group:
+                    type: ipv6
+                    name: ACL-MONITOR-IPV6
+                session_settings:
+                  sample: 200
           # Dual-stack (IPv4 + IPv6) in default VRF, with a static IPv6 ACL in the ingress direction.
           - interfaces: [Ethernet11]
             nodes: [network-services-l3-interfaces]
@@ -64,6 +109,21 @@ tenants:
             enabled: true
             description: "dual-stack-default-vrf"
             ipv6_acl_in: TEST-IPV6-ACL-STATIC-IN
+            monitor_sessions:
+              - name: MONITOR-IP
+                role: source
+                source_settings:
+                  direction: rx
+                  access_group:
+                    type: ip
+                    name: ACL-MONITOR-IP
+                    priority: 10
+                session_settings:
+                  sample: 100
+              - name: MONITOR-IPV6
+                role: destination
+                session_settings:
+                  header_remove_size: 20
       - name: L3INTF_TEST
         vrf_id: 2
         l3_interfaces:
@@ -75,6 +135,16 @@ tenants:
             enabled: true
             description: "ipv6-only-non-default-vrf"
             ipv6_acl_out: TEST-IPV6-ACL-WITH-IP-FIELDS-OUT
+            monitor_sessions:
+              - name: MONITOR-IPV6
+                role: source
+                source_settings:
+                  direction: tx
+                  access_group:
+                    type: ipv6
+                    name: ACL-MONITOR-IPV6
+                session_settings:
+                  rate_limit_per_ingress_chip: 10 mbps
           # Tests ipv4_standard_acl_in/out on network_services l3_interface
           - interfaces: [Ethernet13]
             nodes: [network-services-l3-interfaces]
@@ -83,3 +153,17 @@ tenants:
             description: "std-acl-test"
             ipv4_standard_acl_in: STD-L3INTF-ACL-IN
             ipv4_standard_acl_out: STD-L3INTF-ACL-OUT
+            monitor_sessions:
+              - name: MONITOR-IP
+                role: source
+                source_settings:
+                  direction: tx
+                  access_group:
+                    type: ip
+                    name: ACL-MONITOR-IP
+                    priority: 20
+                session_settings:
+                  header_remove_size: 14
+                  truncate:
+                    enabled: true
+                    size: 128
