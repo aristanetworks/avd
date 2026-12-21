@@ -547,14 +547,14 @@ spanning_tree:
 standard_access_lists:
 - name: STD-PC-ACL-IN
   entries:
-  - sequence: 10
+  - source: 10.0.0.0/8
+    sequence: 10
     action: permit
-    source: 10.0.0.0/8
 - name: STD-PC-ACL-OUT
   entries:
-  - sequence: 10
+  - source: 172.16.0.0/12
+    sequence: 10
     action: permit
-    source: 172.16.0.0/12
 static_routes:
 - prefix: 0.0.0.0/0
   next_hop: 192.168.1.103

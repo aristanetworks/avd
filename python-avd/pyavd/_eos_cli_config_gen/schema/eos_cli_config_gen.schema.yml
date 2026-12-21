@@ -7703,9 +7703,36 @@ keys:
           description: Access-list Name.
         counters_per_entry:
           type: bool
+        entries:
+          type: list
+          unique_keys:
+          - sequence
+          items:
+            type: dict
+            $ref: eos_cli_config_gen#/$defs/standard_access_list_entry
+            keys:
+              source:
+                type: str
+                description: 'Required for non-remark entries.
+
+                  The value can be:
+
+                  1. A single IPv6 source address.
+
+                  2. An IPv6 source prefix, e.g. ''2001:db8::/32''.
+
+                  3. ''any'' source address.'
+              vlan_mask:
+                type: str
+              inner_vlan_mask:
+                type: str
         sequence_numbers:
           type: list
-          required: true
+          deprecation:
+            warning: true
+            removed: false
+            remove_in_version: 7.0.0
+            new_key: entries
           primary_key: sequence
           items:
             type: dict
@@ -25037,61 +25064,19 @@ keys:
           type: list
           items:
             type: dict
+            $ref: eos_cli_config_gen#/$defs/standard_access_list_entry
             keys:
-              sequence:
-                type: int
-                description: Sequence ID.
-              action:
-                type: str
-                description: 'Action as string.
-
-                  '
-                valid_values:
-                - permit
-                - deny
-              remark:
-                type: str
-                description: Specify a comment. If remark is specified other keys
-                  of the entry are ignored.
               source:
                 type: str
                 description: 'Required for non-remark entries.
 
                   The value can be:
 
-                  1. A single source address.
+                  1. A single IPv4 source address.
 
-                  2. Source address with mask. e.g. ''10.0.0.1/8''.
+                  2. An IPv4 source prefix, e.g. ''10.0.0.0/8''.
 
                   3. ''any'' source address.'
-              vlan:
-                type: int
-                description: Match packets by VLAN value.
-              vlan_mask:
-                type: str
-                description: 'VLAN mask. Range "0x000"-"0xFFF". Required when `vlan`
-                  is defined.
-
-                  To ensure that a value like 0x001 is treated strictly as a string
-
-                  and not converted to a decimal (like 1), use single or double quotes.'
-              inner_vlan:
-                type: int
-                description: Match packets by inner VLAN value.
-              inner_vlan_mask:
-                type: str
-                description: 'Inner VLAN mask. Range 0x000-0xFFF. Required when `inner_vlan`
-                  is defined.
-
-                  To ensure that a value like 0x001 is treated strictly as a string
-
-                  and not converted to a decimal (like 1), use single or double quotes.'
-              log:
-                type: bool
-                description: Enable logging when a packet matches the ACL rule.
-              mirror_session:
-                type: str
-                description: Mirror session to mirror matches against this rule.
         sequence_numbers:
           type: list
           deprecation:
@@ -27883,3 +27868,53 @@ $defs:
             source_interface:
               type: str
               required: true
+  standard_access_list_entry:
+    type: dict
+    keys:
+      sequence:
+        type: int
+        description: Sequence ID.
+      action:
+        type: str
+        description: 'Permit or deny matching packets.
+
+          Entries without a remark are rendered only when both
+
+          `action` and `source` are provided.'
+        valid_values:
+        - permit
+        - deny
+      remark:
+        type: str
+        description: 'Specify a comment. When provided, only `sequence` and `remark`
+
+          are used; other fields of the entry are ignored.'
+      vlan:
+        type: int
+        description: Match packets by VLAN value. Requires `vlan_mask`.
+      vlan_mask:
+        type: str
+        pattern: ^0x[0-9A-Fa-f]{1,3}$
+        description: 'VLAN mask. Range "0x000"-"0xFFF". Required when `vlan` is defined.
+
+          To ensure that a value like 0x001 is treated strictly as a string
+
+          and not converted to a decimal (like 1), use single or double quotes.'
+      inner_vlan:
+        type: int
+        description: Match packets by inner VLAN value. Requires `inner_vlan_mask`.
+      inner_vlan_mask:
+        type: str
+        pattern: ^0x[0-9A-Fa-f]{1,3}$
+        description: 'Inner VLAN mask. Range 0x000-0xFFF. Required when `inner_vlan`
+          is defined.
+
+          To ensure that a value like 0x001 is treated strictly as a string
+
+          and not converted to a decimal (like 1), use single or double quotes.'
+      log:
+        type: bool
+        description: Enable logging when a packet matches the ACL rule.
+      mirror_session:
+        type: str
+        description: Mirror session to mirror matches against this rule.

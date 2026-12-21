@@ -18,9 +18,33 @@ keys:
           description: Access-list Name.
         counters_per_entry:
           type: bool
+        entries:
+          type: list
+          unique_keys:
+            - sequence
+          items:
+            type: dict
+            $ref: "eos_cli_config_gen#/$defs/standard_access_list_entry"
+            keys:
+              source:
+                type: str
+                description: |-
+                  Required for non-remark entries.
+                  The value can be:
+                  1. A single IPv6 source address.
+                  2. An IPv6 source prefix, e.g. '2001:db8::/32'.
+                  3. 'any' source address.
+              vlan_mask:
+                type: str
+              inner_vlan_mask:
+                type: str
         sequence_numbers:
           type: list
-          required: true
+          deprecation:
+            warning: true
+            removed: false
+            remove_in_version: 7.0.0
+            new_key: entries
           primary_key: sequence
           items:
             type: dict

@@ -50,9 +50,9 @@ service_routing_protocols_model: multi-agent
 standard_access_lists:
 - name: ACL-SSH-STANDARD
   entries:
-  - sequence: 10
+  - source: any
+    sequence: 10
     action: permit
-    source: any
 static_routes:
 - vrf: MGMT
   prefix: 0.0.0.0/0

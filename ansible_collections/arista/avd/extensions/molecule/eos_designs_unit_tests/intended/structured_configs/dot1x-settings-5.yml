@@ -173,9 +173,9 @@ service_routing_protocols_model: multi-agent
 standard_access_lists:
 - name: AAA-STANDARD
   entries:
-  - sequence: 10
+  - source: 192.0.2.0/24
+    sequence: 10
     action: permit
-    source: 192.0.2.0/24
 transceiver_qsfp_default_mode_4x10: true
 vlan_internal_order:
   allocation: ascending
