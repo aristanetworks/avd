@@ -103,7 +103,7 @@ class NodeTypeMixin(Protocol):
         and <node_type_key>.<defaults | node_groups.<> | nodes.<> >.evpn_services_l2_only.
         """
         # network_services_l3 override based on evpn_services_l2_only
-        if (self.vtep or self.is_wan_router) and self.node_config.evpn_services_l2_only:
+        if self.overlay_vtep and self.node_config.evpn_services_l2_only:
             return False
         return self.node_type_key_data.network_services.l3
 
@@ -138,13 +138,10 @@ class NodeTypeMixin(Protocol):
         Is this a VTEP?
 
         vtep set based on
-        overlay_routing_protocol != "none" and
         <node_type_key>.nodes.[].vtep and
         node_type_keys.<node_type_key>.vtep.
         """
-        if self.overlay_routing_protocol != "none" or self.is_wan_router:
-            return default(self.node_config.vtep, self.node_type_key_data.vtep)
-        return False
+        return default(self.node_config.vtep, self.node_type_key_data.vtep)
 
     @cached_property
     def hint_type(self: SharedUtilsProtocol) -> str | None:
