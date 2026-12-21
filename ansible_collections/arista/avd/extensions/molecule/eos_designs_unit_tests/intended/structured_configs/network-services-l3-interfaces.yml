@@ -135,13 +135,13 @@ monitor_sessions:
     direction: tx
     access_group:
       type: ip
-      name: ACL-MONITOR-IP
+      name: ACL-MONITOR-IP_Ethernet11
       priority: 20
   - name: Ethernet13
     direction: tx
     access_group:
       type: ip
-      name: ACL-MONITOR-IP
+      name: ACL-MONITOR-IP_Ethernet13
       priority: 20
   destinations:
   - Ethernet10
@@ -157,12 +157,12 @@ monitor_sessions:
     direction: rx
     access_group:
       type: ipv6
-      name: ACL-MONITOR-IPV6
+      name: ACL-MONITOR-IPV6_Ethernet10
   - name: Ethernet12
     direction: tx
     access_group:
       type: ipv6
-      name: ACL-MONITOR-IPV6
+      name: ACL-MONITOR-IPV6_Ethernet12
   destinations:
   - Ethernet11
   header_remove_size: 20

@@ -116,10 +116,10 @@ class MonitorSessionsMixin(Protocol):
         *,
         context: str,
         interface_data: InterfaceData | None = None,
-    ) -> None:
+    ) -> str | None:
         """Configure a referenced ACL from its catalog when enabled."""
         if not access_group.name:
-            return
+            return None
 
         if access_group.type == "ip" and self.inputs.avd_design_future.configure_monitor_session_ipv4_acl_from_catalog:
             if interface_data is None:
@@ -131,8 +131,9 @@ class MonitorSessionsMixin(Protocol):
                     interface_ip=str(interface_data.interface_ip) if interface_data.interface_ip is not None else None,
                 )
             self.structured_config_utils._set_ipv4_acl(acl)
+            return acl.name
 
-        elif access_group.type == "ipv6" and self.inputs.avd_design_future.configure_monitor_session_ipv6_acl_from_catalog:
+        if access_group.type == "ipv6" and self.inputs.avd_design_future.configure_monitor_session_ipv6_acl_from_catalog:
             if interface_data is None:
                 acl = self.shared_utils.get_ipv6_acl(name=access_group.name, context=context)
             else:
@@ -142,9 +143,12 @@ class MonitorSessionsMixin(Protocol):
                     interface_ipv6=str(interface_data.interface_ipv6) if interface_data.interface_ipv6 is not None else None,
                 )
             self.structured_config_utils._set_ipv6_acl(acl)
+            return acl.name
 
-        elif access_group.type == "mac" and self.inputs.avd_design_future.configure_monitor_session_mac_acl_from_catalog:
+        if access_group.type == "mac" and self.inputs.avd_design_future.configure_monitor_session_mac_acl_from_catalog:
             self.structured_config_utils._set_mac_acl(access_group.name)
+
+        return None
 
     @staticmethod
     def _validate_monitor_session_on_subinterface(
