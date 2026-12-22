@@ -1,5 +1,5 @@
 ---
-# Test that an explicit node-level null rack blocks inheritance from the selected physical location.
+# Setting rack to null on the device blocks rack inheritance from the physical location.
 # The site is still inherited.
 devices:
   - name: physical-location-local-null-tests-leaf1

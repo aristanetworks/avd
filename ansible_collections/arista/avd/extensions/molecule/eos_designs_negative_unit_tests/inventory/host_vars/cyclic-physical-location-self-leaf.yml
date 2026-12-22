@@ -1,5 +1,5 @@
 ---
-# Test self-inheritance. The diagnostic must include A -> A and the affected hostname.
+# A location cannot inherit from itself (A -> A).
 devices:
   - name: cyclic-physical-location-self-leaf
     type: l2leaf

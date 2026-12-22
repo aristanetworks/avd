@@ -14,5 +14,5 @@
 
 | Site | Location | Row | Rack | Rack Unit |
 | ---- | -------- | --- | ---- | --------- |
-| {{ metadata.site | arista.avd.default('-') }} | {{ metadata.location | arista.avd.default('-') }} | {{ metadata.row | arista.avd.default('-') }} | {{ metadata.rack | arista.avd.default('-') }} | {{ metadata.rack_unit | arista.avd.default('-') }} |
+| {{ metadata.site | arista.avd.default('-') | replace('|', '\\|') | replace('\n', '<br>') }} | {{ metadata.location | arista.avd.default('-') | replace('|', '\\|') | replace('\n', '<br>') }} | {{ metadata.row | arista.avd.default('-') | replace('|', '\\|') | replace('\n', '<br>') }} | {{ metadata.rack | arista.avd.default('-') | replace('|', '\\|') | replace('\n', '<br>') }} | {{ metadata.rack_unit | arista.avd.default('-') | replace('|', '\\|') | replace('\n', '<br>') }} |
 {% endif %}

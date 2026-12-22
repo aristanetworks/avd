@@ -1,5 +1,5 @@
 ---
-# Test physical location inheritance through row-b -> row-a -> building.
+# Inherit site and location from building, and rack from row-a.
 # row-b overrides the row, row-a supplies the rack, and rack_unit is set on the node.
 type: l2leaf
 physical_locations:

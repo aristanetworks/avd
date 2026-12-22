@@ -1,5 +1,5 @@
 ---
-# Test physical_location precedence across node defaults and node groups.
+# The node group selects row-b instead of the physical location set in defaults.
 # The node's rack overrides the group and location racks, while rack_unit comes from defaults.
 type: l2leaf
 physical_locations:

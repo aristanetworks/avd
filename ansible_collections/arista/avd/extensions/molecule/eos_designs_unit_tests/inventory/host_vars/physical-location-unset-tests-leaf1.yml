@@ -9,7 +9,7 @@ type: l2leaf
 l2leaf:
   nodes:
     - name: physical-location-unset-tests-leaf1
-# Optional location placeholders must render no location text when the node has no location settings.
+# Optional SNMP location fields are omitted when no location is configured.
 snmp_settings:
   location: true
   location_template: "{fabric_name} {site?> }{location?> }{row?> }{rack?> }{rack_unit?> }{hostname}"

@@ -1,1 +1,1 @@
-pyavd._errors.AristaAvdHostInvalidInputsError: Unresolved physical location 'missing' while trying to resolve 'physical_location': A -> B -> missing (referenced by 'physical_locations[name=B].parent_location') for host 'missing-physical-location-grandparent-leaf'.
+pyavd._errors.AristaAvdHostInvalidInputsError: Unresolved physical location 'missing' while trying to resolve 'physical_location': A -> B -> missing for host 'missing-physical-location-grandparent-leaf'.

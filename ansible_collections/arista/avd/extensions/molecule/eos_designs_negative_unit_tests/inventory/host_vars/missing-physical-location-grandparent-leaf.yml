@@ -1,5 +1,5 @@
 ---
-# Test an undefined ancestor location. The diagnostic must include A -> B -> missing.
+# Report the full path A -> B -> missing when an ancestor location is undefined.
 devices:
   - name: missing-physical-location-grandparent-leaf
     type: l2leaf

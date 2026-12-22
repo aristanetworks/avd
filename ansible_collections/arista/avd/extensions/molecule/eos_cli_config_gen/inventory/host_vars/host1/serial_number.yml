@@ -1,8 +1,10 @@
 metadata:
   serial_number: "DEADBEEFC0FFEW"
-  # Test the complete Physical Location documentation table.
   site: Building A
-  location: Hall 1
+  # Keep the pipe and line break within the Location cell.
+  location: |-
+    Hall A | Hall B
+    Floor 1
   row: A
   rack: A01
   rack_unit: "042-043"

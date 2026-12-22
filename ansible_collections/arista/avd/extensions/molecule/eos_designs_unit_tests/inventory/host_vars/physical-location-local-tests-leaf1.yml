@@ -1,5 +1,5 @@
 ---
-# Test native rack and rack_unit settings without selecting a physical location.
+# Rack and rack_unit can be set on the node without selecting a physical location.
 # The unused invalid parent reference must not be resolved.
 type: l2leaf
 physical_locations:

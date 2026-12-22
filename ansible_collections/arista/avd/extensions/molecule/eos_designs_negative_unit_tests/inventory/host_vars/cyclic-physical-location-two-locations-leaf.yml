@@ -1,5 +1,5 @@
 ---
-# Test a two-location cycle. The diagnostic must include A -> B -> A.
+# Reject the parent_location cycle A -> B -> A.
 devices:
   - name: cyclic-physical-location-two-locations-leaf
     type: l2leaf

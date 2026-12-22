@@ -1,5 +1,5 @@
 ---
-# Test resolved location fields in SNMP templates, custom CloudVision tags, and the topology rack hint.
+# Use resolved location fields in the SNMP location, custom CloudVision tags, and topology_hint_rack.
 # The node's rack overrides the inherited rack, while row comes from the child location.
 type: l2leaf
 physical_locations:

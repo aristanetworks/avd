@@ -1,5 +1,5 @@
 ---
-# Test cycle detection after an acyclic prefix. The diagnostic must include A -> B -> C -> B.
+# Report the full path A -> B -> C -> B when the cycle starts at a parent location.
 devices:
   - name: cyclic-physical-location-parent-chain-leaf
     type: l2leaf

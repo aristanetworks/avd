@@ -1,5 +1,4 @@
 ---
-# Test physical location settings inherited through a device profile chain.
 # The rack inherited from the child device profile overrides the physical location's rack.
 # The device's rack_unit overrides the value inherited from its device profile.
 physical_locations:

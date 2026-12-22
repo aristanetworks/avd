@@ -1,1 +1,1 @@
-pyavd._errors.AristaAvdHostInvalidInputsError: Physical location 'missing' is missing while trying to resolve 'physical_location' (referenced by 'node_config.physical_location') for host 'missing-physical-location-leaf'.
+pyavd._errors.AristaAvdHostInvalidInputsError: Physical location 'missing' is missing while trying to resolve 'physical_location' for host 'missing-physical-location-leaf'.

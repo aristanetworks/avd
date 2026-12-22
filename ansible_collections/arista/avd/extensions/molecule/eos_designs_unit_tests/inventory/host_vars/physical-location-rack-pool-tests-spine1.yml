@@ -1,5 +1,5 @@
 ---
-# Test that the inherited rack is available during facts generation for node ID pool naming.
+# Use the inherited rack in the node ID pool name during facts generation.
 type: spine
 physical_locations:
   - name: rack-a

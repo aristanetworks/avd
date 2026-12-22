@@ -1,5 +1,5 @@
 ---
-# Test that a valid selected location resolves while an unused invalid parent chain is ignored.
+# Ignore the unused location's missing parent when resolving rack-a.
 devices:
   - name: physical-location-unused-chain-tests-leaf1
     type: l2leaf

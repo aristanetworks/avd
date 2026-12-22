@@ -330,7 +330,7 @@ Serial Number: DEADBEEFC0FFEW
 
 | Site | Location | Row | Rack | Rack Unit |
 | ---- | -------- | --- | ---- | --------- |
-| Building A | Hall 1 | A | A01 | 042-043 |
+| Building A | Hall A \| Hall B<br>Floor 1 | A | A01 | 042-043 |
 
 ## Management
 

@@ -1,5 +1,5 @@
 ---
-# Test that null fields in a child physical location block values inherited from its parent.
+# Null values in a child location block inheritance from its parent.
 devices:
   - name: physical-location-null-tests-leaf1
     type: l2leaf

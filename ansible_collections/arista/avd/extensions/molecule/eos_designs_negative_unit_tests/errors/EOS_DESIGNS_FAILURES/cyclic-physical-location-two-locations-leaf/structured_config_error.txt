@@ -1,1 +1,1 @@
-pyavd._errors.AristaAvdHostInvalidInputsError: Cycle detected while trying to resolve 'physical_location': A -> B -> A (referenced by 'physical_locations[name=B].parent_location') for host 'cyclic-physical-location-two-locations-leaf'.
+pyavd._errors.AristaAvdHostInvalidInputsError: Cycle detected while trying to resolve 'physical_location': A -> B -> A for host 'cyclic-physical-location-two-locations-leaf'.

@@ -1,5 +1,5 @@
 ---
-# Test an undefined parent location. The diagnostic must include A -> missing.
+# Report A -> missing when parent_location names an undefined location.
 devices:
   - name: missing-physical-location-parent-leaf
     type: l2leaf
