@@ -26056,6 +26056,113 @@ keys:
         nat_profile:
           type: str
           description: NAT interface profile.
+        mpls:
+          type: dict
+          keys:
+            ip:
+              type: bool
+              description: Enable MPLS traffic on interface if MPLS enabled globally.
+            ldp:
+              type: dict
+              keys:
+                interface:
+                  type: bool
+                  description: Enable LDP on this interface.
+                igp_sync:
+                  type: bool
+                  description: Tell the IGP to keep a link at max metric until LDP
+                    labels are ready.
+        ospf_network_point_to_point:
+          type: bool
+          description: Configure OSPF network type as point-to-point.
+        ospf_area:
+          type: str
+          description: OSPF area ID.
+        ospf_cost:
+          type: int
+          min: 1
+          max: 65535
+          description: OSPF interface cost.
+        ospf_authentication:
+          type: str
+          valid_values:
+          - simple
+          - message-digest
+          description: OSPF authentication type.
+        ospf_authentication_key:
+          type: str
+          description: Encrypted password.
+        ospf_authentication_key_type:
+          type: str
+          description: Authentication key type.
+          default: '7'
+          valid_values:
+          - '7'
+          - 8a
+        ospf_message_digest_keys:
+          type: list
+          description: Keys used for message-digest authentication.
+          primary_key: id
+          items:
+            type: dict
+            keys:
+              id:
+                type: int
+                min: 1
+                max: 255
+                description: Message-digest key ID.
+              hash_algorithm:
+                type: str
+                required: true
+                valid_values:
+                - md5
+                - sha1
+                - sha256
+                - sha384
+                - sha512
+                description: Hash algorithm used for message-digest authentication.
+              key:
+                type: str
+                required: true
+                description: Encrypted password.
+              key_type:
+                type: str
+                description: Authentication key type.
+                default: '7'
+                valid_values:
+                - '7'
+                - 8a
+        isis_enable:
+          type: str
+          description: ISIS instance name.
+        isis_bfd:
+          type: bool
+          description: Enable BFD for ISIS.
+        isis_passive:
+          type: bool
+          description: Configure ISIS interface as passive.
+        isis_metric:
+          type: int
+          min: 1
+          max: 16777215
+          description: ISIS interface metric.
+        isis_network_point_to_point:
+          type: bool
+          description: Configure ISIS network type as point-to-point.
+        isis_circuit_type:
+          type: str
+          valid_values:
+          - level-1-2
+          - level-1
+          - level-2
+          description: ISIS circuit type.
+        isis_hello_padding:
+          type: bool
+          description: Enable or disable ISIS hello padding on this interface.
+        isis_authentication:
+          type: dict
+          description: ISIS authentication settings.
+          $ref: eos_cli_config_gen#/keys/router_isis/keys/authentication
         eos_cli:
           type: str
           description: 'Multiline String with EOS CLI rendered directly on the Tunnel
