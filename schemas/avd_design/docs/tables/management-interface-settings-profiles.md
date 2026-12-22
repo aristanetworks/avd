@@ -20,11 +20,13 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;receive</samp>](## "mgmt_interface_settings_profiles.[].lldp.receive") | Boolean |  |  |  | Enable LLDP reception on the management interface. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ztp_vlan</samp>](## "mgmt_interface_settings_profiles.[].lldp.ztp_vlan") | Integer |  |  |  | VLAN ID advertised via LLDP for Zero Touch Provisioning (ZTP). |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv4</samp>](## "mgmt_interface_settings_profiles.[].ipv4") | Dictionary |  |  |  |  |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gateway</samp>](## "mgmt_interface_settings_profiles.[].ipv4.gateway") | String |  |  | Format: ipv4 | OOB management IPv4 gateway used as next-hop for the default route or routes in `mgmt_destination_networks`.<br>The node-level `mgmt_gateway` takes precedence.<br>Ignored when using DHCP and accepting its learned default route. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;default_dhcp</samp>](## "mgmt_interface_settings_profiles.[].ipv4.default_dhcp") | Boolean |  | `False` |  | Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when the node's `mgmt_ip` is unset.<br>An explicit node `mgmt_ip`, including `dhcp`, takes precedence. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dhcp_accept_default_route</samp>](## "mgmt_interface_settings_profiles.[].ipv4.dhcp_accept_default_route") | Boolean |  | `True` |  | Accept the default route learned through DHCP.<br>When node `mgmt_ip` is set to `dhcp`, this also requires `avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true`.<br>That requirement does not apply when DHCP is enabled through `default_dhcp`.<br>When default-route acceptance is enabled, `mgmt_gateway` and `mgmt_destination_networks` are ignored. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dhcp_accept_default_route</samp>](## "mgmt_interface_settings_profiles.[].ipv4.dhcp_accept_default_route") | Boolean |  | `True` |  | Accept the default route learned through DHCP.<br>When node `mgmt_ip` is set to `dhcp`, this also requires `avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true`.<br>That requirement does not apply when DHCP is enabled through `default_dhcp`.<br>When default-route acceptance is enabled, `gateway` and `mgmt_destination_networks` are ignored. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6</samp>](## "mgmt_interface_settings_profiles.[].ipv6") | Dictionary |  |  |  |  |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gateway</samp>](## "mgmt_interface_settings_profiles.[].ipv6.gateway") | String |  |  | Format: ipv6 | OOB management IPv6 gateway used as next-hop for the default route or routes in `ipv6_mgmt_destination_networks`.<br>The node-level `ipv6_mgmt_gateway` takes precedence.<br>Ignored when using SLAAC and accepting its learned default route. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;default_auto_config</samp>](## "mgmt_interface_settings_profiles.[].ipv6.default_auto_config") | Boolean |  | `False` |  | Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when the node's `ipv6_mgmt_ip` is unset.<br>An explicit node `ipv6_mgmt_ip`, including `auto-config`, takes precedence. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;auto_config_accept_default_route</samp>](## "mgmt_interface_settings_profiles.[].ipv6.auto_config_accept_default_route") | Boolean |  | `True` |  | Accept the default route and honor route preferences from Router Advertisements when using SLAAC.<br>When node `ipv6_mgmt_ip` is set to `auto-config`, this also requires `avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true`.<br>That requirement does not apply when IPv6 autoconfiguration (SLAAC) is enabled through `default_auto_config`.<br>When default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks` are ignored. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;auto_config_accept_default_route</samp>](## "mgmt_interface_settings_profiles.[].ipv6.auto_config_accept_default_route") | Boolean |  | `True` |  | Accept the default route and honor route preferences from Router Advertisements when using SLAAC.<br>When node `ipv6_mgmt_ip` is set to `auto-config`, this also requires `avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true`.<br>That requirement does not apply when IPv6 autoconfiguration (SLAAC) is enabled through `default_auto_config`.<br>When default-route acceptance is enabled, `gateway` and `ipv6_mgmt_destination_networks` are ignored. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;structured_config</samp>](## "mgmt_interface_settings_profiles.[].structured_config") | Dictionary |  |  |  | Custom structured config added under management_interfaces.[name=<management_interface>] for the EOS Config schema.<br>Applied to the resolved management interface name, even when no management addressing is configured.<br>Overrides the generated interface configuration.<br>Profiles recursively inherit unset fields from their parent profile and the global settings.<br>Set structured_config to null to clear the inherited block. |
 
 === "YAML"
@@ -74,6 +76,11 @@
           ztp_vlan: <int>
         ipv4:
 
+          # OOB management IPv4 gateway used as next-hop for the default route or routes in `mgmt_destination_networks`.
+          # The node-level `mgmt_gateway` takes precedence.
+          # Ignored when using DHCP and accepting its learned default route.
+          gateway: <str>
+
           # Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when the node's `mgmt_ip` is unset.
           # An explicit node `mgmt_ip`, including `dhcp`, takes precedence.
           default_dhcp: <bool; default=False>
@@ -81,9 +88,14 @@
           # Accept the default route learned through DHCP.
           # When node `mgmt_ip` is set to `dhcp`, this also requires `avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true`.
           # That requirement does not apply when DHCP is enabled through `default_dhcp`.
-          # When default-route acceptance is enabled, `mgmt_gateway` and `mgmt_destination_networks` are ignored.
+          # When default-route acceptance is enabled, `gateway` and `mgmt_destination_networks` are ignored.
           dhcp_accept_default_route: <bool; default=True>
         ipv6:
+
+          # OOB management IPv6 gateway used as next-hop for the default route or routes in `ipv6_mgmt_destination_networks`.
+          # The node-level `ipv6_mgmt_gateway` takes precedence.
+          # Ignored when using SLAAC and accepting its learned default route.
+          gateway: <str>
 
           # Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when the node's `ipv6_mgmt_ip` is unset.
           # An explicit node `ipv6_mgmt_ip`, including `auto-config`, takes precedence.
@@ -92,7 +104,7 @@
           # Accept the default route and honor route preferences from Router Advertisements when using SLAAC.
           # When node `ipv6_mgmt_ip` is set to `auto-config`, this also requires `avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true`.
           # That requirement does not apply when IPv6 autoconfiguration (SLAAC) is enabled through `default_auto_config`.
-          # When default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks` are ignored.
+          # When default-route acceptance is enabled, `gateway` and `ipv6_mgmt_destination_networks` are ignored.
           auto_config_accept_default_route: <bool; default=True>
 
         # Custom structured config added under management_interfaces.[name=<management_interface>] for the EOS Config schema.

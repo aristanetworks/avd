@@ -66,6 +66,8 @@ Some projects under `ansible_collections/arista/avd/extensions/molecule` run onl
 
 ### Negative cases
 
+Fabric documentation and Digital Twin generation failures are captured per fabric in `errors/<fabric_name>/fabric_documentation_error.txt`, allowing subsequent fabrics to run.
+
 When adding a negative case, update the project's inventory and host or group variables, run the tool, and review the generated diagnostics under `errors/` and any successful helper outputs under `intended/`. Confirm that the case fails at the intended stage with the expected diagnostic before committing the artifacts. Review additions, modifications, and deletions: deleted error files and newly generated configurations may indicate an unexpected success.
 
 By default, a device error during input validation or AVD design model loading skips the remaining build stages for that fabric. Other fabrics and projects still run. Set `continue_on_input_errors = true` for a project, scenario, or fabric that intentionally mixes these failures with later-stage cases. The runner records per-device diagnostics and continues with the devices that pass. If no devices pass a stage, the runner skips the rest of that fabric.

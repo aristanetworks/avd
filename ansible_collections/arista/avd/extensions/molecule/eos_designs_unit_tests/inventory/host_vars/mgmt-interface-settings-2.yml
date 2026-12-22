@@ -3,7 +3,6 @@
 # in management_interface.py that skips the lldp block when not set) and
 # with ipv6_mgmt_ip on the node.
 type: l2leaf
-ipv6_mgmt_gateway: 2001:db8::1
 l2leaf:
   nodes:
     - name: mgmt-interface-settings-2
@@ -17,6 +16,7 @@ mgmt_interface_settings:
   interface: Management0
   shutdown: true
   ipv6: # This would be ignored because node_config.ipv6_mgmt_ip is set
+    gateway: 2001:db8::1
     default_auto_config: true
     auto_config_accept_default_route: true
   ipv4: # This would be ignored because node_config.mgmt_ip is set
