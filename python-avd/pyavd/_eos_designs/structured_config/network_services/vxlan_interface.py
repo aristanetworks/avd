@@ -87,6 +87,9 @@ class VxlanInterfaceMixin(Protocol):
 
         if self._multi_vtep:
             vxlan.source_interface = "Loopback0"
+            if self.shared_utils.vtep_loopback.lower() == "loopback0":
+                msg = "'multi_vtep_mlag' is not supported with 'vtep_loopback: Loopback0'."
+                raise AristaAvdInvalidInputsError(msg)
             vxlan.mlag_source_interface = self.shared_utils.vtep_loopback
         else:
             vxlan.source_interface = self.shared_utils.vtep_loopback
