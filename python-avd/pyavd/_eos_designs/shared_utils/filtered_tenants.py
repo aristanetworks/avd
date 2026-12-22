@@ -576,7 +576,7 @@ class FilteredTenantsMixin(Protocol):
         """Validate the SVI and set the OSPF interface configuration on nodes where the VRF runs an OSPF process."""
         if not vrf.ospf.enabled:
             msg = f"OSPF is enabled on SVI '{svi.name}' but not under 'tenants[name={tenant.name}].vrfs[name={vrf.name}]'."
-            raise AristaAvdError(msg)
+            raise AristaAvdInvalidInputsError(msg, host=self.hostname)
         # Same node filter as the OSPF process in router_ospf: no process on this node means no interface OSPF settings either.
         # The default VRF can still share the underlay OSPF process, in which case the process exists and the settings are kept.
         if vrf.ospf.nodes and self.hostname not in vrf.ospf.nodes and not self._vrf_shares_underlay_ospf_process(vrf):

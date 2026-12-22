@@ -5,7 +5,10 @@
 
 from typing import Any
 
+import pytest
+
 from pyavd import get_avd_facts, get_device_structured_config
+from pyavd._errors import AristaAvdInvalidInputsError
 
 
 def _inputs(ospf_nodes: list[str], *, default_vrf_with_underlay: bool = False) -> dict:
@@ -72,3 +75,11 @@ def test_svi_ospf_kept_when_default_vrf_shares_underlay_process() -> None:
     config, svi = _vlan100(["other_host"], default_vrf_with_underlay=True)
     assert [p.id for p in config.router_ospf.process_ids] == [200]
     assert svi.ospf_area == "0.0.0.1"
+
+
+def test_svi_ospf_without_vrf_ospf_raises_with_host() -> None:
+    inputs = _inputs(["testhost1"])
+    inputs["tenants"][0]["vrfs"][0]["ospf"]["enabled"] = False
+    with pytest.raises(AristaAvdInvalidInputsError, match="OSPF is enabled on SVI 'Vlan100' but not under") as exc_info:
+        get_device_structured_config("testhost1", inputs, get_avd_facts(all_inputs={"testhost1": inputs}, all_hostvars=None))
+    assert exc_info.value.host == "testhost1"
