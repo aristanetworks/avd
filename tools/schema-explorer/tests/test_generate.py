@@ -120,6 +120,17 @@ def test_schema_failure_preserves_database(source_root: Path, tmp_path: Path) ->
     assert not list(tmp_path.glob(".schema-explorer-*"))
 
 
+def test_missing_schema_reports_filename(source_root: Path, tmp_path: Path) -> None:
+    source = source_root / GENERATE.SCHEMA_SOURCE_FILES["eos_designs"]
+    source.unlink()
+    out = tmp_path / "schema.sqlite"
+    out.write_bytes(b"old database")
+    with pytest.raises(FileNotFoundError) as exc:
+        GENERATE.build(source_root, out)
+    assert exc.value.filename == str(source)
+    assert out.read_bytes() == b"old database"
+
+
 def test_sqlite_failure_preserves_database(source_root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     export = GENERATE.generate_schema_explorer_jsonl_from_paths
 

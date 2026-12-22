@@ -95,8 +95,11 @@ def build(avd_root: Path, out: Path) -> dict[str, int]:
     if schema generation or database construction fails, and sibling files are
     never cleaned. The SQLite connection is closed before replacement on Windows.
     """
-    out.parent.mkdir(parents=True, exist_ok=True)
     sources = {schema_id: avd_root / source_path for schema_id, source_path in SCHEMA_SOURCE_FILES.items()}
+    for source in sources.values():
+        source.stat()
+
+    out.parent.mkdir(parents=True, exist_ok=True)
     print(f"  exporting schemas from {avd_root}/python-avd")
     with tempfile.TemporaryDirectory(prefix=".schema-explorer-", dir=out.parent) as temporary_dir:
         temporary = Path(temporary_dir)

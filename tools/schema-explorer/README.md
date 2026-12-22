@@ -101,13 +101,10 @@ The generator exports one JSONL row per visible field occurrence:
 - `dynamic_keys` placeholders (`<node_type_keys.key>`,
   `<connected_endpoints_keys.key>`, …) are fully expanded.
 - Same-schema `$ref` blocks are resolved.
-- Dictionary `documentation_options.hide_keys: true` stops child traversal,
-  including for local schemas, same-schema references, and dictionary list items.
-  The dictionary's effective properties are retained. Hidden cross-schema
-  references (for example `structured_config` → `eos_cli_config_gen#`) also
-  appear as a `cross_ref` link. Other cross-schema `$ref` values (for example reuse under
-  `aaa_settings.authentication.login`) are resolved so children appear under the
-  `eos_designs` path in reference and YAML views.
+- Dictionaries with `documentation_options.hide_keys: true` and a cross-schema
+  reference appear as leaf rows with a `cross_ref` link. For example,
+  `structured_config` links to `eos_cli_config_gen#`. Inline dictionaries,
+  same-schema references, and visible cross-schema references expand their children.
 - List-item dictionaries supply path, primary-key, and documentation-table
   context without producing their own rows. Deprecated lists retain item
   restrictions. Removed fields remain in the reference database and are
