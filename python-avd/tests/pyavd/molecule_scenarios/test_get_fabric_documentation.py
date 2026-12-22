@@ -20,6 +20,12 @@ def test_containerlab_startup_config_references() -> None:
     for node_name, node in topology["topology"]["nodes"].items():
         startup_config = node["startup-config"]
         assert (artifact_dir / startup_config).is_file(), f"Node '{node_name}' in {topology_file} references missing startup config '{startup_config}'"
+        assert node["binds"] == [f"sn/{node_name}.txt:/mnt/flash/ceos-config:ro"]
+        identity_file = artifact_dir / "sn" / f"{node_name}.txt"
+        if node_name == "digital-twin-hardware-identity-containerlab-tests-l2leaf":
+            assert identity_file.read_text() == "SERIALNUMBER=DTCONTAINERLAB03\nSYSTEMMACADDR=02:1c:73:01:00:03\n"
+        else:
+            assert identity_file.read_text() == f"SERIALNUMBER=DT-{node_name.upper()}\n"
 
 
 def test_get_fabric_documentation_with_no_connected_endpoints(monkeypatch: pytest.MonkeyPatch) -> None:

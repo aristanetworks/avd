@@ -129,13 +129,15 @@ class ActionModule(AVDActionPlugin):
                     )
                     self.result["changed"] = self.result["changed"] or changed
 
-                content["topology"]["nodes"] = {
-                    node_name: {
-                        "mgmt-ipv4": node_settings["mgmt-ipv4"],
-                        "startup-config": f"intended/configs/{node_name}.cfg",
-                    }
-                    for node_name, node_settings in content["topology"]["nodes"].items()
-                }
+                for node_name, node_settings in content["topology"]["nodes"].items():
+                    if ceos_config := node_settings.pop("ceos_config", None):
+                        ceos_config_changed = write_file(
+                            content=ceos_config,
+                            filename=str(Path(validated_args["digital_twin_file"]).parent / "sn" / f"{node_name}.txt"),
+                            file_mode=validated_args["mode"],
+                        )
+                        self.result["changed"] = self.result["changed"] or ceos_config_changed
+                    node_settings["startup-config"] = f"intended/configs/{node_name}.cfg"
                 # add keys in a very specific order - name, prefix, everything else
                 content = {"name": content["name"], "prefix": output.digital_twin.prefix, **{key: value for key, value in content.items() if key != "name"}}
             changed = write_file(

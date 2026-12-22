@@ -21,9 +21,9 @@ management_interfaces:
 metadata:
   is_deployed: true
   platform: cEOSLab
-  system_mac_address: 02:1c:73:00:00:03
+  system_mac_address: 02:1c:73:01:00:03
   fabric_name: DIGITAL_TWIN_CONTAINERLAB
-  serial_number: PRODCONTAINERLAB03
+  serial_number: DTCONTAINERLAB03
   validate_hardware:
     enabled: false
   digital_twin:

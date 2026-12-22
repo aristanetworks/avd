@@ -1,5 +1,7 @@
 # dc1-leaf2a
 
+Serial Number: DT-DC1-LEAF2A
+
 ## Table of Contents
 
 - [Management](#management)

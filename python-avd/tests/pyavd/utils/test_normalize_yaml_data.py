@@ -32,7 +32,7 @@ def test_normalize_yaml_data_nested_dataclasses() -> None:
 
     assert normalize_yaml_data(data) == {
         "mgmt": {"network": "custom_mgmt", "ipv4-subnet": "172.16.1.0/24"},
-        "nodes": {"leaf_1": {"mgmt-ipv4": "172.16.1.101"}},
+        "nodes": {"leaf_1": {"mgmt-ipv4": "172.16.1.101", "binds": None, "ceos_config": None}},
         "kinds": [{"enforce-startup-config": True, "image": "arista/ceos:latest", "binds": None}],
         "interface_mapping": {"EthernetIntf": {"eth1_1": "Ethernet1/1"}},
         "topology-links": [["leaf_1:eth1_1", "spine1:eth1"]],

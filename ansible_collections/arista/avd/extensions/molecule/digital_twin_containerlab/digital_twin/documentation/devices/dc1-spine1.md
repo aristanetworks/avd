@@ -1,5 +1,7 @@
 # dc1-spine1
 
+Serial Number: DT-DC1-SPINE1
+
 ## Table of Contents
 
 - [Management](#management)

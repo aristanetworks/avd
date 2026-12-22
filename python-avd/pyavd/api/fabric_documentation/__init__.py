@@ -18,6 +18,9 @@ class ContainerlabLinkSettings:
 @dataclass(frozen=True)
 class ContainerlabNode:
     mgmt_ipv4: str = field(metadata={"yaml_key": "mgmt-ipv4"})
+    binds: tuple[str, ...] | None = None
+    # Contents of sn/<hostname>.txt to bind to /mnt/flash/ceos-config; excluded from the rendered topology.
+    ceos_config: str | None = None
 
 
 @dataclass(frozen=True)

@@ -51,6 +51,7 @@ metadata:
   is_deployed: true
   platform: cEOSLab
   fabric_name: DIGITAL_TWIN_CONTAINERLAB
+  serial_number: DT-DC1-LEAF2A
   validate_hardware:
     enabled: false
   digital_twin:

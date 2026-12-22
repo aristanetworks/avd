@@ -825,6 +825,10 @@ class AvdV6Build:
                 if interface_mapping := content.pop("interface_mapping", None):
                     topology_dir.joinpath("interface_mapping.json").write_text(json.dumps(interface_mapping, indent=4) + "\n", encoding="utf-8")
                 for node_name, node_settings in content["topology"]["nodes"].items():
+                    if ceos_config := node_settings.pop("ceos_config", None):
+                        sn_dir = topology_dir / "sn"
+                        sn_dir.mkdir(parents=True, exist_ok=True)
+                        sn_dir.joinpath(f"{node_name}.txt").write_text(ceos_config, encoding="utf-8")
                     node_settings["startup-config"] = f"intended/configs/{node_name}.cfg"
                 content = {"name": content.pop("name"), "prefix": output.digital_twin.prefix, **content}
                 topology_file = topology_dir.joinpath(f"{fabric_name}-topology.clab.yml")

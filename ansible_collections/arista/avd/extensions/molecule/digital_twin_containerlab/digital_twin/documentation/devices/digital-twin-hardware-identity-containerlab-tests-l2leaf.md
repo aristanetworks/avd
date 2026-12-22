@@ -1,6 +1,6 @@
 # digital-twin-hardware-identity-containerlab-tests-l2leaf
 
-Serial Number: PRODCONTAINERLAB03
+Serial Number: DTCONTAINERLAB03
 
 ## Table of Contents
 
