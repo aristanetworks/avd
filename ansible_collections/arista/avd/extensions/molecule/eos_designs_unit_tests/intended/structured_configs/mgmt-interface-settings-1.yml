@@ -12,8 +12,9 @@ management_interfaces:
   shutdown: false
   mtu: 1600
   vrf: vrf_from_mgmt_interface_settings
-  ip_address: 192.168.0.2/24
+  ip_address: 192.168.0.3/24
   type: oob
+  gateway: 192.168.0.1
   lldp:
     transmit: true
     receive: false
@@ -22,6 +23,10 @@ metadata:
   is_deployed: true
   fabric_name: EOS_DESIGNS_UNIT_TESTS
 service_routing_protocols_model: multi-agent
+static_routes:
+- vrf: vrf_from_mgmt_interface_settings
+  prefix: 0.0.0.0/0
+  next_hop: 192.168.0.1
 transceiver_qsfp_default_mode_4x10: true
 vlan_internal_order:
   allocation: ascending

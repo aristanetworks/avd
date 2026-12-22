@@ -1,10 +1,12 @@
 ---
-# Explicit addresses are checked even when no subnet allocation is requested.
+# Allocation uses the default offset 1 and reports a clash instead of shifting the address.
+fabric_name: FABRIC_MGMT_GATEWAY_IPV4_CLASH
 type: l2leaf
 mgmt_interface_settings:
   ipv4:
-    gateway: 10.64.0.1
+    subnet: 10.64.0.0/24
+    gateway: 10.64.0.2
 devices:
   - name: mgmt-gateway-ipv4-clash
     type: l2leaf
-    mgmt_ip: 10.64.0.1/24
+    id: 1

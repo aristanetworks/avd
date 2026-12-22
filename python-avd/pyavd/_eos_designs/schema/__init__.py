@@ -31029,7 +31029,7 @@ class EosDesigns(EosDesignsRootModel):
             _fields: ClassVar[dict] = {
                 "gateway": {"type": str},
                 "subnet": {"type": str},
-                "ip_offset": {"type": int, "default": 0},
+                "ip_offset": {"type": int, "default": 1},
                 "default_dhcp": {"type": bool, "default": False},
                 "dhcp_accept_default_route": {"type": bool, "default": True},
             }
@@ -31037,9 +31037,11 @@ class EosDesigns(EosDesignsRootModel):
             """
             OOB management IPv4 gateway used as next-hop for the default route or routes in
             `mgmt_destination_networks`.
-            The node-level `mgmt_gateway` takes precedence.
-            Ignored when using DHCP
-            and accepting its learned default route.
+            When omitted, defaults to the first usable address of `subnet`, if
+            configured. Set null to disable an inherited or inferred gateway.
+            The node-level `mgmt_gateway`
+            takes precedence.
+            Ignored when using DHCP and accepting its learned default route.
             """
             subnet: str | None
             """
@@ -31053,15 +31055,17 @@ class EosDesigns(EosDesignsRootModel):
             Explicit
             `mgmt_ip` (including `dhcp`) and applicable ACT overrides take precedence; `default_dhcp` is only a
             fallback.
-            Gateways are not inferred or skipped; duplicate addresses across devices are not checked.
+            An allocated address matching the effective gateway raises an error; gateways are not
+            skipped automatically. Duplicate addresses across devices are not checked.
             """
             ip_offset: int
             """
             Additional IPv4 address offset when calculating the OOB management address from `subnet`.
-            For
-            example, management ID 1 and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
+            The
+            default offset of 1 leaves the first usable address for the gateway: management ID 1 selects
+            10.64.0.2/24 from 10.64.0.0/24.
 
-            Default value: `0`
+            Default value: `1`
             """
             default_dhcp: bool
             """
@@ -31106,9 +31110,11 @@ class EosDesigns(EosDesignsRootModel):
                         gateway:
                            OOB management IPv4 gateway used as next-hop for the default route or routes in
                            `mgmt_destination_networks`.
-                           The node-level `mgmt_gateway` takes precedence.
-                           Ignored when using DHCP
-                           and accepting its learned default route.
+                           When omitted, defaults to the first usable address of `subnet`, if
+                           configured. Set null to disable an inherited or inferred gateway.
+                           The node-level `mgmt_gateway`
+                           takes precedence.
+                           Ignored when using DHCP and accepting its learned default route.
                         subnet:
                            IPv4 subnet used to calculate the OOB management address when node `mgmt_ip` is unset.
                            Selects
@@ -31120,11 +31126,13 @@ class EosDesigns(EosDesignsRootModel):
                            Explicit
                            `mgmt_ip` (including `dhcp`) and applicable ACT overrides take precedence; `default_dhcp` is only a
                            fallback.
-                           Gateways are not inferred or skipped; duplicate addresses across devices are not checked.
+                           An allocated address matching the effective gateway raises an error; gateways are not
+                           skipped automatically. Duplicate addresses across devices are not checked.
                         ip_offset:
                            Additional IPv4 address offset when calculating the OOB management address from `subnet`.
-                           For
-                           example, management ID 1 and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
+                           The
+                           default offset of 1 leaves the first usable address for the gateway: management ID 1 selects
+                           10.64.0.2/24 from 10.64.0.0/24.
                         default_dhcp:
                            Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when neither node
                            `mgmt_ip` nor the resolved IPv4 `subnet` is set.
@@ -31147,7 +31155,7 @@ class EosDesigns(EosDesignsRootModel):
             _fields: ClassVar[dict] = {
                 "gateway": {"type": str},
                 "subnet": {"type": str},
-                "ip_offset": {"type": int, "default": 0},
+                "ip_offset": {"type": int, "default": 1},
                 "default_auto_config": {"type": bool, "default": False},
                 "auto_config_accept_default_route": {"type": bool, "default": True},
             }
@@ -31155,9 +31163,11 @@ class EosDesigns(EosDesignsRootModel):
             """
             OOB management IPv6 gateway used as next-hop for the default route or routes in
             `ipv6_mgmt_destination_networks`.
-            The node-level `ipv6_mgmt_gateway` takes precedence.
-            Ignored when
-            using SLAAC and accepting its learned default route.
+            When omitted, defaults to the first usable address of `subnet`, if
+            configured. Set null to disable an inherited or inferred gateway.
+            The node-level `ipv6_mgmt_gateway`
+            takes precedence.
+            Ignored when using SLAAC and accepting its learned default route.
             """
             subnet: str | None
             """
@@ -31171,16 +31181,17 @@ class EosDesigns(EosDesignsRootModel):
             usable.
             Explicit `ipv6_mgmt_ip` (including `auto-config`) takes precedence; `default_auto_config` is
             only a fallback.
-            Gateways are not inferred or skipped; duplicate addresses across devices are not
-            checked.
+            An allocated address matching the effective gateway raises an error; gateways are
+            not skipped automatically. Duplicate addresses across devices are not checked.
             """
             ip_offset: int
             """
             Additional IPv6 address offset when calculating the OOB management address from `subnet`.
-            For
-            example, management ID 1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
+            The
+            default offset of 1 leaves the first usable address for the gateway: management ID 1 selects
+            2001:db8::2/64 from 2001:db8::/64.
 
-            Default value: `0`
+            Default value: `1`
             """
             default_auto_config: bool
             """
@@ -31225,9 +31236,11 @@ class EosDesigns(EosDesignsRootModel):
                         gateway:
                            OOB management IPv6 gateway used as next-hop for the default route or routes in
                            `ipv6_mgmt_destination_networks`.
-                           The node-level `ipv6_mgmt_gateway` takes precedence.
-                           Ignored when
-                           using SLAAC and accepting its learned default route.
+                           When omitted, defaults to the first usable address of `subnet`, if
+                           configured. Set null to disable an inherited or inferred gateway.
+                           The node-level `ipv6_mgmt_gateway`
+                           takes precedence.
+                           Ignored when using SLAAC and accepting its learned default route.
                         subnet:
                            IPv6 subnet used to calculate the OOB management address when node `ipv6_mgmt_ip` is unset.
                            Selects
@@ -31239,12 +31252,13 @@ class EosDesigns(EosDesignsRootModel):
                            usable.
                            Explicit `ipv6_mgmt_ip` (including `auto-config`) takes precedence; `default_auto_config` is
                            only a fallback.
-                           Gateways are not inferred or skipped; duplicate addresses across devices are not
-                           checked.
+                           An allocated address matching the effective gateway raises an error; gateways are
+                           not skipped automatically. Duplicate addresses across devices are not checked.
                         ip_offset:
                            Additional IPv6 address offset when calculating the OOB management address from `subnet`.
-                           For
-                           example, management ID 1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
+                           The
+                           default offset of 1 leaves the first usable address for the gateway: management ID 1 selects
+                           2001:db8::2/64 from 2001:db8::/64.
                         default_auto_config:
                            Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when neither node
                            `ipv6_mgmt_ip` nor the resolved IPv6 `subnet` is set.
@@ -31436,7 +31450,7 @@ class EosDesigns(EosDesignsRootModel):
             _fields: ClassVar[dict] = {
                 "gateway": {"type": str},
                 "subnet": {"type": str},
-                "ip_offset": {"type": int, "default": 0},
+                "ip_offset": {"type": int, "default": 1},
                 "default_dhcp": {"type": bool, "default": False},
                 "dhcp_accept_default_route": {"type": bool, "default": True},
             }
@@ -31444,9 +31458,11 @@ class EosDesigns(EosDesignsRootModel):
             """
             OOB management IPv4 gateway used as next-hop for the default route or routes in
             `mgmt_destination_networks`.
-            The node-level `mgmt_gateway` takes precedence.
-            Ignored when using DHCP
-            and accepting its learned default route.
+            When omitted, defaults to the first usable address of `subnet`, if
+            configured. Set null to disable an inherited or inferred gateway.
+            The node-level `mgmt_gateway`
+            takes precedence.
+            Ignored when using DHCP and accepting its learned default route.
             """
             subnet: str | None
             """
@@ -31460,15 +31476,17 @@ class EosDesigns(EosDesignsRootModel):
             Explicit
             `mgmt_ip` (including `dhcp`) and applicable ACT overrides take precedence; `default_dhcp` is only a
             fallback.
-            Gateways are not inferred or skipped; duplicate addresses across devices are not checked.
+            An allocated address matching the effective gateway raises an error; gateways are not
+            skipped automatically. Duplicate addresses across devices are not checked.
             """
             ip_offset: int
             """
             Additional IPv4 address offset when calculating the OOB management address from `subnet`.
-            For
-            example, management ID 1 and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
+            The
+            default offset of 1 leaves the first usable address for the gateway: management ID 1 selects
+            10.64.0.2/24 from 10.64.0.0/24.
 
-            Default value: `0`
+            Default value: `1`
             """
             default_dhcp: bool
             """
@@ -31513,9 +31531,11 @@ class EosDesigns(EosDesignsRootModel):
                         gateway:
                            OOB management IPv4 gateway used as next-hop for the default route or routes in
                            `mgmt_destination_networks`.
-                           The node-level `mgmt_gateway` takes precedence.
-                           Ignored when using DHCP
-                           and accepting its learned default route.
+                           When omitted, defaults to the first usable address of `subnet`, if
+                           configured. Set null to disable an inherited or inferred gateway.
+                           The node-level `mgmt_gateway`
+                           takes precedence.
+                           Ignored when using DHCP and accepting its learned default route.
                         subnet:
                            IPv4 subnet used to calculate the OOB management address when node `mgmt_ip` is unset.
                            Selects
@@ -31527,11 +31547,13 @@ class EosDesigns(EosDesignsRootModel):
                            Explicit
                            `mgmt_ip` (including `dhcp`) and applicable ACT overrides take precedence; `default_dhcp` is only a
                            fallback.
-                           Gateways are not inferred or skipped; duplicate addresses across devices are not checked.
+                           An allocated address matching the effective gateway raises an error; gateways are not
+                           skipped automatically. Duplicate addresses across devices are not checked.
                         ip_offset:
                            Additional IPv4 address offset when calculating the OOB management address from `subnet`.
-                           For
-                           example, management ID 1 and offset 10 select 10.64.0.11/24 from 10.64.0.0/24.
+                           The
+                           default offset of 1 leaves the first usable address for the gateway: management ID 1 selects
+                           10.64.0.2/24 from 10.64.0.0/24.
                         default_dhcp:
                            Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when neither node
                            `mgmt_ip` nor the resolved IPv4 `subnet` is set.
@@ -31554,7 +31576,7 @@ class EosDesigns(EosDesignsRootModel):
             _fields: ClassVar[dict] = {
                 "gateway": {"type": str},
                 "subnet": {"type": str},
-                "ip_offset": {"type": int, "default": 0},
+                "ip_offset": {"type": int, "default": 1},
                 "default_auto_config": {"type": bool, "default": False},
                 "auto_config_accept_default_route": {"type": bool, "default": True},
             }
@@ -31562,9 +31584,11 @@ class EosDesigns(EosDesignsRootModel):
             """
             OOB management IPv6 gateway used as next-hop for the default route or routes in
             `ipv6_mgmt_destination_networks`.
-            The node-level `ipv6_mgmt_gateway` takes precedence.
-            Ignored when
-            using SLAAC and accepting its learned default route.
+            When omitted, defaults to the first usable address of `subnet`, if
+            configured. Set null to disable an inherited or inferred gateway.
+            The node-level `ipv6_mgmt_gateway`
+            takes precedence.
+            Ignored when using SLAAC and accepting its learned default route.
             """
             subnet: str | None
             """
@@ -31578,16 +31602,17 @@ class EosDesigns(EosDesignsRootModel):
             usable.
             Explicit `ipv6_mgmt_ip` (including `auto-config`) takes precedence; `default_auto_config` is
             only a fallback.
-            Gateways are not inferred or skipped; duplicate addresses across devices are not
-            checked.
+            An allocated address matching the effective gateway raises an error; gateways are
+            not skipped automatically. Duplicate addresses across devices are not checked.
             """
             ip_offset: int
             """
             Additional IPv6 address offset when calculating the OOB management address from `subnet`.
-            For
-            example, management ID 1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
+            The
+            default offset of 1 leaves the first usable address for the gateway: management ID 1 selects
+            2001:db8::2/64 from 2001:db8::/64.
 
-            Default value: `0`
+            Default value: `1`
             """
             default_auto_config: bool
             """
@@ -31632,9 +31657,11 @@ class EosDesigns(EosDesignsRootModel):
                         gateway:
                            OOB management IPv6 gateway used as next-hop for the default route or routes in
                            `ipv6_mgmt_destination_networks`.
-                           The node-level `ipv6_mgmt_gateway` takes precedence.
-                           Ignored when
-                           using SLAAC and accepting its learned default route.
+                           When omitted, defaults to the first usable address of `subnet`, if
+                           configured. Set null to disable an inherited or inferred gateway.
+                           The node-level `ipv6_mgmt_gateway`
+                           takes precedence.
+                           Ignored when using SLAAC and accepting its learned default route.
                         subnet:
                            IPv6 subnet used to calculate the OOB management address when node `ipv6_mgmt_ip` is unset.
                            Selects
@@ -31646,12 +31673,13 @@ class EosDesigns(EosDesignsRootModel):
                            usable.
                            Explicit `ipv6_mgmt_ip` (including `auto-config`) takes precedence; `default_auto_config` is
                            only a fallback.
-                           Gateways are not inferred or skipped; duplicate addresses across devices are not
-                           checked.
+                           An allocated address matching the effective gateway raises an error; gateways are
+                           not skipped automatically. Duplicate addresses across devices are not checked.
                         ip_offset:
                            Additional IPv6 address offset when calculating the OOB management address from `subnet`.
-                           For
-                           example, management ID 1 and offset 16 select 2001:db8::11/64 from 2001:db8::/64.
+                           The
+                           default offset of 1 leaves the first usable address for the gateway: management ID 1 selects
+                           2001:db8::2/64 from 2001:db8::/64.
                         default_auto_config:
                            Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when neither node
                            `ipv6_mgmt_ip` nor the resolved IPv6 `subnet` is set.
@@ -128041,9 +128069,11 @@ class EosDesigns(EosDesignsRootModel):
     mgmt_interface_settings: MgmtInterfaceSettings
     """
     Out-of-Band (OOB) management interface settings.
-    Static management addresses must differ from their
-    effective gateways.
-    These settings override the corresponding global variables where applicable.
+    Subnet-derived management addresses must differ
+    from their effective gateways.
+    These settings override the corresponding global variables where
+    applicable.
+
     Subclass of AvdModel.
     """
     mgmt_interface_settings_profiles: MgmtInterfaceSettingsProfiles
@@ -130326,9 +130356,11 @@ class EosDesigns(EosDesignsRootModel):
                 mgmt_interface_description: Management interface description.
                 mgmt_interface_settings:
                    Out-of-Band (OOB) management interface settings.
-                   Static management addresses must differ from their
-                   effective gateways.
-                   These settings override the corresponding global variables where applicable.
+                   Subnet-derived management addresses must differ
+                   from their effective gateways.
+                   These settings override the corresponding global variables where
+                   applicable.
+
                    Subclass of AvdModel.
                 mgmt_interface_settings_profiles:
                    OOB management interface settings profiles selected with `mgmt_interface_settings_profile`.

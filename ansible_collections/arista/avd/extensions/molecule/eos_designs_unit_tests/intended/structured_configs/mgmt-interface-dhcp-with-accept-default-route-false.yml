@@ -6,6 +6,10 @@ enable_password:
 hostname: mgmt-interface-dhcp-with-accept-default-route-false
 ip_igmp_snooping:
   globally_enabled: true
+ipv6_static_routes:
+- vrf: MGMT
+  prefix: ::/0
+  next_hop: 2001:db8:64::1
 management_interfaces:
 - name: Management1
   description: Management Interface - DHCP
@@ -14,9 +18,10 @@ management_interfaces:
   ip_address: dhcp
   ipv6_enable: true
   ipv6_addresses:
-  - 2001:db8:64::c9/64
+  - 2001:db8:64::ca/64
   type: oob
   gateway: 10.1.1.1
+  ipv6_gateway: 2001:db8:64::1
 metadata:
   is_deployed: true
   fabric_name: EOS_DESIGNS_UNIT_TESTS

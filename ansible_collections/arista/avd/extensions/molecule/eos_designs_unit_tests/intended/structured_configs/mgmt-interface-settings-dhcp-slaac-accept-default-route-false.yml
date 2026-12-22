@@ -9,10 +9,10 @@ ip_igmp_snooping:
 ipv6_static_routes:
 - vrf: MGMT
   prefix: 0210:1::/64
-  next_hop: 0200::1
+  next_hop: 200::1
 - vrf: MGMT
   prefix: 0210:2::/64
-  next_hop: 0200::1
+  next_hop: 200::1
 management_interfaces:
 - name: Management1
   description: Management Interface - DHCP
@@ -23,7 +23,7 @@ management_interfaces:
   ipv6_address_auto_config: true
   type: oob
   gateway: 10.1.1.1
-  ipv6_gateway: 0200::1
+  ipv6_gateway: 200::1
 metadata:
   is_deployed: true
   fabric_name: EOS_DESIGNS_UNIT_TESTS

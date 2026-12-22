@@ -39,7 +39,7 @@
 
 | Management Interface | Description | Type | VRF | IPv6 Address | IPv6 Gateway | ND RA Disabled | ND RA RX Accept | ND Managed Config Flag | ND Other Config Flag | ND Cache | ND RA DNS Servers |
 | -------------------- | ----------- | ---- | --- | ------------ | ------------ | -------------- | --------------- | ---------------------- | -------------------- | -------- | ----------------- |
-| Management1 | OOB_MANAGEMENT | oob | MGMT | 2001:db8:10::3/64 | 2001:db8:10::1 | - | - | - | - | - | - |
+| Management1 | OOB_MANAGEMENT | oob | MGMT | 2001:db8:10::4/64 | 2001:db8:10::1 | - | - | - | - | - | - |
 
 #### Management Interfaces Device Configuration
 
@@ -51,7 +51,7 @@ interface Management1
    vrf MGMT
    ip address 192.168.10.3/24
    ipv6 enable
-   ipv6 address 2001:db8:10::3/64
+   ipv6 address 2001:db8:10::4/64
 ```
 
 ### NTP
@@ -71,7 +71,7 @@ NTP servers VRF: MGMT
 | Server | Preferred | Burst | iBurst | Version | Min Poll | Max Poll | Local-interface | Source Address | Key |
 | ------ | --------- | ----- | ------ | ------- | -------- | -------- | --------------- | -------------- | --- |
 | 10.64.10.123 | True | - | - | - | - | - | - | 192.168.10.3 | - |
-| 2001:db8:10::123 | - | - | - | - | - | - | - | 2001:db8:10::3 | - |
+| 2001:db8:10::123 | - | - | - | - | - | - | - | 2001:db8:10::4 | - |
 
 #### NTP Device Configuration
 
@@ -79,7 +79,7 @@ NTP servers VRF: MGMT
 !
 ntp local-interface vrf MGMT Management1
 ntp server vrf MGMT 10.64.10.123 prefer source-address 192.168.10.3
-ntp server vrf MGMT 2001:db8:10::123 source-address 2001:db8:10::3
+ntp server vrf MGMT 2001:db8:10::123 source-address 2001:db8:10::4
 ```
 
 ### Management API HTTP

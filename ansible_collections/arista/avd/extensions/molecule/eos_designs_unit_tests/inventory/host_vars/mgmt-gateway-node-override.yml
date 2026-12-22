@@ -1,4 +1,5 @@
 ---
+# Explicit addresses retain legacy gateway precedence and compatibility; clash detection only applies to subnet allocation.
 type: l2leaf
 mgmt_interface_settings:
   ipv4:
@@ -8,7 +9,7 @@ mgmt_interface_settings:
 devices:
   - name: mgmt-gateway-node-override
     type: l2leaf
-    mgmt_ip: 10.64.0.10/24
-    ipv6_mgmt_ip: 2001:db8:64::10/64
+    mgmt_ip: 10.64.0.2/24
+    ipv6_mgmt_ip: 2001:db8:64::2/64
     mgmt_gateway: 10.64.0.2
     ipv6_mgmt_gateway: 2001:db8:64::2

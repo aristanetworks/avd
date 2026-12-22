@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdHostInvalidInputsError: Allocated OOB IPv4 management address '10.64.0.2/24' conflicts with gateway '10.64.0.2' for host 'mgmt-gateway-ipv4-clash'.

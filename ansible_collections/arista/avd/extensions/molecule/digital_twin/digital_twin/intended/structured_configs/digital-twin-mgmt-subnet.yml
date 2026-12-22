@@ -22,7 +22,7 @@ management_interfaces:
   ip_address: 192.168.10.3/24
   ipv6_enable: true
   ipv6_addresses:
-  - 2001:db8:10::3/64
+  - 2001:db8:10::4/64
   type: oob
   gateway: 192.168.10.1
   ipv6_gateway: 2001:db8:10::1
@@ -48,7 +48,7 @@ ntp:
     source_address: 192.168.10.3
     preferred: true
   - name: 2001:db8:10::123
-    source_address: 2001:db8:10::3
+    source_address: 2001:db8:10::4
   vrf: MGMT
 service_routing_protocols_model: multi-agent
 static_routes:

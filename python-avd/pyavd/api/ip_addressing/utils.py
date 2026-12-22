@@ -35,13 +35,13 @@ class UtilsMixin(Protocol):
     @cached_property
     def _mgmt_ip_offset(self: AvdIpAddressingProtocol) -> int:
         if (offset := self.shared_utils.mgmt_interface_settings.ipv4.ip_offset) is None:
-            return 0
+            return 1
         return offset
 
     @cached_property
     def _ipv6_mgmt_ip_offset(self: AvdIpAddressingProtocol) -> int:
         if (offset := self.shared_utils.mgmt_interface_settings.ipv6.ip_offset) is None:
-            return 0
+            return 1
         return offset
 
     @cached_property

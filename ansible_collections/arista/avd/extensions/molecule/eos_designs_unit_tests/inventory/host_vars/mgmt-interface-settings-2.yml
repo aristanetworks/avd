@@ -19,6 +19,7 @@ mgmt_interface_settings:
     auto_config_accept_default_route: true
     subnet: 2001:db8:64::/64
   ipv4:
+    gateway: null
     default_dhcp: true
     dhcp_accept_default_route: true
     subnet: 10.64.0.0/24

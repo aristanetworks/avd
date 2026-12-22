@@ -11,10 +11,10 @@ management_interfaces:
   description: OOB_MANAGEMENT
   shutdown: false
   vrf: MGMT
-  ip_address: 10.64.0.10/24
+  ip_address: 10.64.0.1/24
   ipv6_enable: true
   ipv6_addresses:
-  - 2001:db8:64::10/64
+  - 2001:db8:64::1/64
   type: oob
 metadata:
   is_deployed: true

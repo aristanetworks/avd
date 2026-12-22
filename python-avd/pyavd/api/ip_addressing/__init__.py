@@ -4,12 +4,13 @@
 from __future__ import annotations
 
 from collections import ChainMap
-from ipaddress import IPv4Network, IPv6Network
-from typing import Any, Literal, Protocol
+from ipaddress import IPv4Address, IPv4Network, IPv6Address, IPv6Network
+from typing import Any, Literal, Protocol, overload
 
 from pyavd._eos_designs.avdfacts import AvdFacts, AvdFactsProtocol
 from pyavd._errors import AristaAvdHostInvalidInputsError, AristaAvdInvalidInputsError, AristaAvdMissingVariableError
 from pyavd._utils.get_ip_from_pool import get_ip_from_pool
+from pyavd._utils.undefined import Undefined, UndefinedType
 
 from .utils import UtilsMixin
 
@@ -60,6 +61,56 @@ class AvdIpAddressingProtocol(UtilsMixin, AvdFactsProtocol, Protocol):
             return "auto-config"
         return node_config.ipv6_mgmt_ip
 
+    def mgmt_gateway(self, *, apply_act_override: bool) -> IPv4Address | None:
+        """Resolve the OOB IPv4 gateway, applying ACT overrides only when an OOB management IP exists."""
+        return self._mgmt_gateway(4, apply_act_override=apply_act_override)
+
+    def ipv6_mgmt_gateway(self) -> IPv6Address | None:
+        """Resolve the OOB IPv6 gateway from node overrides or management settings."""
+        return self._mgmt_gateway(6)
+
+    @overload
+    def _mgmt_gateway(
+        self, version: Literal[4], network: IPv4Network | IPv6Network | None = None, *, apply_act_override: bool = False
+    ) -> IPv4Address | None: ...
+
+    @overload
+    def _mgmt_gateway(
+        self, version: Literal[6], network: IPv4Network | IPv6Network | None = None, *, apply_act_override: bool = False
+    ) -> IPv6Address | None: ...
+
+    def _mgmt_gateway(
+        self, version: Literal[4, 6], network: IPv4Network | IPv6Network | None = None, *, apply_act_override: bool = False
+    ) -> IPv4Address | IPv6Address | None:
+        """Use an explicit gateway or infer the first usable address of the configured management subnet."""
+        node_config = self.shared_utils.node_config
+        if version == 4 and apply_act_override and self.shared_utils.is_act_digital_twin and node_config.digital_twin.mgmt_gateway is not None:
+            gateway = node_config.digital_twin.mgmt_gateway
+        else:
+            settings = self.shared_utils.mgmt_interface_settings.ipv4 if version == 4 else self.shared_utils.mgmt_interface_settings.ipv6
+            gateway = node_config.mgmt_gateway if version == 4 else node_config.ipv6_mgmt_gateway
+            if gateway is None:
+                gateway = self.inputs.mgmt_gateway if version == 4 else self.inputs.ipv6_mgmt_gateway
+            if gateway is None:
+                gateway = settings._get("gateway", Undefined)
+            if isinstance(gateway, UndefinedType):
+                if (subnet := settings.subnet) is None:
+                    return None
+                if network is None:
+                    try:
+                        network = IPv4Network(subnet, strict=False) if version == 4 else IPv6Network(subnet, strict=False)
+                    except (TypeError, ValueError) as error:
+                        msg = f"Invalid 'mgmt_interface_settings.ipv{version}.subnet: {subnet}': Must be a valid IPv{version} subnet with mask."
+                        raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname) from error
+                return network[int(network.prefixlen < network.max_prefixlen - 1)]
+        if gateway is None:
+            return None
+        try:
+            return IPv4Address(gateway) if version == 4 else IPv6Address(gateway)
+        except (TypeError, ValueError) as error:
+            msg = f"Invalid OOB IPv{version} management gateway '{gateway}': Must be a valid IPv{version} address."
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname) from error
+
     def _mgmt_ip(self, subnet: str | None, offset: int, version: Literal[4, 6]) -> str:
         """Calculate one management address without enumerating hosts or changing node numbering."""
         subnet_key = f"mgmt_interface_settings.ipv{version}.subnet"
@@ -92,7 +143,12 @@ class AvdIpAddressingProtocol(UtilsMixin, AvdFactsProtocol, Protocol):
         if address_offset > last_offset:
             msg = f"OOB IPv{version} management address out of range: '{subnet_key}: {subnet}', '{id_key}: {mgmt_id}', '{offset_key}: {offset}'."
             raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
-        return f"{network[address_offset]}/{network.prefixlen}"
+        address = network[address_offset]
+        gateway = self._mgmt_gateway(version, network, apply_act_override=True)
+        if address == gateway:
+            msg = f"Allocated OOB IPv{version} management address '{address}/{network.prefixlen}' conflicts with gateway '{gateway}'."
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
+        return f"{address}/{network.prefixlen}"
 
     def _mlag_ip(self, pool: str, ip_offset: int, address_family: str = "ipv4") -> str:
         """

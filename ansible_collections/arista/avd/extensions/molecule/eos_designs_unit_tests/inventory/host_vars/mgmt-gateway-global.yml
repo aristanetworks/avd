@@ -1,5 +1,5 @@
 ---
-# Gateway routes use allocated addresses; host bits are normalized and null clears inherited offsets to zero for both families.
+# Gateway routes use allocated addresses; host bits are normalized and null resets inherited offsets to the default of 1.
 type: l2leaf
 mgmt_interface_settings:
   ipv4:

@@ -1,10 +1,15 @@
 ---
+# Explicit offset 0 can allocate the first usable address when the selected profile disables both gateways.
 type: l2leaf
 mgmt_interface_settings:
   ipv4:
     gateway: 10.64.0.1
+    subnet: 10.64.0.0/24
+    ip_offset: 0
   ipv6:
     gateway: 2001:db8:64::1
+    subnet: 2001:db8:64::/64
+    ip_offset: 0
 mgmt_interface_settings_profiles:
   - profile: clear
     ipv4:
@@ -14,6 +19,5 @@ mgmt_interface_settings_profiles:
 devices:
   - name: mgmt-gateway-profile-clear
     type: l2leaf
-    mgmt_ip: 10.64.0.10/24
-    ipv6_mgmt_ip: 2001:db8:64::10/64
+    id: 1
     mgmt_interface_settings_profile: clear

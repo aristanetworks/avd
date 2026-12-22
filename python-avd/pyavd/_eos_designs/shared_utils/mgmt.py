@@ -94,7 +94,8 @@ class MgmtMixin(Protocol):
 
     @cached_property
     def ipv6_mgmt_gateway(self: SharedUtilsProtocol) -> str | None:
-        return default(self.node_config.ipv6_mgmt_gateway, self.mgmt_interface_settings.ipv6.gateway, self.inputs.ipv6_mgmt_gateway)
+        gateway = self.ip_addressing.ipv6_mgmt_gateway()
+        return str(gateway) if gateway is not None else None
 
     @cached_property
     def default_mgmt_method(self: SharedUtilsProtocol) -> str | None:

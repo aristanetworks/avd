@@ -31,7 +31,6 @@ class ManagementInterfaceMixin(Protocol):
 
         # For static IP, set gateway (metadata field, actual routing done via static_routes)
         interface_settings.gateway = self.structured_config_utils.oob_mgmt_gateway
-        self.structured_config_utils.validate_mgmt_ip_and_gateway(mgmt_ip, interface_settings.gateway, 4)
 
     def _update_ipv6_config(self: AvdStructuredConfigBaseProtocol, interface_settings: EosCliConfigGen.ManagementInterfacesItem) -> None:
         ipv6_mgmt_ip = self.facts.ipv6_mgmt_ip
@@ -50,7 +49,6 @@ class ManagementInterfaceMixin(Protocol):
             interface_settings.ipv6_addresses.append(ipv6_mgmt_ip)
 
         interface_settings.ipv6_gateway = self.shared_utils.ipv6_mgmt_gateway
-        self.structured_config_utils.validate_mgmt_ip_and_gateway(ipv6_mgmt_ip, interface_settings.ipv6_gateway, 6)
 
     @structured_config_contributor
     def management_interfaces(self: AvdStructuredConfigBaseProtocol) -> None:

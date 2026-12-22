@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdHostInvalidInputsError: Allocated OOB IPv6 management address '2001:db8::2/64' conflicts with gateway '2001:db8::2' for host 'mgmt-gateway-ipv6-clash'.
