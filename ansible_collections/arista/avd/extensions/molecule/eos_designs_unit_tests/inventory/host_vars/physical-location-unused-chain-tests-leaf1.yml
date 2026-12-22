@@ -1,0 +1,11 @@
+---
+# Test that a valid selected location resolves while an unused invalid parent chain is ignored.
+devices:
+  - name: physical-location-unused-chain-tests-leaf1
+    type: l2leaf
+    physical_location: rack-a
+physical_locations:
+  - name: rack-a
+    rack: A01
+  - name: unused
+    parent_location: missing

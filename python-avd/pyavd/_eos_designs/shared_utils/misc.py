@@ -139,24 +139,55 @@ class MiscMixin(Protocol):
         return default(self.node_config.serial_number, self.inputs.serial_number)
 
     @cached_property
+    def physical_location(self: SharedUtilsProtocol) -> EosCliConfigGen.Metadata:
+        """Resolved physical location, preserving node-level rack override."""
+        location = EosCliConfigGen.Metadata(rack=self.node_config._get_defined_attr("rack"), rack_unit=self.node_config._get_defined_attr("rack_unit"))
+        if (location_name := self.node_config._get("physical_location")) is None:
+            return location
+
+        visited_locations: dict[str, None] = {}
+        referenced_by = "node_config.physical_location"
+        while location_name is not None:
+            if location_name in visited_locations:
+                cycle_path = [*visited_locations, location_name]
+                msg = f"Cycle detected while trying to resolve 'physical_location': {' -> '.join(cycle_path)} (referenced by '{referenced_by}')."
+                raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
+            if location_name not in self.inputs.physical_locations:
+                if visited_locations:
+                    chain_keys = [*visited_locations, location_name]
+                    msg = f"Unresolved physical location '{location_name}' while trying to resolve 'physical_location': {' -> '.join(chain_keys)}"
+                else:
+                    msg = f"Physical location '{location_name}' is missing while trying to resolve 'physical_location'"
+                msg += f" (referenced by '{referenced_by}')."
+                raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
+
+            profile = self.inputs.physical_locations[location_name]._deepcopy()
+            location._deepinherit(profile._cast_as(EosCliConfigGen.Metadata, ignore_extra_keys=True))
+            visited_locations[location_name] = None
+            referenced_by = f"physical_locations[name={location_name}].parent_location"
+            location_name = profile._get("parent_location")
+
+        return location
+
+    @cached_property
     def site(self: SharedUtilsProtocol) -> str | None:
-        return default(self.node_config.site, self.inputs.site)
+        return self.physical_location.site
 
     @cached_property
     def location(self: SharedUtilsProtocol) -> str | None:
-        return default(self.node_config.location, self.inputs.location)
+        return self.physical_location.location
 
     @cached_property
     def row(self: SharedUtilsProtocol) -> str | None:
-        return default(self.node_config.row, self.inputs.row)
+        return self.physical_location.row
 
     @cached_property
     def rack(self: SharedUtilsProtocol) -> str | None:
-        return default(self.node_config.rack, self.inputs.rack)
+        return self.physical_location.rack
 
     @cached_property
     def rack_unit(self: SharedUtilsProtocol) -> str | None:
-        return default(self.node_config.rack_unit, self.inputs.rack_unit)
+        return self.physical_location.rack_unit
 
     @cached_property
     def max_uplink_switches(self: SharedUtilsProtocol) -> int:

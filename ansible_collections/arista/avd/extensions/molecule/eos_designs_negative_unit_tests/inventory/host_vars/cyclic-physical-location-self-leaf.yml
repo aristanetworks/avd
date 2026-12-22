@@ -1,0 +1,9 @@
+---
+# Test self-inheritance. The diagnostic must include A -> A and the affected hostname.
+devices:
+  - name: cyclic-physical-location-self-leaf
+    type: l2leaf
+    physical_location: A
+physical_locations:
+  - name: A
+    parent_location: A

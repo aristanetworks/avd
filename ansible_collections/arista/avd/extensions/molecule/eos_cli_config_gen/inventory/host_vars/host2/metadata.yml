@@ -1,0 +1,4 @@
+---
+# Test location documentation when only the rack is configured.
+metadata:
+  rack: A01

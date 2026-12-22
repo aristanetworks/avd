@@ -36,7 +36,8 @@ keys:
             - rack: Physical rack location of switch.
             - rack_unit: Rack unit or range of rack units occupied by the switch.
             - hostname: Hostname used in inventory.
-          The `site`, `location`, `row`, `rack`, and `rack_unit` values use the resolved node configuration, falling back to the corresponding top-level variables.
+          The `site`, `location`, `row`, and `rack` values are inherited from the device's `physical_location`.
+          Local node configuration overrides the inherited `rack` and supplies `rack_unit`.
         default: "{fabric_name} {dc_name?> }{pod_name?> }{rack?> }{hostname}"
       vrfs:
         type: list

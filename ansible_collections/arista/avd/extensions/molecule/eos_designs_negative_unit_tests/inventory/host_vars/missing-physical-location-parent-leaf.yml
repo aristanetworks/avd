@@ -1,0 +1,9 @@
+---
+# Test an undefined parent location. The diagnostic must include A -> missing.
+devices:
+  - name: missing-physical-location-parent-leaf
+    type: l2leaf
+    physical_location: A
+physical_locations:
+  - name: A
+    parent_location: missing

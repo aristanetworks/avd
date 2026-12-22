@@ -30208,6 +30208,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         row: str | None
         """Row within the location where the switch is located."""
         rack: str | None
+        """Rack within the row where the device is located."""
         rack_unit: str | None
         """Rack unit or range of rack units occupied by the switch."""
         pod_name: str | None
@@ -30333,7 +30334,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     site: Physical building or data center facility where the switch is located.
                     location: Room, floor, data hall, or cage within the site where the switch is located.
                     row: Row within the location where the switch is located.
-                    rack: rack
+                    rack: Rack within the row where the device is located.
                     rack_unit: Rack unit or range of rack units occupied by the switch.
                     pod_name: pod_name
                     dc_name: dc_name

@@ -1,0 +1,13 @@
+---
+# Test cycle detection after an acyclic prefix. The diagnostic must include A -> B -> C -> B.
+devices:
+  - name: cyclic-physical-location-parent-chain-leaf
+    type: l2leaf
+    physical_location: A
+physical_locations:
+  - name: A
+    parent_location: B
+  - name: B
+    parent_location: C
+  - name: C
+    parent_location: B

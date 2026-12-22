@@ -1,0 +1,18 @@
+{#
+ Copyright (c) 2026 Arista Networks, Inc.
+ Use of this source code is governed by the Apache License 2.0
+ that can be found in the LICENSE file.
+#}
+{# doc - physical locations #}
+{% if metadata.site is arista.avd.defined
+       or metadata.location is arista.avd.defined
+       or metadata.row is arista.avd.defined
+       or metadata.rack is arista.avd.defined
+       or metadata.rack_unit is arista.avd.defined %}
+
+## Physical Location
+
+| Site | Location | Row | Rack | Rack Unit |
+| ---- | -------- | --- | ---- | --------- |
+| {{ metadata.site | arista.avd.default('-') }} | {{ metadata.location | arista.avd.default('-') }} | {{ metadata.row | arista.avd.default('-') }} | {{ metadata.rack | arista.avd.default('-') }} | {{ metadata.rack_unit | arista.avd.default('-') }} |
+{% endif %}

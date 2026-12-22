@@ -67,42 +67,32 @@ $defs:
               Only used for documentation purpose in the fabric documentation and part of the structured_config.
               "serial_number" can also be set directly as a hostvar.
               If both are set, the setting under node type settings takes precedence.
-          site:
+          physical_location:
             documentation_options:
-              table: node-type-location
-            description: |-
-              Physical building or data center facility where the switch is located.
-              The node configuration value takes precedence over the global `site` value.
+              table: node-type-common-configuration
             type: str
-          location:
-            documentation_options:
-              table: node-type-location
+            min_length: 1
             description: |-
-              Room, floor, data hall, or cage within the site where the switch is located.
-              The node configuration value takes precedence over the global `location` value.
-            type: str
-          row:
-            documentation_options:
-              table: node-type-location
-            description: |-
-              Row within the location where the switch is located.
-              The node configuration value takes precedence over the global `row` value.
-            type: str
+              Name of the physical location to apply to this device.
+              Must be defined under `physical_locations`.
+              Location settings inherited from this physical location are combined with locally defined location settings.
+              The combined settings are included under the root-level `metadata` key in the device's generated structured configuration.
           rack:
             documentation_options:
-              table: node-type-location
+              table: node-type-common-configuration
             description: |-
-              Rack within the row where the switch is located.
-              The node configuration value takes precedence over the global `rack` value.
-              Used for CloudVision topology tags and SNMP location settings when enabled.
+              Rack within the row.
+              Takes precedence over the rack setting inherited from the physical location.
+              Used in device metadata, documentation, SNMP location templates, CloudVision tags and node ID pool templates.
             type: str
           rack_unit:
             documentation_options:
-              table: node-type-location
+              table: node-type-common-configuration
             description: |-
-              Rack unit or range of rack units occupied by the switch.
-              The node configuration value takes precedence over the global `rack_unit` value.
+              Rack unit or range of rack units within the rack occupied by the device.
+              Used in device metadata, documentation, SNMP location templates and custom CloudVision device tags.
             type: str
+            min_length: 1
           mgmt_ip:
             documentation_options:
               table: node-type-common-configuration

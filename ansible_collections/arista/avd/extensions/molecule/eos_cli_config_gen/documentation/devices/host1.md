@@ -4,6 +4,7 @@ Serial Number: DEADBEEFC0FFEW
 
 ## Table of Contents
 
+- [Physical Location](#physical-location)
 - [Management](#management)
   - [Banner](#banner)
   - [Agents](#agents)
@@ -324,6 +325,12 @@ Serial Number: DEADBEEFC0FFEW
   - [Schedule Jobs Summary](#schedule-jobs-summary)
   - [Schedule Device Configuration](#schedule-device-configuration)
 - [EOS CLI Device Configuration](#eos-cli-device-configuration)
+
+## Physical Location
+
+| Site | Location | Row | Rack | Rack Unit |
+| ---- | -------- | --- | ---- | --------- |
+| Building A | Hall 1 | A | A01 | 042-043 |
 
 ## Management
 

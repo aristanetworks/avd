@@ -1,0 +1,11 @@
+---
+# Test an undefined ancestor location. The diagnostic must include A -> B -> missing.
+devices:
+  - name: missing-physical-location-grandparent-leaf
+    type: l2leaf
+    physical_location: A
+physical_locations:
+  - name: A
+    parent_location: B
+  - name: B
+    parent_location: missing

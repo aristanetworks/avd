@@ -1,0 +1,46 @@
+aaa_root:
+  disabled: true
+config_end: true
+enable_password:
+  disabled: true
+hostname: physical-location-snmp-tests-leaf1
+ip_igmp_snooping:
+  globally_enabled: true
+metadata:
+  is_deployed: true
+  site: Building A
+  location: Hall 1
+  row: B
+  rack: B02
+  rack_unit: 042-043
+  fabric_name: EOS_DESIGNS_UNIT_TESTS
+  cv_tags:
+    device_tags:
+    - name: topology_hint_fabric
+      value: EOS_DESIGNS_UNIT_TESTS
+    - name: topology_hint_type
+      value: leaf
+    - name: topology_hint_rack
+      value: B02
+    - name: site
+      value: Building A
+    - name: location
+      value: Hall 1
+    - name: row
+      value: B
+    - name: rack
+      value: B02
+    - name: rack_unit
+      value: 042-043
+service_routing_protocols_model: multi-agent
+snmp_server:
+  location: Building A Hall 1 B B02 042-043
+transceiver_qsfp_default_mode_4x10: true
+vlan_internal_order:
+  allocation: ascending
+  range:
+    beginning: 1006
+    ending: 1199
+vrfs:
+- name: MGMT
+  ip_routing: false

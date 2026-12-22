@@ -1,0 +1,8 @@
+---
+# Test an undefined physical_location selector. The diagnostic must identify the node selector and hostname.
+devices:
+  - name: missing-physical-location-leaf
+    type: l2leaf
+    physical_location: missing
+physical_locations:
+  - name: existing

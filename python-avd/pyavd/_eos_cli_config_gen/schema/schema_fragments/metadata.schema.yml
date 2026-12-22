@@ -21,17 +21,22 @@ keys:
         type: str
       site:
         type: str
+        min_length: 1
         description: Physical building or data center facility where the switch is located.
       location:
         type: str
+        min_length: 1
         description: Room, floor, data hall, or cage within the site where the switch is located.
       row:
         type: str
+        min_length: 1
         description: Row within the location where the switch is located.
       rack:
         type: str
+        description: Rack within the row where the device is located.
       rack_unit:
         type: str
+        min_length: 1
         description: Rack unit or range of rack units occupied by the switch.
       pod_name:
         type: str

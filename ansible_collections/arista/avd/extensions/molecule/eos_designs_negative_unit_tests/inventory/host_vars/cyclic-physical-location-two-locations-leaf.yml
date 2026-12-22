@@ -1,0 +1,11 @@
+---
+# Test a two-location cycle. The diagnostic must include A -> B -> A.
+devices:
+  - name: cyclic-physical-location-two-locations-leaf
+    type: l2leaf
+    physical_location: A
+physical_locations:
+  - name: A
+    parent_location: B
+  - name: B
+    parent_location: A

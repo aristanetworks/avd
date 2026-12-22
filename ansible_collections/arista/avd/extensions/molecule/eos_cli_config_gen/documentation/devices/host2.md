@@ -2,6 +2,7 @@
 
 ## Table of Contents
 
+- [Physical Location](#physical-location)
 - [Management](#management)
   - [Banner](#banner)
   - [Management Interfaces](#management-interfaces)
@@ -159,6 +160,12 @@
 - [Schedule](#schedule)
   - [Schedule Config](#schedule-config)
   - [Schedule Device Configuration](#schedule-device-configuration)
+
+## Physical Location
+
+| Site | Location | Row | Rack | Rack Unit |
+| ---- | -------- | --- | ---- | --------- |
+| - | - | - | A01 | - |
 
 ## Management
 

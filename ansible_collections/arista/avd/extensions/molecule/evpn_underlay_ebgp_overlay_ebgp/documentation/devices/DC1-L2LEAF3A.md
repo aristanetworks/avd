@@ -2,6 +2,7 @@
 
 ## Table of Contents
 
+- [Physical Location](#physical-location)
 - [Management](#management)
   - [Management Interfaces](#management-interfaces)
   - [IP Name Servers](#ip-name-servers)
@@ -38,6 +39,12 @@
 - [VRF Instances](#vrf-instances)
   - [VRF Instances Summary](#vrf-instances-summary)
   - [VRF Instances Device Configuration](#vrf-instances-device-configuration)
+
+## Physical Location
+
+| Site | Location | Row | Rack | Rack Unit |
+| ---- | -------- | --- | ---- | --------- |
+| - | - | - | rackE | - |
 
 ## Management
 

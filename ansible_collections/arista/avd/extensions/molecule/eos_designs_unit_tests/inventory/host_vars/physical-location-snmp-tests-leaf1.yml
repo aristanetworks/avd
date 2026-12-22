@@ -1,0 +1,35 @@
+---
+# Test resolved location fields in SNMP templates, custom CloudVision tags, and the topology rack hint.
+# The node's rack overrides the inherited rack, while row comes from the child location.
+type: l2leaf
+physical_locations:
+  - name: building
+    site: Building A
+    location: Hall 1
+    row: A
+    rack: A01
+  - name: row-b
+    parent_location: building
+    row: B
+l2leaf:
+  nodes:
+    - name: physical-location-snmp-tests-leaf1
+      physical_location: row-b
+      rack: B02
+      rack_unit: "042-043"
+snmp_settings:
+  location: true
+  location_template: "{site} {location} {row} {rack} {rack_unit}"
+generate_cv_tags:
+  topology_hints: true
+  device_tags:
+    - name: site
+      data_path: metadata.site
+    - name: location
+      data_path: metadata.location
+    - name: row
+      data_path: metadata.row
+    - name: rack
+      data_path: metadata.rack
+    - name: rack_unit
+      data_path: metadata.rack_unit

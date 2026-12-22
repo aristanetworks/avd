@@ -1,0 +1,23 @@
+---
+# Test physical location settings inherited through a device profile chain.
+# The rack inherited from the child device profile overrides the physical location's rack.
+# The device's rack_unit overrides the value inherited from its device profile.
+physical_locations:
+  - name: building
+    site: Building A
+    location: Hall 1
+    row: A
+    rack: PROFILE
+device_profiles:
+  - name: location-parent
+    type: l2leaf
+    physical_location: building
+    rack: PARENT
+    rack_unit: "42"
+  - name: location-child
+    parent_profile: location-parent
+    rack: CHILD
+devices:
+  - name: physical-location-devices-tests-leaf1
+    profile: location-child
+    rack_unit: "044"

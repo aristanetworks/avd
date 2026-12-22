@@ -623,46 +623,44 @@ Define your nodes, id, management and common configuration elements.
 schemas/avd_design/docs/tables/node-type-common-configuration.md
 --8<--
 
-### Node type location
+### Physical locations
 
-Define the physical location of a switch using `site`, `location`, `row`, `rack`, and `rack_unit` under its node configuration or as top-level variables.
-Values in the resolved node configuration take precedence over top-level variables.
-This includes values inherited from node groups, node type defaults, or device profiles.
-Top-level variables provide defaults for any remaining unset fields and can be assigned through Ansible group or host variables.
-These values are included under `metadata` in the structured configuration.
+Define named physical locations under `physical_locations` and select one using `physical_location` on a fabric device.
+Each location can inherit settings from another location using `parent_location`, with child settings taking precedence.
+The `site`, `location`, and `row` fields are configured only in physical locations.
 
-Set `site` to record an additional physical facility or building identity, such as `Vancouver Campus - Building A` or `Burnaby Operations Centre`.
-The `site` value is independent of `dc_name`.
+Configure `rack` in a physical location or on the device, where it overrides the inherited rack.
+Configure `rack_unit` only on the device, using a string such as `"42-43"` for a range.
+Device settings, including `physical_location`, can be inherited from node type defaults, node groups, or device profiles.
 
-The location fields can be referenced in `snmp_settings.location_template` when `snmp_settings.location` is enabled.
-Use a string for `rack_unit` to describe a single rack unit or a range, such as `"42-43"`.
-The resolved `rack` is also used for CloudVision topology tags, SNMP location settings, and node ID pool templates that reference `rack`.
+Resolved device locations are included under `metadata` in structured configuration and displayed in device documentation.
+All five fields are available in `snmp_settings.location_template` when `snmp_settings.location` is enabled.
+They can also supply custom CloudVision device tags using `data_path: metadata.<field>`.
+The resolved `rack` supplies CloudVision topology hints for non-campus devices and node ID pool templates that reference `{rack}`.
 
 ```yaml
-site: "Burnaby Operations Centre"
-location: "Network Room 1"
+physical_locations:
+  - name: VAN_A_RM_1
+    site: "Vancouver Campus - Building A"
+    location: "Network Room 1"
+  - name: VAN_A_RM_1_A03
+    parent_location: VAN_A_RM_1
+    row: "A"
+    rack: "A03"
 
 l3leaf:
+  defaults:
+    physical_location: VAN_A_RM_1_A03
   nodes:
-    - name: "leaf1"
-      rack: "A03"
+    - name: leaf1
       rack_unit: "42"
-    - name: "leaf2"
-      location: "Network Room 2"
-      rack: "B01"
-      rack_unit: "40"
+    - name: leaf2
+      rack: "A04"
+      rack_unit: "42-43"
 ```
 
-Top-level location defaults:
-
 --8<--
-schemas/avd_design/docs/tables/device-location.md
---8<--
-
-Node configuration overrides:
-
---8<--
-schemas/avd_design/docs/tables/node-type-location.md
+schemas/avd_design/docs/tables/physical-locations.md
 --8<--
 
 ### Node type inband management

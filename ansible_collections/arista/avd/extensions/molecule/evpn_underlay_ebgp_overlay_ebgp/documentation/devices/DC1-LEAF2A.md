@@ -2,6 +2,7 @@
 
 ## Table of Contents
 
+- [Physical Location](#physical-location)
 - [Management](#management)
   - [Management Interfaces](#management-interfaces)
   - [IP Name Servers](#ip-name-servers)
@@ -57,6 +58,12 @@
 - [Platform](#platform)
   - [Platform Summary](#platform-summary)
   - [Platform Device Configuration](#platform-device-configuration)
+
+## Physical Location
+
+| Site | Location | Row | Rack | Rack Unit |
+| ---- | -------- | --- | ---- | --------- |
+| - | - | - | rackC | - |
 
 ## Management
 
