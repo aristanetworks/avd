@@ -26,6 +26,7 @@ custom_platform_settings:
         traffic_class: false
         traffic_policy: false
         vlan: false
+        eapol: false
       per_interface_l2_mru: false
     reload_delay:
       mlag: 300

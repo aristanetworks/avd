@@ -3485,6 +3485,7 @@ no sflow hardware acceleration module Linecard3
 | ------- | ------- | -------------- | ------------ | ------ | --- | ------ | ------------- |
 | acl | True | out | mac | - | - | - | - |
 | acl | False | in | - | - | - | - | - |
+| eapol | True | - | - | - | - | - | - |
 | gre tunnel interface | True | out | - | - | - | - | - |
 | ip | True | in | - | - | False | - | False |
 | ip | True | out | - | - | True | - | True |
@@ -3502,6 +3503,7 @@ hardware port-group 2 select Et32/1,Et32/3,Et34
 !
 hardware counter feature acl out mac
 no hardware counter feature acl in
+hardware counter feature eapol
 hardware counter feature gre tunnel interface out
 hardware counter feature ip in
 hardware counter feature ip out layer3 units packets

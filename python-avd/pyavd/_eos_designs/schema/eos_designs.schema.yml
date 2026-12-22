@@ -18025,6 +18025,9 @@ $defs:
                 vtep_encap:
                   type: bool
                   default: true
+                eapol:
+                  type: bool
+                  default: true
             hardware_speed_group:
               type: bool
               description: 'Support for configurable speeds per speed-group.

@@ -47848,6 +47848,7 @@ class EosDesigns(EosDesignsRootModel):
                     "vni_encap": {"type": bool, "default": True},
                     "vtep_decap": {"type": bool, "default": True},
                     "vtep_encap": {"type": bool, "default": True},
+                    "eapol": {"type": bool, "default": True},
                 }
                 acl: bool
                 """Default value: `True`"""
@@ -47909,6 +47910,8 @@ class EosDesigns(EosDesignsRootModel):
                 """Default value: `True`"""
                 vtep_encap: bool
                 """Default value: `True`"""
+                eapol: bool
+                """Default value: `True`"""
 
                 if TYPE_CHECKING:
 
@@ -47945,6 +47948,7 @@ class EosDesigns(EosDesignsRootModel):
                         vni_encap: bool | UndefinedType = Undefined,
                         vtep_decap: bool | UndefinedType = Undefined,
                         vtep_encap: bool | UndefinedType = Undefined,
+                        eapol: bool | UndefinedType = Undefined,
                     ) -> None:
                         """
                         HardwareCounterFeatures.
@@ -47983,6 +47987,7 @@ class EosDesigns(EosDesignsRootModel):
                             vni_encap: vni_encap
                             vtep_decap: vtep_decap
                             vtep_encap: vtep_encap
+                            eapol: eapol
 
                         """
 
@@ -49790,6 +49795,7 @@ class EosDesigns(EosDesignsRootModel):
                     "vni_encap": {"type": bool, "default": True},
                     "vtep_decap": {"type": bool, "default": True},
                     "vtep_encap": {"type": bool, "default": True},
+                    "eapol": {"type": bool, "default": True},
                 }
                 acl: bool
                 """Default value: `True`"""
@@ -49851,6 +49857,8 @@ class EosDesigns(EosDesignsRootModel):
                 """Default value: `True`"""
                 vtep_encap: bool
                 """Default value: `True`"""
+                eapol: bool
+                """Default value: `True`"""
 
                 if TYPE_CHECKING:
 
@@ -49887,6 +49895,7 @@ class EosDesigns(EosDesignsRootModel):
                         vni_encap: bool | UndefinedType = Undefined,
                         vtep_decap: bool | UndefinedType = Undefined,
                         vtep_encap: bool | UndefinedType = Undefined,
+                        eapol: bool | UndefinedType = Undefined,
                     ) -> None:
                         """
                         HardwareCounterFeatures.
@@ -49925,6 +49934,7 @@ class EosDesigns(EosDesignsRootModel):
                             vni_encap: vni_encap
                             vtep_decap: vtep_decap
                             vtep_encap: vtep_encap
+                            eapol: eapol
 
                         """
 
