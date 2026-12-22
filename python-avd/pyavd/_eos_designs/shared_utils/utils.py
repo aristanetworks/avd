@@ -8,7 +8,7 @@ from functools import cached_property
 from typing import TYPE_CHECKING, Literal, Protocol, overload
 
 from pyavd._eos_designs.schema import EosDesigns
-from pyavd._errors import AristaAvdError, AristaAvdHostInvalidInputsError, AristaAvdInvalidInputsError, AristaAvdWarning
+from pyavd._errors import AristaAvdHostError, AristaAvdHostInvalidInputsError, AristaAvdInvalidInputsError, AristaAvdWarning
 from pyavd._utils.template_var import template_var
 from pyavd._utils.undefined import Undefined
 from pyavd.j2filters import range_expand
@@ -135,7 +135,8 @@ class UtilsMixin(Protocol):
             return template_var(template_file, template_vars, self.templar)
         except Exception as e:
             msg = f"Error during templating of template: {template_file}"
-            raise AristaAvdError(msg) from e
+            # Attribute the failure here so facts rendering preserves the distinct template cause.
+            raise AristaAvdHostError(msg, host=self.hostname) from e
 
     def get_merged_port_profile(self: SharedUtilsProtocol, profile_name: str, context: str) -> EosDesigns.PortProfilesItem:
         """
