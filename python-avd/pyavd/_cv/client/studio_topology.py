@@ -11,6 +11,7 @@ from pyavd._cv.api.arista.studio_topology.v1 import (
     DecommissionConfig,
     DecommissionConfigServiceStub,
     DecommissionConfigSetSomeRequest,
+    DecommissionConfigStreamRequest,
     DecommissionServiceStub,
     DecommissionStatus,
     DecommissionStreamRequest,
@@ -32,6 +33,30 @@ class StudioTopologyMixin(Protocol):
     """Only to be used as mixin on CVClient class."""
 
     studio_topology_api_version: Literal["v1"] = "v1"
+
+    @LimitCvVersion(min_ver="2025.1.0")
+    @GRPCRequestHandler(retry_on_stream_reset=True)
+    async def get_decommission_requests(
+        self: CVClientProtocol,
+        workspace_id: str,
+        timeout: float = DEFAULT_API_TIMEOUT,
+    ) -> list[DecommissionConfig]:
+        """
+        Get all decommission requests in a Workspace using arista.studio_topology.v1.DecommissionConfigService.GetAll API.
+
+        Requests are not filtered by device so callers can detect conflicts and failures outside their deployment inputs.
+
+        Parameters:
+            workspace_id: Unique identifier of the Workspace to query.
+            timeout: Timeout in seconds.
+
+        Returns:
+            DecommissionConfig objects for all devices with a decommission request in the Workspace.
+        """
+        request = DecommissionConfigStreamRequest(partial_eq_filter=[DecommissionConfig(key=DeviceKey(workspace_id=workspace_id))])
+        client = DecommissionConfigServiceStub(self._channel)
+        responses = client.get_all(request, metadata=self._metadata, timeout=timeout)
+        return [response.value async for response in responses]
 
     @LimitCvVersion(min_ver="2025.1.0")
     @GRPCRequestHandler(list_field="device_ids", check_bulk_response_errors=True)
