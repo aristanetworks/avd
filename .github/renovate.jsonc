@@ -139,6 +139,12 @@
       "commitMessagePrefix": "CI(requirements): "
     },
     {
+      "description": "Skip ansible.netcommon 8.8.0 due to its broken enable become plugin on ansible-core 2.22",
+      "matchManagers": ["ansible-galaxy"],
+      "matchPackageNames": ["ansible.netcommon"],
+      "allowedVersions": "!=8.8.0"
+    },
+    {
       "description": "Keep Docker Compose images current",
       "matchManagers": ["docker-compose"],
       "labels": ["type: dependencies"],
