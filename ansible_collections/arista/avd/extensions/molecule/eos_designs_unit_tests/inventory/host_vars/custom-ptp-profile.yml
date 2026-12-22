@@ -41,12 +41,12 @@ tenants:
 l3leaf:
   defaults:
     loopback_ipv4_pool: 10.10.10.0/24
-    vtep_loopback_ipv4_pool: 10.10.10.0/24
     bgp_as: 65042
   nodes:
     - name: custom-ptp-profile
       loopback_ipv4_address: 10.42.42.42
-      vtep_loopback_ipv4_address: 10.42.42.42
+      # vtep_loopback_ipv4_address without vtep_loopback_ipv4_pool
+      vtep_loopback_ipv4_address: 10.42.42.41
       id: 12
       ptp:
         profile: my-custom-ptp-profile

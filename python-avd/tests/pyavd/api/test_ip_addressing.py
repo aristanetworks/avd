@@ -43,6 +43,17 @@ def test_loopback_pool_accessor_reports_only_the_missing_pool(pool: str | None, 
     assert str(exc_info.value) == "'loopback_ipv4_pool' is required but was not found."
 
 
+@pytest.mark.parametrize("pool", [None, ""])
+def test_vtep_loopback_pool_accessor_reports_missing_pool(pool: str | None) -> None:
+    addressing = get_ip_addressing({"vtep_loopback_ipv4_pool": pool})
+
+    with pytest.raises(AristaAvdMissingVariableError) as exc_info:
+        _ = addressing._vtep_loopback_ipv4_pool
+
+    assert exc_info.value.variable == "vtep_loopback_ipv4_pool"
+    assert str(exc_info.value) == "'vtep_loopback_ipv4_pool' is required but was not found."
+
+
 def test_router_id_missing_ipv4_pool_explains_the_applicable_inputs() -> None:
     # Supplying router_id_pool must not hide the missing IPv4 loopback pool.
     addressing = get_ip_addressing({"router_id_pool": "192.0.2.0/24"})

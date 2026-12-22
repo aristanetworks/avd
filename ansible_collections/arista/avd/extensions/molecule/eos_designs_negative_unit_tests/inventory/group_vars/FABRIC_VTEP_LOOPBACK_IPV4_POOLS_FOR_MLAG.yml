@@ -1,0 +1,32 @@
+---
+fabric_name: FABRIC_VTEP_LOOPBACK_IPV4_POOLS_FOR_MLAG
+
+type: l3leaf
+
+tenants:
+  - name: tenants
+    mac_vrf_vni_base: 10000
+    vrfs:
+      - name: VRF1
+        vrf_vni: 1
+        svis:
+          - id: 11
+            name: VLAN11
+            enabled: true
+
+l3leaf:
+  defaults:
+    loopback_ipv4_pool: 10.10.10.0/24
+    bgp_as: 65042
+  node_groups:
+    - group: MLAG1
+      mlag_peer_ipv4_pool: 10.10.10.0/24
+      mlag_interfaces: [Ethernet1, Ethernet2]
+      mlag_peer_l3_ipv4_pool: 10.10.11.0/24
+      nodes:
+        - name: vtep-loopback-ipv4-pools-for-mlag1
+          loopback_ipv4_address: 10.42.42.42
+          id: 12
+        - name: vtep-loopback-ipv4-pools-for-mlag2
+          loopback_ipv4_address: 10.42.42.41
+          id: 13
