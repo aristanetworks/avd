@@ -220,6 +220,10 @@ def _get_digital_twin_containerlab(fabric_documentation_facts: FabricDocumentati
             "SERIALNUMBER": metadata.get("serial_number"),
             "SYSTEMMACADDR": metadata.get("system_mac_address"),
         }
+        for key, value in identity.items():
+            if value is not None and ("\r" in value or "\n" in value):
+                msg = f"Containerlab Digital Twin '{key}' for node '{device}' must not contain carriage returns or newlines."
+                raise AristaAvdInvalidInputsError(msg)
         ceos_config = "".join(f"{key}={value}\n" for key, value in identity.items() if value is not None) or None
         nodes[device] = ContainerlabNode(
             mgmt_ipv4=get_ip_from_ip_prefix(mgmt_ip),

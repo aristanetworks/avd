@@ -9,6 +9,7 @@ from yaml import CSafeLoader, load
 
 from pyavd import get_fabric_documentation
 from pyavd._eos_designs.eos_designs_facts.schema import EosDesignsFacts
+from pyavd._errors import AristaAvdInvalidInputsError
 from pyavd.api.fabric_documentation import ACTDigitalTwin, ContainerlabDigitalTwin, FabricDocumentation
 
 
@@ -82,6 +83,25 @@ def test_get_fabric_documentation_containerlab(digital_twin_enabled: bool) -> No
         assert fabric_documentation_obj.digital_twin.mgmt.ipv4_subnet == "192.0.2.0/24"
     else:
         assert fabric_documentation_obj.digital_twin is None
+
+
+@pytest.mark.parametrize(("field", "record"), [("serial_number", "SERIALNUMBER"), ("system_mac_address", "SYSTEMMACADDR")])
+@pytest.mark.parametrize("line_break", ["\r", "\n", "\r\n"])
+def test_get_fabric_documentation_containerlab_rejects_multiline_identity(field: str, record: str, line_break: str) -> None:
+    """Reject identity values that could create extra records in ceos-config."""
+    with pytest.raises(
+        AristaAvdInvalidInputsError,
+        match=f"Containerlab Digital Twin '{record}' for node 'leaf1' must not contain carriage returns or newlines.",
+    ):
+        get_fabric_documentation(
+            avd_facts={"leaf1": EosDesignsFacts._from_dict({"mgmt_ip": "192.0.2.1/24"})},
+            structured_configs={
+                "leaf1": {"metadata": {"digital_twin": {"environment": "containerlab"}, field: f"DT{line_break}SYSTEMMACADDR=02:1c:73:00:00:01"}}
+            },
+            fabric_name="CONTAINERLAB_FABRIC",
+            fabric_documentation=False,
+            digital_twin=True,
+        )
 
 
 def test_get_digital_twin_returns_none_for_unsupported_environment() -> None:
