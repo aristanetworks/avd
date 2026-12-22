@@ -130,13 +130,17 @@ class ActionModule(AVDActionPlugin):
                     self.result["changed"] = self.result["changed"] or changed
 
                 for node_name, node_settings in content["topology"]["nodes"].items():
+                    ceos_config_file = Path(validated_args["digital_twin_file"]).parent / "sn" / f"{node_name}.txt"
                     if ceos_config := node_settings.pop("ceos_config", None):
                         ceos_config_changed = write_file(
                             content=ceos_config,
-                            filename=str(Path(validated_args["digital_twin_file"]).parent / "sn" / f"{node_name}.txt"),
+                            filename=str(ceos_config_file),
                             file_mode=validated_args["mode"],
                         )
                         self.result["changed"] = self.result["changed"] or ceos_config_changed
+                    elif ceos_config_file.exists():
+                        ceos_config_file.unlink()
+                        self.result["changed"] = True
                     node_settings["startup-config"] = f"intended/configs/{node_name}.cfg"
                 # add keys in a very specific order - name, prefix, everything else
                 content = {"name": content["name"], "prefix": output.digital_twin.prefix, **{key: value for key, value in content.items() if key != "name"}}

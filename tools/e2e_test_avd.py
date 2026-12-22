@@ -829,6 +829,8 @@ class AvdV6Build:
                         sn_dir = topology_dir / "sn"
                         sn_dir.mkdir(parents=True, exist_ok=True)
                         sn_dir.joinpath(f"{node_name}.txt").write_text(ceos_config, encoding="utf-8")
+                    else:
+                        topology_dir.joinpath("sn", f"{node_name}.txt").unlink(missing_ok=True)
                     node_settings["startup-config"] = f"intended/configs/{node_name}.cfg"
                 content = {"name": content.pop("name"), "prefix": output.digital_twin.prefix, **content}
                 topology_file = topology_dir.joinpath(f"{fabric_name}-topology.clab.yml")

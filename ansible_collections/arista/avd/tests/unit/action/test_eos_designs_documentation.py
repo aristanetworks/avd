@@ -330,7 +330,7 @@ def test_main_writes_containerlab_hardware_identity(
             module,
             "read_structured_configs",
             return_value={"leaf.1": {"metadata": {"digital_twin": {"environment": "containerlab"}, **identity}}},
-        ),
+        ) as read_structured_configs,
     ):
         module.main(task_vars=task_vars)
         assert module.result["changed"] is True
@@ -354,6 +354,25 @@ def test_main_writes_containerlab_hardware_identity(
             module.main(task_vars=task_vars)
             assert module.result["changed"] is True
             assert sn_file.read_text() == expected_config
+
+            for key in identity:
+                read_structured_configs.return_value["leaf.1"]["metadata"].pop(key)
+            module.main(task_vars=task_vars)
+            assert module.result["changed"] is True
+            assert not sn_file.exists()
+            assert "binds" not in yaml.safe_load(topology_file.read_text())["topology"]["nodes"]["leaf.1"]
+
+        module.main(task_vars=task_vars)
+        assert module.result["changed"] is False
+
+        # Deleting a stale identity file alone must report a change even when the topology is unchanged.
+        sn_file.parent.mkdir(exist_ok=True)
+        sn_file.write_text("SERIALNUMBER=STALE\n")
+        module.main(task_vars=task_vars)
+        assert module.result["changed"] is True
+        assert not sn_file.exists()
+        module.main(task_vars=task_vars)
+        assert module.result["changed"] is False
 
 
 def test_main_writes_act_topology_without_containerlab_post_processing(action_module: Callable[..., ActionModule], tmp_path: Path) -> None:
