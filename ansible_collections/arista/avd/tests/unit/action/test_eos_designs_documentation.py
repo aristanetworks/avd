@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, patch
 
 import pytest
+import yaml
 from ansible.errors import AnsibleActionFail
 
 from ansible_collections.arista.avd.plugins.action.eos_designs_documentation import ActionModule, _normalize_yaml_data
@@ -291,6 +292,87 @@ def test_main_writes_containerlab_topology_without_interface_mapping(action_modu
 
     assert list(written_files) == [str(topology_file)]
     assert written_files[str(topology_file)].splitlines()[:3] == ["---", "name: DC1", "prefix: ''"]
+
+
+@pytest.mark.parametrize(
+    ("identity", "expected_config"),
+    [
+        ({}, None),
+        ({"serial_number": "DTLEAF1"}, "SERIALNUMBER=DTLEAF1\n"),
+        ({"system_mac_address": "02:1c:73:00:00:01"}, "SYSTEMMACADDR=02:1c:73:00:00:01\n"),
+        (
+            {"serial_number": "DTLEAF1", "system_mac_address": "02:1c:73:00:00:01"},
+            "SERIALNUMBER=DTLEAF1\nSYSTEMMACADDR=02:1c:73:00:00:01\n",
+        ),
+    ],
+)
+def test_main_writes_containerlab_hardware_identity(
+    action_module: Callable[..., ActionModule], tmp_path: Path, identity: dict[str, str], expected_config: str | None
+) -> None:
+    """Generate topology and identity files from metadata, including partial identities and idempotence."""
+    module = action_module(ActionModule)
+    topology_file = tmp_path / "digital_twin" / "fabric.clab.yml"
+    task_vars = {"fabric_name": FABRIC_NAME, "digital_twin": {"environment": "containerlab"}}
+    with (
+        patch.object(
+            module,
+            "_validate_args",
+            return_value={
+                **BASE_VALIDATED_ARGS,
+                "fabric_documentation": False,
+                "digital_twin": True,
+                "digital_twin_file": str(topology_file),
+                "mode": "0o664",
+            },
+        ),
+        patch.object(module, "load_facts", return_value={"leaf.1": {"mgmt_ip": "172.16.1.101/24"}}),
+        patch.object(
+            module,
+            "read_structured_configs",
+            return_value={"leaf.1": {"metadata": {"digital_twin": {"environment": "containerlab"}, **identity}}},
+        ) as read_structured_configs,
+    ):
+        module.main(task_vars=task_vars)
+        assert module.result["changed"] is True
+        topology = yaml.safe_load(topology_file.read_text())
+        node = topology["topology"]["nodes"]["leaf.1"]
+        assert node["startup-config"] == "intended/configs/leaf.1.cfg"
+        assert "ceos_config" not in node
+        assert (topology_file.parent / "interface_mapping.json").is_file()
+        sn_file = topology_file.parent / "sn" / "leaf.1.txt"
+        if expected_config is None:
+            assert "binds" not in node
+            assert not sn_file.exists()
+        else:
+            assert node["binds"] == ["sn/leaf.1.txt:/mnt/flash/ceos-config:ro"]
+            assert sn_file.read_text() == expected_config
+
+        module.main(task_vars=task_vars)
+        assert module.result["changed"] is False
+        if expected_config is not None:
+            sn_file.unlink()
+            module.main(task_vars=task_vars)
+            assert module.result["changed"] is True
+            assert sn_file.read_text() == expected_config
+
+            for key in identity:
+                read_structured_configs.return_value["leaf.1"]["metadata"].pop(key)
+            module.main(task_vars=task_vars)
+            assert module.result["changed"] is True
+            assert not sn_file.exists()
+            assert "binds" not in yaml.safe_load(topology_file.read_text())["topology"]["nodes"]["leaf.1"]
+
+        module.main(task_vars=task_vars)
+        assert module.result["changed"] is False
+
+        # Deleting a stale identity file alone must report a change even when the topology is unchanged.
+        sn_file.parent.mkdir(exist_ok=True)
+        sn_file.write_text("SERIALNUMBER=STALE\n")
+        module.main(task_vars=task_vars)
+        assert module.result["changed"] is True
+        assert not sn_file.exists()
+        module.main(task_vars=task_vars)
+        assert module.result["changed"] is False
 
 
 def test_main_writes_act_topology_without_containerlab_post_processing(action_module: Callable[..., ActionModule], tmp_path: Path) -> None:

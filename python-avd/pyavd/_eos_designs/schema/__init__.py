@@ -13292,31 +13292,31 @@ class EosDesigns(EosDesignsRootModel):
             """
             serial_number: str | None
             """
-            Serial number or AVD string formatter template for this ACT Digital Twin device.
-            Overrides the
-            global `digital_twin.fabric.serial_number_template` for this device.
+            Serial number or AVD string formatter template for this Digital Twin device.
+            Overrides the global
+            `digital_twin.fabric.serial_number_template` for this device.
             When set, the rendered value is
-            written into the device metadata and provided as the serial number in the ACT topology.
-            Supports the
-            same AVD string formatter template syntax and variables as
+            written into the device metadata and provided as the serial number in the Digital Twin environment.
+            Supports the same AVD string formatter template syntax and variables as
             `digital_twin.fabric.serial_number_template`.
             The rendered value should be unique across all devices
             in the fabric. AVD does not enforce uniqueness automatically.
-            Applies only to `veos` and `cloudeos`
-            node types. Ignored for all other ACT node types.
-            Ignored when `digital_twin.environment` is
-            `containerlab`.
+            For ACT, applies only to `veos` and
+            `cloudeos` node types. Ignored for all other ACT node types.
+            For Containerlab, generates an
+            `sn/<hostname>.txt` file next to the topology file and binds it read-only to `/mnt/flash/ceos-
+            config`.
             """
             system_mac_address: str | None
             """
-            System MAC address or AVD string formatter template for this ACT Digital Twin device.
+            System MAC address or AVD string formatter template for this Digital Twin device.
             Overrides the
             global `digital_twin.fabric.system_mac_address_template` for this device.
             When set, the rendered
             value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
-            device metadata, and provided as the system MAC address in the ACT topology.
-            Supports the same AVD
-            string formatter template syntax, variables, MAC address formats, and normalization as
+            device metadata, and provided as the system MAC address in the Digital Twin environment.
+            Supports
+            the same AVD string formatter template syntax, variables, MAC address formats, and normalization as
             `digital_twin.fabric.system_mac_address_template`.
             The rendered value must be a unicast MAC address
             in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
@@ -13325,10 +13325,11 @@ class EosDesigns(EosDesignsRootModel):
             the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
             The rendered value should be unique
             across all devices in the fabric. AVD does not enforce uniqueness automatically.
-            Applies only to
-            `veos` and `cloudeos` node types. Ignored for all other ACT node types.
-            Ignored when
-            `digital_twin.environment` is `containerlab`.
+            For ACT, applies
+            only to `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+            For Containerlab,
+            generates an `sn/<hostname>.txt` file next to the topology file and binds it read-only to
+            `/mnt/flash/ceos-config`.
             """
             ztp: bool | None
             """
@@ -13383,29 +13384,29 @@ class EosDesigns(EosDesignsRootModel):
                            Overrides
                            global `digital_twin.fabric.act_internet_access` flag.
                         serial_number:
-                           Serial number or AVD string formatter template for this ACT Digital Twin device.
-                           Overrides the
-                           global `digital_twin.fabric.serial_number_template` for this device.
+                           Serial number or AVD string formatter template for this Digital Twin device.
+                           Overrides the global
+                           `digital_twin.fabric.serial_number_template` for this device.
                            When set, the rendered value is
-                           written into the device metadata and provided as the serial number in the ACT topology.
-                           Supports the
-                           same AVD string formatter template syntax and variables as
+                           written into the device metadata and provided as the serial number in the Digital Twin environment.
+                           Supports the same AVD string formatter template syntax and variables as
                            `digital_twin.fabric.serial_number_template`.
                            The rendered value should be unique across all devices
                            in the fabric. AVD does not enforce uniqueness automatically.
-                           Applies only to `veos` and `cloudeos`
-                           node types. Ignored for all other ACT node types.
-                           Ignored when `digital_twin.environment` is
-                           `containerlab`.
+                           For ACT, applies only to `veos` and
+                           `cloudeos` node types. Ignored for all other ACT node types.
+                           For Containerlab, generates an
+                           `sn/<hostname>.txt` file next to the topology file and binds it read-only to `/mnt/flash/ceos-
+                           config`.
                         system_mac_address:
-                           System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                           System MAC address or AVD string formatter template for this Digital Twin device.
                            Overrides the
                            global `digital_twin.fabric.system_mac_address_template` for this device.
                            When set, the rendered
                            value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
-                           device metadata, and provided as the system MAC address in the ACT topology.
-                           Supports the same AVD
-                           string formatter template syntax, variables, MAC address formats, and normalization as
+                           device metadata, and provided as the system MAC address in the Digital Twin environment.
+                           Supports
+                           the same AVD string formatter template syntax, variables, MAC address formats, and normalization as
                            `digital_twin.fabric.system_mac_address_template`.
                            The rendered value must be a unicast MAC address
                            in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
@@ -13414,10 +13415,11 @@ class EosDesigns(EosDesignsRootModel):
                            the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
                            The rendered value should be unique
                            across all devices in the fabric. AVD does not enforce uniqueness automatically.
-                           Applies only to
-                           `veos` and `cloudeos` node types. Ignored for all other ACT node types.
-                           Ignored when
-                           `digital_twin.environment` is `containerlab`.
+                           For ACT, applies
+                           only to `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                           For Containerlab,
+                           generates an `sn/<hostname>.txt` file next to the topology file and binds it read-only to
+                           `/mnt/flash/ceos-config`.
                         ztp:
                            Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
                            Supported Digital Twin
@@ -19215,31 +19217,31 @@ class EosDesigns(EosDesignsRootModel):
             """
             serial_number: str | None
             """
-            Serial number or AVD string formatter template for this ACT Digital Twin device.
-            Overrides the
-            global `digital_twin.fabric.serial_number_template` for this device.
+            Serial number or AVD string formatter template for this Digital Twin device.
+            Overrides the global
+            `digital_twin.fabric.serial_number_template` for this device.
             When set, the rendered value is
-            written into the device metadata and provided as the serial number in the ACT topology.
-            Supports the
-            same AVD string formatter template syntax and variables as
+            written into the device metadata and provided as the serial number in the Digital Twin environment.
+            Supports the same AVD string formatter template syntax and variables as
             `digital_twin.fabric.serial_number_template`.
             The rendered value should be unique across all devices
             in the fabric. AVD does not enforce uniqueness automatically.
-            Applies only to `veos` and `cloudeos`
-            node types. Ignored for all other ACT node types.
-            Ignored when `digital_twin.environment` is
-            `containerlab`.
+            For ACT, applies only to `veos` and
+            `cloudeos` node types. Ignored for all other ACT node types.
+            For Containerlab, generates an
+            `sn/<hostname>.txt` file next to the topology file and binds it read-only to `/mnt/flash/ceos-
+            config`.
             """
             system_mac_address: str | None
             """
-            System MAC address or AVD string formatter template for this ACT Digital Twin device.
+            System MAC address or AVD string formatter template for this Digital Twin device.
             Overrides the
             global `digital_twin.fabric.system_mac_address_template` for this device.
             When set, the rendered
             value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
-            device metadata, and provided as the system MAC address in the ACT topology.
-            Supports the same AVD
-            string formatter template syntax, variables, MAC address formats, and normalization as
+            device metadata, and provided as the system MAC address in the Digital Twin environment.
+            Supports
+            the same AVD string formatter template syntax, variables, MAC address formats, and normalization as
             `digital_twin.fabric.system_mac_address_template`.
             The rendered value must be a unicast MAC address
             in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
@@ -19248,10 +19250,11 @@ class EosDesigns(EosDesignsRootModel):
             the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
             The rendered value should be unique
             across all devices in the fabric. AVD does not enforce uniqueness automatically.
-            Applies only to
-            `veos` and `cloudeos` node types. Ignored for all other ACT node types.
-            Ignored when
-            `digital_twin.environment` is `containerlab`.
+            For ACT, applies
+            only to `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+            For Containerlab,
+            generates an `sn/<hostname>.txt` file next to the topology file and binds it read-only to
+            `/mnt/flash/ceos-config`.
             """
             ztp: bool | None
             """
@@ -19306,29 +19309,29 @@ class EosDesigns(EosDesignsRootModel):
                            Overrides
                            global `digital_twin.fabric.act_internet_access` flag.
                         serial_number:
-                           Serial number or AVD string formatter template for this ACT Digital Twin device.
-                           Overrides the
-                           global `digital_twin.fabric.serial_number_template` for this device.
+                           Serial number or AVD string formatter template for this Digital Twin device.
+                           Overrides the global
+                           `digital_twin.fabric.serial_number_template` for this device.
                            When set, the rendered value is
-                           written into the device metadata and provided as the serial number in the ACT topology.
-                           Supports the
-                           same AVD string formatter template syntax and variables as
+                           written into the device metadata and provided as the serial number in the Digital Twin environment.
+                           Supports the same AVD string formatter template syntax and variables as
                            `digital_twin.fabric.serial_number_template`.
                            The rendered value should be unique across all devices
                            in the fabric. AVD does not enforce uniqueness automatically.
-                           Applies only to `veos` and `cloudeos`
-                           node types. Ignored for all other ACT node types.
-                           Ignored when `digital_twin.environment` is
-                           `containerlab`.
+                           For ACT, applies only to `veos` and
+                           `cloudeos` node types. Ignored for all other ACT node types.
+                           For Containerlab, generates an
+                           `sn/<hostname>.txt` file next to the topology file and binds it read-only to `/mnt/flash/ceos-
+                           config`.
                         system_mac_address:
-                           System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                           System MAC address or AVD string formatter template for this Digital Twin device.
                            Overrides the
                            global `digital_twin.fabric.system_mac_address_template` for this device.
                            When set, the rendered
                            value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
-                           device metadata, and provided as the system MAC address in the ACT topology.
-                           Supports the same AVD
-                           string formatter template syntax, variables, MAC address formats, and normalization as
+                           device metadata, and provided as the system MAC address in the Digital Twin environment.
+                           Supports
+                           the same AVD string formatter template syntax, variables, MAC address formats, and normalization as
                            `digital_twin.fabric.system_mac_address_template`.
                            The rendered value must be a unicast MAC address
                            in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
@@ -19337,10 +19340,11 @@ class EosDesigns(EosDesignsRootModel):
                            the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
                            The rendered value should be unique
                            across all devices in the fabric. AVD does not enforce uniqueness automatically.
-                           Applies only to
-                           `veos` and `cloudeos` node types. Ignored for all other ACT node types.
-                           Ignored when
-                           `digital_twin.environment` is `containerlab`.
+                           For ACT, applies
+                           only to `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                           For Containerlab,
+                           generates an `sn/<hostname>.txt` file next to the topology file and binds it read-only to
+                           `/mnt/flash/ceos-config`.
                         ztp:
                            Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
                            Supported Digital Twin
@@ -21539,34 +21543,37 @@ class EosDesigns(EosDesignsRootModel):
             """
             serial_number_template: str | None
             """
-            AVD string formatter template for generating the serial number of ACT Digital Twin devices.
-            When
-            set, the rendered value is written into the device metadata and provided as the serial number in the
-            ACT topology.
-            Can be overridden per device with `digital_twin.serial_number` at node level.
-            Supported template variables: `serial_number` (production serial number), `system_mac_address`
-            (resolved production system MAC address), `hostname`, `device_id`, `fabric_name`.
-            The rendered value
-            should be unique across all devices in the fabric. AVD does not enforce uniqueness automatically.
-            If
-            unset, no serial number is included in the metadata or the ACT topology.
-            Applies only to `veos` and
-            `cloudeos` node types. Ignored for all other ACT node types.
-            Ignored when `digital_twin.environment`
-            is `containerlab`.
+            AVD string formatter template for generating the serial number of Digital Twin devices.
+            When set,
+            the rendered value is written into the device metadata and provided as the serial number in the
+            Digital Twin environment.
+            Can be overridden per device with `digital_twin.serial_number` at node
+            level.
+            Supported template variables: `serial_number` (production serial number),
+            `system_mac_address` (resolved production system MAC address), `hostname`, `device_id`,
+            `fabric_name`.
+            The rendered value should be unique across all devices in the fabric. AVD does not
+            enforce uniqueness automatically.
+            If unset, no serial number is included in the metadata or the
+            Digital Twin topology.
+            For ACT, applies only to `veos` and `cloudeos` node types. Ignored for all
+            other ACT node types.
+            For Containerlab, generates an `sn/<hostname>.txt` file next to the topology
+            file and binds it read-only to `/mnt/flash/ceos-config`.
             """
             system_mac_address_template: str | None
             """
-            AVD string formatter template for generating the system MAC address of ACT Digital Twin devices.
-            When set, the rendered value is used throughout the device's EOS configuration (e.g., SNMPv3 engine
-            ID), written into the device metadata, and provided as the system MAC address in the ACT topology.
+            AVD string formatter template for generating the system MAC address of Digital Twin devices.
+            When
+            set, the rendered value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID),
+            written into the device metadata, and provided as the system MAC address in the Digital Twin
+            environment.
             Can be overridden per device with `digital_twin.system_mac_address` at node level.
-            Supported
-            template variables: `serial_number` (production serial number), `system_mac_address` (production
-            system MAC address), `hostname`, `device_id`, `fabric_name`.
-            The rendered value must be a unicast
-            MAC address in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a
-            hexadecimal digit). The all-zero address is reserved and not accepted by EOS.
+            Supported template variables: `serial_number` (production serial number), `system_mac_address`
+            (production system MAC address), `hostname`, `device_id`, `fabric_name`.
+            The rendered value must be
+            a unicast MAC address in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h`
+            is a hexadecimal digit). The all-zero address is reserved and not accepted by EOS.
             Regardless of the
             input format, the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
             The rendered value should
@@ -21574,10 +21581,10 @@ class EosDesigns(EosDesignsRootModel):
             If unset,
             no system MAC address is included in the metadata or the ACT topology, and the production
             `system_mac_address` is used for EOS configuration.
-            Applies only to `veos` and `cloudeos` node
-            types. Ignored for all other ACT node types.
-            Ignored when `digital_twin.environment` is
-            `containerlab`.
+            For ACT, applies only to `veos` and `cloudeos`
+            node types. Ignored for all other ACT node types.
+            For Containerlab, generates an `sn/<hostname>.txt`
+            file next to the topology file and binds it read-only to `/mnt/flash/ceos-config`.
             """
             ztp: bool
             """
@@ -21644,32 +21651,35 @@ class EosDesigns(EosDesignsRootModel):
                            Any IPv4 ACL applied to SSH in the default VRF is
                            removed. IPv6 ACLs and SSH configuration for non-default VRFs are preserved.
                         serial_number_template:
-                           AVD string formatter template for generating the serial number of ACT Digital Twin devices.
-                           When
-                           set, the rendered value is written into the device metadata and provided as the serial number in the
-                           ACT topology.
-                           Can be overridden per device with `digital_twin.serial_number` at node level.
-                           Supported template variables: `serial_number` (production serial number), `system_mac_address`
-                           (resolved production system MAC address), `hostname`, `device_id`, `fabric_name`.
-                           The rendered value
-                           should be unique across all devices in the fabric. AVD does not enforce uniqueness automatically.
-                           If
-                           unset, no serial number is included in the metadata or the ACT topology.
-                           Applies only to `veos` and
-                           `cloudeos` node types. Ignored for all other ACT node types.
-                           Ignored when `digital_twin.environment`
-                           is `containerlab`.
+                           AVD string formatter template for generating the serial number of Digital Twin devices.
+                           When set,
+                           the rendered value is written into the device metadata and provided as the serial number in the
+                           Digital Twin environment.
+                           Can be overridden per device with `digital_twin.serial_number` at node
+                           level.
+                           Supported template variables: `serial_number` (production serial number),
+                           `system_mac_address` (resolved production system MAC address), `hostname`, `device_id`,
+                           `fabric_name`.
+                           The rendered value should be unique across all devices in the fabric. AVD does not
+                           enforce uniqueness automatically.
+                           If unset, no serial number is included in the metadata or the
+                           Digital Twin topology.
+                           For ACT, applies only to `veos` and `cloudeos` node types. Ignored for all
+                           other ACT node types.
+                           For Containerlab, generates an `sn/<hostname>.txt` file next to the topology
+                           file and binds it read-only to `/mnt/flash/ceos-config`.
                         system_mac_address_template:
-                           AVD string formatter template for generating the system MAC address of ACT Digital Twin devices.
-                           When set, the rendered value is used throughout the device's EOS configuration (e.g., SNMPv3 engine
-                           ID), written into the device metadata, and provided as the system MAC address in the ACT topology.
+                           AVD string formatter template for generating the system MAC address of Digital Twin devices.
+                           When
+                           set, the rendered value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID),
+                           written into the device metadata, and provided as the system MAC address in the Digital Twin
+                           environment.
                            Can be overridden per device with `digital_twin.system_mac_address` at node level.
-                           Supported
-                           template variables: `serial_number` (production serial number), `system_mac_address` (production
-                           system MAC address), `hostname`, `device_id`, `fabric_name`.
-                           The rendered value must be a unicast
-                           MAC address in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a
-                           hexadecimal digit). The all-zero address is reserved and not accepted by EOS.
+                           Supported template variables: `serial_number` (production serial number), `system_mac_address`
+                           (production system MAC address), `hostname`, `device_id`, `fabric_name`.
+                           The rendered value must be
+                           a unicast MAC address in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h`
+                           is a hexadecimal digit). The all-zero address is reserved and not accepted by EOS.
                            Regardless of the
                            input format, the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
                            The rendered value should
@@ -21677,10 +21687,10 @@ class EosDesigns(EosDesignsRootModel):
                            If unset,
                            no system MAC address is included in the metadata or the ACT topology, and the production
                            `system_mac_address` is used for EOS configuration.
-                           Applies only to `veos` and `cloudeos` node
-                           types. Ignored for all other ACT node types.
-                           Ignored when `digital_twin.environment` is
-                           `containerlab`.
+                           For ACT, applies only to `veos` and `cloudeos`
+                           node types. Ignored for all other ACT node types.
+                           For Containerlab, generates an `sn/<hostname>.txt`
+                           file next to the topology file and binds it read-only to `/mnt/flash/ceos-config`.
                         ztp:
                            Enable ZTP (Zero Touch Provisioning) mode for all Digital Twin devices.
                            Can be overridden by
@@ -64960,31 +64970,31 @@ class EosDesigns(EosDesignsRootModel):
                         """
                         serial_number: str | None
                         """
-                        Serial number or AVD string formatter template for this ACT Digital Twin device.
-                        Overrides the
-                        global `digital_twin.fabric.serial_number_template` for this device.
+                        Serial number or AVD string formatter template for this Digital Twin device.
+                        Overrides the global
+                        `digital_twin.fabric.serial_number_template` for this device.
                         When set, the rendered value is
-                        written into the device metadata and provided as the serial number in the ACT topology.
-                        Supports the
-                        same AVD string formatter template syntax and variables as
+                        written into the device metadata and provided as the serial number in the Digital Twin environment.
+                        Supports the same AVD string formatter template syntax and variables as
                         `digital_twin.fabric.serial_number_template`.
                         The rendered value should be unique across all devices
                         in the fabric. AVD does not enforce uniqueness automatically.
-                        Applies only to `veos` and `cloudeos`
-                        node types. Ignored for all other ACT node types.
-                        Ignored when `digital_twin.environment` is
-                        `containerlab`.
+                        For ACT, applies only to `veos` and
+                        `cloudeos` node types. Ignored for all other ACT node types.
+                        For Containerlab, generates an
+                        `sn/<hostname>.txt` file next to the topology file and binds it read-only to `/mnt/flash/ceos-
+                        config`.
                         """
                         system_mac_address: str | None
                         """
-                        System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                        System MAC address or AVD string formatter template for this Digital Twin device.
                         Overrides the
                         global `digital_twin.fabric.system_mac_address_template` for this device.
                         When set, the rendered
                         value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
-                        device metadata, and provided as the system MAC address in the ACT topology.
-                        Supports the same AVD
-                        string formatter template syntax, variables, MAC address formats, and normalization as
+                        device metadata, and provided as the system MAC address in the Digital Twin environment.
+                        Supports
+                        the same AVD string formatter template syntax, variables, MAC address formats, and normalization as
                         `digital_twin.fabric.system_mac_address_template`.
                         The rendered value must be a unicast MAC address
                         in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
@@ -64993,10 +65003,11 @@ class EosDesigns(EosDesignsRootModel):
                         the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
                         The rendered value should be unique
                         across all devices in the fabric. AVD does not enforce uniqueness automatically.
-                        Applies only to
-                        `veos` and `cloudeos` node types. Ignored for all other ACT node types.
-                        Ignored when
-                        `digital_twin.environment` is `containerlab`.
+                        For ACT, applies
+                        only to `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                        For Containerlab,
+                        generates an `sn/<hostname>.txt` file next to the topology file and binds it read-only to
+                        `/mnt/flash/ceos-config`.
                         """
                         ztp: bool | None
                         """
@@ -65051,29 +65062,29 @@ class EosDesigns(EosDesignsRootModel):
                                        Overrides
                                        global `digital_twin.fabric.act_internet_access` flag.
                                     serial_number:
-                                       Serial number or AVD string formatter template for this ACT Digital Twin device.
-                                       Overrides the
-                                       global `digital_twin.fabric.serial_number_template` for this device.
+                                       Serial number or AVD string formatter template for this Digital Twin device.
+                                       Overrides the global
+                                       `digital_twin.fabric.serial_number_template` for this device.
                                        When set, the rendered value is
-                                       written into the device metadata and provided as the serial number in the ACT topology.
-                                       Supports the
-                                       same AVD string formatter template syntax and variables as
+                                       written into the device metadata and provided as the serial number in the Digital Twin environment.
+                                       Supports the same AVD string formatter template syntax and variables as
                                        `digital_twin.fabric.serial_number_template`.
                                        The rendered value should be unique across all devices
                                        in the fabric. AVD does not enforce uniqueness automatically.
-                                       Applies only to `veos` and `cloudeos`
-                                       node types. Ignored for all other ACT node types.
-                                       Ignored when `digital_twin.environment` is
-                                       `containerlab`.
+                                       For ACT, applies only to `veos` and
+                                       `cloudeos` node types. Ignored for all other ACT node types.
+                                       For Containerlab, generates an
+                                       `sn/<hostname>.txt` file next to the topology file and binds it read-only to `/mnt/flash/ceos-
+                                       config`.
                                     system_mac_address:
-                                       System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                                       System MAC address or AVD string formatter template for this Digital Twin device.
                                        Overrides the
                                        global `digital_twin.fabric.system_mac_address_template` for this device.
                                        When set, the rendered
                                        value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
-                                       device metadata, and provided as the system MAC address in the ACT topology.
-                                       Supports the same AVD
-                                       string formatter template syntax, variables, MAC address formats, and normalization as
+                                       device metadata, and provided as the system MAC address in the Digital Twin environment.
+                                       Supports
+                                       the same AVD string formatter template syntax, variables, MAC address formats, and normalization as
                                        `digital_twin.fabric.system_mac_address_template`.
                                        The rendered value must be a unicast MAC address
                                        in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
@@ -65082,10 +65093,11 @@ class EosDesigns(EosDesignsRootModel):
                                        the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
                                        The rendered value should be unique
                                        across all devices in the fabric. AVD does not enforce uniqueness automatically.
-                                       Applies only to
-                                       `veos` and `cloudeos` node types. Ignored for all other ACT node types.
-                                       Ignored when
-                                       `digital_twin.environment` is `containerlab`.
+                                       For ACT, applies
+                                       only to `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                                       For Containerlab,
+                                       generates an `sn/<hostname>.txt` file next to the topology file and binds it read-only to
+                                       `/mnt/flash/ceos-config`.
                                     ztp:
                                        Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
                                        Supported Digital Twin
@@ -70861,31 +70873,31 @@ class EosDesigns(EosDesignsRootModel):
                             """
                             serial_number: str | None
                             """
-                            Serial number or AVD string formatter template for this ACT Digital Twin device.
-                            Overrides the
-                            global `digital_twin.fabric.serial_number_template` for this device.
+                            Serial number or AVD string formatter template for this Digital Twin device.
+                            Overrides the global
+                            `digital_twin.fabric.serial_number_template` for this device.
                             When set, the rendered value is
-                            written into the device metadata and provided as the serial number in the ACT topology.
-                            Supports the
-                            same AVD string formatter template syntax and variables as
+                            written into the device metadata and provided as the serial number in the Digital Twin environment.
+                            Supports the same AVD string formatter template syntax and variables as
                             `digital_twin.fabric.serial_number_template`.
                             The rendered value should be unique across all devices
                             in the fabric. AVD does not enforce uniqueness automatically.
-                            Applies only to `veos` and `cloudeos`
-                            node types. Ignored for all other ACT node types.
-                            Ignored when `digital_twin.environment` is
-                            `containerlab`.
+                            For ACT, applies only to `veos` and
+                            `cloudeos` node types. Ignored for all other ACT node types.
+                            For Containerlab, generates an
+                            `sn/<hostname>.txt` file next to the topology file and binds it read-only to `/mnt/flash/ceos-
+                            config`.
                             """
                             system_mac_address: str | None
                             """
-                            System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                            System MAC address or AVD string formatter template for this Digital Twin device.
                             Overrides the
                             global `digital_twin.fabric.system_mac_address_template` for this device.
                             When set, the rendered
                             value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
-                            device metadata, and provided as the system MAC address in the ACT topology.
-                            Supports the same AVD
-                            string formatter template syntax, variables, MAC address formats, and normalization as
+                            device metadata, and provided as the system MAC address in the Digital Twin environment.
+                            Supports
+                            the same AVD string formatter template syntax, variables, MAC address formats, and normalization as
                             `digital_twin.fabric.system_mac_address_template`.
                             The rendered value must be a unicast MAC address
                             in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
@@ -70894,10 +70906,11 @@ class EosDesigns(EosDesignsRootModel):
                             the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
                             The rendered value should be unique
                             across all devices in the fabric. AVD does not enforce uniqueness automatically.
-                            Applies only to
-                            `veos` and `cloudeos` node types. Ignored for all other ACT node types.
-                            Ignored when
-                            `digital_twin.environment` is `containerlab`.
+                            For ACT, applies
+                            only to `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                            For Containerlab,
+                            generates an `sn/<hostname>.txt` file next to the topology file and binds it read-only to
+                            `/mnt/flash/ceos-config`.
                             """
                             ztp: bool | None
                             """
@@ -70952,29 +70965,29 @@ class EosDesigns(EosDesignsRootModel):
                                            Overrides
                                            global `digital_twin.fabric.act_internet_access` flag.
                                         serial_number:
-                                           Serial number or AVD string formatter template for this ACT Digital Twin device.
-                                           Overrides the
-                                           global `digital_twin.fabric.serial_number_template` for this device.
+                                           Serial number or AVD string formatter template for this Digital Twin device.
+                                           Overrides the global
+                                           `digital_twin.fabric.serial_number_template` for this device.
                                            When set, the rendered value is
-                                           written into the device metadata and provided as the serial number in the ACT topology.
-                                           Supports the
-                                           same AVD string formatter template syntax and variables as
+                                           written into the device metadata and provided as the serial number in the Digital Twin environment.
+                                           Supports the same AVD string formatter template syntax and variables as
                                            `digital_twin.fabric.serial_number_template`.
                                            The rendered value should be unique across all devices
                                            in the fabric. AVD does not enforce uniqueness automatically.
-                                           Applies only to `veos` and `cloudeos`
-                                           node types. Ignored for all other ACT node types.
-                                           Ignored when `digital_twin.environment` is
-                                           `containerlab`.
+                                           For ACT, applies only to `veos` and
+                                           `cloudeos` node types. Ignored for all other ACT node types.
+                                           For Containerlab, generates an
+                                           `sn/<hostname>.txt` file next to the topology file and binds it read-only to `/mnt/flash/ceos-
+                                           config`.
                                         system_mac_address:
-                                           System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                                           System MAC address or AVD string formatter template for this Digital Twin device.
                                            Overrides the
                                            global `digital_twin.fabric.system_mac_address_template` for this device.
                                            When set, the rendered
                                            value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
-                                           device metadata, and provided as the system MAC address in the ACT topology.
-                                           Supports the same AVD
-                                           string formatter template syntax, variables, MAC address formats, and normalization as
+                                           device metadata, and provided as the system MAC address in the Digital Twin environment.
+                                           Supports
+                                           the same AVD string formatter template syntax, variables, MAC address formats, and normalization as
                                            `digital_twin.fabric.system_mac_address_template`.
                                            The rendered value must be a unicast MAC address
                                            in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
@@ -70983,10 +70996,11 @@ class EosDesigns(EosDesignsRootModel):
                                            the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
                                            The rendered value should be unique
                                            across all devices in the fabric. AVD does not enforce uniqueness automatically.
-                                           Applies only to
-                                           `veos` and `cloudeos` node types. Ignored for all other ACT node types.
-                                           Ignored when
-                                           `digital_twin.environment` is `containerlab`.
+                                           For ACT, applies
+                                           only to `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                                           For Containerlab,
+                                           generates an `sn/<hostname>.txt` file next to the topology file and binds it read-only to
+                                           `/mnt/flash/ceos-config`.
                                         ztp:
                                            Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
                                            Supported Digital Twin
@@ -76699,31 +76713,31 @@ class EosDesigns(EosDesignsRootModel):
                         """
                         serial_number: str | None
                         """
-                        Serial number or AVD string formatter template for this ACT Digital Twin device.
-                        Overrides the
-                        global `digital_twin.fabric.serial_number_template` for this device.
+                        Serial number or AVD string formatter template for this Digital Twin device.
+                        Overrides the global
+                        `digital_twin.fabric.serial_number_template` for this device.
                         When set, the rendered value is
-                        written into the device metadata and provided as the serial number in the ACT topology.
-                        Supports the
-                        same AVD string formatter template syntax and variables as
+                        written into the device metadata and provided as the serial number in the Digital Twin environment.
+                        Supports the same AVD string formatter template syntax and variables as
                         `digital_twin.fabric.serial_number_template`.
                         The rendered value should be unique across all devices
                         in the fabric. AVD does not enforce uniqueness automatically.
-                        Applies only to `veos` and `cloudeos`
-                        node types. Ignored for all other ACT node types.
-                        Ignored when `digital_twin.environment` is
-                        `containerlab`.
+                        For ACT, applies only to `veos` and
+                        `cloudeos` node types. Ignored for all other ACT node types.
+                        For Containerlab, generates an
+                        `sn/<hostname>.txt` file next to the topology file and binds it read-only to `/mnt/flash/ceos-
+                        config`.
                         """
                         system_mac_address: str | None
                         """
-                        System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                        System MAC address or AVD string formatter template for this Digital Twin device.
                         Overrides the
                         global `digital_twin.fabric.system_mac_address_template` for this device.
                         When set, the rendered
                         value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
-                        device metadata, and provided as the system MAC address in the ACT topology.
-                        Supports the same AVD
-                        string formatter template syntax, variables, MAC address formats, and normalization as
+                        device metadata, and provided as the system MAC address in the Digital Twin environment.
+                        Supports
+                        the same AVD string formatter template syntax, variables, MAC address formats, and normalization as
                         `digital_twin.fabric.system_mac_address_template`.
                         The rendered value must be a unicast MAC address
                         in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
@@ -76732,10 +76746,11 @@ class EosDesigns(EosDesignsRootModel):
                         the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
                         The rendered value should be unique
                         across all devices in the fabric. AVD does not enforce uniqueness automatically.
-                        Applies only to
-                        `veos` and `cloudeos` node types. Ignored for all other ACT node types.
-                        Ignored when
-                        `digital_twin.environment` is `containerlab`.
+                        For ACT, applies
+                        only to `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                        For Containerlab,
+                        generates an `sn/<hostname>.txt` file next to the topology file and binds it read-only to
+                        `/mnt/flash/ceos-config`.
                         """
                         ztp: bool | None
                         """
@@ -76790,29 +76805,29 @@ class EosDesigns(EosDesignsRootModel):
                                        Overrides
                                        global `digital_twin.fabric.act_internet_access` flag.
                                     serial_number:
-                                       Serial number or AVD string formatter template for this ACT Digital Twin device.
-                                       Overrides the
-                                       global `digital_twin.fabric.serial_number_template` for this device.
+                                       Serial number or AVD string formatter template for this Digital Twin device.
+                                       Overrides the global
+                                       `digital_twin.fabric.serial_number_template` for this device.
                                        When set, the rendered value is
-                                       written into the device metadata and provided as the serial number in the ACT topology.
-                                       Supports the
-                                       same AVD string formatter template syntax and variables as
+                                       written into the device metadata and provided as the serial number in the Digital Twin environment.
+                                       Supports the same AVD string formatter template syntax and variables as
                                        `digital_twin.fabric.serial_number_template`.
                                        The rendered value should be unique across all devices
                                        in the fabric. AVD does not enforce uniqueness automatically.
-                                       Applies only to `veos` and `cloudeos`
-                                       node types. Ignored for all other ACT node types.
-                                       Ignored when `digital_twin.environment` is
-                                       `containerlab`.
+                                       For ACT, applies only to `veos` and
+                                       `cloudeos` node types. Ignored for all other ACT node types.
+                                       For Containerlab, generates an
+                                       `sn/<hostname>.txt` file next to the topology file and binds it read-only to `/mnt/flash/ceos-
+                                       config`.
                                     system_mac_address:
-                                       System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                                       System MAC address or AVD string formatter template for this Digital Twin device.
                                        Overrides the
                                        global `digital_twin.fabric.system_mac_address_template` for this device.
                                        When set, the rendered
                                        value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
-                                       device metadata, and provided as the system MAC address in the ACT topology.
-                                       Supports the same AVD
-                                       string formatter template syntax, variables, MAC address formats, and normalization as
+                                       device metadata, and provided as the system MAC address in the Digital Twin environment.
+                                       Supports
+                                       the same AVD string formatter template syntax, variables, MAC address formats, and normalization as
                                        `digital_twin.fabric.system_mac_address_template`.
                                        The rendered value must be a unicast MAC address
                                        in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
@@ -76821,10 +76836,11 @@ class EosDesigns(EosDesignsRootModel):
                                        the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
                                        The rendered value should be unique
                                        across all devices in the fabric. AVD does not enforce uniqueness automatically.
-                                       Applies only to
-                                       `veos` and `cloudeos` node types. Ignored for all other ACT node types.
-                                       Ignored when
-                                       `digital_twin.environment` is `containerlab`.
+                                       For ACT, applies
+                                       only to `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                                       For Containerlab,
+                                       generates an `sn/<hostname>.txt` file next to the topology file and binds it read-only to
+                                       `/mnt/flash/ceos-config`.
                                     ztp:
                                        Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
                                        Supported Digital Twin
@@ -82617,31 +82633,31 @@ class EosDesigns(EosDesignsRootModel):
                         """
                         serial_number: str | None
                         """
-                        Serial number or AVD string formatter template for this ACT Digital Twin device.
-                        Overrides the
-                        global `digital_twin.fabric.serial_number_template` for this device.
+                        Serial number or AVD string formatter template for this Digital Twin device.
+                        Overrides the global
+                        `digital_twin.fabric.serial_number_template` for this device.
                         When set, the rendered value is
-                        written into the device metadata and provided as the serial number in the ACT topology.
-                        Supports the
-                        same AVD string formatter template syntax and variables as
+                        written into the device metadata and provided as the serial number in the Digital Twin environment.
+                        Supports the same AVD string formatter template syntax and variables as
                         `digital_twin.fabric.serial_number_template`.
                         The rendered value should be unique across all devices
                         in the fabric. AVD does not enforce uniqueness automatically.
-                        Applies only to `veos` and `cloudeos`
-                        node types. Ignored for all other ACT node types.
-                        Ignored when `digital_twin.environment` is
-                        `containerlab`.
+                        For ACT, applies only to `veos` and
+                        `cloudeos` node types. Ignored for all other ACT node types.
+                        For Containerlab, generates an
+                        `sn/<hostname>.txt` file next to the topology file and binds it read-only to `/mnt/flash/ceos-
+                        config`.
                         """
                         system_mac_address: str | None
                         """
-                        System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                        System MAC address or AVD string formatter template for this Digital Twin device.
                         Overrides the
                         global `digital_twin.fabric.system_mac_address_template` for this device.
                         When set, the rendered
                         value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
-                        device metadata, and provided as the system MAC address in the ACT topology.
-                        Supports the same AVD
-                        string formatter template syntax, variables, MAC address formats, and normalization as
+                        device metadata, and provided as the system MAC address in the Digital Twin environment.
+                        Supports
+                        the same AVD string formatter template syntax, variables, MAC address formats, and normalization as
                         `digital_twin.fabric.system_mac_address_template`.
                         The rendered value must be a unicast MAC address
                         in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
@@ -82650,10 +82666,11 @@ class EosDesigns(EosDesignsRootModel):
                         the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
                         The rendered value should be unique
                         across all devices in the fabric. AVD does not enforce uniqueness automatically.
-                        Applies only to
-                        `veos` and `cloudeos` node types. Ignored for all other ACT node types.
-                        Ignored when
-                        `digital_twin.environment` is `containerlab`.
+                        For ACT, applies
+                        only to `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                        For Containerlab,
+                        generates an `sn/<hostname>.txt` file next to the topology file and binds it read-only to
+                        `/mnt/flash/ceos-config`.
                         """
                         ztp: bool | None
                         """
@@ -82708,29 +82725,29 @@ class EosDesigns(EosDesignsRootModel):
                                        Overrides
                                        global `digital_twin.fabric.act_internet_access` flag.
                                     serial_number:
-                                       Serial number or AVD string formatter template for this ACT Digital Twin device.
-                                       Overrides the
-                                       global `digital_twin.fabric.serial_number_template` for this device.
+                                       Serial number or AVD string formatter template for this Digital Twin device.
+                                       Overrides the global
+                                       `digital_twin.fabric.serial_number_template` for this device.
                                        When set, the rendered value is
-                                       written into the device metadata and provided as the serial number in the ACT topology.
-                                       Supports the
-                                       same AVD string formatter template syntax and variables as
+                                       written into the device metadata and provided as the serial number in the Digital Twin environment.
+                                       Supports the same AVD string formatter template syntax and variables as
                                        `digital_twin.fabric.serial_number_template`.
                                        The rendered value should be unique across all devices
                                        in the fabric. AVD does not enforce uniqueness automatically.
-                                       Applies only to `veos` and `cloudeos`
-                                       node types. Ignored for all other ACT node types.
-                                       Ignored when `digital_twin.environment` is
-                                       `containerlab`.
+                                       For ACT, applies only to `veos` and
+                                       `cloudeos` node types. Ignored for all other ACT node types.
+                                       For Containerlab, generates an
+                                       `sn/<hostname>.txt` file next to the topology file and binds it read-only to `/mnt/flash/ceos-
+                                       config`.
                                     system_mac_address:
-                                       System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                                       System MAC address or AVD string formatter template for this Digital Twin device.
                                        Overrides the
                                        global `digital_twin.fabric.system_mac_address_template` for this device.
                                        When set, the rendered
                                        value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
-                                       device metadata, and provided as the system MAC address in the ACT topology.
-                                       Supports the same AVD
-                                       string formatter template syntax, variables, MAC address formats, and normalization as
+                                       device metadata, and provided as the system MAC address in the Digital Twin environment.
+                                       Supports
+                                       the same AVD string formatter template syntax, variables, MAC address formats, and normalization as
                                        `digital_twin.fabric.system_mac_address_template`.
                                        The rendered value must be a unicast MAC address
                                        in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
@@ -82739,10 +82756,11 @@ class EosDesigns(EosDesignsRootModel):
                                        the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
                                        The rendered value should be unique
                                        across all devices in the fabric. AVD does not enforce uniqueness automatically.
-                                       Applies only to
-                                       `veos` and `cloudeos` node types. Ignored for all other ACT node types.
-                                       Ignored when
-                                       `digital_twin.environment` is `containerlab`.
+                                       For ACT, applies
+                                       only to `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                                       For Containerlab,
+                                       generates an `sn/<hostname>.txt` file next to the topology file and binds it read-only to
+                                       `/mnt/flash/ceos-config`.
                                     ztp:
                                        Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
                                        Supported Digital Twin
@@ -105049,31 +105067,31 @@ class EosDesigns(EosDesignsRootModel):
                         """
                         serial_number: str | None
                         """
-                        Serial number or AVD string formatter template for this ACT Digital Twin device.
-                        Overrides the
-                        global `digital_twin.fabric.serial_number_template` for this device.
+                        Serial number or AVD string formatter template for this Digital Twin device.
+                        Overrides the global
+                        `digital_twin.fabric.serial_number_template` for this device.
                         When set, the rendered value is
-                        written into the device metadata and provided as the serial number in the ACT topology.
-                        Supports the
-                        same AVD string formatter template syntax and variables as
+                        written into the device metadata and provided as the serial number in the Digital Twin environment.
+                        Supports the same AVD string formatter template syntax and variables as
                         `digital_twin.fabric.serial_number_template`.
                         The rendered value should be unique across all devices
                         in the fabric. AVD does not enforce uniqueness automatically.
-                        Applies only to `veos` and `cloudeos`
-                        node types. Ignored for all other ACT node types.
-                        Ignored when `digital_twin.environment` is
-                        `containerlab`.
+                        For ACT, applies only to `veos` and
+                        `cloudeos` node types. Ignored for all other ACT node types.
+                        For Containerlab, generates an
+                        `sn/<hostname>.txt` file next to the topology file and binds it read-only to `/mnt/flash/ceos-
+                        config`.
                         """
                         system_mac_address: str | None
                         """
-                        System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                        System MAC address or AVD string formatter template for this Digital Twin device.
                         Overrides the
                         global `digital_twin.fabric.system_mac_address_template` for this device.
                         When set, the rendered
                         value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
-                        device metadata, and provided as the system MAC address in the ACT topology.
-                        Supports the same AVD
-                        string formatter template syntax, variables, MAC address formats, and normalization as
+                        device metadata, and provided as the system MAC address in the Digital Twin environment.
+                        Supports
+                        the same AVD string formatter template syntax, variables, MAC address formats, and normalization as
                         `digital_twin.fabric.system_mac_address_template`.
                         The rendered value must be a unicast MAC address
                         in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
@@ -105082,10 +105100,11 @@ class EosDesigns(EosDesignsRootModel):
                         the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
                         The rendered value should be unique
                         across all devices in the fabric. AVD does not enforce uniqueness automatically.
-                        Applies only to
-                        `veos` and `cloudeos` node types. Ignored for all other ACT node types.
-                        Ignored when
-                        `digital_twin.environment` is `containerlab`.
+                        For ACT, applies
+                        only to `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                        For Containerlab,
+                        generates an `sn/<hostname>.txt` file next to the topology file and binds it read-only to
+                        `/mnt/flash/ceos-config`.
                         """
                         ztp: bool | None
                         """
@@ -105140,29 +105159,29 @@ class EosDesigns(EosDesignsRootModel):
                                        Overrides
                                        global `digital_twin.fabric.act_internet_access` flag.
                                     serial_number:
-                                       Serial number or AVD string formatter template for this ACT Digital Twin device.
-                                       Overrides the
-                                       global `digital_twin.fabric.serial_number_template` for this device.
+                                       Serial number or AVD string formatter template for this Digital Twin device.
+                                       Overrides the global
+                                       `digital_twin.fabric.serial_number_template` for this device.
                                        When set, the rendered value is
-                                       written into the device metadata and provided as the serial number in the ACT topology.
-                                       Supports the
-                                       same AVD string formatter template syntax and variables as
+                                       written into the device metadata and provided as the serial number in the Digital Twin environment.
+                                       Supports the same AVD string formatter template syntax and variables as
                                        `digital_twin.fabric.serial_number_template`.
                                        The rendered value should be unique across all devices
                                        in the fabric. AVD does not enforce uniqueness automatically.
-                                       Applies only to `veos` and `cloudeos`
-                                       node types. Ignored for all other ACT node types.
-                                       Ignored when `digital_twin.environment` is
-                                       `containerlab`.
+                                       For ACT, applies only to `veos` and
+                                       `cloudeos` node types. Ignored for all other ACT node types.
+                                       For Containerlab, generates an
+                                       `sn/<hostname>.txt` file next to the topology file and binds it read-only to `/mnt/flash/ceos-
+                                       config`.
                                     system_mac_address:
-                                       System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                                       System MAC address or AVD string formatter template for this Digital Twin device.
                                        Overrides the
                                        global `digital_twin.fabric.system_mac_address_template` for this device.
                                        When set, the rendered
                                        value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
-                                       device metadata, and provided as the system MAC address in the ACT topology.
-                                       Supports the same AVD
-                                       string formatter template syntax, variables, MAC address formats, and normalization as
+                                       device metadata, and provided as the system MAC address in the Digital Twin environment.
+                                       Supports
+                                       the same AVD string formatter template syntax, variables, MAC address formats, and normalization as
                                        `digital_twin.fabric.system_mac_address_template`.
                                        The rendered value must be a unicast MAC address
                                        in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
@@ -105171,10 +105190,11 @@ class EosDesigns(EosDesignsRootModel):
                                        the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
                                        The rendered value should be unique
                                        across all devices in the fabric. AVD does not enforce uniqueness automatically.
-                                       Applies only to
-                                       `veos` and `cloudeos` node types. Ignored for all other ACT node types.
-                                       Ignored when
-                                       `digital_twin.environment` is `containerlab`.
+                                       For ACT, applies
+                                       only to `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                                       For Containerlab,
+                                       generates an `sn/<hostname>.txt` file next to the topology file and binds it read-only to
+                                       `/mnt/flash/ceos-config`.
                                     ztp:
                                        Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
                                        Supported Digital Twin
@@ -110950,31 +110970,31 @@ class EosDesigns(EosDesignsRootModel):
                             """
                             serial_number: str | None
                             """
-                            Serial number or AVD string formatter template for this ACT Digital Twin device.
-                            Overrides the
-                            global `digital_twin.fabric.serial_number_template` for this device.
+                            Serial number or AVD string formatter template for this Digital Twin device.
+                            Overrides the global
+                            `digital_twin.fabric.serial_number_template` for this device.
                             When set, the rendered value is
-                            written into the device metadata and provided as the serial number in the ACT topology.
-                            Supports the
-                            same AVD string formatter template syntax and variables as
+                            written into the device metadata and provided as the serial number in the Digital Twin environment.
+                            Supports the same AVD string formatter template syntax and variables as
                             `digital_twin.fabric.serial_number_template`.
                             The rendered value should be unique across all devices
                             in the fabric. AVD does not enforce uniqueness automatically.
-                            Applies only to `veos` and `cloudeos`
-                            node types. Ignored for all other ACT node types.
-                            Ignored when `digital_twin.environment` is
-                            `containerlab`.
+                            For ACT, applies only to `veos` and
+                            `cloudeos` node types. Ignored for all other ACT node types.
+                            For Containerlab, generates an
+                            `sn/<hostname>.txt` file next to the topology file and binds it read-only to `/mnt/flash/ceos-
+                            config`.
                             """
                             system_mac_address: str | None
                             """
-                            System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                            System MAC address or AVD string formatter template for this Digital Twin device.
                             Overrides the
                             global `digital_twin.fabric.system_mac_address_template` for this device.
                             When set, the rendered
                             value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
-                            device metadata, and provided as the system MAC address in the ACT topology.
-                            Supports the same AVD
-                            string formatter template syntax, variables, MAC address formats, and normalization as
+                            device metadata, and provided as the system MAC address in the Digital Twin environment.
+                            Supports
+                            the same AVD string formatter template syntax, variables, MAC address formats, and normalization as
                             `digital_twin.fabric.system_mac_address_template`.
                             The rendered value must be a unicast MAC address
                             in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
@@ -110983,10 +111003,11 @@ class EosDesigns(EosDesignsRootModel):
                             the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
                             The rendered value should be unique
                             across all devices in the fabric. AVD does not enforce uniqueness automatically.
-                            Applies only to
-                            `veos` and `cloudeos` node types. Ignored for all other ACT node types.
-                            Ignored when
-                            `digital_twin.environment` is `containerlab`.
+                            For ACT, applies
+                            only to `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                            For Containerlab,
+                            generates an `sn/<hostname>.txt` file next to the topology file and binds it read-only to
+                            `/mnt/flash/ceos-config`.
                             """
                             ztp: bool | None
                             """
@@ -111041,29 +111062,29 @@ class EosDesigns(EosDesignsRootModel):
                                            Overrides
                                            global `digital_twin.fabric.act_internet_access` flag.
                                         serial_number:
-                                           Serial number or AVD string formatter template for this ACT Digital Twin device.
-                                           Overrides the
-                                           global `digital_twin.fabric.serial_number_template` for this device.
+                                           Serial number or AVD string formatter template for this Digital Twin device.
+                                           Overrides the global
+                                           `digital_twin.fabric.serial_number_template` for this device.
                                            When set, the rendered value is
-                                           written into the device metadata and provided as the serial number in the ACT topology.
-                                           Supports the
-                                           same AVD string formatter template syntax and variables as
+                                           written into the device metadata and provided as the serial number in the Digital Twin environment.
+                                           Supports the same AVD string formatter template syntax and variables as
                                            `digital_twin.fabric.serial_number_template`.
                                            The rendered value should be unique across all devices
                                            in the fabric. AVD does not enforce uniqueness automatically.
-                                           Applies only to `veos` and `cloudeos`
-                                           node types. Ignored for all other ACT node types.
-                                           Ignored when `digital_twin.environment` is
-                                           `containerlab`.
+                                           For ACT, applies only to `veos` and
+                                           `cloudeos` node types. Ignored for all other ACT node types.
+                                           For Containerlab, generates an
+                                           `sn/<hostname>.txt` file next to the topology file and binds it read-only to `/mnt/flash/ceos-
+                                           config`.
                                         system_mac_address:
-                                           System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                                           System MAC address or AVD string formatter template for this Digital Twin device.
                                            Overrides the
                                            global `digital_twin.fabric.system_mac_address_template` for this device.
                                            When set, the rendered
                                            value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
-                                           device metadata, and provided as the system MAC address in the ACT topology.
-                                           Supports the same AVD
-                                           string formatter template syntax, variables, MAC address formats, and normalization as
+                                           device metadata, and provided as the system MAC address in the Digital Twin environment.
+                                           Supports
+                                           the same AVD string formatter template syntax, variables, MAC address formats, and normalization as
                                            `digital_twin.fabric.system_mac_address_template`.
                                            The rendered value must be a unicast MAC address
                                            in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
@@ -111072,10 +111093,11 @@ class EosDesigns(EosDesignsRootModel):
                                            the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
                                            The rendered value should be unique
                                            across all devices in the fabric. AVD does not enforce uniqueness automatically.
-                                           Applies only to
-                                           `veos` and `cloudeos` node types. Ignored for all other ACT node types.
-                                           Ignored when
-                                           `digital_twin.environment` is `containerlab`.
+                                           For ACT, applies
+                                           only to `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                                           For Containerlab,
+                                           generates an `sn/<hostname>.txt` file next to the topology file and binds it read-only to
+                                           `/mnt/flash/ceos-config`.
                                         ztp:
                                            Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
                                            Supported Digital Twin
@@ -116788,31 +116810,31 @@ class EosDesigns(EosDesignsRootModel):
                         """
                         serial_number: str | None
                         """
-                        Serial number or AVD string formatter template for this ACT Digital Twin device.
-                        Overrides the
-                        global `digital_twin.fabric.serial_number_template` for this device.
+                        Serial number or AVD string formatter template for this Digital Twin device.
+                        Overrides the global
+                        `digital_twin.fabric.serial_number_template` for this device.
                         When set, the rendered value is
-                        written into the device metadata and provided as the serial number in the ACT topology.
-                        Supports the
-                        same AVD string formatter template syntax and variables as
+                        written into the device metadata and provided as the serial number in the Digital Twin environment.
+                        Supports the same AVD string formatter template syntax and variables as
                         `digital_twin.fabric.serial_number_template`.
                         The rendered value should be unique across all devices
                         in the fabric. AVD does not enforce uniqueness automatically.
-                        Applies only to `veos` and `cloudeos`
-                        node types. Ignored for all other ACT node types.
-                        Ignored when `digital_twin.environment` is
-                        `containerlab`.
+                        For ACT, applies only to `veos` and
+                        `cloudeos` node types. Ignored for all other ACT node types.
+                        For Containerlab, generates an
+                        `sn/<hostname>.txt` file next to the topology file and binds it read-only to `/mnt/flash/ceos-
+                        config`.
                         """
                         system_mac_address: str | None
                         """
-                        System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                        System MAC address or AVD string formatter template for this Digital Twin device.
                         Overrides the
                         global `digital_twin.fabric.system_mac_address_template` for this device.
                         When set, the rendered
                         value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
-                        device metadata, and provided as the system MAC address in the ACT topology.
-                        Supports the same AVD
-                        string formatter template syntax, variables, MAC address formats, and normalization as
+                        device metadata, and provided as the system MAC address in the Digital Twin environment.
+                        Supports
+                        the same AVD string formatter template syntax, variables, MAC address formats, and normalization as
                         `digital_twin.fabric.system_mac_address_template`.
                         The rendered value must be a unicast MAC address
                         in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
@@ -116821,10 +116843,11 @@ class EosDesigns(EosDesignsRootModel):
                         the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
                         The rendered value should be unique
                         across all devices in the fabric. AVD does not enforce uniqueness automatically.
-                        Applies only to
-                        `veos` and `cloudeos` node types. Ignored for all other ACT node types.
-                        Ignored when
-                        `digital_twin.environment` is `containerlab`.
+                        For ACT, applies
+                        only to `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                        For Containerlab,
+                        generates an `sn/<hostname>.txt` file next to the topology file and binds it read-only to
+                        `/mnt/flash/ceos-config`.
                         """
                         ztp: bool | None
                         """
@@ -116879,29 +116902,29 @@ class EosDesigns(EosDesignsRootModel):
                                        Overrides
                                        global `digital_twin.fabric.act_internet_access` flag.
                                     serial_number:
-                                       Serial number or AVD string formatter template for this ACT Digital Twin device.
-                                       Overrides the
-                                       global `digital_twin.fabric.serial_number_template` for this device.
+                                       Serial number or AVD string formatter template for this Digital Twin device.
+                                       Overrides the global
+                                       `digital_twin.fabric.serial_number_template` for this device.
                                        When set, the rendered value is
-                                       written into the device metadata and provided as the serial number in the ACT topology.
-                                       Supports the
-                                       same AVD string formatter template syntax and variables as
+                                       written into the device metadata and provided as the serial number in the Digital Twin environment.
+                                       Supports the same AVD string formatter template syntax and variables as
                                        `digital_twin.fabric.serial_number_template`.
                                        The rendered value should be unique across all devices
                                        in the fabric. AVD does not enforce uniqueness automatically.
-                                       Applies only to `veos` and `cloudeos`
-                                       node types. Ignored for all other ACT node types.
-                                       Ignored when `digital_twin.environment` is
-                                       `containerlab`.
+                                       For ACT, applies only to `veos` and
+                                       `cloudeos` node types. Ignored for all other ACT node types.
+                                       For Containerlab, generates an
+                                       `sn/<hostname>.txt` file next to the topology file and binds it read-only to `/mnt/flash/ceos-
+                                       config`.
                                     system_mac_address:
-                                       System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                                       System MAC address or AVD string formatter template for this Digital Twin device.
                                        Overrides the
                                        global `digital_twin.fabric.system_mac_address_template` for this device.
                                        When set, the rendered
                                        value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
-                                       device metadata, and provided as the system MAC address in the ACT topology.
-                                       Supports the same AVD
-                                       string formatter template syntax, variables, MAC address formats, and normalization as
+                                       device metadata, and provided as the system MAC address in the Digital Twin environment.
+                                       Supports
+                                       the same AVD string formatter template syntax, variables, MAC address formats, and normalization as
                                        `digital_twin.fabric.system_mac_address_template`.
                                        The rendered value must be a unicast MAC address
                                        in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
@@ -116910,10 +116933,11 @@ class EosDesigns(EosDesignsRootModel):
                                        the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
                                        The rendered value should be unique
                                        across all devices in the fabric. AVD does not enforce uniqueness automatically.
-                                       Applies only to
-                                       `veos` and `cloudeos` node types. Ignored for all other ACT node types.
-                                       Ignored when
-                                       `digital_twin.environment` is `containerlab`.
+                                       For ACT, applies
+                                       only to `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                                       For Containerlab,
+                                       generates an `sn/<hostname>.txt` file next to the topology file and binds it read-only to
+                                       `/mnt/flash/ceos-config`.
                                     ztp:
                                        Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
                                        Supported Digital Twin
@@ -122706,31 +122730,31 @@ class EosDesigns(EosDesignsRootModel):
                         """
                         serial_number: str | None
                         """
-                        Serial number or AVD string formatter template for this ACT Digital Twin device.
-                        Overrides the
-                        global `digital_twin.fabric.serial_number_template` for this device.
+                        Serial number or AVD string formatter template for this Digital Twin device.
+                        Overrides the global
+                        `digital_twin.fabric.serial_number_template` for this device.
                         When set, the rendered value is
-                        written into the device metadata and provided as the serial number in the ACT topology.
-                        Supports the
-                        same AVD string formatter template syntax and variables as
+                        written into the device metadata and provided as the serial number in the Digital Twin environment.
+                        Supports the same AVD string formatter template syntax and variables as
                         `digital_twin.fabric.serial_number_template`.
                         The rendered value should be unique across all devices
                         in the fabric. AVD does not enforce uniqueness automatically.
-                        Applies only to `veos` and `cloudeos`
-                        node types. Ignored for all other ACT node types.
-                        Ignored when `digital_twin.environment` is
-                        `containerlab`.
+                        For ACT, applies only to `veos` and
+                        `cloudeos` node types. Ignored for all other ACT node types.
+                        For Containerlab, generates an
+                        `sn/<hostname>.txt` file next to the topology file and binds it read-only to `/mnt/flash/ceos-
+                        config`.
                         """
                         system_mac_address: str | None
                         """
-                        System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                        System MAC address or AVD string formatter template for this Digital Twin device.
                         Overrides the
                         global `digital_twin.fabric.system_mac_address_template` for this device.
                         When set, the rendered
                         value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
-                        device metadata, and provided as the system MAC address in the ACT topology.
-                        Supports the same AVD
-                        string formatter template syntax, variables, MAC address formats, and normalization as
+                        device metadata, and provided as the system MAC address in the Digital Twin environment.
+                        Supports
+                        the same AVD string formatter template syntax, variables, MAC address formats, and normalization as
                         `digital_twin.fabric.system_mac_address_template`.
                         The rendered value must be a unicast MAC address
                         in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
@@ -122739,10 +122763,11 @@ class EosDesigns(EosDesignsRootModel):
                         the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
                         The rendered value should be unique
                         across all devices in the fabric. AVD does not enforce uniqueness automatically.
-                        Applies only to
-                        `veos` and `cloudeos` node types. Ignored for all other ACT node types.
-                        Ignored when
-                        `digital_twin.environment` is `containerlab`.
+                        For ACT, applies
+                        only to `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                        For Containerlab,
+                        generates an `sn/<hostname>.txt` file next to the topology file and binds it read-only to
+                        `/mnt/flash/ceos-config`.
                         """
                         ztp: bool | None
                         """
@@ -122797,29 +122822,29 @@ class EosDesigns(EosDesignsRootModel):
                                        Overrides
                                        global `digital_twin.fabric.act_internet_access` flag.
                                     serial_number:
-                                       Serial number or AVD string formatter template for this ACT Digital Twin device.
-                                       Overrides the
-                                       global `digital_twin.fabric.serial_number_template` for this device.
+                                       Serial number or AVD string formatter template for this Digital Twin device.
+                                       Overrides the global
+                                       `digital_twin.fabric.serial_number_template` for this device.
                                        When set, the rendered value is
-                                       written into the device metadata and provided as the serial number in the ACT topology.
-                                       Supports the
-                                       same AVD string formatter template syntax and variables as
+                                       written into the device metadata and provided as the serial number in the Digital Twin environment.
+                                       Supports the same AVD string formatter template syntax and variables as
                                        `digital_twin.fabric.serial_number_template`.
                                        The rendered value should be unique across all devices
                                        in the fabric. AVD does not enforce uniqueness automatically.
-                                       Applies only to `veos` and `cloudeos`
-                                       node types. Ignored for all other ACT node types.
-                                       Ignored when `digital_twin.environment` is
-                                       `containerlab`.
+                                       For ACT, applies only to `veos` and
+                                       `cloudeos` node types. Ignored for all other ACT node types.
+                                       For Containerlab, generates an
+                                       `sn/<hostname>.txt` file next to the topology file and binds it read-only to `/mnt/flash/ceos-
+                                       config`.
                                     system_mac_address:
-                                       System MAC address or AVD string formatter template for this ACT Digital Twin device.
+                                       System MAC address or AVD string formatter template for this Digital Twin device.
                                        Overrides the
                                        global `digital_twin.fabric.system_mac_address_template` for this device.
                                        When set, the rendered
                                        value is used throughout the device's EOS configuration (e.g., SNMPv3 engine ID), written into the
-                                       device metadata, and provided as the system MAC address in the ACT topology.
-                                       Supports the same AVD
-                                       string formatter template syntax, variables, MAC address formats, and normalization as
+                                       device metadata, and provided as the system MAC address in the Digital Twin environment.
+                                       Supports
+                                       the same AVD string formatter template syntax, variables, MAC address formats, and normalization as
                                        `digital_twin.fabric.system_mac_address_template`.
                                        The rendered value must be a unicast MAC address
                                        in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal
@@ -122828,10 +122853,11 @@ class EosDesigns(EosDesignsRootModel):
                                        the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format.
                                        The rendered value should be unique
                                        across all devices in the fabric. AVD does not enforce uniqueness automatically.
-                                       Applies only to
-                                       `veos` and `cloudeos` node types. Ignored for all other ACT node types.
-                                       Ignored when
-                                       `digital_twin.environment` is `containerlab`.
+                                       For ACT, applies
+                                       only to `veos` and `cloudeos` node types. Ignored for all other ACT node types.
+                                       For Containerlab,
+                                       generates an `sn/<hostname>.txt` file next to the topology file and binds it read-only to
+                                       `/mnt/flash/ceos-config`.
                                     ztp:
                                        Enable ZTP (Zero Touch Provisioning) mode for this Digital Twin device.
                                        Supported Digital Twin

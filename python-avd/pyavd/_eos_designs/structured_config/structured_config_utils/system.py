@@ -116,9 +116,13 @@ class SystemMixin(Protocol):
         """
         Return the effective system MAC address.
 
-        In ACT Digital Twin mode, returns the rendered DT system MAC if fabric-level or node-level override is configured.
+        In Digital Twin mode, returns the rendered DT system MAC if fabric-level or node-level override is configured.
         Otherwise returns the production system MAC address.
         """
-        if (digital_twin_mac := self.act_digital_twin_system_mac_address) is not None:
+        if self.shared_utils.digital_twin and self.inputs.digital_twin.environment == "containerlab":
+            digital_twin_mac = self.digital_twin_system_mac_address
+        else:
+            digital_twin_mac = self.act_digital_twin_system_mac_address
+        if digital_twin_mac is not None:
             return digital_twin_mac
         return self.production_system_mac_address

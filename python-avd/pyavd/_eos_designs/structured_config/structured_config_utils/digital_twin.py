@@ -85,8 +85,9 @@ class DigitalTwinMixin(Protocol):
         match self.inputs.digital_twin.environment:
             case "act":
                 return self.act_digital_twin_serial_number
+            case "containerlab":
+                return self.digital_twin_serial_number
             case _:
-                # Containerlab currently retains the production serial number.
                 return self.shared_utils.serial_number
 
     @cached_property
@@ -98,6 +99,7 @@ class DigitalTwinMixin(Protocol):
         match self.inputs.digital_twin.environment:
             case "act":
                 return self.act_digital_twin_system_mac_address
+            case "containerlab":
+                return self.digital_twin_system_mac_address
             case _:
-                # Containerlab currently retains the production system MAC.
                 return self.system_mac_address

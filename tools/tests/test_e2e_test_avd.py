@@ -8,7 +8,9 @@ from typing import TYPE_CHECKING
 from unittest.mock import call, create_autospec, patch
 
 import pytest
+import yaml
 
+from pyavd._eos_designs.eos_designs_facts.schema import EosDesignsFacts
 from tools import e2e_test_avd
 
 if TYPE_CHECKING:
@@ -118,3 +120,47 @@ def test_fabric_documentation_exception_is_captured(tmp_path: Path, dump_traceba
     assert "ValueError: documentation failed" in diagnostic
     assert ("Traceback (most recent call last):" in diagnostic) == dump_tracebacks
     assert not config.full_docs_dir.exists()
+
+
+def test_containerlab_removes_obsolete_identity_files(tmp_path: Path) -> None:
+    """Repeated builds update partial identities and delete files only for nodes losing all identity settings."""
+    project = e2e_test_avd.ProjectConfig(
+        project_dir=tmp_path,
+        clean=False,
+        digital_twin=True,
+        documentation=e2e_test_avd.ProjectDocumentationConfig(fabric_doc=False),
+    )
+    scenario = e2e_test_avd.ScenarioConfig.from_project("default", project, e2e_test_avd.ScenarioConfigOverrides())
+    config = e2e_test_avd.FabricConfig.from_scenario("TEST_FABRIC", scenario, e2e_test_avd.FabricConfigOverrides())
+    build = e2e_test_avd.AvdV6Build(config, create_autospec(e2e_test_avd.AvdBuildContext, instance=True), ["leaf1", "leaf2"])
+    build._avd_facts_shm_info = e2e_test_avd.SharedMemoryMetadata(name="unused", size=0)
+    facts = {
+        "leaf1": EosDesignsFacts._from_dict({"mgmt_ip": "192.0.2.1/24"}),
+        "leaf2": EosDesignsFacts._from_dict({"mgmt_ip": "192.0.2.2/24"}),
+    }
+    metadata = {"digital_twin": {"environment": "containerlab"}, "serial_number": "DTLEAF1", "system_mac_address": "02:1c:73:00:00:01"}
+    structured_configs = {
+        "leaf1": {"metadata": metadata},
+        "leaf2": {"metadata": {"digital_twin": {"environment": "containerlab"}, "serial_number": "DTLEAF2"}},
+    }
+    identity_file = tmp_path / "sn" / "leaf1.txt"
+    other_identity_file = tmp_path / "sn" / "leaf2.txt"
+    topology_file = tmp_path / "TEST_FABRIC-topology.clab.yml"
+
+    with (
+        patch.object(e2e_test_avd, "_load_avd_facts_from_shm", return_value=facts),
+        patch.object(build, "read_structured_configs", return_value=structured_configs),
+    ):
+        assert build.common_documentation_stage() is True
+        assert identity_file.read_text() == "SERIALNUMBER=DTLEAF1\nSYSTEMMACADDR=02:1c:73:00:00:01\n"
+
+        metadata.pop("serial_number")
+        assert build.common_documentation_stage() is True
+        assert identity_file.read_text() == "SYSTEMMACADDR=02:1c:73:00:00:01\n"
+
+        metadata.pop("system_mac_address")
+        for _ in range(2):
+            assert build.common_documentation_stage() is True
+            assert not identity_file.exists()
+            assert other_identity_file.read_text() == "SERIALNUMBER=DTLEAF2\n"
+            assert "binds" not in yaml.safe_load(topology_file.read_text())["topology"]["nodes"]["leaf1"]

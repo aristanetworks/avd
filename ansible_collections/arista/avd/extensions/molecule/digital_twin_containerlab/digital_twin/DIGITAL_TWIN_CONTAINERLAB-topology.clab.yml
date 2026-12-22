@@ -16,18 +16,28 @@ topology:
   nodes:
     dc1-leaf1a:
       mgmt-ipv4: 172.16.1.101
+      binds:
+      - sn/dc1-leaf1a.txt:/mnt/flash/ceos-config:ro
       startup-config: intended/configs/dc1-leaf1a.cfg
     dc1-leaf2a:
       mgmt-ipv4: 172.16.1.102
+      binds:
+      - sn/dc1-leaf2a.txt:/mnt/flash/ceos-config:ro
       startup-config: intended/configs/dc1-leaf2a.cfg
     dc1-spine1:
       mgmt-ipv4: 172.16.1.11
+      binds:
+      - sn/dc1-spine1.txt:/mnt/flash/ceos-config:ro
       startup-config: intended/configs/dc1-spine1.cfg
     dc1-spine2:
       mgmt-ipv4: 172.16.1.12
+      binds:
+      - sn/dc1-spine2.txt:/mnt/flash/ceos-config:ro
       startup-config: intended/configs/dc1-spine2.cfg
     digital-twin-hardware-identity-containerlab-tests-l2leaf:
       mgmt-ipv4: 172.16.1.103
+      binds:
+      - sn/digital-twin-hardware-identity-containerlab-tests-l2leaf.txt:/mnt/flash/ceos-config:ro
       startup-config: intended/configs/digital-twin-hardware-identity-containerlab-tests-l2leaf.cfg
   links:
   - endpoints:

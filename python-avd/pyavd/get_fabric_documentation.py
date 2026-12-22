@@ -213,7 +213,23 @@ def _get_digital_twin_containerlab(fabric_documentation_facts: FabricDocumentati
         raise AristaAvdInvalidInputsError(msg)
 
     mgmt_ips = [(device, cast("str", facts.mgmt_ip)) for device, facts in sorted_avd_facts]
-    nodes = {device: ContainerlabNode(mgmt_ipv4=get_ip_from_ip_prefix(mgmt_ip)) for device, mgmt_ip in mgmt_ips}
+    nodes = {}
+    for device, mgmt_ip in mgmt_ips:
+        metadata = get(fabric_documentation_facts.structured_configs.get(device, {}), "metadata", default={})
+        identity = {
+            "SERIALNUMBER": metadata.get("serial_number"),
+            "SYSTEMMACADDR": metadata.get("system_mac_address"),
+        }
+        for key, value in identity.items():
+            if value is not None and ("\r" in value or "\n" in value):
+                msg = f"Containerlab Digital Twin '{key}' for node '{device}' must not contain carriage returns or newlines."
+                raise AristaAvdInvalidInputsError(msg)
+        ceos_config = "".join(f"{key}={value}\n" for key, value in identity.items() if value is not None) or None
+        nodes[device] = ContainerlabNode(
+            mgmt_ipv4=get_ip_from_ip_prefix(mgmt_ip),
+            binds=(f"sn/{device}.txt:/mnt/flash/ceos-config:ro",) if ceos_config else None,
+            ceos_config=ceos_config,
+        )
 
     links = [
         ContainerlabLinkSettings(

@@ -360,7 +360,7 @@ If it is not set, AVD falls back to the regular management gateway configuration
 
 ACT supports the `serial_number` and `system_mac_address` topology keys only for `veos` and `cloudeos` node types.
 AVD omits these keys for all other ACT node types, even when they are configured in the Digital Twin settings.
-The Digital Twin hardware identity settings described in this section are ignored when `digital_twin.environment` is `containerlab`.
+The same identity templates are supported by [Containerlab Digital Twin](#containerlab-hardware-identity-configuration).
 
 When running in ACT Digital Twin mode, production `serial_number` and `system_mac_address` values are excluded from AVD metadata to prevent CloudVision matching failures — ACT virtual nodes do not possess the production hardware identity values.
 If no Digital Twin system MAC address is configured, the production `system_mac_address` is still used for EOS configuration such as SNMPv3 engine ID generation.
@@ -665,6 +665,47 @@ digital_twin:
 ##### 2. Version Consistency
 
 Keep ACT OS versions consistent with your production environment where possible, or use specific versions for testing new features.
+
+### Containerlab
+
+#### Containerlab Hardware Identity Configuration
+
+Containerlab supports the same fabric-level `serial_number_template` and `system_mac_address_template` settings and per-node `digital_twin.serial_number` and `digital_twin.system_mac_address` overrides as ACT.
+For example, to use production hardware identities for every node:
+
+```yaml
+digital_twin:
+  environment: containerlab
+  fabric:
+    serial_number_template: "{serial_number}"
+    system_mac_address_template: "{system_mac_address}"
+```
+
+Each device must have the production values referenced by these templates configured.
+To generate serial numbers from hostnames instead, use `serial_number_template: "DT-{hostname!u}"`.
+See [ACT Hardware Identity Configuration](#act-hardware-identity-configuration) for supported template variables, MAC address formats, and per-node overrides.
+
+AVD writes each configured node's identity to `sn/<hostname>.txt` next to the Containerlab topology and `interface_mapping.json`.
+For example, `sn/leaf1.txt` contains:
+
+```text
+SERIALNUMBER=DTLEAF1
+SYSTEMMACADDR=02:1c:73:00:00:01
+```
+
+The generated node definition includes the read-only bind:
+
+```yaml
+leaf1:
+  mgmt-ipv4: 172.16.1.101
+  binds:
+    - sn/leaf1.txt:/mnt/flash/ceos-config:ro
+  startup-config: intended/configs/leaf1.cfg
+```
+
+Only configured identity fields are written to the file. Nodes without either identity setting have no identity file or bind.
+In Containerlab Digital Twin mode, metadata contains the configured Digital Twin identity values; production identities are omitted unless explicitly referenced by a template.
+The configured Digital Twin system MAC address is also used throughout the generated EOS configuration. If unset, EOS configuration continues to use the production system MAC address.
 
 ## General Best Practices
 
