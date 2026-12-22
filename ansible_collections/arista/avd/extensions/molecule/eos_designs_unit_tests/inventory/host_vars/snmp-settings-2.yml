@@ -1,17 +1,20 @@
 ---
 # Minimum config to only test the specific feature.
-# This tests the VRFs and SNMP hosts only using inband management VRF.
+# Use inband management by default and warn when SNMP hosts in the same VRF resolve to different source interfaces.
 type: l2leaf
 
 l2leaf:
   nodes:
     - name: snmp-settings-2
       id: 43
+      mgmt_ip: 192.0.2.43/24
       inband_mgmt_ip: 192.168.0.1/24
       inband_mgmt_interface: Vlan123
       # inband_mgmt_vrf: default ("default" by default)
 
 default_mgmt_method: inband
+mgmt_interface_settings:
+  vrf: default
 
 snmp_settings:
   vrfs:
@@ -54,6 +57,11 @@ snmp_settings:
     # This errors if inband management is not configured.
     - host: 10.6.75.130
       vrf: use_default_mgmt_method_vrf
+      version: 2c
+      community: SNMP-COMMUNITY-2
+    # The out-of-band management interface is in the same VRF as Vlan123.
+    - host: 10.6.75.131
+      vrf: use_mgmt_interface_vrf
       version: 2c
       community: SNMP-COMMUNITY-2
 

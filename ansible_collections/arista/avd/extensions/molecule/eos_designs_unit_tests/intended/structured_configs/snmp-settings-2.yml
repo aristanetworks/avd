@@ -6,6 +6,13 @@ enable_password:
 hostname: snmp-settings-2
 ip_igmp_snooping:
   globally_enabled: true
+management_interfaces:
+- name: Management1
+  description: OOB_MANAGEMENT
+  shutdown: false
+  vrf: default
+  ip_address: 192.0.2.43/24
+  type: oob
 metadata:
   is_deployed: true
   fabric_name: EOS_DESIGNS_UNIT_TESTS
@@ -21,6 +28,7 @@ snmp_server:
     vrf: SNMPVRF
   local_interfaces:
   - name: Vlan123
+  - name: Management1
   hosts:
   - host: 10.6.75.125
     vrf: SNMPVRF
@@ -39,6 +47,9 @@ snmp_server:
     version: 2c
     community: SNMP-COMMUNITY-2
   - host: 10.6.75.130
+    version: 2c
+    community: SNMP-COMMUNITY-2
+  - host: 10.6.75.131
     version: 2c
     community: SNMP-COMMUNITY-2
   traps:
@@ -71,5 +82,5 @@ vlans:
     tenants:
     - system
 vrfs:
-- name: MGMT
+- name: default
   ip_routing: false

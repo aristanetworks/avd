@@ -1,5 +1,7 @@
 aaa_root:
   disabled: true
+address_locking:
+  local_interface: Management1
 config_end: true
 enable_password:
   disabled: true

@@ -23,6 +23,8 @@ management_ssh:
   vrfs:
   - name: default
     enable: false
+  - name: MGMT
+    enable: true
 metadata:
   is_deployed: true
   fabric_name: EOS_DESIGNS_UNIT_TESTS
