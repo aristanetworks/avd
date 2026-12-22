@@ -32,9 +32,9 @@ injection (there is no server query surface).
 3. **Constrained authoring** — Docs authors use the `schema-explorer` SuperFences
    formatter, not raw HTML embeds. Fence YAML is parsed with `yaml.safe_load` and
    only allowlisted keys become element attributes (HTML-escaped).
-4. **Allowlisted publishing** — `mkdocs_hook._copy_expected_build_artifacts()`
-   copies only `index.html`, `css/`, `js/`, `vendor/`, and `data/schema.sqlite`.
-   No broad directory sync from the build cache into the public site.
+4. **Allowlisted publishing** — The MkDocs hook invokes `generate.py`, which
+   copies `index.html`, `css/`, `js/`, and `vendor/` from the static sources and
+   writes `data/schema.sqlite` directly into the public site.
 5. **Parameterized SQL** — Client queries use bound parameters, not string
    concatenation of user input into SQL text.
 6. **Escaped dynamic HTML** — Schema-derived strings, search highlights, fence
