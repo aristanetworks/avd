@@ -22,8 +22,20 @@ spanning_tree:
   mode: mstp
   mst:
     pvst_border: true
+    configuration:
+      name: CAMPUS
+      revision: 0
+      instances:
+      - id: 1
+        vlans: 1,10-19,4094
+      - id: 4094
+        vlans: 20-29
   mst_instances:
   - id: '0'
+    priority: 4096
+  - id: '1'
+    priority: 0
+  - id: '4094'
     priority: 4096
   port_id_allocation_port_channel_range:
     minimum: 401

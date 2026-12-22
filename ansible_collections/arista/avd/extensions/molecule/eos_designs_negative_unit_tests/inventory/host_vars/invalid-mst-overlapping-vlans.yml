@@ -1,0 +1,23 @@
+---
+type: l2leaf
+
+l2leaf:
+  nodes:
+    - name: invalid-mst-overlapping-vlans
+      spanning_tree_settings_profile: distribution
+
+spanning_tree_settings:
+  mode: mstp
+
+spanning_tree_settings_profiles:
+  - profile: campus
+    mst:
+      instances:
+        - id: 1
+          vlans: "10-19"
+  - profile: distribution
+    parent_profile: campus
+    mst:
+      instances:
+        - id: 2
+          vlans: "19-29"
