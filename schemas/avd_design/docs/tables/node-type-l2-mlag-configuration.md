@@ -29,6 +29,7 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_port_channel_id</samp>](## "<node_type_keys.key>.defaults.mlag_port_channel_id") | Integer |  |  |  | If not set, the mlag port-channel id is generated based on the digits of the first interface present in 'mlag_interfaces'.<br>Valid port-channel id numbers are < 1-2000 > for EOS < 4.25.0F and < 1 - 999999 > for EOS >= 4.25.0F.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_domain_id</samp>](## "<node_type_keys.key>.defaults.mlag_domain_id") | String |  |  |  | MLAG Domain ID. If not set the node group name (Set with "group" key) will be used. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_mode</samp>](## "<node_type_keys.key>.defaults.spanning_tree_mode") | String |  |  | Valid Values:<br>- <code>mstp</code><br>- <code>rstp</code><br>- <code>rapid-pvst</code><br>- <code>none</code> |  |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_settings_profile</samp>](## "<node_type_keys.key>.defaults.spanning_tree_settings_profile") | String |  |  | Min Length: 1 | Name of the profile under `spanning_tree_settings_profiles` to apply over global `spanning_tree_settings`.<br>Node type settings for spanning-tree mode, priority, and port-channel port-ID range take precedence. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_priority</samp>](## "<node_type_keys.key>.defaults.spanning_tree_priority") | Integer |  | `32768` |  | Spanning-tree priority configured for the selected mode.<br>For `rapid-pvst` the priority can also be set per VLAN under network services. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_root_super</samp>](## "<node_type_keys.key>.defaults.spanning_tree_root_super") | Boolean |  | `False` |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_mst_pvst_boundary</samp>](## "<node_type_keys.key>.defaults.spanning_tree_mst_pvst_boundary") | Boolean |  |  |  | Enable MST PVST border ports.<br>By default this is configured regardless of the spanning-tree mode.<br>When 'avd_design_future.only_configure_pvst_border_when_mode_is_mstp' is set to 'true', this will only take effect when the spanning-tree mode is 'mstp'. |
@@ -60,6 +61,7 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_port_channel_id</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_port_channel_id") | Integer |  |  |  | If not set, the mlag port-channel id is generated based on the digits of the first interface present in 'mlag_interfaces'.<br>Valid port-channel id numbers are < 1-2000 > for EOS < 4.25.0F and < 1 - 999999 > for EOS >= 4.25.0F.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_domain_id</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mlag_domain_id") | String |  |  |  | MLAG Domain ID. If not set the node group name (Set with "group" key) will be used. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_mode</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].spanning_tree_mode") | String |  |  | Valid Values:<br>- <code>mstp</code><br>- <code>rstp</code><br>- <code>rapid-pvst</code><br>- <code>none</code> |  |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_settings_profile</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].spanning_tree_settings_profile") | String |  |  | Min Length: 1 | Name of the profile under `spanning_tree_settings_profiles` to apply over global `spanning_tree_settings`.<br>Node type settings for spanning-tree mode, priority, and port-channel port-ID range take precedence. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_priority</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].spanning_tree_priority") | Integer |  | `32768` |  | Spanning-tree priority configured for the selected mode.<br>For `rapid-pvst` the priority can also be set per VLAN under network services. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_root_super</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].spanning_tree_root_super") | Boolean |  | `False` |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_mst_pvst_boundary</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].spanning_tree_mst_pvst_boundary") | Boolean |  |  |  | Enable MST PVST border ports.<br>By default this is configured regardless of the spanning-tree mode.<br>When 'avd_design_future.only_configure_pvst_border_when_mode_is_mstp' is set to 'true', this will only take effect when the spanning-tree mode is 'mstp'. |
@@ -87,6 +89,7 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_port_channel_id</samp>](## "<node_type_keys.key>.node_groups.[].mlag_port_channel_id") | Integer |  |  |  | If not set, the mlag port-channel id is generated based on the digits of the first interface present in 'mlag_interfaces'.<br>Valid port-channel id numbers are < 1-2000 > for EOS < 4.25.0F and < 1 - 999999 > for EOS >= 4.25.0F.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_domain_id</samp>](## "<node_type_keys.key>.node_groups.[].mlag_domain_id") | String |  |  |  | MLAG Domain ID. If not set the node group name (Set with "group" key) will be used. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_mode</samp>](## "<node_type_keys.key>.node_groups.[].spanning_tree_mode") | String |  |  | Valid Values:<br>- <code>mstp</code><br>- <code>rstp</code><br>- <code>rapid-pvst</code><br>- <code>none</code> |  |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_settings_profile</samp>](## "<node_type_keys.key>.node_groups.[].spanning_tree_settings_profile") | String |  |  | Min Length: 1 | Name of the profile under `spanning_tree_settings_profiles` to apply over global `spanning_tree_settings`.<br>Node type settings for spanning-tree mode, priority, and port-channel port-ID range take precedence. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_priority</samp>](## "<node_type_keys.key>.node_groups.[].spanning_tree_priority") | Integer |  | `32768` |  | Spanning-tree priority configured for the selected mode.<br>For `rapid-pvst` the priority can also be set per VLAN under network services. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_root_super</samp>](## "<node_type_keys.key>.node_groups.[].spanning_tree_root_super") | Boolean |  | `False` |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_mst_pvst_boundary</samp>](## "<node_type_keys.key>.node_groups.[].spanning_tree_mst_pvst_boundary") | Boolean |  |  |  | Enable MST PVST border ports.<br>By default this is configured regardless of the spanning-tree mode.<br>When 'avd_design_future.only_configure_pvst_border_when_mode_is_mstp' is set to 'true', this will only take effect when the spanning-tree mode is 'mstp'. |
@@ -116,6 +119,7 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_port_channel_id</samp>](## "<node_type_keys.key>.nodes.[].mlag_port_channel_id") | Integer |  |  |  | If not set, the mlag port-channel id is generated based on the digits of the first interface present in 'mlag_interfaces'.<br>Valid port-channel id numbers are < 1-2000 > for EOS < 4.25.0F and < 1 - 999999 > for EOS >= 4.25.0F.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mlag_domain_id</samp>](## "<node_type_keys.key>.nodes.[].mlag_domain_id") | String |  |  |  | MLAG Domain ID. If not set the node group name (Set with "group" key) will be used. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_mode</samp>](## "<node_type_keys.key>.nodes.[].spanning_tree_mode") | String |  |  | Valid Values:<br>- <code>mstp</code><br>- <code>rstp</code><br>- <code>rapid-pvst</code><br>- <code>none</code> |  |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_settings_profile</samp>](## "<node_type_keys.key>.nodes.[].spanning_tree_settings_profile") | String |  |  | Min Length: 1 | Name of the profile under `spanning_tree_settings_profiles` to apply over global `spanning_tree_settings`.<br>Node type settings for spanning-tree mode, priority, and port-channel port-ID range take precedence. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_priority</samp>](## "<node_type_keys.key>.nodes.[].spanning_tree_priority") | Integer |  | `32768` |  | Spanning-tree priority configured for the selected mode.<br>For `rapid-pvst` the priority can also be set per VLAN under network services. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_root_super</samp>](## "<node_type_keys.key>.nodes.[].spanning_tree_root_super") | Boolean |  | `False` |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_mst_pvst_boundary</samp>](## "<node_type_keys.key>.nodes.[].spanning_tree_mst_pvst_boundary") | Boolean |  |  |  | Enable MST PVST border ports.<br>By default this is configured regardless of the spanning-tree mode.<br>When 'avd_design_future.only_configure_pvst_border_when_mode_is_mstp' is set to 'true', this will only take effect when the spanning-tree mode is 'mstp'. |
@@ -145,6 +149,7 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_port_channel_id</samp>](## "device_profiles.[].mlag_port_channel_id") | Integer |  |  |  | If not set, the mlag port-channel id is generated based on the digits of the first interface present in 'mlag_interfaces'.<br>Valid port-channel id numbers are < 1-2000 > for EOS < 4.25.0F and < 1 - 999999 > for EOS >= 4.25.0F.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_domain_id</samp>](## "device_profiles.[].mlag_domain_id") | String |  |  |  | MLAG Domain ID. If not set the node group name (Set with "group" key) will be used. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_mode</samp>](## "device_profiles.[].spanning_tree_mode") | String |  |  | Valid Values:<br>- <code>mstp</code><br>- <code>rstp</code><br>- <code>rapid-pvst</code><br>- <code>none</code> |  |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_settings_profile</samp>](## "device_profiles.[].spanning_tree_settings_profile") | String |  |  | Min Length: 1 | Name of the profile under `spanning_tree_settings_profiles` to apply over global `spanning_tree_settings`.<br>Node type settings for spanning-tree mode, priority, and port-channel port-ID range take precedence. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_priority</samp>](## "device_profiles.[].spanning_tree_priority") | Integer |  | `32768` |  | Spanning-tree priority configured for the selected mode.<br>For `rapid-pvst` the priority can also be set per VLAN under network services. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_root_super</samp>](## "device_profiles.[].spanning_tree_root_super") | Boolean |  | `False` |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_mst_pvst_boundary</samp>](## "device_profiles.[].spanning_tree_mst_pvst_boundary") | Boolean |  |  |  | Enable MST PVST border ports.<br>By default this is configured regardless of the spanning-tree mode.<br>When 'avd_design_future.only_configure_pvst_border_when_mode_is_mstp' is set to 'true', this will only take effect when the spanning-tree mode is 'mstp'. |
@@ -174,6 +179,7 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_port_channel_id</samp>](## "devices.[].mlag_port_channel_id") | Integer |  |  |  | If not set, the mlag port-channel id is generated based on the digits of the first interface present in 'mlag_interfaces'.<br>Valid port-channel id numbers are < 1-2000 > for EOS < 4.25.0F and < 1 - 999999 > for EOS >= 4.25.0F.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mlag_domain_id</samp>](## "devices.[].mlag_domain_id") | String |  |  |  | MLAG Domain ID. If not set the node group name (Set with "group" key) will be used. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_mode</samp>](## "devices.[].spanning_tree_mode") | String |  |  | Valid Values:<br>- <code>mstp</code><br>- <code>rstp</code><br>- <code>rapid-pvst</code><br>- <code>none</code> |  |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_settings_profile</samp>](## "devices.[].spanning_tree_settings_profile") | String |  |  | Min Length: 1 | Name of the profile under `spanning_tree_settings_profiles` to apply over global `spanning_tree_settings`.<br>Node type settings for spanning-tree mode, priority, and port-channel port-ID range take precedence. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_priority</samp>](## "devices.[].spanning_tree_priority") | Integer |  | `32768` |  | Spanning-tree priority configured for the selected mode.<br>For `rapid-pvst` the priority can also be set per VLAN under network services. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_root_super</samp>](## "devices.[].spanning_tree_root_super") | Boolean |  | `False` |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;spanning_tree_mst_pvst_boundary</samp>](## "devices.[].spanning_tree_mst_pvst_boundary") | Boolean |  |  |  | Enable MST PVST border ports.<br>By default this is configured regardless of the spanning-tree mode.<br>When 'avd_design_future.only_configure_pvst_border_when_mode_is_mstp' is set to 'true', this will only take effect when the spanning-tree mode is 'mstp'. |
@@ -274,6 +280,10 @@
         # MLAG Domain ID. If not set the node group name (Set with "group" key) will be used.
         mlag_domain_id: <str>
         spanning_tree_mode: <str; "mstp" | "rstp" | "rapid-pvst" | "none">
+
+        # Name of the profile under `spanning_tree_settings_profiles` to apply over global `spanning_tree_settings`.
+        # Node type settings for spanning-tree mode, priority, and port-channel port-ID range take precedence.
+        spanning_tree_settings_profile: <str; length >=1>
 
         # Spanning-tree priority configured for the selected mode.
         # For `rapid-pvst` the priority can also be set per VLAN under network services.
@@ -395,6 +405,10 @@
               mlag_domain_id: <str>
               spanning_tree_mode: <str; "mstp" | "rstp" | "rapid-pvst" | "none">
 
+              # Name of the profile under `spanning_tree_settings_profiles` to apply over global `spanning_tree_settings`.
+              # Node type settings for spanning-tree mode, priority, and port-channel port-ID range take precedence.
+              spanning_tree_settings_profile: <str; length >=1>
+
               # Spanning-tree priority configured for the selected mode.
               # For `rapid-pvst` the priority can also be set per VLAN under network services.
               spanning_tree_priority: <int; default=32768>
@@ -501,6 +515,10 @@
           # MLAG Domain ID. If not set the node group name (Set with "group" key) will be used.
           mlag_domain_id: <str>
           spanning_tree_mode: <str; "mstp" | "rstp" | "rapid-pvst" | "none">
+
+          # Name of the profile under `spanning_tree_settings_profiles` to apply over global `spanning_tree_settings`.
+          # Node type settings for spanning-tree mode, priority, and port-channel port-ID range take precedence.
+          spanning_tree_settings_profile: <str; length >=1>
 
           # Spanning-tree priority configured for the selected mode.
           # For `rapid-pvst` the priority can also be set per VLAN under network services.
@@ -615,6 +633,10 @@
           mlag_domain_id: <str>
           spanning_tree_mode: <str; "mstp" | "rstp" | "rapid-pvst" | "none">
 
+          # Name of the profile under `spanning_tree_settings_profiles` to apply over global `spanning_tree_settings`.
+          # Node type settings for spanning-tree mode, priority, and port-channel port-ID range take precedence.
+          spanning_tree_settings_profile: <str; length >=1>
+
           # Spanning-tree priority configured for the selected mode.
           # For `rapid-pvst` the priority can also be set per VLAN under network services.
           spanning_tree_priority: <int; default=32768>
@@ -728,6 +750,10 @@
         mlag_domain_id: <str>
         spanning_tree_mode: <str; "mstp" | "rstp" | "rapid-pvst" | "none">
 
+        # Name of the profile under `spanning_tree_settings_profiles` to apply over global `spanning_tree_settings`.
+        # Node type settings for spanning-tree mode, priority, and port-channel port-ID range take precedence.
+        spanning_tree_settings_profile: <str; length >=1>
+
         # Spanning-tree priority configured for the selected mode.
         # For `rapid-pvst` the priority can also be set per VLAN under network services.
         spanning_tree_priority: <int; default=32768>
@@ -840,6 +866,10 @@
         # MLAG Domain ID. If not set the node group name (Set with "group" key) will be used.
         mlag_domain_id: <str>
         spanning_tree_mode: <str; "mstp" | "rstp" | "rapid-pvst" | "none">
+
+        # Name of the profile under `spanning_tree_settings_profiles` to apply over global `spanning_tree_settings`.
+        # Node type settings for spanning-tree mode, priority, and port-channel port-ID range take precedence.
+        spanning_tree_settings_profile: <str; length >=1>
 
         # Spanning-tree priority configured for the selected mode.
         # For `rapid-pvst` the priority can also be set per VLAN under network services.
