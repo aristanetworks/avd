@@ -2267,7 +2267,6 @@ To enable it, set `digital_twin.environment: containerlab` and run the same Digi
     avd_digital_twin_mode: true
     digital_twin:
       environment: containerlab
-      fabric: {}
   tasks:
     - name: Generate AVD Structured Configurations and Fabric Documentation
       ansible.builtin.import_role:
@@ -2277,8 +2276,6 @@ To enable it, set `digital_twin.environment: containerlab` and run the same Digi
       ansible.builtin.import_role:
         name: arista.avd.eos_cli_config_gen
 ```
-
-For Containerlab, `digital_twin.fabric` is still required for schema validation, even if it is left empty as `fabric: {}`. This is a temporary limitation and it will be removed once the shared Digital Twin schema is updated.
 
 Limitations of the current Containerlab implementation:
 
