@@ -1,0 +1,13 @@
+---
+fabric_name: FABRIC_MGMT_PROFILE_LEGACY_VRF_ROUTING
+type: l2leaf
+mgmt_vrf_routing: true
+l2leaf:
+  nodes:
+    - name: mgmt-profile-legacy-vrf-routing
+      mgmt_interface_settings_profile: child
+mgmt_interface_settings_profiles:
+  - profile: child
+    parent_profile: parent
+  - profile: parent
+    vrf_routing: false

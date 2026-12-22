@@ -575,6 +575,36 @@ keys:
           their definitions from the catalog.
 
           Standard ACLs must be referenced through the standard IPv4 ACL setting.'
+      configure_monitor_session_ipv4_acl_from_catalog:
+        type: bool
+        description: 'Available from AVD 6.6.0.
+
+          When this behavior is enabled, AVD configures IPv4 ACLs referenced by monitor-session
+          IPv4 access groups from the IPv4 ACL catalog and raises an error if a referenced
+          ACL is missing.
+
+          Otherwise, AVD references these ACLs by name without loading or validating
+          their definitions from the catalog for the monitor session.'
+      configure_monitor_session_ipv6_acl_from_catalog:
+        type: bool
+        description: 'Available from AVD 6.6.0.
+
+          When this behavior is enabled, AVD configures IPv6 ACLs referenced by monitor-session
+          IPv6 access groups from the IPv6 ACL catalog and raises an error if a referenced
+          ACL is missing.
+
+          Otherwise, AVD references these ACLs by name without loading or validating
+          their definitions from the catalog for the monitor session.'
+      configure_monitor_session_mac_acl_from_catalog:
+        type: bool
+        description: 'Available from AVD 6.6.0.
+
+          When this behavior is enabled, AVD configures MAC ACLs referenced by monitor-session
+          MAC access groups from the MAC ACL catalog and raises an error if a referenced
+          ACL is missing.
+
+          Otherwise, AVD references these ACLs by name without loading or validating
+          their definitions from the catalog for the monitor session.'
       configure_snmp_settings_vrfs_ipv4_acl_from_catalog:
         type: bool
         description: 'Available from AVD 6.6.0.
@@ -754,26 +784,6 @@ keys:
 
           Otherwise, AVD can configure the VRF from its name alone and IPv4 static
           routes without an IPv4 management address.'
-      configure_monitor_session_ipv4_acl_from_catalog:
-        type: bool
-        description: 'Available from AVD 6.6.0.
-
-          When this behavior is enabled, AVD configures IPv4 ACLs referenced by monitor-session
-          IPv4 access groups from the IPv4 ACL catalog and raises an error if a referenced
-          ACL is missing.
-
-          Otherwise, AVD references these ACLs by name without loading or validating
-          their definitions from the catalog for the monitor session.'
-      configure_monitor_session_mac_acl_from_catalog:
-        type: bool
-        description: 'Available from AVD 6.6.0.
-
-          When this behavior is enabled, AVD configures MAC ACLs referenced by monitor-session
-          MAC access groups from the MAC ACL catalog and raises an error if a referenced
-          ACL is missing.
-
-          Otherwise, AVD references these ACLs by name without loading or validating
-          their definitions from the catalog for the monitor session.'
       configure_ssh_settings_vrfs_ipv4_acl_from_catalog:
         type: bool
         description: 'Available from AVD 6.6.0.
@@ -3913,8 +3923,10 @@ keys:
               By default the path is: `<root_dir>/intended/data/<fabric_name>-ids.yml`.
 
 
-              Note: Since the pool manager will remove stale entries after every run,
-              each fabric should be using its own file.'
+              Note: Each fabric must use its own file.
+
+              Assignments for devices no longer in the fabric are automatically reclaimed
+              and can be reused by new devices during the same run.'
   fabric_numbering_node_id_pool:
     type: str
     documentation_options:
@@ -4594,6 +4606,12 @@ keys:
       or using `dot1x.authentication_failure.allow_access_list` under connected endpoints,
       network ports, and port profiles.
 
+      Monitor sessions can also reference these access-lists via `source_settings.access_group`
+      or `session_settings.access_group` when `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog`
+      is enabled and the access-group `type` is `ipv6`.
+
+      Field substitution is not supported for `monitor_sessions` references.
+
       They will only be configured on devices where they are in use.
 
 
@@ -4701,6 +4719,11 @@ keys:
       IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
 
       '
+    deprecation:
+      warning: true
+      removed: false
+      new_key: mgmt_interface_settings.ipv6.gateway
+      remove_in_version: 7.0.0
   ipv6_prefix_list_catalog:
     type: list
     primary_key: name
@@ -5141,6 +5164,11 @@ keys:
       DHCP and to accept the default route from DHCP.
 
       '
+    deprecation:
+      warning: true
+      removed: false
+      new_key: mgmt_interface_settings.ipv4.gateway
+      remove_in_version: 7.0.0
   mgmt_interface:
     documentation_options:
       table: management-interface-settings
@@ -5229,6 +5257,15 @@ keys:
       ipv4:
         type: dict
         keys:
+          gateway:
+            type: str
+            format: ipv4
+            description: 'OOB management IPv4 gateway used as next-hop for the default
+              route or routes in `mgmt_destination_networks`.
+
+              The node-level `mgmt_gateway` takes precedence.
+
+              Ignored when using DHCP and accepting its learned default route.'
           default_dhcp:
             type: bool
             default: false
@@ -5246,11 +5283,20 @@ keys:
 
               That requirement does not apply when DHCP is enabled through `default_dhcp`.
 
-              When default-route acceptance is enabled, `mgmt_gateway` and `mgmt_destination_networks`
+              When default-route acceptance is enabled, `gateway` and `mgmt_destination_networks`
               are ignored.'
       ipv6:
         type: dict
         keys:
+          gateway:
+            type: str
+            format: ipv6
+            description: 'OOB management IPv6 gateway used as next-hop for the default
+              route or routes in `ipv6_mgmt_destination_networks`.
+
+              The node-level `ipv6_mgmt_gateway` takes precedence.
+
+              Ignored when using SLAAC and accepting its learned default route.'
           default_auto_config:
             type: bool
             default: false
@@ -5271,8 +5317,52 @@ keys:
               That requirement does not apply when IPv6 autoconfiguration (SLAAC)
               is enabled through `default_auto_config`.
 
-              When default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks`
+              When default-route acceptance is enabled, `gateway` and `ipv6_mgmt_destination_networks`
               are ignored.'
+      structured_config:
+        type: dict
+        relaxed_validation: true
+        description: 'Custom structured config added under management_interfaces.[name=<management_interface>]
+          for the EOS Config schema.
+
+          Applied to the resolved management interface name, even when no management
+          addressing is configured.
+
+          Overrides the generated interface configuration.
+
+          Profiles recursively inherit unset fields from their parent profile and
+          the global settings.
+
+          Set structured_config to null to clear the inherited block.'
+        documentation_options:
+          hide_keys: true
+        $ref: eos_cli_config_gen#/keys/management_interfaces/items
+  mgmt_interface_settings_profiles:
+    documentation_options:
+      table: management-interface-settings-profiles
+    type: list
+    primary_key: profile
+    description: 'OOB management interface settings profiles selected with `mgmt_interface_settings_profile`.
+
+      Profiles inherit unset settings from their parent profile and the general `mgmt_interface_settings`.'
+    items:
+      documentation_options:
+        table: management-interface-settings-profiles
+      type: dict
+      $ref: eos_designs#/keys/mgmt_interface_settings
+      keys:
+        profile:
+          type: str
+          min_length: 1
+          required: true
+          description: Management interface settings profile name.
+        parent_profile:
+          type: str
+          min_length: 1
+          description: 'Inherit settings from a parent profile defined under `mgmt_interface_settings_profiles`.
+
+            The settings from this profile override settings inherited from the parent
+            profile.'
   mgmt_interface_vrf:
     documentation_options:
       table: management-interface-settings
@@ -12190,6 +12280,16 @@ keys:
           description: 'Inherit settings from a parent profile defined under `validation_profiles`.
 
             Max one level of profile inheritance: profile -> parent_profile'
+        skip_device_tests:
+          type: bool
+          description: 'Skip all tests on this device when running the `anta_runner`
+            role.
+
+            The device is still available as a destination target for tests from other
+            devices.
+
+            This setting only applies when `avd_catalogs_enabled` is `true`.'
+          default: false
         hardware:
           type: dict
           description: 'Hardware validation thresholds for the device.
@@ -13895,6 +13995,10 @@ $defs:
                     is enabled, access groups of type `ip` configure the referenced
                     ACL from `ipv4_acls`.
 
+                    When `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog`
+                    is enabled, access groups of type `ipv6` configure the referenced
+                    ACL from `ipv6_acls`.
+
                     When `avd_design_future.configure_monitor_session_mac_acl_from_catalog`
                     is enabled, access groups of type `mac` configure the referenced
                     ACL from `mac_acls`.'
@@ -13928,6 +14032,10 @@ $defs:
                   description: 'When `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog`
                     is enabled, access groups of type `ip` configure the referenced
                     ACL from `ipv4_acls`.
+
+                    When `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog`
+                    is enabled, access groups of type `ipv6` configure the referenced
+                    ACL from `ipv6_acls`.
 
                     When `avd_design_future.configure_monitor_session_mac_acl_from_catalog`
                     is enabled, access groups of type `mac` configure the referenced
@@ -14055,7 +14163,7 @@ $defs:
               table: node-type-common-configuration
             type: str
             description: 'This key sets the management gateway for the device. It
-              takes precedence over the global `mgmt_gateway`.
+              takes precedence over `mgmt_interface_settings.ipv4.gateway`.
 
               This setting is ignored when the OOB management interface is configured
               for DHCP and to accept the default route from DHCP.'
@@ -14080,7 +14188,7 @@ $defs:
               table: node-type-common-configuration
             type: str
             description: 'This key sets the ipv6 management gateway for the device.
-              It takes precedence over the global `ipv6_mgmt_gateway`.
+              It takes precedence over `mgmt_interface_settings.ipv6.gateway`.
 
               This setting is ignored when the OOB management interface is configured
               for IPv6 autoconfiguration (SLAAC) and to accept the default route from
@@ -16236,6 +16344,17 @@ $defs:
               The profile must be defined under `dns_settings_profiles`.
 
               The selected profile settings will be merged over the general `dns_settings`.'
+          mgmt_interface_settings_profile:
+            documentation_options:
+              table: node-type-common-configuration
+            type: str
+            min_length: 1
+            description: 'Name of the OOB management interface settings profile to
+              apply to this device.
+
+              The profile must be defined under `mgmt_interface_settings_profiles`.
+
+              The selected profile settings will be merged over the general `mgmt_interface_settings`.'
           ntp_settings_profile:
             documentation_options:
               table: node-type-common-configuration
@@ -16288,6 +16407,7 @@ $defs:
           keys:
             name:
               type: str
+              min_length: 1
               description: The Node Name is used as "hostname".
             downlink_pools:
               documentation_options:

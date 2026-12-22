@@ -148,31 +148,28 @@ IDs will be automatically assigned according to the configured algorithm.
 
 #### Details on `pool_manager` for Node IDs
 
-When using `pool_manager` for node IDs the pools are dynamically built and matched on the following device variables:
+When using `pool_manager`, each device is assigned to the pool named by `fabric_numbering_node_id_pool`.
+By default, the pool name combines the following device variables:
 
 - `fabric_name`
 - `dc_name`
 - `pod_name`
 - `type`
-- `rack`
 
-Each pool will assign the first available ID starting from 1. Any statically set ID under node settings will be reserved in the pool if possible, otherwise an error will be raised.
+The template can be customized, including adding `rack`, to control which devices share a pool.
 
-It is important to make sure the *combination* of the variables above is unique for each intended pool of devices.
+Within each pool, new automatic assignments use the lowest available ID, starting from 1.
+Existing assignments are retained for devices that remain in the same pool unless their configured ID is changed.
+Explicit IDs under node settings are reserved before new automatic IDs are assigned.
+Conflicts with another device's retained or explicitly requested ID raise an error.
 
 !!! warning
-    This means changing any of these fields may renumber the node IDs and, in turn, lead to the renumbering of IP addresses, etc.
+    Changing the pool name or a variable used by its template can move a device to a different pool and change its node ID
+    and derived IP addresses.
 
-Stale entries will be reclaimed from each pool automatically after every run.
-A stale entry is an entry that was not accessed during the run.
+Assignments for devices no longer in the fabric are automatically reclaimed and can be reused by new devices during the same run.
 
-!!! note
-    Since stale entries are only reclaimed *after* every run, it is not possible to reuse an ID when removing and adding a new device
-    as part of the same execution of AVD.
-
-    To reuse a freed ID, first remove the old device and run AVD. Then add the new device and rerun AVD.
-
-The pool manager stores data in a YAML file per fabric. The default path is `<root_dir>/intended/data/<fabric_name>-ids.yml`
+The pool manager stores data in a YAML file per fabric. The default path is `<root_dir>/intended/data/<fabric_name>-ids.yml`.
 
 !!! tip
     It is possible to override the automatic assignments by editing the data files manually.
@@ -1207,6 +1204,37 @@ schemas/avd_design/docs/tables/management-eapi.md
 
 --8<--
 schemas/avd_design/docs/tables/management-interface-settings.md
+--8<--
+
+OOB management interface settings profiles can be selected from node type defaults, node groups, nodes, devices, or device profiles using `mgmt_interface_settings_profile`.
+
+A profile inherits unset settings from its `parent_profile`, and the chain falls back to the global `mgmt_interface_settings`.
+
+In this example, `leaf1` uses `Management0` in VRF `OOB` with the description `Site OOB management`.
+
+```yaml
+fabric_name: FABRIC
+type: l2leaf
+
+mgmt_interface_settings:
+  description: Site OOB management
+
+mgmt_interface_settings_profiles:
+  - profile: common_oob
+    vrf: OOB
+  - profile: leaf_oob
+    parent_profile: common_oob
+    interface: Management0
+
+l2leaf:
+  nodes:
+    - name: leaf1
+      mgmt_ip: 192.0.2.10/24
+      mgmt_interface_settings_profile: leaf_oob
+```
+
+--8<--
+schemas/avd_design/docs/tables/management-interface-settings-profiles.md
 --8<--
 
 ### Time configuration

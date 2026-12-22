@@ -1,0 +1,6 @@
+# Opt-in to future AVD behaviors which will become default behaviors in a future AVD major version.
+avd_design_future:
+  opt_in_through: "6.6.0"
+
+eos_config_future:
+  opt_in_through: "6.6.0"

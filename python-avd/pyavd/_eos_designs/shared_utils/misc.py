@@ -7,7 +7,6 @@ from functools import cached_property
 from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
-from pyavd._eos_designs.eos_designs_facts.schema import EosDesignsFacts
 from pyavd._eos_designs.schema import EosDesigns
 from pyavd._errors import (
     AristaAvdError,
@@ -19,7 +18,6 @@ from pyavd._errors import (
 from pyavd._utils.default import default
 from pyavd._utils.password_utils.password import simple_7_encrypt
 from pyavd.api.interface_descriptions import InterfaceDescriptionData
-from pyavd.api.pool_manager import PoolManager
 from pyavd.j2filters import range_expand
 
 if TYPE_CHECKING:
@@ -47,40 +45,8 @@ class MiscMixin(Protocol):
 
     @cached_property
     def id(self: SharedUtilsProtocol) -> int | None:
-        """
-        Node ID.
-
-        Will be sourced from different places depending on the context.
-
-        If running under eos_designs_structured_config:
-            Use 'id' from EosDesignsFacts or None
-
-        If running under eos_designs_facts and pool manager is activated:
-            Use 'self.node_config.id' if set, since explicit IDs have already been reserved
-            and validated during pool preparation. Otherwise obtain a dynamic ID from the pool manager.
-
-        If running under eos_designs_facts and pool manager is _not_ activated:
-            Use 'self.node_config.id' which is the ID defined in the node type config or None.
-        """
-        # Check if we are running from eos_designs_structured_config (facts is an instance of EosDesignsFacts and not EosDesignsFactsGenerator)
-        if isinstance(self.switch_facts, EosDesignsFacts):
-            # Return id or None
-            return self.switch_facts.id
-
-        # We are running from eos_designs_facts.
-        # Check if pool manager is activated.
-        if self.inputs.fabric_numbering.node_id.algorithm == "pool_manager":
-            if not isinstance(self.pool_manager, PoolManager):
-                msg = "'fabric_numbering.id.algorithm' is set to 'pool_manager' but no PoolManager instance is available."
-                raise AristaAvdError(msg)
-
-            if (node_id := self.node_config.id) is not None:
-                return node_id
-
-            return self.pool_manager.get_assignment(pool_type="node_id_pools", shared_utils=self)
-
-        # Pool manager is not activated. Return 'id' from node settings or None.
-        return self.node_config.id
+        """Node ID from the facts generator or the completed device facts."""
+        return self.switch_facts.id
 
     @cached_property
     def filter_tags(self: SharedUtilsProtocol) -> list:
@@ -152,7 +118,7 @@ class MiscMixin(Protocol):
     def fabric_name(self: SharedUtilsProtocol) -> str:
         if not self.inputs.fabric_name:
             msg = "fabric_name"
-            raise AristaAvdMissingVariableError(msg)
+            raise AristaAvdHostMissingVariableError(msg, host=self.hostname)
 
         return self.inputs.fabric_name
 
@@ -244,7 +210,31 @@ class MiscMixin(Protocol):
 
         return ipv4_acl
 
-    def get_ipv6_acl(
+    def get_ipv6_acl(self: SharedUtilsProtocol, name: str, context: str) -> EosDesigns.Ipv6AclsItem:
+        """Get one IPv6 ACL from the catalog without applying field substitution."""
+        if (ipv6_acl := self.inputs.ipv6_acls.get(name, None)) is None:
+            msg = f"ipv6_acls[name={name}]"
+            raise AristaAvdHostMissingVariableError(msg, host=self.hostname)
+
+        for index, entry in enumerate(ipv6_acl.entries):
+            if entry._get("remark"):
+                continue
+            for field in ("source", "destination"):
+                if not (field_value := entry._get(field)):
+                    msg = f"ipv6_acls[name={name}].entries[{index}].{field}"
+                    raise AristaAvdHostMissingVariableError(msg, host=self.hostname)
+                # TODO: AVD 7.0.0 - Remove deprecated "interface_ip" token below.
+                if field_value in ("interface_ipv6", "peer_ipv6", "interface_ip"):
+                    msg = (
+                        f"Field substitution of the value '{field_value}' defined under "
+                        f"'ipv6_acls[name={name}].entries[{index}].{field}' "
+                        f"is not supported for reference '{context}'."
+                    )
+                    raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
+
+        return ipv6_acl
+
+    def get_ipv6_acl_with_substitution(
         self: SharedUtilsProtocol, name: str, interface_name: str, *, interface_ipv6: str | None = None, peer_ipv6: str | None = None
     ) -> EosDesigns.Ipv6AclsItem:
         """

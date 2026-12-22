@@ -55,6 +55,18 @@ port_channel_interfaces:
   ip_address: 10.10.200.1/30
   metadata:
     peer_type: l3_port_channel
+- name: Port-Channel2
+  shutdown: false
+  metadata:
+    peer_type: l3_port_channel
+  switchport:
+    enabled: false
+- name: Port-Channel3
+  shutdown: false
+  metadata:
+    peer_type: l3_port_channel
+  switchport:
+    enabled: false
 service_routing_protocols_model: multi-agent
 transceiver_qsfp_default_mode_4x10: true
 vlan_internal_order:

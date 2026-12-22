@@ -25,7 +25,3 @@ spine:
     - name: containerlab-dhcp-mgmt
       id: 1
       mgmt_ip: dhcp
-
-expected_error_message: >-
-  Containerlab Digital Twin is unsupported for nodes without a static management IPv4 address.
-  Found unsupported management IPv4 address settings: containerlab-dhcp-mgmt.
