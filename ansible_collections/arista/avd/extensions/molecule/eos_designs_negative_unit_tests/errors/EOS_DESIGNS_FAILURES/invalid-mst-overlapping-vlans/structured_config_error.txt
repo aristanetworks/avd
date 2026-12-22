@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdHostInvalidInputsError: VLAN 19 from '19-29' under 'spanning_tree_settings.mst.instances[id=2].vlans' is also mapped to MST instance 1 for host 'invalid-mst-overlapping-vlans'.

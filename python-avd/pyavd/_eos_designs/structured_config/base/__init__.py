@@ -3,7 +3,9 @@
 # that can be found in the LICENSE file.
 from __future__ import annotations
 
+from collections import defaultdict
 from functools import cached_property
+from re import fullmatch
 from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
@@ -366,8 +368,59 @@ class AvdStructuredConfigBaseProtocol(
             # "rapid-pvst" is not included below. Per vlan spanning-tree priorities are set under network-services.
             if spanning_tree_mode == "mstp":
                 self.structured_config.spanning_tree.mst_instances.append_new(id="0", priority=priority)
+                if stp_settings.mst:
+                    self._configure_mst_region(stp_settings.mst, priority)
             elif spanning_tree_mode == "rstp":
                 self.structured_config.spanning_tree.rstp_priority = priority
+
+    def _configure_mst_region(self, mst: EosDesigns.SpanningTreeSettings.Mst, default_priority: int) -> None:
+        """Validate the resolved MST mappings and generate the region and instance priorities."""
+        spanning_tree = self.structured_config.spanning_tree
+        region = spanning_tree.mst.configuration
+        region._update(name=mst.name, revision=mst.revision)
+        intervals: list[tuple[int, int, int, str]] = []
+
+        for instance in mst.instances:
+            context = f"spanning_tree_settings.mst.instances[id={instance.id}].vlans"
+            if instance.vlans is None:
+                msg = f"'{context}' must be configured directly or inherited from a profile."
+                raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
+
+            for token in instance.vlans.split(","):
+                match = fullmatch(r"([0-9]{1,4})(?:[ \t]*-[ \t]*([0-9]{1,4}))?", token.strip(" \t"))
+                if match is None:
+                    msg = f"Invalid VLAN value {token!r} under '{context}'. Use comma-separated VLAN IDs or ranges."
+                    raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
+
+                first = int(match[1])
+                last = int(match[2]) if match[2] is not None else first
+                if not 1 <= first <= last <= 4094:
+                    msg = f"Invalid VLAN value {token!r} under '{context}'. VLAN IDs must be within 1-4094 and ranges must be in ascending order."
+                    raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
+
+                intervals.append((first, last, instance.id, token))
+
+        merged: list[tuple[int, int, int]] = []
+        for first, last, instance_id, token in sorted(intervals):
+            # The merged intervals are ordered and disjoint, so only the last one can overlap the new interval.
+            if merged:
+                previous_first, previous_last, previous_id = merged[-1]
+                if first <= previous_last and instance_id != previous_id:
+                    context = f"spanning_tree_settings.mst.instances[id={instance_id}].vlans"
+                    msg = f"VLAN {first} from {token!r} under '{context}' is also mapped to MST instance {previous_id}."
+                    raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
+                if first <= previous_last + 1 and instance_id == previous_id:
+                    merged[-1] = (previous_first, max(previous_last, last), instance_id)
+                    continue
+            merged.append((first, last, instance_id))
+
+        vlan_ranges_by_instance: defaultdict[int, list[str]] = defaultdict(list)
+        for first, last, instance_id in merged:
+            vlan_ranges_by_instance[instance_id].append(str(first) if first == last else f"{first}-{last}")
+
+        for instance in mst.instances:
+            region.instances.append_new(id=instance.id, vlans=",".join(vlan_ranges_by_instance[instance.id]))
+            spanning_tree.mst_instances.append_new(id=str(instance.id), priority=default(instance.priority, default_priority))
 
     @structured_config_contributor
     def service_unsupported_transceiver(self) -> None:

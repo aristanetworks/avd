@@ -43,3 +43,39 @@ keys:
         type: bool
         description: Enable BPDU Guard on portfast interfaces.
         default: false
+      mst:
+        type: dict
+        description: MST region and instance settings applied in MSTP mode.
+        keys:
+          name:
+            type: str
+            min_length: 1
+            description: MST region name.
+          revision:
+            type: int
+            min: 0
+            max: 65535
+            description: MST region revision.
+          instances:
+            type: list
+            primary_key: id
+            description: MST instances with VLAN mappings and per-device priorities.
+            items:
+              type: dict
+              keys:
+                id:
+                  type: int
+                  min: 1
+                  max: 4094
+                  required: true
+                  description: MST instance ID. Instance 0 uses the effective device priority.
+                vlans:
+                  type: str
+                  pattern: '[ \t]*[0-9]{1,4}(?:[ \t]*-[ \t]*[0-9]{1,4})?(?:[ \t]*,[ \t]*[0-9]{1,4}(?:[ \t]*-[ \t]*[0-9]{1,4})?)*[ \t]*'
+                  description: |-
+                    Comma-separated VLAN IDs or inclusive ranges within 1-4094, such as '10-19,30'.
+                    VLANs must be unique across instances. Each instance must have a mapping after profile inheritance.
+                priority:
+                  type: int
+                  valid_values: [0, 4096, 8192, 12288, 16384, 20480, 24576, 28672, 32768, 36864, 40960, 45056, 49152, 53248, 57344, 61440]
+                  description: MST instance priority in increments of 4096. Defaults to the effective device spanning-tree priority.

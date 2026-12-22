@@ -55332,12 +55332,109 @@ class EosDesigns(EosDesignsRootModel):
         """Subclass of AvdModel."""
 
         Mode: TypeAlias = Literal["mstp", "rstp", "rapid-pvst", "none"]
+
+        class Mst(AvdModel):
+            """Subclass of AvdModel."""
+
+            class InstancesItem(AvdModel):
+                """Subclass of AvdModel."""
+
+                Priority: TypeAlias = Literal[0, 4096, 8192, 12288, 16384, 20480, 24576, 28672, 32768, 36864, 40960, 45056, 49152, 53248, 57344, 61440]
+                _fields: ClassVar[dict] = {"id": {"type": int}, "vlans": {"type": str}, "priority": {"type": int}}
+                id: int
+                """MST instance ID. Instance 0 uses the effective device priority."""
+                vlans: str | None
+                """
+                Comma-separated VLAN IDs or inclusive ranges within 1-4094, such as '10-19,30'.
+                VLANs must be unique
+                across instances. Each instance must have a mapping after profile inheritance.
+                """
+                priority: Priority | None
+                """
+                MST instance priority in increments of 4096. Defaults to the effective device spanning-tree
+                priority.
+                """
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        id: int | UndefinedType = Undefined,
+                        vlans: str | UndefinedType | None = Undefined,
+                        priority: Priority | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        InstancesItem.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            id: MST instance ID. Instance 0 uses the effective device priority.
+                            vlans:
+                               Comma-separated VLAN IDs or inclusive ranges within 1-4094, such as '10-19,30'.
+                               VLANs must be unique
+                               across instances. Each instance must have a mapping after profile inheritance.
+                            priority:
+                               MST instance priority in increments of 4096. Defaults to the effective device spanning-tree
+                               priority.
+
+                        """
+
+            class Instances(AvdIndexedList[int, InstancesItem]):
+                """Subclass of AvdIndexedList with `InstancesItem` items. Primary key is `id` (`int`)."""
+
+                _primary_key: ClassVar[str] = "id"
+
+            Instances._item_type = InstancesItem
+
+            _fields: ClassVar[dict] = {"name": {"type": str}, "revision": {"type": int}, "instances": {"type": Instances}}
+            name: str | None
+            """MST region name."""
+            revision: int | None
+            """MST region revision."""
+            instances: Instances
+            """
+            MST instances with VLAN mappings and per-device priorities.
+
+            Subclass of AvdIndexedList with
+            `InstancesItem` items. Primary key is `id` (`int`).
+            """
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    name: str | UndefinedType | None = Undefined,
+                    revision: int | UndefinedType | None = Undefined,
+                    instances: Instances | UndefinedType = Undefined,
+                ) -> None:
+                    """
+                    Mst.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        name: MST region name.
+                        revision: MST region revision.
+                        instances:
+                           MST instances with VLAN mappings and per-device priorities.
+
+                           Subclass of AvdIndexedList with
+                           `InstancesItem` items. Primary key is `id` (`int`).
+
+                    """
+
         _fields: ClassVar[dict] = {
             "mode": {"type": str},
             "priority": {"type": int, "default": 32768},
             "port_id_allocation_port_channel_range": {"type": EosCliConfigGen.SpanningTree.PortIdAllocationPortChannelRange},
             "loop_guard_default": {"type": bool, "default": False},
             "edge_port_bpduguard_default": {"type": bool, "default": False},
+            "mst": {"type": Mst},
         }
         mode: Mode | None
         """
@@ -55376,6 +55473,12 @@ class EosDesigns(EosDesignsRootModel):
 
         Default value: `False`
         """
+        mst: Mst
+        """
+        MST region and instance settings applied in MSTP mode.
+
+        Subclass of AvdModel.
+        """
 
         if TYPE_CHECKING:
 
@@ -55387,6 +55490,7 @@ class EosDesigns(EosDesignsRootModel):
                 port_id_allocation_port_channel_range: EosCliConfigGen.SpanningTree.PortIdAllocationPortChannelRange | UndefinedType = Undefined,
                 loop_guard_default: bool | UndefinedType = Undefined,
                 edge_port_bpduguard_default: bool | UndefinedType = Undefined,
+                mst: Mst | UndefinedType = Undefined,
             ) -> None:
                 """
                 SpanningTreeSettings.
@@ -55414,6 +55518,10 @@ class EosDesigns(EosDesignsRootModel):
                        both are set, the setting under node type settings takes precedence.
                     loop_guard_default: Enable loopguard by default on all ports.
                     edge_port_bpduguard_default: Enable BPDU Guard on portfast interfaces.
+                    mst:
+                       MST region and instance settings applied in MSTP mode.
+
+                       Subclass of AvdModel.
 
                 """
 
@@ -55421,6 +55529,102 @@ class EosDesigns(EosDesignsRootModel):
         """Subclass of AvdModel."""
 
         Mode: TypeAlias = Literal["mstp", "rstp", "rapid-pvst", "none"]
+
+        class Mst(AvdModel):
+            """Subclass of AvdModel."""
+
+            class InstancesItem(AvdModel):
+                """Subclass of AvdModel."""
+
+                Priority: TypeAlias = Literal[0, 4096, 8192, 12288, 16384, 20480, 24576, 28672, 32768, 36864, 40960, 45056, 49152, 53248, 57344, 61440]
+                _fields: ClassVar[dict] = {"id": {"type": int}, "vlans": {"type": str}, "priority": {"type": int}}
+                id: int
+                """MST instance ID. Instance 0 uses the effective device priority."""
+                vlans: str | None
+                """
+                Comma-separated VLAN IDs or inclusive ranges within 1-4094, such as '10-19,30'.
+                VLANs must be unique
+                across instances. Each instance must have a mapping after profile inheritance.
+                """
+                priority: Priority | None
+                """
+                MST instance priority in increments of 4096. Defaults to the effective device spanning-tree
+                priority.
+                """
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        id: int | UndefinedType = Undefined,
+                        vlans: str | UndefinedType | None = Undefined,
+                        priority: Priority | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        InstancesItem.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            id: MST instance ID. Instance 0 uses the effective device priority.
+                            vlans:
+                               Comma-separated VLAN IDs or inclusive ranges within 1-4094, such as '10-19,30'.
+                               VLANs must be unique
+                               across instances. Each instance must have a mapping after profile inheritance.
+                            priority:
+                               MST instance priority in increments of 4096. Defaults to the effective device spanning-tree
+                               priority.
+
+                        """
+
+            class Instances(AvdIndexedList[int, InstancesItem]):
+                """Subclass of AvdIndexedList with `InstancesItem` items. Primary key is `id` (`int`)."""
+
+                _primary_key: ClassVar[str] = "id"
+
+            Instances._item_type = InstancesItem
+
+            _fields: ClassVar[dict] = {"name": {"type": str}, "revision": {"type": int}, "instances": {"type": Instances}}
+            name: str | None
+            """MST region name."""
+            revision: int | None
+            """MST region revision."""
+            instances: Instances
+            """
+            MST instances with VLAN mappings and per-device priorities.
+
+            Subclass of AvdIndexedList with
+            `InstancesItem` items. Primary key is `id` (`int`).
+            """
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    name: str | UndefinedType | None = Undefined,
+                    revision: int | UndefinedType | None = Undefined,
+                    instances: Instances | UndefinedType = Undefined,
+                ) -> None:
+                    """
+                    Mst.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        name: MST region name.
+                        revision: MST region revision.
+                        instances:
+                           MST instances with VLAN mappings and per-device priorities.
+
+                           Subclass of AvdIndexedList with
+                           `InstancesItem` items. Primary key is `id` (`int`).
+
+                    """
+
         _fields: ClassVar[dict] = {
             "profile": {"type": str},
             "parent_profile": {"type": str},
@@ -55429,6 +55633,7 @@ class EosDesigns(EosDesignsRootModel):
             "port_id_allocation_port_channel_range": {"type": EosCliConfigGen.SpanningTree.PortIdAllocationPortChannelRange},
             "loop_guard_default": {"type": bool, "default": False},
             "edge_port_bpduguard_default": {"type": bool, "default": False},
+            "mst": {"type": Mst},
         }
         profile: str
         """Spanning-tree settings profile name."""
@@ -55475,6 +55680,12 @@ class EosDesigns(EosDesignsRootModel):
 
         Default value: `False`
         """
+        mst: Mst
+        """
+        MST region and instance settings applied in MSTP mode.
+
+        Subclass of AvdModel.
+        """
 
         if TYPE_CHECKING:
 
@@ -55488,6 +55699,7 @@ class EosDesigns(EosDesignsRootModel):
                 port_id_allocation_port_channel_range: EosCliConfigGen.SpanningTree.PortIdAllocationPortChannelRange | UndefinedType = Undefined,
                 loop_guard_default: bool | UndefinedType = Undefined,
                 edge_port_bpduguard_default: bool | UndefinedType = Undefined,
+                mst: Mst | UndefinedType = Undefined,
             ) -> None:
                 """
                 SpanningTreeSettingsProfilesItem.
@@ -55520,6 +55732,10 @@ class EosDesigns(EosDesignsRootModel):
                        both are set, the setting under node type settings takes precedence.
                     loop_guard_default: Enable loopguard by default on all ports.
                     edge_port_bpduguard_default: Enable BPDU Guard on portfast interfaces.
+                    mst:
+                       MST region and instance settings applied in MSTP mode.
+
+                       Subclass of AvdModel.
 
                 """
 
