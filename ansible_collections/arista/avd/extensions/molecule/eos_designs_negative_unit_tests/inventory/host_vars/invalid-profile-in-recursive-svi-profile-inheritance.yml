@@ -1,5 +1,7 @@
 ---
-mgmt_gateway: 192.168.200.5
+mgmt_interface_settings:
+  ipv4:
+    gateway: 192.168.200.5
 
 # This host raises when 'allow_recursive_profile_inheritance' is enabled
 # and applied SVI profile is not present in 'svi_profiles'.

@@ -7,7 +7,7 @@ from functools import cached_property
 from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_designs.eos_designs_facts.schema import EosDesignsFactsProtocol
-from pyavd._errors import AristaAvdInvalidInputsError
+from pyavd._errors import AristaAvdHostInvalidInputsError
 
 if TYPE_CHECKING:
     from .generator import EosDesignsFactsGenerator, EosDesignsFactsGeneratorProtocol
@@ -27,7 +27,7 @@ class UtilsMixin(EosDesignsFactsProtocol, Protocol):
                 f"Facts not found for node '{peer_name}'. Something in the input vars is pointing to this node. "
                 f"Check that '{peer_name}' is in the inventory and is part of the group set by 'fabric_name'. Node is required."
             )
-            raise AristaAvdInvalidInputsError(msg)
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
         return self.peer_generators[peer_name]
 
     @cached_property

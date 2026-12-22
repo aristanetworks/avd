@@ -1,4 +1,6 @@
-mgmt_gateway: 192.168.203.1
+mgmt_interface_settings:
+  ipv4:
+    gateway: 192.168.203.1
 default_node_types:
   - match_hostnames:
       - auto-node-type-leaf.*

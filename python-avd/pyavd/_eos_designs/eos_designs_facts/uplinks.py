@@ -60,7 +60,7 @@ class UplinksMixin(EosDesignsFactsProtocol, Protocol):
                     f"'uplink_port_channel_id' is set to {uplink_port_channel_id} and is not matching {peer_uplink_port_channel_id} set on MLAG peer."
                     " The 'uplink_port_channel_id' must be matching on MLAG peers."
                 )
-                raise AristaAvdError(msg)
+                raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
             return peer_uplink_port_channel_id
 
         # MLAG Primary or not MLAG.
@@ -71,7 +71,7 @@ class UplinksMixin(EosDesignsFactsProtocol, Protocol):
         # produce an error if the switch is MLAG and port-channel ID is above 2000
         if self.shared_utils.mlag and not 1 <= uplink_port_channel_id <= 2000:
             msg = f"'uplink_port_channel_id' must be between 1 and 2000 for MLAG switches. Got '{uplink_port_channel_id}'."
-            raise AristaAvdError(msg)
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
 
         return uplink_port_channel_id
 
@@ -99,7 +99,7 @@ class UplinksMixin(EosDesignsFactsProtocol, Protocol):
                     f"'uplink_switch_port_channel_id' is set to {uplink_switch_port_channel_id} and is not matching {peer_uplink_switch_port_channel_id} "
                     "set on MLAG peer. The 'uplink_switch_port_channel_id' must be matching on MLAG peers."
                 )
-                raise AristaAvdError(msg)
+                raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
             return peer_uplink_switch_port_channel_id
 
         # MLAG Primary or not MLAG.
@@ -111,7 +111,7 @@ class UplinksMixin(EosDesignsFactsProtocol, Protocol):
         uplink_switch_facts = self.get_peer_facts_generator(self.shared_utils.uplink_switches[0])
         if uplink_switch_facts.shared_utils.mlag and not 1 <= uplink_switch_port_channel_id <= 2000:
             msg = f"'uplink_switch_port_channel_id' must be between 1 and 2000 for MLAG switches. Got '{uplink_switch_port_channel_id}'."
-            raise AristaAvdError(msg)
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
 
         return uplink_switch_port_channel_id
 
