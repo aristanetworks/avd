@@ -1,1 +1,0 @@
-pyavd._errors.AristaAvdFutureBehaviorWarning: Host 'ipv6-numbered-leaf2a': 'address_locking_settings.auto_dhcp_server_interfaces' is enabled but no DHCP server interfaces were found (no L2 uplinks or MLAG). Set 'address_locking_settings.dhcp_server_interfaces' manually. This configuration will be rejected in AVD 7.0.0.
