@@ -672,7 +672,7 @@ class AvdV6Build:
 
         Load validated inputs from main process dict (created during validation)
         """
-        from pyavd.api.pool_manager import PoolManager
+        from pyavd.api.pool_manager import RegisteringPoolManager
         from pyavd.api.schemas import AVDDesign
 
         failed_devices = []
@@ -692,7 +692,7 @@ class AvdV6Build:
         for device_name in failed_devices:
             del self._validated_inputs_dict[device_name]
 
-        pool_manager = PoolManager(self.config.full_output_dir)
+        pool_manager = RegisteringPoolManager(self.config.full_output_dir)
         # Get avd_facts from PyAVD
         captured_warnings: list[warnings.WarningMessage] = []
         try:
@@ -779,17 +779,21 @@ class AvdV6Build:
         fabric_name: str = self.config.fabric_name
 
         doc_config = self.config.documentation
-        output = get_fabric_documentation(
-            avd_facts=avd_facts,
-            structured_configs=structured_configs,
-            fabric_name=fabric_name,
-            fabric_documentation=doc_config.fabric_doc,
-            include_connected_endpoints=doc_config.include_connected_endpoints,
-            topology_csv=doc_config.topology_csv,
-            p2p_links_csv=doc_config.p2p_links_csv,
-            toc=doc_config.toc,
-            digital_twin=self.config.digital_twin,
-        )
+        try:
+            output = get_fabric_documentation(
+                avd_facts=avd_facts,
+                structured_configs=structured_configs,
+                fabric_name=fabric_name,
+                fabric_documentation=doc_config.fabric_doc,
+                include_connected_endpoints=doc_config.include_connected_endpoints,
+                topology_csv=doc_config.topology_csv,
+                p2p_links_csv=doc_config.p2p_links_csv,
+                toc=doc_config.toc,
+                digital_twin=self.config.digital_twin,
+            )
+        except Exception as e:
+            dump_exception(e, self.config, "fabric_documentation")
+            return False
         fabric_doc_dir = self.config.full_docs_dir.joinpath("fabric")
         if output.fabric_documentation:
             fabric_doc_dir.mkdir(parents=True, exist_ok=True)
