@@ -149,30 +149,20 @@ async def test_finalize_workspace_on_cv_deleted_state(cv_client: CVClient) -> No
 @pytest.mark.asyncio
 @pytest.mark.parametrize("cv_client", [{"static_recording": True}], ids=["CV_CLIENT_STATIC_RECORDINGS"], indirect=True)
 @pytest.mark.parametrize(
-    ("workspace_requested_state", "workspace_expected_state", "workspace_abandon_id", "logs_patterns", "expected_exception"),
+    ("workspace_requested_state", "workspace_expected_state", "expected_exception"),
     [
-        pytest.param("built", "build failed", "", [], pytest.raises(CVWorkspaceBuildFailed), id="BUILT"),
-        pytest.param(
-            "abandoned",
-            "abandoned",
-            MOCKED_WORKSPACE_REQUEST_ID_ABANDON["id"],
-            [f"Workspace {MOCKED_WORKSPACE_ID} has been successfully abandoned"],
-            pytest.raises(CVWorkspaceBuildFailed),
-            id="ABANDONED",
-        ),
+        pytest.param("built", "build failed", pytest.raises(CVWorkspaceBuildFailed), id="BUILT"),
+        pytest.param("abandoned", "build failed", pytest.raises(CVWorkspaceBuildFailed), id="ABANDONED"),
     ],
 )
 async def test_finalize_workspace_on_cv_build_failure(
-    caplog: pytest.LogCaptureFixture,
     cv_client: CVClient,
     workspace_requested_state: str,
     workspace_expected_state: str,
-    workspace_abandon_id: str,
-    logs_patterns: str,
     expected_exception: ExpectedExceptionContext,
 ) -> None:
     """
-    Test Workspace with failing build.
+    Test that a failed build is reported before the caller handles Workspace cleanup.
 
     Specific use cases:
     1. Failing Workspace build for Workspace with requested_state == built.
@@ -197,10 +187,6 @@ async def test_finalize_workspace_on_cv_build_failure(
             request: 'WorkspaceStreamRequest(partial_eq_filter=[Workspace(key=WorkspaceKey(workspace_id='ws-cbf7c7ea-a57c-481d-b96b-97c12856395e'))])'
             targeted_file: 'arista.workspace.v1.WorkspaceService/Subscribe/www.cv-prod-us-central1-c.arista.io/1560c66d73da2be39448d710f15853fb124b2548.json'
 
-        -   description: Abandon Workspace
-            request: 'WorkspaceConfigSetRequest(value=WorkspaceConfig(key=WorkspaceKey(workspace_id='ws-cbf7c7ea-a57c-481d-b96b-97c12856395e'),
-                request=Request.ABANDON, request_params=RequestParams(request_id='req-b65374c1-4333-4c68-9b09-d753e8560609')))'
-            targeted_file: 'arista.workspace.v1.WorkspaceConfigService/Set/www.cv-prod-us-central1-c.arista.io/c3455eeb927146c3ba4e5fbb3d51b959fc84da17.json'
     """
     workspace_id: str = MOCKED_WORKSPACE_ID
     workspace_build_id: str = MOCKED_WORKSPACE_REQUEST_ID_BUILD_FAIL["id"]
@@ -208,18 +194,15 @@ async def test_finalize_workspace_on_cv_build_failure(
     exception_patterns: list[str] = [f"Failed to build workspace {workspace_id}.*See details.*{workspace_id}"]
 
     with (
-        caplog.at_level(INFO),
-        patch("pyavd._cv.client.workspace.uuid4", side_effect=[workspace_build_id.removeprefix("req-"), workspace_abandon_id.removeprefix("req-")]),
+        patch("pyavd._cv.client.workspace.uuid4", side_effect=[workspace_build_id.removeprefix("req-")]),
+        patch.object(cv_client, "abandon_workspace", new_callable=AsyncMock) as mock_abandon,
         expected_exception as exception_info,
     ):
         workspace = CVWorkspace(avd_workspace=AvdWorkspace(name=workspace_name, id=workspace_id, requested_state=workspace_requested_state))
         await finalize_workspace_on_cv(workspace, cv_client, mocked_cvdevices(hostnames=["avd-ci-leaf1"]), [])
 
     assert workspace.state == workspace_expected_state
-
-    # Assert that log messages match expected log patterns
-    for expected_pattern in logs_patterns:
-        assert any(re.search(re.compile(expected_pattern), str(record.message)) for record in caplog.records)
+    mock_abandon.assert_not_awaited()
 
     # Assert that exception value contains all expected exception patterns
     for expected_pattern in exception_patterns:
@@ -760,7 +743,7 @@ async def test_build_workspace_on_cv_retry_conditions(
     [
         pytest.param("built", "build failed", id="BUILT"),
         pytest.param("submitted", "build failed", id="SUBMITTED"),
-        pytest.param("abandoned", "abandoned", id="ABANDONED"),
+        pytest.param("abandoned", "build failed", id="ABANDONED"),
         pytest.param("deleted", "build failed", id="DELETED"),
     ],
 )
@@ -799,9 +782,6 @@ async def test_finalize_workspace_on_cv_rebuild_retries_exhausted(
     mock_client.get_workspace_build_details.assert_awaited_once_with(workspace_id=MOCKED_WORKSPACE_ID, build_id="req-build-6")
     mock_client.submit_workspace.assert_not_awaited()
     mock_client.delete_workspace.assert_not_awaited()
-    if workspace_requested_state == "abandoned":
-        mock_client.abandon_workspace.assert_awaited_once_with(workspace_id=MOCKED_WORKSPACE_ID)
-    else:
-        mock_client.abandon_workspace.assert_not_awaited()
+    mock_client.abandon_workspace.assert_not_awaited()
     assert f"https://www.cv-staging.corp.arista.io/cv/provisioning/workspaces?ws={MOCKED_WORKSPACE_ID}" in str(exception_info.value)
     assert any(re.search(re.compile("finalize_workspace_on_cv: .*build failed"), str(record.message)) for record in caplog.records)
