@@ -1,0 +1,8 @@
+---
+# Reject a physical_location that is not defined under physical_locations.
+devices:
+  - name: missing-physical-location-leaf
+    type: l2leaf
+    physical_location: missing
+physical_locations:
+  - name: existing

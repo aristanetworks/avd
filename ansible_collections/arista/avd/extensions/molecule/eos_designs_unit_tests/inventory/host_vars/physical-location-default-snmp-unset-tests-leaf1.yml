@@ -1,0 +1,7 @@
+---
+# Test that the default SNMP location template works without a physical location or rack.
+devices:
+  - name: physical-location-default-snmp-unset-tests-leaf1
+    type: l2leaf
+snmp_settings:
+  location: true

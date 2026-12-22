@@ -1,0 +1,24 @@
+---
+# The node group selects row-b instead of the physical location set in defaults.
+# The node's rack overrides the group and location racks, while rack_unit comes from defaults.
+type: l2leaf
+physical_locations:
+  - name: building
+    site: Building A
+    location: Hall 1
+  - name: row-b
+    parent_location: building
+    row: B
+    rack: PROFILE
+l2leaf:
+  defaults:
+    mlag: false
+    physical_location: building
+    rack_unit: "42"
+  node_groups:
+    - group: PHYSICAL_LOCATION
+      physical_location: row-b
+      rack: GROUP
+      nodes:
+        - name: physical-location-inherited-tests-leaf1
+          rack: LOCAL

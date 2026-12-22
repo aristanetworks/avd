@@ -1,0 +1,9 @@
+---
+# Report A -> missing when parent_location names an undefined location.
+devices:
+  - name: missing-physical-location-parent-leaf
+    type: l2leaf
+    physical_location: A
+physical_locations:
+  - name: A
+    parent_location: missing

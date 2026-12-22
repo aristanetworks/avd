@@ -1,0 +1,20 @@
+---
+# Inherit site and location from building, and rack from row-a.
+# row-b overrides the row, row-a supplies the rack, and rack_unit is set on the node.
+type: l2leaf
+physical_locations:
+  - name: building
+    site: Building A
+    location: Hall 1
+  - name: row-a
+    parent_location: building
+    row: A
+    rack: A01
+  - name: row-b
+    parent_location: row-a
+    row: B
+l2leaf:
+  nodes:
+    - name: physical-location-tests-leaf1
+      physical_location: row-b
+      rack_unit: "042-043"

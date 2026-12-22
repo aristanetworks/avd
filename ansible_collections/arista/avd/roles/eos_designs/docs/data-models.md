@@ -620,6 +620,46 @@ Define your nodes, id, management and common configuration elements.
 schemas/avd_design/docs/tables/node-type-common-configuration.md
 --8<--
 
+### Physical locations
+
+Define named physical locations under `physical_locations` and select one using `physical_location` on a fabric device.
+Each location can inherit settings from another location using `parent_location`, with child settings taking precedence.
+The `site`, `location`, and `row` fields are configured only in physical locations.
+
+Configure `rack` in a physical location or on the device, where it overrides the inherited rack.
+Configure `rack_unit` only on the device, using a string such as `"42-43"` for a range.
+Device settings, including `physical_location`, can be inherited from node type defaults, node groups, or device profiles.
+
+Resolved device locations are included under `metadata` in structured configuration and displayed in device documentation.
+All five fields are available in `snmp_settings.location_template` when `snmp_settings.location` is enabled.
+They can also supply custom CloudVision device tags using `data_path: metadata.<field>`.
+The resolved `rack` supplies CloudVision topology hints for non-campus devices and node ID pool templates that reference `{rack}`.
+
+```yaml
+physical_locations:
+  - name: VAN_A_RM_1
+    site: "Vancouver Campus - Building A"
+    location: "Network Room 1"
+  - name: VAN_A_RM_1_A03
+    parent_location: VAN_A_RM_1
+    row: "A"
+    rack: "A03"
+
+l3leaf:
+  defaults:
+    physical_location: VAN_A_RM_1_A03
+  nodes:
+    - name: leaf1
+      rack_unit: "42"
+    - name: leaf2
+      rack: "A04"
+      rack_unit: "42-43"
+```
+
+--8<--
+schemas/avd_design/docs/tables/physical-locations.md
+--8<--
+
 ### Node type inband management
 
 --8<--

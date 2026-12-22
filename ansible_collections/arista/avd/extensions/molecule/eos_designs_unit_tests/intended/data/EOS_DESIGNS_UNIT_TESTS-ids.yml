@@ -3,3 +3,5 @@
 node_id_pools:
   fabric_name=EOS_DESIGNS_UNIT_TESTS/dc_name=dc1/pod_name=pod101/type=spine/rack=rack123:
     hostname=fabric-numbering-node-id: 1
+  fabric_name=EOS_DESIGNS_UNIT_TESTS/type=spine/rack=A03:
+    hostname=physical-location-rack-pool-tests-spine1: 1

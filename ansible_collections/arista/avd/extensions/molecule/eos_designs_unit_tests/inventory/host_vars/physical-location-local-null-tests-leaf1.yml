@@ -1,0 +1,13 @@
+---
+# Setting rack to null on the device blocks rack inheritance from the physical location.
+# The site is still inherited.
+devices:
+  - name: physical-location-local-null-tests-leaf1
+    type: l2leaf
+    physical_location: rack-a
+    rack: null
+    rack_unit: null
+physical_locations:
+  - name: rack-a
+    site: Building A
+    rack: A01

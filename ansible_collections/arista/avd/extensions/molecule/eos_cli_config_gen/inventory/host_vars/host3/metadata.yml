@@ -1,0 +1,4 @@
+---
+# Test that a location table with only rack_unit is rendered when the table of contents is disabled.
+metadata:
+  rack_unit: "042-043"

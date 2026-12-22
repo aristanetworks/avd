@@ -1,5 +1,11 @@
 # host3
 
+## Physical Location
+
+| Site | Location | Row | Rack | Rack Unit |
+| ---- | -------- | --- | ---- | --------- |
+| - | - | - | - | 042-043 |
+
 ## Management
 
 ### Management Interfaces

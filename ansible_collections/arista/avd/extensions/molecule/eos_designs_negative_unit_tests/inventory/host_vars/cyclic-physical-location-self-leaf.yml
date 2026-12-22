@@ -1,0 +1,9 @@
+---
+# A location cannot inherit from itself (A -> A).
+devices:
+  - name: cyclic-physical-location-self-leaf
+    type: l2leaf
+    physical_location: A
+physical_locations:
+  - name: A
+    parent_location: A

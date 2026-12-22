@@ -1,0 +1,12 @@
+---
+# Rack and rack_unit can be set on the node without selecting a physical location.
+# The unused invalid parent reference must not be resolved.
+type: l2leaf
+physical_locations:
+  - name: unused
+    parent_location: missing
+l2leaf:
+  nodes:
+    - name: physical-location-local-tests-leaf1
+      rack: LOCAL
+      rack_unit: "042-043"

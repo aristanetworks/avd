@@ -1,0 +1,15 @@
+---
+# Use the inherited rack in the node ID pool name during facts generation.
+type: spine
+physical_locations:
+  - name: rack-a
+    rack: A03
+spine:
+  defaults:
+    physical_location: rack-a
+    bgp_as: "65001-65100"
+    loopback_ipv4_pool: 192.168.1.0/24
+fabric_numbering:
+  node_id:
+    algorithm: pool_manager
+fabric_numbering_node_id_pool: "fabric_name={fabric_name}{type?</type=}{rack?</rack=}"

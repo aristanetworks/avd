@@ -13439,7 +13439,9 @@ class EosDesigns(EosDesignsRootModel):
             "system_mac_address": {"type": str},
             "custom_system_mac_address": {"type": str},
             "serial_number": {"type": str},
+            "physical_location": {"type": str},
             "rack": {"type": str},
+            "rack_unit": {"type": str},
             "mgmt_ip": {"type": str},
             "mgmt_gateway": {"type": str},
             "ipv6_mgmt_ip": {"type": str},
@@ -13647,8 +13649,28 @@ class EosDesigns(EosDesignsRootModel):
         hostvar.
         If both are set, the setting under node type settings takes precedence.
         """
+        physical_location: str | None
+        """
+        Name of the physical location to apply to this device.
+        Must be defined under `physical_locations`.
+        Location settings inherited from this physical location are combined with locally defined location
+        settings.
+        The combined settings are included under the root-level `metadata` key in the device's
+        generated structured configuration.
+        """
         rack: str | None
-        """Rack that the switch is located in (only used in snmp_settings location)."""
+        """
+        Rack within the row.
+        Takes precedence over the rack setting inherited from the physical location.
+        Used in device metadata, documentation, SNMP location templates, CloudVision tags and node ID pool
+        templates.
+        """
+        rack_unit: str | None
+        """
+        Rack unit or range of rack units within the rack occupied by the device.
+        Used in device metadata,
+        documentation, SNMP location templates and custom CloudVision device tags.
+        """
         mgmt_ip: str | None
         """
         Node management interface IPv4 address/Mask or 'dhcp'.
@@ -14629,7 +14651,9 @@ class EosDesigns(EosDesignsRootModel):
                 system_mac_address: str | UndefinedType | None = Undefined,
                 custom_system_mac_address: str | UndefinedType | None = Undefined,
                 serial_number: str | UndefinedType | None = Undefined,
+                physical_location: str | UndefinedType | None = Undefined,
                 rack: str | UndefinedType | None = Undefined,
+                rack_unit: str | UndefinedType | None = Undefined,
                 mgmt_ip: str | UndefinedType | None = Undefined,
                 mgmt_gateway: str | UndefinedType | None = Undefined,
                 ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -14828,7 +14852,22 @@ class EosDesigns(EosDesignsRootModel):
                        "serial_number" can also be set directly as a
                        hostvar.
                        If both are set, the setting under node type settings takes precedence.
-                    rack: Rack that the switch is located in (only used in snmp_settings location).
+                    physical_location:
+                       Name of the physical location to apply to this device.
+                       Must be defined under `physical_locations`.
+                       Location settings inherited from this physical location are combined with locally defined location
+                       settings.
+                       The combined settings are included under the root-level `metadata` key in the device's
+                       generated structured configuration.
+                    rack:
+                       Rack within the row.
+                       Takes precedence over the rack setting inherited from the physical location.
+                       Used in device metadata, documentation, SNMP location templates, CloudVision tags and node ID pool
+                       templates.
+                    rack_unit:
+                       Rack unit or range of rack units within the rack occupied by the device.
+                       Used in device metadata,
+                       documentation, SNMP location templates and custom CloudVision device tags.
                     mgmt_ip:
                        Node management interface IPv4 address/Mask or 'dhcp'.
                        Static IPv4 management routes are not
@@ -19361,7 +19400,9 @@ class EosDesigns(EosDesignsRootModel):
             "system_mac_address": {"type": str},
             "custom_system_mac_address": {"type": str},
             "serial_number": {"type": str},
+            "physical_location": {"type": str},
             "rack": {"type": str},
+            "rack_unit": {"type": str},
             "mgmt_ip": {"type": str},
             "mgmt_gateway": {"type": str},
             "ipv6_mgmt_ip": {"type": str},
@@ -19578,8 +19619,28 @@ class EosDesigns(EosDesignsRootModel):
         hostvar.
         If both are set, the setting under node type settings takes precedence.
         """
+        physical_location: str | None
+        """
+        Name of the physical location to apply to this device.
+        Must be defined under `physical_locations`.
+        Location settings inherited from this physical location are combined with locally defined location
+        settings.
+        The combined settings are included under the root-level `metadata` key in the device's
+        generated structured configuration.
+        """
         rack: str | None
-        """Rack that the switch is located in (only used in snmp_settings location)."""
+        """
+        Rack within the row.
+        Takes precedence over the rack setting inherited from the physical location.
+        Used in device metadata, documentation, SNMP location templates, CloudVision tags and node ID pool
+        templates.
+        """
+        rack_unit: str | None
+        """
+        Rack unit or range of rack units within the rack occupied by the device.
+        Used in device metadata,
+        documentation, SNMP location templates and custom CloudVision device tags.
+        """
         mgmt_ip: str | None
         """
         Node management interface IPv4 address/Mask or 'dhcp'.
@@ -20561,7 +20622,9 @@ class EosDesigns(EosDesignsRootModel):
                 system_mac_address: str | UndefinedType | None = Undefined,
                 custom_system_mac_address: str | UndefinedType | None = Undefined,
                 serial_number: str | UndefinedType | None = Undefined,
+                physical_location: str | UndefinedType | None = Undefined,
                 rack: str | UndefinedType | None = Undefined,
+                rack_unit: str | UndefinedType | None = Undefined,
                 mgmt_ip: str | UndefinedType | None = Undefined,
                 mgmt_gateway: str | UndefinedType | None = Undefined,
                 ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -20767,7 +20830,22 @@ class EosDesigns(EosDesignsRootModel):
                        "serial_number" can also be set directly as a
                        hostvar.
                        If both are set, the setting under node type settings takes precedence.
-                    rack: Rack that the switch is located in (only used in snmp_settings location).
+                    physical_location:
+                       Name of the physical location to apply to this device.
+                       Must be defined under `physical_locations`.
+                       Location settings inherited from this physical location are combined with locally defined location
+                       settings.
+                       The combined settings are included under the root-level `metadata` key in the device's
+                       generated structured configuration.
+                    rack:
+                       Rack within the row.
+                       Takes precedence over the rack setting inherited from the physical location.
+                       Used in device metadata, documentation, SNMP location templates, CloudVision tags and node ID pool
+                       templates.
+                    rack_unit:
+                       Rack unit or range of rack units within the rack occupied by the device.
+                       Used in device metadata,
+                       documentation, SNMP location templates and custom CloudVision device tags.
                     mgmt_ip:
                        Node management interface IPv4 address/Mask or 'dhcp'.
                        Static IPv4 management routes are not
@@ -47536,6 +47614,93 @@ class EosDesigns(EosDesignsRootModel):
 
                 """
 
+    class PhysicalLocationsItem(AvdModel):
+        """Subclass of AvdModel."""
+
+        _fields: ClassVar[dict] = {
+            "name": {"type": str},
+            "parent_location": {"type": str},
+            "site": {"type": str},
+            "location": {"type": str},
+            "row": {"type": str},
+            "rack": {"type": str},
+        }
+        name: str
+        """Physical location name referenced by `physical_location` or `parent_location`."""
+        parent_location: str | None
+        """Name of a physical location to inherit settings from."""
+        site: str | None
+        """
+        Physical building or data center facility.
+        Used in device metadata, documentation, SNMP location
+        templates and custom CloudVision tags.
+        """
+        location: str | None
+        """
+        Room, floor, data hall, or cage within the site.
+        Used in device metadata, documentation, SNMP
+        location templates and custom CloudVision tags.
+        """
+        row: str | None
+        """
+        Row within the location.
+        Used in device metadata, documentation, SNMP location templates and custom
+        CloudVision tags.
+        """
+        rack: str | None
+        """
+        Rack within the row, unless overridden on the device.
+        Used in device metadata, documentation, SNMP
+        location templates, CloudVision tags and node ID pool templates.
+        """
+
+        if TYPE_CHECKING:
+
+            def __init__(
+                self,
+                *,
+                name: str | UndefinedType = Undefined,
+                parent_location: str | UndefinedType | None = Undefined,
+                site: str | UndefinedType | None = Undefined,
+                location: str | UndefinedType | None = Undefined,
+                row: str | UndefinedType | None = Undefined,
+                rack: str | UndefinedType | None = Undefined,
+            ) -> None:
+                """
+                PhysicalLocationsItem.
+
+
+                Subclass of AvdModel.
+
+                Args:
+                    name: Physical location name referenced by `physical_location` or `parent_location`.
+                    parent_location: Name of a physical location to inherit settings from.
+                    site:
+                       Physical building or data center facility.
+                       Used in device metadata, documentation, SNMP location
+                       templates and custom CloudVision tags.
+                    location:
+                       Room, floor, data hall, or cage within the site.
+                       Used in device metadata, documentation, SNMP
+                       location templates and custom CloudVision tags.
+                    row:
+                       Row within the location.
+                       Used in device metadata, documentation, SNMP location templates and custom
+                       CloudVision tags.
+                    rack:
+                       Rack within the row, unless overridden on the device.
+                       Used in device metadata, documentation, SNMP
+                       location templates, CloudVision tags and node ID pool templates.
+
+                """
+
+    class PhysicalLocations(AvdIndexedList[str, PhysicalLocationsItem]):
+        """Subclass of AvdIndexedList with `PhysicalLocationsItem` items. Primary key is `name` (`str`)."""
+
+        _primary_key: ClassVar[str] = "name"
+
+    PhysicalLocations._item_type = PhysicalLocationsItem
+
     class CustomPlatformSettingsItem(AvdModel):
         """Subclass of AvdModel."""
 
@@ -54984,9 +55149,19 @@ class EosDesigns(EosDesignsRootModel):
           - dc_name: The name of the data center associated with the fabric.
           -
         pod_name: The pod or cluster grouping within the data center.
-          - rack: Physical rack location of
-        switch.
+          - site: Physical building or data
+        center facility where the switch is located.
+          - location: Room, floor, data hall, or cage within
+        the site where the switch is located.
+          - row: Row within the location where the switch is located.
+        - rack: Physical rack location of switch.
+          - rack_unit: Rack unit or range of rack units occupied
+        by the switch.
           - hostname: Hostname used in inventory.
+        The `site`, `location`, `row`, and `rack`
+        values are inherited from the device's `physical_location`.
+        Local node configuration overrides the
+        inherited `rack` and supplies `rack_unit`.
 
         Default value: `"{fabric_name} {dc_name?> }{pod_name?> }{rack?> }{hostname}"`
         """
@@ -55109,9 +55284,19 @@ class EosDesigns(EosDesignsRootModel):
                          - dc_name: The name of the data center associated with the fabric.
                          -
                        pod_name: The pod or cluster grouping within the data center.
-                         - rack: Physical rack location of
-                       switch.
+                         - site: Physical building or data
+                       center facility where the switch is located.
+                         - location: Room, floor, data hall, or cage within
+                       the site where the switch is located.
+                         - row: Row within the location where the switch is located.
+                       - rack: Physical rack location of switch.
+                         - rack_unit: Rack unit or range of rack units occupied
+                       by the switch.
                          - hostname: Hostname used in inventory.
+                       The `site`, `location`, `row`, and `rack`
+                       values are inherited from the device's `physical_location`.
+                       Local node configuration overrides the
+                       inherited `rack` and supplies `rack_unit`.
                     vrfs: Subclass of AvdIndexedList with `VrfsItem` items. Primary key is `name` (`str`).
                     compute_local_engineid: Generate a local engineId for SNMP using the 'compute_local_engineid_source' method.
                     compute_local_engineid_source:
@@ -65017,7 +65202,9 @@ class EosDesigns(EosDesignsRootModel):
                         "system_mac_address": {"type": str},
                         "custom_system_mac_address": {"type": str},
                         "serial_number": {"type": str},
+                        "physical_location": {"type": str},
                         "rack": {"type": str},
+                        "rack_unit": {"type": str},
                         "mgmt_ip": {"type": str},
                         "mgmt_gateway": {"type": str},
                         "ipv6_mgmt_ip": {"type": str},
@@ -65200,8 +65387,28 @@ class EosDesigns(EosDesignsRootModel):
                     hostvar.
                     If both are set, the setting under node type settings takes precedence.
                     """
+                    physical_location: str | None
+                    """
+                    Name of the physical location to apply to this device.
+                    Must be defined under `physical_locations`.
+                    Location settings inherited from this physical location are combined with locally defined location
+                    settings.
+                    The combined settings are included under the root-level `metadata` key in the device's
+                    generated structured configuration.
+                    """
                     rack: str | None
-                    """Rack that the switch is located in (only used in snmp_settings location)."""
+                    """
+                    Rack within the row.
+                    Takes precedence over the rack setting inherited from the physical location.
+                    Used in device metadata, documentation, SNMP location templates, CloudVision tags and node ID pool
+                    templates.
+                    """
+                    rack_unit: str | None
+                    """
+                    Rack unit or range of rack units within the rack occupied by the device.
+                    Used in device metadata,
+                    documentation, SNMP location templates and custom CloudVision device tags.
+                    """
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
@@ -66178,7 +66385,9 @@ class EosDesigns(EosDesignsRootModel):
                             system_mac_address: str | UndefinedType | None = Undefined,
                             custom_system_mac_address: str | UndefinedType | None = Undefined,
                             serial_number: str | UndefinedType | None = Undefined,
+                            physical_location: str | UndefinedType | None = Undefined,
                             rack: str | UndefinedType | None = Undefined,
+                            rack_unit: str | UndefinedType | None = Undefined,
                             mgmt_ip: str | UndefinedType | None = Undefined,
                             mgmt_gateway: str | UndefinedType | None = Undefined,
                             ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -66360,7 +66569,22 @@ class EosDesigns(EosDesignsRootModel):
                                    "serial_number" can also be set directly as a
                                    hostvar.
                                    If both are set, the setting under node type settings takes precedence.
-                                rack: Rack that the switch is located in (only used in snmp_settings location).
+                                physical_location:
+                                   Name of the physical location to apply to this device.
+                                   Must be defined under `physical_locations`.
+                                   Location settings inherited from this physical location are combined with locally defined location
+                                   settings.
+                                   The combined settings are included under the root-level `metadata` key in the device's
+                                   generated structured configuration.
+                                rack:
+                                   Rack within the row.
+                                   Takes precedence over the rack setting inherited from the physical location.
+                                   Used in device metadata, documentation, SNMP location templates, CloudVision tags and node ID pool
+                                   templates.
+                                rack_unit:
+                                   Rack unit or range of rack units within the rack occupied by the device.
+                                   Used in device metadata,
+                                   documentation, SNMP location templates and custom CloudVision device tags.
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
                                    Static IPv4 management routes are not
@@ -70918,7 +71142,9 @@ class EosDesigns(EosDesignsRootModel):
                             "system_mac_address": {"type": str},
                             "custom_system_mac_address": {"type": str},
                             "serial_number": {"type": str},
+                            "physical_location": {"type": str},
                             "rack": {"type": str},
+                            "rack_unit": {"type": str},
                             "mgmt_ip": {"type": str},
                             "mgmt_gateway": {"type": str},
                             "ipv6_mgmt_ip": {"type": str},
@@ -71111,8 +71337,28 @@ class EosDesigns(EosDesignsRootModel):
                         hostvar.
                         If both are set, the setting under node type settings takes precedence.
                         """
+                        physical_location: str | None
+                        """
+                        Name of the physical location to apply to this device.
+                        Must be defined under `physical_locations`.
+                        Location settings inherited from this physical location are combined with locally defined location
+                        settings.
+                        The combined settings are included under the root-level `metadata` key in the device's
+                        generated structured configuration.
+                        """
                         rack: str | None
-                        """Rack that the switch is located in (only used in snmp_settings location)."""
+                        """
+                        Rack within the row.
+                        Takes precedence over the rack setting inherited from the physical location.
+                        Used in device metadata, documentation, SNMP location templates, CloudVision tags and node ID pool
+                        templates.
+                        """
+                        rack_unit: str | None
+                        """
+                        Rack unit or range of rack units within the rack occupied by the device.
+                        Used in device metadata,
+                        documentation, SNMP location templates and custom CloudVision device tags.
+                        """
                         mgmt_ip: str | None
                         """
                         Node management interface IPv4 address/Mask or 'dhcp'.
@@ -72091,7 +72337,9 @@ class EosDesigns(EosDesignsRootModel):
                                 system_mac_address: str | UndefinedType | None = Undefined,
                                 custom_system_mac_address: str | UndefinedType | None = Undefined,
                                 serial_number: str | UndefinedType | None = Undefined,
+                                physical_location: str | UndefinedType | None = Undefined,
                                 rack: str | UndefinedType | None = Undefined,
+                                rack_unit: str | UndefinedType | None = Undefined,
                                 mgmt_ip: str | UndefinedType | None = Undefined,
                                 mgmt_gateway: str | UndefinedType | None = Undefined,
                                 ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -72280,7 +72528,22 @@ class EosDesigns(EosDesignsRootModel):
                                        "serial_number" can also be set directly as a
                                        hostvar.
                                        If both are set, the setting under node type settings takes precedence.
-                                    rack: Rack that the switch is located in (only used in snmp_settings location).
+                                    physical_location:
+                                       Name of the physical location to apply to this device.
+                                       Must be defined under `physical_locations`.
+                                       Location settings inherited from this physical location are combined with locally defined location
+                                       settings.
+                                       The combined settings are included under the root-level `metadata` key in the device's
+                                       generated structured configuration.
+                                    rack:
+                                       Rack within the row.
+                                       Takes precedence over the rack setting inherited from the physical location.
+                                       Used in device metadata, documentation, SNMP location templates, CloudVision tags and node ID pool
+                                       templates.
+                                    rack_unit:
+                                       Rack unit or range of rack units within the rack occupied by the device.
+                                       Used in device metadata,
+                                       documentation, SNMP location templates and custom CloudVision device tags.
                                     mgmt_ip:
                                        Node management interface IPv4 address/Mask or 'dhcp'.
                                        Static IPv4 management routes are not
@@ -76754,7 +77017,9 @@ class EosDesigns(EosDesignsRootModel):
                         "system_mac_address": {"type": str},
                         "custom_system_mac_address": {"type": str},
                         "serial_number": {"type": str},
+                        "physical_location": {"type": str},
                         "rack": {"type": str},
+                        "rack_unit": {"type": str},
                         "mgmt_ip": {"type": str},
                         "mgmt_gateway": {"type": str},
                         "ipv6_mgmt_ip": {"type": str},
@@ -76950,8 +77215,28 @@ class EosDesigns(EosDesignsRootModel):
                     hostvar.
                     If both are set, the setting under node type settings takes precedence.
                     """
+                    physical_location: str | None
+                    """
+                    Name of the physical location to apply to this device.
+                    Must be defined under `physical_locations`.
+                    Location settings inherited from this physical location are combined with locally defined location
+                    settings.
+                    The combined settings are included under the root-level `metadata` key in the device's
+                    generated structured configuration.
+                    """
                     rack: str | None
-                    """Rack that the switch is located in (only used in snmp_settings location)."""
+                    """
+                    Rack within the row.
+                    Takes precedence over the rack setting inherited from the physical location.
+                    Used in device metadata, documentation, SNMP location templates, CloudVision tags and node ID pool
+                    templates.
+                    """
+                    rack_unit: str | None
+                    """
+                    Rack unit or range of rack units within the rack occupied by the device.
+                    Used in device metadata,
+                    documentation, SNMP location templates and custom CloudVision device tags.
+                    """
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
@@ -77930,7 +78215,9 @@ class EosDesigns(EosDesignsRootModel):
                             system_mac_address: str | UndefinedType | None = Undefined,
                             custom_system_mac_address: str | UndefinedType | None = Undefined,
                             serial_number: str | UndefinedType | None = Undefined,
+                            physical_location: str | UndefinedType | None = Undefined,
                             rack: str | UndefinedType | None = Undefined,
+                            rack_unit: str | UndefinedType | None = Undefined,
                             mgmt_ip: str | UndefinedType | None = Undefined,
                             mgmt_gateway: str | UndefinedType | None = Undefined,
                             ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -78121,7 +78408,22 @@ class EosDesigns(EosDesignsRootModel):
                                    "serial_number" can also be set directly as a
                                    hostvar.
                                    If both are set, the setting under node type settings takes precedence.
-                                rack: Rack that the switch is located in (only used in snmp_settings location).
+                                physical_location:
+                                   Name of the physical location to apply to this device.
+                                   Must be defined under `physical_locations`.
+                                   Location settings inherited from this physical location are combined with locally defined location
+                                   settings.
+                                   The combined settings are included under the root-level `metadata` key in the device's
+                                   generated structured configuration.
+                                rack:
+                                   Rack within the row.
+                                   Takes precedence over the rack setting inherited from the physical location.
+                                   Used in device metadata, documentation, SNMP location templates, CloudVision tags and node ID pool
+                                   templates.
+                                rack_unit:
+                                   Rack unit or range of rack units within the rack occupied by the device.
+                                   Used in device metadata,
+                                   documentation, SNMP location templates and custom CloudVision device tags.
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
                                    Static IPv4 management routes are not
@@ -82670,7 +82972,9 @@ class EosDesigns(EosDesignsRootModel):
                         "system_mac_address": {"type": str},
                         "custom_system_mac_address": {"type": str},
                         "serial_number": {"type": str},
+                        "physical_location": {"type": str},
                         "rack": {"type": str},
+                        "rack_unit": {"type": str},
                         "mgmt_ip": {"type": str},
                         "mgmt_gateway": {"type": str},
                         "ipv6_mgmt_ip": {"type": str},
@@ -82863,8 +83167,28 @@ class EosDesigns(EosDesignsRootModel):
                     hostvar.
                     If both are set, the setting under node type settings takes precedence.
                     """
+                    physical_location: str | None
+                    """
+                    Name of the physical location to apply to this device.
+                    Must be defined under `physical_locations`.
+                    Location settings inherited from this physical location are combined with locally defined location
+                    settings.
+                    The combined settings are included under the root-level `metadata` key in the device's
+                    generated structured configuration.
+                    """
                     rack: str | None
-                    """Rack that the switch is located in (only used in snmp_settings location)."""
+                    """
+                    Rack within the row.
+                    Takes precedence over the rack setting inherited from the physical location.
+                    Used in device metadata, documentation, SNMP location templates, CloudVision tags and node ID pool
+                    templates.
+                    """
+                    rack_unit: str | None
+                    """
+                    Rack unit or range of rack units within the rack occupied by the device.
+                    Used in device metadata,
+                    documentation, SNMP location templates and custom CloudVision device tags.
+                    """
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
@@ -83843,7 +84167,9 @@ class EosDesigns(EosDesignsRootModel):
                             system_mac_address: str | UndefinedType | None = Undefined,
                             custom_system_mac_address: str | UndefinedType | None = Undefined,
                             serial_number: str | UndefinedType | None = Undefined,
+                            physical_location: str | UndefinedType | None = Undefined,
                             rack: str | UndefinedType | None = Undefined,
+                            rack_unit: str | UndefinedType | None = Undefined,
                             mgmt_ip: str | UndefinedType | None = Undefined,
                             mgmt_gateway: str | UndefinedType | None = Undefined,
                             ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -84032,7 +84358,22 @@ class EosDesigns(EosDesignsRootModel):
                                    "serial_number" can also be set directly as a
                                    hostvar.
                                    If both are set, the setting under node type settings takes precedence.
-                                rack: Rack that the switch is located in (only used in snmp_settings location).
+                                physical_location:
+                                   Name of the physical location to apply to this device.
+                                   Must be defined under `physical_locations`.
+                                   Location settings inherited from this physical location are combined with locally defined location
+                                   settings.
+                                   The combined settings are included under the root-level `metadata` key in the device's
+                                   generated structured configuration.
+                                rack:
+                                   Rack within the row.
+                                   Takes precedence over the rack setting inherited from the physical location.
+                                   Used in device metadata, documentation, SNMP location templates, CloudVision tags and node ID pool
+                                   templates.
+                                rack_unit:
+                                   Rack unit or range of rack units within the rack occupied by the device.
+                                   Used in device metadata,
+                                   documentation, SNMP location templates and custom CloudVision device tags.
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
                                    Static IPv4 management routes are not
@@ -105098,7 +105439,9 @@ class EosDesigns(EosDesignsRootModel):
                         "system_mac_address": {"type": str},
                         "custom_system_mac_address": {"type": str},
                         "serial_number": {"type": str},
+                        "physical_location": {"type": str},
                         "rack": {"type": str},
+                        "rack_unit": {"type": str},
                         "mgmt_ip": {"type": str},
                         "mgmt_gateway": {"type": str},
                         "ipv6_mgmt_ip": {"type": str},
@@ -105281,8 +105624,28 @@ class EosDesigns(EosDesignsRootModel):
                     hostvar.
                     If both are set, the setting under node type settings takes precedence.
                     """
+                    physical_location: str | None
+                    """
+                    Name of the physical location to apply to this device.
+                    Must be defined under `physical_locations`.
+                    Location settings inherited from this physical location are combined with locally defined location
+                    settings.
+                    The combined settings are included under the root-level `metadata` key in the device's
+                    generated structured configuration.
+                    """
                     rack: str | None
-                    """Rack that the switch is located in (only used in snmp_settings location)."""
+                    """
+                    Rack within the row.
+                    Takes precedence over the rack setting inherited from the physical location.
+                    Used in device metadata, documentation, SNMP location templates, CloudVision tags and node ID pool
+                    templates.
+                    """
+                    rack_unit: str | None
+                    """
+                    Rack unit or range of rack units within the rack occupied by the device.
+                    Used in device metadata,
+                    documentation, SNMP location templates and custom CloudVision device tags.
+                    """
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
@@ -106259,7 +106622,9 @@ class EosDesigns(EosDesignsRootModel):
                             system_mac_address: str | UndefinedType | None = Undefined,
                             custom_system_mac_address: str | UndefinedType | None = Undefined,
                             serial_number: str | UndefinedType | None = Undefined,
+                            physical_location: str | UndefinedType | None = Undefined,
                             rack: str | UndefinedType | None = Undefined,
+                            rack_unit: str | UndefinedType | None = Undefined,
                             mgmt_ip: str | UndefinedType | None = Undefined,
                             mgmt_gateway: str | UndefinedType | None = Undefined,
                             ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -106441,7 +106806,22 @@ class EosDesigns(EosDesignsRootModel):
                                    "serial_number" can also be set directly as a
                                    hostvar.
                                    If both are set, the setting under node type settings takes precedence.
-                                rack: Rack that the switch is located in (only used in snmp_settings location).
+                                physical_location:
+                                   Name of the physical location to apply to this device.
+                                   Must be defined under `physical_locations`.
+                                   Location settings inherited from this physical location are combined with locally defined location
+                                   settings.
+                                   The combined settings are included under the root-level `metadata` key in the device's
+                                   generated structured configuration.
+                                rack:
+                                   Rack within the row.
+                                   Takes precedence over the rack setting inherited from the physical location.
+                                   Used in device metadata, documentation, SNMP location templates, CloudVision tags and node ID pool
+                                   templates.
+                                rack_unit:
+                                   Rack unit or range of rack units within the rack occupied by the device.
+                                   Used in device metadata,
+                                   documentation, SNMP location templates and custom CloudVision device tags.
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
                                    Static IPv4 management routes are not
@@ -110999,7 +111379,9 @@ class EosDesigns(EosDesignsRootModel):
                             "system_mac_address": {"type": str},
                             "custom_system_mac_address": {"type": str},
                             "serial_number": {"type": str},
+                            "physical_location": {"type": str},
                             "rack": {"type": str},
+                            "rack_unit": {"type": str},
                             "mgmt_ip": {"type": str},
                             "mgmt_gateway": {"type": str},
                             "ipv6_mgmt_ip": {"type": str},
@@ -111192,8 +111574,28 @@ class EosDesigns(EosDesignsRootModel):
                         hostvar.
                         If both are set, the setting under node type settings takes precedence.
                         """
+                        physical_location: str | None
+                        """
+                        Name of the physical location to apply to this device.
+                        Must be defined under `physical_locations`.
+                        Location settings inherited from this physical location are combined with locally defined location
+                        settings.
+                        The combined settings are included under the root-level `metadata` key in the device's
+                        generated structured configuration.
+                        """
                         rack: str | None
-                        """Rack that the switch is located in (only used in snmp_settings location)."""
+                        """
+                        Rack within the row.
+                        Takes precedence over the rack setting inherited from the physical location.
+                        Used in device metadata, documentation, SNMP location templates, CloudVision tags and node ID pool
+                        templates.
+                        """
+                        rack_unit: str | None
+                        """
+                        Rack unit or range of rack units within the rack occupied by the device.
+                        Used in device metadata,
+                        documentation, SNMP location templates and custom CloudVision device tags.
+                        """
                         mgmt_ip: str | None
                         """
                         Node management interface IPv4 address/Mask or 'dhcp'.
@@ -112172,7 +112574,9 @@ class EosDesigns(EosDesignsRootModel):
                                 system_mac_address: str | UndefinedType | None = Undefined,
                                 custom_system_mac_address: str | UndefinedType | None = Undefined,
                                 serial_number: str | UndefinedType | None = Undefined,
+                                physical_location: str | UndefinedType | None = Undefined,
                                 rack: str | UndefinedType | None = Undefined,
+                                rack_unit: str | UndefinedType | None = Undefined,
                                 mgmt_ip: str | UndefinedType | None = Undefined,
                                 mgmt_gateway: str | UndefinedType | None = Undefined,
                                 ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -112361,7 +112765,22 @@ class EosDesigns(EosDesignsRootModel):
                                        "serial_number" can also be set directly as a
                                        hostvar.
                                        If both are set, the setting under node type settings takes precedence.
-                                    rack: Rack that the switch is located in (only used in snmp_settings location).
+                                    physical_location:
+                                       Name of the physical location to apply to this device.
+                                       Must be defined under `physical_locations`.
+                                       Location settings inherited from this physical location are combined with locally defined location
+                                       settings.
+                                       The combined settings are included under the root-level `metadata` key in the device's
+                                       generated structured configuration.
+                                    rack:
+                                       Rack within the row.
+                                       Takes precedence over the rack setting inherited from the physical location.
+                                       Used in device metadata, documentation, SNMP location templates, CloudVision tags and node ID pool
+                                       templates.
+                                    rack_unit:
+                                       Rack unit or range of rack units within the rack occupied by the device.
+                                       Used in device metadata,
+                                       documentation, SNMP location templates and custom CloudVision device tags.
                                     mgmt_ip:
                                        Node management interface IPv4 address/Mask or 'dhcp'.
                                        Static IPv4 management routes are not
@@ -116835,7 +117254,9 @@ class EosDesigns(EosDesignsRootModel):
                         "system_mac_address": {"type": str},
                         "custom_system_mac_address": {"type": str},
                         "serial_number": {"type": str},
+                        "physical_location": {"type": str},
                         "rack": {"type": str},
+                        "rack_unit": {"type": str},
                         "mgmt_ip": {"type": str},
                         "mgmt_gateway": {"type": str},
                         "ipv6_mgmt_ip": {"type": str},
@@ -117031,8 +117452,28 @@ class EosDesigns(EosDesignsRootModel):
                     hostvar.
                     If both are set, the setting under node type settings takes precedence.
                     """
+                    physical_location: str | None
+                    """
+                    Name of the physical location to apply to this device.
+                    Must be defined under `physical_locations`.
+                    Location settings inherited from this physical location are combined with locally defined location
+                    settings.
+                    The combined settings are included under the root-level `metadata` key in the device's
+                    generated structured configuration.
+                    """
                     rack: str | None
-                    """Rack that the switch is located in (only used in snmp_settings location)."""
+                    """
+                    Rack within the row.
+                    Takes precedence over the rack setting inherited from the physical location.
+                    Used in device metadata, documentation, SNMP location templates, CloudVision tags and node ID pool
+                    templates.
+                    """
+                    rack_unit: str | None
+                    """
+                    Rack unit or range of rack units within the rack occupied by the device.
+                    Used in device metadata,
+                    documentation, SNMP location templates and custom CloudVision device tags.
+                    """
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
@@ -118011,7 +118452,9 @@ class EosDesigns(EosDesignsRootModel):
                             system_mac_address: str | UndefinedType | None = Undefined,
                             custom_system_mac_address: str | UndefinedType | None = Undefined,
                             serial_number: str | UndefinedType | None = Undefined,
+                            physical_location: str | UndefinedType | None = Undefined,
                             rack: str | UndefinedType | None = Undefined,
+                            rack_unit: str | UndefinedType | None = Undefined,
                             mgmt_ip: str | UndefinedType | None = Undefined,
                             mgmt_gateway: str | UndefinedType | None = Undefined,
                             ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -118202,7 +118645,22 @@ class EosDesigns(EosDesignsRootModel):
                                    "serial_number" can also be set directly as a
                                    hostvar.
                                    If both are set, the setting under node type settings takes precedence.
-                                rack: Rack that the switch is located in (only used in snmp_settings location).
+                                physical_location:
+                                   Name of the physical location to apply to this device.
+                                   Must be defined under `physical_locations`.
+                                   Location settings inherited from this physical location are combined with locally defined location
+                                   settings.
+                                   The combined settings are included under the root-level `metadata` key in the device's
+                                   generated structured configuration.
+                                rack:
+                                   Rack within the row.
+                                   Takes precedence over the rack setting inherited from the physical location.
+                                   Used in device metadata, documentation, SNMP location templates, CloudVision tags and node ID pool
+                                   templates.
+                                rack_unit:
+                                   Rack unit or range of rack units within the rack occupied by the device.
+                                   Used in device metadata,
+                                   documentation, SNMP location templates and custom CloudVision device tags.
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
                                    Static IPv4 management routes are not
@@ -122751,7 +123209,9 @@ class EosDesigns(EosDesignsRootModel):
                         "system_mac_address": {"type": str},
                         "custom_system_mac_address": {"type": str},
                         "serial_number": {"type": str},
+                        "physical_location": {"type": str},
                         "rack": {"type": str},
+                        "rack_unit": {"type": str},
                         "mgmt_ip": {"type": str},
                         "mgmt_gateway": {"type": str},
                         "ipv6_mgmt_ip": {"type": str},
@@ -122944,8 +123404,28 @@ class EosDesigns(EosDesignsRootModel):
                     hostvar.
                     If both are set, the setting under node type settings takes precedence.
                     """
+                    physical_location: str | None
+                    """
+                    Name of the physical location to apply to this device.
+                    Must be defined under `physical_locations`.
+                    Location settings inherited from this physical location are combined with locally defined location
+                    settings.
+                    The combined settings are included under the root-level `metadata` key in the device's
+                    generated structured configuration.
+                    """
                     rack: str | None
-                    """Rack that the switch is located in (only used in snmp_settings location)."""
+                    """
+                    Rack within the row.
+                    Takes precedence over the rack setting inherited from the physical location.
+                    Used in device metadata, documentation, SNMP location templates, CloudVision tags and node ID pool
+                    templates.
+                    """
+                    rack_unit: str | None
+                    """
+                    Rack unit or range of rack units within the rack occupied by the device.
+                    Used in device metadata,
+                    documentation, SNMP location templates and custom CloudVision device tags.
+                    """
                     mgmt_ip: str | None
                     """
                     Node management interface IPv4 address/Mask or 'dhcp'.
@@ -123924,7 +124404,9 @@ class EosDesigns(EosDesignsRootModel):
                             system_mac_address: str | UndefinedType | None = Undefined,
                             custom_system_mac_address: str | UndefinedType | None = Undefined,
                             serial_number: str | UndefinedType | None = Undefined,
+                            physical_location: str | UndefinedType | None = Undefined,
                             rack: str | UndefinedType | None = Undefined,
+                            rack_unit: str | UndefinedType | None = Undefined,
                             mgmt_ip: str | UndefinedType | None = Undefined,
                             mgmt_gateway: str | UndefinedType | None = Undefined,
                             ipv6_mgmt_ip: str | UndefinedType | None = Undefined,
@@ -124113,7 +124595,22 @@ class EosDesigns(EosDesignsRootModel):
                                    "serial_number" can also be set directly as a
                                    hostvar.
                                    If both are set, the setting under node type settings takes precedence.
-                                rack: Rack that the switch is located in (only used in snmp_settings location).
+                                physical_location:
+                                   Name of the physical location to apply to this device.
+                                   Must be defined under `physical_locations`.
+                                   Location settings inherited from this physical location are combined with locally defined location
+                                   settings.
+                                   The combined settings are included under the root-level `metadata` key in the device's
+                                   generated structured configuration.
+                                rack:
+                                   Rack within the row.
+                                   Takes precedence over the rack setting inherited from the physical location.
+                                   Used in device metadata, documentation, SNMP location templates, CloudVision tags and node ID pool
+                                   templates.
+                                rack_unit:
+                                   Rack unit or range of rack units within the rack occupied by the device.
+                                   Used in device metadata,
+                                   documentation, SNMP location templates and custom CloudVision device tags.
                                 mgmt_ip:
                                    Node management interface IPv4 address/Mask or 'dhcp'.
                                    Static IPv4 management routes are not
@@ -125244,6 +125741,7 @@ class EosDesigns(EosDesignsRootModel):
         "overlay_rt_type": {"type": OverlayRtType},
         "p2p_uplinks_mtu": {"type": int, "default": 9214},
         "p2p_uplinks_qos_profile": {"type": str},
+        "physical_locations": {"type": PhysicalLocations},
         "custom_platform_settings": {"type": CustomPlatformSettings},
         "platform_settings": {
             "type": PlatformSettings,
@@ -128017,6 +128515,16 @@ class EosDesigns(EosDesignsRootModel):
     """
     p2p_uplinks_qos_profile: str | None
     """QOS Profile assigned on all infrastructure links."""
+    physical_locations: PhysicalLocations
+    """
+    List of physical locations applied to fabric devices using `physical_location`.
+    Physical locations
+    support inheritance using `parent_location`, allowing common physical location settings to be shared
+    and selectively overridden.
+
+    Subclass of AvdIndexedList with `PhysicalLocationsItem` items. Primary
+    key is `name` (`str`).
+    """
     custom_platform_settings: CustomPlatformSettings
     """
     Custom Platform settings to override the default `platform_settings`.
@@ -128775,6 +129283,7 @@ class EosDesigns(EosDesignsRootModel):
             overlay_rt_type: OverlayRtType | UndefinedType = Undefined,
             p2p_uplinks_mtu: int | UndefinedType = Undefined,
             p2p_uplinks_qos_profile: str | UndefinedType | None = Undefined,
+            physical_locations: PhysicalLocations | UndefinedType = Undefined,
             custom_platform_settings: CustomPlatformSettings | UndefinedType = Undefined,
             platform_settings: PlatformSettings | UndefinedType = Undefined,
             platform_speed_groups: PlatformSpeedGroups | UndefinedType = Undefined,
@@ -130189,6 +130698,14 @@ class EosDesigns(EosDesignsRootModel):
                    Precedence: <node_type>.uplink_mtu -> platform_settings.p2p_uplinks_mtu ->
                    p2p_uplinks_mtu -> 9214
                 p2p_uplinks_qos_profile: QOS Profile assigned on all infrastructure links.
+                physical_locations:
+                   List of physical locations applied to fabric devices using `physical_location`.
+                   Physical locations
+                   support inheritance using `parent_location`, allowing common physical location settings to be shared
+                   and selectively overridden.
+
+                   Subclass of AvdIndexedList with `PhysicalLocationsItem` items. Primary
+                   key is `name` (`str`).
                 custom_platform_settings:
                    Custom Platform settings to override the default `platform_settings`.
                    This list will be prepended to

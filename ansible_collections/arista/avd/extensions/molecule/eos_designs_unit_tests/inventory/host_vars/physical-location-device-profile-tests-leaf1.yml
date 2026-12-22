@@ -1,0 +1,17 @@
+---
+# Test that device_profile inherits physical_location and rack_unit through parent_profile.
+# The rack comes from the selected physical location.
+device_profile: location-child
+device_profiles:
+  - name: location-parent
+    type: l2leaf
+    physical_location: rack-a
+    rack_unit: "42"
+  - name: location-child
+    parent_profile: location-parent
+physical_locations:
+  - name: rack-a
+    site: Building A
+    location: Hall 1
+    row: A
+    rack: A01

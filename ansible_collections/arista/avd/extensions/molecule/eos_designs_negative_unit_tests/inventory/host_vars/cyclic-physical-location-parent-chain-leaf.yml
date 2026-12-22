@@ -1,0 +1,13 @@
+---
+# Report the full path A -> B -> C -> B when the cycle starts at a parent location.
+devices:
+  - name: cyclic-physical-location-parent-chain-leaf
+    type: l2leaf
+    physical_location: A
+physical_locations:
+  - name: A
+    parent_location: B
+  - name: B
+    parent_location: C
+  - name: C
+    parent_location: B

@@ -1,0 +1,15 @@
+---
+# Root-level location keys must not act as defaults for node locations.
+site: ROOT
+location: ROOT
+row: ROOT
+rack: ROOT
+rack_unit: ROOT
+type: l2leaf
+l2leaf:
+  nodes:
+    - name: physical-location-unset-tests-leaf1
+# Optional SNMP location fields are omitted when no location is configured.
+snmp_settings:
+  location: true
+  location_template: "{fabric_name} {site?> }{location?> }{row?> }{rack?> }{rack_unit?> }{hostname}"

@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdHostInvalidInputsError: Cycle detected while trying to resolve 'physical_location': A -> A for host 'cyclic-physical-location-self-leaf'.

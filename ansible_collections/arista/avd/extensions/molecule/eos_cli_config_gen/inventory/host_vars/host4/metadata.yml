@@ -1,0 +1,8 @@
+---
+# Test that the Physical Location section is omitted when every location field is null.
+metadata:
+  site: null
+  location: null
+  row: null
+  rack: null
+  rack_unit: null

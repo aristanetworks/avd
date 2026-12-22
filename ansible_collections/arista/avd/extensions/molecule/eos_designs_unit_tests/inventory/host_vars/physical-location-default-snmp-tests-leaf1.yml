@@ -1,0 +1,11 @@
+---
+# Test that the default SNMP location template includes the rack inherited from a physical location.
+devices:
+  - name: physical-location-default-snmp-tests-leaf1
+    type: l2leaf
+    physical_location: rack-a
+physical_locations:
+  - name: rack-a
+    rack: A01
+snmp_settings:
+  location: true

@@ -67,11 +67,32 @@ $defs:
               Only used for documentation purpose in the fabric documentation and part of the structured_config.
               "serial_number" can also be set directly as a hostvar.
               If both are set, the setting under node type settings takes precedence.
+          physical_location:
+            documentation_options:
+              table: node-type-common-configuration
+            type: str
+            min_length: 1
+            description: |-
+              Name of the physical location to apply to this device.
+              Must be defined under `physical_locations`.
+              Location settings inherited from this physical location are combined with locally defined location settings.
+              The combined settings are included under the root-level `metadata` key in the device's generated structured configuration.
           rack:
             documentation_options:
               table: node-type-common-configuration
-            description: Rack that the switch is located in (only used in snmp_settings location).
+            description: |-
+              Rack within the row.
+              Takes precedence over the rack setting inherited from the physical location.
+              Used in device metadata, documentation, SNMP location templates, CloudVision tags and node ID pool templates.
             type: str
+          rack_unit:
+            documentation_options:
+              table: node-type-common-configuration
+            description: |-
+              Rack unit or range of rack units within the rack occupied by the device.
+              Used in device metadata, documentation, SNMP location templates and custom CloudVision device tags.
+            type: str
+            min_length: 1
           mgmt_ip:
             documentation_options:
               table: node-type-common-configuration

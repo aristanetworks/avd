@@ -9096,6 +9096,55 @@ keys:
       table: fabric-settings
     description: QOS Profile assigned on all infrastructure links.
     type: str
+  physical_locations:
+    documentation_options:
+      table: physical-locations
+    type: list
+    primary_key: name
+    description: 'List of physical locations applied to fabric devices using `physical_location`.
+
+      Physical locations support inheritance using `parent_location`, allowing common
+      physical location settings to be shared and selectively overridden.'
+    items:
+      type: dict
+      keys:
+        name:
+          type: str
+          min_length: 1
+          description: Physical location name referenced by `physical_location` or
+            `parent_location`.
+        parent_location:
+          type: str
+          min_length: 1
+          description: Name of a physical location to inherit settings from.
+        site:
+          type: str
+          min_length: 1
+          description: 'Physical building or data center facility.
+
+            Used in device metadata, documentation, SNMP location templates and custom
+            CloudVision tags.'
+        location:
+          type: str
+          min_length: 1
+          description: 'Room, floor, data hall, or cage within the site.
+
+            Used in device metadata, documentation, SNMP location templates and custom
+            CloudVision tags.'
+        row:
+          type: str
+          min_length: 1
+          description: 'Row within the location.
+
+            Used in device metadata, documentation, SNMP location templates and custom
+            CloudVision tags.'
+        rack:
+          type: str
+          min_length: 1
+          description: 'Rack within the row, unless overridden on the device.
+
+            Used in device metadata, documentation, SNMP location templates, CloudVision
+            tags and node ID pool templates.'
   custom_platform_settings:
     $ref: eos_designs#/$defs/platform_settings
     type: list
@@ -11171,8 +11220,15 @@ keys:
         description: "Customize the SNMP location description.\nThe available template
           fields are:\n  - fabric_name: The logical name of the fabric.\n  - dc_name:
           The name of the data center associated with the fabric.\n  - pod_name: The
-          pod or cluster grouping within the data center.\n  - rack: Physical rack
-          location of switch.\n  - hostname: Hostname used in inventory."
+          pod or cluster grouping within the data center.\n  - site: Physical building
+          or data center facility where the switch is located.\n  - location: Room,
+          floor, data hall, or cage within the site where the switch is located.\n
+          \ - row: Row within the location where the switch is located.\n  - rack:
+          Physical rack location of switch.\n  - rack_unit: Rack unit or range of
+          rack units occupied by the switch.\n  - hostname: Hostname used in inventory.\nThe
+          `site`, `location`, `row`, and `rack` values are inherited from the device's
+          `physical_location`.\nLocal node configuration overrides the inherited `rack`
+          and supplies `rack_unit`."
         default: '{fabric_name} {dc_name?> }{pod_name?> }{rack?> }{hostname}'
       vrfs:
         type: list
@@ -14087,12 +14143,40 @@ $defs:
               If both are set, the setting under node type settings takes precedence.
 
               '
+          physical_location:
+            documentation_options:
+              table: node-type-common-configuration
+            type: str
+            min_length: 1
+            description: 'Name of the physical location to apply to this device.
+
+              Must be defined under `physical_locations`.
+
+              Location settings inherited from this physical location are combined
+              with locally defined location settings.
+
+              The combined settings are included under the root-level `metadata` key
+              in the device''s generated structured configuration.'
           rack:
             documentation_options:
               table: node-type-common-configuration
-            description: Rack that the switch is located in (only used in snmp_settings
-              location).
+            description: 'Rack within the row.
+
+              Takes precedence over the rack setting inherited from the physical location.
+
+              Used in device metadata, documentation, SNMP location templates, CloudVision
+              tags and node ID pool templates.'
             type: str
+          rack_unit:
+            documentation_options:
+              table: node-type-common-configuration
+            description: 'Rack unit or range of rack units within the rack occupied
+              by the device.
+
+              Used in device metadata, documentation, SNMP location templates and
+              custom CloudVision device tags.'
+            type: str
+            min_length: 1
           mgmt_ip:
             documentation_options:
               table: node-type-common-configuration
