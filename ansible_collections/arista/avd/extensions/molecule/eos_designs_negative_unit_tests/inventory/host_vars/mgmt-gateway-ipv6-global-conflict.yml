@@ -1,0 +1,11 @@
+---
+fabric_name: MGMT_GATEWAY_IPV6_GLOBAL_CONFLICT
+ipv6_mgmt_gateway: 2001:db8:64::1
+mgmt_interface_settings:
+  ipv6:
+    gateway: 2001:db8:64::1
+devices:
+  - name: mgmt-gateway-ipv6-global-conflict
+    type: l2leaf
+    mgmt_ip: 10.64.0.10/24
+    ipv6_mgmt_ip: 2001:db8:64::10/64
