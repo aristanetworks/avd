@@ -1,0 +1,1 @@
+pyavd._errors.AvdHostDeprecationWarning: The input data model 'mgmt_gateway' is deprecated and cannot be used in conjunction with the new data model 'mgmt_interface_settings.ipv4.gateway' which is set via the profile 'child' for host 'mgmt-gateway-ipv4-profile-conflict'.
