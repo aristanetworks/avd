@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdFutureBehaviorWarning: Host 'dc1-bl1a': 'tenant_a[name=Tenant_A].vrfs[name=Tenant_A_WAN_Zone].l3_interfaces[0].monitor_sessions[name=MonitoringSessionServer18].source_settings.access_group' references ACL 'myIpAVL'. Define 'ipv4_acls[name=myIpAVL]' in the ACL catalog. This configuration will be rejected in AVD 7.0.0.

@@ -58,6 +58,8 @@ class ManagementSshMixin(Protocol):
                     self.structured_config_utils._set_ipv4_acl(acl)
                     ip_access_group_in = vrf.ipv4_acl
                 else:
+                    if vrf.ipv4_acl is not None:
+                        self.structured_config_utils._warn_for_future_acl_catalog_error(vrf.ipv4_acl, "ip", f"{context}.ipv4_acl")
                     ip_access_group_in = vrf.ipv4_acl
             if vrf_name == "default":
                 self.structured_config.management_ssh.vrfs.append_new(name=vrf_name, enable=vrf.enabled)

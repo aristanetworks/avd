@@ -3,14 +3,24 @@
 # that can be found in the LICENSE file.
 from __future__ import annotations
 
+import warnings
+from functools import cached_property
 from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
-from pyavd._errors import AristaAvdHostInvalidInputsError, AristaAvdHostMissingVariableError, AristaAvdMissingVariableError
+from pyavd._errors import (
+    AristaAvdFutureBehaviorWarning,
+    AristaAvdHostInvalidInputsError,
+    AristaAvdHostMissingVariableError,
+    AristaAvdInvalidInputsError,
+    AristaAvdMissingVariableError,
+)
 from pyavd._utils.run_once import run_once_method
 from pyavd._utils.undefined import Undefined, UndefinedType
 
 if TYPE_CHECKING:
+    from typing import Literal
+
     from pyavd._eos_designs.schema import EosDesigns
 
     from . import StructuredConfigUtilsProtocol
@@ -57,8 +67,38 @@ class UtilsMixin(Protocol):
         """Append an IPv6 ACL to structured config ipv6_access_lists."""
         self.structured_config.ipv6_access_lists.append(ipv6_acl._cast_as(EosCliConfigGen.Ipv6AccessListsItem))
 
-    def _set_mac_acl(self: StructuredConfigUtilsProtocol, acl_name: str) -> None:
-        """Append a MAC ACL to structured config mac_access_lists."""
+    @cached_property
+    def _warned_future_acl_messages(self: StructuredConfigUtilsProtocol) -> set[str]:
+        """Track warnings so an ACL reference shared by several interfaces is reported once."""
+        return set()
+
+    def _warn_for_future_acl_catalog_error(self: StructuredConfigUtilsProtocol, name: str, acl_type: Literal["ip", "ipv6", "mac"], context: str) -> None:
+        """Check a legacy ACL reference against its future catalog rules."""
+        try:
+            match acl_type:
+                case "ip":
+                    self.shared_utils.get_ipv4_acl(name, context)
+                case "ipv6":
+                    self.shared_utils.get_ipv6_acl(name, context)
+                case "mac":
+                    self._set_mac_acl(name, validate_only=True)
+        except (AristaAvdMissingVariableError, AristaAvdInvalidInputsError) as error:
+            if isinstance(error, AristaAvdMissingVariableError):
+                msg = f"'{context}' references ACL '{name}'. Define '{error.variable}' in the ACL catalog."
+            elif acl_type == "mac":
+                msg = f"'{context}' references an invalid MAC ACL '{name}'. {error.message}"
+            else:
+                msg = f"{error.message} Replace the substitution token with an explicit value."
+            if msg in self._warned_future_acl_messages:
+                return
+            warnings.warn(
+                AristaAvdFutureBehaviorWarning(f"Host '{self.shared_utils.hostname}': {msg}", version="7.0.0"),
+                stacklevel=2,
+            )
+            self._warned_future_acl_messages.add(msg)
+
+    def _set_mac_acl(self: StructuredConfigUtilsProtocol, acl_name: str, *, validate_only: bool = False) -> None:
+        """Validate a MAC ACL and append it to structured config unless only validation is requested."""
         if acl_name not in self.inputs.mac_acls:
             msg = f"mac_acls[name={acl_name}]"
             raise AristaAvdHostMissingVariableError(msg, host=self.shared_utils.hostname)
@@ -113,7 +153,8 @@ class UtilsMixin(Protocol):
             entry = EosCliConfigGen.MacAccessListsItem.EntriesItem(sequence=acl_entry.sequence, action=action)
             acl.entries.append(entry)
 
-        self.structured_config.mac_access_lists.append(acl)
+        if not validate_only:
+            self.structured_config.mac_access_lists.append(acl)
 
     @run_once_method
     def set_once_ip_extcommunity_list_evpn_soo(self: StructuredConfigUtilsProtocol) -> None:

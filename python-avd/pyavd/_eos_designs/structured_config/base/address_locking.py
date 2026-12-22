@@ -3,14 +3,17 @@
 # that can be found in the LICENSE file.
 from __future__ import annotations
 
+import warnings
 from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._eos_designs.structured_config.structured_config_generator import structured_config_contributor
-from pyavd._errors import AristaAvdHostInvalidInputsError
+from pyavd._errors import AristaAvdFutureBehaviorWarning, AristaAvdHostInvalidInputsError
 from pyavd._utils.undefined import Undefined
 
 if TYPE_CHECKING:
+    from pyavd._eos_designs.schema import EosDesigns
+
     from . import AvdStructuredConfigBaseProtocol
 
 
@@ -30,37 +33,16 @@ class AddressLockingMixin(Protocol):
         if not self.inputs.avd_design_future.fix_address_locking_dhcp_server_interfaces:
             local_interface = self.shared_utils.get_local_interface(address_locking_settings.local_interface)
             dhcp_server_interfaces = Undefined
-        elif address_locking_settings.local_interface and (
-            address_locking_settings.dhcp_server_interfaces or address_locking_settings.auto_dhcp_server_interfaces
-        ):
-            msg = (
-                "'address_locking_settings.local_interface' and "
-                "'address_locking_settings.dhcp_server_interfaces'/'auto_dhcp_server_interfaces' are mutually exclusive."
-            )
-            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
+            try:
+                self._get_address_locking_dhcp_server_interfaces(address_locking_settings)
+            except AristaAvdHostInvalidInputsError as error:
+                warnings.warn(
+                    AristaAvdFutureBehaviorWarning(f"Host '{self.shared_utils.hostname}': {error.message}", version="7.0.0"),
+                    stacklevel=2,
+                )
         else:
-            dhcp_server_interfaces = EosCliConfigGen.AddressLocking.DhcpServerInterfaces()
-
-            if address_locking_settings.auto_dhcp_server_interfaces:
-                for uplink in self.facts.uplinks:
-                    if uplink.channel_group_id:
-                        dhcp_server_interfaces.append_unique(f"Port-Channel{uplink.channel_group_id}")
-                    elif uplink.type == "underlay_l2":
-                        dhcp_server_interfaces.append_unique(uplink.interface)
-                if self.shared_utils.mlag:
-                    dhcp_server_interfaces.append_unique(f"Port-Channel{self.shared_utils.mlag_port_channel_id}")
-
-            for interface in address_locking_settings.dhcp_server_interfaces:
-                dhcp_server_interfaces.append_unique(interface)
-
+            dhcp_server_interfaces = self._get_address_locking_dhcp_server_interfaces(address_locking_settings)
             if not dhcp_server_interfaces:
-                if address_locking_settings.auto_dhcp_server_interfaces:
-                    msg = (
-                        "'address_locking_settings.auto_dhcp_server_interfaces' is enabled "
-                        "but no DHCP server interfaces were found (no L2 uplinks or MLAG). "
-                        "Set 'address_locking_settings.dhcp_server_interfaces' manually."
-                    )
-                    raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
                 dhcp_server_interfaces = Undefined
                 local_interface = self.shared_utils.get_local_interface(address_locking_settings.local_interface)
             else:
@@ -81,3 +63,39 @@ class AddressLockingMixin(Protocol):
             leases=address_locking_settings.leases._cast_as(EosCliConfigGen.AddressLocking.Leases),
             logging=address_locking_settings.logging._cast_as(EosCliConfigGen.AddressLocking.Logging),
         )
+
+    def _get_address_locking_dhcp_server_interfaces(
+        self: AvdStructuredConfigBaseProtocol, address_locking_settings: EosDesigns.AddressLockingSettings
+    ) -> EosCliConfigGen.AddressLocking.DhcpServerInterfaces:
+        """Validate and resolve DHCP server interfaces for the future behavior."""
+        if address_locking_settings.local_interface and (
+            address_locking_settings.dhcp_server_interfaces or address_locking_settings.auto_dhcp_server_interfaces
+        ):
+            msg = (
+                "'address_locking_settings.local_interface' and "
+                "'address_locking_settings.dhcp_server_interfaces'/'auto_dhcp_server_interfaces' are mutually exclusive."
+            )
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
+
+        dhcp_server_interfaces = EosCliConfigGen.AddressLocking.DhcpServerInterfaces()
+        if address_locking_settings.auto_dhcp_server_interfaces:
+            for uplink in self.facts.uplinks:
+                if uplink.channel_group_id:
+                    dhcp_server_interfaces.append_unique(f"Port-Channel{uplink.channel_group_id}")
+                elif uplink.type == "underlay_l2":
+                    dhcp_server_interfaces.append_unique(uplink.interface)
+            if self.shared_utils.mlag:
+                dhcp_server_interfaces.append_unique(f"Port-Channel{self.shared_utils.mlag_port_channel_id}")
+
+        for interface in address_locking_settings.dhcp_server_interfaces:
+            dhcp_server_interfaces.append_unique(interface)
+
+        if address_locking_settings.auto_dhcp_server_interfaces and not dhcp_server_interfaces:
+            msg = (
+                "'address_locking_settings.auto_dhcp_server_interfaces' is enabled "
+                "but no DHCP server interfaces were found (no L2 uplinks or MLAG). "
+                "Set 'address_locking_settings.dhcp_server_interfaces' manually."
+            )
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
+
+        return dhcp_server_interfaces

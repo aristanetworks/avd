@@ -1,0 +1,2 @@
+pyavd._errors.AristaAvdFutureBehaviorWarning: Host 'snmp-settings-2': 'snmp_settings.vrfs[name=use_inband_mgmt_vrf].ipv4_acl' references ACL 'acl-for-vrf-default'. Define 'ipv4_acls[name=acl-for-vrf-default]' in the ACL catalog. This configuration will be rejected in AVD 7.0.0.
+pyavd._errors.AristaAvdFutureBehaviorWarning: Host 'snmp-settings-2': 'snmp_settings.vrfs[name=SNMPVRF].ipv4_acl' references ACL 'acl-for-vrf-SNMPVRF'. Define 'ipv4_acls[name=acl-for-vrf-SNMPVRF]' in the ACL catalog. This configuration will be rejected in AVD 7.0.0.

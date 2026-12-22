@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdFutureBehaviorWarning: Host 'management-eapi-vrfs-2': 'management_eapi.vrfs[name=use_inband_mgmt_vrf].ipv4_acl' references ACL 'ACL_EAPI_IPv4_3'. Define 'ipv4_acls[name=ACL_EAPI_IPv4_3]' in the ACL catalog. This configuration will be rejected in AVD 7.0.0.

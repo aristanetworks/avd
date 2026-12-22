@@ -1,0 +1,2 @@
+pyavd._errors.AristaAvdFutureBehaviorWarning: Host 'digital-twin-enforce-ssh-3': 'ssh_settings.vrfs[name=default].ipv4_acl' references ACL 'ssh_default_ipv4_acl_in'. Define 'ipv4_acls[name=ssh_default_ipv4_acl_in]' in the ACL catalog. This configuration will be rejected in AVD 7.0.0.
+pyavd._errors.AristaAvdFutureBehaviorWarning: Host 'digital-twin-enforce-ssh-3': 'ssh_settings.vrfs[name=MGMT].ipv4_acl' references ACL 'ssh_mgmt_ipv4_acl_in'. Define 'ipv4_acls[name=ssh_mgmt_ipv4_acl_in]' in the ACL catalog. This configuration will be rejected in AVD 7.0.0.

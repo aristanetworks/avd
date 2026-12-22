@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdFutureBehaviorWarning: Host 'monitor-session-ip-acl-from-catalog-disabled': 'servers[name=server1].adapters[0].monitor_sessions[name=DISABLED-ACL].source_settings.access_group' references ACL 'ACL-NOT-IN-CATALOG'. Define 'ipv4_acls[name=ACL-NOT-IN-CATALOG]' in the ACL catalog. This configuration will be rejected in AVD 7.0.0.
