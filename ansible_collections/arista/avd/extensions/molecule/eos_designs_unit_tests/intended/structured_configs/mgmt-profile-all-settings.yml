@@ -10,6 +10,7 @@ management_interfaces:
 - name: Management0
   description: Profile-only OOB management
   shutdown: true
+  mtu: 1600
   vrf: PROFILE_ONLY_OOB
   ip_address: dhcp
   ipv6_enable: true
