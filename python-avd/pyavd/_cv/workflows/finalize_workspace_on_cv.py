@@ -69,10 +69,6 @@ async def finalize_workspace_on_cv(workspace: CVWorkspace, cv_client: CVClient, 
     if build_result.status != ResponseStatus.SUCCESS or cv_workspace.needs_build is True:
         workspace.state = "build failed"
         LOGGER.info("finalize_workspace_on_cv: %s", workspace)
-        if workspace.requested_state == "abandoned":
-            await cv_client.abandon_workspace(workspace_id=workspace.id)
-            workspace.state = "abandoned"
-            LOGGER.info("finalize_workspace_on_cv: Workspace %s has been successfully abandoned.", workspace.id)
         failure_reason = (
             f"Workspace still needs a build after {MAXIMUM_WORKSPACE_BUILD_RETRIES + 1} successful build attempts"
             if build_result.status == ResponseStatus.SUCCESS

@@ -8,13 +8,13 @@ import tempfile
 from contextlib import nullcontext as does_not_raise
 from logging import DEBUG, getLogger
 from os import environ
-from typing import TYPE_CHECKING, Literal
+from typing import Literal
 from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import uuid4
 
 import pytest
 
-from pyavd._cv.api.arista.workspace.v1 import ResponseCode, ResponseStatus
+from pyavd._cv.api.arista.workspace.v1 import RequestParams, Response, ResponseCode, ResponseStatus, Workspace, WorkspaceConfig, WorkspaceState
 from pyavd._cv.client import CVClient
 from pyavd._cv.client.constants import DEFAULT_API_TIMEOUT
 from pyavd._cv.client.exceptions import (
@@ -22,6 +22,7 @@ from pyavd._cv.client.exceptions import (
     CVInvalidInputsError,
     CVResourceNotFound,
     CVUnsupportedVersionError,
+    CVWorkspaceBuildFailed,
     CVWorkspaceSubmitFailedInactiveDevices,
     CVWorkspaceSynchronizationAttemptsExhausted,
 )
@@ -56,9 +57,6 @@ from tests.pyavd.cv.constants import (
 from tests.pyavd.cv.mockery import mocked_cvdevices
 
 LOGGER = getLogger(__name__)
-
-if TYPE_CHECKING:
-    from pyavd._cv.api.arista.workspace.v1 import Response, Workspace, WorkspaceConfig
 
 
 @pytest.mark.asyncio
@@ -962,6 +960,65 @@ async def test_deploy_to_cv_preserves_failure_when_abandonment_fails(failure_sta
     assert result.errors == [error, cleanup_error]
     assert workspace.state == "pending"
     mock_cv_client.abandon_workspace.assert_awaited_once_with(workspace_id=workspace.id)
+    mock_cv_client.__aexit__.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "cleanup_error",
+    [
+        pytest.param(None, id="ABANDONMENT_SUCCEEDS"),
+        pytest.param(CVClientException("abandonment failed"), id="ABANDONMENT_FAILS"),
+    ],
+)
+async def test_deploy_to_cv_preserves_build_failure_before_abandonment(cleanup_error: CVClientException | None) -> None:
+    """Test that failed build is recorded before an abandonment attempt, even if abandonment also fails."""
+    mock_cv_client = AsyncMock()
+    mock_cv_client.__aenter__.return_value = mock_cv_client
+    mock_cv_client._servers = ["www.arista.io"]
+    mock_cv_client.get_workspace.return_value = Workspace(state=WorkspaceState.PENDING)
+    mock_cv_client.build_workspace.return_value = WorkspaceConfig(request_params=RequestParams(request_id="req-build-failure"))
+    mock_cv_client.wait_for_workspace_response.return_value = (
+        Response(status=ResponseStatus.FAIL, message="test build failure"),
+        Workspace(last_build_id="req-build-failure", needs_build=False, needs_rebase=False),
+    )
+    mock_cv_client.get_workspace_build_details.return_value = []
+    workspace = CVWorkspace(avd_workspace=AvdWorkspace(id=MOCKED_WORKSPACE_ID, requested_state="abandoned"))
+
+    def _abandon_workspace(**_kwargs: object) -> None:
+        """Check that cleanup runs before the client disconnects."""
+        mock_cv_client.__aexit__.assert_not_awaited()
+        if cleanup_error is not None:
+            raise cleanup_error
+
+    mock_cv_client.abandon_workspace.side_effect = _abandon_workspace
+
+    with patch("pyavd._cv.workflows.deploy_to_cv.CVClient", return_value=mock_cv_client):
+        result = await deploy_to_cv(
+            cloudvision=CloudVision(
+                servers="www.arista.io",
+                token=None,
+                username=None,
+                password=None,
+                verify_certs=False,
+                proxy_host=None,
+                proxy_port=None,
+                proxy_username=None,
+                proxy_password=None,
+            ),
+            workspace=workspace,
+        )
+
+    assert result.failed
+    assert len(result.errors) == (2 if cleanup_error is not None else 1)
+    assert isinstance(result.errors[0], CVWorkspaceBuildFailed)
+    assert "test build failure" in str(result.errors[0])
+    assert result.errors[1:] == ([cleanup_error] if cleanup_error is not None else [])
+    assert workspace.state == ("build failed" if cleanup_error is not None else "abandoned")
+    mock_cv_client.build_workspace.assert_awaited_once_with(workspace_id=MOCKED_WORKSPACE_ID)
+    mock_cv_client.wait_for_workspace_response.assert_awaited_once_with(workspace_id=MOCKED_WORKSPACE_ID, request_id="req-build-failure")
+    mock_cv_client.abandon_workspace.assert_awaited_once_with(workspace_id=MOCKED_WORKSPACE_ID)
+    mock_cv_client.submit_workspace.assert_not_awaited()
     mock_cv_client.__aexit__.assert_awaited_once()
 
 

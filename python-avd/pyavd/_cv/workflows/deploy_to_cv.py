@@ -334,6 +334,7 @@ async def deploy_to_cv(
                 if result.failed and result.workspace.state in ("pending", "built", "build failed", "submit failed", "synchronization failed"):
                     await cv_client.abandon_workspace(workspace_id=result.workspace.id)
                     result.workspace.state = "abandoned"
+                    LOGGER.info("deploy_to_cv: Workspace %s has been successfully abandoned.", result.workspace.id)
 
     # Handle connection, standalone Change Control, and cleanup failures
     except CVClientException as e:
