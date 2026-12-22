@@ -130,6 +130,8 @@ flowchart TD
   Stop --> Done
 ```
 
+Exceptions from fabric documentation and Digital Twin generation are captured in each fabric's `fabric_documentation_error.txt` diagnostic. The fabric's resources are closed and subsequent fabrics continue building, including independent negative cases.
+
 ### Input validation
 
 `validation_stage` resolves each device's inventory variables and validates devices concurrently in a `ThreadPoolExecutor`.

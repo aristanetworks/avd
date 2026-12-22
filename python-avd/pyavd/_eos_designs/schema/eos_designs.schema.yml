@@ -2736,7 +2736,6 @@ keys:
       fabric:
         type: dict
         description: Settings for Digital Twin fabric devices.
-        required: true
         keys:
           act_os_version:
             type: str
@@ -3923,8 +3922,10 @@ keys:
               By default the path is: `<root_dir>/intended/data/<fabric_name>-ids.yml`.
 
 
-              Note: Since the pool manager will remove stale entries after every run,
-              each fabric should be using its own file.'
+              Note: Each fabric must use its own file.
+
+              Assignments for devices no longer in the fabric are automatically reclaimed
+              and can be reused by new devices during the same run.'
   fabric_numbering_node_id_pool:
     type: str
     documentation_options:
@@ -4717,6 +4718,11 @@ keys:
       IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
 
       '
+    deprecation:
+      warning: true
+      removed: false
+      new_key: mgmt_interface_settings.ipv6.gateway
+      remove_in_version: 7.0.0
   ipv6_prefix_list_catalog:
     type: list
     primary_key: name
@@ -5157,6 +5163,11 @@ keys:
       DHCP and to accept the default route from DHCP.
 
       '
+    deprecation:
+      warning: true
+      removed: false
+      new_key: mgmt_interface_settings.ipv4.gateway
+      remove_in_version: 7.0.0
   mgmt_interface:
     documentation_options:
       table: management-interface-settings
@@ -5245,6 +5256,15 @@ keys:
       ipv4:
         type: dict
         keys:
+          gateway:
+            type: str
+            format: ipv4
+            description: 'OOB management IPv4 gateway used as next-hop for the default
+              route or routes in `mgmt_destination_networks`.
+
+              The node-level `mgmt_gateway` takes precedence.
+
+              Ignored when using DHCP and accepting its learned default route.'
           default_dhcp:
             type: bool
             default: false
@@ -5262,11 +5282,20 @@ keys:
 
               That requirement does not apply when DHCP is enabled through `default_dhcp`.
 
-              When default-route acceptance is enabled, `mgmt_gateway` and `mgmt_destination_networks`
+              When default-route acceptance is enabled, `gateway` and `mgmt_destination_networks`
               are ignored.'
       ipv6:
         type: dict
         keys:
+          gateway:
+            type: str
+            format: ipv6
+            description: 'OOB management IPv6 gateway used as next-hop for the default
+              route or routes in `ipv6_mgmt_destination_networks`.
+
+              The node-level `ipv6_mgmt_gateway` takes precedence.
+
+              Ignored when using SLAAC and accepting its learned default route.'
           default_auto_config:
             type: bool
             default: false
@@ -5287,7 +5316,7 @@ keys:
               That requirement does not apply when IPv6 autoconfiguration (SLAAC)
               is enabled through `default_auto_config`.
 
-              When default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks`
+              When default-route acceptance is enabled, `gateway` and `ipv6_mgmt_destination_networks`
               are ignored.'
       structured_config:
         type: dict
@@ -14186,7 +14215,7 @@ $defs:
               table: node-type-common-configuration
             type: str
             description: 'This key sets the management gateway for the device. It
-              takes precedence over the global `mgmt_gateway`.
+              takes precedence over `mgmt_interface_settings.ipv4.gateway`.
 
               This setting is ignored when the OOB management interface is configured
               for DHCP and to accept the default route from DHCP.'
@@ -14211,7 +14240,7 @@ $defs:
               table: node-type-common-configuration
             type: str
             description: 'This key sets the ipv6 management gateway for the device.
-              It takes precedence over the global `ipv6_mgmt_gateway`.
+              It takes precedence over `mgmt_interface_settings.ipv6.gateway`.
 
               This setting is ignored when the OOB management interface is configured
               for IPv6 autoconfiguration (SLAAC) and to accept the default route from

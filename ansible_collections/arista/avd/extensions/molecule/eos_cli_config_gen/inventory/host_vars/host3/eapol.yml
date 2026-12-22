@@ -1,0 +1,3 @@
+---
+# Test global EAPoL reception without mac_security settings.
+eapol_mac_destination_rx_physical: true
