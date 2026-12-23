@@ -132,6 +132,10 @@ keys:
       static:
         type: bool
         required: true
+  multi_vtep_mlag:
+    type: bool
+    description: |-
+      True if this device is part of a multi-vtep mlag configuration.
   evpn_role:
     type: str
   mpls_overlay_role:

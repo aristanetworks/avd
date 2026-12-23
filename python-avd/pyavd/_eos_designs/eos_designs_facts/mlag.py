@@ -7,7 +7,7 @@ from functools import cached_property
 from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_designs.eos_designs_facts.schema import EosDesignsFactsProtocol
-from pyavd._errors import AristaAvdHostInvalidInputsError
+from pyavd._errors import AristaAvdHostInvalidInputsError, AristaAvdInvalidInputsError
 from pyavd._utils.remove_cached_property_type import remove_cached_property_type
 from pyavd.j2filters import natural_sort
 
@@ -115,3 +115,18 @@ class MlagMixin(EosDesignsFactsProtocol, Protocol):
             pim_sm=self.shared_utils.underlay_multicast_pim_mlag_enabled,
             static=self.shared_utils.underlay_multicast_static_mlag_enabled,
         )
+
+    @remove_cached_property_type
+    @cached_property
+    def multi_vtep_mlag(self: EosDesignsFactsGeneratorProtocol) -> bool:
+        """
+        Exposed in avd_switch_facts.
+
+        Returns True if the device is part of a multi-vtep mlag configuration.
+        """
+        if self.shared_utils.node_config.multi_vtep_mlag is True and self.shared_utils.mlag is True:
+            if self.shared_utils.overlay_rd_type_admin_subfield == self._mlag_peer_facts_generator.shared_utils.overlay_rd_type_admin_subfield:
+                msg = "For MLAG devices Route Distinguisher must be unique when node_setting 'multi_vtep_mlag' is set to True"
+                raise AristaAvdInvalidInputsError(msg)
+            return True
+        return False
