@@ -51,6 +51,7 @@ class VxlanInterfaceMixin(Protocol):
 
     Class should only be used as Mixin to a AvdStructuredConfig class.
     """
+
     @structured_config_contributor
     def vxlan_interface(self: AvdStructuredConfigNetworkServicesProtocol) -> None:
         """
