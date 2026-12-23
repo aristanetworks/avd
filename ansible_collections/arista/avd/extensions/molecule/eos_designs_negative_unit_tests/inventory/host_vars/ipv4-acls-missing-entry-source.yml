@@ -1,0 +1,23 @@
+---
+# Tests that an IPv4 ACL entry without a source field raises AristaAvdMissingVariableError.
+type: spine
+
+spine:
+  nodes:
+    - name: ipv4-acls-missing-entry-source
+      id: 1
+      bgp_as: 65000
+      loopback_ipv4_pool: 192.168.0.0/24
+      l3_interfaces:
+        - name: Ethernet1
+          ip_address: 172.16.0.2/30
+          ipv4_acl_in: TEST-IPV4-ACL-MISSING-SOURCE
+
+ipv4_acls:
+  - name: TEST-IPV4-ACL-MISSING-SOURCE
+    entries:
+      - sequence: 10
+        action: deny
+        protocol: ip
+        # source is intentionally omitted
+        destination: any

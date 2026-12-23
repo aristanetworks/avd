@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdHostMissingVariableError: 'ipv4_acls[name=TEST-IPV4-ACL-MISSING-DESTINATION].entries[0].destination' is required but was not found for host 'ipv4-acls-missing-entry-destination'.
