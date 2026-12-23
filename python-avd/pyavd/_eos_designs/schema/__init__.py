@@ -13524,6 +13524,7 @@ class EosDesigns(EosDesignsRootModel):
             "mlag_port_channel_id": {"type": int},
             "mlag_domain_id": {"type": str},
             "spanning_tree_mode": {"type": str},
+            "spanning_tree_settings_profile": {"type": str},
             "spanning_tree_priority": {"type": int, "default": 32768},
             "spanning_tree_root_super": {"type": bool, "default": False},
             "spanning_tree_mst_pvst_boundary": {"type": bool},
@@ -13665,10 +13666,10 @@ class EosDesigns(EosDesignsRootModel):
         """
         mgmt_gateway: str | None
         """
-        This key sets the management gateway for the device. It takes precedence over the global
-        `mgmt_gateway`.
-        This setting is ignored when the OOB management interface is configured for DHCP and
-        to accept the default route from DHCP.
+        This key sets the management gateway for the device. It takes precedence over
+        `mgmt_interface_settings.ipv4.gateway`.
+        This setting is ignored when the OOB management interface is
+        configured for DHCP and to accept the default route from DHCP.
         """
         ipv6_mgmt_ip: str | None
         """
@@ -13683,10 +13684,11 @@ class EosDesigns(EosDesignsRootModel):
         """
         ipv6_mgmt_gateway: str | None
         """
-        This key sets the ipv6 management gateway for the device. It takes precedence over the global
-        `ipv6_mgmt_gateway`.
-        This setting is ignored when the OOB management interface is configured for
-        IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
+        This key sets the ipv6 management gateway for the device. It takes precedence over
+        `mgmt_interface_settings.ipv6.gateway`.
+        This setting is ignored when the OOB management interface is
+        configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+        Advertisements.
         """
         mgmt_interface: str | None
         """
@@ -14197,6 +14199,13 @@ class EosDesigns(EosDesignsRootModel):
         mlag_domain_id: str | None
         """MLAG Domain ID. If not set the node group name (Set with "group" key) will be used."""
         spanning_tree_mode: SpanningTreeMode | None
+        spanning_tree_settings_profile: str | None
+        """
+        Name of the profile under `spanning_tree_settings_profiles` to apply over global
+        `spanning_tree_settings`.
+        Node type settings for spanning-tree mode, priority, and port-channel
+        port-ID range take precedence.
+        """
         spanning_tree_priority: int
         """
         Spanning-tree priority configured for the selected mode.
@@ -14714,6 +14723,7 @@ class EosDesigns(EosDesignsRootModel):
                 mlag_port_channel_id: int | UndefinedType | None = Undefined,
                 mlag_domain_id: str | UndefinedType | None = Undefined,
                 spanning_tree_mode: SpanningTreeMode | UndefinedType | None = Undefined,
+                spanning_tree_settings_profile: str | UndefinedType | None = Undefined,
                 spanning_tree_priority: int | UndefinedType = Undefined,
                 spanning_tree_root_super: bool | UndefinedType = Undefined,
                 spanning_tree_mst_pvst_boundary: bool | UndefinedType | None = Undefined,
@@ -14842,10 +14852,10 @@ class EosDesigns(EosDesignsRootModel):
                        generated when the OOB management interface is configured for DHCP and to accept the default route
                        from DHCP.
                     mgmt_gateway:
-                       This key sets the management gateway for the device. It takes precedence over the global
-                       `mgmt_gateway`.
-                       This setting is ignored when the OOB management interface is configured for DHCP and
-                       to accept the default route from DHCP.
+                       This key sets the management gateway for the device. It takes precedence over
+                       `mgmt_interface_settings.ipv4.gateway`.
+                       This setting is ignored when the OOB management interface is
+                       configured for DHCP and to accept the default route from DHCP.
                     ipv6_mgmt_ip:
                        Node management interface IPv6 address with prefix length or 'auto-config'.
                        Set 'auto-config' to use
@@ -14856,10 +14866,11 @@ class EosDesigns(EosDesignsRootModel):
                        In this case, AVD also configures the management interface
                        to accept the default route and honor route preferences from Router Advertisements.
                     ipv6_mgmt_gateway:
-                       This key sets the ipv6 management gateway for the device. It takes precedence over the global
-                       `ipv6_mgmt_gateway`.
-                       This setting is ignored when the OOB management interface is configured for
-                       IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
+                       This key sets the ipv6 management gateway for the device. It takes precedence over
+                       `mgmt_interface_settings.ipv6.gateway`.
+                       This setting is ignored when the OOB management interface is
+                       configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                       Advertisements.
                     mgmt_interface:
                        Management Interface Name.
                        Default -> platform_management_interface -> mgmt_interface ->
@@ -15212,6 +15223,11 @@ class EosDesigns(EosDesignsRootModel):
                        999999 > for EOS >= 4.25.0F.
                     mlag_domain_id: MLAG Domain ID. If not set the node group name (Set with "group" key) will be used.
                     spanning_tree_mode: spanning_tree_mode
+                    spanning_tree_settings_profile:
+                       Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                       `spanning_tree_settings`.
+                       Node type settings for spanning-tree mode, priority, and port-channel
+                       port-ID range take precedence.
                     spanning_tree_priority:
                        Spanning-tree priority configured for the selected mode.
                        For `rapid-pvst` the priority can also be
@@ -19446,6 +19462,7 @@ class EosDesigns(EosDesignsRootModel):
             "mlag_port_channel_id": {"type": int},
             "mlag_domain_id": {"type": str},
             "spanning_tree_mode": {"type": str},
+            "spanning_tree_settings_profile": {"type": str},
             "spanning_tree_priority": {"type": int, "default": 32768},
             "spanning_tree_root_super": {"type": bool, "default": False},
             "spanning_tree_mst_pvst_boundary": {"type": bool},
@@ -19596,10 +19613,10 @@ class EosDesigns(EosDesignsRootModel):
         """
         mgmt_gateway: str | None
         """
-        This key sets the management gateway for the device. It takes precedence over the global
-        `mgmt_gateway`.
-        This setting is ignored when the OOB management interface is configured for DHCP and
-        to accept the default route from DHCP.
+        This key sets the management gateway for the device. It takes precedence over
+        `mgmt_interface_settings.ipv4.gateway`.
+        This setting is ignored when the OOB management interface is
+        configured for DHCP and to accept the default route from DHCP.
         """
         ipv6_mgmt_ip: str | None
         """
@@ -19614,10 +19631,11 @@ class EosDesigns(EosDesignsRootModel):
         """
         ipv6_mgmt_gateway: str | None
         """
-        This key sets the ipv6 management gateway for the device. It takes precedence over the global
-        `ipv6_mgmt_gateway`.
-        This setting is ignored when the OOB management interface is configured for
-        IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
+        This key sets the ipv6 management gateway for the device. It takes precedence over
+        `mgmt_interface_settings.ipv6.gateway`.
+        This setting is ignored when the OOB management interface is
+        configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+        Advertisements.
         """
         mgmt_interface: str | None
         """
@@ -20128,6 +20146,13 @@ class EosDesigns(EosDesignsRootModel):
         mlag_domain_id: str | None
         """MLAG Domain ID. If not set the node group name (Set with "group" key) will be used."""
         spanning_tree_mode: SpanningTreeMode | None
+        spanning_tree_settings_profile: str | None
+        """
+        Name of the profile under `spanning_tree_settings_profiles` to apply over global
+        `spanning_tree_settings`.
+        Node type settings for spanning-tree mode, priority, and port-channel
+        port-ID range take precedence.
+        """
         spanning_tree_priority: int
         """
         Spanning-tree priority configured for the selected mode.
@@ -20646,6 +20671,7 @@ class EosDesigns(EosDesignsRootModel):
                 mlag_port_channel_id: int | UndefinedType | None = Undefined,
                 mlag_domain_id: str | UndefinedType | None = Undefined,
                 spanning_tree_mode: SpanningTreeMode | UndefinedType | None = Undefined,
+                spanning_tree_settings_profile: str | UndefinedType | None = Undefined,
                 spanning_tree_priority: int | UndefinedType = Undefined,
                 spanning_tree_root_super: bool | UndefinedType = Undefined,
                 spanning_tree_mst_pvst_boundary: bool | UndefinedType | None = Undefined,
@@ -20781,10 +20807,10 @@ class EosDesigns(EosDesignsRootModel):
                        generated when the OOB management interface is configured for DHCP and to accept the default route
                        from DHCP.
                     mgmt_gateway:
-                       This key sets the management gateway for the device. It takes precedence over the global
-                       `mgmt_gateway`.
-                       This setting is ignored when the OOB management interface is configured for DHCP and
-                       to accept the default route from DHCP.
+                       This key sets the management gateway for the device. It takes precedence over
+                       `mgmt_interface_settings.ipv4.gateway`.
+                       This setting is ignored when the OOB management interface is
+                       configured for DHCP and to accept the default route from DHCP.
                     ipv6_mgmt_ip:
                        Node management interface IPv6 address with prefix length or 'auto-config'.
                        Set 'auto-config' to use
@@ -20795,10 +20821,11 @@ class EosDesigns(EosDesignsRootModel):
                        In this case, AVD also configures the management interface
                        to accept the default route and honor route preferences from Router Advertisements.
                     ipv6_mgmt_gateway:
-                       This key sets the ipv6 management gateway for the device. It takes precedence over the global
-                       `ipv6_mgmt_gateway`.
-                       This setting is ignored when the OOB management interface is configured for
-                       IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
+                       This key sets the ipv6 management gateway for the device. It takes precedence over
+                       `mgmt_interface_settings.ipv6.gateway`.
+                       This setting is ignored when the OOB management interface is
+                       configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                       Advertisements.
                     mgmt_interface:
                        Management Interface Name.
                        Default -> platform_management_interface -> mgmt_interface ->
@@ -21151,6 +21178,11 @@ class EosDesigns(EosDesignsRootModel):
                        999999 > for EOS >= 4.25.0F.
                     mlag_domain_id: MLAG Domain ID. If not set the node group name (Set with "group" key) will be used.
                     spanning_tree_mode: spanning_tree_mode
+                    spanning_tree_settings_profile:
+                       Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                       `spanning_tree_settings`.
+                       Node type settings for spanning-tree mode, priority, and port-channel
+                       port-ID range take precedence.
                     spanning_tree_priority:
                        Spanning-tree priority configured for the selected mode.
                        For `rapid-pvst` the priority can also be
@@ -25121,8 +25153,9 @@ class EosDesigns(EosDesignsRootModel):
             By default the path is:
             `<root_dir>/intended/data/<fabric_name>-ids.yml`.
 
-            Note: Since the pool manager will remove stale
-            entries after every run, each fabric should be using its own file.
+            Note: Each fabric must use its own file.
+            Assignments for devices no longer in the fabric are automatically reclaimed and can be reused by new
+            devices during the same run.
             """
 
             if TYPE_CHECKING:
@@ -25151,8 +25184,9 @@ class EosDesigns(EosDesignsRootModel):
                            By default the path is:
                            `<root_dir>/intended/data/<fabric_name>-ids.yml`.
 
-                           Note: Since the pool manager will remove stale
-                           entries after every run, each fabric should be using its own file.
+                           Note: Each fabric must use its own file.
+                           Assignments for devices no longer in the fabric are automatically reclaimed and can be reused by new
+                           devices during the same run.
 
                     """
 
@@ -30989,7 +31023,19 @@ class EosDesigns(EosDesignsRootModel):
         class Ipv4(AvdModel):
             """Subclass of AvdModel."""
 
-            _fields: ClassVar[dict] = {"default_dhcp": {"type": bool, "default": False}, "dhcp_accept_default_route": {"type": bool, "default": True}}
+            _fields: ClassVar[dict] = {
+                "gateway": {"type": str},
+                "default_dhcp": {"type": bool, "default": False},
+                "dhcp_accept_default_route": {"type": bool, "default": True},
+            }
+            gateway: str | None
+            """
+            OOB management IPv4 gateway used as next-hop for the default route or routes in
+            `mgmt_destination_networks`.
+            The node-level `mgmt_gateway` takes precedence.
+            Ignored when using DHCP
+            and accepting its learned default route.
+            """
             default_dhcp: bool
             """
             Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when the node's
@@ -31006,14 +31052,20 @@ class EosDesigns(EosDesignsRootModel):
             That requirement does
             not apply when DHCP is enabled through `default_dhcp`.
             When default-route acceptance is enabled,
-            `mgmt_gateway` and `mgmt_destination_networks` are ignored.
+            `gateway` and `mgmt_destination_networks` are ignored.
 
             Default value: `True`
             """
 
             if TYPE_CHECKING:
 
-                def __init__(self, *, default_dhcp: bool | UndefinedType = Undefined, dhcp_accept_default_route: bool | UndefinedType = Undefined) -> None:
+                def __init__(
+                    self,
+                    *,
+                    gateway: str | UndefinedType | None = Undefined,
+                    default_dhcp: bool | UndefinedType = Undefined,
+                    dhcp_accept_default_route: bool | UndefinedType = Undefined,
+                ) -> None:
                     """
                     Ipv4.
 
@@ -31021,6 +31073,12 @@ class EosDesigns(EosDesignsRootModel):
                     Subclass of AvdModel.
 
                     Args:
+                        gateway:
+                           OOB management IPv4 gateway used as next-hop for the default route or routes in
+                           `mgmt_destination_networks`.
+                           The node-level `mgmt_gateway` takes precedence.
+                           Ignored when using DHCP
+                           and accepting its learned default route.
                         default_dhcp:
                            Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when the node's
                            `mgmt_ip` is unset.
@@ -31032,7 +31090,7 @@ class EosDesigns(EosDesignsRootModel):
                            That requirement does
                            not apply when DHCP is enabled through `default_dhcp`.
                            When default-route acceptance is enabled,
-                           `mgmt_gateway` and `mgmt_destination_networks` are ignored.
+                           `gateway` and `mgmt_destination_networks` are ignored.
 
                     """
 
@@ -31040,9 +31098,18 @@ class EosDesigns(EosDesignsRootModel):
             """Subclass of AvdModel."""
 
             _fields: ClassVar[dict] = {
+                "gateway": {"type": str},
                 "default_auto_config": {"type": bool, "default": False},
                 "auto_config_accept_default_route": {"type": bool, "default": True},
             }
+            gateway: str | None
+            """
+            OOB management IPv6 gateway used as next-hop for the default route or routes in
+            `ipv6_mgmt_destination_networks`.
+            The node-level `ipv6_mgmt_gateway` takes precedence.
+            Ignored when
+            using SLAAC and accepting its learned default route.
+            """
             default_auto_config: bool
             """
             Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when the node's
@@ -31059,8 +31126,7 @@ class EosDesigns(EosDesignsRootModel):
             That requirement
             does not apply when IPv6 autoconfiguration (SLAAC) is enabled through `default_auto_config`.
             When
-            default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks` are
-            ignored.
+            default-route acceptance is enabled, `gateway` and `ipv6_mgmt_destination_networks` are ignored.
 
             Default value: `True`
             """
@@ -31068,7 +31134,11 @@ class EosDesigns(EosDesignsRootModel):
             if TYPE_CHECKING:
 
                 def __init__(
-                    self, *, default_auto_config: bool | UndefinedType = Undefined, auto_config_accept_default_route: bool | UndefinedType = Undefined
+                    self,
+                    *,
+                    gateway: str | UndefinedType | None = Undefined,
+                    default_auto_config: bool | UndefinedType = Undefined,
+                    auto_config_accept_default_route: bool | UndefinedType = Undefined,
                 ) -> None:
                     """
                     Ipv6.
@@ -31077,6 +31147,12 @@ class EosDesigns(EosDesignsRootModel):
                     Subclass of AvdModel.
 
                     Args:
+                        gateway:
+                           OOB management IPv6 gateway used as next-hop for the default route or routes in
+                           `ipv6_mgmt_destination_networks`.
+                           The node-level `ipv6_mgmt_gateway` takes precedence.
+                           Ignored when
+                           using SLAAC and accepting its learned default route.
                         default_auto_config:
                            Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when the node's
                            `ipv6_mgmt_ip` is unset.
@@ -31088,8 +31164,7 @@ class EosDesigns(EosDesignsRootModel):
                            That requirement
                            does not apply when IPv6 autoconfiguration (SLAAC) is enabled through `default_auto_config`.
                            When
-                           default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks` are
-                           ignored.
+                           default-route acceptance is enabled, `gateway` and `ipv6_mgmt_destination_networks` are ignored.
 
                     """
 
@@ -31102,6 +31177,7 @@ class EosDesigns(EosDesignsRootModel):
             "lldp": {"type": Lldp},
             "ipv4": {"type": Ipv4},
             "ipv6": {"type": Ipv6},
+            "structured_config": {"type": EosCliConfigGen.ManagementInterfacesItem},
         }
         description: str
         """
@@ -31153,6 +31229,18 @@ class EosDesigns(EosDesignsRootModel):
         """Subclass of AvdModel."""
         ipv6: Ipv6
         """Subclass of AvdModel."""
+        structured_config: EosCliConfigGen.ManagementInterfacesItem
+        """
+        Custom structured config added under management_interfaces.[name=<management_interface>] for the EOS
+        Config schema.
+        Applied to the resolved management interface name, even when no management addressing
+        is configured.
+        Overrides the generated interface configuration.
+        Profiles recursively inherit unset
+        fields from their parent profile and the global settings.
+        Set structured_config to null to clear the
+        inherited block.
+        """
 
         if TYPE_CHECKING:
 
@@ -31167,6 +31255,7 @@ class EosDesigns(EosDesignsRootModel):
                 lldp: Lldp | UndefinedType = Undefined,
                 ipv4: Ipv4 | UndefinedType = Undefined,
                 ipv6: Ipv6 | UndefinedType = Undefined,
+                structured_config: EosCliConfigGen.ManagementInterfacesItem | UndefinedType = Undefined,
             ) -> None:
                 """
                 MgmtInterfaceSettings.
@@ -31197,6 +31286,16 @@ class EosDesigns(EosDesignsRootModel):
                        Subclass of AvdModel.
                     ipv4: Subclass of AvdModel.
                     ipv6: Subclass of AvdModel.
+                    structured_config:
+                       Custom structured config added under management_interfaces.[name=<management_interface>] for the EOS
+                       Config schema.
+                       Applied to the resolved management interface name, even when no management addressing
+                       is configured.
+                       Overrides the generated interface configuration.
+                       Profiles recursively inherit unset
+                       fields from their parent profile and the global settings.
+                       Set structured_config to null to clear the
+                       inherited block.
 
                 """
 
@@ -31241,7 +31340,19 @@ class EosDesigns(EosDesignsRootModel):
         class Ipv4(AvdModel):
             """Subclass of AvdModel."""
 
-            _fields: ClassVar[dict] = {"default_dhcp": {"type": bool, "default": False}, "dhcp_accept_default_route": {"type": bool, "default": True}}
+            _fields: ClassVar[dict] = {
+                "gateway": {"type": str},
+                "default_dhcp": {"type": bool, "default": False},
+                "dhcp_accept_default_route": {"type": bool, "default": True},
+            }
+            gateway: str | None
+            """
+            OOB management IPv4 gateway used as next-hop for the default route or routes in
+            `mgmt_destination_networks`.
+            The node-level `mgmt_gateway` takes precedence.
+            Ignored when using DHCP
+            and accepting its learned default route.
+            """
             default_dhcp: bool
             """
             Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when the node's
@@ -31258,14 +31369,20 @@ class EosDesigns(EosDesignsRootModel):
             That requirement does
             not apply when DHCP is enabled through `default_dhcp`.
             When default-route acceptance is enabled,
-            `mgmt_gateway` and `mgmt_destination_networks` are ignored.
+            `gateway` and `mgmt_destination_networks` are ignored.
 
             Default value: `True`
             """
 
             if TYPE_CHECKING:
 
-                def __init__(self, *, default_dhcp: bool | UndefinedType = Undefined, dhcp_accept_default_route: bool | UndefinedType = Undefined) -> None:
+                def __init__(
+                    self,
+                    *,
+                    gateway: str | UndefinedType | None = Undefined,
+                    default_dhcp: bool | UndefinedType = Undefined,
+                    dhcp_accept_default_route: bool | UndefinedType = Undefined,
+                ) -> None:
                     """
                     Ipv4.
 
@@ -31273,6 +31390,12 @@ class EosDesigns(EosDesignsRootModel):
                     Subclass of AvdModel.
 
                     Args:
+                        gateway:
+                           OOB management IPv4 gateway used as next-hop for the default route or routes in
+                           `mgmt_destination_networks`.
+                           The node-level `mgmt_gateway` takes precedence.
+                           Ignored when using DHCP
+                           and accepting its learned default route.
                         default_dhcp:
                            Use DHCP (Dynamic Host Configuration Protocol) for IPv4 management addressing when the node's
                            `mgmt_ip` is unset.
@@ -31284,7 +31407,7 @@ class EosDesigns(EosDesignsRootModel):
                            That requirement does
                            not apply when DHCP is enabled through `default_dhcp`.
                            When default-route acceptance is enabled,
-                           `mgmt_gateway` and `mgmt_destination_networks` are ignored.
+                           `gateway` and `mgmt_destination_networks` are ignored.
 
                     """
 
@@ -31292,9 +31415,18 @@ class EosDesigns(EosDesignsRootModel):
             """Subclass of AvdModel."""
 
             _fields: ClassVar[dict] = {
+                "gateway": {"type": str},
                 "default_auto_config": {"type": bool, "default": False},
                 "auto_config_accept_default_route": {"type": bool, "default": True},
             }
+            gateway: str | None
+            """
+            OOB management IPv6 gateway used as next-hop for the default route or routes in
+            `ipv6_mgmt_destination_networks`.
+            The node-level `ipv6_mgmt_gateway` takes precedence.
+            Ignored when
+            using SLAAC and accepting its learned default route.
+            """
             default_auto_config: bool
             """
             Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when the node's
@@ -31311,8 +31443,7 @@ class EosDesigns(EosDesignsRootModel):
             That requirement
             does not apply when IPv6 autoconfiguration (SLAAC) is enabled through `default_auto_config`.
             When
-            default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks` are
-            ignored.
+            default-route acceptance is enabled, `gateway` and `ipv6_mgmt_destination_networks` are ignored.
 
             Default value: `True`
             """
@@ -31320,7 +31451,11 @@ class EosDesigns(EosDesignsRootModel):
             if TYPE_CHECKING:
 
                 def __init__(
-                    self, *, default_auto_config: bool | UndefinedType = Undefined, auto_config_accept_default_route: bool | UndefinedType = Undefined
+                    self,
+                    *,
+                    gateway: str | UndefinedType | None = Undefined,
+                    default_auto_config: bool | UndefinedType = Undefined,
+                    auto_config_accept_default_route: bool | UndefinedType = Undefined,
                 ) -> None:
                     """
                     Ipv6.
@@ -31329,6 +31464,12 @@ class EosDesigns(EosDesignsRootModel):
                     Subclass of AvdModel.
 
                     Args:
+                        gateway:
+                           OOB management IPv6 gateway used as next-hop for the default route or routes in
+                           `ipv6_mgmt_destination_networks`.
+                           The node-level `ipv6_mgmt_gateway` takes precedence.
+                           Ignored when
+                           using SLAAC and accepting its learned default route.
                         default_auto_config:
                            Use SLAAC (Stateless Address Autoconfiguration) for IPv6 management addressing when the node's
                            `ipv6_mgmt_ip` is unset.
@@ -31340,8 +31481,7 @@ class EosDesigns(EosDesignsRootModel):
                            That requirement
                            does not apply when IPv6 autoconfiguration (SLAAC) is enabled through `default_auto_config`.
                            When
-                           default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks` are
-                           ignored.
+                           default-route acceptance is enabled, `gateway` and `ipv6_mgmt_destination_networks` are ignored.
 
                     """
 
@@ -31356,6 +31496,7 @@ class EosDesigns(EosDesignsRootModel):
             "lldp": {"type": Lldp},
             "ipv4": {"type": Ipv4},
             "ipv6": {"type": Ipv6},
+            "structured_config": {"type": EosCliConfigGen.ManagementInterfacesItem},
         }
         profile: str
         """Management interface settings profile name."""
@@ -31415,6 +31556,18 @@ class EosDesigns(EosDesignsRootModel):
         """Subclass of AvdModel."""
         ipv6: Ipv6
         """Subclass of AvdModel."""
+        structured_config: EosCliConfigGen.ManagementInterfacesItem
+        """
+        Custom structured config added under management_interfaces.[name=<management_interface>] for the EOS
+        Config schema.
+        Applied to the resolved management interface name, even when no management addressing
+        is configured.
+        Overrides the generated interface configuration.
+        Profiles recursively inherit unset
+        fields from their parent profile and the global settings.
+        Set structured_config to null to clear the
+        inherited block.
+        """
 
         if TYPE_CHECKING:
 
@@ -31431,6 +31584,7 @@ class EosDesigns(EosDesignsRootModel):
                 lldp: Lldp | UndefinedType = Undefined,
                 ipv4: Ipv4 | UndefinedType = Undefined,
                 ipv6: Ipv6 | UndefinedType = Undefined,
+                structured_config: EosCliConfigGen.ManagementInterfacesItem | UndefinedType = Undefined,
             ) -> None:
                 """
                 MgmtInterfaceSettingsProfilesItem.
@@ -31466,6 +31620,16 @@ class EosDesigns(EosDesignsRootModel):
                        Subclass of AvdModel.
                     ipv4: Subclass of AvdModel.
                     ipv6: Subclass of AvdModel.
+                    structured_config:
+                       Custom structured config added under management_interfaces.[name=<management_interface>] for the EOS
+                       Config schema.
+                       Applied to the resolved management interface name, even when no management addressing
+                       is configured.
+                       Overrides the generated interface configuration.
+                       Profiles recursively inherit unset
+                       fields from their parent profile and the global settings.
+                       Set structured_config to null to clear the
+                       inherited block.
 
                 """
 
@@ -55369,6 +55533,122 @@ class EosDesigns(EosDesignsRootModel):
 
                 """
 
+    class SpanningTreeSettingsProfilesItem(AvdModel):
+        """Subclass of AvdModel."""
+
+        Mode: TypeAlias = Literal["mstp", "rstp", "rapid-pvst", "none"]
+        _fields: ClassVar[dict] = {
+            "profile": {"type": str},
+            "parent_profile": {"type": str},
+            "mode": {"type": str},
+            "priority": {"type": int, "default": 32768},
+            "port_id_allocation_port_channel_range": {"type": EosCliConfigGen.SpanningTree.PortIdAllocationPortChannelRange},
+            "loop_guard_default": {"type": bool, "default": False},
+            "edge_port_bpduguard_default": {"type": bool, "default": False},
+        }
+        profile: str
+        """Spanning-tree settings profile name."""
+        parent_profile: str | None
+        """
+        Inherit settings from a parent profile defined under `spanning_tree_settings_profiles`.
+        The settings
+        from this profile override settings inherited from the parent profile.
+        """
+        mode: Mode | None
+        """
+        Spanning tree operating mode.
+        'spanning_tree_mode' can also be set under node type settings.
+        If both
+        are set, the setting under node type settings takes precedence.
+        """
+        priority: int
+        """
+        Spanning-tree priority configured for the selected mode.
+        For 'rapid-pvst' the priority can also be
+        set per VLAN under network services.
+        'spanning_tree_priority' can also be set under node type
+        settings.
+        If both are set, the setting under node type settings takes precedence.
+
+        Default value: `32768`
+        """
+        port_id_allocation_port_channel_range: EosCliConfigGen.SpanningTree.PortIdAllocationPortChannelRange
+        """
+        Specify range of port-ids to reserve for port-channels.
+        'spanning_tree_port_id_allocation_port_channel_range' can also be set under node type settings.
+        If
+        both are set, the setting under node type settings takes precedence.
+        """
+        loop_guard_default: bool
+        """
+        Enable loopguard by default on all ports.
+
+        Default value: `False`
+        """
+        edge_port_bpduguard_default: bool
+        """
+        Enable BPDU Guard on portfast interfaces.
+
+        Default value: `False`
+        """
+
+        if TYPE_CHECKING:
+
+            def __init__(
+                self,
+                *,
+                profile: str | UndefinedType = Undefined,
+                parent_profile: str | UndefinedType | None = Undefined,
+                mode: Mode | UndefinedType | None = Undefined,
+                priority: int | UndefinedType = Undefined,
+                port_id_allocation_port_channel_range: EosCliConfigGen.SpanningTree.PortIdAllocationPortChannelRange | UndefinedType = Undefined,
+                loop_guard_default: bool | UndefinedType = Undefined,
+                edge_port_bpduguard_default: bool | UndefinedType = Undefined,
+            ) -> None:
+                """
+                SpanningTreeSettingsProfilesItem.
+
+
+                Subclass of AvdModel.
+
+                Args:
+                    profile: Spanning-tree settings profile name.
+                    parent_profile:
+                       Inherit settings from a parent profile defined under `spanning_tree_settings_profiles`.
+                       The settings
+                       from this profile override settings inherited from the parent profile.
+                    mode:
+                       Spanning tree operating mode.
+                       'spanning_tree_mode' can also be set under node type settings.
+                       If both
+                       are set, the setting under node type settings takes precedence.
+                    priority:
+                       Spanning-tree priority configured for the selected mode.
+                       For 'rapid-pvst' the priority can also be
+                       set per VLAN under network services.
+                       'spanning_tree_priority' can also be set under node type
+                       settings.
+                       If both are set, the setting under node type settings takes precedence.
+                    port_id_allocation_port_channel_range:
+                       Specify range of port-ids to reserve for port-channels.
+                       'spanning_tree_port_id_allocation_port_channel_range' can also be set under node type settings.
+                       If
+                       both are set, the setting under node type settings takes precedence.
+                    loop_guard_default: Enable loopguard by default on all ports.
+                    edge_port_bpduguard_default: Enable BPDU Guard on portfast interfaces.
+
+                """
+
+    class SpanningTreeSettingsProfiles(AvdIndexedList[str, SpanningTreeSettingsProfilesItem]):
+        """
+        Subclass of AvdIndexedList with `SpanningTreeSettingsProfilesItem` items. Primary key is `profile`
+        (`str`).
+        """
+
+        _primary_key: ClassVar[str] = "profile"
+
+    SpanningTreeSettingsProfiles._item_type = SpanningTreeSettingsProfilesItem
+
     class SshSettings(AvdModel):
         """Subclass of AvdModel."""
 
@@ -59283,6 +59563,7 @@ class EosDesigns(EosDesignsRootModel):
         _fields: ClassVar[dict] = {
             "name": {"type": str},
             "parent_profile": {"type": str},
+            "skip_device_tests": {"type": bool, "default": False},
             "hardware": {"type": Hardware},
             "logging": {"type": Logging},
             "exclude_as_extra_fabric_validation_target": {"type": bool, "default": False},
@@ -59295,6 +59576,16 @@ class EosDesigns(EosDesignsRootModel):
         Inherit settings from a parent profile defined under `validation_profiles`.
         Max one level of profile
         inheritance: profile -> parent_profile
+        """
+        skip_device_tests: bool
+        """
+        Skip all tests on this device when running the `anta_runner` role.
+        The device is still available as
+        a destination target for tests from other devices.
+        This setting only applies when
+        `avd_catalogs_enabled` is `true`.
+
+        Default value: `False`
         """
         hardware: Hardware
         """
@@ -59327,6 +59618,7 @@ class EosDesigns(EosDesignsRootModel):
                 *,
                 name: str | UndefinedType = Undefined,
                 parent_profile: str | UndefinedType | None = Undefined,
+                skip_device_tests: bool | UndefinedType = Undefined,
                 hardware: Hardware | UndefinedType = Undefined,
                 logging: Logging | UndefinedType = Undefined,
                 exclude_as_extra_fabric_validation_target: bool | UndefinedType = Undefined,
@@ -59345,6 +59637,12 @@ class EosDesigns(EosDesignsRootModel):
                        Inherit settings from a parent profile defined under `validation_profiles`.
                        Max one level of profile
                        inheritance: profile -> parent_profile
+                    skip_device_tests:
+                       Skip all tests on this device when running the `anta_runner` role.
+                       The device is still available as
+                       a destination target for tests from other devices.
+                       This setting only applies when
+                       `avd_catalogs_enabled` is `true`.
                     hardware:
                        Hardware validation thresholds for the device.
                        These settings are only applied when
@@ -65055,6 +65353,7 @@ class EosDesigns(EosDesignsRootModel):
                         "mlag_port_channel_id": {"type": int},
                         "mlag_domain_id": {"type": str},
                         "spanning_tree_mode": {"type": str},
+                        "spanning_tree_settings_profile": {"type": str},
                         "spanning_tree_priority": {"type": int, "default": 32768},
                         "spanning_tree_root_super": {"type": bool, "default": False},
                         "spanning_tree_mst_pvst_boundary": {"type": bool},
@@ -65171,10 +65470,10 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     mgmt_gateway: str | None
                     """
-                    This key sets the management gateway for the device. It takes precedence over the global
-                    `mgmt_gateway`.
-                    This setting is ignored when the OOB management interface is configured for DHCP and
-                    to accept the default route from DHCP.
+                    This key sets the management gateway for the device. It takes precedence over
+                    `mgmt_interface_settings.ipv4.gateway`.
+                    This setting is ignored when the OOB management interface is
+                    configured for DHCP and to accept the default route from DHCP.
                     """
                     ipv6_mgmt_ip: str | None
                     """
@@ -65189,10 +65488,11 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     ipv6_mgmt_gateway: str | None
                     """
-                    This key sets the ipv6 management gateway for the device. It takes precedence over the global
-                    `ipv6_mgmt_gateway`.
-                    This setting is ignored when the OOB management interface is configured for
-                    IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
+                    This key sets the ipv6 management gateway for the device. It takes precedence over
+                    `mgmt_interface_settings.ipv6.gateway`.
+                    This setting is ignored when the OOB management interface is
+                    configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                    Advertisements.
                     """
                     mgmt_interface: str | None
                     """
@@ -65703,6 +66003,13 @@ class EosDesigns(EosDesignsRootModel):
                     mlag_domain_id: str | None
                     """MLAG Domain ID. If not set the node group name (Set with "group" key) will be used."""
                     spanning_tree_mode: SpanningTreeMode | None
+                    spanning_tree_settings_profile: str | None
+                    """
+                    Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                    `spanning_tree_settings`.
+                    Node type settings for spanning-tree mode, priority, and port-channel
+                    port-ID range take precedence.
+                    """
                     spanning_tree_priority: int
                     """
                     Spanning-tree priority configured for the selected mode.
@@ -66216,6 +66523,7 @@ class EosDesigns(EosDesignsRootModel):
                             mlag_port_channel_id: int | UndefinedType | None = Undefined,
                             mlag_domain_id: str | UndefinedType | None = Undefined,
                             spanning_tree_mode: SpanningTreeMode | UndefinedType | None = Undefined,
+                            spanning_tree_settings_profile: str | UndefinedType | None = Undefined,
                             spanning_tree_priority: int | UndefinedType = Undefined,
                             spanning_tree_root_super: bool | UndefinedType = Undefined,
                             spanning_tree_mst_pvst_boundary: bool | UndefinedType | None = Undefined,
@@ -66327,10 +66635,10 @@ class EosDesigns(EosDesignsRootModel):
                                    generated when the OOB management interface is configured for DHCP and to accept the default route
                                    from DHCP.
                                 mgmt_gateway:
-                                   This key sets the management gateway for the device. It takes precedence over the global
-                                   `mgmt_gateway`.
-                                   This setting is ignored when the OOB management interface is configured for DHCP and
-                                   to accept the default route from DHCP.
+                                   This key sets the management gateway for the device. It takes precedence over
+                                   `mgmt_interface_settings.ipv4.gateway`.
+                                   This setting is ignored when the OOB management interface is
+                                   configured for DHCP and to accept the default route from DHCP.
                                 ipv6_mgmt_ip:
                                    Node management interface IPv6 address with prefix length or 'auto-config'.
                                    Set 'auto-config' to use
@@ -66341,10 +66649,11 @@ class EosDesigns(EosDesignsRootModel):
                                    In this case, AVD also configures the management interface
                                    to accept the default route and honor route preferences from Router Advertisements.
                                 ipv6_mgmt_gateway:
-                                   This key sets the ipv6 management gateway for the device. It takes precedence over the global
-                                   `ipv6_mgmt_gateway`.
-                                   This setting is ignored when the OOB management interface is configured for
-                                   IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
+                                   This key sets the ipv6 management gateway for the device. It takes precedence over
+                                   `mgmt_interface_settings.ipv6.gateway`.
+                                   This setting is ignored when the OOB management interface is
+                                   configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                                   Advertisements.
                                 mgmt_interface:
                                    Management Interface Name.
                                    Default -> platform_management_interface -> mgmt_interface ->
@@ -66697,6 +67006,11 @@ class EosDesigns(EosDesignsRootModel):
                                    999999 > for EOS >= 4.25.0F.
                                 mlag_domain_id: MLAG Domain ID. If not set the node group name (Set with "group" key) will be used.
                                 spanning_tree_mode: spanning_tree_mode
+                                spanning_tree_settings_profile:
+                                   Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                                   `spanning_tree_settings`.
+                                   Node type settings for spanning-tree mode, priority, and port-channel
+                                   port-ID range take precedence.
                                 spanning_tree_priority:
                                    Spanning-tree priority configured for the selected mode.
                                    For `rapid-pvst` the priority can also be
@@ -70956,6 +71270,7 @@ class EosDesigns(EosDesignsRootModel):
                             "mlag_port_channel_id": {"type": int},
                             "mlag_domain_id": {"type": str},
                             "spanning_tree_mode": {"type": str},
+                            "spanning_tree_settings_profile": {"type": str},
                             "spanning_tree_priority": {"type": int, "default": 32768},
                             "spanning_tree_root_super": {"type": bool, "default": False},
                             "spanning_tree_mst_pvst_boundary": {"type": bool},
@@ -71082,10 +71397,10 @@ class EosDesigns(EosDesignsRootModel):
                         """
                         mgmt_gateway: str | None
                         """
-                        This key sets the management gateway for the device. It takes precedence over the global
-                        `mgmt_gateway`.
-                        This setting is ignored when the OOB management interface is configured for DHCP and
-                        to accept the default route from DHCP.
+                        This key sets the management gateway for the device. It takes precedence over
+                        `mgmt_interface_settings.ipv4.gateway`.
+                        This setting is ignored when the OOB management interface is
+                        configured for DHCP and to accept the default route from DHCP.
                         """
                         ipv6_mgmt_ip: str | None
                         """
@@ -71100,10 +71415,11 @@ class EosDesigns(EosDesignsRootModel):
                         """
                         ipv6_mgmt_gateway: str | None
                         """
-                        This key sets the ipv6 management gateway for the device. It takes precedence over the global
-                        `ipv6_mgmt_gateway`.
-                        This setting is ignored when the OOB management interface is configured for
-                        IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
+                        This key sets the ipv6 management gateway for the device. It takes precedence over
+                        `mgmt_interface_settings.ipv6.gateway`.
+                        This setting is ignored when the OOB management interface is
+                        configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                        Advertisements.
                         """
                         mgmt_interface: str | None
                         """
@@ -71614,6 +71930,13 @@ class EosDesigns(EosDesignsRootModel):
                         mlag_domain_id: str | None
                         """MLAG Domain ID. If not set the node group name (Set with "group" key) will be used."""
                         spanning_tree_mode: SpanningTreeMode | None
+                        spanning_tree_settings_profile: str | None
+                        """
+                        Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                        `spanning_tree_settings`.
+                        Node type settings for spanning-tree mode, priority, and port-channel
+                        port-ID range take precedence.
+                        """
                         spanning_tree_priority: int
                         """
                         Spanning-tree priority configured for the selected mode.
@@ -72129,6 +72452,7 @@ class EosDesigns(EosDesignsRootModel):
                                 mlag_port_channel_id: int | UndefinedType | None = Undefined,
                                 mlag_domain_id: str | UndefinedType | None = Undefined,
                                 spanning_tree_mode: SpanningTreeMode | UndefinedType | None = Undefined,
+                                spanning_tree_settings_profile: str | UndefinedType | None = Undefined,
                                 spanning_tree_priority: int | UndefinedType = Undefined,
                                 spanning_tree_root_super: bool | UndefinedType = Undefined,
                                 spanning_tree_mst_pvst_boundary: bool | UndefinedType | None = Undefined,
@@ -72247,10 +72571,10 @@ class EosDesigns(EosDesignsRootModel):
                                        generated when the OOB management interface is configured for DHCP and to accept the default route
                                        from DHCP.
                                     mgmt_gateway:
-                                       This key sets the management gateway for the device. It takes precedence over the global
-                                       `mgmt_gateway`.
-                                       This setting is ignored when the OOB management interface is configured for DHCP and
-                                       to accept the default route from DHCP.
+                                       This key sets the management gateway for the device. It takes precedence over
+                                       `mgmt_interface_settings.ipv4.gateway`.
+                                       This setting is ignored when the OOB management interface is
+                                       configured for DHCP and to accept the default route from DHCP.
                                     ipv6_mgmt_ip:
                                        Node management interface IPv6 address with prefix length or 'auto-config'.
                                        Set 'auto-config' to use
@@ -72261,10 +72585,11 @@ class EosDesigns(EosDesignsRootModel):
                                        In this case, AVD also configures the management interface
                                        to accept the default route and honor route preferences from Router Advertisements.
                                     ipv6_mgmt_gateway:
-                                       This key sets the ipv6 management gateway for the device. It takes precedence over the global
-                                       `ipv6_mgmt_gateway`.
-                                       This setting is ignored when the OOB management interface is configured for
-                                       IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
+                                       This key sets the ipv6 management gateway for the device. It takes precedence over
+                                       `mgmt_interface_settings.ipv6.gateway`.
+                                       This setting is ignored when the OOB management interface is
+                                       configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                                       Advertisements.
                                     mgmt_interface:
                                        Management Interface Name.
                                        Default -> platform_management_interface -> mgmt_interface ->
@@ -72617,6 +72942,11 @@ class EosDesigns(EosDesignsRootModel):
                                        999999 > for EOS >= 4.25.0F.
                                     mlag_domain_id: MLAG Domain ID. If not set the node group name (Set with "group" key) will be used.
                                     spanning_tree_mode: spanning_tree_mode
+                                    spanning_tree_settings_profile:
+                                       Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                                       `spanning_tree_settings`.
+                                       Node type settings for spanning-tree mode, priority, and port-channel
+                                       port-ID range take precedence.
                                     spanning_tree_priority:
                                        Spanning-tree priority configured for the selected mode.
                                        For `rapid-pvst` the priority can also be
@@ -76792,6 +77122,7 @@ class EosDesigns(EosDesignsRootModel):
                         "mlag_port_channel_id": {"type": int},
                         "mlag_domain_id": {"type": str},
                         "spanning_tree_mode": {"type": str},
+                        "spanning_tree_settings_profile": {"type": str},
                         "spanning_tree_priority": {"type": int, "default": 32768},
                         "spanning_tree_root_super": {"type": bool, "default": False},
                         "spanning_tree_mst_pvst_boundary": {"type": bool},
@@ -76921,10 +77252,10 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     mgmt_gateway: str | None
                     """
-                    This key sets the management gateway for the device. It takes precedence over the global
-                    `mgmt_gateway`.
-                    This setting is ignored when the OOB management interface is configured for DHCP and
-                    to accept the default route from DHCP.
+                    This key sets the management gateway for the device. It takes precedence over
+                    `mgmt_interface_settings.ipv4.gateway`.
+                    This setting is ignored when the OOB management interface is
+                    configured for DHCP and to accept the default route from DHCP.
                     """
                     ipv6_mgmt_ip: str | None
                     """
@@ -76939,10 +77270,11 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     ipv6_mgmt_gateway: str | None
                     """
-                    This key sets the ipv6 management gateway for the device. It takes precedence over the global
-                    `ipv6_mgmt_gateway`.
-                    This setting is ignored when the OOB management interface is configured for
-                    IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
+                    This key sets the ipv6 management gateway for the device. It takes precedence over
+                    `mgmt_interface_settings.ipv6.gateway`.
+                    This setting is ignored when the OOB management interface is
+                    configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                    Advertisements.
                     """
                     mgmt_interface: str | None
                     """
@@ -77453,6 +77785,13 @@ class EosDesigns(EosDesignsRootModel):
                     mlag_domain_id: str | None
                     """MLAG Domain ID. If not set the node group name (Set with "group" key) will be used."""
                     spanning_tree_mode: SpanningTreeMode | None
+                    spanning_tree_settings_profile: str | None
+                    """
+                    Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                    `spanning_tree_settings`.
+                    Node type settings for spanning-tree mode, priority, and port-channel
+                    port-ID range take precedence.
+                    """
                     spanning_tree_priority: int
                     """
                     Spanning-tree priority configured for the selected mode.
@@ -77968,6 +78307,7 @@ class EosDesigns(EosDesignsRootModel):
                             mlag_port_channel_id: int | UndefinedType | None = Undefined,
                             mlag_domain_id: str | UndefinedType | None = Undefined,
                             spanning_tree_mode: SpanningTreeMode | UndefinedType | None = Undefined,
+                            spanning_tree_settings_profile: str | UndefinedType | None = Undefined,
                             spanning_tree_priority: int | UndefinedType = Undefined,
                             spanning_tree_root_super: bool | UndefinedType = Undefined,
                             spanning_tree_mst_pvst_boundary: bool | UndefinedType | None = Undefined,
@@ -78088,10 +78428,10 @@ class EosDesigns(EosDesignsRootModel):
                                    generated when the OOB management interface is configured for DHCP and to accept the default route
                                    from DHCP.
                                 mgmt_gateway:
-                                   This key sets the management gateway for the device. It takes precedence over the global
-                                   `mgmt_gateway`.
-                                   This setting is ignored when the OOB management interface is configured for DHCP and
-                                   to accept the default route from DHCP.
+                                   This key sets the management gateway for the device. It takes precedence over
+                                   `mgmt_interface_settings.ipv4.gateway`.
+                                   This setting is ignored when the OOB management interface is
+                                   configured for DHCP and to accept the default route from DHCP.
                                 ipv6_mgmt_ip:
                                    Node management interface IPv6 address with prefix length or 'auto-config'.
                                    Set 'auto-config' to use
@@ -78102,10 +78442,11 @@ class EosDesigns(EosDesignsRootModel):
                                    In this case, AVD also configures the management interface
                                    to accept the default route and honor route preferences from Router Advertisements.
                                 ipv6_mgmt_gateway:
-                                   This key sets the ipv6 management gateway for the device. It takes precedence over the global
-                                   `ipv6_mgmt_gateway`.
-                                   This setting is ignored when the OOB management interface is configured for
-                                   IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
+                                   This key sets the ipv6 management gateway for the device. It takes precedence over
+                                   `mgmt_interface_settings.ipv6.gateway`.
+                                   This setting is ignored when the OOB management interface is
+                                   configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                                   Advertisements.
                                 mgmt_interface:
                                    Management Interface Name.
                                    Default -> platform_management_interface -> mgmt_interface ->
@@ -78458,6 +78799,11 @@ class EosDesigns(EosDesignsRootModel):
                                    999999 > for EOS >= 4.25.0F.
                                 mlag_domain_id: MLAG Domain ID. If not set the node group name (Set with "group" key) will be used.
                                 spanning_tree_mode: spanning_tree_mode
+                                spanning_tree_settings_profile:
+                                   Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                                   `spanning_tree_settings`.
+                                   Node type settings for spanning-tree mode, priority, and port-channel
+                                   port-ID range take precedence.
                                 spanning_tree_priority:
                                    Spanning-tree priority configured for the selected mode.
                                    For `rapid-pvst` the priority can also be
@@ -82708,6 +83054,7 @@ class EosDesigns(EosDesignsRootModel):
                         "mlag_port_channel_id": {"type": int},
                         "mlag_domain_id": {"type": str},
                         "spanning_tree_mode": {"type": str},
+                        "spanning_tree_settings_profile": {"type": str},
                         "spanning_tree_priority": {"type": int, "default": 32768},
                         "spanning_tree_root_super": {"type": bool, "default": False},
                         "spanning_tree_mst_pvst_boundary": {"type": bool},
@@ -82834,10 +83181,10 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     mgmt_gateway: str | None
                     """
-                    This key sets the management gateway for the device. It takes precedence over the global
-                    `mgmt_gateway`.
-                    This setting is ignored when the OOB management interface is configured for DHCP and
-                    to accept the default route from DHCP.
+                    This key sets the management gateway for the device. It takes precedence over
+                    `mgmt_interface_settings.ipv4.gateway`.
+                    This setting is ignored when the OOB management interface is
+                    configured for DHCP and to accept the default route from DHCP.
                     """
                     ipv6_mgmt_ip: str | None
                     """
@@ -82852,10 +83199,11 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     ipv6_mgmt_gateway: str | None
                     """
-                    This key sets the ipv6 management gateway for the device. It takes precedence over the global
-                    `ipv6_mgmt_gateway`.
-                    This setting is ignored when the OOB management interface is configured for
-                    IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
+                    This key sets the ipv6 management gateway for the device. It takes precedence over
+                    `mgmt_interface_settings.ipv6.gateway`.
+                    This setting is ignored when the OOB management interface is
+                    configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                    Advertisements.
                     """
                     mgmt_interface: str | None
                     """
@@ -83366,6 +83714,13 @@ class EosDesigns(EosDesignsRootModel):
                     mlag_domain_id: str | None
                     """MLAG Domain ID. If not set the node group name (Set with "group" key) will be used."""
                     spanning_tree_mode: SpanningTreeMode | None
+                    spanning_tree_settings_profile: str | None
+                    """
+                    Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                    `spanning_tree_settings`.
+                    Node type settings for spanning-tree mode, priority, and port-channel
+                    port-ID range take precedence.
+                    """
                     spanning_tree_priority: int
                     """
                     Spanning-tree priority configured for the selected mode.
@@ -83881,6 +84236,7 @@ class EosDesigns(EosDesignsRootModel):
                             mlag_port_channel_id: int | UndefinedType | None = Undefined,
                             mlag_domain_id: str | UndefinedType | None = Undefined,
                             spanning_tree_mode: SpanningTreeMode | UndefinedType | None = Undefined,
+                            spanning_tree_settings_profile: str | UndefinedType | None = Undefined,
                             spanning_tree_priority: int | UndefinedType = Undefined,
                             spanning_tree_root_super: bool | UndefinedType = Undefined,
                             spanning_tree_mst_pvst_boundary: bool | UndefinedType | None = Undefined,
@@ -83999,10 +84355,10 @@ class EosDesigns(EosDesignsRootModel):
                                    generated when the OOB management interface is configured for DHCP and to accept the default route
                                    from DHCP.
                                 mgmt_gateway:
-                                   This key sets the management gateway for the device. It takes precedence over the global
-                                   `mgmt_gateway`.
-                                   This setting is ignored when the OOB management interface is configured for DHCP and
-                                   to accept the default route from DHCP.
+                                   This key sets the management gateway for the device. It takes precedence over
+                                   `mgmt_interface_settings.ipv4.gateway`.
+                                   This setting is ignored when the OOB management interface is
+                                   configured for DHCP and to accept the default route from DHCP.
                                 ipv6_mgmt_ip:
                                    Node management interface IPv6 address with prefix length or 'auto-config'.
                                    Set 'auto-config' to use
@@ -84013,10 +84369,11 @@ class EosDesigns(EosDesignsRootModel):
                                    In this case, AVD also configures the management interface
                                    to accept the default route and honor route preferences from Router Advertisements.
                                 ipv6_mgmt_gateway:
-                                   This key sets the ipv6 management gateway for the device. It takes precedence over the global
-                                   `ipv6_mgmt_gateway`.
-                                   This setting is ignored when the OOB management interface is configured for
-                                   IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
+                                   This key sets the ipv6 management gateway for the device. It takes precedence over
+                                   `mgmt_interface_settings.ipv6.gateway`.
+                                   This setting is ignored when the OOB management interface is
+                                   configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                                   Advertisements.
                                 mgmt_interface:
                                    Management Interface Name.
                                    Default -> platform_management_interface -> mgmt_interface ->
@@ -84369,6 +84726,11 @@ class EosDesigns(EosDesignsRootModel):
                                    999999 > for EOS >= 4.25.0F.
                                 mlag_domain_id: MLAG Domain ID. If not set the node group name (Set with "group" key) will be used.
                                 spanning_tree_mode: spanning_tree_mode
+                                spanning_tree_settings_profile:
+                                   Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                                   `spanning_tree_settings`.
+                                   Node type settings for spanning-tree mode, priority, and port-channel
+                                   port-ID range take precedence.
                                 spanning_tree_priority:
                                    Spanning-tree priority configured for the selected mode.
                                    For `rapid-pvst` the priority can also be
@@ -105157,6 +105519,7 @@ class EosDesigns(EosDesignsRootModel):
                         "mlag_port_channel_id": {"type": int},
                         "mlag_domain_id": {"type": str},
                         "spanning_tree_mode": {"type": str},
+                        "spanning_tree_settings_profile": {"type": str},
                         "spanning_tree_priority": {"type": int, "default": 32768},
                         "spanning_tree_root_super": {"type": bool, "default": False},
                         "spanning_tree_mst_pvst_boundary": {"type": bool},
@@ -105273,10 +105636,10 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     mgmt_gateway: str | None
                     """
-                    This key sets the management gateway for the device. It takes precedence over the global
-                    `mgmt_gateway`.
-                    This setting is ignored when the OOB management interface is configured for DHCP and
-                    to accept the default route from DHCP.
+                    This key sets the management gateway for the device. It takes precedence over
+                    `mgmt_interface_settings.ipv4.gateway`.
+                    This setting is ignored when the OOB management interface is
+                    configured for DHCP and to accept the default route from DHCP.
                     """
                     ipv6_mgmt_ip: str | None
                     """
@@ -105291,10 +105654,11 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     ipv6_mgmt_gateway: str | None
                     """
-                    This key sets the ipv6 management gateway for the device. It takes precedence over the global
-                    `ipv6_mgmt_gateway`.
-                    This setting is ignored when the OOB management interface is configured for
-                    IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
+                    This key sets the ipv6 management gateway for the device. It takes precedence over
+                    `mgmt_interface_settings.ipv6.gateway`.
+                    This setting is ignored when the OOB management interface is
+                    configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                    Advertisements.
                     """
                     mgmt_interface: str | None
                     """
@@ -105805,6 +106169,13 @@ class EosDesigns(EosDesignsRootModel):
                     mlag_domain_id: str | None
                     """MLAG Domain ID. If not set the node group name (Set with "group" key) will be used."""
                     spanning_tree_mode: SpanningTreeMode | None
+                    spanning_tree_settings_profile: str | None
+                    """
+                    Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                    `spanning_tree_settings`.
+                    Node type settings for spanning-tree mode, priority, and port-channel
+                    port-ID range take precedence.
+                    """
                     spanning_tree_priority: int
                     """
                     Spanning-tree priority configured for the selected mode.
@@ -106318,6 +106689,7 @@ class EosDesigns(EosDesignsRootModel):
                             mlag_port_channel_id: int | UndefinedType | None = Undefined,
                             mlag_domain_id: str | UndefinedType | None = Undefined,
                             spanning_tree_mode: SpanningTreeMode | UndefinedType | None = Undefined,
+                            spanning_tree_settings_profile: str | UndefinedType | None = Undefined,
                             spanning_tree_priority: int | UndefinedType = Undefined,
                             spanning_tree_root_super: bool | UndefinedType = Undefined,
                             spanning_tree_mst_pvst_boundary: bool | UndefinedType | None = Undefined,
@@ -106429,10 +106801,10 @@ class EosDesigns(EosDesignsRootModel):
                                    generated when the OOB management interface is configured for DHCP and to accept the default route
                                    from DHCP.
                                 mgmt_gateway:
-                                   This key sets the management gateway for the device. It takes precedence over the global
-                                   `mgmt_gateway`.
-                                   This setting is ignored when the OOB management interface is configured for DHCP and
-                                   to accept the default route from DHCP.
+                                   This key sets the management gateway for the device. It takes precedence over
+                                   `mgmt_interface_settings.ipv4.gateway`.
+                                   This setting is ignored when the OOB management interface is
+                                   configured for DHCP and to accept the default route from DHCP.
                                 ipv6_mgmt_ip:
                                    Node management interface IPv6 address with prefix length or 'auto-config'.
                                    Set 'auto-config' to use
@@ -106443,10 +106815,11 @@ class EosDesigns(EosDesignsRootModel):
                                    In this case, AVD also configures the management interface
                                    to accept the default route and honor route preferences from Router Advertisements.
                                 ipv6_mgmt_gateway:
-                                   This key sets the ipv6 management gateway for the device. It takes precedence over the global
-                                   `ipv6_mgmt_gateway`.
-                                   This setting is ignored when the OOB management interface is configured for
-                                   IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
+                                   This key sets the ipv6 management gateway for the device. It takes precedence over
+                                   `mgmt_interface_settings.ipv6.gateway`.
+                                   This setting is ignored when the OOB management interface is
+                                   configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                                   Advertisements.
                                 mgmt_interface:
                                    Management Interface Name.
                                    Default -> platform_management_interface -> mgmt_interface ->
@@ -106799,6 +107172,11 @@ class EosDesigns(EosDesignsRootModel):
                                    999999 > for EOS >= 4.25.0F.
                                 mlag_domain_id: MLAG Domain ID. If not set the node group name (Set with "group" key) will be used.
                                 spanning_tree_mode: spanning_tree_mode
+                                spanning_tree_settings_profile:
+                                   Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                                   `spanning_tree_settings`.
+                                   Node type settings for spanning-tree mode, priority, and port-channel
+                                   port-ID range take precedence.
                                 spanning_tree_priority:
                                    Spanning-tree priority configured for the selected mode.
                                    For `rapid-pvst` the priority can also be
@@ -111058,6 +111436,7 @@ class EosDesigns(EosDesignsRootModel):
                             "mlag_port_channel_id": {"type": int},
                             "mlag_domain_id": {"type": str},
                             "spanning_tree_mode": {"type": str},
+                            "spanning_tree_settings_profile": {"type": str},
                             "spanning_tree_priority": {"type": int, "default": 32768},
                             "spanning_tree_root_super": {"type": bool, "default": False},
                             "spanning_tree_mst_pvst_boundary": {"type": bool},
@@ -111184,10 +111563,10 @@ class EosDesigns(EosDesignsRootModel):
                         """
                         mgmt_gateway: str | None
                         """
-                        This key sets the management gateway for the device. It takes precedence over the global
-                        `mgmt_gateway`.
-                        This setting is ignored when the OOB management interface is configured for DHCP and
-                        to accept the default route from DHCP.
+                        This key sets the management gateway for the device. It takes precedence over
+                        `mgmt_interface_settings.ipv4.gateway`.
+                        This setting is ignored when the OOB management interface is
+                        configured for DHCP and to accept the default route from DHCP.
                         """
                         ipv6_mgmt_ip: str | None
                         """
@@ -111202,10 +111581,11 @@ class EosDesigns(EosDesignsRootModel):
                         """
                         ipv6_mgmt_gateway: str | None
                         """
-                        This key sets the ipv6 management gateway for the device. It takes precedence over the global
-                        `ipv6_mgmt_gateway`.
-                        This setting is ignored when the OOB management interface is configured for
-                        IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
+                        This key sets the ipv6 management gateway for the device. It takes precedence over
+                        `mgmt_interface_settings.ipv6.gateway`.
+                        This setting is ignored when the OOB management interface is
+                        configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                        Advertisements.
                         """
                         mgmt_interface: str | None
                         """
@@ -111716,6 +112096,13 @@ class EosDesigns(EosDesignsRootModel):
                         mlag_domain_id: str | None
                         """MLAG Domain ID. If not set the node group name (Set with "group" key) will be used."""
                         spanning_tree_mode: SpanningTreeMode | None
+                        spanning_tree_settings_profile: str | None
+                        """
+                        Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                        `spanning_tree_settings`.
+                        Node type settings for spanning-tree mode, priority, and port-channel
+                        port-ID range take precedence.
+                        """
                         spanning_tree_priority: int
                         """
                         Spanning-tree priority configured for the selected mode.
@@ -112231,6 +112618,7 @@ class EosDesigns(EosDesignsRootModel):
                                 mlag_port_channel_id: int | UndefinedType | None = Undefined,
                                 mlag_domain_id: str | UndefinedType | None = Undefined,
                                 spanning_tree_mode: SpanningTreeMode | UndefinedType | None = Undefined,
+                                spanning_tree_settings_profile: str | UndefinedType | None = Undefined,
                                 spanning_tree_priority: int | UndefinedType = Undefined,
                                 spanning_tree_root_super: bool | UndefinedType = Undefined,
                                 spanning_tree_mst_pvst_boundary: bool | UndefinedType | None = Undefined,
@@ -112349,10 +112737,10 @@ class EosDesigns(EosDesignsRootModel):
                                        generated when the OOB management interface is configured for DHCP and to accept the default route
                                        from DHCP.
                                     mgmt_gateway:
-                                       This key sets the management gateway for the device. It takes precedence over the global
-                                       `mgmt_gateway`.
-                                       This setting is ignored when the OOB management interface is configured for DHCP and
-                                       to accept the default route from DHCP.
+                                       This key sets the management gateway for the device. It takes precedence over
+                                       `mgmt_interface_settings.ipv4.gateway`.
+                                       This setting is ignored when the OOB management interface is
+                                       configured for DHCP and to accept the default route from DHCP.
                                     ipv6_mgmt_ip:
                                        Node management interface IPv6 address with prefix length or 'auto-config'.
                                        Set 'auto-config' to use
@@ -112363,10 +112751,11 @@ class EosDesigns(EosDesignsRootModel):
                                        In this case, AVD also configures the management interface
                                        to accept the default route and honor route preferences from Router Advertisements.
                                     ipv6_mgmt_gateway:
-                                       This key sets the ipv6 management gateway for the device. It takes precedence over the global
-                                       `ipv6_mgmt_gateway`.
-                                       This setting is ignored when the OOB management interface is configured for
-                                       IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
+                                       This key sets the ipv6 management gateway for the device. It takes precedence over
+                                       `mgmt_interface_settings.ipv6.gateway`.
+                                       This setting is ignored when the OOB management interface is
+                                       configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                                       Advertisements.
                                     mgmt_interface:
                                        Management Interface Name.
                                        Default -> platform_management_interface -> mgmt_interface ->
@@ -112719,6 +113108,11 @@ class EosDesigns(EosDesignsRootModel):
                                        999999 > for EOS >= 4.25.0F.
                                     mlag_domain_id: MLAG Domain ID. If not set the node group name (Set with "group" key) will be used.
                                     spanning_tree_mode: spanning_tree_mode
+                                    spanning_tree_settings_profile:
+                                       Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                                       `spanning_tree_settings`.
+                                       Node type settings for spanning-tree mode, priority, and port-channel
+                                       port-ID range take precedence.
                                     spanning_tree_priority:
                                        Spanning-tree priority configured for the selected mode.
                                        For `rapid-pvst` the priority can also be
@@ -116894,6 +117288,7 @@ class EosDesigns(EosDesignsRootModel):
                         "mlag_port_channel_id": {"type": int},
                         "mlag_domain_id": {"type": str},
                         "spanning_tree_mode": {"type": str},
+                        "spanning_tree_settings_profile": {"type": str},
                         "spanning_tree_priority": {"type": int, "default": 32768},
                         "spanning_tree_root_super": {"type": bool, "default": False},
                         "spanning_tree_mst_pvst_boundary": {"type": bool},
@@ -117023,10 +117418,10 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     mgmt_gateway: str | None
                     """
-                    This key sets the management gateway for the device. It takes precedence over the global
-                    `mgmt_gateway`.
-                    This setting is ignored when the OOB management interface is configured for DHCP and
-                    to accept the default route from DHCP.
+                    This key sets the management gateway for the device. It takes precedence over
+                    `mgmt_interface_settings.ipv4.gateway`.
+                    This setting is ignored when the OOB management interface is
+                    configured for DHCP and to accept the default route from DHCP.
                     """
                     ipv6_mgmt_ip: str | None
                     """
@@ -117041,10 +117436,11 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     ipv6_mgmt_gateway: str | None
                     """
-                    This key sets the ipv6 management gateway for the device. It takes precedence over the global
-                    `ipv6_mgmt_gateway`.
-                    This setting is ignored when the OOB management interface is configured for
-                    IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
+                    This key sets the ipv6 management gateway for the device. It takes precedence over
+                    `mgmt_interface_settings.ipv6.gateway`.
+                    This setting is ignored when the OOB management interface is
+                    configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                    Advertisements.
                     """
                     mgmt_interface: str | None
                     """
@@ -117555,6 +117951,13 @@ class EosDesigns(EosDesignsRootModel):
                     mlag_domain_id: str | None
                     """MLAG Domain ID. If not set the node group name (Set with "group" key) will be used."""
                     spanning_tree_mode: SpanningTreeMode | None
+                    spanning_tree_settings_profile: str | None
+                    """
+                    Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                    `spanning_tree_settings`.
+                    Node type settings for spanning-tree mode, priority, and port-channel
+                    port-ID range take precedence.
+                    """
                     spanning_tree_priority: int
                     """
                     Spanning-tree priority configured for the selected mode.
@@ -118070,6 +118473,7 @@ class EosDesigns(EosDesignsRootModel):
                             mlag_port_channel_id: int | UndefinedType | None = Undefined,
                             mlag_domain_id: str | UndefinedType | None = Undefined,
                             spanning_tree_mode: SpanningTreeMode | UndefinedType | None = Undefined,
+                            spanning_tree_settings_profile: str | UndefinedType | None = Undefined,
                             spanning_tree_priority: int | UndefinedType = Undefined,
                             spanning_tree_root_super: bool | UndefinedType = Undefined,
                             spanning_tree_mst_pvst_boundary: bool | UndefinedType | None = Undefined,
@@ -118190,10 +118594,10 @@ class EosDesigns(EosDesignsRootModel):
                                    generated when the OOB management interface is configured for DHCP and to accept the default route
                                    from DHCP.
                                 mgmt_gateway:
-                                   This key sets the management gateway for the device. It takes precedence over the global
-                                   `mgmt_gateway`.
-                                   This setting is ignored when the OOB management interface is configured for DHCP and
-                                   to accept the default route from DHCP.
+                                   This key sets the management gateway for the device. It takes precedence over
+                                   `mgmt_interface_settings.ipv4.gateway`.
+                                   This setting is ignored when the OOB management interface is
+                                   configured for DHCP and to accept the default route from DHCP.
                                 ipv6_mgmt_ip:
                                    Node management interface IPv6 address with prefix length or 'auto-config'.
                                    Set 'auto-config' to use
@@ -118204,10 +118608,11 @@ class EosDesigns(EosDesignsRootModel):
                                    In this case, AVD also configures the management interface
                                    to accept the default route and honor route preferences from Router Advertisements.
                                 ipv6_mgmt_gateway:
-                                   This key sets the ipv6 management gateway for the device. It takes precedence over the global
-                                   `ipv6_mgmt_gateway`.
-                                   This setting is ignored when the OOB management interface is configured for
-                                   IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
+                                   This key sets the ipv6 management gateway for the device. It takes precedence over
+                                   `mgmt_interface_settings.ipv6.gateway`.
+                                   This setting is ignored when the OOB management interface is
+                                   configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                                   Advertisements.
                                 mgmt_interface:
                                    Management Interface Name.
                                    Default -> platform_management_interface -> mgmt_interface ->
@@ -118560,6 +118965,11 @@ class EosDesigns(EosDesignsRootModel):
                                    999999 > for EOS >= 4.25.0F.
                                 mlag_domain_id: MLAG Domain ID. If not set the node group name (Set with "group" key) will be used.
                                 spanning_tree_mode: spanning_tree_mode
+                                spanning_tree_settings_profile:
+                                   Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                                   `spanning_tree_settings`.
+                                   Node type settings for spanning-tree mode, priority, and port-channel
+                                   port-ID range take precedence.
                                 spanning_tree_priority:
                                    Spanning-tree priority configured for the selected mode.
                                    For `rapid-pvst` the priority can also be
@@ -122810,6 +123220,7 @@ class EosDesigns(EosDesignsRootModel):
                         "mlag_port_channel_id": {"type": int},
                         "mlag_domain_id": {"type": str},
                         "spanning_tree_mode": {"type": str},
+                        "spanning_tree_settings_profile": {"type": str},
                         "spanning_tree_priority": {"type": int, "default": 32768},
                         "spanning_tree_root_super": {"type": bool, "default": False},
                         "spanning_tree_mst_pvst_boundary": {"type": bool},
@@ -122936,10 +123347,10 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     mgmt_gateway: str | None
                     """
-                    This key sets the management gateway for the device. It takes precedence over the global
-                    `mgmt_gateway`.
-                    This setting is ignored when the OOB management interface is configured for DHCP and
-                    to accept the default route from DHCP.
+                    This key sets the management gateway for the device. It takes precedence over
+                    `mgmt_interface_settings.ipv4.gateway`.
+                    This setting is ignored when the OOB management interface is
+                    configured for DHCP and to accept the default route from DHCP.
                     """
                     ipv6_mgmt_ip: str | None
                     """
@@ -122954,10 +123365,11 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     ipv6_mgmt_gateway: str | None
                     """
-                    This key sets the ipv6 management gateway for the device. It takes precedence over the global
-                    `ipv6_mgmt_gateway`.
-                    This setting is ignored when the OOB management interface is configured for
-                    IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
+                    This key sets the ipv6 management gateway for the device. It takes precedence over
+                    `mgmt_interface_settings.ipv6.gateway`.
+                    This setting is ignored when the OOB management interface is
+                    configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                    Advertisements.
                     """
                     mgmt_interface: str | None
                     """
@@ -123468,6 +123880,13 @@ class EosDesigns(EosDesignsRootModel):
                     mlag_domain_id: str | None
                     """MLAG Domain ID. If not set the node group name (Set with "group" key) will be used."""
                     spanning_tree_mode: SpanningTreeMode | None
+                    spanning_tree_settings_profile: str | None
+                    """
+                    Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                    `spanning_tree_settings`.
+                    Node type settings for spanning-tree mode, priority, and port-channel
+                    port-ID range take precedence.
+                    """
                     spanning_tree_priority: int
                     """
                     Spanning-tree priority configured for the selected mode.
@@ -123983,6 +124402,7 @@ class EosDesigns(EosDesignsRootModel):
                             mlag_port_channel_id: int | UndefinedType | None = Undefined,
                             mlag_domain_id: str | UndefinedType | None = Undefined,
                             spanning_tree_mode: SpanningTreeMode | UndefinedType | None = Undefined,
+                            spanning_tree_settings_profile: str | UndefinedType | None = Undefined,
                             spanning_tree_priority: int | UndefinedType = Undefined,
                             spanning_tree_root_super: bool | UndefinedType = Undefined,
                             spanning_tree_mst_pvst_boundary: bool | UndefinedType | None = Undefined,
@@ -124101,10 +124521,10 @@ class EosDesigns(EosDesignsRootModel):
                                    generated when the OOB management interface is configured for DHCP and to accept the default route
                                    from DHCP.
                                 mgmt_gateway:
-                                   This key sets the management gateway for the device. It takes precedence over the global
-                                   `mgmt_gateway`.
-                                   This setting is ignored when the OOB management interface is configured for DHCP and
-                                   to accept the default route from DHCP.
+                                   This key sets the management gateway for the device. It takes precedence over
+                                   `mgmt_interface_settings.ipv4.gateway`.
+                                   This setting is ignored when the OOB management interface is
+                                   configured for DHCP and to accept the default route from DHCP.
                                 ipv6_mgmt_ip:
                                    Node management interface IPv6 address with prefix length or 'auto-config'.
                                    Set 'auto-config' to use
@@ -124115,10 +124535,11 @@ class EosDesigns(EosDesignsRootModel):
                                    In this case, AVD also configures the management interface
                                    to accept the default route and honor route preferences from Router Advertisements.
                                 ipv6_mgmt_gateway:
-                                   This key sets the ipv6 management gateway for the device. It takes precedence over the global
-                                   `ipv6_mgmt_gateway`.
-                                   This setting is ignored when the OOB management interface is configured for
-                                   IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
+                                   This key sets the ipv6 management gateway for the device. It takes precedence over
+                                   `mgmt_interface_settings.ipv6.gateway`.
+                                   This setting is ignored when the OOB management interface is
+                                   configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router
+                                   Advertisements.
                                 mgmt_interface:
                                    Management Interface Name.
                                    Default -> platform_management_interface -> mgmt_interface ->
@@ -124471,6 +124892,11 @@ class EosDesigns(EosDesignsRootModel):
                                    999999 > for EOS >= 4.25.0F.
                                 mlag_domain_id: MLAG Domain ID. If not set the node group name (Set with "group" key) will be used.
                                 spanning_tree_mode: spanning_tree_mode
+                                spanning_tree_settings_profile:
+                                   Name of the profile under `spanning_tree_settings_profiles` to apply over global
+                                   `spanning_tree_settings`.
+                                   Node type settings for spanning-tree mode, priority, and port-channel
+                                   port-ID range take precedence.
                                 spanning_tree_priority:
                                    Spanning-tree priority configured for the selected mode.
                                    For `rapid-pvst` the priority can also be
@@ -126166,6 +126592,7 @@ class EosDesigns(EosDesignsRootModel):
         "snmp_settings": {"type": SnmpSettings},
         "source_interfaces": {"type": SourceInterfaces},
         "spanning_tree_settings": {"type": SpanningTreeSettings},
+        "spanning_tree_settings_profiles": {"type": SpanningTreeSettingsProfiles},
         "ssh_settings": {"type": SshSettings},
         "svi_profiles": {"type": SviProfiles},
         "system_mac_address": {"type": str},
@@ -128153,6 +128580,16 @@ class EosDesigns(EosDesignsRootModel):
     """
     spanning_tree_settings: SpanningTreeSettings
     """Subclass of AvdModel."""
+    spanning_tree_settings_profiles: SpanningTreeSettingsProfiles
+    """
+    List of spanning-tree settings profiles that can be applied to devices using
+    `spanning_tree_settings_profile` under node type settings.
+    Profiles inherit from global
+    `spanning_tree_settings` and can override settings inherited from a `parent_profile`.
+
+    Subclass of
+    AvdIndexedList with `SpanningTreeSettingsProfilesItem` items. Primary key is `profile` (`str`).
+    """
     ssh_settings: SshSettings
     """Subclass of AvdModel."""
     svi_profiles: SviProfiles
@@ -128784,6 +129221,7 @@ class EosDesigns(EosDesignsRootModel):
             snmp_settings: SnmpSettings | UndefinedType = Undefined,
             source_interfaces: SourceInterfaces | UndefinedType = Undefined,
             spanning_tree_settings: SpanningTreeSettings | UndefinedType = Undefined,
+            spanning_tree_settings_profiles: SpanningTreeSettingsProfiles | UndefinedType = Undefined,
             ssh_settings: SshSettings | UndefinedType = Undefined,
             svi_profiles: SviProfiles | UndefinedType = Undefined,
             system_mac_address: str | UndefinedType | None = Undefined,
@@ -130289,6 +130727,14 @@ class EosDesigns(EosDesignsRootModel):
                    Errors will also be raised if an interface is not found for a device.
                    Subclass of AvdModel.
                 spanning_tree_settings: Subclass of AvdModel.
+                spanning_tree_settings_profiles:
+                   List of spanning-tree settings profiles that can be applied to devices using
+                   `spanning_tree_settings_profile` under node type settings.
+                   Profiles inherit from global
+                   `spanning_tree_settings` and can override settings inherited from a `parent_profile`.
+
+                   Subclass of
+                   AvdIndexedList with `SpanningTreeSettingsProfilesItem` items. Primary key is `profile` (`str`).
                 ssh_settings: Subclass of AvdModel.
                 svi_profiles:
                    Profiles to share common settings for SVIs under `<network_services_key>.[].vrfs.svis`.

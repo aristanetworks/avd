@@ -243,19 +243,19 @@ spanning_tree:
 standard_access_lists:
 - name: RP_ACL_2
   entries:
-  - sequence: 10
+  - source: 239.255.2.0/24
+    sequence: 10
     action: permit
-    source: 239.255.2.0/24
 - name: RP_ACL_4
   entries:
-  - sequence: 10
+  - source: 239.255.4.0/24
+    sequence: 10
     action: permit
-    source: 239.255.4.0/24
 - name: RP_ACL_5
   entries:
-  - sequence: 10
+  - source: 239.255.5.0/24
+    sequence: 10
     action: permit
-    source: 239.255.5.0/24
 static_routes:
 - vrf: MGMT
   prefix: 0.0.0.0/0

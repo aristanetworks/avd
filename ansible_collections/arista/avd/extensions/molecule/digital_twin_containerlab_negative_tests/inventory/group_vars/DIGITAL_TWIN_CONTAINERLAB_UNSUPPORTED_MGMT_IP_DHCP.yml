@@ -11,8 +11,6 @@ eos_designs_documentation:
 
 digital_twin:
   environment: containerlab
-  # TODO: remove `fabric` once #5649 is ready
-  fabric: {}
 
 type: spine
 
@@ -25,7 +23,3 @@ spine:
     - name: containerlab-dhcp-mgmt
       id: 1
       mgmt_ip: dhcp
-
-expected_error_message: >-
-  Containerlab Digital Twin is unsupported for nodes without a static management IPv4 address.
-  Found unsupported management IPv4 address settings: containerlab-dhcp-mgmt.

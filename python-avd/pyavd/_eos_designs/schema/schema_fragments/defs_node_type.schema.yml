@@ -85,7 +85,7 @@ $defs:
               table: node-type-common-configuration
             type: str
             description: |-
-              This key sets the management gateway for the device. It takes precedence over the global `mgmt_gateway`.
+              This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.
               This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
           ipv6_mgmt_ip:
             documentation_options:
@@ -102,7 +102,7 @@ $defs:
               table: node-type-common-configuration
             type: str
             description: |-
-              This key sets the ipv6 management gateway for the device. It takes precedence over the global `ipv6_mgmt_gateway`.
+              This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.
               This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
           mgmt_interface:
             documentation_options:
@@ -1049,6 +1049,14 @@ $defs:
               - rstp
               - rapid-pvst
               - none
+          spanning_tree_settings_profile:
+            documentation_options:
+              table: node-type-l2-mlag-configuration
+            type: str
+            min_length: 1
+            description: |-
+              Name of the profile under `spanning_tree_settings_profiles` to apply over global `spanning_tree_settings`.
+              Node type settings for spanning-tree mode, priority, and port-channel port-ID range take precedence.
           spanning_tree_priority:
             documentation_options:
               table: node-type-l2-mlag-configuration
@@ -1866,6 +1874,7 @@ $defs:
           keys:
             name:
               type: str
+              min_length: 1
               description: The Node Name is used as "hostname".
             downlink_pools:
               documentation_options:

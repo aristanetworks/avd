@@ -109,7 +109,7 @@ repos:
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     # Ruff version.
-    rev: 9026c9127e153371d7a78dfcb0c45ae2046a3d10  # frozen: v0.17.6
+    rev: 38633d9dcfcefeec97cfd6ca7d3466f08dd696d4  # frozen: v0.17.7
     hooks:
       # Run the linter.
       - id: ruff-check
@@ -142,11 +142,11 @@ repos:
           - 'pytest-codspeed>=5.0.4'
           - 'pyyaml>=6.0.4'
           - 'referencing>=0.37.0'
-          - 'ruff==0.17.6'
+          - 'ruff==0.17.7'
           - 'setuptools>=82.0.1'
 
   - repo: https://github.com/pycqa/pylint
-    rev: 66f15584d893078464e0d8ceab88db0a8117e8ec  # frozen: v4.1.5
+    rev: 70b41b7a88ca64fd6d82b2617f469e19865c8fab  # frozen: v4.2.0
     hooks:
       - id: pylint # Use pylintrc file in repository
         name: Check for Linting errors on Python files outside the Ansible collection.
@@ -312,7 +312,7 @@ repos:
           - PyYAML>=6.0.4
           - pyavd-utils-gen==0.0.15
           - referencing>=0.37.0
-          - ruff==0.17.6
+          - ruff==0.17.7
 
       - id: check-schema-tables-in-docs
         name: Check for schema tables in documentation.

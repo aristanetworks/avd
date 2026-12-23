@@ -20,8 +20,9 @@ ipv4_acls:
         destination: any
 
 mgmt_interface_settings:
+  ipv4:
+    gateway: 10.10.10.1
   vrf: MGMT
-mgmt_gateway: 10.10.10.1
 
 snmp_settings:
   vrfs:

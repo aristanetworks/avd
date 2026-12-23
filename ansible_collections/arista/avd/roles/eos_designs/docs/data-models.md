@@ -148,31 +148,28 @@ IDs will be automatically assigned according to the configured algorithm.
 
 #### Details on `pool_manager` for Node IDs
 
-When using `pool_manager` for node IDs the pools are dynamically built and matched on the following device variables:
+When using `pool_manager`, each device is assigned to the pool named by `fabric_numbering_node_id_pool`.
+By default, the pool name combines the following device variables:
 
 - `fabric_name`
 - `dc_name`
 - `pod_name`
 - `type`
-- `rack`
 
-Each pool will assign the first available ID starting from 1. Any statically set ID under node settings will be reserved in the pool if possible, otherwise an error will be raised.
+The template can be customized, including adding `rack`, to control which devices share a pool.
 
-It is important to make sure the *combination* of the variables above is unique for each intended pool of devices.
+Within each pool, new automatic assignments use the lowest available ID, starting from 1.
+Existing assignments are retained for devices that remain in the same pool unless their configured ID is changed.
+Explicit IDs under node settings are reserved before new automatic IDs are assigned.
+Conflicts with another device's retained or explicitly requested ID raise an error.
 
 !!! warning
-    This means changing any of these fields may renumber the node IDs and, in turn, lead to the renumbering of IP addresses, etc.
+    Changing the pool name or a variable used by its template can move a device to a different pool and change its node ID
+    and derived IP addresses.
 
-Stale entries will be reclaimed from each pool automatically after every run.
-A stale entry is an entry that was not accessed during the run.
+Assignments for devices no longer in the fabric are automatically reclaimed and can be reused by new devices during the same run.
 
-!!! note
-    Since stale entries are only reclaimed *after* every run, it is not possible to reuse an ID when removing and adding a new device
-    as part of the same execution of AVD.
-
-    To reuse a freed ID, first remove the old device and run AVD. Then add the new device and rerun AVD.
-
-The pool manager stores data in a YAML file per fabric. The default path is `<root_dir>/intended/data/<fabric_name>-ids.yml`
+The pool manager stores data in a YAML file per fabric. The default path is `<root_dir>/intended/data/<fabric_name>-ids.yml`.
 
 !!! tip
     It is possible to override the automatic assignments by editing the data files manually.
@@ -1348,6 +1345,15 @@ schemas/avd_design/docs/tables/dot1x-settings.md
 schemas/avd_design/docs/tables/spanning-tree-settings.md
 --8<--
 
+### Spanning tree settings profiles
+
+Use `spanning_tree_settings_profile` in node type settings to select a profile. Profiles inherit global `spanning_tree_settings` and can inherit from a named parent profile.
+Existing node type overrides for mode, priority, and port-channel port-ID range take precedence over the resolved profile.
+
+--8<--
+schemas/avd_design/docs/tables/spanning-tree-settings-profiles.md
+--8<--
+
 ## Monitoring
 
 ### Event monitor
@@ -2270,7 +2276,6 @@ To enable it, set `digital_twin.environment: containerlab` and run the same Digi
     avd_digital_twin_mode: true
     digital_twin:
       environment: containerlab
-      fabric: {}
   tasks:
     - name: Generate AVD Structured Configurations and Fabric Documentation
       ansible.builtin.import_role:
@@ -2280,8 +2285,6 @@ To enable it, set `digital_twin.environment: containerlab` and run the same Digi
       ansible.builtin.import_role:
         name: arista.avd.eos_cli_config_gen
 ```
-
-For Containerlab, `digital_twin.fabric` is still required for schema validation, even if it is left empty as `fabric: {}`. This is a temporary limitation and it will be removed once the shared Digital Twin schema is updated.
 
 Limitations of the current Containerlab implementation:
 
