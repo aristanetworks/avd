@@ -50,17 +50,7 @@ class ManagementSshMixin(Protocol):
             ipv6_access_group_in = None
             if vrf.enabled:
                 ipv6_access_group_in = vrf.ipv6_acl
-                if vrf.ipv4_standard_acl is not None:
-                    self.structured_config_utils._set_ipv4_standard_acl(vrf.ipv4_standard_acl)
-                    ip_access_group_in = vrf.ipv4_standard_acl
-                elif vrf.ipv4_acl is not None and self.inputs.avd_design_future.configure_ssh_settings_vrfs_ipv4_acl_from_catalog:
-                    acl = self.shared_utils.get_ipv4_acl(name=vrf.ipv4_acl, context=f"{context}.ipv4_acl")
-                    self.structured_config_utils._set_ipv4_acl(acl)
-                    ip_access_group_in = vrf.ipv4_acl
-                else:
-                    if vrf.ipv4_acl is not None:
-                        self.structured_config_utils._warn_for_future_acl_catalog_error(vrf.ipv4_acl, "ip", f"{context}.ipv4_acl")
-                    ip_access_group_in = vrf.ipv4_acl
+                ip_access_group_in = self._set_ssh_vrf_ipv4_acl(vrf, context)
             if vrf_name == "default":
                 self.structured_config.management_ssh.vrfs.append_new(name=vrf_name, enable=vrf.enabled)
                 if vrf.enabled:
@@ -72,3 +62,19 @@ class ManagementSshMixin(Protocol):
                     ip_access_group_in=ip_access_group_in,
                     ipv6_access_group_in=ipv6_access_group_in,
                 )
+
+    def _set_ssh_vrf_ipv4_acl(self: AvdStructuredConfigBaseProtocol, vrf: EosDesigns.SshSettings.VrfsItem, context: str) -> str | None:
+        """Configure the IPv4 ACL for an enabled SSH VRF and return its name."""
+        if vrf.ipv4_standard_acl is not None:
+            self.structured_config_utils._set_ipv4_standard_acl(vrf.ipv4_standard_acl)
+            return vrf.ipv4_standard_acl
+
+        if vrf.ipv4_acl is None:
+            return None
+
+        if self.inputs.avd_design_future.configure_ssh_settings_vrfs_ipv4_acl_from_catalog:
+            acl = self.shared_utils.get_ipv4_acl(name=vrf.ipv4_acl, context=f"{context}.ipv4_acl")
+            self.structured_config_utils._set_ipv4_acl(acl)
+        else:
+            self.structured_config_utils._warn_for_future_acl_catalog_error(vrf.ipv4_acl, "ip", f"{context}.ipv4_acl")
+        return vrf.ipv4_acl
