@@ -36,7 +36,7 @@ loopback_interfaces:
 - name: Loopback1
   description: VXLAN_TUNNEL_SOURCE
   shutdown: false
-  ip_address: 192.168.254.38/32
+  ip_address: 192.168.254.39/32
 management_interfaces:
 - name: Management1
   description: OOB_MANAGEMENT

@@ -51,22 +51,6 @@ class VxlanInterfaceMixin(Protocol):
 
     Class should only be used as Mixin to a AvdStructuredConfig class.
     """
-
-    @cached_property
-    def _multi_vtep(self: AvdStructuredConfigNetworkServicesProtocol) -> bool:
-        if self.shared_utils.node_config.multi_vtep_mlag is True:
-            evpn_gw = self.shared_utils.node_config.evpn_gateway
-            if evpn_gw.evpn_l2.enabled or evpn_gw.evpn_l3.enabled:
-                msg = (
-                    "'multi_vtep_mlag' is not supported when the node is configured as an EVPN "
-                    "multi-domain gateway ('evpn_gateway.evpn_l2' or 'evpn_gateway.evpn_l3')."
-                )
-                raise AristaAvdInvalidInputsError(msg)
-            if self.shared_utils.underlay_ipv6:
-                msg = "'multi_vtep_mlag' is not supported with IPv6 underlay ('underlay_ipv6: true')."
-                raise AristaAvdInvalidInputsError(msg)
-        return self.shared_utils.mlag is True and (self.shared_utils.evpn_multicast is True or self.shared_utils.node_config.multi_vtep_mlag is True)
-
     @structured_config_contributor
     def vxlan_interface(self: AvdStructuredConfigNetworkServicesProtocol) -> None:
         """
@@ -85,7 +69,7 @@ class VxlanInterfaceMixin(Protocol):
         vxlan = self.structured_config.vxlan_interface.vxlan1.vxlan
         vxlan.udp_port = 4789
 
-        if self._multi_vtep:
+        if self.shared_utils.multi_vtep:
             vxlan.source_interface = "Loopback0"
             if self.shared_utils.vtep_loopback.lower() == "loopback0":
                 msg = "'multi_vtep_mlag' is not supported with 'vtep_loopback: Loopback0'."

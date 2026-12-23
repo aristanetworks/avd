@@ -497,3 +497,18 @@ class UtilsMixin(Protocol):
             f" from {context}"
         )
         AristaAvdWarning.emit(msg, host=self.hostname)
+
+    @cached_property
+    def multi_vtep(self: SharedUtilsProtocol) -> bool:
+        if self.node_config.multi_vtep_mlag is True:
+            evpn_gw = self.node_config.evpn_gateway
+            if evpn_gw.evpn_l2.enabled or evpn_gw.evpn_l3.enabled:
+                msg = (
+                    "'multi_vtep_mlag' is not supported when the node is configured as an EVPN "
+                    "multi-domain gateway ('evpn_gateway.evpn_l2' or 'evpn_gateway.evpn_l3')."
+                )
+                raise AristaAvdInvalidInputsError(msg)
+            if self.underlay_ipv6:
+                msg = "'multi_vtep_mlag' is not supported with IPv6 underlay ('underlay_ipv6: true')."
+                raise AristaAvdInvalidInputsError(msg)
+        return self.mlag is True and (self.evpn_multicast is True or self.node_config.multi_vtep_mlag is True)
