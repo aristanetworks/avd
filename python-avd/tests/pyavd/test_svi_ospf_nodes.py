@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 
 from pyavd import get_avd_facts, get_device_structured_config
-from pyavd._errors import AristaAvdInvalidInputsError
+from pyavd._errors import AristaAvdHostInvalidInputsError
 
 
 def _inputs(ospf_nodes: list[str], *, default_vrf_with_underlay: bool = False) -> dict:
@@ -80,6 +80,6 @@ def test_svi_ospf_kept_when_default_vrf_shares_underlay_process() -> None:
 def test_svi_ospf_without_vrf_ospf_raises_with_host() -> None:
     inputs = _inputs(["testhost1"])
     inputs["tenants"][0]["vrfs"][0]["ospf"]["enabled"] = False
-    with pytest.raises(AristaAvdInvalidInputsError, match="OSPF is enabled on SVI 'Vlan100' but not under") as exc_info:
+    with pytest.raises(AristaAvdHostInvalidInputsError, match="OSPF is enabled on SVI 'Vlan100' but not under") as exc_info:
         get_device_structured_config("testhost1", inputs, get_avd_facts(all_inputs={"testhost1": inputs}, all_hostvars=None))
     assert exc_info.value.host == "testhost1"
