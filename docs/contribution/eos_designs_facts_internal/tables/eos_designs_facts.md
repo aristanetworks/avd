@@ -59,7 +59,7 @@
     | [<samp>mlag_underlay_multicast</samp>](## "mlag_underlay_multicast") | Dictionary |  |  |  | Should multicast be enabled on the mlag peer-l3-vlan. |
     | [<samp>&nbsp;&nbsp;pim_sm</samp>](## "mlag_underlay_multicast.pim_sm") | Boolean | Required |  |  |  |
     | [<samp>&nbsp;&nbsp;static</samp>](## "mlag_underlay_multicast.static") | Boolean | Required |  |  |  |
-    | [<samp>multi_vtep_mlag</samp>](## "multi_vtep_mlag") | Boolean |  |  |  | True if this device is part of a multi-vtep mlag configuration. |
+    | [<samp>multi_vtep_mlag</samp>](## "multi_vtep_mlag") | Boolean |  | `False` |  | True if this device is part of a multi-vtep mlag configuration. |
     | [<samp>evpn_role</samp>](## "evpn_role") | String |  |  |  |  |
     | [<samp>mpls_overlay_role</samp>](## "mpls_overlay_role") | String |  |  |  |  |
     | [<samp>evpn_route_servers</samp>](## "evpn_route_servers") | List, items: String |  |  |  | For evpn clients the default value for EVPN Route Servers is the content of the uplink_switches variable set elsewhere.<br>For all other evpn roles there is no default. |
@@ -263,7 +263,7 @@
       static: <bool; required>
 
     # True if this device is part of a multi-vtep mlag configuration.
-    multi_vtep_mlag: <bool>
+    multi_vtep_mlag: <bool; default=False>
     evpn_role: <str>
     mpls_overlay_role: <str>
 

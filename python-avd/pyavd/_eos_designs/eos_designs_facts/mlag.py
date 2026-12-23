@@ -118,7 +118,7 @@ class MlagMixin(EosDesignsFactsProtocol, Protocol):
 
     @remove_cached_property_type
     @cached_property
-    def multi_vtep_mlag(self: EosDesignsFactsGeneratorProtocol) -> bool:
+    def multi_vtep_mlag(self: EosDesignsFactsGeneratorProtocol) -> bool | None:
         """
         Exposed in avd_switch_facts.
 
@@ -129,4 +129,3 @@ class MlagMixin(EosDesignsFactsProtocol, Protocol):
                 msg = "For MLAG devices Route Distinguisher must be unique when node_setting 'multi_vtep_mlag' is set to True"
                 raise AristaAvdInvalidInputsError(msg)
             return True
-        return False
