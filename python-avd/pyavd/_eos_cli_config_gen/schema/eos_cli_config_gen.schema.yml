@@ -2421,6 +2421,10 @@ keys:
             ipv6:
               type: str
               description: Prefix-list name.
+  eapol_mac_destination_rx_physical:
+    type: bool
+    description: Enable receiving EAPoL frames addressed to the physical interface
+      MAC address.
   enable_password:
     type: dict
     keys:
@@ -2529,109 +2533,132 @@ keys:
       adjust this number.'
   eos_config_future:
     type: dict
-    description: Opt-in to future EOS CLI behaviors which will become default behaviors
+    description: 'Opt-in to future EOS CLI behaviors which will become default behaviors
       in a future AVD major version.
+
+      Individual keys are unset by default. Unset keys behave as `false`, unless `opt_in_through`
+      includes the release where the behavior was introduced.
+
+      Explicit individual values take precedence over `opt_in_through`.'
     keys:
+      opt_in_through:
+        type: str
+        valid_values:
+        - 6.1.0
+        - 6.2.0
+        - 6.3.0
+        - 6.4.0
+        - 6.5.0
+        - 6.6.0
+        description: 'Enable all future EOS CLI behaviors introduced in the selected
+          AVD release or earlier.
+
+          This setting only affects `eos_config_future` and does not opt in to behaviors
+          in the other future namespace.
+
+          Explicit individual settings take precedence.
+
+          When omitted, individual behaviors remain disabled unless explicitly enabled.'
       always_render_ip_routing_separator:
         type: bool
-        default: false
         description: 'Available from AVD 6.2.0.
 
-          Always render a ''!'' before the ''(no) ip routing'' command section.
+          When this behavior is enabled, AVD renders a `!` separator before the IP
+          routing command section, including when routing is configured only for VRFs.
 
-          Without this the ''!'' is missing when only configuring routing for VRFs.'
+          Otherwise, the separator can be missing when only per-VRF routing commands
+          are rendered.'
       render_combined_separator_for_ipv6_hardware_and_unicast_routing:
         type: bool
-        default: false
         description: 'Available from AVD 6.4.0.
 
-          Render a single ''!'' separator for the combined IPv6 routing block when
-          any of these are rendered:
+          When this behavior is enabled, AVD renders a single `!` separator for the
+          combined IPv6 routing block containing global and per-VRF unicast-routing
+          commands and the hardware FIB optimization profile.
 
-          - ''ipv6 unicast-routing''
+          The separator is also rendered when only per-VRF IPv6 unicast-routing commands
+          are present.
 
-          - ''ipv6 unicast-routing vrf <vrf_name>''
-
-          - ''ipv6 hardware fib optimize prefixes profile <profile_name>''
-
-          Also render the ''!'' separator before the VRF IPv6 unicast-routing section
-          even when ''ipv6 unicast-routing'' and ''ipv6 hardware fib optimize prefixes''
-          are not present globally, as long as at least one VRF is configured for
-          IPv6 routing.
-
-          When ''false'', separators are handled by each individual section.'
+          Otherwise, separators are handled independently for global IPv6 routing,
+          hardware FIB optimization, and per-VRF IPv6 routing.'
       new_ip_radius_cli_order:
         type: bool
-        default: false
         description: 'Available from AVD 6.1.0.
 
-          When `true`, renders the new EOS CLI order using `ip_radius`, sorted by
-          VRF name.
+          When this behavior is enabled, AVD renders VRF-based RADIUS source-interface
+          settings using current EOS CLI syntax, with the default VRF first and other
+          VRFs sorted by name.
 
-          When `false` (default), renders the legacy CLI order using `ip_radius_source_interfaces`,
-          sorted by source interface name.'
+          Otherwise, AVD renders the legacy commands sorted by source interface name.
+
+          Deprecated interface-based RADIUS settings retain their legacy rendering.'
       new_ip_tacacs_cli_order:
         type: bool
-        default: false
         description: 'Available from AVD 6.1.0.
 
-          When `true`, renders the new EOS CLI order using `ip_tacacs`, sorted by
-          VRF name.
+          When this behavior is enabled, AVD renders VRF-based TACACS+ source-interface
+          settings using current EOS CLI syntax, with the default VRF first and other
+          VRFs sorted by name.
 
-          When `false` (default), renders the legacy CLI order using `ip_tacacs_source_interfaces`,
-          sorted by source interface name.'
+          Otherwise, AVD renders the legacy commands sorted by source interface name.
+
+          Deprecated interface-based TACACS+ settings retain their legacy rendering.'
       only_render_mpls_rsvp_with_settings:
         type: bool
-        default: false
         description: 'Available from AVD 6.2.0.
 
-          When `true`, only renders the `mpls rsvp` CLI block when at least one `mpls.rsvp.*`
-          setting is defined.
+          When this behavior is enabled, AVD renders the `mpls rsvp` CLI block only
+          when at least one RSVP setting is provided.
 
-          When `false` (default), renders `mpls rsvp` whenever `mpls.rsvp` is defined,
-          even if no sub-settings are set.'
+          Otherwise, AVD also renders the block when RSVP is present in the input
+          without any settings.'
       render_monitor_layer1_without_enabled:
         type: bool
-        default: false
         description: 'Available from AVD 6.3.0.
 
-          When `true`, renders the `monitor layer1` CLI block only if `monitor_layer1.logging_transceiver.*`
-          / `monitor_layer1.logging_mac_fault` sub-setting is `true` no matter the
-          value of `monitor_layer1.enabled` is `true` or `false`.
+          When this behavior is enabled, AVD renders the `monitor layer1` CLI block
+          when Layer 1 monitoring is explicitly enabled or when any transceiver or
+          MAC fault logging option is enabled.
 
-          When `false` (default), renders the `monitor layer1` cli block only if `monitor_layer1.enabled`
-          is `true`.'
+          Otherwise, AVD renders the block only when Layer 1 monitoring is explicitly
+          enabled.'
       render_spanning_tree_portfast_edge:
         type: bool
-        default: false
         description: 'Available from AVD 6.3.0.
 
-          When `true`, renders `spanning-tree portfast edge` on `ethernet_interfaces`
-          and `port_channel_interfaces` when `spanning_tree_portfast` is set to `edge`,
-          matching the running-config preserved by EOS 4.33.2F and later.
+          When this behavior is enabled, AVD renders `spanning-tree portfast edge`
+          for Ethernet and Port-Channel interfaces configured as spanning-tree edge
+          ports, matching the running configuration preserved by EOS 4.33.2F and later.
 
-          When `false` (default), renders the legacy `spanning-tree portfast` without
+          Otherwise, AVD renders the legacy `spanning-tree portfast` command without
           the `edge` keyword.'
       only_render_separator_with_boot_secret_key:
         type: bool
-        default: false
         description: 'Available from AVD 6.4.0.
 
-          When `true`, the ''!'' separator before ''boot secret'' is only rendered
-          when `boot.secret.key` is provided.
+          When this behavior is enabled, AVD renders the `!` separator before `boot
+          secret` only when a boot secret key is provided.
 
-          When `false` (default), the ''!'' separator is always rendered when `boot.secret`
-          is defined, even if `boot.secret.key` is missing, for backward compatibility.'
+          Otherwise, AVD also renders the separator when boot secret settings are
+          present without a key.'
       new_bgp_peer_group_cli_order:
         type: bool
-        default: false
         description: 'Available from AVD 6.5.0.
 
-          When `true`, renders BGP peer groups globally and under address families
-          in case-sensitive natural order, matching EOS CLI ordering.
+          When this behavior is enabled, AVD renders BGP peer groups globally and
+          under address families in case-sensitive natural order, matching EOS CLI
+          ordering.
 
-          When `false` (default), preserves the legacy case-insensitive natural order
-          for BGP peer groups globally and under address families.'
+          Otherwise, AVD preserves the legacy case-insensitive natural order.'
+      only_render_address_locking_with_settings:
+        type: bool
+        description: 'Available from AVD 6.6.0.
+
+          When this behavior is enabled, AVD renders the `address locking` CLI block
+          only when at least one address-locking setting renders a command.
+
+          Otherwise, AVD also renders the block when address-locking input is present
+          but none of its settings render a command.'
   errdisable:
     type: dict
     keys:
@@ -4344,8 +4371,8 @@ keys:
                       keys:
                         traffic_allow_access_list:
                           type: str
-                          description: Name of standard access-list to apply when
-                            AAA times out.
+                          description: Name of IPv4 access-list to apply when AAA
+                            times out.
                     phone_action:
                       type: dict
                       $ref: eos_cli_config_gen#/keys/dot1x/keys/aaa/keys/unresponsive/keys/phone_action
@@ -5196,6 +5223,12 @@ keys:
               keys:
                 enabled:
                   type: bool
+                  description: 'Enable port security in shutdown mode.
+
+                    When true, takes precedence over `violation.mode` for enabling
+                    port security.
+
+                    '
                 mac_address_maximum:
                   type: dict
                   description: Maximum number of MAC addresses allowed on the interface.
@@ -5211,8 +5244,17 @@ keys:
                       description: MAC address limit.
                 violation:
                   type: dict
-                  description: Configure violation mode (shutdown or protect), EOS
-                    default is 'shutdown'.
+                  description: 'Configure the violation mode. EOS defaults to ''shutdown''.
+
+                    To configure ''protect'' mode, omit `enabled`.
+
+                    When `violation.mode` is ''protect'', `vlans` and `vlan_default_mac_address_maximum`
+                    are ignored.
+
+                    When `enabled` is true, protect-mode configuration, including
+                    `protect_log`, is ignored.
+
+                    '
                   keys:
                     mode:
                       type: str
@@ -5222,8 +5264,13 @@ keys:
                       description: Configure port security mode.
                     protect_log:
                       type: bool
-                      description: Log new addresses seen after limit is reached in
-                        protect mode.
+                      description: 'Log new addresses seen after the MAC address limit
+                        is reached in protect mode.
+
+                        Only applies when `violation.mode` is ''protect'' and `enabled`
+                        is not true.
+
+                        '
                 vlan_default_mac_address_maximum:
                   type: int
                   min: 0
@@ -6158,6 +6205,7 @@ keys:
               type: bool
   hostname:
     type: str
+    min_length: 1
   interface_defaults:
     type: dict
     keys:
@@ -7659,9 +7707,36 @@ keys:
           description: Access-list Name.
         counters_per_entry:
           type: bool
+        entries:
+          type: list
+          unique_keys:
+          - sequence
+          items:
+            type: dict
+            $ref: eos_cli_config_gen#/$defs/standard_access_list_entry
+            keys:
+              source:
+                type: str
+                description: 'Required for non-remark entries.
+
+                  The value can be:
+
+                  1. A single IPv6 source address.
+
+                  2. An IPv6 source prefix, e.g. ''2001:db8::/32''.
+
+                  3. ''any'' source address.'
+              vlan_mask:
+                type: str
+              inner_vlan_mask:
+                type: str
         sequence_numbers:
           type: list
-          required: true
+          deprecation:
+            warning: true
+            removed: false
+            remove_in_version: 7.0.0
+            new_key: entries
           primary_key: sequence
           items:
             type: dict
@@ -8586,8 +8661,20 @@ keys:
               - aes128-gcm-xpn
               - aes256-gcm
               - aes256-gcm-xpn
+            eapol_mac_destination:
+              type: dict
+              keys:
+                rx_physical_only:
+                  type: bool
+                  description: Restrict EAPoL reception for this MAC security profile
+                    to frames addressed to the physical interface MAC address.
+                tx:
+                  type: str
+                  description: Destination MAC address for transmitted EAPoL frames.
             connection_keys:
               type: list
+              description: 'EOS renders up to two connection keys per profile: one
+                primary key and one fallback key.'
               primary_key: id
               items:
                 type: dict
@@ -8599,6 +8686,13 @@ keys:
                     required: true
                   fallback:
                     type: bool
+                  key_type:
+                    type: str
+                    valid_values:
+                    - '0'
+                    - '7'
+                    - 8a
+                    default: '7'
             mka:
               type: dict
               keys:
@@ -10533,6 +10627,14 @@ keys:
             type: str
             description: OS version used for deploying a replica of the fabric device
               within the Digital Twin environment.
+          act_instance_type:
+            type: str
+            description: ACT instance type to use for the ACT `instance_type`. ACT
+              uses `medium` by default for all node types.
+            valid_values:
+            - medium
+            - large
+            - xlarge
           username:
             type: str
             description: Local username assigned to a replica of the fabric device
@@ -10551,6 +10653,9 @@ keys:
 
               ACT does not provide direct Internet access to `cloudeos` or `veos`
               devices by default.'
+          act_legacy_eos_versioning:
+            type: bool
+            description: ACT legacy EOS versioning fabric setting.
           ztp:
             type: bool
             description: 'Enable ZTP (Zero Touch Provisioning) mode for the Digital
@@ -10559,6 +10664,15 @@ keys:
               Supported Digital Twin environments:
 
               - `act`: Applies only to `veos` and `cloudeos` node types.'
+      skip_device_tests:
+        type: bool
+        description: 'Skip all tests on this device when running the `anta_runner`
+          role.
+
+          The device is still available as a destination target for tests from other
+          devices.
+
+          This setting only applies when `avd_catalogs_enabled` is `true`.'
       validate_no_errors_period:
         type: int
         description: Threshold (in minutes) defining how far back to check the logging
@@ -13869,6 +13983,12 @@ keys:
               keys:
                 enabled:
                   type: bool
+                  description: 'Enable port security in shutdown mode.
+
+                    When true, takes precedence over `violation.mode` for enabling
+                    port security.
+
+                    '
                 mac_address_maximum:
                   type: dict
                   description: Maximum number of MAC addresses allowed on the interface.
@@ -13884,8 +14004,17 @@ keys:
                       description: MAC address limit.
                 violation:
                   type: dict
-                  description: Configure violation mode (shutdown or protect), EOS
-                    default is 'shutdown'.
+                  description: 'Configure the violation mode. EOS defaults to ''shutdown''.
+
+                    To configure ''protect'' mode, omit `enabled`.
+
+                    When `violation.mode` is ''protect'', `vlans` and `vlan_default_mac_address_maximum`
+                    are ignored.
+
+                    When `enabled` is true, protect-mode configuration, including
+                    `protect_log`, is ignored.
+
+                    '
                   keys:
                     mode:
                       type: str
@@ -13895,8 +14024,13 @@ keys:
                       description: Configure port security mode.
                     protect_log:
                       type: bool
-                      description: Log new addresses seen after limit is reached in
-                        protect mode.
+                      description: 'Log new addresses seen after the MAC address limit
+                        is reached in protect mode.
+
+                        Only applies when `violation.mode` is ''protect'' and `enabled`
+                        is not true.
+
+                        '
                 vlan_default_mac_address_maximum:
                   type: int
                   min: 0
@@ -17318,6 +17452,13 @@ keys:
                           required: true
                         originate:
                           type: bool
+                next_hop_self:
+                  type: bool
+                  description: 'Configuring `next-hop-self` within an address family
+                    requires EOS 4.29.0F or later.
+
+                    On earlier releases, EOS silently moves the setting to global
+                    neighbor mode, affecting all address families.'
                 maximum_advertised_routes:
                   type: int
                   description: Maximum number of advertised routes (0 means unlimited).
@@ -18450,6 +18591,13 @@ keys:
                 maximum_accepted_routes:
                   type: dict
                   $ref: eos_cli_config_gen#/$defs/maximum_accepted_routes
+                next_hop_self:
+                  type: bool
+                  description: 'Configuring `next-hop-self` within an address family
+                    requires EOS 4.29.0F or later.
+
+                    On earlier releases, EOS silently moves the setting to global
+                    neighbor mode, affecting all address families.'
           neighbors:
             type: list
             primary_key: ip_address
@@ -18714,6 +18862,400 @@ keys:
               removed: true
               remove_in_version: 6.0.0
               new_key: redistribute
+      address_family_ipv6_labeled_unicast:
+        type: dict
+        keys:
+          aigp_session:
+            type: dict
+            keys:
+              confederation:
+                type: bool
+              ebgp:
+                type: bool
+              ibgp:
+                type: bool
+          bgp:
+            type: dict
+            keys:
+              additional_paths:
+                type: dict
+                $ref: eos_cli_config_gen#/$defs/bgp_additional_paths
+              missing_policy:
+                type: dict
+                description: Missing policy configuration for IPv6 BGP Labeled-Unicast
+                  address-family.
+                keys:
+                  direction_in:
+                    description: Missing policy inbound direction.
+                    type: dict
+                    keys:
+                      action:
+                        description: Missing policy action.
+                        type: str
+                        required: true
+                        valid_values:
+                        - deny
+                        - permit
+                        - deny-in-out
+                      include_community_list:
+                        type: bool
+                        description: Include community-list references in missing
+                          policy decision.
+                      include_prefix_list:
+                        type: bool
+                        description: Include prefix-list references in missing policy
+                          decision.
+                      include_sub_route_map:
+                        type: bool
+                        description: Include sub-route-map references in missing policy
+                          decision.
+                  direction_out:
+                    description: Missing policy outbound direction.
+                    type: dict
+                    keys:
+                      action:
+                        description: Missing policy action.
+                        type: str
+                        required: true
+                        valid_values:
+                        - deny
+                        - permit
+                        - deny-in-out
+                      include_community_list:
+                        type: bool
+                        description: Include community-list references in missing
+                          policy decision.
+                      include_prefix_list:
+                        type: bool
+                        description: Include prefix-list references in missing policy
+                          decision.
+                      include_sub_route_map:
+                        type: bool
+                        description: Include sub-route-map references in missing policy
+                          decision.
+              next_hop_unchanged:
+                type: bool
+          graceful_restart:
+            type: bool
+          label_local_termination:
+            type: str
+            valid_values:
+            - explicit-null
+            - implicit-null
+          lfib_entry_installation_skipped:
+            type: bool
+            description: Skip LFIB entry installation and next hop self route advertisements.
+          neighbor_default:
+            type: dict
+            keys:
+              next_hop_self:
+                type: bool
+          peer_groups:
+            type: list
+            primary_key: name
+            items:
+              type: dict
+              keys:
+                name:
+                  type: str
+                  description: Peer-group name.
+                activate:
+                  type: bool
+                additional_paths:
+                  type: dict
+                  $ref: eos_cli_config_gen#/$defs/bgp_additional_paths
+                aigp_session:
+                  type: bool
+                graceful_restart:
+                  type: bool
+                graceful_restart_helper:
+                  type: dict
+                  keys:
+                    stale_route_map:
+                      type: str
+                maximum_advertised_routes:
+                  type: dict
+                  $ref: eos_cli_config_gen#/$defs/maximum_advertised_routes
+                missing_policy:
+                  type: dict
+                  description: Missing policy configuration for BGP Labeled-Unicast
+                    neighbor.
+                  keys:
+                    direction_in:
+                      description: Missing policy inbound direction.
+                      type: dict
+                      keys:
+                        action:
+                          description: Missing policy action.
+                          type: str
+                          required: true
+                          valid_values:
+                          - deny
+                          - permit
+                          - deny-in-out
+                        include_community_list:
+                          type: bool
+                          description: Include community-list references in missing
+                            policy decision.
+                        include_prefix_list:
+                          type: bool
+                          description: Include prefix-list references in missing policy
+                            decision.
+                        include_sub_route_map:
+                          type: bool
+                          description: Include sub-route-map references in missing
+                            policy decision.
+                    direction_out:
+                      description: Missing policy outbound direction.
+                      type: dict
+                      keys:
+                        action:
+                          description: Missing policy action.
+                          type: str
+                          required: true
+                          valid_values:
+                          - deny
+                          - permit
+                          - deny-in-out
+                        include_community_list:
+                          type: bool
+                          description: Include community-list references in missing
+                            policy decision.
+                        include_prefix_list:
+                          type: bool
+                          description: Include prefix-list references in missing policy
+                            decision.
+                        include_sub_route_map:
+                          type: bool
+                          description: Include sub-route-map references in missing
+                            policy decision.
+                multi_path:
+                  type: bool
+                next_hop_self:
+                  type: bool
+                next_hop_self_v4_mapped_v6_source_interface:
+                  description: 'Source interface name for IPv4-mapped IPv6 next-hops.
+
+                    `next_hop_self_v4_mapped_v6_source_interface` and `next_hop_self_source_interface`
+                    are mutually exclusive.
+
+                    `next_hop_self_v4_mapped_v6_source_interface` takes precedence.'
+                  type: str
+                next_hop_self_source_interface:
+                  description: 'Source interface name.
+
+                    `next_hop_self_v4_mapped_v6_source_interface` and `next_hop_self_source_interface`
+                    are mutually exclusive.
+
+                    `next_hop_self_v4_mapped_v6_source_interface` takes precedence.'
+                  type: str
+                next_hop_unchanged:
+                  type: bool
+                rcf_in:
+                  type: str
+                  description: 'Inbound RCF function name with parenthesis.
+
+                    Example: MyFunction(myarg).'
+                rcf_out:
+                  type: str
+                  description: 'Outbound RCF function name with parenthesis.
+
+                    Example: MyFunction(myarg).'
+                route_map_in:
+                  type: str
+                  description: Inbound route-map name.
+                route_map_out:
+                  type: str
+                  description: Outbound route-map name.
+                peer_tag_in:
+                  type: str
+                  description: Inbound peer tag name.
+                peer_tag_out_discard:
+                  type: str
+                  description: Outbound discard peer tag name.
+          neighbors:
+            type: list
+            primary_key: ip_address
+            items:
+              type: dict
+              keys:
+                ip_address:
+                  type: str
+                activate:
+                  type: bool
+                additional_paths:
+                  type: dict
+                  $ref: eos_cli_config_gen#/$defs/bgp_additional_paths
+                aigp_session:
+                  type: bool
+                graceful_restart:
+                  type: bool
+                graceful_restart_helper:
+                  type: dict
+                  keys:
+                    stale_route_map:
+                      type: str
+                maximum_advertised_routes:
+                  type: dict
+                  $ref: eos_cli_config_gen#/$defs/maximum_advertised_routes
+                missing_policy:
+                  type: dict
+                  description: Missing policy configuration for BGP Labeled-Unicast
+                    neighbor.
+                  keys:
+                    direction_in:
+                      description: Missing policy inbound direction.
+                      type: dict
+                      keys:
+                        action:
+                          description: Missing policy action.
+                          type: str
+                          required: true
+                          valid_values:
+                          - deny
+                          - permit
+                          - deny-in-out
+                        include_community_list:
+                          type: bool
+                          description: Include community-list references in missing
+                            policy decision.
+                        include_prefix_list:
+                          type: bool
+                          description: Include prefix-list references in missing policy
+                            decision.
+                        include_sub_route_map:
+                          type: bool
+                          description: Include sub-route-map references in missing
+                            policy decision.
+                    direction_out:
+                      description: Missing policy outbound direction.
+                      type: dict
+                      keys:
+                        action:
+                          description: Missing policy action.
+                          type: str
+                          required: true
+                          valid_values:
+                          - deny
+                          - permit
+                          - deny-in-out
+                        include_community_list:
+                          type: bool
+                          description: Include community-list references in missing
+                            policy decision.
+                        include_prefix_list:
+                          type: bool
+                          description: Include prefix-list references in missing policy
+                            decision.
+                        include_sub_route_map:
+                          type: bool
+                          description: Include sub-route-map references in missing
+                            policy decision.
+                multi_path:
+                  type: bool
+                next_hop_self:
+                  type: bool
+                next_hop_self_v4_mapped_v6_source_interface:
+                  description: 'Source interface name for IPv4-mapped IPv6 next-hops.
+
+                    `next_hop_self_v4_mapped_v6_source_interface` and `next_hop_self_source_interface`
+                    are mutually exclusive.
+
+                    `next_hop_self_v4_mapped_v6_source_interface` takes precedence.'
+                  type: str
+                next_hop_self_source_interface:
+                  description: 'Source interface name.
+
+                    `next_hop_self_v4_mapped_v6_source_interface` and `next_hop_self_source_interface`
+                    are mutually exclusive.
+
+                    `next_hop_self_v4_mapped_v6_source_interface` takes precedence.'
+                  type: str
+                next_hop_unchanged:
+                  type: bool
+                rcf_in:
+                  type: str
+                  description: 'Inbound RCF function name with parenthesis.
+
+                    Example: MyFunction(myarg).'
+                rcf_out:
+                  type: str
+                  description: 'Outbound RCF function name with parenthesis.
+
+                    Example: MyFunction(myarg).'
+                route_map_in:
+                  type: str
+                  description: Inbound route-map name.
+                route_map_out:
+                  type: str
+                  description: Outbound route-map name.
+                peer_tag_in:
+                  type: str
+                  description: Inbound peer tag name.
+                peer_tag_out_discard:
+                  type: str
+                  description: Outbound discard peer tag name.
+          networks:
+            type: list
+            primary_key: prefix
+            min_length: 1
+            items:
+              type: dict
+              keys:
+                prefix:
+                  description: IPv6 prefix "A:B:C:D:E:F:G:H/I".
+                  type: str
+                  format: ipv6_cidr
+                route_map:
+                  description: Route-map name.
+                  type: str
+                rcf:
+                  description: 'RCF name with parenthesis. Example "NETWORK-RCF()".
+
+                    `route_map` and `rcf` are mutually exclusive. `route_map` takes
+                    precedence.'
+                  type: str
+          next_hop:
+            type: dict
+            keys:
+              resolution_disabled:
+                type: bool
+          next_hops:
+            type: list
+            primary_key: ip_address
+            min_length: 1
+            items:
+              type: dict
+              keys:
+                ip_address:
+                  type: str
+                lfib_backup_ip_forwarding:
+                  type: bool
+          next_hop_resolution_ribs:
+            type: list
+            min_length: 1
+            max_length: 3
+            description: Specify the RIBs used to resolve next-hops. The order of
+              this list determines the order of RIB lookups.
+            items:
+              type: dict
+              keys:
+                rib_type:
+                  type: str
+                  required: true
+                  valid_values:
+                  - system-connected
+                  - tunnel-rib-colored
+                  - tunnel-rib
+                  description: Type of RIB. For 'tunnel-rib', use 'rib_name' to specify
+                    the name of the Tunnel-RIB to use.
+                rib_name:
+                  type: str
+                  description: The name of the tunnel-rib to use when using 'tunnel-rib'
+                    type.
+          update_wait_for_convergence:
+            type: bool
+            description: Wait for BGP to converge before sending out any route updates.
       address_family_ipv6_multicast:
         type: dict
         keys:
@@ -24536,61 +25078,19 @@ keys:
           type: list
           items:
             type: dict
+            $ref: eos_cli_config_gen#/$defs/standard_access_list_entry
             keys:
-              sequence:
-                type: int
-                description: Sequence ID.
-              action:
-                type: str
-                description: 'Action as string.
-
-                  '
-                valid_values:
-                - permit
-                - deny
-              remark:
-                type: str
-                description: Specify a comment. If remark is specified other keys
-                  of the entry are ignored.
               source:
                 type: str
                 description: 'Required for non-remark entries.
 
                   The value can be:
 
-                  1. A single source address.
+                  1. A single IPv4 source address.
 
-                  2. Source address with mask. e.g. ''10.0.0.1/8''.
+                  2. An IPv4 source prefix, e.g. ''10.0.0.0/8''.
 
                   3. ''any'' source address.'
-              vlan:
-                type: int
-                description: Match packets by VLAN value.
-              vlan_mask:
-                type: str
-                description: 'VLAN mask. Range "0x000"-"0xFFF". Required when `vlan`
-                  is defined.
-
-                  To ensure that a value like 0x001 is treated strictly as a string
-
-                  and not converted to a decimal (like 1), use single or double quotes.'
-              inner_vlan:
-                type: int
-                description: Match packets by inner VLAN value.
-              inner_vlan_mask:
-                type: str
-                description: 'Inner VLAN mask. Range 0x000-0xFFF. Required when `inner_vlan`
-                  is defined.
-
-                  To ensure that a value like 0x001 is treated strictly as a string
-
-                  and not converted to a decimal (like 1), use single or double quotes.'
-              log:
-                type: bool
-                description: Enable logging when a packet matches the ACL rule.
-              mirror_session:
-                type: str
-                description: Mirror session to mirror matches against this rule.
         sequence_numbers:
           type: list
           deprecation:
@@ -27007,6 +27507,33 @@ $defs:
               precedence.
             min: 1
             max: 100
+  maximum_advertised_routes:
+    type: dict
+    keys:
+      limit:
+        type: int
+        description: Maximum number of advertised routes (0 means unlimited).
+        min: 0
+        max: 4294967294
+        required: true
+      warning_limit:
+        type: dict
+        description: Warning threshold for the maximum number of advertised routes.
+        keys:
+          count:
+            type: int
+            description: Maximum number of advertised routes after which a warning
+              is issued (0 means never warn). Mutually exclusive with `percent`. `count`
+              takes precedence.
+            min: 0
+            max: 4294967294
+          percent:
+            type: int
+            description: Percentage of the maximum number of advertised routes at
+              which a warning is issued. Mutually exclusive with `count`. `count`
+              takes precedence.
+            min: 1
+            max: 100
   subnets:
     type: list
     primary_key: subnet
@@ -27355,3 +27882,53 @@ $defs:
             source_interface:
               type: str
               required: true
+  standard_access_list_entry:
+    type: dict
+    keys:
+      sequence:
+        type: int
+        description: Sequence ID.
+      action:
+        type: str
+        description: 'Permit or deny matching packets.
+
+          Entries without a remark are rendered only when both
+
+          `action` and `source` are provided.'
+        valid_values:
+        - permit
+        - deny
+      remark:
+        type: str
+        description: 'Specify a comment. When provided, only `sequence` and `remark`
+
+          are used; other fields of the entry are ignored.'
+      vlan:
+        type: int
+        description: Match packets by VLAN value. Requires `vlan_mask`.
+      vlan_mask:
+        type: str
+        pattern: ^0x[0-9A-Fa-f]{1,3}$
+        description: 'VLAN mask. Range "0x000"-"0xFFF". Required when `vlan` is defined.
+
+          To ensure that a value like 0x001 is treated strictly as a string
+
+          and not converted to a decimal (like 1), use single or double quotes.'
+      inner_vlan:
+        type: int
+        description: Match packets by inner VLAN value. Requires `inner_vlan_mask`.
+      inner_vlan_mask:
+        type: str
+        pattern: ^0x[0-9A-Fa-f]{1,3}$
+        description: 'Inner VLAN mask. Range 0x000-0xFFF. Required when `inner_vlan`
+          is defined.
+
+          To ensure that a value like 0x001 is treated strictly as a string
+
+          and not converted to a decimal (like 1), use single or double quotes.'
+      log:
+        type: bool
+        description: Enable logging when a packet matches the ACL rule.
+      mirror_session:
+        type: str
+        description: Mirror session to mirror matches against this rule.

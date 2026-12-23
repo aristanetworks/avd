@@ -15,3 +15,8 @@ mgmt_interface_settings:
     transmit: false
     receive: false
     ztp_vlan: 111
+  # Custom config augments the interface and overrides the generated LLDP transmit setting.
+  structured_config:
+    mtu: 1600
+    lldp:
+      transmit: true

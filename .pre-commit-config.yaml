@@ -109,7 +109,7 @@ repos:
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     # Ruff version.
-    rev: 9026c9127e153371d7a78dfcb0c45ae2046a3d10  # frozen: v0.17.6
+    rev: 38633d9dcfcefeec97cfd6ca7d3466f08dd696d4  # frozen: v0.17.7
     hooks:
       # Run the linter.
       - id: ruff-check
@@ -129,24 +129,24 @@ repos:
         # use --group dev or some othergroup to avoid maintaining this here
         # as well.
         additional_dependencies:
-          - 'ansible-core>=2.16.0,<2.23.0'
+          - 'ansible-core>=2.16.0,<2.23.0,!=2.17.*,!=2.19.*'
           - 'anta>=1.11.0'
           - 'coverage[toml]==7.18.0'
           - 'deepmerge>=1.1.1'
           - 'gitpython>=3.2.1'
           - 'jinja2>=3.1.6'
           - 'jsonschema-rs>=0.63.2'
-          - 'pyavd-utils==0.0.14'
-          - 'pyavd-utils-gen==0.0.14'
+          - 'pyavd-utils==0.0.15'
+          - 'pyavd-utils-gen==0.0.15'
           - 'pytest>=9.2.0'
           - 'pytest-codspeed>=5.0.4'
           - 'pyyaml>=6.0.4'
           - 'referencing>=0.37.0'
-          - 'ruff==0.17.6'
+          - 'ruff==0.17.7'
           - 'setuptools>=82.0.1'
 
   - repo: https://github.com/pycqa/pylint
-    rev: 66f15584d893078464e0d8ceab88db0a8117e8ec  # frozen: v4.1.5
+    rev: 70b41b7a88ca64fd6d82b2617f469e19865c8fab  # frozen: v4.2.0
     hooks:
       - id: pylint # Use pylintrc file in repository
         name: Check for Linting errors on Python files outside the Ansible collection.
@@ -202,12 +202,17 @@ repos:
         name: Extract requirements from pyavd/pyproject.toml to requirements.txt
         entry: pdm export -p python-avd -o ansible_collections/arista/avd/requirements.txt --without-hashes -G ansible-collection -G self --pyproject
         language: python
+        # The shallow checkout of the pinned commit can give PDM a fallback version.
+        env:
+          PDM_CHECK_UPDATE: "false"
         files: python-avd/pyproject.toml
         pass_filenames: false
       - id: pdm-export
         name: Extract requirements from pyavd/pyproject.toml to docs/avd-requirements.txt
         entry: pdm export -p python-avd -o docs/avd-requirements.txt --without-hashes -G ansible -G self --pyproject
         language: python
+        env:
+          PDM_CHECK_UPDATE: "false"
         files: python-avd/pyproject.toml
         pass_filenames: false
 
@@ -220,8 +225,8 @@ repos:
         language: python
         files: ^(ansible_collections/arista/avd/|tools/generate_collection_files\.py$)
         pass_filenames: false
-        # Let pip select a supported Ansible release compatible with the hook's Python.
-        additional_dependencies: ['ansible-core>=2.16.0,<2.23.0']
+        additional_dependencies:
+          - 'ansible-core>=2.16.0,<2.23.0,!=2.17.*,!=2.19.*'
 
       - id: docs-plugin-modules
         name: Build documentation for collection modules and action plugins.
@@ -285,7 +290,7 @@ repos:
         files: ^\.pre-commit-config\.yaml$
         pass_filenames: false
         additional_dependencies:
-          - pyavd-utils-gen==0.0.14
+          - pyavd-utils-gen==0.0.15
 
       - id: schemas
         name: Build AVD schemas and documentation.
@@ -305,9 +310,9 @@ repos:
           - deepmerge>=1.1.1
           - jsonschema-rs>=0.63.2
           - PyYAML>=6.0.4
-          - pyavd-utils-gen==0.0.14
+          - pyavd-utils-gen==0.0.15
           - referencing>=0.37.0
-          - ruff==0.17.6
+          - ruff==0.17.7
 
       - id: check-schema-tables-in-docs
         name: Check for schema tables in documentation.
@@ -330,7 +335,7 @@ repos:
           ansible_only
           )
           /inventory/hosts.yml$
-        additional_dependencies: ['Jinja2>=3.1.6', 'pyavd-utils==0.0.14', 'deepmerge>=1.1.1']
+        additional_dependencies: ['Jinja2>=3.1.6', 'pyavd-utils==0.0.15', 'deepmerge>=1.1.1']
 
       - id: templates
         name: Precompile Jinja2 templates
@@ -338,7 +343,7 @@ repos:
         language: python
         files: python-avd/pyavd/(_eos_cli_config_gen|_eos_designs)/j2templates/
         pass_filenames: false
-        additional_dependencies: ['Jinja2>=3.1.6', 'pyavd-utils==0.0.14', 'deepmerge>=1.1.1']
+        additional_dependencies: ['Jinja2>=3.1.6', 'pyavd-utils==0.0.15', 'deepmerge>=1.1.1']
 
   - repo: https://github.com/DavidAnson/markdownlint-cli2
     rev: d4df4cec471ce155946474590d7b95920f623ccb  # frozen: v0.24.2

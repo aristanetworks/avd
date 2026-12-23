@@ -16,10 +16,10 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;custom_system_mac_address</samp>](## "<node_type_keys.key>.defaults.custom_system_mac_address") | String |  |  |  | Set a custom EOS system MAC address using an AVD string formatter template.<br>When set, the rendered value is configured with `system mac-address` and used as the effective system MAC address for EOS configuration, AVD metadata, SNMP engine ID generation, CloudVision identification and the CloudVision-based Zscaler integration.<br>The node configuration value takes precedence over the global `custom_system_mac_address` value.<br>Mutually exclusive with `system_mac_address`, whether defined globally or in node configuration.<br>If unset, the existing `system_mac_address` behavior is unchanged.<br>The rendered value must be a unicast MAC address in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal digit). The all-zero address is reserved and not accepted by EOS.<br>Regardless of the input format, the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format in the generated EOS configuration and AVD metadata.<br>Only the following template fields are supported: `device_id` (AVD node ID as an integer) and `hostname`.<br><br>Examples:<br>  - template `021c.7300.{device_id:04x}` will produce `021c.7300.0001` for device with ID 1 and `021c.7300.04d2` for device with ID 1234.<br>  - template `021c.{hostname:0>4.3}.{device_id:04x}` will produce `021c.0567.04d2` for device with ID 1234 and hostname `567-leaf01` (assuming first three characters of the hostname represent a numerical identifier of the deployment site which we want to encode into the 3rd and 4th octets of the generated MAC address). |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;serial_number</samp>](## "<node_type_keys.key>.defaults.serial_number") | String |  |  |  | Set to the Serial Number of the device.<br>Only used for documentation purpose in the fabric documentation and part of the structured_config.<br>"serial_number" can also be set directly as a hostvar.<br>If both are set, the setting under node type settings takes precedence.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;rack</samp>](## "<node_type_keys.key>.defaults.rack") | String |  |  |  | Rack that the switch is located in (only used in snmp_settings location). |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip</samp>](## "<node_type_keys.key>.defaults.mgmt_ip") | String |  |  |  | Node management interface IPv4 address/Mask or 'dhcp'.<br>When set to 'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is expected to provide the gateway and the default route. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "<node_type_keys.key>.defaults.mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over the global `mgmt_gateway`.<br>This setting is ignored when 'mgmt_ip' is set to 'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will provide the gateway. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip</samp>](## "<node_type_keys.key>.defaults.ipv6_mgmt_ip") | String |  |  |  | Node management interface IPv6 address with prefix length or 'auto-config'.<br>Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.<br>When set to 'auto-config' and 'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the 'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router advertisements are expected to provide the gateway and the default route.<br>In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "<node_type_keys.key>.defaults.ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over the global `ipv6_mgmt_gateway`.<br>This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and 'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router advertisements are expected to provide the gateway and the default route. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip</samp>](## "<node_type_keys.key>.defaults.mgmt_ip") | String |  |  |  | Node management interface IPv4 address/Mask or 'dhcp'.<br>Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "<node_type_keys.key>.defaults.mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.<br>This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip</samp>](## "<node_type_keys.key>.defaults.ipv6_mgmt_ip") | String |  |  |  | Node management interface IPv6 address with prefix length or 'auto-config'.<br>Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.<br>Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.<br>In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "<node_type_keys.key>.defaults.ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.<br>This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_interface</samp>](## "<node_type_keys.key>.defaults.mgmt_interface") | String |  |  |  | Management Interface Name.<br>Default -> platform_management_interface -> mgmt_interface -> "Management1".<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;lacp_port_id_range</samp>](## "<node_type_keys.key>.defaults.lacp_port_id_range") | Dictionary |  |  |  | This will generate the "lacp port-id range", "begin" and "end" values based on node "id" and the number of nodes in the "node_group".<br>Unique LACP port-id ranges are recommended for EVPN Multihoming designs.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;enabled</samp>](## "<node_type_keys.key>.defaults.lacp_port_id_range.enabled") | Boolean |  | `False` |  |  |
@@ -38,11 +38,12 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;aaa_settings_profile</samp>](## "<node_type_keys.key>.defaults.aaa_settings_profile") | String |  |  | Min Length: 1 | Name of the AAA settings profile to apply to this device.<br>The profile must be defined under `aaa_settings_profiles`.<br>The selected profile settings will be merged over the general `aaa_settings`. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;cv_settings_profile</samp>](## "<node_type_keys.key>.defaults.cv_settings_profile") | String |  |  | Min Length: 1 | Name of the CloudVision settings profile to apply to this device.<br>The profile must be defined under `cv_settings_profiles`.<br>The selected profile settings will be merged over the general `cv_settings`. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;dns_settings_profile</samp>](## "<node_type_keys.key>.defaults.dns_settings_profile") | String |  |  | Min Length: 1 | Name of the DNS settings profile to apply to this device.<br>The profile must be defined under `dns_settings_profiles`.<br>The selected profile settings will be merged over the general `dns_settings`. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_interface_settings_profile</samp>](## "<node_type_keys.key>.defaults.mgmt_interface_settings_profile") | String |  |  | Min Length: 1 | Name of the OOB management interface settings profile to apply to this device.<br>The profile must be defined under `mgmt_interface_settings_profiles`.<br>The selected profile settings will be merged over the general `mgmt_interface_settings`. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ntp_settings_profile</samp>](## "<node_type_keys.key>.defaults.ntp_settings_profile") | String |  |  | Min Length: 1 | Name of the NTP settings profile to apply to this device.<br>The profile must be defined under `ntp_settings_profiles`.<br>The selected profile settings will be merged over the general `ntp_settings`. |
     | [<samp>&nbsp;&nbsp;node_groups</samp>](## "<node_type_keys.key>.node_groups") | List, items: Dictionary |  |  |  | Define variables related to all nodes part of this group. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;group</samp>](## "<node_type_keys.key>.node_groups.[].group") | String | Required, Unique |  |  | The Node Group Name is used for MLAG domain unless set with 'mlag_domain_id'.<br>The Node Group Name is also used for peer description on downstream switches' uplinks.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;nodes</samp>](## "<node_type_keys.key>.node_groups.[].nodes") | List, items: Dictionary |  |  |  | Define variables per node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;name</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].name") | String | Required, Unique |  |  | The Node Name is used as "hostname". |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;name</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].name") | String | Required, Unique |  | Min Length: 1 | The Node Name is used as "hostname". |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;id</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].id") | Integer |  |  |  | Unique identifier used for IP addressing and other algorithms. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;platform</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].platform") | String |  |  |  | Arista platform family. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mac_address</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mac_address") | String |  |  |  | Leverage to document management interface mac address. |
@@ -50,10 +51,10 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;custom_system_mac_address</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].custom_system_mac_address") | String |  |  |  | Set a custom EOS system MAC address using an AVD string formatter template.<br>When set, the rendered value is configured with `system mac-address` and used as the effective system MAC address for EOS configuration, AVD metadata, SNMP engine ID generation, CloudVision identification and the CloudVision-based Zscaler integration.<br>The node configuration value takes precedence over the global `custom_system_mac_address` value.<br>Mutually exclusive with `system_mac_address`, whether defined globally or in node configuration.<br>If unset, the existing `system_mac_address` behavior is unchanged.<br>The rendered value must be a unicast MAC address in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal digit). The all-zero address is reserved and not accepted by EOS.<br>Regardless of the input format, the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format in the generated EOS configuration and AVD metadata.<br>Only the following template fields are supported: `device_id` (AVD node ID as an integer) and `hostname`.<br><br>Examples:<br>  - template `021c.7300.{device_id:04x}` will produce `021c.7300.0001` for device with ID 1 and `021c.7300.04d2` for device with ID 1234.<br>  - template `021c.{hostname:0>4.3}.{device_id:04x}` will produce `021c.0567.04d2` for device with ID 1234 and hostname `567-leaf01` (assuming first three characters of the hostname represent a numerical identifier of the deployment site which we want to encode into the 3rd and 4th octets of the generated MAC address). |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;serial_number</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].serial_number") | String |  |  |  | Set to the Serial Number of the device.<br>Only used for documentation purpose in the fabric documentation and part of the structured_config.<br>"serial_number" can also be set directly as a hostvar.<br>If both are set, the setting under node type settings takes precedence.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rack</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].rack") | String |  |  |  | Rack that the switch is located in (only used in snmp_settings location). |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mgmt_ip") | String |  |  |  | Node management interface IPv4 address/Mask or 'dhcp'.<br>When set to 'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is expected to provide the gateway and the default route. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over the global `mgmt_gateway`.<br>This setting is ignored when 'mgmt_ip' is set to 'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will provide the gateway. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].ipv6_mgmt_ip") | String |  |  |  | Node management interface IPv6 address with prefix length or 'auto-config'.<br>Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.<br>When set to 'auto-config' and 'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the 'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router advertisements are expected to provide the gateway and the default route.<br>In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over the global `ipv6_mgmt_gateway`.<br>This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and 'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router advertisements are expected to provide the gateway and the default route. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mgmt_ip") | String |  |  |  | Node management interface IPv4 address/Mask or 'dhcp'.<br>Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.<br>This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].ipv6_mgmt_ip") | String |  |  |  | Node management interface IPv6 address with prefix length or 'auto-config'.<br>Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.<br>Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.<br>In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.<br>This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_interface</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mgmt_interface") | String |  |  |  | Management Interface Name.<br>Default -> platform_management_interface -> mgmt_interface -> "Management1".<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lacp_port_id_range</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].lacp_port_id_range") | Dictionary |  |  |  | This will generate the "lacp port-id range", "begin" and "end" values based on node "id" and the number of nodes in the "node_group".<br>Unique LACP port-id ranges are recommended for EVPN Multihoming designs.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;enabled</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].lacp_port_id_range.enabled") | Boolean |  | `False` |  |  |
@@ -72,6 +73,7 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;aaa_settings_profile</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].aaa_settings_profile") | String |  |  | Min Length: 1 | Name of the AAA settings profile to apply to this device.<br>The profile must be defined under `aaa_settings_profiles`.<br>The selected profile settings will be merged over the general `aaa_settings`. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cv_settings_profile</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].cv_settings_profile") | String |  |  | Min Length: 1 | Name of the CloudVision settings profile to apply to this device.<br>The profile must be defined under `cv_settings_profiles`.<br>The selected profile settings will be merged over the general `cv_settings`. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dns_settings_profile</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].dns_settings_profile") | String |  |  | Min Length: 1 | Name of the DNS settings profile to apply to this device.<br>The profile must be defined under `dns_settings_profiles`.<br>The selected profile settings will be merged over the general `dns_settings`. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_interface_settings_profile</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].mgmt_interface_settings_profile") | String |  |  | Min Length: 1 | Name of the OOB management interface settings profile to apply to this device.<br>The profile must be defined under `mgmt_interface_settings_profiles`.<br>The selected profile settings will be merged over the general `mgmt_interface_settings`. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ntp_settings_profile</samp>](## "<node_type_keys.key>.node_groups.[].nodes.[].ntp_settings_profile") | String |  |  | Min Length: 1 | Name of the NTP settings profile to apply to this device.<br>The profile must be defined under `ntp_settings_profiles`.<br>The selected profile settings will be merged over the general `ntp_settings`. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;id</samp>](## "<node_type_keys.key>.node_groups.[].id") | Integer |  |  |  | Unique identifier used for IP addressing and other algorithms. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;platform</samp>](## "<node_type_keys.key>.node_groups.[].platform") | String |  |  |  | Arista platform family. |
@@ -80,10 +82,10 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;custom_system_mac_address</samp>](## "<node_type_keys.key>.node_groups.[].custom_system_mac_address") | String |  |  |  | Set a custom EOS system MAC address using an AVD string formatter template.<br>When set, the rendered value is configured with `system mac-address` and used as the effective system MAC address for EOS configuration, AVD metadata, SNMP engine ID generation, CloudVision identification and the CloudVision-based Zscaler integration.<br>The node configuration value takes precedence over the global `custom_system_mac_address` value.<br>Mutually exclusive with `system_mac_address`, whether defined globally or in node configuration.<br>If unset, the existing `system_mac_address` behavior is unchanged.<br>The rendered value must be a unicast MAC address in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal digit). The all-zero address is reserved and not accepted by EOS.<br>Regardless of the input format, the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format in the generated EOS configuration and AVD metadata.<br>Only the following template fields are supported: `device_id` (AVD node ID as an integer) and `hostname`.<br><br>Examples:<br>  - template `021c.7300.{device_id:04x}` will produce `021c.7300.0001` for device with ID 1 and `021c.7300.04d2` for device with ID 1234.<br>  - template `021c.{hostname:0>4.3}.{device_id:04x}` will produce `021c.0567.04d2` for device with ID 1234 and hostname `567-leaf01` (assuming first three characters of the hostname represent a numerical identifier of the deployment site which we want to encode into the 3rd and 4th octets of the generated MAC address). |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;serial_number</samp>](## "<node_type_keys.key>.node_groups.[].serial_number") | String |  |  |  | Set to the Serial Number of the device.<br>Only used for documentation purpose in the fabric documentation and part of the structured_config.<br>"serial_number" can also be set directly as a hostvar.<br>If both are set, the setting under node type settings takes precedence.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rack</samp>](## "<node_type_keys.key>.node_groups.[].rack") | String |  |  |  | Rack that the switch is located in (only used in snmp_settings location). |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip</samp>](## "<node_type_keys.key>.node_groups.[].mgmt_ip") | String |  |  |  | Node management interface IPv4 address/Mask or 'dhcp'.<br>When set to 'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is expected to provide the gateway and the default route. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "<node_type_keys.key>.node_groups.[].mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over the global `mgmt_gateway`.<br>This setting is ignored when 'mgmt_ip' is set to 'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will provide the gateway. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip</samp>](## "<node_type_keys.key>.node_groups.[].ipv6_mgmt_ip") | String |  |  |  | Node management interface IPv6 address with prefix length or 'auto-config'.<br>Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.<br>When set to 'auto-config' and 'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the 'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router advertisements are expected to provide the gateway and the default route.<br>In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "<node_type_keys.key>.node_groups.[].ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over the global `ipv6_mgmt_gateway`.<br>This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and 'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router advertisements are expected to provide the gateway and the default route. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip</samp>](## "<node_type_keys.key>.node_groups.[].mgmt_ip") | String |  |  |  | Node management interface IPv4 address/Mask or 'dhcp'.<br>Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "<node_type_keys.key>.node_groups.[].mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.<br>This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip</samp>](## "<node_type_keys.key>.node_groups.[].ipv6_mgmt_ip") | String |  |  |  | Node management interface IPv6 address with prefix length or 'auto-config'.<br>Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.<br>Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.<br>In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "<node_type_keys.key>.node_groups.[].ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.<br>This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_interface</samp>](## "<node_type_keys.key>.node_groups.[].mgmt_interface") | String |  |  |  | Management Interface Name.<br>Default -> platform_management_interface -> mgmt_interface -> "Management1".<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lacp_port_id_range</samp>](## "<node_type_keys.key>.node_groups.[].lacp_port_id_range") | Dictionary |  |  |  | This will generate the "lacp port-id range", "begin" and "end" values based on node "id" and the number of nodes in the "node_group".<br>Unique LACP port-id ranges are recommended for EVPN Multihoming designs.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;enabled</samp>](## "<node_type_keys.key>.node_groups.[].lacp_port_id_range.enabled") | Boolean |  | `False` |  |  |
@@ -102,9 +104,10 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;aaa_settings_profile</samp>](## "<node_type_keys.key>.node_groups.[].aaa_settings_profile") | String |  |  | Min Length: 1 | Name of the AAA settings profile to apply to this device.<br>The profile must be defined under `aaa_settings_profiles`.<br>The selected profile settings will be merged over the general `aaa_settings`. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cv_settings_profile</samp>](## "<node_type_keys.key>.node_groups.[].cv_settings_profile") | String |  |  | Min Length: 1 | Name of the CloudVision settings profile to apply to this device.<br>The profile must be defined under `cv_settings_profiles`.<br>The selected profile settings will be merged over the general `cv_settings`. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dns_settings_profile</samp>](## "<node_type_keys.key>.node_groups.[].dns_settings_profile") | String |  |  | Min Length: 1 | Name of the DNS settings profile to apply to this device.<br>The profile must be defined under `dns_settings_profiles`.<br>The selected profile settings will be merged over the general `dns_settings`. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_interface_settings_profile</samp>](## "<node_type_keys.key>.node_groups.[].mgmt_interface_settings_profile") | String |  |  | Min Length: 1 | Name of the OOB management interface settings profile to apply to this device.<br>The profile must be defined under `mgmt_interface_settings_profiles`.<br>The selected profile settings will be merged over the general `mgmt_interface_settings`. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ntp_settings_profile</samp>](## "<node_type_keys.key>.node_groups.[].ntp_settings_profile") | String |  |  | Min Length: 1 | Name of the NTP settings profile to apply to this device.<br>The profile must be defined under `ntp_settings_profiles`.<br>The selected profile settings will be merged over the general `ntp_settings`. |
     | [<samp>&nbsp;&nbsp;nodes</samp>](## "<node_type_keys.key>.nodes") | List, items: Dictionary |  |  |  | Define variables per node. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;name</samp>](## "<node_type_keys.key>.nodes.[].name") | String | Required, Unique |  |  | The Node Name is used as "hostname". |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;name</samp>](## "<node_type_keys.key>.nodes.[].name") | String | Required, Unique |  | Min Length: 1 | The Node Name is used as "hostname". |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;id</samp>](## "<node_type_keys.key>.nodes.[].id") | Integer |  |  |  | Unique identifier used for IP addressing and other algorithms. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;platform</samp>](## "<node_type_keys.key>.nodes.[].platform") | String |  |  |  | Arista platform family. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mac_address</samp>](## "<node_type_keys.key>.nodes.[].mac_address") | String |  |  |  | Leverage to document management interface mac address. |
@@ -112,10 +115,10 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;custom_system_mac_address</samp>](## "<node_type_keys.key>.nodes.[].custom_system_mac_address") | String |  |  |  | Set a custom EOS system MAC address using an AVD string formatter template.<br>When set, the rendered value is configured with `system mac-address` and used as the effective system MAC address for EOS configuration, AVD metadata, SNMP engine ID generation, CloudVision identification and the CloudVision-based Zscaler integration.<br>The node configuration value takes precedence over the global `custom_system_mac_address` value.<br>Mutually exclusive with `system_mac_address`, whether defined globally or in node configuration.<br>If unset, the existing `system_mac_address` behavior is unchanged.<br>The rendered value must be a unicast MAC address in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal digit). The all-zero address is reserved and not accepted by EOS.<br>Regardless of the input format, the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format in the generated EOS configuration and AVD metadata.<br>Only the following template fields are supported: `device_id` (AVD node ID as an integer) and `hostname`.<br><br>Examples:<br>  - template `021c.7300.{device_id:04x}` will produce `021c.7300.0001` for device with ID 1 and `021c.7300.04d2` for device with ID 1234.<br>  - template `021c.{hostname:0>4.3}.{device_id:04x}` will produce `021c.0567.04d2` for device with ID 1234 and hostname `567-leaf01` (assuming first three characters of the hostname represent a numerical identifier of the deployment site which we want to encode into the 3rd and 4th octets of the generated MAC address). |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;serial_number</samp>](## "<node_type_keys.key>.nodes.[].serial_number") | String |  |  |  | Set to the Serial Number of the device.<br>Only used for documentation purpose in the fabric documentation and part of the structured_config.<br>"serial_number" can also be set directly as a hostvar.<br>If both are set, the setting under node type settings takes precedence.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rack</samp>](## "<node_type_keys.key>.nodes.[].rack") | String |  |  |  | Rack that the switch is located in (only used in snmp_settings location). |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip</samp>](## "<node_type_keys.key>.nodes.[].mgmt_ip") | String |  |  |  | Node management interface IPv4 address/Mask or 'dhcp'.<br>When set to 'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is expected to provide the gateway and the default route. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "<node_type_keys.key>.nodes.[].mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over the global `mgmt_gateway`.<br>This setting is ignored when 'mgmt_ip' is set to 'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will provide the gateway. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip</samp>](## "<node_type_keys.key>.nodes.[].ipv6_mgmt_ip") | String |  |  |  | Node management interface IPv6 address with prefix length or 'auto-config'.<br>Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.<br>When set to 'auto-config' and 'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the 'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router advertisements are expected to provide the gateway and the default route.<br>In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "<node_type_keys.key>.nodes.[].ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over the global `ipv6_mgmt_gateway`.<br>This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and 'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router advertisements are expected to provide the gateway and the default route. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip</samp>](## "<node_type_keys.key>.nodes.[].mgmt_ip") | String |  |  |  | Node management interface IPv4 address/Mask or 'dhcp'.<br>Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "<node_type_keys.key>.nodes.[].mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.<br>This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip</samp>](## "<node_type_keys.key>.nodes.[].ipv6_mgmt_ip") | String |  |  |  | Node management interface IPv6 address with prefix length or 'auto-config'.<br>Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.<br>Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.<br>In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "<node_type_keys.key>.nodes.[].ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.<br>This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_interface</samp>](## "<node_type_keys.key>.nodes.[].mgmt_interface") | String |  |  |  | Management Interface Name.<br>Default -> platform_management_interface -> mgmt_interface -> "Management1".<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lacp_port_id_range</samp>](## "<node_type_keys.key>.nodes.[].lacp_port_id_range") | Dictionary |  |  |  | This will generate the "lacp port-id range", "begin" and "end" values based on node "id" and the number of nodes in the "node_group".<br>Unique LACP port-id ranges are recommended for EVPN Multihoming designs.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;enabled</samp>](## "<node_type_keys.key>.nodes.[].lacp_port_id_range.enabled") | Boolean |  | `False` |  |  |
@@ -134,6 +137,7 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;aaa_settings_profile</samp>](## "<node_type_keys.key>.nodes.[].aaa_settings_profile") | String |  |  | Min Length: 1 | Name of the AAA settings profile to apply to this device.<br>The profile must be defined under `aaa_settings_profiles`.<br>The selected profile settings will be merged over the general `aaa_settings`. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cv_settings_profile</samp>](## "<node_type_keys.key>.nodes.[].cv_settings_profile") | String |  |  | Min Length: 1 | Name of the CloudVision settings profile to apply to this device.<br>The profile must be defined under `cv_settings_profiles`.<br>The selected profile settings will be merged over the general `cv_settings`. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dns_settings_profile</samp>](## "<node_type_keys.key>.nodes.[].dns_settings_profile") | String |  |  | Min Length: 1 | Name of the DNS settings profile to apply to this device.<br>The profile must be defined under `dns_settings_profiles`.<br>The selected profile settings will be merged over the general `dns_settings`. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mgmt_interface_settings_profile</samp>](## "<node_type_keys.key>.nodes.[].mgmt_interface_settings_profile") | String |  |  | Min Length: 1 | Name of the OOB management interface settings profile to apply to this device.<br>The profile must be defined under `mgmt_interface_settings_profiles`.<br>The selected profile settings will be merged over the general `mgmt_interface_settings`. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ntp_settings_profile</samp>](## "<node_type_keys.key>.nodes.[].ntp_settings_profile") | String |  |  | Min Length: 1 | Name of the NTP settings profile to apply to this device.<br>The profile must be defined under `ntp_settings_profiles`.<br>The selected profile settings will be merged over the general `ntp_settings`. |
     | [<samp>device_profiles</samp>](## "device_profiles") | List, items: Dictionary |  |  |  | PREVIEW - This datamodel is still under development and may change or get removed at any time. |
     | [<samp>&nbsp;&nbsp;-&nbsp;name</samp>](## "device_profiles.[].name") | String | Required, Unique |  |  | Profile Name |
@@ -144,10 +148,10 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;custom_system_mac_address</samp>](## "device_profiles.[].custom_system_mac_address") | String |  |  |  | Set a custom EOS system MAC address using an AVD string formatter template.<br>When set, the rendered value is configured with `system mac-address` and used as the effective system MAC address for EOS configuration, AVD metadata, SNMP engine ID generation, CloudVision identification and the CloudVision-based Zscaler integration.<br>The node configuration value takes precedence over the global `custom_system_mac_address` value.<br>Mutually exclusive with `system_mac_address`, whether defined globally or in node configuration.<br>If unset, the existing `system_mac_address` behavior is unchanged.<br>The rendered value must be a unicast MAC address in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal digit). The all-zero address is reserved and not accepted by EOS.<br>Regardless of the input format, the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format in the generated EOS configuration and AVD metadata.<br>Only the following template fields are supported: `device_id` (AVD node ID as an integer) and `hostname`.<br><br>Examples:<br>  - template `021c.7300.{device_id:04x}` will produce `021c.7300.0001` for device with ID 1 and `021c.7300.04d2` for device with ID 1234.<br>  - template `021c.{hostname:0>4.3}.{device_id:04x}` will produce `021c.0567.04d2` for device with ID 1234 and hostname `567-leaf01` (assuming first three characters of the hostname represent a numerical identifier of the deployment site which we want to encode into the 3rd and 4th octets of the generated MAC address). |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;serial_number</samp>](## "device_profiles.[].serial_number") | String |  |  |  | Set to the Serial Number of the device.<br>Only used for documentation purpose in the fabric documentation and part of the structured_config.<br>"serial_number" can also be set directly as a hostvar.<br>If both are set, the setting under node type settings takes precedence.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;rack</samp>](## "device_profiles.[].rack") | String |  |  |  | Rack that the switch is located in (only used in snmp_settings location). |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip</samp>](## "device_profiles.[].mgmt_ip") | String |  |  |  | Node management interface IPv4 address/Mask or 'dhcp'.<br>When set to 'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is expected to provide the gateway and the default route. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "device_profiles.[].mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over the global `mgmt_gateway`.<br>This setting is ignored when 'mgmt_ip' is set to 'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will provide the gateway. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip</samp>](## "device_profiles.[].ipv6_mgmt_ip") | String |  |  |  | Node management interface IPv6 address with prefix length or 'auto-config'.<br>Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.<br>When set to 'auto-config' and 'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the 'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router advertisements are expected to provide the gateway and the default route.<br>In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "device_profiles.[].ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over the global `ipv6_mgmt_gateway`.<br>This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and 'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router advertisements are expected to provide the gateway and the default route. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip</samp>](## "device_profiles.[].mgmt_ip") | String |  |  |  | Node management interface IPv4 address/Mask or 'dhcp'.<br>Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "device_profiles.[].mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.<br>This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip</samp>](## "device_profiles.[].ipv6_mgmt_ip") | String |  |  |  | Node management interface IPv6 address with prefix length or 'auto-config'.<br>Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.<br>Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.<br>In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "device_profiles.[].ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.<br>This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_interface</samp>](## "device_profiles.[].mgmt_interface") | String |  |  |  | Management Interface Name.<br>Default -> platform_management_interface -> mgmt_interface -> "Management1".<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;lacp_port_id_range</samp>](## "device_profiles.[].lacp_port_id_range") | Dictionary |  |  |  | This will generate the "lacp port-id range", "begin" and "end" values based on node "id" and the number of nodes in the "node_group".<br>Unique LACP port-id ranges are recommended for EVPN Multihoming designs.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;enabled</samp>](## "device_profiles.[].lacp_port_id_range.enabled") | Boolean |  | `False` |  |  |
@@ -166,9 +170,10 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;aaa_settings_profile</samp>](## "device_profiles.[].aaa_settings_profile") | String |  |  | Min Length: 1 | Name of the AAA settings profile to apply to this device.<br>The profile must be defined under `aaa_settings_profiles`.<br>The selected profile settings will be merged over the general `aaa_settings`. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;cv_settings_profile</samp>](## "device_profiles.[].cv_settings_profile") | String |  |  | Min Length: 1 | Name of the CloudVision settings profile to apply to this device.<br>The profile must be defined under `cv_settings_profiles`.<br>The selected profile settings will be merged over the general `cv_settings`. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;dns_settings_profile</samp>](## "device_profiles.[].dns_settings_profile") | String |  |  | Min Length: 1 | Name of the DNS settings profile to apply to this device.<br>The profile must be defined under `dns_settings_profiles`.<br>The selected profile settings will be merged over the general `dns_settings`. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_interface_settings_profile</samp>](## "device_profiles.[].mgmt_interface_settings_profile") | String |  |  | Min Length: 1 | Name of the OOB management interface settings profile to apply to this device.<br>The profile must be defined under `mgmt_interface_settings_profiles`.<br>The selected profile settings will be merged over the general `mgmt_interface_settings`. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ntp_settings_profile</samp>](## "device_profiles.[].ntp_settings_profile") | String |  |  | Min Length: 1 | Name of the NTP settings profile to apply to this device.<br>The profile must be defined under `ntp_settings_profiles`.<br>The selected profile settings will be merged over the general `ntp_settings`. |
     | [<samp>devices</samp>](## "devices") | List, items: Dictionary |  |  |  | PREVIEW - This datamodel is still under development and may change or get removed at any time. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;name</samp>](## "devices.[].name") | String | Required, Unique |  |  | The Node Name is used as "hostname". |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;name</samp>](## "devices.[].name") | String | Required, Unique |  | Min Length: 1 | The Node Name is used as "hostname". |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;id</samp>](## "devices.[].id") | Integer |  |  |  | Unique identifier used for IP addressing and other algorithms. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;platform</samp>](## "devices.[].platform") | String |  |  |  | Arista platform family. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mac_address</samp>](## "devices.[].mac_address") | String |  |  |  | Leverage to document management interface mac address. |
@@ -176,10 +181,10 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;custom_system_mac_address</samp>](## "devices.[].custom_system_mac_address") | String |  |  |  | Set a custom EOS system MAC address using an AVD string formatter template.<br>When set, the rendered value is configured with `system mac-address` and used as the effective system MAC address for EOS configuration, AVD metadata, SNMP engine ID generation, CloudVision identification and the CloudVision-based Zscaler integration.<br>The node configuration value takes precedence over the global `custom_system_mac_address` value.<br>Mutually exclusive with `system_mac_address`, whether defined globally or in node configuration.<br>If unset, the existing `system_mac_address` behavior is unchanged.<br>The rendered value must be a unicast MAC address in `hhhh.hhhh.hhhh`, `hh:hh:hh:hh:hh:hh` or `hhhhhhhhhhhh` format (where `h` is a hexadecimal digit). The all-zero address is reserved and not accepted by EOS.<br>Regardless of the input format, the MAC address is normalized to `hh:hh:hh:hh:hh:hh` format in the generated EOS configuration and AVD metadata.<br>Only the following template fields are supported: `device_id` (AVD node ID as an integer) and `hostname`.<br><br>Examples:<br>  - template `021c.7300.{device_id:04x}` will produce `021c.7300.0001` for device with ID 1 and `021c.7300.04d2` for device with ID 1234.<br>  - template `021c.{hostname:0>4.3}.{device_id:04x}` will produce `021c.0567.04d2` for device with ID 1234 and hostname `567-leaf01` (assuming first three characters of the hostname represent a numerical identifier of the deployment site which we want to encode into the 3rd and 4th octets of the generated MAC address). |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;serial_number</samp>](## "devices.[].serial_number") | String |  |  |  | Set to the Serial Number of the device.<br>Only used for documentation purpose in the fabric documentation and part of the structured_config.<br>"serial_number" can also be set directly as a hostvar.<br>If both are set, the setting under node type settings takes precedence.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;rack</samp>](## "devices.[].rack") | String |  |  |  | Rack that the switch is located in (only used in snmp_settings location). |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip</samp>](## "devices.[].mgmt_ip") | String |  |  |  | Node management interface IPv4 address/Mask or 'dhcp'.<br>When set to 'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is expected to provide the gateway and the default route. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "devices.[].mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over the global `mgmt_gateway`.<br>This setting is ignored when 'mgmt_ip' is set to 'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will provide the gateway. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip</samp>](## "devices.[].ipv6_mgmt_ip") | String |  |  |  | Node management interface IPv6 address with prefix length or 'auto-config'.<br>Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.<br>When set to 'auto-config' and 'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the 'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router advertisements are expected to provide the gateway and the default route.<br>In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "devices.[].ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over the global `ipv6_mgmt_gateway`.<br>This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and 'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router advertisements are expected to provide the gateway and the default route. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_ip</samp>](## "devices.[].mgmt_ip") | String |  |  |  | Node management interface IPv4 address/Mask or 'dhcp'.<br>Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_gateway</samp>](## "devices.[].mgmt_gateway") | String |  |  |  | This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.<br>This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_ip</samp>](## "devices.[].ipv6_mgmt_ip") | String |  |  |  | Node management interface IPv6 address with prefix length or 'auto-config'.<br>Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.<br>Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.<br>In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ipv6_mgmt_gateway</samp>](## "devices.[].ipv6_mgmt_gateway") | String |  |  |  | This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.<br>This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_interface</samp>](## "devices.[].mgmt_interface") | String |  |  |  | Management Interface Name.<br>Default -> platform_management_interface -> mgmt_interface -> "Management1".<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;lacp_port_id_range</samp>](## "devices.[].lacp_port_id_range") | Dictionary |  |  |  | This will generate the "lacp port-id range", "begin" and "end" values based on node "id" and the number of nodes in the "node_group".<br>Unique LACP port-id ranges are recommended for EVPN Multihoming designs.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;enabled</samp>](## "devices.[].lacp_port_id_range.enabled") | Boolean |  | `False` |  |  |
@@ -198,6 +203,7 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;aaa_settings_profile</samp>](## "devices.[].aaa_settings_profile") | String |  |  | Min Length: 1 | Name of the AAA settings profile to apply to this device.<br>The profile must be defined under `aaa_settings_profiles`.<br>The selected profile settings will be merged over the general `aaa_settings`. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;cv_settings_profile</samp>](## "devices.[].cv_settings_profile") | String |  |  | Min Length: 1 | Name of the CloudVision settings profile to apply to this device.<br>The profile must be defined under `cv_settings_profiles`.<br>The selected profile settings will be merged over the general `cv_settings`. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;dns_settings_profile</samp>](## "devices.[].dns_settings_profile") | String |  |  | Min Length: 1 | Name of the DNS settings profile to apply to this device.<br>The profile must be defined under `dns_settings_profiles`.<br>The selected profile settings will be merged over the general `dns_settings`. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;mgmt_interface_settings_profile</samp>](## "devices.[].mgmt_interface_settings_profile") | String |  |  | Min Length: 1 | Name of the OOB management interface settings profile to apply to this device.<br>The profile must be defined under `mgmt_interface_settings_profiles`.<br>The selected profile settings will be merged over the general `mgmt_interface_settings`. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;ntp_settings_profile</samp>](## "devices.[].ntp_settings_profile") | String |  |  | Min Length: 1 | Name of the NTP settings profile to apply to this device.<br>The profile must be defined under `ntp_settings_profiles`.<br>The selected profile settings will be merged over the general `ntp_settings`. |
 
 === "YAML"
@@ -248,21 +254,21 @@
         rack: <str>
 
         # Node management interface IPv4 address/Mask or 'dhcp'.
-        # When set to 'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is expected to provide the gateway and the default route.
+        # Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
         mgmt_ip: <str>
 
-        # This key sets the management gateway for the device. It takes precedence over the global `mgmt_gateway`.
-        # This setting is ignored when 'mgmt_ip' is set to 'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will provide the gateway.
+        # This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.
+        # This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
         mgmt_gateway: <str>
 
         # Node management interface IPv6 address with prefix length or 'auto-config'.
         # Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.
-        # When set to 'auto-config' and 'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the 'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router advertisements are expected to provide the gateway and the default route.
+        # Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
         # In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements.
         ipv6_mgmt_ip: <str>
 
-        # This key sets the ipv6 management gateway for the device. It takes precedence over the global `ipv6_mgmt_gateway`.
-        # This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and 'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router advertisements are expected to provide the gateway and the default route.
+        # This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.
+        # This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
         ipv6_mgmt_gateway: <str>
 
         # Management Interface Name.
@@ -337,6 +343,11 @@
         # The selected profile settings will be merged over the general `dns_settings`.
         dns_settings_profile: <str; length >=1>
 
+        # Name of the OOB management interface settings profile to apply to this device.
+        # The profile must be defined under `mgmt_interface_settings_profiles`.
+        # The selected profile settings will be merged over the general `mgmt_interface_settings`.
+        mgmt_interface_settings_profile: <str; length >=1>
+
         # Name of the NTP settings profile to apply to this device.
         # The profile must be defined under `ntp_settings_profiles`.
         # The selected profile settings will be merged over the general `ntp_settings`.
@@ -353,7 +364,7 @@
           nodes:
 
               # The Node Name is used as "hostname".
-            - name: <str; required; unique>
+            - name: <str; length >=1; required; unique>
 
               # Unique identifier used for IP addressing and other algorithms.
               id: <int>
@@ -395,21 +406,21 @@
               rack: <str>
 
               # Node management interface IPv4 address/Mask or 'dhcp'.
-              # When set to 'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is expected to provide the gateway and the default route.
+              # Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
               mgmt_ip: <str>
 
-              # This key sets the management gateway for the device. It takes precedence over the global `mgmt_gateway`.
-              # This setting is ignored when 'mgmt_ip' is set to 'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will provide the gateway.
+              # This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.
+              # This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
               mgmt_gateway: <str>
 
               # Node management interface IPv6 address with prefix length or 'auto-config'.
               # Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.
-              # When set to 'auto-config' and 'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the 'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router advertisements are expected to provide the gateway and the default route.
+              # Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
               # In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements.
               ipv6_mgmt_ip: <str>
 
-              # This key sets the ipv6 management gateway for the device. It takes precedence over the global `ipv6_mgmt_gateway`.
-              # This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and 'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router advertisements are expected to provide the gateway and the default route.
+              # This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.
+              # This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
               ipv6_mgmt_gateway: <str>
 
               # Management Interface Name.
@@ -484,6 +495,11 @@
               # The selected profile settings will be merged over the general `dns_settings`.
               dns_settings_profile: <str; length >=1>
 
+              # Name of the OOB management interface settings profile to apply to this device.
+              # The profile must be defined under `mgmt_interface_settings_profiles`.
+              # The selected profile settings will be merged over the general `mgmt_interface_settings`.
+              mgmt_interface_settings_profile: <str; length >=1>
+
               # Name of the NTP settings profile to apply to this device.
               # The profile must be defined under `ntp_settings_profiles`.
               # The selected profile settings will be merged over the general `ntp_settings`.
@@ -529,21 +545,21 @@
           rack: <str>
 
           # Node management interface IPv4 address/Mask or 'dhcp'.
-          # When set to 'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is expected to provide the gateway and the default route.
+          # Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
           mgmt_ip: <str>
 
-          # This key sets the management gateway for the device. It takes precedence over the global `mgmt_gateway`.
-          # This setting is ignored when 'mgmt_ip' is set to 'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will provide the gateway.
+          # This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.
+          # This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
           mgmt_gateway: <str>
 
           # Node management interface IPv6 address with prefix length or 'auto-config'.
           # Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.
-          # When set to 'auto-config' and 'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the 'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router advertisements are expected to provide the gateway and the default route.
+          # Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
           # In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements.
           ipv6_mgmt_ip: <str>
 
-          # This key sets the ipv6 management gateway for the device. It takes precedence over the global `ipv6_mgmt_gateway`.
-          # This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and 'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router advertisements are expected to provide the gateway and the default route.
+          # This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.
+          # This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
           ipv6_mgmt_gateway: <str>
 
           # Management Interface Name.
@@ -618,6 +634,11 @@
           # The selected profile settings will be merged over the general `dns_settings`.
           dns_settings_profile: <str; length >=1>
 
+          # Name of the OOB management interface settings profile to apply to this device.
+          # The profile must be defined under `mgmt_interface_settings_profiles`.
+          # The selected profile settings will be merged over the general `mgmt_interface_settings`.
+          mgmt_interface_settings_profile: <str; length >=1>
+
           # Name of the NTP settings profile to apply to this device.
           # The profile must be defined under `ntp_settings_profiles`.
           # The selected profile settings will be merged over the general `ntp_settings`.
@@ -627,7 +648,7 @@
       nodes:
 
           # The Node Name is used as "hostname".
-        - name: <str; required; unique>
+        - name: <str; length >=1; required; unique>
 
           # Unique identifier used for IP addressing and other algorithms.
           id: <int>
@@ -669,21 +690,21 @@
           rack: <str>
 
           # Node management interface IPv4 address/Mask or 'dhcp'.
-          # When set to 'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is expected to provide the gateway and the default route.
+          # Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
           mgmt_ip: <str>
 
-          # This key sets the management gateway for the device. It takes precedence over the global `mgmt_gateway`.
-          # This setting is ignored when 'mgmt_ip' is set to 'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will provide the gateway.
+          # This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.
+          # This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
           mgmt_gateway: <str>
 
           # Node management interface IPv6 address with prefix length or 'auto-config'.
           # Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.
-          # When set to 'auto-config' and 'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the 'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router advertisements are expected to provide the gateway and the default route.
+          # Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
           # In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements.
           ipv6_mgmt_ip: <str>
 
-          # This key sets the ipv6 management gateway for the device. It takes precedence over the global `ipv6_mgmt_gateway`.
-          # This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and 'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router advertisements are expected to provide the gateway and the default route.
+          # This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.
+          # This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
           ipv6_mgmt_gateway: <str>
 
           # Management Interface Name.
@@ -757,6 +778,11 @@
           # The profile must be defined under `dns_settings_profiles`.
           # The selected profile settings will be merged over the general `dns_settings`.
           dns_settings_profile: <str; length >=1>
+
+          # Name of the OOB management interface settings profile to apply to this device.
+          # The profile must be defined under `mgmt_interface_settings_profiles`.
+          # The selected profile settings will be merged over the general `mgmt_interface_settings`.
+          mgmt_interface_settings_profile: <str; length >=1>
 
           # Name of the NTP settings profile to apply to this device.
           # The profile must be defined under `ntp_settings_profiles`.
@@ -809,21 +835,21 @@
         rack: <str>
 
         # Node management interface IPv4 address/Mask or 'dhcp'.
-        # When set to 'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is expected to provide the gateway and the default route.
+        # Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
         mgmt_ip: <str>
 
-        # This key sets the management gateway for the device. It takes precedence over the global `mgmt_gateway`.
-        # This setting is ignored when 'mgmt_ip' is set to 'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will provide the gateway.
+        # This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.
+        # This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
         mgmt_gateway: <str>
 
         # Node management interface IPv6 address with prefix length or 'auto-config'.
         # Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.
-        # When set to 'auto-config' and 'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the 'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router advertisements are expected to provide the gateway and the default route.
+        # Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
         # In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements.
         ipv6_mgmt_ip: <str>
 
-        # This key sets the ipv6 management gateway for the device. It takes precedence over the global `ipv6_mgmt_gateway`.
-        # This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and 'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router advertisements are expected to provide the gateway and the default route.
+        # This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.
+        # This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
         ipv6_mgmt_gateway: <str>
 
         # Management Interface Name.
@@ -898,6 +924,11 @@
         # The selected profile settings will be merged over the general `dns_settings`.
         dns_settings_profile: <str; length >=1>
 
+        # Name of the OOB management interface settings profile to apply to this device.
+        # The profile must be defined under `mgmt_interface_settings_profiles`.
+        # The selected profile settings will be merged over the general `mgmt_interface_settings`.
+        mgmt_interface_settings_profile: <str; length >=1>
+
         # Name of the NTP settings profile to apply to this device.
         # The profile must be defined under `ntp_settings_profiles`.
         # The selected profile settings will be merged over the general `ntp_settings`.
@@ -907,7 +938,7 @@
     devices:
 
         # The Node Name is used as "hostname".
-        name: <str; required; unique>
+        name: <str; length >=1; required; unique>
 
         # Unique identifier used for IP addressing and other algorithms.
         id: <int>
@@ -949,21 +980,21 @@
         rack: <str>
 
         # Node management interface IPv4 address/Mask or 'dhcp'.
-        # When set to 'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is expected to provide the gateway and the default route.
+        # Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
         mgmt_ip: <str>
 
-        # This key sets the management gateway for the device. It takes precedence over the global `mgmt_gateway`.
-        # This setting is ignored when 'mgmt_ip' is set to 'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will provide the gateway.
+        # This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.
+        # This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
         mgmt_gateway: <str>
 
         # Node management interface IPv6 address with prefix length or 'auto-config'.
         # Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.
-        # When set to 'auto-config' and 'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the 'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router advertisements are expected to provide the gateway and the default route.
+        # Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
         # In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements.
         ipv6_mgmt_ip: <str>
 
-        # This key sets the ipv6 management gateway for the device. It takes precedence over the global `ipv6_mgmt_gateway`.
-        # This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and 'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router advertisements are expected to provide the gateway and the default route.
+        # This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.
+        # This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
         ipv6_mgmt_gateway: <str>
 
         # Management Interface Name.
@@ -1037,6 +1068,11 @@
         # The profile must be defined under `dns_settings_profiles`.
         # The selected profile settings will be merged over the general `dns_settings`.
         dns_settings_profile: <str; length >=1>
+
+        # Name of the OOB management interface settings profile to apply to this device.
+        # The profile must be defined under `mgmt_interface_settings_profiles`.
+        # The selected profile settings will be merged over the general `mgmt_interface_settings`.
+        mgmt_interface_settings_profile: <str; length >=1>
 
         # Name of the NTP settings profile to apply to this device.
         # The profile must be defined under `ntp_settings_profiles`.
