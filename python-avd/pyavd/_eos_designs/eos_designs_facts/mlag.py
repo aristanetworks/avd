@@ -129,3 +129,4 @@ class MlagMixin(EosDesignsFactsProtocol, Protocol):
                 msg = "For MLAG devices Route Distinguisher must be unique when node_setting 'multi_vtep_mlag' is set to True"
                 raise AristaAvdInvalidInputsError(msg)
             return True
+        return None
