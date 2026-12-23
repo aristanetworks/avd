@@ -132,11 +132,11 @@ monitor_sessions:
 - name: MONITOR-IP
   sources:
   - name: Ethernet11
-    direction: tx
+    direction: rx
     access_group:
       type: ip
       name: ACL-MONITOR-IP_Ethernet11
-      priority: 20
+      priority: 10
   - name: Ethernet13
     direction: tx
     access_group:

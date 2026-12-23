@@ -55,7 +55,8 @@ class MonitorSessionsMixin(Protocol):
             session_configs_list = list(session_configs)
             merged_settings = session_configs_list[0].monitor_session._deepcopy()
             for session_config in session_configs_list[1:]:
-                merged_settings._deepmerge(session_config.monitor_session)
+                # Deepcopy to keep merging settings from mutating per-interface source settings used below.
+                merged_settings._deepmerge(session_config.monitor_session._deepcopy())
 
             if merged_settings.session_settings._get("access_group"):
                 for session in session_configs_list:
@@ -216,14 +217,20 @@ class MonitorSessionsMixin(Protocol):
                         continue
 
                     ethernet_interface_name = adapter.switch_ports[node_index]
-                    interface_data = InterfaceData(interface=ethernet_interface_name, context=adapter._internal_data.context)
+                    interface_ip_raw = adapter.switch_ipv4_addresses[node_index] if node_index < len(adapter.switch_ipv4_addresses) else None
+                    interface_ip = IPv4Address(get_ip_from_ip_prefix(interface_ip_raw)) if interface_ip_raw else None
+                    interface_data = InterfaceData(
+                        interface=ethernet_interface_name,
+                        context=adapter._internal_data.context,
+                        interface_ip=interface_ip,
+                    )
                     monitor_session_configs.extend(self._get_monitor_session_interface_data(interface_data, adapter.monitor_sessions))
 
         for network_port in self.shared_utils.filtered_network_ports:
             if not network_port.monitor_sessions:
                 continue
 
-            for ethernet_interface_name in range_expand(network_port.switch_ports):
+            for port_index, ethernet_interface_name in enumerate(range_expand(network_port.switch_ports)):
                 # Monitor session on Port-channel interface
                 if network_port.port_channel and network_port.port_channel.mode is not None:
                     default_channel_group_id = int("".join(re.findall(r"\d", ethernet_interface_name)))
@@ -240,7 +247,13 @@ class MonitorSessionsMixin(Protocol):
                     continue
 
                 # Monitor session on Ethernet interface
-                interface_data = InterfaceData(interface=ethernet_interface_name, context=network_port._internal_data.context)
+                interface_ip_raw = network_port.switch_ipv4_addresses[port_index] if port_index < len(network_port.switch_ipv4_addresses) else None
+                interface_ip = IPv4Address(get_ip_from_ip_prefix(interface_ip_raw)) if interface_ip_raw else None
+                interface_data = InterfaceData(
+                    interface=ethernet_interface_name,
+                    context=network_port._internal_data.context,
+                    interface_ip=interface_ip,
+                )
                 monitor_session_configs.extend(
                     self._get_monitor_session_interface_data(
                         interface_data,

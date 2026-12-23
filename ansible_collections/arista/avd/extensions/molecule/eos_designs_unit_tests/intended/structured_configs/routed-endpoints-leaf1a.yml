@@ -203,6 +203,28 @@ flow_tracking:
         template_interval: 3600000
     shutdown: false
 hostname: routed-endpoints-leaf1a
+ip_access_lists:
+- name: ACL-ROUTED-MONITOR_Ethernet10
+  entries:
+  - sequence: 10
+    action: permit
+    protocol: ip
+    source: 10.30.0.0
+    destination: any
+- name: ACL-ROUTED-MONITOR_Ethernet20
+  entries:
+  - sequence: 10
+    action: permit
+    protocol: ip
+    source: 10.40.0.0
+    destination: any
+- name: ACL-ROUTED-MONITOR_Ethernet21
+  entries:
+  - sequence: 10
+    action: permit
+    protocol: ip
+    source: 10.40.0.2
+    destination: any
 ip_igmp_snooping:
   globally_enabled: true
 ip_routing: true
@@ -231,6 +253,21 @@ monitor_sessions:
 - name: MON1
   sources:
   - name: Ethernet14
+  - name: Ethernet10
+    direction: rx
+    access_group:
+      type: ip
+      name: ACL-ROUTED-MONITOR_Ethernet10
+  - name: Ethernet20
+    direction: rx
+    access_group:
+      type: ip
+      name: ACL-ROUTED-MONITOR_Ethernet20
+  - name: Ethernet21
+    direction: rx
+    access_group:
+      type: ip
+      name: ACL-ROUTED-MONITOR_Ethernet21
   destinations:
   - Ethernet15
 port_channel_interfaces:

@@ -2,6 +2,18 @@
 # Routed connected endpoints and network ports with an eBGP underlay and no overlay.
 overlay_routing_protocol: none
 
+avd_design_future:
+  configure_monitor_session_ipv4_acl_from_catalog: true
+
+ipv4_acls:
+  - name: ACL-ROUTED-MONITOR
+    entries:
+      - sequence: 10
+        action: permit
+        protocol: ip
+        source: interface_ip
+        destination: any
+
 node_type_keys:
   - key: spine
     type: spine
@@ -100,6 +112,14 @@ firewalls:
         endpoint_ports: [eth1, eth2]
         mode: routed
         switch_ipv4_addresses: [10.30.0.0/31, 10.30.0.2/31]
+        monitor_sessions:
+          - name: MON1
+            role: source
+            source_settings:
+              direction: rx
+              access_group:
+                type: ip
+                name: ACL-ROUTED-MONITOR
 
 servers:
   - name: ROUTED_SERVER
@@ -170,6 +190,14 @@ network_ports:
     endpoint: GPU_SERVERS
     profile: ROUTED
     switch_ipv4_addresses: [10.40.0.0/31, 10.40.0.2/31]
+    monitor_sessions:
+      - name: MON1
+        role: source
+        source_settings:
+          direction: rx
+          access_group:
+            type: ip
+            name: ACL-ROUTED-MONITOR
   # L2 network ports on both switches.
   - switches: [routed-endpoints-leaf1.*]
     switch_ports: [Ethernet30-32]
