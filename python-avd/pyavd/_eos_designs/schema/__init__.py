@@ -1917,6 +1917,7 @@ class EosDesigns(EosDesignsRootModel):
             "fix_mlag_ibgp_peering_ipv6_pool": {"type": bool},
             "fix_mlag_ibgp_peering_vrfs_address_families": {"type": bool},
             "fix_radius_server_group_tls": {"type": bool},
+            "fix_sflow_parent_subinterface_conflicts": {"type": bool},
             "fix_virtual_source_nat_address_families": {"type": bool},
             "only_configure_ipv6_inband_mgmt_prefix_list_when_used": {"type": bool},
             "only_configure_mlag_vrfs_peer_group_when_used": {"type": bool},
@@ -2097,6 +2098,22 @@ class EosDesigns(EosDesignsRootModel):
         Otherwise, AVD omits TLS
         settings from the server group members, even when their global server configuration uses TLS.
         """
+        fix_sflow_parent_subinterface_conflicts: bool | None
+        """
+        Available from AVD 6.6.0.
+        When enabled on platforms that support sFlow subinterfaces, AVD resolves
+        sFlow conflicts between physical Ethernet interfaces and their subinterfaces.
+        For AVD-managed fabric
+        links, sFlow is not enabled on child subinterfaces when it is enabled on the physical link.
+        If sFlow
+        is enabled on an Ethernet subinterface, it is explicitly disabled on its physical parent when the
+        parent's sFlow setting is unset.
+        This includes automatically created parents.
+        An error is raised if
+        sFlow is enabled on both a physical Ethernet interface and one of its subinterfaces.
+        Otherwise, AVD
+        leaves parent/subinterface sFlow conflicts unresolved and does not raise an error for them.
+        """
         fix_virtual_source_nat_address_families: bool | None
         """
         Available from AVD 6.5.0.
@@ -2216,6 +2233,7 @@ class EosDesigns(EosDesignsRootModel):
                 fix_mlag_ibgp_peering_ipv6_pool: bool | UndefinedType | None = Undefined,
                 fix_mlag_ibgp_peering_vrfs_address_families: bool | UndefinedType | None = Undefined,
                 fix_radius_server_group_tls: bool | UndefinedType | None = Undefined,
+                fix_sflow_parent_subinterface_conflicts: bool | UndefinedType | None = Undefined,
                 fix_virtual_source_nat_address_families: bool | UndefinedType | None = Undefined,
                 only_configure_ipv6_inband_mgmt_prefix_list_when_used: bool | UndefinedType | None = Undefined,
                 only_configure_mlag_vrfs_peer_group_when_used: bool | UndefinedType | None = Undefined,
@@ -2369,6 +2387,20 @@ class EosDesigns(EosDesignsRootModel):
                        with the TLS settings of their corresponding global RADIUS servers.
                        Otherwise, AVD omits TLS
                        settings from the server group members, even when their global server configuration uses TLS.
+                    fix_sflow_parent_subinterface_conflicts:
+                       Available from AVD 6.6.0.
+                       When enabled on platforms that support sFlow subinterfaces, AVD resolves
+                       sFlow conflicts between physical Ethernet interfaces and their subinterfaces.
+                       For AVD-managed fabric
+                       links, sFlow is not enabled on child subinterfaces when it is enabled on the physical link.
+                       If sFlow
+                       is enabled on an Ethernet subinterface, it is explicitly disabled on its physical parent when the
+                       parent's sFlow setting is unset.
+                       This includes automatically created parents.
+                       An error is raised if
+                       sFlow is enabled on both a physical Ethernet interface and one of its subinterfaces.
+                       Otherwise, AVD
+                       leaves parent/subinterface sFlow conflicts unresolved and does not raise an error for them.
                     fix_virtual_source_nat_address_families:
                        Available from AVD 6.5.0.
                        When this behavior is enabled, AVD selects the virtual source-NAT address

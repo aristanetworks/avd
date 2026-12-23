@@ -204,7 +204,12 @@ class EthernetInterfacesMixin(Protocol):
                     ethernet_subinterface.metadata._update(peer_interface=subinterface.peer_interface, peer=link.peer, peer_type=link.peer_type)
                     ethernet_subinterface.encapsulation_dot1q.vlan = subinterface.encapsulation_dot1q_vlan
 
-                    ethernet_subinterface.sflow.enable = self.structured_config_utils.get_interface_sflow(ethernet_subinterface.name, link.sflow_enabled)
+                    ethernet_subinterface.sflow.enable = self.structured_config_utils.get_interface_sflow(
+                        ethernet_subinterface.name,
+                        None
+                        if self.inputs.avd_design_future.fix_sflow_parent_subinterface_conflicts and ethernet_interface.sflow.enable
+                        else link.sflow_enabled,
+                    )
 
                     if subinterface.ip_address:
                         ethernet_subinterface.ip_address = f"{subinterface.ip_address}/{subinterface.prefix_length}"
@@ -237,6 +242,7 @@ class EthernetInterfacesMixin(Protocol):
         """Set structured_configuration for one L3 interface."""
         # build common portion of the interface cfg
         interface = self._get_l3_common_interface_cfg(l3_interface)
+        interface._internal_data.context = f"node_config.l3_interfaces[name={l3_interface.name}]"
         main_interface_wan_carrier = None
         if "." in l3_interface.name:
             parent_interface_name, _ = l3_interface.name.split(".", maxsplit=1)

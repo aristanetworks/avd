@@ -127,6 +127,9 @@ class EthernetInterfacesMixin(Protocol):
                         validate_state=self.structured_config_utils.get_interface_validate_state(),
                     ),
                 )
+                interface._internal_data.context = (
+                    f"{tenant._internal_data.context}[name={tenant.name}].vrfs[name={vrf.name}].l3_interfaces[interfaces={interface_name}]"
+                )
 
                 self._update_ethernet_interface_ipv4(interface, l3_interface=l3_interface, vrf=vrf, tenant=tenant, node_index=node_index)
                 self._update_ethernet_interface_ipv6(interface, l3_interface=l3_interface, vrf=vrf, node_index=node_index)
@@ -177,7 +180,7 @@ class EthernetInterfacesMixin(Protocol):
         ip_address = l3_interface.ip_addresses[node_index] if l3_interface.ip_addresses else None
         interface.ip_address = ip_address
         interface_ip = get_ip_from_ip_prefix(ip_address) if ip_address and "/" in ip_address else ip_address
-        context = f"{tenant._internal_data.context}[name={tenant.name}].vrfs[name={vrf.name}].l3_interfaces[interfaces={interface.name}]"
+        context = interface._internal_data.context
         self.structured_config_utils._validate_ipv4_acl_exclusion(
             l3_interface.ipv4_acl_in, l3_interface.ipv4_standard_acl_in, "ipv4_acl_in", "ipv4_standard_acl_in", context
         )

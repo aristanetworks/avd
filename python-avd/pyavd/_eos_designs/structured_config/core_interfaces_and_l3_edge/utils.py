@@ -285,6 +285,7 @@ class UtilsMixin(Protocol):
             service_profile=p2p_link._get("qos_profile", self.inputs.p2p_uplinks_qos_profile),
             eos_cli=p2p_link.raw_eos_cli,
         )
+        interface._internal_data.context = f"{self.data_model}.p2p_links[{p2p_link_data['p2p_link_index']}]"
         interface.metadata._update(peer_interface=p2p_link_data["peer_interface"], peer=p2p_link_data["peer"], peer_type=p2p_link_data["peer_type"])
 
         if not isinstance(
