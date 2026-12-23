@@ -4402,7 +4402,11 @@ keys:
       or `session_settings.access_group` when `avd_design_future.configure_monitor_session_ipv4_acl_from_catalog`
       is enabled and the access-group `type` is `ip`.
 
-      Field substitution is not supported for `monitor_sessions` references.
+      Field substitution using `interface_ip` is supported for source-level `source_settings.access_group`
+      references when source interfaces have IPv4 addresses.
+
+      Field substitution is not supported for session-level `session_settings.access_group`
+      references or for `peer_ip` in monitor-session references.
 
 
       The substitution is useful when assigning the same access-list on multiple interfaces
@@ -4609,7 +4613,11 @@ keys:
       or `session_settings.access_group` when `avd_design_future.configure_monitor_session_ipv6_acl_from_catalog`
       is enabled and the access-group `type` is `ipv6`.
 
-      Field substitution is not supported for `monitor_sessions` references.
+      Field substitution using `interface_ipv6` is supported for source-level `source_settings.access_group`
+      references when source interfaces have IPv6 addresses.
+
+      Field substitution is not supported for session-level `session_settings.access_group`
+      references or for `peer_ipv6` in monitor-session references.
 
       They will only be configured on devices where they are in use.
 
@@ -14021,6 +14029,8 @@ $defs:
               description: Number of bytes to remove from header.
             access_group:
               type: dict
+              description: Field substitution is not supported for session-level access
+                groups.
               keys:
                 type:
                   type: str

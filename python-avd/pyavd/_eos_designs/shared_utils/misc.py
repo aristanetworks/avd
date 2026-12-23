@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from functools import cached_property
+from ipaddress import IPv6Address
 from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
@@ -16,6 +17,7 @@ from pyavd._errors import (
     AristaAvdMissingVariableError,
 )
 from pyavd._utils.default import default
+from pyavd._utils.get_ip_from_ip_prefix import get_ip_from_ip_prefix
 from pyavd._utils.password_utils.password import simple_7_encrypt
 from pyavd.api.interface_descriptions import InterfaceDescriptionData
 from pyavd.j2filters import range_expand
@@ -157,7 +159,7 @@ class MiscMixin(Protocol):
         """
         if name not in self.inputs.ipv4_acls:
             msg = f"ipv4_acls[name={name}]"
-            raise AristaAvdMissingVariableError(msg)
+            raise AristaAvdHostMissingVariableError(msg, host=self.hostname)
         org_ipv4_acl = self.inputs.ipv4_acls[name]
         # deepcopy to avoid inplace updates below from modifying the original.
         ipv4_acl = org_ipv4_acl._deepcopy()
@@ -173,10 +175,10 @@ class MiscMixin(Protocol):
             err_context = f"ipv4_acls[name={name}].entries[{index}]"
             if not entry.source:
                 msg = f"{err_context}.source"
-                raise AristaAvdMissingVariableError(msg)
+                raise AristaAvdHostMissingVariableError(msg, host=self.hostname)
             if not entry.destination:
                 msg = f"{err_context}.destination"
-                raise AristaAvdMissingVariableError(msg)
+                raise AristaAvdHostMissingVariableError(msg, host=self.hostname)
 
             entry.source = self._get_acl_field_with_substitution(entry.source, ip_replacements, f"{err_context}.source", interface_name)
             entry.destination = self._get_acl_field_with_substitution(entry.destination, ip_replacements, f"{err_context}.destination", interface_name)
@@ -240,14 +242,17 @@ class MiscMixin(Protocol):
         """
         Get one IPv6 ACL from "ipv6_acls" where fields have been substituted.
 
+        IPv6 substitution values are normalized to their canonical representation.
         If any substitution is done, the ACL name will get "_<interface_name>" appended.
         """
         if name not in self.inputs.ipv6_acls:
             msg = f"ipv6_acls[name={name}]"
-            raise AristaAvdMissingVariableError(msg)
+            raise AristaAvdHostMissingVariableError(msg, host=self.hostname)
         org_ipv6_acl = self.inputs.ipv6_acls[name]
         # deepcopy to avoid inplace updates below from modifying the original.
         ipv6_acl = org_ipv6_acl._deepcopy()
+        interface_ipv6 = str(IPv6Address(get_ip_from_ip_prefix(interface_ipv6))) if interface_ipv6 is not None else None
+        peer_ipv6 = str(IPv6Address(get_ip_from_ip_prefix(peer_ipv6))) if peer_ipv6 is not None else None
         ip_replacements = {
             "interface_ipv6": interface_ipv6,
             "peer_ipv6": peer_ipv6,
@@ -262,10 +267,10 @@ class MiscMixin(Protocol):
             err_context = f"ipv6_acls[name={name}].entries[{index}]"
             if not entry.source:
                 msg = f"{err_context}.source"
-                raise AristaAvdMissingVariableError(msg)
+                raise AristaAvdHostMissingVariableError(msg, host=self.hostname)
             if not entry.destination:
                 msg = f"{err_context}.destination"
-                raise AristaAvdMissingVariableError(msg)
+                raise AristaAvdHostMissingVariableError(msg, host=self.hostname)
 
             entry.source = self._get_acl_field_with_substitution(entry.source, ip_replacements, f"{err_context}.source", interface_name)
             entry.destination = self._get_acl_field_with_substitution(entry.destination, ip_replacements, f"{err_context}.destination", interface_name)
