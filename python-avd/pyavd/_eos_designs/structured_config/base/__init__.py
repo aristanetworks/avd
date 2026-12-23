@@ -15,9 +15,9 @@ from pyavd._eos_designs.structured_config.structured_config_generator import (
 from pyavd._errors import (
     AristaAvdHostDuplicateDataError,
     AristaAvdHostInvalidInputsError,
+    AristaAvdHostMissingVariableError,
     AristaAvdInvalidInputsError,
-    AristaAvdMissingVariableError,
-    AvdDeprecationWarning,
+    AvdHostDeprecationWarning,
 )
 from pyavd._utils.default import default
 from pyavd._utils.get import get_v2
@@ -327,14 +327,14 @@ class AvdStructuredConfigBaseProtocol(
 
     @structured_config_contributor
     def spanning_tree(self) -> None:
-        """spanning_tree set based on spanning_tree_root_super, spanning_tree_mode and spanning_tree_priority."""
+        """Configure spanning tree using the resolved settings and node type overrides."""
         if not self.shared_utils.network_services_l2:
             self.structured_config.spanning_tree.mode = "none"
             return
 
         # If both set, settings from node configs get precedence
         node_config = self.shared_utils.node_config
-        stp_settings = self.inputs.spanning_tree_settings
+        stp_settings = self.shared_utils.spanning_tree_settings
 
         spanning_tree_mode = node_config.spanning_tree_mode or stp_settings.mode
         # Added None here as default returns empty PortIdAllocationPortChannelRange object
@@ -534,10 +534,11 @@ class AvdStructuredConfigBaseProtocol(
     def ip_ssh_client(self) -> None:
         """Parse ssh_settings.client_vrfs (or source_interfaces.ssh_client) and set list of source_interfaces."""
         if self.inputs.ssh_settings.client_vrfs and self.inputs.source_interfaces.ssh_client:
-            raise AvdDeprecationWarning(
+            raise AvdHostDeprecationWarning(
                 key=["source_interfaces.ssh_client"],
                 new_key="ssh_settings.client_vrfs",
                 conflict=True,
+                host=self.shared_utils.hostname,
             )
 
         if self.inputs.ssh_settings.client_vrfs:
@@ -550,7 +551,7 @@ class AvdStructuredConfigBaseProtocol(
                 source_interface = self.shared_utils.get_source_interface(client_vrf.name, client_vrf.source_interface)
                 if source_interface is None:
                     msg = f"ssh_settings.client_vrfs[name={client_vrf.name}].source_interface"
-                    raise AristaAvdMissingVariableError(msg, host=self.shared_utils.hostname)
+                    raise AristaAvdHostMissingVariableError(msg, host=self.shared_utils.hostname)
 
                 if vrf_name == "default" and ip_ssh_client.source_interface and ip_ssh_client.source_interface != source_interface:
                     raise AristaAvdHostDuplicateDataError(

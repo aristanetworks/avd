@@ -20,6 +20,7 @@
   - [Standard Access-lists](#standard-access-lists)
   - [Extended Access-lists](#extended-access-lists)
   - [IP Access-lists](#ip-access-lists)
+  - [IPv6 Standard Access-lists](#ipv6-standard-access-lists)
   - [IPv6 Extended Access-lists](#ipv6-extended-access-lists)
 - [Errdisable](#errdisable)
   - [Errdisable Summary](#errdisable-summary)
@@ -459,6 +460,62 @@ ip access-list acl_qos_tc5_v4
 !
 ip access-list ACL_SEQUENCE_AND_COUNTERS
    permit vlan inner 235 0x1FF ip any any
+```
+
+### IPv6 Standard Access-lists
+
+#### IPv6 Standard Access-lists Summary
+
+##### ipv6_test1
+
+| Sequence | Action |
+| -------- | ------ |
+| 5 | deny 2001:db8:1000::/64 |
+| 10 | permit 2001:db8::/32 |
+
+##### TEST4
+
+| Sequence | Action |
+| -------- | ------ |
+| 5 | deny fe80::/64 |
+| 10 | permit fe90::/64 |
+
+##### TEST5
+
+ACL has counting mode `counters per-entry` enabled!
+
+| Sequence | Action |
+| -------- | ------ |
+| 5 | permit 2001:db8::/64 |
+| 10 | deny 2001:db8::/32 |
+
+##### TEST6
+
+| Sequence | Action |
+| -------- | ------ |
+| 5 | deny 2001:db8:1000::/64 |
+| 10 | permit 2001:db8::/32 |
+
+#### IPv6 Standard Access-lists Device Configuration
+
+```eos
+!
+ipv6 access-list standard TEST4
+   5 deny fe80::/64
+   10 permit fe90::/64
+!
+ipv6 access-list standard TEST5
+   counters per-entry
+   5 permit 2001:db8::/64
+   10 deny 2001:db8::/32
+!
+ipv6 access-list standard TEST6
+   5 deny 2001:db8:1000::/64
+   10 permit 2001:db8::/32
+!
+ipv6 access-list standard ipv6_test1
+   5 deny 2001:db8:1000::/64
+   10 permit 2001:db8::/32
 ```
 
 ### IPv6 Extended Access-lists

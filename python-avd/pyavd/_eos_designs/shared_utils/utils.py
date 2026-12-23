@@ -8,7 +8,7 @@ from functools import cached_property
 from typing import TYPE_CHECKING, Literal, Protocol, overload
 
 from pyavd._eos_designs.schema import EosDesigns
-from pyavd._errors import AristaAvdError, AristaAvdHostInvalidInputsError, AristaAvdInvalidInputsError, AristaAvdWarning
+from pyavd._errors import AristaAvdHostError, AristaAvdHostInvalidInputsError, AristaAvdInvalidInputsError, AristaAvdWarning
 from pyavd._utils.template_var import template_var
 from pyavd._utils.undefined import Undefined
 from pyavd.j2filters import range_expand
@@ -135,7 +135,8 @@ class UtilsMixin(Protocol):
             return template_var(template_file, template_vars, self.templar)
         except Exception as e:
             msg = f"Error during templating of template: {template_file}"
-            raise AristaAvdError(msg) from e
+            # Attribute the failure here so facts rendering preserves the distinct template cause.
+            raise AristaAvdHostError(msg, host=self.hostname) from e
 
     def get_merged_port_profile(self: SharedUtilsProtocol, profile_name: str, context: str) -> EosDesigns.PortProfilesItem:
         """
@@ -336,8 +337,8 @@ class UtilsMixin(Protocol):
         Helper function to interpret the VRF field for a management protocol.
 
         The value of `vrf` will be interpreted according to these rules:
-        - `use_mgmt_interface_vrf` will return `(<mgmt_interface_settings.vrf> or <mgmt_interface_vrf>,
-        <vrfs[].source_interface or mgmt_interface_settings.interface or mgmt_interface>)`.
+        - `use_mgmt_interface_vrf` will return the resolved OOB management VRF and interface.
+          An explicit `vrfs[].source_interface` takes precedence over the resolved interface.
           An error will be raised if `mgmt_ip` or `ipv6_mgmt_ip` are not configured for the device.
         - `use_inband_mgmt_vrf` will return `(<inband_mgmt_vrf>, <vrfs[].source_interface or inband_mgmt_interface>)`.
           An error will be raised if inband management is not configured for the device.

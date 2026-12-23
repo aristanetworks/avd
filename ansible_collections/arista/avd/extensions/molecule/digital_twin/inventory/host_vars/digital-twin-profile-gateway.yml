@@ -1,0 +1,16 @@
+---
+type: l2leaf
+mgmt_interface_settings_profiles:
+  - profile: production
+    ipv4:
+      gateway: 10.64.0.1
+l2leaf:
+  nodes:
+    - name: digital-twin-profile-gateway
+      id: 1
+      platform: vEOS-lab
+      mgmt_ip: 10.64.0.10/24
+      mgmt_interface_settings_profile: production
+      digital_twin:
+        mgmt_ip: 10.65.0.10/24
+        mgmt_gateway: 10.65.0.1

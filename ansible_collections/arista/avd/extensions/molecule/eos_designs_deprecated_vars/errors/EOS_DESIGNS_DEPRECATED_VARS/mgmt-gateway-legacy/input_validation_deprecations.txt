@@ -1,0 +1,2 @@
+[['mgmt_gateway']]: 'The input data model 'mgmt_gateway' is deprecated and will be removed in AVD version 7.0.0. Use 'mgmt_interface_settings.ipv4.gateway' instead.'
+[['ipv6_mgmt_gateway']]: 'The input data model 'ipv6_mgmt_gateway' is deprecated and will be removed in AVD version 7.0.0. Use 'mgmt_interface_settings.ipv6.gateway' instead.'

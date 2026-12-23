@@ -63,6 +63,13 @@ keys:
       ipv4:
         type: dict
         keys:
+          gateway:
+            type: str
+            format: ipv4
+            description: |-
+              OOB management IPv4 gateway used as next-hop for the default route or routes in `mgmt_destination_networks`.
+              The node-level `mgmt_gateway` takes precedence.
+              Ignored when using DHCP and accepting its learned default route.
           default_dhcp:
             type: bool
             default: false
@@ -76,10 +83,17 @@ keys:
               Accept the default route learned through DHCP.
               When node `mgmt_ip` is set to `dhcp`, this also requires `avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true`.
               That requirement does not apply when DHCP is enabled through `default_dhcp`.
-              When default-route acceptance is enabled, `mgmt_gateway` and `mgmt_destination_networks` are ignored.
+              When default-route acceptance is enabled, `gateway` and `mgmt_destination_networks` are ignored.
       ipv6:
         type: dict
         keys:
+          gateway:
+            type: str
+            format: ipv6
+            description: |-
+              OOB management IPv6 gateway used as next-hop for the default route or routes in `ipv6_mgmt_destination_networks`.
+              The node-level `ipv6_mgmt_gateway` takes precedence.
+              Ignored when using SLAAC and accepting its learned default route.
           default_auto_config:
             type: bool
             default: false
@@ -93,4 +107,16 @@ keys:
               Accept the default route and honor route preferences from Router Advertisements when using SLAAC.
               When node `ipv6_mgmt_ip` is set to `auto-config`, this also requires `avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true`.
               That requirement does not apply when IPv6 autoconfiguration (SLAAC) is enabled through `default_auto_config`.
-              When default-route acceptance is enabled, `ipv6_mgmt_gateway` and `ipv6_mgmt_destination_networks` are ignored.
+              When default-route acceptance is enabled, `gateway` and `ipv6_mgmt_destination_networks` are ignored.
+      structured_config:
+        type: dict
+        relaxed_validation: true
+        description: |-
+          Custom structured config added under management_interfaces.[name=<management_interface>] for the EOS Config schema.
+          Applied to the resolved management interface name, even when no management addressing is configured.
+          Overrides the generated interface configuration.
+          Profiles recursively inherit unset fields from their parent profile and the global settings.
+          Set structured_config to null to clear the inherited block.
+        documentation_options:
+          hide_keys: true
+        $ref: "eos_cli_config_gen#/keys/management_interfaces/items"
