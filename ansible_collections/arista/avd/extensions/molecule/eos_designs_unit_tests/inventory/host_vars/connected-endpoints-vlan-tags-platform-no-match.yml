@@ -1,0 +1,45 @@
+---
+# Testing 'vlan_tags' on network_ports with a 'platforms' selector that does NOT match this node.
+# The network_ports entry targets 'platforms: [720XP]' but the node has no platform (default).
+# VLAN discovery must exclude the vlan_tags VLANs 110 and 600 since the platform selector
+# excludes this device; only VLAN 200 (from the access server) should be configured.
+type: l2leaf
+l2leaf:
+  nodes:
+    - name: connected-endpoints-vlan-tags-platform-no-match
+      mgmt_ip: 192.168.0.2/24
+      filter:
+        only_vlans_in_use: true
+        tenants: [TENANT_A]
+
+servers:
+  - name: access
+    adapters:
+      - switches: [connected-endpoints-vlan-tags-platform-no-match]
+        switch_ports: [Ethernet2]
+        mode: access
+        vlans: "200"
+        description: access vlan 200
+
+network_ports:
+  - switches: [connected-endpoints-vlan-tags-platform-no-match]
+    platforms: [720XP]
+    switch_ports: [Ethernet1]
+    mode: trunk
+    vlan_tags: [ESX]
+    description: network_ports platforms=[720XP] vlan_tags=[ESX] -> excluded, platform mismatch
+
+tenants:
+  - name: TENANT_A
+    vrfs:
+      - name: VRF_A
+        svis:
+          - id: 110
+            name: SVI_ESX_IN_USE
+            tags: [ESX]
+    l2vlans:
+      - id: 200
+        name: L2VLAN_ACCESS_IN_USE
+      - id: 600
+        name: L2VLAN_ESX_IN_USE
+        tags: [ESX]

@@ -72,10 +72,8 @@ class EthernetInterfacesMixin(Protocol):
         # Values are the real structured config and the custom structured config for this interface.
         network_ports_ethernet_interfaces: dict[str, tuple[EosCliConfigGen.EthernetInterfacesItem, EosCliConfigGen.EthernetInterfacesItem]] = {}
 
-        # First pass: collect the winning network_port per port (last-writer-wins) without generating
-        # ethernet interfaces, so validation (e.g. "vlan_tags") only fires for the winning entry.
-        # _validate_routed_port_support is called here for all routed entries — even those fully
-        # shadowed by connected_endpoints — since platform constraints apply unconditionally.
+        # First pass: collect the winning network_port per port (last-writer-wins) so vlan_tags
+        # validation only fires for the winning entry and not for overridden losers.
         winning_network_port_per_port: dict[
             str,
             tuple[

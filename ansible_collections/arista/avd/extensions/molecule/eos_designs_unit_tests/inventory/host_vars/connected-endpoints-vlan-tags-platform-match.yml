@@ -1,0 +1,51 @@
+---
+# Testing 'vlan_tags' on network_ports with a 'platforms' selector that matches this node.
+# Node platform is 'vEOS-lab'; the network_ports entry targets 'platforms: [vEOS-lab]' with no
+# 'switches' field. VLAN discovery must honour the platform selector so VLANs 110 and 600
+# are discovered and configured (only_vlans_in_use: true).
+type: l2leaf
+l2leaf:
+  nodes:
+    - name: connected-endpoints-vlan-tags-platform-match
+      mgmt_ip: 192.168.0.2/24
+      platform: vEOS-lab
+      filter:
+        only_vlans_in_use: true
+        tenants: [TENANT_A]
+
+servers:
+  - name: access
+    adapters:
+      - switches: [connected-endpoints-vlan-tags-platform-match]
+        switch_ports: [Ethernet2]
+        mode: access
+        vlans: "200"
+        description: access vlan 200
+
+network_ports:
+  - platforms: [vEOS-lab]
+    switch_ports: [Ethernet1]
+    mode: trunk
+    vlan_tags: [ESX]
+    description: network_ports platforms=[vEOS-lab] vlan_tags=[ESX] -> 110,600
+
+tenants:
+  - name: TENANT_A
+    vrfs:
+      - name: VRF_A
+        svis:
+          - id: 110
+            name: SVI_ESX_IN_USE
+            tags: [ESX]
+          - id: 111
+            name: SVI_NOT_IN_USE
+            tags: [OTHER]
+    l2vlans:
+      - id: 200
+        name: L2VLAN_ACCESS_IN_USE
+      - id: 600
+        name: L2VLAN_ESX_IN_USE
+        tags: [ESX]
+      - id: 601
+        name: L2VLAN_NOT_IN_USE
+        tags: [OTHER]

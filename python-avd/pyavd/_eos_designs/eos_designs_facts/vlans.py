@@ -128,6 +128,31 @@ class VlansMixin(EosDesignsFactsProtocol, Protocol):
                         return vlans, trunk_groups
 
         for index, network_port_item in enumerate(self.inputs.network_ports):
+            # For vlan_tags entries, apply full selector matching (switches + platforms) so VLAN
+            # discovery honours the platform selector, consistent with filtered_network_ports.
+            if network_port_item.vlan_tags:
+                if not network_port_item.switches and not network_port_item.platforms:
+                    continue
+                if network_port_item.switches and not self.shared_utils.match_regexes(network_port_item.switches, self.shared_utils.hostname):
+                    continue
+                if network_port_item.platforms and (
+                    not self.shared_utils.platform or not self.shared_utils.match_regexes(network_port_item.platforms, self.shared_utils.platform)
+                ):
+                    continue
+                network_port_item._internal_data.context = f"network_ports[{index}]"
+                adapter_settings = self.shared_utils.get_merged_adapter_settings(network_port_item)
+                adapter_vlans, adapter_trunk_groups = self._parse_adapter_settings(adapter_settings)
+                vlans.update(adapter_vlans)
+                trunk_groups.update(adapter_trunk_groups)
+                if individual_adapter_settings := self.shared_utils.get_merged_individual_adapter_settings(adapter_settings):
+                    individual_vlans, individual_trunk_groups = self._parse_adapter_settings(individual_adapter_settings)
+                    vlans.update(individual_vlans)
+                    trunk_groups.update(individual_trunk_groups)
+                if len(vlans) >= 4094:
+                    return vlans, trunk_groups
+                continue
+
+            # For other entries: preserve the existing switch-regex-only matching behavior.
             for switch_regex in network_port_item.switches:
                 # The match test is built on Python re.match which tests from the beginning of the string #}
                 # Since the user would not expect "DC1-LEAF1" to also match "DC-LEAF11" we will force ^ and $ around the regex
