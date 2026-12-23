@@ -52,10 +52,6 @@ class VxlanInterfaceMixin(Protocol):
     Class should only be used as Mixin to a AvdStructuredConfig class.
     """
 
-    @cached_property
-    def _multi_vtep(self: AvdStructuredConfigNetworkServicesProtocol) -> bool:
-        return self.shared_utils.mlag is True and self.shared_utils.evpn_multicast is True
-
     @structured_config_contributor
     def vxlan_interface(self: AvdStructuredConfigNetworkServicesProtocol) -> None:
         """
@@ -74,8 +70,11 @@ class VxlanInterfaceMixin(Protocol):
         vxlan = self.structured_config.vxlan_interface.vxlan1.vxlan
         vxlan.udp_port = 4789
 
-        if self._multi_vtep:
+        if self.shared_utils.multi_vtep:
             vxlan.source_interface = "Loopback0"
+            if self.shared_utils.vtep_loopback.lower() == "loopback0":
+                msg = "'multi_vtep_mlag' is not supported with 'vtep_loopback: Loopback0'."
+                raise AristaAvdInvalidInputsError(msg)
             vxlan.mlag_source_interface = self.shared_utils.vtep_loopback
         else:
             vxlan.source_interface = self.shared_utils.vtep_loopback

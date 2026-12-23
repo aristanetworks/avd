@@ -13492,6 +13492,7 @@ class EosDesigns(EosDesignsRootModel):
             "loopback_ipv6_offset": {"type": int, "default": 0},
             "vtep": {"type": bool},
             "vtep_loopback": {"type": str},
+            "multi_vtep_mlag": {"type": bool, "default": False},
             "bgp_as": {"type": str},
             "bgp_defaults": {"type": BgpDefaults},
             "evpn_role": {"type": str},
@@ -14005,6 +14006,16 @@ class EosDesigns(EosDesignsRootModel):
         """
         vtep_loopback: str | None
         """Set VXLAN source interface."""
+        multi_vtep_mlag: bool
+        """
+        Enable MLAG VTEPs to utilize the multi-VTEP MLAG feature.
+        When enabled, the `Loopback0` is used as
+        the VTEP IP and `vtep_loopback` is used as MLAG VTEP IP.
+        Cannot be enabled when
+        evpn_gateway.evpn_l2/evpn_l3 or underlay_ipv6 is enabled.
+
+        Default value: `False`
+        """
         bgp_as: str | None
         """
         BGP AS <1-4294967295> or AS number in asdot notation "<1-65535>.<0-65535>".
@@ -14691,6 +14702,7 @@ class EosDesigns(EosDesignsRootModel):
                 loopback_ipv6_offset: int | UndefinedType = Undefined,
                 vtep: bool | UndefinedType | None = Undefined,
                 vtep_loopback: str | UndefinedType | None = Undefined,
+                multi_vtep_mlag: bool | UndefinedType = Undefined,
                 bgp_as: str | UndefinedType | None = Undefined,
                 bgp_defaults: BgpDefaults | UndefinedType = Undefined,
                 evpn_role: EvpnRole | UndefinedType | None = Undefined,
@@ -15089,6 +15101,12 @@ class EosDesigns(EosDesignsRootModel):
                        Overrides VTEP
                        setting inherited from node_type_keys.
                     vtep_loopback: Set VXLAN source interface.
+                    multi_vtep_mlag:
+                       Enable MLAG VTEPs to utilize the multi-VTEP MLAG feature.
+                       When enabled, the `Loopback0` is used as
+                       the VTEP IP and `vtep_loopback` is used as MLAG VTEP IP.
+                       Cannot be enabled when
+                       evpn_gateway.evpn_l2/evpn_l3 or underlay_ipv6 is enabled.
                     bgp_as:
                        BGP AS <1-4294967295> or AS number in asdot notation "<1-65535>.<0-65535>".
                        For asdot notation in
@@ -19430,6 +19448,7 @@ class EosDesigns(EosDesignsRootModel):
             "loopback_ipv6_offset": {"type": int, "default": 0},
             "vtep": {"type": bool},
             "vtep_loopback": {"type": str},
+            "multi_vtep_mlag": {"type": bool, "default": False},
             "bgp_as": {"type": str},
             "bgp_defaults": {"type": BgpDefaults},
             "evpn_role": {"type": str},
@@ -19952,6 +19971,16 @@ class EosDesigns(EosDesignsRootModel):
         """
         vtep_loopback: str | None
         """Set VXLAN source interface."""
+        multi_vtep_mlag: bool
+        """
+        Enable MLAG VTEPs to utilize the multi-VTEP MLAG feature.
+        When enabled, the `Loopback0` is used as
+        the VTEP IP and `vtep_loopback` is used as MLAG VTEP IP.
+        Cannot be enabled when
+        evpn_gateway.evpn_l2/evpn_l3 or underlay_ipv6 is enabled.
+
+        Default value: `False`
+        """
         bgp_as: str | None
         """
         BGP AS <1-4294967295> or AS number in asdot notation "<1-65535>.<0-65535>".
@@ -20639,6 +20668,7 @@ class EosDesigns(EosDesignsRootModel):
                 loopback_ipv6_offset: int | UndefinedType = Undefined,
                 vtep: bool | UndefinedType | None = Undefined,
                 vtep_loopback: str | UndefinedType | None = Undefined,
+                multi_vtep_mlag: bool | UndefinedType = Undefined,
                 bgp_as: str | UndefinedType | None = Undefined,
                 bgp_defaults: BgpDefaults | UndefinedType = Undefined,
                 evpn_role: EvpnRole | UndefinedType | None = Undefined,
@@ -21044,6 +21074,12 @@ class EosDesigns(EosDesignsRootModel):
                        Overrides VTEP
                        setting inherited from node_type_keys.
                     vtep_loopback: Set VXLAN source interface.
+                    multi_vtep_mlag:
+                       Enable MLAG VTEPs to utilize the multi-VTEP MLAG feature.
+                       When enabled, the `Loopback0` is used as
+                       the VTEP IP and `vtep_loopback` is used as MLAG VTEP IP.
+                       Cannot be enabled when
+                       evpn_gateway.evpn_l2/evpn_l3 or underlay_ipv6 is enabled.
                     bgp_as:
                        BGP AS <1-4294967295> or AS number in asdot notation "<1-65535>.<0-65535>".
                        For asdot notation in
@@ -65300,6 +65336,7 @@ class EosDesigns(EosDesignsRootModel):
                         "loopback_ipv6_offset": {"type": int, "default": 0},
                         "vtep": {"type": bool},
                         "vtep_loopback": {"type": str},
+                        "multi_vtep_mlag": {"type": bool, "default": False},
                         "bgp_as": {"type": str},
                         "bgp_defaults": {"type": BgpDefaults},
                         "evpn_role": {"type": str},
@@ -65788,6 +65825,16 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     vtep_loopback: str | None
                     """Set VXLAN source interface."""
+                    multi_vtep_mlag: bool
+                    """
+                    Enable MLAG VTEPs to utilize the multi-VTEP MLAG feature.
+                    When enabled, the `Loopback0` is used as
+                    the VTEP IP and `vtep_loopback` is used as MLAG VTEP IP.
+                    Cannot be enabled when
+                    evpn_gateway.evpn_l2/evpn_l3 or underlay_ipv6 is enabled.
+
+                    Default value: `False`
+                    """
                     bgp_as: str | None
                     """
                     BGP AS <1-4294967295> or AS number in asdot notation "<1-65535>.<0-65535>".
@@ -66470,6 +66517,7 @@ class EosDesigns(EosDesignsRootModel):
                             loopback_ipv6_offset: int | UndefinedType = Undefined,
                             vtep: bool | UndefinedType | None = Undefined,
                             vtep_loopback: str | UndefinedType | None = Undefined,
+                            multi_vtep_mlag: bool | UndefinedType = Undefined,
                             bgp_as: str | UndefinedType | None = Undefined,
                             bgp_defaults: BgpDefaults | UndefinedType = Undefined,
                             evpn_role: EvpnRole | UndefinedType | None = Undefined,
@@ -66851,6 +66899,12 @@ class EosDesigns(EosDesignsRootModel):
                                    Overrides VTEP
                                    setting inherited from node_type_keys.
                                 vtep_loopback: Set VXLAN source interface.
+                                multi_vtep_mlag:
+                                   Enable MLAG VTEPs to utilize the multi-VTEP MLAG feature.
+                                   When enabled, the `Loopback0` is used as
+                                   the VTEP IP and `vtep_loopback` is used as MLAG VTEP IP.
+                                   Cannot be enabled when
+                                   evpn_gateway.evpn_l2/evpn_l3 or underlay_ipv6 is enabled.
                                 bgp_as:
                                    BGP AS <1-4294967295> or AS number in asdot notation "<1-65535>.<0-65535>".
                                    For asdot notation in
@@ -71217,6 +71271,7 @@ class EosDesigns(EosDesignsRootModel):
                             "loopback_ipv6_offset": {"type": int, "default": 0},
                             "vtep": {"type": bool},
                             "vtep_loopback": {"type": str},
+                            "multi_vtep_mlag": {"type": bool, "default": False},
                             "bgp_as": {"type": str},
                             "bgp_defaults": {"type": BgpDefaults},
                             "evpn_role": {"type": str},
@@ -71715,6 +71770,16 @@ class EosDesigns(EosDesignsRootModel):
                         """
                         vtep_loopback: str | None
                         """Set VXLAN source interface."""
+                        multi_vtep_mlag: bool
+                        """
+                        Enable MLAG VTEPs to utilize the multi-VTEP MLAG feature.
+                        When enabled, the `Loopback0` is used as
+                        the VTEP IP and `vtep_loopback` is used as MLAG VTEP IP.
+                        Cannot be enabled when
+                        evpn_gateway.evpn_l2/evpn_l3 or underlay_ipv6 is enabled.
+
+                        Default value: `False`
+                        """
                         bgp_as: str | None
                         """
                         BGP AS <1-4294967295> or AS number in asdot notation "<1-65535>.<0-65535>".
@@ -72399,6 +72464,7 @@ class EosDesigns(EosDesignsRootModel):
                                 loopback_ipv6_offset: int | UndefinedType = Undefined,
                                 vtep: bool | UndefinedType | None = Undefined,
                                 vtep_loopback: str | UndefinedType | None = Undefined,
+                                multi_vtep_mlag: bool | UndefinedType = Undefined,
                                 bgp_as: str | UndefinedType | None = Undefined,
                                 bgp_defaults: BgpDefaults | UndefinedType = Undefined,
                                 evpn_role: EvpnRole | UndefinedType | None = Undefined,
@@ -72787,6 +72853,12 @@ class EosDesigns(EosDesignsRootModel):
                                        Overrides VTEP
                                        setting inherited from node_type_keys.
                                     vtep_loopback: Set VXLAN source interface.
+                                    multi_vtep_mlag:
+                                       Enable MLAG VTEPs to utilize the multi-VTEP MLAG feature.
+                                       When enabled, the `Loopback0` is used as
+                                       the VTEP IP and `vtep_loopback` is used as MLAG VTEP IP.
+                                       Cannot be enabled when
+                                       evpn_gateway.evpn_l2/evpn_l3 or underlay_ipv6 is enabled.
                                     bgp_as:
                                        BGP AS <1-4294967295> or AS number in asdot notation "<1-65535>.<0-65535>".
                                        For asdot notation in
@@ -77069,6 +77141,7 @@ class EosDesigns(EosDesignsRootModel):
                         "loopback_ipv6_offset": {"type": int, "default": 0},
                         "vtep": {"type": bool},
                         "vtep_loopback": {"type": str},
+                        "multi_vtep_mlag": {"type": bool, "default": False},
                         "bgp_as": {"type": str},
                         "bgp_defaults": {"type": BgpDefaults},
                         "evpn_role": {"type": str},
@@ -77570,6 +77643,16 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     vtep_loopback: str | None
                     """Set VXLAN source interface."""
+                    multi_vtep_mlag: bool
+                    """
+                    Enable MLAG VTEPs to utilize the multi-VTEP MLAG feature.
+                    When enabled, the `Loopback0` is used as
+                    the VTEP IP and `vtep_loopback` is used as MLAG VTEP IP.
+                    Cannot be enabled when
+                    evpn_gateway.evpn_l2/evpn_l3 or underlay_ipv6 is enabled.
+
+                    Default value: `False`
+                    """
                     bgp_as: str | None
                     """
                     BGP AS <1-4294967295> or AS number in asdot notation "<1-65535>.<0-65535>".
@@ -78254,6 +78337,7 @@ class EosDesigns(EosDesignsRootModel):
                             loopback_ipv6_offset: int | UndefinedType = Undefined,
                             vtep: bool | UndefinedType | None = Undefined,
                             vtep_loopback: str | UndefinedType | None = Undefined,
+                            multi_vtep_mlag: bool | UndefinedType = Undefined,
                             bgp_as: str | UndefinedType | None = Undefined,
                             bgp_defaults: BgpDefaults | UndefinedType = Undefined,
                             evpn_role: EvpnRole | UndefinedType | None = Undefined,
@@ -78644,6 +78728,12 @@ class EosDesigns(EosDesignsRootModel):
                                    Overrides VTEP
                                    setting inherited from node_type_keys.
                                 vtep_loopback: Set VXLAN source interface.
+                                multi_vtep_mlag:
+                                   Enable MLAG VTEPs to utilize the multi-VTEP MLAG feature.
+                                   When enabled, the `Loopback0` is used as
+                                   the VTEP IP and `vtep_loopback` is used as MLAG VTEP IP.
+                                   Cannot be enabled when
+                                   evpn_gateway.evpn_l2/evpn_l3 or underlay_ipv6 is enabled.
                                 bgp_as:
                                    BGP AS <1-4294967295> or AS number in asdot notation "<1-65535>.<0-65535>".
                                    For asdot notation in
@@ -83001,6 +83091,7 @@ class EosDesigns(EosDesignsRootModel):
                         "loopback_ipv6_offset": {"type": int, "default": 0},
                         "vtep": {"type": bool},
                         "vtep_loopback": {"type": str},
+                        "multi_vtep_mlag": {"type": bool, "default": False},
                         "bgp_as": {"type": str},
                         "bgp_defaults": {"type": BgpDefaults},
                         "evpn_role": {"type": str},
@@ -83499,6 +83590,16 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     vtep_loopback: str | None
                     """Set VXLAN source interface."""
+                    multi_vtep_mlag: bool
+                    """
+                    Enable MLAG VTEPs to utilize the multi-VTEP MLAG feature.
+                    When enabled, the `Loopback0` is used as
+                    the VTEP IP and `vtep_loopback` is used as MLAG VTEP IP.
+                    Cannot be enabled when
+                    evpn_gateway.evpn_l2/evpn_l3 or underlay_ipv6 is enabled.
+
+                    Default value: `False`
+                    """
                     bgp_as: str | None
                     """
                     BGP AS <1-4294967295> or AS number in asdot notation "<1-65535>.<0-65535>".
@@ -84183,6 +84284,7 @@ class EosDesigns(EosDesignsRootModel):
                             loopback_ipv6_offset: int | UndefinedType = Undefined,
                             vtep: bool | UndefinedType | None = Undefined,
                             vtep_loopback: str | UndefinedType | None = Undefined,
+                            multi_vtep_mlag: bool | UndefinedType = Undefined,
                             bgp_as: str | UndefinedType | None = Undefined,
                             bgp_defaults: BgpDefaults | UndefinedType = Undefined,
                             evpn_role: EvpnRole | UndefinedType | None = Undefined,
@@ -84571,6 +84673,12 @@ class EosDesigns(EosDesignsRootModel):
                                    Overrides VTEP
                                    setting inherited from node_type_keys.
                                 vtep_loopback: Set VXLAN source interface.
+                                multi_vtep_mlag:
+                                   Enable MLAG VTEPs to utilize the multi-VTEP MLAG feature.
+                                   When enabled, the `Loopback0` is used as
+                                   the VTEP IP and `vtep_loopback` is used as MLAG VTEP IP.
+                                   Cannot be enabled when
+                                   evpn_gateway.evpn_l2/evpn_l3 or underlay_ipv6 is enabled.
                                 bgp_as:
                                    BGP AS <1-4294967295> or AS number in asdot notation "<1-65535>.<0-65535>".
                                    For asdot notation in
@@ -105445,6 +105553,7 @@ class EosDesigns(EosDesignsRootModel):
                         "loopback_ipv6_offset": {"type": int, "default": 0},
                         "vtep": {"type": bool},
                         "vtep_loopback": {"type": str},
+                        "multi_vtep_mlag": {"type": bool, "default": False},
                         "bgp_as": {"type": str},
                         "bgp_defaults": {"type": BgpDefaults},
                         "evpn_role": {"type": str},
@@ -105933,6 +106042,16 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     vtep_loopback: str | None
                     """Set VXLAN source interface."""
+                    multi_vtep_mlag: bool
+                    """
+                    Enable MLAG VTEPs to utilize the multi-VTEP MLAG feature.
+                    When enabled, the `Loopback0` is used as
+                    the VTEP IP and `vtep_loopback` is used as MLAG VTEP IP.
+                    Cannot be enabled when
+                    evpn_gateway.evpn_l2/evpn_l3 or underlay_ipv6 is enabled.
+
+                    Default value: `False`
+                    """
                     bgp_as: str | None
                     """
                     BGP AS <1-4294967295> or AS number in asdot notation "<1-65535>.<0-65535>".
@@ -106615,6 +106734,7 @@ class EosDesigns(EosDesignsRootModel):
                             loopback_ipv6_offset: int | UndefinedType = Undefined,
                             vtep: bool | UndefinedType | None = Undefined,
                             vtep_loopback: str | UndefinedType | None = Undefined,
+                            multi_vtep_mlag: bool | UndefinedType = Undefined,
                             bgp_as: str | UndefinedType | None = Undefined,
                             bgp_defaults: BgpDefaults | UndefinedType = Undefined,
                             evpn_role: EvpnRole | UndefinedType | None = Undefined,
@@ -106996,6 +107116,12 @@ class EosDesigns(EosDesignsRootModel):
                                    Overrides VTEP
                                    setting inherited from node_type_keys.
                                 vtep_loopback: Set VXLAN source interface.
+                                multi_vtep_mlag:
+                                   Enable MLAG VTEPs to utilize the multi-VTEP MLAG feature.
+                                   When enabled, the `Loopback0` is used as
+                                   the VTEP IP and `vtep_loopback` is used as MLAG VTEP IP.
+                                   Cannot be enabled when
+                                   evpn_gateway.evpn_l2/evpn_l3 or underlay_ipv6 is enabled.
                                 bgp_as:
                                    BGP AS <1-4294967295> or AS number in asdot notation "<1-65535>.<0-65535>".
                                    For asdot notation in
@@ -111362,6 +111488,7 @@ class EosDesigns(EosDesignsRootModel):
                             "loopback_ipv6_offset": {"type": int, "default": 0},
                             "vtep": {"type": bool},
                             "vtep_loopback": {"type": str},
+                            "multi_vtep_mlag": {"type": bool, "default": False},
                             "bgp_as": {"type": str},
                             "bgp_defaults": {"type": BgpDefaults},
                             "evpn_role": {"type": str},
@@ -111860,6 +111987,16 @@ class EosDesigns(EosDesignsRootModel):
                         """
                         vtep_loopback: str | None
                         """Set VXLAN source interface."""
+                        multi_vtep_mlag: bool
+                        """
+                        Enable MLAG VTEPs to utilize the multi-VTEP MLAG feature.
+                        When enabled, the `Loopback0` is used as
+                        the VTEP IP and `vtep_loopback` is used as MLAG VTEP IP.
+                        Cannot be enabled when
+                        evpn_gateway.evpn_l2/evpn_l3 or underlay_ipv6 is enabled.
+
+                        Default value: `False`
+                        """
                         bgp_as: str | None
                         """
                         BGP AS <1-4294967295> or AS number in asdot notation "<1-65535>.<0-65535>".
@@ -112544,6 +112681,7 @@ class EosDesigns(EosDesignsRootModel):
                                 loopback_ipv6_offset: int | UndefinedType = Undefined,
                                 vtep: bool | UndefinedType | None = Undefined,
                                 vtep_loopback: str | UndefinedType | None = Undefined,
+                                multi_vtep_mlag: bool | UndefinedType = Undefined,
                                 bgp_as: str | UndefinedType | None = Undefined,
                                 bgp_defaults: BgpDefaults | UndefinedType = Undefined,
                                 evpn_role: EvpnRole | UndefinedType | None = Undefined,
@@ -112932,6 +113070,12 @@ class EosDesigns(EosDesignsRootModel):
                                        Overrides VTEP
                                        setting inherited from node_type_keys.
                                     vtep_loopback: Set VXLAN source interface.
+                                    multi_vtep_mlag:
+                                       Enable MLAG VTEPs to utilize the multi-VTEP MLAG feature.
+                                       When enabled, the `Loopback0` is used as
+                                       the VTEP IP and `vtep_loopback` is used as MLAG VTEP IP.
+                                       Cannot be enabled when
+                                       evpn_gateway.evpn_l2/evpn_l3 or underlay_ipv6 is enabled.
                                     bgp_as:
                                        BGP AS <1-4294967295> or AS number in asdot notation "<1-65535>.<0-65535>".
                                        For asdot notation in
@@ -117214,6 +117358,7 @@ class EosDesigns(EosDesignsRootModel):
                         "loopback_ipv6_offset": {"type": int, "default": 0},
                         "vtep": {"type": bool},
                         "vtep_loopback": {"type": str},
+                        "multi_vtep_mlag": {"type": bool, "default": False},
                         "bgp_as": {"type": str},
                         "bgp_defaults": {"type": BgpDefaults},
                         "evpn_role": {"type": str},
@@ -117715,6 +117860,16 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     vtep_loopback: str | None
                     """Set VXLAN source interface."""
+                    multi_vtep_mlag: bool
+                    """
+                    Enable MLAG VTEPs to utilize the multi-VTEP MLAG feature.
+                    When enabled, the `Loopback0` is used as
+                    the VTEP IP and `vtep_loopback` is used as MLAG VTEP IP.
+                    Cannot be enabled when
+                    evpn_gateway.evpn_l2/evpn_l3 or underlay_ipv6 is enabled.
+
+                    Default value: `False`
+                    """
                     bgp_as: str | None
                     """
                     BGP AS <1-4294967295> or AS number in asdot notation "<1-65535>.<0-65535>".
@@ -118399,6 +118554,7 @@ class EosDesigns(EosDesignsRootModel):
                             loopback_ipv6_offset: int | UndefinedType = Undefined,
                             vtep: bool | UndefinedType | None = Undefined,
                             vtep_loopback: str | UndefinedType | None = Undefined,
+                            multi_vtep_mlag: bool | UndefinedType = Undefined,
                             bgp_as: str | UndefinedType | None = Undefined,
                             bgp_defaults: BgpDefaults | UndefinedType = Undefined,
                             evpn_role: EvpnRole | UndefinedType | None = Undefined,
@@ -118789,6 +118945,12 @@ class EosDesigns(EosDesignsRootModel):
                                    Overrides VTEP
                                    setting inherited from node_type_keys.
                                 vtep_loopback: Set VXLAN source interface.
+                                multi_vtep_mlag:
+                                   Enable MLAG VTEPs to utilize the multi-VTEP MLAG feature.
+                                   When enabled, the `Loopback0` is used as
+                                   the VTEP IP and `vtep_loopback` is used as MLAG VTEP IP.
+                                   Cannot be enabled when
+                                   evpn_gateway.evpn_l2/evpn_l3 or underlay_ipv6 is enabled.
                                 bgp_as:
                                    BGP AS <1-4294967295> or AS number in asdot notation "<1-65535>.<0-65535>".
                                    For asdot notation in
@@ -123146,6 +123308,7 @@ class EosDesigns(EosDesignsRootModel):
                         "loopback_ipv6_offset": {"type": int, "default": 0},
                         "vtep": {"type": bool},
                         "vtep_loopback": {"type": str},
+                        "multi_vtep_mlag": {"type": bool, "default": False},
                         "bgp_as": {"type": str},
                         "bgp_defaults": {"type": BgpDefaults},
                         "evpn_role": {"type": str},
@@ -123644,6 +123807,16 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     vtep_loopback: str | None
                     """Set VXLAN source interface."""
+                    multi_vtep_mlag: bool
+                    """
+                    Enable MLAG VTEPs to utilize the multi-VTEP MLAG feature.
+                    When enabled, the `Loopback0` is used as
+                    the VTEP IP and `vtep_loopback` is used as MLAG VTEP IP.
+                    Cannot be enabled when
+                    evpn_gateway.evpn_l2/evpn_l3 or underlay_ipv6 is enabled.
+
+                    Default value: `False`
+                    """
                     bgp_as: str | None
                     """
                     BGP AS <1-4294967295> or AS number in asdot notation "<1-65535>.<0-65535>".
@@ -124328,6 +124501,7 @@ class EosDesigns(EosDesignsRootModel):
                             loopback_ipv6_offset: int | UndefinedType = Undefined,
                             vtep: bool | UndefinedType | None = Undefined,
                             vtep_loopback: str | UndefinedType | None = Undefined,
+                            multi_vtep_mlag: bool | UndefinedType = Undefined,
                             bgp_as: str | UndefinedType | None = Undefined,
                             bgp_defaults: BgpDefaults | UndefinedType = Undefined,
                             evpn_role: EvpnRole | UndefinedType | None = Undefined,
@@ -124716,6 +124890,12 @@ class EosDesigns(EosDesignsRootModel):
                                    Overrides VTEP
                                    setting inherited from node_type_keys.
                                 vtep_loopback: Set VXLAN source interface.
+                                multi_vtep_mlag:
+                                   Enable MLAG VTEPs to utilize the multi-VTEP MLAG feature.
+                                   When enabled, the `Loopback0` is used as
+                                   the VTEP IP and `vtep_loopback` is used as MLAG VTEP IP.
+                                   Cannot be enabled when
+                                   evpn_gateway.evpn_l2/evpn_l3 or underlay_ipv6 is enabled.
                                 bgp_as:
                                    BGP AS <1-4294967295> or AS number in asdot notation "<1-65535>.<0-65535>".
                                    For asdot notation in

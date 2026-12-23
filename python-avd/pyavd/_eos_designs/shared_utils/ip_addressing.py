@@ -59,7 +59,8 @@ class IpAddressingMixin(Protocol):
         """Render ipv4 address for vtep_ip using dynamically loaded python module."""
         if self.vtep_loopback.lower() == "loopback0" and self.router_id:
             return self.router_id
-
+        if self.node_config.multi_vtep_mlag is True:
+            return self.ip_addressing.vtep_ip()
         if self.mlag is True:
             return self.ip_addressing.vtep_ip_mlag()
 
