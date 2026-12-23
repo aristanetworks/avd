@@ -4230,6 +4230,11 @@ class EosDesigns(EosDesignsRootModel):
 
             TrunkGroups._item_type = str
 
+            class VlanTags(AvdList[str]):
+                """Subclass of AvdList with `str` items."""
+
+            VlanTags._item_type = str
+
             SpanningTreePortfast: TypeAlias = Literal["edge", "network"]
             SpanningTreeBpdufilter: TypeAlias = Literal["enabled", "disabled", "True", "False", "true", "false"]
             SpanningTreeBpduguard: TypeAlias = Literal["enabled", "disabled", "True", "False", "true", "false"]
@@ -5277,6 +5282,7 @@ class EosDesigns(EosDesignsRootModel):
                 "phone_trunk_mode": {"type": str},
                 "trunk_groups": {"type": TrunkGroups},
                 "vlans": {"type": str},
+                "vlan_tags": {"type": VlanTags},
                 "mac_acl_in": {"type": str},
                 "mac_acl_out": {"type": str},
                 "spanning_tree_portfast": {"type": str},
@@ -5477,6 +5483,28 @@ class EosDesigns(EosDesignsRootModel):
             the EOS default is that all VLANs are implicitly allowed for trunk ports, and VLAN 1 will be used
             for access ports.
             """
+            vlan_tags: VlanTags
+            """
+            Allow VLANs on a trunk port by matching tags defined under `<network_services_key>[].l2vlans[].tags`
+            and `<network_services_key>[].vrfs[].svis[].tags`.
+            Every VLAN configured on the switch with at least
+            one tag matching `vlan_tags` is added to the allowed VLANs.
+            If `vlans` is also set to a VLAN range,
+            the allowed VLANs will be the union of both.
+            An error is raised if no VLANs configured on the switch
+            match `vlan_tags`.
+            VLANs without `tags` carry the default tag `all`.
+            `vlan_tags` does not change
+            which VLANs are configured on the switch (still controlled by `filter.tags`, `filter.tenants`,
+            `filter.allow_vrfs`, and `filter.deny_vrfs` under node type settings).
+            With
+            `filter.only_vlans_in_use: true` under node type settings, VLANs matching `vlan_tags` are considered
+            in use.
+            Requires `mode: trunk` and cannot be combined with `vlans` set to `all`, `defined_vlans`, or
+            `none`.
+
+            Subclass of AvdList with `str` items.
+            """
             mac_acl_in: str | None
             """MAC access-list to apply in the ingress direction. The ACL must be defined in `mac_acls`."""
             mac_acl_out: str | None
@@ -5614,6 +5642,7 @@ class EosDesigns(EosDesignsRootModel):
                     phone_trunk_mode: PhoneTrunkMode | UndefinedType | None = Undefined,
                     trunk_groups: TrunkGroups | UndefinedType = Undefined,
                     vlans: str | UndefinedType | None = Undefined,
+                    vlan_tags: VlanTags | UndefinedType = Undefined,
                     mac_acl_in: str | UndefinedType | None = Undefined,
                     mac_acl_out: str | UndefinedType | None = Undefined,
                     spanning_tree_portfast: SpanningTreePortfast | UndefinedType | None = Undefined,
@@ -5783,6 +5812,26 @@ class EosDesigns(EosDesignsRootModel):
                            If not set,
                            the EOS default is that all VLANs are implicitly allowed for trunk ports, and VLAN 1 will be used
                            for access ports.
+                        vlan_tags:
+                           Allow VLANs on a trunk port by matching tags defined under `<network_services_key>[].l2vlans[].tags`
+                           and `<network_services_key>[].vrfs[].svis[].tags`.
+                           Every VLAN configured on the switch with at least
+                           one tag matching `vlan_tags` is added to the allowed VLANs.
+                           If `vlans` is also set to a VLAN range,
+                           the allowed VLANs will be the union of both.
+                           An error is raised if no VLANs configured on the switch
+                           match `vlan_tags`.
+                           VLANs without `tags` carry the default tag `all`.
+                           `vlan_tags` does not change
+                           which VLANs are configured on the switch (still controlled by `filter.tags`, `filter.tenants`,
+                           `filter.allow_vrfs`, and `filter.deny_vrfs` under node type settings).
+                           With
+                           `filter.only_vlans_in_use: true` under node type settings, VLANs matching `vlan_tags` are considered
+                           in use.
+                           Requires `mode: trunk` and cannot be combined with `vlans` set to `all`, `defined_vlans`, or
+                           `none`.
+
+                           Subclass of AvdList with `str` items.
                         mac_acl_in: MAC access-list to apply in the ingress direction. The ACL must be defined in `mac_acls`.
                         mac_acl_out: MAC access-list to apply in the egress direction. The ACL must be defined in `mac_acls`.
                         spanning_tree_portfast: spanning_tree_portfast
@@ -32196,6 +32245,11 @@ class EosDesigns(EosDesignsRootModel):
 
         TrunkGroups._item_type = str
 
+        class VlanTags(AvdList[str]):
+            """Subclass of AvdList with `str` items."""
+
+        VlanTags._item_type = str
+
         SpanningTreePortfast: TypeAlias = Literal["edge", "network"]
         SpanningTreeBpdufilter: TypeAlias = Literal["enabled", "disabled", "True", "False", "true", "false"]
         SpanningTreeBpduguard: TypeAlias = Literal["enabled", "disabled", "True", "False", "true", "false"]
@@ -33537,6 +33591,7 @@ class EosDesigns(EosDesignsRootModel):
             "phone_trunk_mode": {"type": str},
             "trunk_groups": {"type": TrunkGroups},
             "vlans": {"type": str},
+            "vlan_tags": {"type": VlanTags},
             "mac_acl_in": {"type": str},
             "mac_acl_out": {"type": str},
             "spanning_tree_portfast": {"type": str},
@@ -33720,6 +33775,28 @@ class EosDesigns(EosDesignsRootModel):
         the EOS default is that all VLANs are implicitly allowed for trunk ports, and VLAN 1 will be used
         for access ports.
         """
+        vlan_tags: VlanTags
+        """
+        Allow VLANs on a trunk port by matching tags defined under `<network_services_key>[].l2vlans[].tags`
+        and `<network_services_key>[].vrfs[].svis[].tags`.
+        Every VLAN configured on the switch with at least
+        one tag matching `vlan_tags` is added to the allowed VLANs.
+        If `vlans` is also set to a VLAN range,
+        the allowed VLANs will be the union of both.
+        An error is raised if no VLANs configured on the switch
+        match `vlan_tags`.
+        VLANs without `tags` carry the default tag `all`.
+        `vlan_tags` does not change
+        which VLANs are configured on the switch (still controlled by `filter.tags`, `filter.tenants`,
+        `filter.allow_vrfs`, and `filter.deny_vrfs` under node type settings).
+        With
+        `filter.only_vlans_in_use: true` under node type settings, VLANs matching `vlan_tags` are considered
+        in use.
+        Requires `mode: trunk` and cannot be combined with `vlans` set to `all`, `defined_vlans`, or
+        `none`.
+
+        Subclass of AvdList with `str` items.
+        """
         mac_acl_in: str | None
         """MAC access-list to apply in the ingress direction. The ACL must be defined in `mac_acls`."""
         mac_acl_out: str | None
@@ -33861,6 +33938,7 @@ class EosDesigns(EosDesignsRootModel):
                 phone_trunk_mode: PhoneTrunkMode | UndefinedType | None = Undefined,
                 trunk_groups: TrunkGroups | UndefinedType = Undefined,
                 vlans: str | UndefinedType | None = Undefined,
+                vlan_tags: VlanTags | UndefinedType = Undefined,
                 mac_acl_in: str | UndefinedType | None = Undefined,
                 mac_acl_out: str | UndefinedType | None = Undefined,
                 spanning_tree_portfast: SpanningTreePortfast | UndefinedType | None = Undefined,
@@ -34018,6 +34096,26 @@ class EosDesigns(EosDesignsRootModel):
                        If not set,
                        the EOS default is that all VLANs are implicitly allowed for trunk ports, and VLAN 1 will be used
                        for access ports.
+                    vlan_tags:
+                       Allow VLANs on a trunk port by matching tags defined under `<network_services_key>[].l2vlans[].tags`
+                       and `<network_services_key>[].vrfs[].svis[].tags`.
+                       Every VLAN configured on the switch with at least
+                       one tag matching `vlan_tags` is added to the allowed VLANs.
+                       If `vlans` is also set to a VLAN range,
+                       the allowed VLANs will be the union of both.
+                       An error is raised if no VLANs configured on the switch
+                       match `vlan_tags`.
+                       VLANs without `tags` carry the default tag `all`.
+                       `vlan_tags` does not change
+                       which VLANs are configured on the switch (still controlled by `filter.tags`, `filter.tenants`,
+                       `filter.allow_vrfs`, and `filter.deny_vrfs` under node type settings).
+                       With
+                       `filter.only_vlans_in_use: true` under node type settings, VLANs matching `vlan_tags` are considered
+                       in use.
+                       Requires `mode: trunk` and cannot be combined with `vlans` set to `all`, `defined_vlans`, or
+                       `none`.
+
+                       Subclass of AvdList with `str` items.
                     mac_acl_in: MAC access-list to apply in the ingress direction. The ACL must be defined in `mac_acls`.
                     mac_acl_out: MAC access-list to apply in the egress direction. The ACL must be defined in `mac_acls`.
                     spanning_tree_portfast: spanning_tree_portfast
@@ -52160,6 +52258,11 @@ class EosDesigns(EosDesignsRootModel):
 
         TrunkGroups._item_type = str
 
+        class VlanTags(AvdList[str]):
+            """Subclass of AvdList with `str` items."""
+
+        VlanTags._item_type = str
+
         SpanningTreePortfast: TypeAlias = Literal["edge", "network"]
         SpanningTreeBpdufilter: TypeAlias = Literal["enabled", "disabled", "True", "False", "true", "false"]
         SpanningTreeBpduguard: TypeAlias = Literal["enabled", "disabled", "True", "False", "true", "false"]
@@ -53202,6 +53305,7 @@ class EosDesigns(EosDesignsRootModel):
             "phone_trunk_mode": {"type": str},
             "trunk_groups": {"type": TrunkGroups},
             "vlans": {"type": str},
+            "vlan_tags": {"type": VlanTags},
             "mac_acl_in": {"type": str},
             "mac_acl_out": {"type": str},
             "spanning_tree_portfast": {"type": str},
@@ -53339,6 +53443,28 @@ class EosDesigns(EosDesignsRootModel):
         the EOS default is that all VLANs are implicitly allowed for trunk ports, and VLAN 1 will be used
         for access ports.
         """
+        vlan_tags: VlanTags
+        """
+        Allow VLANs on a trunk port by matching tags defined under `<network_services_key>[].l2vlans[].tags`
+        and `<network_services_key>[].vrfs[].svis[].tags`.
+        Every VLAN configured on the switch with at least
+        one tag matching `vlan_tags` is added to the allowed VLANs.
+        If `vlans` is also set to a VLAN range,
+        the allowed VLANs will be the union of both.
+        An error is raised if no VLANs configured on the switch
+        match `vlan_tags`.
+        VLANs without `tags` carry the default tag `all`.
+        `vlan_tags` does not change
+        which VLANs are configured on the switch (still controlled by `filter.tags`, `filter.tenants`,
+        `filter.allow_vrfs`, and `filter.deny_vrfs` under node type settings).
+        With
+        `filter.only_vlans_in_use: true` under node type settings, VLANs matching `vlan_tags` are considered
+        in use.
+        Requires `mode: trunk` and cannot be combined with `vlans` set to `all`, `defined_vlans`, or
+        `none`.
+
+        Subclass of AvdList with `str` items.
+        """
         mac_acl_in: str | None
         """MAC access-list to apply in the ingress direction. The ACL must be defined in `mac_acls`."""
         mac_acl_out: str | None
@@ -53471,6 +53597,7 @@ class EosDesigns(EosDesignsRootModel):
                 phone_trunk_mode: PhoneTrunkMode | UndefinedType | None = Undefined,
                 trunk_groups: TrunkGroups | UndefinedType = Undefined,
                 vlans: str | UndefinedType | None = Undefined,
+                vlan_tags: VlanTags | UndefinedType = Undefined,
                 mac_acl_in: str | UndefinedType | None = Undefined,
                 mac_acl_out: str | UndefinedType | None = Undefined,
                 spanning_tree_portfast: SpanningTreePortfast | UndefinedType | None = Undefined,
@@ -53587,6 +53714,26 @@ class EosDesigns(EosDesignsRootModel):
                        If not set,
                        the EOS default is that all VLANs are implicitly allowed for trunk ports, and VLAN 1 will be used
                        for access ports.
+                    vlan_tags:
+                       Allow VLANs on a trunk port by matching tags defined under `<network_services_key>[].l2vlans[].tags`
+                       and `<network_services_key>[].vrfs[].svis[].tags`.
+                       Every VLAN configured on the switch with at least
+                       one tag matching `vlan_tags` is added to the allowed VLANs.
+                       If `vlans` is also set to a VLAN range,
+                       the allowed VLANs will be the union of both.
+                       An error is raised if no VLANs configured on the switch
+                       match `vlan_tags`.
+                       VLANs without `tags` carry the default tag `all`.
+                       `vlan_tags` does not change
+                       which VLANs are configured on the switch (still controlled by `filter.tags`, `filter.tenants`,
+                       `filter.allow_vrfs`, and `filter.deny_vrfs` under node type settings).
+                       With
+                       `filter.only_vlans_in_use: true` under node type settings, VLANs matching `vlan_tags` are considered
+                       in use.
+                       Requires `mode: trunk` and cannot be combined with `vlans` set to `all`, `defined_vlans`, or
+                       `none`.
+
+                       Subclass of AvdList with `str` items.
                     mac_acl_in: MAC access-list to apply in the ingress direction. The ACL must be defined in `mac_acls`.
                     mac_acl_out: MAC access-list to apply in the egress direction. The ACL must be defined in `mac_acls`.
                     spanning_tree_portfast: spanning_tree_portfast
@@ -85831,6 +85978,11 @@ class EosDesigns(EosDesignsRootModel):
 
                     TrunkGroups._item_type = str
 
+                    class VlanTags(AvdList[str]):
+                        """Subclass of AvdList with `str` items."""
+
+                    VlanTags._item_type = str
+
                     SpanningTreePortfast: TypeAlias = Literal["edge", "network"]
                     SpanningTreeBpdufilter: TypeAlias = Literal["enabled", "disabled", "True", "False", "true", "false"]
                     SpanningTreeBpduguard: TypeAlias = Literal["enabled", "disabled", "True", "False", "true", "false"]
@@ -86881,6 +87033,7 @@ class EosDesigns(EosDesignsRootModel):
                         "phone_trunk_mode": {"type": str},
                         "trunk_groups": {"type": TrunkGroups},
                         "vlans": {"type": str},
+                        "vlan_tags": {"type": VlanTags},
                         "mac_acl_in": {"type": str},
                         "mac_acl_out": {"type": str},
                         "spanning_tree_portfast": {"type": str},
@@ -87081,6 +87234,28 @@ class EosDesigns(EosDesignsRootModel):
                     the EOS default is that all VLANs are implicitly allowed for trunk ports, and VLAN 1 will be used
                     for access ports.
                     """
+                    vlan_tags: VlanTags
+                    """
+                    Allow VLANs on a trunk port by matching tags defined under `<network_services_key>[].l2vlans[].tags`
+                    and `<network_services_key>[].vrfs[].svis[].tags`.
+                    Every VLAN configured on the switch with at least
+                    one tag matching `vlan_tags` is added to the allowed VLANs.
+                    If `vlans` is also set to a VLAN range,
+                    the allowed VLANs will be the union of both.
+                    An error is raised if no VLANs configured on the switch
+                    match `vlan_tags`.
+                    VLANs without `tags` carry the default tag `all`.
+                    `vlan_tags` does not change
+                    which VLANs are configured on the switch (still controlled by `filter.tags`, `filter.tenants`,
+                    `filter.allow_vrfs`, and `filter.deny_vrfs` under node type settings).
+                    With
+                    `filter.only_vlans_in_use: true` under node type settings, VLANs matching `vlan_tags` are considered
+                    in use.
+                    Requires `mode: trunk` and cannot be combined with `vlans` set to `all`, `defined_vlans`, or
+                    `none`.
+
+                    Subclass of AvdList with `str` items.
+                    """
                     mac_acl_in: str | None
                     """MAC access-list to apply in the ingress direction. The ACL must be defined in `mac_acls`."""
                     mac_acl_out: str | None
@@ -87218,6 +87393,7 @@ class EosDesigns(EosDesignsRootModel):
                             phone_trunk_mode: PhoneTrunkMode | UndefinedType | None = Undefined,
                             trunk_groups: TrunkGroups | UndefinedType = Undefined,
                             vlans: str | UndefinedType | None = Undefined,
+                            vlan_tags: VlanTags | UndefinedType = Undefined,
                             mac_acl_in: str | UndefinedType | None = Undefined,
                             mac_acl_out: str | UndefinedType | None = Undefined,
                             spanning_tree_portfast: SpanningTreePortfast | UndefinedType | None = Undefined,
@@ -87387,6 +87563,26 @@ class EosDesigns(EosDesignsRootModel):
                                    If not set,
                                    the EOS default is that all VLANs are implicitly allowed for trunk ports, and VLAN 1 will be used
                                    for access ports.
+                                vlan_tags:
+                                   Allow VLANs on a trunk port by matching tags defined under `<network_services_key>[].l2vlans[].tags`
+                                   and `<network_services_key>[].vrfs[].svis[].tags`.
+                                   Every VLAN configured on the switch with at least
+                                   one tag matching `vlan_tags` is added to the allowed VLANs.
+                                   If `vlans` is also set to a VLAN range,
+                                   the allowed VLANs will be the union of both.
+                                   An error is raised if no VLANs configured on the switch
+                                   match `vlan_tags`.
+                                   VLANs without `tags` carry the default tag `all`.
+                                   `vlan_tags` does not change
+                                   which VLANs are configured on the switch (still controlled by `filter.tags`, `filter.tenants`,
+                                   `filter.allow_vrfs`, and `filter.deny_vrfs` under node type settings).
+                                   With
+                                   `filter.only_vlans_in_use: true` under node type settings, VLANs matching `vlan_tags` are considered
+                                   in use.
+                                   Requires `mode: trunk` and cannot be combined with `vlans` set to `all`, `defined_vlans`, or
+                                   `none`.
+
+                                   Subclass of AvdList with `str` items.
                                 mac_acl_in: MAC access-list to apply in the ingress direction. The ACL must be defined in `mac_acls`.
                                 mac_acl_out: MAC access-list to apply in the egress direction. The ACL must be defined in `mac_acls`.
                                 spanning_tree_portfast: spanning_tree_portfast
@@ -88291,6 +88487,11 @@ class EosDesigns(EosDesignsRootModel):
 
                     TrunkGroups._item_type = str
 
+                    class VlanTags(AvdList[str]):
+                        """Subclass of AvdList with `str` items."""
+
+                    VlanTags._item_type = str
+
                     SpanningTreePortfast: TypeAlias = Literal["edge", "network"]
                     SpanningTreeBpdufilter: TypeAlias = Literal["enabled", "disabled", "True", "False", "true", "false"]
                     SpanningTreeBpduguard: TypeAlias = Literal["enabled", "disabled", "True", "False", "true", "false"]
@@ -89341,6 +89542,7 @@ class EosDesigns(EosDesignsRootModel):
                         "phone_trunk_mode": {"type": str},
                         "trunk_groups": {"type": TrunkGroups},
                         "vlans": {"type": str},
+                        "vlan_tags": {"type": VlanTags},
                         "mac_acl_in": {"type": str},
                         "mac_acl_out": {"type": str},
                         "spanning_tree_portfast": {"type": str},
@@ -89541,6 +89743,28 @@ class EosDesigns(EosDesignsRootModel):
                     the EOS default is that all VLANs are implicitly allowed for trunk ports, and VLAN 1 will be used
                     for access ports.
                     """
+                    vlan_tags: VlanTags
+                    """
+                    Allow VLANs on a trunk port by matching tags defined under `<network_services_key>[].l2vlans[].tags`
+                    and `<network_services_key>[].vrfs[].svis[].tags`.
+                    Every VLAN configured on the switch with at least
+                    one tag matching `vlan_tags` is added to the allowed VLANs.
+                    If `vlans` is also set to a VLAN range,
+                    the allowed VLANs will be the union of both.
+                    An error is raised if no VLANs configured on the switch
+                    match `vlan_tags`.
+                    VLANs without `tags` carry the default tag `all`.
+                    `vlan_tags` does not change
+                    which VLANs are configured on the switch (still controlled by `filter.tags`, `filter.tenants`,
+                    `filter.allow_vrfs`, and `filter.deny_vrfs` under node type settings).
+                    With
+                    `filter.only_vlans_in_use: true` under node type settings, VLANs matching `vlan_tags` are considered
+                    in use.
+                    Requires `mode: trunk` and cannot be combined with `vlans` set to `all`, `defined_vlans`, or
+                    `none`.
+
+                    Subclass of AvdList with `str` items.
+                    """
                     mac_acl_in: str | None
                     """MAC access-list to apply in the ingress direction. The ACL must be defined in `mac_acls`."""
                     mac_acl_out: str | None
@@ -89678,6 +89902,7 @@ class EosDesigns(EosDesignsRootModel):
                             phone_trunk_mode: PhoneTrunkMode | UndefinedType | None = Undefined,
                             trunk_groups: TrunkGroups | UndefinedType = Undefined,
                             vlans: str | UndefinedType | None = Undefined,
+                            vlan_tags: VlanTags | UndefinedType = Undefined,
                             mac_acl_in: str | UndefinedType | None = Undefined,
                             mac_acl_out: str | UndefinedType | None = Undefined,
                             spanning_tree_portfast: SpanningTreePortfast | UndefinedType | None = Undefined,
@@ -89847,6 +90072,26 @@ class EosDesigns(EosDesignsRootModel):
                                    If not set,
                                    the EOS default is that all VLANs are implicitly allowed for trunk ports, and VLAN 1 will be used
                                    for access ports.
+                                vlan_tags:
+                                   Allow VLANs on a trunk port by matching tags defined under `<network_services_key>[].l2vlans[].tags`
+                                   and `<network_services_key>[].vrfs[].svis[].tags`.
+                                   Every VLAN configured on the switch with at least
+                                   one tag matching `vlan_tags` is added to the allowed VLANs.
+                                   If `vlans` is also set to a VLAN range,
+                                   the allowed VLANs will be the union of both.
+                                   An error is raised if no VLANs configured on the switch
+                                   match `vlan_tags`.
+                                   VLANs without `tags` carry the default tag `all`.
+                                   `vlan_tags` does not change
+                                   which VLANs are configured on the switch (still controlled by `filter.tags`, `filter.tenants`,
+                                   `filter.allow_vrfs`, and `filter.deny_vrfs` under node type settings).
+                                   With
+                                   `filter.only_vlans_in_use: true` under node type settings, VLANs matching `vlan_tags` are considered
+                                   in use.
+                                   Requires `mode: trunk` and cannot be combined with `vlans` set to `all`, `defined_vlans`, or
+                                   `none`.
+
+                                   Subclass of AvdList with `str` items.
                                 mac_acl_in: MAC access-list to apply in the ingress direction. The ACL must be defined in `mac_acls`.
                                 mac_acl_out: MAC access-list to apply in the egress direction. The ACL must be defined in `mac_acls`.
                                 spanning_tree_portfast: spanning_tree_portfast

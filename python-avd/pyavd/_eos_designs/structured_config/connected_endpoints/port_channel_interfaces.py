@@ -84,9 +84,11 @@ class PortChannelInterfacesMixin(Protocol):
 
             connected_endpoint = EosDesigns._DynamicKeys.DynamicConnectedEndpointsItem.ConnectedEndpointsItem(name=network_port.endpoint or Undefined)
             connected_endpoint.type = "network_port"
+            connected_endpoint._internal_data.context = "network_ports"
             network_port_as_adapter = network_port._cast_as(
                 EosDesigns._DynamicKeys.DynamicConnectedEndpointsItem.ConnectedEndpointsItem.AdaptersItem, ignore_extra_keys=True
             )
+            network_port_as_adapter._internal_data.context = network_port._internal_data.context
             for ethernet_interface_name in range_expand(network_port.switch_ports):
                 # Override switches and switch_ports to only render for a single interface
                 # The blank extra switch is only inserted to work around port_channel validations
@@ -195,6 +197,7 @@ class PortChannelInterfacesMixin(Protocol):
             port_channel_interface.name, default(adapter.sflow, self.inputs.fabric_sflow.endpoints)
         )
 
+        self._validate_adapter_vlan_tags(adapter)
         if adapter.port_channel.subinterfaces:
             port_channel_interface.switchport.enabled = False
         else:
