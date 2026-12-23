@@ -1138,7 +1138,7 @@ class EosDesignsFactsProtocol(Protocol):
         "mlag_l3_ip": {"type": str},
         "mlag_switch_ids": {"type": MlagSwitchIds},
         "mlag_underlay_multicast": {"type": MlagUnderlayMulticast},
-        "multi_vtep_mlag": {"type": bool, "default": False},
+        "multi_vtep_mlag": {"type": bool},
         "evpn_role": {"type": str},
         "mpls_overlay_role": {"type": str},
         "evpn_route_servers": {"type": EvpnRouteServers},
@@ -1234,12 +1234,8 @@ class EosDesignsFactsProtocol(Protocol):
 
     Subclass of AvdModel.
     """
-    multi_vtep_mlag: bool
-    """
-    True if this device is part of a multi-vtep mlag configuration.
-
-    Default value: `False`
-    """
+    multi_vtep_mlag: bool | None
+    """True if this device is part of a multi-vtep mlag configuration."""
     evpn_role: str | None
     mpls_overlay_role: str | None
     evpn_route_servers: EvpnRouteServers
@@ -1377,7 +1373,7 @@ class EosDesignsFactsProtocol(Protocol):
             mlag_l3_ip: str | UndefinedType | None = Undefined,
             mlag_switch_ids: MlagSwitchIds | UndefinedType = Undefined,
             mlag_underlay_multicast: MlagUnderlayMulticast | UndefinedType = Undefined,
-            multi_vtep_mlag: bool | UndefinedType = Undefined,
+            multi_vtep_mlag: bool | UndefinedType | None = Undefined,
             evpn_role: str | UndefinedType | None = Undefined,
             mpls_overlay_role: str | UndefinedType | None = Undefined,
             evpn_route_servers: EvpnRouteServers | UndefinedType = Undefined,
