@@ -43,6 +43,13 @@ Figure 1 below provides a visualization of the role's inputs, outputs, and tasks
 3. Backup Configuration after the configuration is replaced (post) with handler.
    1. Destination: `{{ post_running_config_backup_dir }}/{{ post_running_config_backup_filename }}`.
 
+## Check Mode
+
+In check mode, the role evaluates configuration changes and skips the post-deployment backup.
+Setting `check_mode: false` on the role allows configuration replacement and post-deployment backups when running the playbook with `--check`.
+Setting `check_mode: true` on the role evaluates configuration changes and skips post-deployment backups during a normal playbook run.
+The optional pre-deployment backup is controlled by `eos_config_deploy_eapi_pre_running_config_backup`.
+
 ## Default Variables
 
 ``` yaml

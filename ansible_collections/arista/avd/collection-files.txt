@@ -347,6 +347,7 @@ meta/runtime.yml
 playbooks/install_examples.yml
 plugins/README.md
 plugins/__init__.py
+plugins/action/_get_check_mode.py
 plugins/action/anta_workflow.py
 plugins/action/cv_workflow.py
 plugins/action/eos_cli_config_gen.py
@@ -369,6 +370,7 @@ plugins/filter/range_expand.py
 plugins/filter/secure_hash.py
 plugins/filter/snmp_hash.py
 plugins/filter/status_render.py
+plugins/modules/_get_check_mode.py
 plugins/modules/anta_workflow.py
 plugins/modules/cv_workflow.py
 plugins/modules/eos_cli_config_gen.py
@@ -449,6 +451,7 @@ roles/eos_config_deploy_eapi/README.md
 roles/eos_config_deploy_eapi/defaults/main.yml
 roles/eos_config_deploy_eapi/handlers/main.yml
 roles/eos_config_deploy_eapi/meta/main.yml
+roles/eos_config_deploy_eapi/tasks/backup.yml
 roles/eos_config_deploy_eapi/tasks/main.yml
 roles/eos_designs/README.md
 roles/eos_designs/defaults/main/main.yml
