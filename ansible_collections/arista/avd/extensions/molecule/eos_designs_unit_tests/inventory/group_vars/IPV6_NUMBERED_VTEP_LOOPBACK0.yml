@@ -6,6 +6,8 @@ overlay_routing_protocol: ebgp
 avd_design_future:
   fix_match_ipv6_prefix_list_on_mlag_route_map: false
   fix_mlag_ibgp_peering_ipv6_pool: false
+  # Expect one future-behavior warning per MLAG peer for the single affected VRF.
+  fix_mlag_ibgp_peering_vrfs_address_families: false
 
 default_node_types:
   - node_type: spine

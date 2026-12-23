@@ -8,7 +8,7 @@ from functools import cached_property
 from typing import TYPE_CHECKING, Literal, Protocol, overload
 
 from pyavd._eos_designs.schema import EosDesigns
-from pyavd._errors import AristaAvdError, AristaAvdInvalidInputsError, AristaAvdWarning
+from pyavd._errors import AristaAvdHostError, AristaAvdHostInvalidInputsError, AristaAvdInvalidInputsError, AristaAvdWarning
 from pyavd._utils.template_var import template_var
 from pyavd._utils.undefined import Undefined
 from pyavd.j2filters import range_expand
@@ -135,7 +135,8 @@ class UtilsMixin(Protocol):
             return template_var(template_file, template_vars, self.templar)
         except Exception as e:
             msg = f"Error during templating of template: {template_file}"
-            raise AristaAvdError(msg) from e
+            # Attribute the failure here so facts rendering preserves the distinct template cause.
+            raise AristaAvdHostError(msg, host=self.hostname) from e
 
     def get_merged_port_profile(self: SharedUtilsProtocol, profile_name: str, context: str) -> EosDesigns.PortProfilesItem:
         """
@@ -336,8 +337,8 @@ class UtilsMixin(Protocol):
         Helper function to interpret the VRF field for a management protocol.
 
         The value of `vrf` will be interpreted according to these rules:
-        - `use_mgmt_interface_vrf` will return `(<mgmt_interface_settings.vrf> or <mgmt_interface_vrf>,
-        <vrfs[].source_interface or mgmt_interface_settings.interface or mgmt_interface>)`.
+        - `use_mgmt_interface_vrf` will return the resolved OOB management VRF and interface.
+          An explicit `vrfs[].source_interface` takes precedence over the resolved interface.
           An error will be raised if `mgmt_ip` or `ipv6_mgmt_ip` are not configured for the device.
         - `use_inband_mgmt_vrf` will return `(<inband_mgmt_vrf>, <vrfs[].source_interface or inband_mgmt_interface>)`.
           An error will be raised if inband management is not configured for the device.
@@ -467,13 +468,13 @@ class UtilsMixin(Protocol):
             profile_name = getattr(profile_item, profiles._primary_key)
             if profile_item.parent_profile not in profiles:
                 msg = f"Parent profile '{profile_item.parent_profile}' applied under profile '{profile_name}' does not exist in '{profile_collection_name}'."
-                raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+                raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
             if profile_item.parent_profile in seen_profile_names:
                 msg = (
                     f"Circular profile dependency detected: Profile '{profile_item.parent_profile}' cannot be applied as"
                     f" the parent profile of '{profile_name}' in '{profile_collection_name}' because it would create a loop."
                 )
-                raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+                raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
             parent_profile_item = profiles[profile_item.parent_profile]._deepcopy()
             profile_chain.append(parent_profile_item)
             seen_profile_names.add(profile_item.parent_profile)

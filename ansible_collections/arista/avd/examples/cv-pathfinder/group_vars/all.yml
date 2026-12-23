@@ -10,6 +10,13 @@ ansible_httpapi_use_ssl: true
 # Should be set to true in production networks
 ansible_httpapi_validate_certs: false
 
+# Opt-in to future AVD behaviors which will become default behaviors in a future AVD major version.
+avd_design_future:
+  opt_in_through: "6.6.0"
+
+eos_config_future:
+  opt_in_through: "6.6.0"
+
 # fabric_name needs to be the same for all devices
 fabric_name: WAN
 

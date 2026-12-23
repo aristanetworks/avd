@@ -4,16 +4,16 @@ mgmt_interface_settings:
   vrf: MGMT
   description: "Management Interface - DHCP"
   ipv4:
+    gateway: 10.1.1.1
     default_dhcp: true
   ipv6:
+    gateway: 0200::1
     default_auto_config: true
 
 # These gateways and destination networks are ignored because DHCP and router advertisements provide the default routes.
-mgmt_gateway: 10.1.1.1
 mgmt_destination_networks:
   - 10.0.10.0/24
   - 172.16.254.0/23
-ipv6_mgmt_gateway: 0200::1
 ipv6_mgmt_destination_networks:
   - 0210:1::/64
   - 0210:2::/64

@@ -6,7 +6,8 @@ from __future__ import annotations
 from functools import cached_property
 from typing import TYPE_CHECKING, Protocol
 
-from pyavd._errors import AristaAvdInvalidInputsError
+from pyavd._errors import AristaAvdHostInvalidInputsError, AvdHostDeprecationWarning
+from pyavd._utils.get import get_v2
 from pyavd._utils.profiles import resolve_profile
 
 if TYPE_CHECKING:
@@ -49,6 +50,40 @@ class ProfiledDataMixin(Protocol):
         return self.dns_settings._get("servers") or None
 
     @cached_property
+    def mgmt_interface_settings(self: SharedUtilsProtocol) -> EosDesigns.MgmtInterfaceSettings:
+        """Return the global OOB management interface settings with the selected profile applied."""
+        if not (profile_name := self.node_config.mgmt_interface_settings_profile):
+            return self.inputs.mgmt_interface_settings
+
+        settings = resolve_profile(
+            self.inputs.mgmt_interface_settings,
+            self.inputs.mgmt_interface_settings_profiles,
+            profile_name,
+            target_name="mgmt_interface_settings",
+        )
+
+        # The schema checks conflicts with the global settings. Check the selected profile after inheritance is resolved.
+        # TODO: Report all profile conflicts during two-stage input validation.
+        for legacy_key, settings_key in (
+            ("mgmt_interface", "interface"),
+            ("mgmt_interface_description", "description"),
+            ("mgmt_interface_vrf", "vrf"),
+            ("mgmt_vrf_routing", "vrf_routing"),
+            ("mgmt_gateway", "ipv4.gateway"),
+            ("ipv6_mgmt_gateway", "ipv6.gateway"),
+        ):
+            if self.inputs._get(legacy_key) is not None and get_v2(settings, settings_key) is not None:
+                raise AvdHostDeprecationWarning(
+                    key=[legacy_key],
+                    new_key=f"mgmt_interface_settings.{settings_key}",
+                    conflict=True,
+                    conflict_context=f"which is set via the profile '{profile_name}'",
+                    host=self.hostname,
+                )
+
+        return settings
+
+    @cached_property
     def ntp_settings(self: SharedUtilsProtocol) -> EosDesigns.NtpSettings:
         """
         NTP settings with the node's `ntp_settings_profile` resolved and merged in.
@@ -63,6 +98,19 @@ class ProfiledDataMixin(Protocol):
             self.inputs.ntp_settings_profiles,
             self.node_config.ntp_settings_profile,
             target_name="ntp_settings",
+        )
+
+    @cached_property
+    def spanning_tree_settings(self: SharedUtilsProtocol) -> EosDesigns.SpanningTreeSettings:
+        """Return the global spanning-tree settings with the selected profile applied."""
+        if not (profile_name := self.node_config.spanning_tree_settings_profile):
+            return self.inputs.spanning_tree_settings
+
+        return resolve_profile(
+            self.inputs.spanning_tree_settings,
+            self.inputs.spanning_tree_settings_profiles,
+            profile_name,
+            target_name="spanning_tree_settings",
         )
 
     @cached_property
@@ -102,7 +150,7 @@ class ProfiledDataMixin(Protocol):
         cvaas = cv_settings._get("cvaas")
         if cvaas is not None and not cvaas._created_from_null and cvaas.enabled is None:
             msg = "The 'cv_settings.cvaas.enabled' setting must be configured when CVaaS settings are provided."
-            raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+            raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
 
         self._validate_cv_onprem_clusters(cv_settings)
 
@@ -125,14 +173,14 @@ class ProfiledDataMixin(Protocol):
             # The global schema requires at least one server after profile inheritance is resolved.
             if not servers:
                 msg = f"At least 1 server must be provided for on-prem CVP cluster {cluster.name}"
-                raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+                raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
             # The global schema caps each resolved cluster's server list at three.
             if len(servers) > 3:
                 msg = f"Max 3 servers allowed for on-prem CVP cluster {cluster.name}, provided: {sorted(servers)}"
-                raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+                raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
             for server_name in servers:
                 # Mirrors `onprem_clusters.unique_keys: [servers.name]` across cluster entries.
                 if server_name in server_names:
                     msg = f"Duplicate on-prem CVP server name '{server_name}'. Server names must be unique across clusters."
-                    raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+                    raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
                 server_names.add(server_name)

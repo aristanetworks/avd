@@ -1,0 +1,22 @@
+---
+mgmt_interface_settings:
+  ipv6:
+    gateway: 2001:db8::1
+  ipv4:
+    gateway: 192.0.2.1
+  description: Global OOB management
+  vrf: GLOBAL_OOB
+  vrf_routing: true
+  structured_config:
+    mtu: 1600
+  lldp:
+    ztp_vlan: 42
+
+dns_settings:
+  servers:
+    - ip_address: 192.0.2.53
+      vrf: use_mgmt_interface_vrf
+ntp_settings:
+  server_vrf: use_mgmt_interface_vrf
+  servers:
+    - name: 192.0.2.123

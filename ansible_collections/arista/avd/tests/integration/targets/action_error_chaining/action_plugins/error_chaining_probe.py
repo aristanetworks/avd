@@ -3,12 +3,14 @@
 # that can be found in the LICENSE file.
 from __future__ import annotations
 
+import warnings
 from typing import Any
 from unittest.mock import Mock, patch
 
 from ansible_collections.arista.avd.plugins.plugin_utils.utils.avd_action_plugin import AVDActionPlugin
 from pyavd._eos_designs.eos_designs_facts.get_facts import get_facts
-from pyavd._errors import AristaAvdDuplicateDataError, AristaAvdHostError
+from pyavd._errors import AristaAvdDuplicateDataError, AristaAvdError, AristaAvdHostError
+from pyavd._utils.deprecated_dict import DeprecatedDict
 from pyavd.api.schemas import AVDDesign
 
 
@@ -16,6 +18,19 @@ def _raise_duplicate() -> None:
     source = AristaAvdDuplicateDataError("CHAIN_DUPLICATE_CONTEXT", "CHAIN_ITEM_A", "CHAIN_ITEM_B")
     underlying = ValueError("CHAIN_ROOT_DIAGNOSTIC")
     raise source from underlying
+
+
+def _raise_generic() -> None:
+    source = AristaAvdError("CHAIN_VISIBLE_DIAGNOSTIC")
+    underlying = ValueError("CHAIN_ROOT_DIAGNOSTIC")
+    raise source from underlying
+
+
+def _raise_deprecation() -> None:
+    legacy = DeprecatedDict({"old_key": "value"}, _deprecated_dict_key="link", _new_keys={"old_key": "new_key"}, _remove_in_version="7.0.0")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", DeprecationWarning)
+        legacy.get("old_key")
 
 
 class ActionModule(AVDActionPlugin):
@@ -32,9 +47,13 @@ class ActionModule(AVDActionPlugin):
         if case == "simple":
             msg = "CHAIN_VISIBLE_DIAGNOSTIC"
             raise ValueError(msg)
-        if case == "converted":
+        if case in ("converted", "converted_generic", "converted_deprecation"):
             generator = Mock()
-            generator.render.side_effect = _raise_duplicate
+            generator.render.side_effect = {
+                "converted": _raise_duplicate,
+                "converted_generic": _raise_generic,
+                "converted_deprecation": _raise_deprecation,
+            }[case]
             inputs = {"leaf1": AVDDesign._from_dict({})}
             with patch("pyavd._eos_designs.eos_designs_facts.get_facts._create_generator_instance", return_value=generator):
                 get_facts(inputs)

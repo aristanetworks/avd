@@ -22,6 +22,8 @@ dot1x:
   dynamic_authorization: true
 enable_password:
   disabled: true
+eos_config_future:
+  opt_in_through: 6.6.0
 ethernet_interfaces:
 - name: Ethernet97/1
   description: L2_SITE1_LEAF3A_Ethernet97/4
