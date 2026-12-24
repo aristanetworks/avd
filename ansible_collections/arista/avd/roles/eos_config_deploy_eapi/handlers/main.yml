@@ -5,9 +5,5 @@
   # handlers file for eos_config_deploy_eapi
 
 - name: Backup running config
-  arista.eos.eos_config:
-    backup: true
-    backup_options:
-      filename: "{{ post_running_config_backup_filename }}"
-      dir_path: "{{ post_running_config_backup_dir }}"
+  ansible.builtin.include_tasks: "{{ role_path }}/tasks/backup.yml"
   listen: "backup config"

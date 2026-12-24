@@ -353,6 +353,7 @@ plugins/action/eos_cli_config_gen.py
 plugins/action/eos_designs_documentation.py
 plugins/action/eos_designs_facts.py
 plugins/action/eos_designs_structured_config.py
+plugins/action/get_check_mode.py
 plugins/action/set_vars.py
 plugins/action/validate_inputs.py
 plugins/action/verify_requirements.py
@@ -375,6 +376,7 @@ plugins/modules/eos_cli_config_gen.py
 plugins/modules/eos_designs_documentation.py
 plugins/modules/eos_designs_facts.py
 plugins/modules/eos_designs_structured_config.py
+plugins/modules/get_check_mode.py
 plugins/modules/set_vars.py
 plugins/modules/validate_inputs.py
 plugins/modules/verify_requirements.py
@@ -449,6 +451,7 @@ roles/eos_config_deploy_eapi/README.md
 roles/eos_config_deploy_eapi/defaults/main.yml
 roles/eos_config_deploy_eapi/handlers/main.yml
 roles/eos_config_deploy_eapi/meta/main.yml
+roles/eos_config_deploy_eapi/tasks/backup.yml
 roles/eos_config_deploy_eapi/tasks/main.yml
 roles/eos_designs/README.md
 roles/eos_designs/defaults/main/main.yml
