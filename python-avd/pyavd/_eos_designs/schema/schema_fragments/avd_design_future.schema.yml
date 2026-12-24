@@ -169,11 +169,8 @@ keys:
         type: bool
         description: |-
           Available from AVD 6.2.0.
-          Raise an error if a node has both 'underlay_router: true' and 'uplink_type: port-channel' set,
-          since this combination is not supported.
           When this behavior is enabled, AVD raises an error if an underlay router uses Port-Channel uplinks, since that combination is unsupported.
           Otherwise, AVD continues generating configuration without rejecting that combination.
-        default: false
       remove_mpls_lsr_dependency_for_mpls_overlay_role_server:
         type: bool
         description: |-
@@ -181,7 +178,6 @@ keys:
           In MPLS designs, for iBGP Route Reflectors using `mpls_overlay_role: server` with `mpls_lsr: false`,
           configure `bgp route-reflector preserve-attributes` and
           `next-hop resolution disabled` under enabled EVPN and/or VPN address families.
-        default: false
       remove_redundant_ipv4_unicast_for_peer_groups:
         type: bool
         description: |-

@@ -1923,8 +1923,8 @@ class EosDesigns(EosDesignsRootModel):
             "only_configure_pvst_border_when_mode_is_mstp": {"type": bool},
             "only_configure_route_map_connected_to_bgp_vrfs_when_used": {"type": bool},
             "raise_for_port_channels_without_members": {"type": bool},
-            "raise_for_underlay_router_with_uplink_type_port_channel": {"type": bool, "default": False},
-            "remove_mpls_lsr_dependency_for_mpls_overlay_role_server": {"type": bool, "default": False},
+            "raise_for_underlay_router_with_uplink_type_port_channel": {"type": bool},
+            "remove_mpls_lsr_dependency_for_mpls_overlay_role_server": {"type": bool},
             "remove_redundant_ipv4_unicast_for_peer_groups": {"type": bool},
             "sort_snmp_acls_and_local_interfaces_by_vrf": {"type": bool},
             "only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used": {"type": bool},
@@ -2148,21 +2148,15 @@ class EosDesigns(EosDesignsRootModel):
         Otherwise, AVD continues generating configuration without
         rejecting the empty routed Port-Channel.
         """
-        raise_for_underlay_router_with_uplink_type_port_channel: bool
+        raise_for_underlay_router_with_uplink_type_port_channel: bool | None
         """
         Available from AVD 6.2.0.
-        Raise an error if a node has both 'underlay_router: true' and
-        'uplink_type: port-channel' set,
-        since this combination is not supported.
-        When this behavior is
-        enabled, AVD raises an error if an underlay router uses Port-Channel uplinks, since that combination
-        is unsupported.
-        Otherwise, AVD continues generating configuration without rejecting that
-        combination.
-
-        Default value: `False`
+        When this behavior is enabled, AVD raises an error if an underlay router
+        uses Port-Channel uplinks, since that combination is unsupported.
+        Otherwise, AVD continues
+        generating configuration without rejecting that combination.
         """
-        remove_mpls_lsr_dependency_for_mpls_overlay_role_server: bool
+        remove_mpls_lsr_dependency_for_mpls_overlay_role_server: bool | None
         """
         Available from AVD 6.6.0.
         In MPLS designs, for iBGP Route Reflectors using `mpls_overlay_role:
@@ -2170,8 +2164,6 @@ class EosDesigns(EosDesignsRootModel):
         configure `bgp route-reflector preserve-attributes` and
         `next-hop
         resolution disabled` under enabled EVPN and/or VPN address families.
-
-        Default value: `False`
         """
         remove_redundant_ipv4_unicast_for_peer_groups: bool | None
         """
@@ -2240,8 +2232,8 @@ class EosDesigns(EosDesignsRootModel):
                 only_configure_pvst_border_when_mode_is_mstp: bool | UndefinedType | None = Undefined,
                 only_configure_route_map_connected_to_bgp_vrfs_when_used: bool | UndefinedType | None = Undefined,
                 raise_for_port_channels_without_members: bool | UndefinedType | None = Undefined,
-                raise_for_underlay_router_with_uplink_type_port_channel: bool | UndefinedType = Undefined,
-                remove_mpls_lsr_dependency_for_mpls_overlay_role_server: bool | UndefinedType = Undefined,
+                raise_for_underlay_router_with_uplink_type_port_channel: bool | UndefinedType | None = Undefined,
+                remove_mpls_lsr_dependency_for_mpls_overlay_role_server: bool | UndefinedType | None = Undefined,
                 remove_redundant_ipv4_unicast_for_peer_groups: bool | UndefinedType | None = Undefined,
                 sort_snmp_acls_and_local_interfaces_by_vrf: bool | UndefinedType | None = Undefined,
                 only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used: bool | UndefinedType | None = Undefined,
@@ -2428,14 +2420,10 @@ class EosDesigns(EosDesignsRootModel):
                        rejecting the empty routed Port-Channel.
                     raise_for_underlay_router_with_uplink_type_port_channel:
                        Available from AVD 6.2.0.
-                       Raise an error if a node has both 'underlay_router: true' and
-                       'uplink_type: port-channel' set,
-                       since this combination is not supported.
-                       When this behavior is
-                       enabled, AVD raises an error if an underlay router uses Port-Channel uplinks, since that combination
-                       is unsupported.
-                       Otherwise, AVD continues generating configuration without rejecting that
-                       combination.
+                       When this behavior is enabled, AVD raises an error if an underlay router
+                       uses Port-Channel uplinks, since that combination is unsupported.
+                       Otherwise, AVD continues
+                       generating configuration without rejecting that combination.
                     remove_mpls_lsr_dependency_for_mpls_overlay_role_server:
                        Available from AVD 6.6.0.
                        In MPLS designs, for iBGP Route Reflectors using `mpls_overlay_role:

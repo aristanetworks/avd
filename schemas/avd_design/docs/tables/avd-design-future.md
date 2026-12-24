@@ -31,8 +31,8 @@
     | [<samp>&nbsp;&nbsp;only_configure_pvst_border_when_mode_is_mstp</samp>](## "avd_design_future.only_configure_pvst_border_when_mode_is_mstp") | Boolean |  |  |  | Available from AVD 6.3.0.<br>When this behavior is enabled, AVD configures PVST border parameters only in MSTP mode, where they take effect.<br>Otherwise, AVD also configures those parameters in other spanning-tree modes. |
     | [<samp>&nbsp;&nbsp;only_configure_route_map_connected_to_bgp_vrfs_when_used</samp>](## "avd_design_future.only_configure_route_map_connected_to_bgp_vrfs_when_used") | Boolean |  |  |  | Available from AVD 6.3.0.<br>When this behavior is enabled, AVD omits the `RM-CONN-2-BGP-VRFS` route map and its connected-route redistribution reference when both underlay and overlay peerings use IPv4 over IPv6 next hops.<br>Otherwise, AVD configures the route map and reference even though they are not needed in this case. |
     | [<samp>&nbsp;&nbsp;raise_for_port_channels_without_members</samp>](## "avd_design_future.raise_for_port_channels_without_members") | Boolean |  |  |  | Available from AVD 6.2.0.<br>When this behavior is enabled, AVD raises an error if a routed Port-Channel has no member interfaces.<br>Otherwise, AVD continues generating configuration without rejecting the empty routed Port-Channel. |
-    | [<samp>&nbsp;&nbsp;raise_for_underlay_router_with_uplink_type_port_channel</samp>](## "avd_design_future.raise_for_underlay_router_with_uplink_type_port_channel") | Boolean |  | `False` |  | Available from AVD 6.2.0.<br>Raise an error if a node has both 'underlay_router: true' and 'uplink_type: port-channel' set,<br>since this combination is not supported.<br>When this behavior is enabled, AVD raises an error if an underlay router uses Port-Channel uplinks, since that combination is unsupported.<br>Otherwise, AVD continues generating configuration without rejecting that combination. |
-    | [<samp>&nbsp;&nbsp;remove_mpls_lsr_dependency_for_mpls_overlay_role_server</samp>](## "avd_design_future.remove_mpls_lsr_dependency_for_mpls_overlay_role_server") | Boolean |  | `False` |  | Available from AVD 6.6.0.<br>In MPLS designs, for iBGP Route Reflectors using `mpls_overlay_role: server` with `mpls_lsr: false`,<br>configure `bgp route-reflector preserve-attributes` and<br>`next-hop resolution disabled` under enabled EVPN and/or VPN address families. |
+    | [<samp>&nbsp;&nbsp;raise_for_underlay_router_with_uplink_type_port_channel</samp>](## "avd_design_future.raise_for_underlay_router_with_uplink_type_port_channel") | Boolean |  |  |  | Available from AVD 6.2.0.<br>When this behavior is enabled, AVD raises an error if an underlay router uses Port-Channel uplinks, since that combination is unsupported.<br>Otherwise, AVD continues generating configuration without rejecting that combination. |
+    | [<samp>&nbsp;&nbsp;remove_mpls_lsr_dependency_for_mpls_overlay_role_server</samp>](## "avd_design_future.remove_mpls_lsr_dependency_for_mpls_overlay_role_server") | Boolean |  |  |  | Available from AVD 6.6.0.<br>In MPLS designs, for iBGP Route Reflectors using `mpls_overlay_role: server` with `mpls_lsr: false`,<br>configure `bgp route-reflector preserve-attributes` and<br>`next-hop resolution disabled` under enabled EVPN and/or VPN address families. |
     | [<samp>&nbsp;&nbsp;remove_redundant_ipv4_unicast_for_peer_groups</samp>](## "avd_design_future.remove_redundant_ipv4_unicast_for_peer_groups") | Boolean |  |  |  | Available from AVD 6.1.0.<br>When this behavior is enabled, AVD deactivates the IPv4 unicast address family for overlay peer groups only when IPv4 unicast is activated by default.<br>Otherwise, AVD always configures the deactivation, including when it is redundant. |
     | [<samp>&nbsp;&nbsp;sort_snmp_acls_and_local_interfaces_by_vrf</samp>](## "avd_design_future.sort_snmp_acls_and_local_interfaces_by_vrf") | Boolean |  |  |  | Available from AVD 6.5.0.<br>When this behavior is enabled, AVD orders SNMP ACL and local-interface commands by VRF name and rejects conflicting source interfaces for the same VRF.<br>Otherwise, AVD keeps the legacy ordering by ACL or interface name. |
     | [<samp>&nbsp;&nbsp;only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used</samp>](## "avd_design_future.only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used") | Boolean |  |  |  | Available from AVD 6.5.0.<br>When this behavior is enabled, AVD configures the out-of-band management VRF only when out-of-band management is the default management method or an IPv4 or IPv6 management address is configured.<br>Out-of-band IPv4 static routes also require an IPv4 management address and the other route prerequisites.<br>Otherwise, AVD can configure the VRF from its name alone and IPv4 static routes without an IPv4 management address. |
@@ -175,17 +175,15 @@
       raise_for_port_channels_without_members: <bool>
 
       # Available from AVD 6.2.0.
-      # Raise an error if a node has both 'underlay_router: true' and 'uplink_type: port-channel' set,
-      # since this combination is not supported.
       # When this behavior is enabled, AVD raises an error if an underlay router uses Port-Channel uplinks, since that combination is unsupported.
       # Otherwise, AVD continues generating configuration without rejecting that combination.
-      raise_for_underlay_router_with_uplink_type_port_channel: <bool; default=False>
+      raise_for_underlay_router_with_uplink_type_port_channel: <bool>
 
       # Available from AVD 6.6.0.
       # In MPLS designs, for iBGP Route Reflectors using `mpls_overlay_role: server` with `mpls_lsr: false`,
       # configure `bgp route-reflector preserve-attributes` and
       # `next-hop resolution disabled` under enabled EVPN and/or VPN address families.
-      remove_mpls_lsr_dependency_for_mpls_overlay_role_server: <bool; default=False>
+      remove_mpls_lsr_dependency_for_mpls_overlay_role_server: <bool>
 
       # Available from AVD 6.1.0.
       # When this behavior is enabled, AVD deactivates the IPv4 unicast address family for overlay peer groups only when IPv4 unicast is activated by default.
