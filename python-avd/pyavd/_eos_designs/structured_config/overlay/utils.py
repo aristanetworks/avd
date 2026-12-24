@@ -70,7 +70,7 @@ class UtilsMixin(Protocol):
     @cached_property
     def _is_mpls_server(self: AvdStructuredConfigOverlayProtocol) -> bool:
         if self.shared_utils.overlay_evpn_mpls:
-            return self.shared_utils.evpn_role == "server" or self.shared_utils.mpls_overlay_role == "server"
+            return self.shared_utils.evpn_role == "server"
         return self.shared_utils.mpls_overlay_role == "server"
 
     def _is_peer_mpls_client(self: AvdStructuredConfigOverlayProtocol, peer_facts: EosDesignsFactsProtocol) -> bool:

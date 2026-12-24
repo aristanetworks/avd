@@ -15728,7 +15728,8 @@ $defs:
             - client
             - server
             - none
-            description: 'Set the default mpls overlay role.
+            description: 'Set the default mpls overlay role. In case of overlay EVPN
+              MPLS, use `evpn_role` to set the `mpls_overlay_role`.
 
               Acting role in overlay control plane.
 

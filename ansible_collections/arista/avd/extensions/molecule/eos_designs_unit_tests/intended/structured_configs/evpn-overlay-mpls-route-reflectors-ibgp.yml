@@ -73,6 +73,7 @@ router_bgp:
   router_id: 192.168.255.1
   maximum_paths:
     paths: 4
+  bgp_cluster_id: 192.168.255.1
   bgp:
     default:
       ipv4_unicast: false
@@ -82,6 +83,7 @@ router_bgp:
       type: mpls
     remote_as: '65233'
     update_source: Loopback0
+    route_reflector_client: true
     bfd: true
     send_community: all
     maximum_routes: 0
@@ -107,6 +109,8 @@ router_bgp:
     peer_groups:
     - name: MPLS-OVERLAY-PEERS
       activate: true
+      default_route_target:
+        only: true
   address_family_ipv4:
     peer_groups:
     - name: MPLS-OVERLAY-PEERS
