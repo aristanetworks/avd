@@ -18,6 +18,9 @@ ssh_settings:
     - name: default
       enabled: false
       ipv4_acl: ACL-SSH
+    # An enabled VRF without an IPv4 ACL should not trigger a catalog warning.
+    - name: MGMT
+      enabled: true
   client_vrfs:
     - name: use_default_mgmt_method_vrf
     - name: use_inband_mgmt_vrf

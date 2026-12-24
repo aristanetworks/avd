@@ -1,0 +1,2 @@
+pyavd._errors.AristaAvdFutureBehaviorWarning: Host 'ssh-settings-2': 'ssh_settings.vrfs[name=default].ipv4_acl' references ACL 'IPv4-ACL-SSH-INBAND-MGMT'. Define 'ipv4_acls[name=IPv4-ACL-SSH-INBAND-MGMT]' in the ACL catalog. This configuration will be rejected in AVD 7.0.0.
+pyavd._errors.AristaAvdFutureBehaviorWarning: Host 'ssh-settings-2': 'ssh_settings.vrfs[name=use_inband_mgmt_vrf].ipv4_acl' references ACL 'ACL-SSH-INBAND-MGMT'. Define 'ipv4_acls[name=ACL-SSH-INBAND-MGMT]' in the ACL catalog. This configuration will be rejected in AVD 7.0.0.

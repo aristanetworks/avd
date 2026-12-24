@@ -110,7 +110,7 @@ class MonitorSessionsMixin(Protocol):
         *,
         context: str,
     ) -> None:
-        """Configure a referenced ACL from its catalog when enabled."""
+        """Configure a referenced ACL from its catalog when enabled and warn on legacy validation errors."""
         if not access_group.name:
             return
 
@@ -122,6 +122,8 @@ class MonitorSessionsMixin(Protocol):
             self.structured_config_utils._set_ipv6_acl(acl)
         elif access_group.type == "mac" and self.inputs.avd_design_future.configure_monitor_session_mac_acl_from_catalog:
             self.structured_config_utils._set_mac_acl(access_group.name)
+        elif access_group.type in ("ip", "ipv6", "mac"):
+            self.structured_config_utils._warn_for_future_acl_catalog_error(access_group.name, access_group.type, context)
 
     @staticmethod
     def _validate_monitor_session_on_subinterface(

@@ -13,6 +13,20 @@ ethernet_interfaces:
     peer_key: servers
   switchport:
     enabled: true
+- name: Ethernet2
+  shutdown: false
+  metadata:
+    peer_type: network_port
+    peer_key: network_ports
+  switchport:
+    enabled: true
+- name: Ethernet3
+  shutdown: false
+  metadata:
+    peer_type: network_port
+    peer_key: network_ports
+  switchport:
+    enabled: true
 hostname: monitor-session-ip-acl-from-catalog-disabled
 ip_igmp_snooping:
   globally_enabled: true
@@ -34,6 +48,52 @@ monitor_sessions:
     access_group:
       type: ip
       name: ACL-NOT-IN-CATALOG
+- name: INVALID-IPV4
+  sources:
+  - name: Ethernet2
+    direction: rx
+    access_group:
+      type: ip
+      name: IPV4-SUBSTITUTION
+  - name: Ethernet3
+    direction: rx
+    access_group:
+      type: ip
+      name: IPV4-SUBSTITUTION
+- name: INVALID-MAC
+  sources:
+  - name: Ethernet2
+    direction: rx
+    access_group:
+      type: mac
+      name: MAC-WITH-WILDCARD
+  - name: Ethernet3
+    direction: rx
+    access_group:
+      type: mac
+      name: MAC-WITH-WILDCARD
+- name: UNTYPED-ACL
+  sources:
+  - name: Ethernet2
+    direction: rx
+    access_group:
+      name: UNTYPED
+  - name: Ethernet3
+    direction: rx
+    access_group:
+      name: UNTYPED
+- name: VALID-MAC
+  sources:
+  - name: Ethernet2
+    direction: rx
+    access_group:
+      type: mac
+      name: MAC-VALID
+  - name: Ethernet3
+    direction: rx
+    access_group:
+      type: mac
+      name: MAC-VALID
 service_routing_protocols_model: multi-agent
 transceiver_qsfp_default_mode_4x10: true
 vlan_internal_order:

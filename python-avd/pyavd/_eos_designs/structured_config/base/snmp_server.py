@@ -3,6 +3,7 @@
 # that can be found in the LICENSE file.
 from __future__ import annotations
 
+import warnings
 from hashlib import sha1
 from typing import TYPE_CHECKING, Protocol
 
@@ -10,7 +11,7 @@ from pyavd_utils.passwords import simple_7_encrypt
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._eos_designs.structured_config.structured_config_generator import structured_config_contributor
-from pyavd._errors import AristaAvdHostDuplicateDataError, AristaAvdInvalidInputsError
+from pyavd._errors import AristaAvdFutureBehaviorWarning, AristaAvdHostDuplicateDataError, AristaAvdInvalidInputsError
 from pyavd._utils.default import default
 from pyavd._utils.format_string import AvdStringFormatter
 from pyavd._utils.strip_empties import strip_null_from_data
@@ -234,6 +235,7 @@ class SnmpServerMixin(Protocol):
         if not (hosts := self.inputs.snmp_settings.hosts):
             return
 
+        source_interfaces_by_vrf: dict[str, str] = {}
         for host in natural_sort(hosts, "host"):
             host: EosDesigns.SnmpSettings.HostsItem
             vrfs = set()
@@ -270,6 +272,17 @@ class SnmpServerMixin(Protocol):
                             name=source_interface,
                             vrf=host_vrf if host_vrf != "default" else None,
                         )
+                        configured_source_interface = source_interfaces_by_vrf.setdefault(host_vrf, source_interface)
+                        if configured_source_interface != source_interface:
+                            msg = (
+                                f"SNMP hosts in VRF '{host_vrf}' resolve to different source interfaces: "
+                                f"'{configured_source_interface}' and '{source_interface}'. "
+                                f"Set 'snmp_settings.vrfs[name={host_vrf}].source_interface' to use one source interface for this VRF."
+                            )
+                            warnings.warn(
+                                AristaAvdFutureBehaviorWarning(f"Host '{self.shared_utils.hostname}': {msg}", version="7.0.0"),
+                                stacklevel=2,
+                            )
 
             if not vrfs:
                 # If no VRFs are defined
@@ -316,6 +329,8 @@ class SnmpServerMixin(Protocol):
                 if self.inputs.avd_design_future.configure_snmp_settings_vrfs_ipv4_acl_from_catalog:
                     acl = self.shared_utils.get_ipv4_acl(name=vrf.ipv4_acl, context=f"{context}.ipv4_acl")
                     self.structured_config_utils._set_ipv4_acl(acl)
+                else:
+                    self.structured_config_utils._warn_for_future_acl_catalog_error(vrf.ipv4_acl, "ip", f"{context}.ipv4_acl")
             elif vrf.ipv4_standard_acl:
                 ipv4_acl = vrf.ipv4_standard_acl
                 self.structured_config_utils._set_ipv4_standard_acl(vrf.ipv4_standard_acl)

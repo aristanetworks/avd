@@ -496,6 +496,8 @@ class AvdStructuredConfigBaseProtocol(
                 self.structured_config_utils._set_ipv4_acl(acl)
                 enable_vrf.access_group = vrf.ipv4_acl
             else:
+                if vrf.ipv4_acl is not None:
+                    self.structured_config_utils._warn_for_future_acl_catalog_error(vrf.ipv4_acl, "ip", f"{context}.ipv4_acl")
                 enable_vrf.access_group = vrf.ipv4_acl
             self.structured_config.management_api_http.enable_vrfs.append(enable_vrf)
 

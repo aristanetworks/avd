@@ -3,14 +3,24 @@
 # that can be found in the LICENSE file.
 from __future__ import annotations
 
+import warnings
+from functools import cached_property
 from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
-from pyavd._errors import AristaAvdHostInvalidInputsError, AristaAvdHostMissingVariableError, AristaAvdMissingVariableError
+from pyavd._errors import (
+    AristaAvdFutureBehaviorWarning,
+    AristaAvdHostInvalidInputsError,
+    AristaAvdHostMissingVariableError,
+    AristaAvdInvalidInputsError,
+    AristaAvdMissingVariableError,
+)
 from pyavd._utils.run_once import run_once_method
 from pyavd._utils.undefined import Undefined, UndefinedType
 
 if TYPE_CHECKING:
+    from typing import Literal
+
     from pyavd._eos_designs.schema import EosDesigns
 
     from . import StructuredConfigUtilsProtocol
@@ -57,8 +67,39 @@ class UtilsMixin(Protocol):
         """Append an IPv6 ACL to structured config ipv6_access_lists."""
         self.structured_config.ipv6_access_lists.append(ipv6_acl._cast_as(EosCliConfigGen.Ipv6AccessListsItem))
 
-    def _set_mac_acl(self: StructuredConfigUtilsProtocol, acl_name: str) -> None:
-        """Append a MAC ACL to structured config mac_access_lists."""
+    @cached_property
+    def _warned_future_acls(self: StructuredConfigUtilsProtocol) -> set[tuple[str, str]]:
+        """Track warned ACLs by type and name for this host."""
+        return set()
+
+    def _warn_for_future_acl_catalog_error(self: StructuredConfigUtilsProtocol, name: str, acl_type: Literal["ip", "ipv6", "mac"], context: str) -> None:
+        """Check a legacy ACL reference against its future catalog rules."""
+        try:
+            match acl_type:
+                case "ip":
+                    self.shared_utils.get_ipv4_acl(name, context)
+                case "ipv6":
+                    self.shared_utils.get_ipv6_acl(name, context)
+                case "mac":
+                    self._set_mac_acl(name, validate_only=True)
+        except (AristaAvdMissingVariableError, AristaAvdInvalidInputsError) as error:
+            acl_key = (acl_type, name)
+            if acl_key in self._warned_future_acls:
+                return
+            if isinstance(error, AristaAvdMissingVariableError):
+                msg = f"'{context}' references ACL '{name}'. Define '{error.variable}' in the ACL catalog."
+            elif acl_type == "mac":
+                msg = f"'{context}' references an invalid MAC ACL '{name}'. {error.message}"
+            else:
+                msg = f"{error.message} Replace the substitution token with an explicit value."
+            warnings.warn(
+                AristaAvdFutureBehaviorWarning(f"Host '{self.shared_utils.hostname}': {msg}", version="7.0.0"),
+                stacklevel=2,
+            )
+            self._warned_future_acls.add(acl_key)
+
+    def _set_mac_acl(self: StructuredConfigUtilsProtocol, acl_name: str, *, validate_only: bool = False) -> None:
+        """Validate a MAC ACL and append it to structured config unless only validation is requested."""
         if acl_name not in self.inputs.mac_acls:
             msg = f"mac_acls[name={acl_name}]"
             raise AristaAvdHostMissingVariableError(msg, host=self.shared_utils.hostname)
@@ -70,50 +111,48 @@ class UtilsMixin(Protocol):
         mac_acl = self.inputs.mac_acls[acl_name]
         acl.counters_per_entry = mac_acl.counters_per_entry
         for index, acl_entry in enumerate(mac_acl.entries):
-            action = ""
-            if acl_entry.remark:
-                action += f"remark {acl_entry.remark}"
-            elif acl_entry.action:
-                if not acl_entry.source:
-                    msg = f"mac_acls[name={acl_name}].entries[{index}].source"
-                    raise AristaAvdHostMissingVariableError(msg, host=self.shared_utils.hostname)
-
-                if acl_entry.source != "any" and not acl_entry.source_wildcard:
-                    msg = f"mac_acls[name={acl_name}].entries[{index}].source_wildcard"
-                    raise AristaAvdHostMissingVariableError(msg, host=self.shared_utils.hostname)
-
-                if not acl_entry.destination:
-                    msg = f"mac_acls[name={acl_name}].entries[{index}].destination"
-                    raise AristaAvdHostMissingVariableError(msg, host=self.shared_utils.hostname)
-
-                if acl_entry.destination != "any" and not acl_entry.destination_wildcard:
-                    msg = f"mac_acls[name={acl_name}].entries[{index}].destination_wildcard"
-                    raise AristaAvdHostMissingVariableError(msg, host=self.shared_utils.hostname)
-
-                if acl_entry.source == "any" and acl_entry.source_wildcard:
-                    msg = f"Can not set 'mac_acls[name={acl_name}].entries[{index}].source_wildcard' when source is 'any'."
-                    raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
-
-                if acl_entry.destination == "any" and acl_entry.destination_wildcard:
-                    msg = f"Can not set 'mac_acls[name={acl_name}].entries[{index}].destination_wildcard' when destination is 'any'."
-                    raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
-
-                action += acl_entry.action
-                action = action + " " + acl_entry.source
-                if acl_entry.source_wildcard:
-                    action = action + " " + acl_entry.source_wildcard
-
-                action = action + " " + acl_entry.destination
-                if acl_entry.destination_wildcard:
-                    action = action + " " + acl_entry.destination_wildcard
-            else:
-                msg = f"mac_acls[name={acl_name}].entries[{index}].action or mac_acls[name={acl_name}].entries[{index}].remark"
-                raise AristaAvdMissingVariableError(msg)
-
+            context = f"mac_acls[name={acl_name}].entries[{index}]"
+            action = self._get_mac_acl_entry_action(acl_entry, context)
             entry = EosCliConfigGen.MacAccessListsItem.EntriesItem(sequence=acl_entry.sequence, action=action)
             acl.entries.append(entry)
 
-        self.structured_config.mac_access_lists.append(acl)
+        if not validate_only:
+            self.structured_config.mac_access_lists.append(acl)
+
+    def _get_mac_acl_entry_action(self: StructuredConfigUtilsProtocol, entry: EosDesigns.MacAclsItem.EntriesItem, context: str) -> str:
+        """Validate a MAC ACL entry and return its CLI action."""
+        if entry.remark:
+            return f"remark {entry.remark}"
+
+        if not entry.action:
+            msg = f"{context}.action or {context}.remark"
+            raise AristaAvdMissingVariableError(msg)
+
+        if not entry.source:
+            msg = f"{context}.source"
+            raise AristaAvdHostMissingVariableError(msg, host=self.shared_utils.hostname)
+
+        if entry.source != "any" and not entry.source_wildcard:
+            msg = f"{context}.source_wildcard"
+            raise AristaAvdHostMissingVariableError(msg, host=self.shared_utils.hostname)
+
+        if not entry.destination:
+            msg = f"{context}.destination"
+            raise AristaAvdHostMissingVariableError(msg, host=self.shared_utils.hostname)
+
+        if entry.destination != "any" and not entry.destination_wildcard:
+            msg = f"{context}.destination_wildcard"
+            raise AristaAvdHostMissingVariableError(msg, host=self.shared_utils.hostname)
+
+        if entry.source == "any" and entry.source_wildcard:
+            msg = f"Can not set '{context}.source_wildcard' when source is 'any'."
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
+
+        if entry.destination == "any" and entry.destination_wildcard:
+            msg = f"Can not set '{context}.destination_wildcard' when destination is 'any'."
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
+
+        return " ".join(filter(None, (entry.action, entry.source, entry.source_wildcard, entry.destination, entry.destination_wildcard)))
 
     @run_once_method
     def set_once_ip_extcommunity_list_evpn_soo(self: StructuredConfigUtilsProtocol) -> None:

@@ -18,3 +18,61 @@ servers:
               access_group:
                 type: ip
                 name: ACL-NOT-IN-CATALOG
+
+network_ports:
+  # Each invalid ACL reference should warn once even when it is used on both ports.
+  - switches: [monitor-session-ip-acl-from-catalog-disabled]
+    switch_ports: [Ethernet2-3]
+    monitor_sessions:
+      - name: INVALID-IPV4
+        role: source
+        source_settings:
+          direction: rx
+          access_group:
+            type: ip
+            name: IPV4-SUBSTITUTION
+      - name: INVALID-MAC
+        role: source
+        source_settings:
+          direction: rx
+          access_group:
+            type: mac
+            name: MAC-WITH-WILDCARD
+      # An untyped reference and a valid MAC reference should stay silent.
+      - name: UNTYPED-ACL
+        role: source
+        source_settings:
+          direction: rx
+          access_group:
+            name: UNTYPED
+      - name: VALID-MAC
+        role: source
+        source_settings:
+          direction: rx
+          access_group:
+            type: mac
+            name: MAC-VALID
+
+ipv4_acls:
+  - name: IPV4-SUBSTITUTION
+    entries:
+      - sequence: 10
+        action: permit
+        protocol: ip
+        source: interface_ip
+        destination: any
+
+mac_acls:
+  - name: MAC-WITH-WILDCARD
+    entries:
+      - sequence: 10
+        action: permit
+        source: any
+        source_wildcard: 0000.0000.ffff
+        destination: any
+  - name: MAC-VALID
+    entries:
+      - sequence: 10
+        action: permit
+        source: any
+        destination: any
