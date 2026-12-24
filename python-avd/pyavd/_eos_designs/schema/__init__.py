@@ -1924,6 +1924,7 @@ class EosDesigns(EosDesignsRootModel):
             "only_configure_route_map_connected_to_bgp_vrfs_when_used": {"type": bool},
             "raise_for_port_channels_without_members": {"type": bool},
             "raise_for_underlay_router_with_uplink_type_port_channel": {"type": bool},
+            "remove_mpls_lsr_dependency_for_mpls_overlay_role_server": {"type": bool},
             "remove_redundant_ipv4_unicast_for_peer_groups": {"type": bool},
             "sort_snmp_acls_and_local_interfaces_by_vrf": {"type": bool},
             "only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used": {"type": bool},
@@ -2155,6 +2156,15 @@ class EosDesigns(EosDesignsRootModel):
         Otherwise, AVD continues
         generating configuration without rejecting that combination.
         """
+        remove_mpls_lsr_dependency_for_mpls_overlay_role_server: bool | None
+        """
+        Available from AVD 6.6.0.
+        In MPLS designs, for iBGP Route Reflectors using `mpls_overlay_role:
+        server` with `mpls_lsr: false`,
+        configure `bgp route-reflector preserve-attributes` and
+        `next-hop
+        resolution disabled` under enabled EVPN and/or VPN address families.
+        """
         remove_redundant_ipv4_unicast_for_peer_groups: bool | None
         """
         Available from AVD 6.1.0.
@@ -2223,6 +2233,7 @@ class EosDesigns(EosDesignsRootModel):
                 only_configure_route_map_connected_to_bgp_vrfs_when_used: bool | UndefinedType | None = Undefined,
                 raise_for_port_channels_without_members: bool | UndefinedType | None = Undefined,
                 raise_for_underlay_router_with_uplink_type_port_channel: bool | UndefinedType | None = Undefined,
+                remove_mpls_lsr_dependency_for_mpls_overlay_role_server: bool | UndefinedType | None = Undefined,
                 remove_redundant_ipv4_unicast_for_peer_groups: bool | UndefinedType | None = Undefined,
                 sort_snmp_acls_and_local_interfaces_by_vrf: bool | UndefinedType | None = Undefined,
                 only_configure_oob_mgmt_vrf_and_ipv4_static_routes_when_used: bool | UndefinedType | None = Undefined,
@@ -2413,6 +2424,13 @@ class EosDesigns(EosDesignsRootModel):
                        uses Port-Channel uplinks, since that combination is unsupported.
                        Otherwise, AVD continues
                        generating configuration without rejecting that combination.
+                    remove_mpls_lsr_dependency_for_mpls_overlay_role_server:
+                       Available from AVD 6.6.0.
+                       In MPLS designs, for iBGP Route Reflectors using `mpls_overlay_role:
+                       server` with `mpls_lsr: false`,
+                       configure `bgp route-reflector preserve-attributes` and
+                       `next-hop
+                       resolution disabled` under enabled EVPN and/or VPN address families.
                     remove_redundant_ipv4_unicast_for_peer_groups:
                        Available from AVD 6.1.0.
                        When this behavior is enabled, AVD deactivates the IPv4 unicast address
@@ -14429,7 +14447,8 @@ class EosDesigns(EosDesignsRootModel):
         """
         mpls_overlay_role: MplsOverlayRole | None
         """
-        Set the default mpls overlay role.
+        Set the default mpls overlay role. In case of overlay EVPN MPLS, use `evpn_role` to set the
+        `mpls_overlay_role`.
         Acting role in overlay control plane.
         """
         overlay_address_families: OverlayAddressFamilies
@@ -15391,7 +15410,8 @@ class EosDesigns(EosDesignsRootModel):
                        ZTP node.
                        This setting also requires that `inband_ztp` is set for the node.
                     mpls_overlay_role:
-                       Set the default mpls overlay role.
+                       Set the default mpls overlay role. In case of overlay EVPN MPLS, use `evpn_role` to set the
+                       `mpls_overlay_role`.
                        Acting role in overlay control plane.
                     overlay_address_families:
                        Set the default overlay address families.
@@ -20376,7 +20396,8 @@ class EosDesigns(EosDesignsRootModel):
         """
         mpls_overlay_role: MplsOverlayRole | None
         """
-        Set the default mpls overlay role.
+        Set the default mpls overlay role. In case of overlay EVPN MPLS, use `evpn_role` to set the
+        `mpls_overlay_role`.
         Acting role in overlay control plane.
         """
         overlay_address_families: OverlayAddressFamilies
@@ -21346,7 +21367,8 @@ class EosDesigns(EosDesignsRootModel):
                        ZTP node.
                        This setting also requires that `inband_ztp` is set for the node.
                     mpls_overlay_role:
-                       Set the default mpls overlay role.
+                       Set the default mpls overlay role. In case of overlay EVPN MPLS, use `evpn_role` to set the
+                       `mpls_overlay_role`.
                        Acting role in overlay control plane.
                     overlay_address_families:
                        Set the default overlay address families.
@@ -66212,7 +66234,8 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     mpls_overlay_role: MplsOverlayRole | None
                     """
-                    Set the default mpls overlay role.
+                    Set the default mpls overlay role. In case of overlay EVPN MPLS, use `evpn_role` to set the
+                    `mpls_overlay_role`.
                     Acting role in overlay control plane.
                     """
                     overlay_address_families: OverlayAddressFamilies
@@ -67153,7 +67176,8 @@ class EosDesigns(EosDesignsRootModel):
                                    ZTP node.
                                    This setting also requires that `inband_ztp` is set for the node.
                                 mpls_overlay_role:
-                                   Set the default mpls overlay role.
+                                   Set the default mpls overlay role. In case of overlay EVPN MPLS, use `evpn_role` to set the
+                                   `mpls_overlay_role`.
                                    Acting role in overlay control plane.
                                 overlay_address_families:
                                    Set the default overlay address families.
@@ -72139,7 +72163,8 @@ class EosDesigns(EosDesignsRootModel):
                         """
                         mpls_overlay_role: MplsOverlayRole | None
                         """
-                        Set the default mpls overlay role.
+                        Set the default mpls overlay role. In case of overlay EVPN MPLS, use `evpn_role` to set the
+                        `mpls_overlay_role`.
                         Acting role in overlay control plane.
                         """
                         overlay_address_families: OverlayAddressFamilies
@@ -73089,7 +73114,8 @@ class EosDesigns(EosDesignsRootModel):
                                        ZTP node.
                                        This setting also requires that `inband_ztp` is set for the node.
                                     mpls_overlay_role:
-                                       Set the default mpls overlay role.
+                                       Set the default mpls overlay role. In case of overlay EVPN MPLS, use `evpn_role` to set the
+                                       `mpls_overlay_role`.
                                        Acting role in overlay control plane.
                                     overlay_address_families:
                                        Set the default overlay address families.
@@ -77994,7 +78020,8 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     mpls_overlay_role: MplsOverlayRole | None
                     """
-                    Set the default mpls overlay role.
+                    Set the default mpls overlay role. In case of overlay EVPN MPLS, use `evpn_role` to set the
+                    `mpls_overlay_role`.
                     Acting role in overlay control plane.
                     """
                     overlay_address_families: OverlayAddressFamilies
@@ -78946,7 +78973,8 @@ class EosDesigns(EosDesignsRootModel):
                                    ZTP node.
                                    This setting also requires that `inband_ztp` is set for the node.
                                 mpls_overlay_role:
-                                   Set the default mpls overlay role.
+                                   Set the default mpls overlay role. In case of overlay EVPN MPLS, use `evpn_role` to set the
+                                   `mpls_overlay_role`.
                                    Acting role in overlay control plane.
                                 overlay_address_families:
                                    Set the default overlay address families.
@@ -83923,7 +83951,8 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     mpls_overlay_role: MplsOverlayRole | None
                     """
-                    Set the default mpls overlay role.
+                    Set the default mpls overlay role. In case of overlay EVPN MPLS, use `evpn_role` to set the
+                    `mpls_overlay_role`.
                     Acting role in overlay control plane.
                     """
                     overlay_address_families: OverlayAddressFamilies
@@ -84873,7 +84902,8 @@ class EosDesigns(EosDesignsRootModel):
                                    ZTP node.
                                    This setting also requires that `inband_ztp` is set for the node.
                                 mpls_overlay_role:
-                                   Set the default mpls overlay role.
+                                   Set the default mpls overlay role. In case of overlay EVPN MPLS, use `evpn_role` to set the
+                                   `mpls_overlay_role`.
                                    Acting role in overlay control plane.
                                 overlay_address_families:
                                    Set the default overlay address families.
@@ -106357,7 +106387,8 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     mpls_overlay_role: MplsOverlayRole | None
                     """
-                    Set the default mpls overlay role.
+                    Set the default mpls overlay role. In case of overlay EVPN MPLS, use `evpn_role` to set the
+                    `mpls_overlay_role`.
                     Acting role in overlay control plane.
                     """
                     overlay_address_families: OverlayAddressFamilies
@@ -107298,7 +107329,8 @@ class EosDesigns(EosDesignsRootModel):
                                    ZTP node.
                                    This setting also requires that `inband_ztp` is set for the node.
                                 mpls_overlay_role:
-                                   Set the default mpls overlay role.
+                                   Set the default mpls overlay role. In case of overlay EVPN MPLS, use `evpn_role` to set the
+                                   `mpls_overlay_role`.
                                    Acting role in overlay control plane.
                                 overlay_address_families:
                                    Set the default overlay address families.
@@ -112284,7 +112316,8 @@ class EosDesigns(EosDesignsRootModel):
                         """
                         mpls_overlay_role: MplsOverlayRole | None
                         """
-                        Set the default mpls overlay role.
+                        Set the default mpls overlay role. In case of overlay EVPN MPLS, use `evpn_role` to set the
+                        `mpls_overlay_role`.
                         Acting role in overlay control plane.
                         """
                         overlay_address_families: OverlayAddressFamilies
@@ -113234,7 +113267,8 @@ class EosDesigns(EosDesignsRootModel):
                                        ZTP node.
                                        This setting also requires that `inband_ztp` is set for the node.
                                     mpls_overlay_role:
-                                       Set the default mpls overlay role.
+                                       Set the default mpls overlay role. In case of overlay EVPN MPLS, use `evpn_role` to set the
+                                       `mpls_overlay_role`.
                                        Acting role in overlay control plane.
                                     overlay_address_families:
                                        Set the default overlay address families.
@@ -118139,7 +118173,8 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     mpls_overlay_role: MplsOverlayRole | None
                     """
-                    Set the default mpls overlay role.
+                    Set the default mpls overlay role. In case of overlay EVPN MPLS, use `evpn_role` to set the
+                    `mpls_overlay_role`.
                     Acting role in overlay control plane.
                     """
                     overlay_address_families: OverlayAddressFamilies
@@ -119091,7 +119126,8 @@ class EosDesigns(EosDesignsRootModel):
                                    ZTP node.
                                    This setting also requires that `inband_ztp` is set for the node.
                                 mpls_overlay_role:
-                                   Set the default mpls overlay role.
+                                   Set the default mpls overlay role. In case of overlay EVPN MPLS, use `evpn_role` to set the
+                                   `mpls_overlay_role`.
                                    Acting role in overlay control plane.
                                 overlay_address_families:
                                    Set the default overlay address families.
@@ -124068,7 +124104,8 @@ class EosDesigns(EosDesignsRootModel):
                     """
                     mpls_overlay_role: MplsOverlayRole | None
                     """
-                    Set the default mpls overlay role.
+                    Set the default mpls overlay role. In case of overlay EVPN MPLS, use `evpn_role` to set the
+                    `mpls_overlay_role`.
                     Acting role in overlay control plane.
                     """
                     overlay_address_families: OverlayAddressFamilies
@@ -125018,7 +125055,8 @@ class EosDesigns(EosDesignsRootModel):
                                    ZTP node.
                                    This setting also requires that `inband_ztp` is set for the node.
                                 mpls_overlay_role:
-                                   Set the default mpls overlay role.
+                                   Set the default mpls overlay role. In case of overlay EVPN MPLS, use `evpn_role` to set the
+                                   `mpls_overlay_role`.
                                    Acting role in overlay control plane.
                                 overlay_address_families:
                                    Set the default overlay address families.

@@ -754,6 +754,16 @@ keys:
 
           Otherwise, AVD continues generating configuration without rejecting that
           combination.'
+      remove_mpls_lsr_dependency_for_mpls_overlay_role_server:
+        type: bool
+        description: 'Available from AVD 6.6.0.
+
+          In MPLS designs, for iBGP Route Reflectors using `mpls_overlay_role: server`
+          with `mpls_lsr: false`,
+
+          configure `bgp route-reflector preserve-attributes` and
+
+          `next-hop resolution disabled` under enabled EVPN and/or VPN address families.'
       remove_redundant_ipv4_unicast_for_peer_groups:
         type: bool
         description: 'Available from AVD 6.1.0.
@@ -15711,7 +15721,8 @@ $defs:
             - client
             - server
             - none
-            description: 'Set the default mpls overlay role.
+            description: 'Set the default mpls overlay role. In case of overlay EVPN
+              MPLS, use `evpn_role` to set the `mpls_overlay_role`.
 
               Acting role in overlay control plane.
 
