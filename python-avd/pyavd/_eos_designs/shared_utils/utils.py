@@ -492,7 +492,7 @@ class UtilsMixin(Protocol):
         return (
             self.inputs.avd_design_future.remove_mpls_lsr_dependency_for_mpls_overlay_role_server
             and self.overlay_routing_protocol == "ibgp"
-            and self.mpls_overlay_role == "server"
+            and (self.mpls_overlay_role == "server" or self.evpn_role == "server")
             and not self.mpls_lsr
         )
 
