@@ -494,7 +494,7 @@ class UtilsMixin(Protocol):
             and self.overlay_routing_protocol == "ibgp"
             and self.mpls_overlay_role == "server"
             and not self.mpls_lsr
-        )
+        ) or False
 
     def emit_warning_for_grandparent_profile(self: SharedUtilsProtocol, parent_profile: str, context: str, location: str, profile: str) -> None:
         """
