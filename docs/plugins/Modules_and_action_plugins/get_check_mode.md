@@ -1,6 +1,6 @@
 ---
 # This title is used for search results
-title: arista.avd._get_check_mode
+title: arista.avd.get_check_mode
 ---
 <!--
   ~ Copyright (c) 2023-2026 Arista Networks, Inc.
@@ -8,10 +8,10 @@ title: arista.avd._get_check_mode
   ~ that can be found in the LICENSE file.
   -->
 
-# _get_check_mode
+# get_check_mode
 
 !!! note
-    Always use the FQCN (Fully Qualified Collection Name) `arista.avd._get_check_mode` when using this plugin.
+    Always use the FQCN (Fully Qualified Collection Name) `arista.avd.get_check_mode` when using this plugin.
 
 Get the effective check mode of the current task.
 
@@ -27,7 +27,7 @@ Used internally by the eos_config_deploy_eapi role.
 
 ```yaml
 - name: Get effective check mode
-  arista.avd._get_check_mode:
+  arista.avd.get_check_mode:
   register: _eos_config_deploy_eapi_check_mode
 ```
 

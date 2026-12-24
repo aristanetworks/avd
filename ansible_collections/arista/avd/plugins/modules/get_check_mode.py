@@ -4,7 +4,7 @@
 
 DOCUMENTATION = r"""
 ---
-module: _get_check_mode
+module: get_check_mode
 author: Arista Ansible Team (@aristanetworks)
 short_description: Get the effective check mode of the current task.
 description:
@@ -16,7 +16,7 @@ options: {}
 
 EXAMPLES = r"""
 - name: Get effective check mode
-  arista.avd._get_check_mode:
+  arista.avd.get_check_mode:
   register: _eos_config_deploy_eapi_check_mode
 """
 

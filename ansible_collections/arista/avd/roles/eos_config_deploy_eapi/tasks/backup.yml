@@ -3,7 +3,7 @@
 # that can be found in the LICENSE file.
 ---
 - name: Get effective check mode
-  arista.avd._get_check_mode:
+  arista.avd.get_check_mode:
   register: _eos_config_deploy_eapi_check_mode
 
 - name: Backup post-deployment running config
