@@ -27,7 +27,7 @@ class SpanningTreeMixin(Protocol):
             return
 
         node_config = self.shared_utils.node_config
-        stp_settings = self.inputs.spanning_tree_settings
+        stp_settings = self.shared_utils.spanning_tree_settings
 
         spanning_tree_mode = default(node_config.spanning_tree_mode, stp_settings.mode)
         default_priority = node_config._get("spanning_tree_priority", stp_settings.priority)

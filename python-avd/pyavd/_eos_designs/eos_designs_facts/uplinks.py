@@ -4,11 +4,12 @@
 from __future__ import annotations
 
 import re
+import warnings
 from functools import cached_property
 from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_designs.eos_designs_facts.schema import EosDesignsFactsProtocol
-from pyavd._errors import AristaAvdError, AristaAvdHostError, AristaAvdInvalidInputsError
+from pyavd._errors import AristaAvdError, AristaAvdFutureBehaviorWarning, AristaAvdHostInvalidInputsError, AristaAvdInvalidInputsError
 from pyavd._utils.remove_cached_property_type import remove_cached_property_type
 from pyavd.j2filters import list_compress, natural_sort, range_expand
 
@@ -59,7 +60,7 @@ class UplinksMixin(EosDesignsFactsProtocol, Protocol):
                     f"'uplink_port_channel_id' is set to {uplink_port_channel_id} and is not matching {peer_uplink_port_channel_id} set on MLAG peer."
                     " The 'uplink_port_channel_id' must be matching on MLAG peers."
                 )
-                raise AristaAvdError(msg)
+                raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
             return peer_uplink_port_channel_id
 
         # MLAG Primary or not MLAG.
@@ -70,7 +71,7 @@ class UplinksMixin(EosDesignsFactsProtocol, Protocol):
         # produce an error if the switch is MLAG and port-channel ID is above 2000
         if self.shared_utils.mlag and not 1 <= uplink_port_channel_id <= 2000:
             msg = f"'uplink_port_channel_id' must be between 1 and 2000 for MLAG switches. Got '{uplink_port_channel_id}'."
-            raise AristaAvdError(msg)
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
 
         return uplink_port_channel_id
 
@@ -98,7 +99,7 @@ class UplinksMixin(EosDesignsFactsProtocol, Protocol):
                     f"'uplink_switch_port_channel_id' is set to {uplink_switch_port_channel_id} and is not matching {peer_uplink_switch_port_channel_id} "
                     "set on MLAG peer. The 'uplink_switch_port_channel_id' must be matching on MLAG peers."
                 )
-                raise AristaAvdError(msg)
+                raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
             return peer_uplink_switch_port_channel_id
 
         # MLAG Primary or not MLAG.
@@ -110,7 +111,7 @@ class UplinksMixin(EosDesignsFactsProtocol, Protocol):
         uplink_switch_facts = self.get_peer_facts_generator(self.shared_utils.uplink_switches[0])
         if uplink_switch_facts.shared_utils.mlag and not 1 <= uplink_switch_port_channel_id <= 2000:
             msg = f"'uplink_switch_port_channel_id' must be between 1 and 2000 for MLAG switches. Got '{uplink_switch_port_channel_id}'."
-            raise AristaAvdError(msg)
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
 
         return uplink_switch_port_channel_id
 
@@ -127,9 +128,18 @@ class UplinksMixin(EosDesignsFactsProtocol, Protocol):
         """
         match self.shared_utils.uplink_type:
             case "port-channel":
-                if self.inputs.avd_design_future.raise_for_underlay_router_with_uplink_type_port_channel and self.shared_utils.underlay_router is True:
+                if self.shared_utils.underlay_router is True:
                     msg = "'underlay_router: true' is not supported with 'uplink_type: port-channel'."
-                    raise AristaAvdInvalidInputsError(msg)
+                    if self.inputs.avd_design_future.raise_for_underlay_router_with_uplink_type_port_channel:
+                        raise AristaAvdInvalidInputsError(msg)
+                    warnings.warn(
+                        AristaAvdFutureBehaviorWarning(
+                            f"Host '{self.shared_utils.hostname}': The combination of effective settings "
+                            "'underlay_router: true' and 'uplink_type: port-channel' is not supported.",
+                            version="7.0.0",
+                        ),
+                        stacklevel=2,
+                    )
                 get_uplink = self._get_port_channel_uplink
             case "l2-ethernet":
                 if self.shared_utils.underlay_router is True:
@@ -453,7 +463,7 @@ class UplinksMixin(EosDesignsFactsProtocol, Protocol):
                     f"Lengths of 'uplink_switches' {len(self.shared_utils.uplink_switches)} and 'uplink_switch_interfaces' {len(_uplink_switch_interfaces)} do "
                     "not match."
                 )
-                raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+                raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
             return EosDesignsFactsProtocol.UplinkSwitchInterfaces(_uplink_switch_interfaces)
 
         if not self.shared_utils.uplink_switches:
@@ -461,7 +471,7 @@ class UplinksMixin(EosDesignsFactsProtocol, Protocol):
 
         if self.id is None:
             msg = "'id' is not set."
-            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
 
         uplink_switch_interfaces = EosDesignsFactsProtocol.UplinkSwitchInterfaces()
         uplink_switch_counter = {}
@@ -484,7 +494,7 @@ class UplinksMixin(EosDesignsFactsProtocol, Protocol):
                     f"Either 'downlink_interfaces' must be set under 'default_interfaces' for uplink_switch' '{uplink_switch}' "
                     "or 'uplink_switch_interfaces' must be set."
                 )
-                raise AristaAvdHostError(msg, host=self.shared_utils.hostname)
+                raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
             else:
                 msg = (
                     f"'uplink_switch_interfaces' is not set on '{self.shared_utils.hostname}' and 'uplink_switch' '{uplink_switch}' "
@@ -492,6 +502,6 @@ class UplinksMixin(EosDesignsFactsProtocol, Protocol):
                     f"The uplink switch requires at least {downlink_index + 1} downlink_interfaces, but "
                     f"only {uplink_switch_downlink_interfaces_length} are configured."
                 )
-                raise AristaAvdHostError(msg, host=uplink_switch)
+                raise AristaAvdHostInvalidInputsError(msg, host=uplink_switch)
 
         return uplink_switch_interfaces

@@ -19,6 +19,7 @@ management_ssh:
     server_cert: sshkey.cert
   ip_access_group_in: ACL-SSH
   idle_timeout: 15
+  login_timeout: 0
   connection:
     limit: 55
   enable: false

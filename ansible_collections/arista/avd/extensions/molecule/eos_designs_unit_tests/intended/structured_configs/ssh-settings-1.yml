@@ -24,6 +24,7 @@ management_ssh:
   ip_access_group_in: IPv4-ACL-SSH-VRF-DEFAULT
   ipv6_access_group_in: ACL-SSH-VRF-DEFAULT
   idle_timeout: 15
+  login_timeout: 30
   enable: false
   vrfs:
   - name: default
@@ -50,9 +51,9 @@ service_routing_protocols_model: multi-agent
 standard_access_lists:
 - name: ACL-SSH-STANDARD
   entries:
-  - sequence: 10
+  - source: any
+    sequence: 10
     action: permit
-    source: any
 static_routes:
 - vrf: MGMT
   prefix: 0.0.0.0/0

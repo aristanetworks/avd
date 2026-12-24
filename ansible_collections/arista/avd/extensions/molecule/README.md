@@ -23,11 +23,8 @@ CI runs the following Molecule scenarios for Ansible integration:
 
 - ansible_only
 - anta_runner
-- digital_twin_containerlab
-- digital_twin_containerlab_negative_tests
 - eos_cli_config_gen
 - eos_cli_config_gen_deprecated_vars
-- eos_designs_unit_tests
 - example-cv-pathfinder
 - howto
 
@@ -36,6 +33,8 @@ CI runs the following Molecule scenarios for Ansible integration:
 The following projects retain their location under this directory during the transition to PyAVD E2E testing. Run them with the [PyAVD E2E tool](../../../../../docs/contribution/e2e-test/using-the-tool.md#run-selected-projects):
 
 - [digital_twin](./digital_twin/): Regular and ACT Digital Twin generation.
+- [digital_twin_containerlab](./digital_twin_containerlab/): Containerlab topology, interface mapping, device configurations, and documentation.
+- [digital_twin_containerlab_negative_tests](./digital_twin_containerlab_negative_tests/): Containerlab management IP and subnet validation failures captured as fabric documentation diagnostics.
 - [eos_designs_deprecated_vars](./eos_designs_deprecated_vars/): Deprecated design inputs and generated artifacts.
 - [eos_designs-l2ls](./eos_designs-l2ls/): L2 leaf-spine designs.
 - [eos_designs-mpls-isis-sr-ldp](./eos_designs-mpls-isis-sr-ldp/): MPLS designs using IS-IS, segment routing, and LDP.
@@ -46,6 +45,7 @@ The following projects retain their location under this directory during the tra
 - [evpn_underlay_rfc5549_overlay_ebgp](./evpn_underlay_rfc5549_overlay_ebgp/): EVPN with RFC 5549 underlay and eBGP overlay.
 - [eos_cli_config_gen_negative_unit_tests](./eos_cli_config_gen_negative_unit_tests/): EOS structured configuration validation and CLI rendering failures.
 - [eos_designs_negative_unit_tests](./eos_designs_negative_unit_tests/): AVD design validation and generation failures.
+- [eos_designs_unit_tests](./eos_designs_unit_tests/): AVD design facts, structured configuration, and EOS configuration artifacts.
 
 The example projects below run through their existing E2E configurations under `examples/`; their former `example-*` Molecule wrappers have been removed:
 

@@ -77,7 +77,7 @@ $defs:
               table: node-type-common-configuration
             description: |-
               Node management interface IPv4 address/Mask or 'dhcp'.
-              When set to 'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', the `mgmt_destination_networks` and `mgmt_gateway` settings are ignored since the DHCP server is expected to provide the gateway and the default route.
+              Static IPv4 management routes are not generated when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
             type: str
           # TODO 7.0: Move mgmt_gateway to metadata
           mgmt_gateway:
@@ -85,15 +85,15 @@ $defs:
               table: node-type-common-configuration
             type: str
             description: |-
-              This key sets the management gateway for the device. It takes precedence over the global `mgmt_gateway`.
-              This setting is ignored when 'mgmt_ip' is set to 'dhcp' and 'avd_design_future.accept_dhcp_default_route_for_mgmt_ip_dhcp: true', since the DHCP server will provide the gateway.
+              This key sets the management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv4.gateway`.
+              This setting is ignored when the OOB management interface is configured for DHCP and to accept the default route from DHCP.
           ipv6_mgmt_ip:
             documentation_options:
               table: node-type-common-configuration
             description: |-
               Node management interface IPv6 address with prefix length or 'auto-config'.
               Set 'auto-config' to use SLAAC to automatically configure the IPv6 address.
-              When set to 'auto-config' and 'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', the 'ipv6_mgmt_gateway' and 'ipv6_mgmt_destination_networks' settings are ignored since the router advertisements are expected to provide the gateway and the default route.
+              Static IPv6 management routes are not generated when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
               In this case, AVD also configures the management interface to accept the default route and honor route preferences from Router Advertisements.
             type: str
           # TODO 7.0: Move ipv6_mgmt_gateway to metadata
@@ -102,8 +102,8 @@ $defs:
               table: node-type-common-configuration
             type: str
             description: |-
-              This key sets the ipv6 management gateway for the device. It takes precedence over the global `ipv6_mgmt_gateway`.
-              This setting is ignored when 'ipv6_mgmt_ip' is set to 'auto-config' and 'avd_design_future.accept_ra_default_route_for_ipv6_mgmt_ip_auto_config: true', since the router advertisements are expected to provide the gateway and the default route.
+              This key sets the ipv6 management gateway for the device. It takes precedence over `mgmt_interface_settings.ipv6.gateway`.
+              This setting is ignored when the OOB management interface is configured for IPv6 autoconfiguration (SLAAC) and to accept the default route from Router Advertisements.
           mgmt_interface:
             documentation_options:
               table: node-type-common-configuration
@@ -1049,6 +1049,14 @@ $defs:
               - rstp
               - rapid-pvst
               - none
+          spanning_tree_settings_profile:
+            documentation_options:
+              table: node-type-l2-mlag-configuration
+            type: str
+            min_length: 1
+            description: |-
+              Name of the profile under `spanning_tree_settings_profiles` to apply over global `spanning_tree_settings`.
+              Node type settings for spanning-tree mode, priority, and port-channel port-ID range take precedence.
           spanning_tree_priority:
             documentation_options:
               table: node-type-l2-mlag-configuration
@@ -1729,7 +1737,7 @@ $defs:
                 description: |-
                   Desired management interface IPv4 address for the Digital Twin.
                   In ACT Digital Twin mode, this address is used in the ACT topology.
-                  If the regular `mgmt_ip` is set, this `digital_twin.mgmt_ip` address is also used for the generated OOB management interface.
+                  When IPv4 management addressing is configured for production, this address is also used for the generated OOB management interface.
                 # TODO: Add this in a separate PR.
                 # Overrides the dynamically generated (from the pool `digital_twin.fabric.mgmt_ipv4_pool`) Digital Twin MGMT IP.
                 format: cidr
@@ -1737,7 +1745,7 @@ $defs:
                 type: str
                 description: |-
                   Desired OOB management gateway for the Digital Twin.
-                  In ACT Digital Twin mode, if the regular `mgmt_ip` is set, this `digital_twin.mgmt_gateway` address takes precedence over the regular management gateway for the generated OOB management interface.
+                  In ACT Digital Twin mode, when IPv4 management addressing is configured for production, this gateway takes precedence over the regular management gateway for the generated OOB management interface.
               act_internet_access:
                 type: bool
                 description: |-
@@ -1811,6 +1819,15 @@ $defs:
               Name of the DNS settings profile to apply to this device.
               The profile must be defined under `dns_settings_profiles`.
               The selected profile settings will be merged over the general `dns_settings`.
+          mgmt_interface_settings_profile:
+            documentation_options:
+              table: node-type-common-configuration
+            type: str
+            min_length: 1
+            description: |-
+              Name of the OOB management interface settings profile to apply to this device.
+              The profile must be defined under `mgmt_interface_settings_profiles`.
+              The selected profile settings will be merged over the general `mgmt_interface_settings`.
           ntp_settings_profile:
             documentation_options:
               table: node-type-common-configuration
@@ -1857,6 +1874,7 @@ $defs:
           keys:
             name:
               type: str
+              min_length: 1
               description: The Node Name is used as "hostname".
             downlink_pools:
               documentation_options:

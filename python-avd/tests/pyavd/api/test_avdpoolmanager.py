@@ -3,19 +3,29 @@
 # that can be found in the LICENSE file.
 from __future__ import annotations
 
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any, cast
 from unittest import mock
 
 import pytest
 from yaml import safe_dump
 
+from pyavd import get_avd_facts
 from pyavd._eos_designs.schema import EosDesigns
 from pyavd._eos_designs.shared_utils import SharedUtils
+from pyavd._errors import AristaAvdHostError, AristaAvdHostInvalidInputsError, AristaAvdHostMissingVariableError, AristaAvdInvalidInputsError
 from pyavd._schema.store import create_store
-from pyavd.api.pool_manager import PoolManager
-from pyavd.api.pool_manager.base_classes import FILE_HEADER, Pool
+from pyavd.api.pool_manager import PoolManager, PoolManagerRegistrationProtocol, RegisteringPoolManager
+from pyavd.api.pool_manager._errors import InvalidPoolValueError, PoolAssignmentConflictError
+from pyavd.api.pool_manager.base_classes import FILE_HEADER, Pool, PoolAssignmentRequest
+from pyavd.api.pool_manager.node_id_pools import NodeIdPoolCollection
+
+if TYPE_CHECKING:
+    from collections.abc import Generator
+
+    from pyavd.api.pool_manager import PoolType
 
 # Load schema from pickled file into lru_cache before we start mocking the file open.
 create_store(load_from_yaml=False)
@@ -437,3 +447,297 @@ def test_avdpoolmanager_upgrade_old_data() -> None:
         assert "mode" in kwargs
         assert kwargs["mode"] == "w"
         mocked_file_write.assert_called_once_with(get_file_content(expected_data_in_new_format))
+
+
+def _node_id_pool_content(assignments: dict[str, int]) -> str:
+    return get_file_content(get_data([get_pool(TESTHOST1, [{f"hostname={hostname}": node_id for hostname, node_id in assignments.items()}])]))
+
+
+@contextmanager
+def _mock_node_id_pool(assignments: dict[str, int]) -> Generator[mock.MagicMock, None, None]:
+    with (
+        mock.patch.object(Path, "exists", return_value=True),
+        mock.patch.object(Path, "open", mock.mock_open(read_data=_node_id_pool_content(assignments))) as mocked_open,
+    ):
+        yield mocked_open
+
+
+def _facts_inputs(node_ids: dict[str, int | None]) -> dict[str, dict]:
+    """Build minimal inputs in the supplied host order, omitting IDs for dynamically numbered nodes."""
+    return {
+        hostname: {
+            "fabric_name": "pool_manager_tests",
+            "fabric_numbering": {"node_id": {"algorithm": "pool_manager"}},
+            "devices": [{"name": hostname, "type": "l2leaf", **({"id": node_id} if node_id is not None else {})}],
+        }
+        for hostname, node_id in node_ids.items()
+    }
+
+
+def test_explicit_ids_swap_existing_allocations() -> None:
+    with _mock_node_id_pool({"testhost1": 2, "testhost2": 1}) as mocked_open:
+        pool_manager = RegisteringPoolManager(Path(DUMMYDIR))
+
+        facts = get_avd_facts(_facts_inputs({"testhost1": 1, "testhost2": 2}), pool_manager=pool_manager)
+
+        assert {hostname: fact.id for hostname, fact in facts.items()} == {"testhost1": 1, "testhost2": 2}
+        assert pool_manager.save_updated_pools() is True
+        mocked_open().write.assert_called_once_with(_node_id_pool_content({"testhost1": 1, "testhost2": 2}))
+
+
+def test_explicit_ids_swap_existing_allocations_in_reverse_host_order() -> None:
+    with _mock_node_id_pool({"testhost1": 2, "testhost2": 1}) as mocked_open:
+        pool_manager = RegisteringPoolManager(Path(DUMMYDIR))
+
+        facts = get_avd_facts(_facts_inputs({"testhost2": 2, "testhost1": 1}), pool_manager=pool_manager)
+
+        assert {hostname: fact.id for hostname, fact in facts.items()} == {"testhost1": 1, "testhost2": 2}
+        assert pool_manager.save_updated_pools() is True
+        mocked_open().write.assert_called_once_with(_node_id_pool_content({"testhost1": 1, "testhost2": 2}))
+
+
+def test_explicit_id_cycle_preserves_unaffected_dynamic_allocation() -> None:
+    with _mock_node_id_pool({"testhost1": 1, "testhost2": 2, "testhost3": 3, "testhost4": 7}) as mocked_open:
+        pool_manager = RegisteringPoolManager(Path(DUMMYDIR))
+
+        facts = get_avd_facts(_facts_inputs({"testhost1": 2, "testhost2": 3, "testhost3": 1, "testhost4": None}), pool_manager=pool_manager)
+
+        expected = {"testhost3": 1, "testhost1": 2, "testhost2": 3, "testhost4": 7}
+        assert {hostname: fact.id for hostname, fact in facts.items()} == expected
+        assert pool_manager.save_updated_pools() is True
+        mocked_open().write.assert_called_once_with(_node_id_pool_content(expected))
+
+
+def test_explicit_id_is_reserved_before_new_dynamic_allocation() -> None:
+    with _mock_node_id_pool({}) as mocked_open:
+        pool_manager = RegisteringPoolManager(Path(DUMMYDIR))
+
+        # The dynamic node is evaluated first, but must leave ID 1 for the explicit request.
+        facts = get_avd_facts(_facts_inputs({"testhost1": None, "testhost2": 1}), pool_manager=pool_manager)
+
+        assert {hostname: fact.id for hostname, fact in facts.items()} == {"testhost1": 2, "testhost2": 1}
+        assert pool_manager.save_updated_pools() is True
+        mocked_open().write.assert_called_once_with(_node_id_pool_content({"testhost2": 1, "testhost1": 2}))
+
+
+def test_new_dynamic_allocation_after_explicit_id() -> None:
+    with _mock_node_id_pool({}) as mocked_open:
+        pool_manager = RegisteringPoolManager(Path(DUMMYDIR))
+
+        facts = get_avd_facts(_facts_inputs({"testhost2": 1, "testhost1": None}), pool_manager=pool_manager)
+
+        assert {hostname: fact.id for hostname, fact in facts.items()} == {"testhost1": 2, "testhost2": 1}
+        assert pool_manager.save_updated_pools() is True
+        mocked_open().write.assert_called_once_with(_node_id_pool_content({"testhost2": 1, "testhost1": 2}))
+
+
+def test_registration_allocates_multiple_dynamic_ids_with_one_scan() -> None:
+    with (
+        _mock_node_id_pool({"testhost1": 2}),
+        mock.patch.object(Pool, "_next_available_iter", autospec=True, side_effect=Pool._next_available_iter) as available_iter,
+    ):
+        pool_manager = RegisteringPoolManager(Path(DUMMYDIR))
+
+        facts = get_avd_facts(
+            _facts_inputs({"testhost2": None, "testhost1": None, "testhost3": None, "testhost4": None, "testhost5": 4, "testhost6": None, "testhost7": None}),
+            pool_manager=pool_manager,
+        )
+
+        assert {hostname: fact.id for hostname, fact in facts.items()} == {
+            "testhost2": 1,
+            "testhost1": 2,
+            "testhost3": 3,
+            "testhost4": 5,
+            "testhost5": 4,
+            "testhost6": 6,
+            "testhost7": 7,
+        }
+        available_iter.assert_called_once()
+
+
+def test_next_available_iter_respects_pool_bounds() -> None:
+    with _mock_node_id_pool({"testhost1": 4}):
+        collection = NodeIdPoolCollection(pools_file=Path(DUMMYDIR) / "ids.yml")
+        collection.min_value = 3
+        collection.max_value = 6
+        pool = collection.get_pool("fabric_name=pool_manager_tests/type=l2leaf")
+
+        assert pool._next_available() == 3
+        available_ids = pool._next_available_iter()
+        assert [next(available_ids) for _ in range(3)] == [3, 5, 6]
+        with pytest.raises(ValueError, match=r"No available values found .* range 3-6\."):
+            next(available_ids)
+        for value in (3, 5, 6):
+            pool.get_assignment(f"hostname=testhost{value}", requested_value=value)
+        with pytest.raises(ValueError, match=r"No available values found .* range 3-6\."):
+            pool._next_available()
+
+
+def test_explicit_id_move_releases_previous_id_for_new_dynamic_node() -> None:
+    with _mock_node_id_pool({"testhost1": 1}) as mocked_open:
+        pool_manager = RegisteringPoolManager(Path(DUMMYDIR))
+
+        facts = get_avd_facts(_facts_inputs({"testhost2": None, "testhost1": 2}), pool_manager=pool_manager)
+
+        assert {hostname: fact.id for hostname, fact in facts.items()} == {"testhost1": 2, "testhost2": 1}
+        assert pool_manager.save_updated_pools() is True
+        mocked_open().write.assert_called_once_with(_node_id_pool_content({"testhost2": 1, "testhost1": 2}))
+
+
+def test_explicit_id_cannot_displace_existing_dynamic_allocation() -> None:
+    with _mock_node_id_pool({"testhost1": 1, "testhost2": 2}) as mocked_open:
+        pool_manager = RegisteringPoolManager(Path(DUMMYDIR))
+
+        # The existing dynamic owner must be protected even though it has not been evaluated yet.
+        with pytest.raises(AristaAvdInvalidInputsError, match="testhost2"):
+            get_avd_facts(_facts_inputs({"testhost1": 2, "testhost2": None}), pool_manager=pool_manager)
+
+        mocked_open().write.assert_not_called()
+
+
+def test_retry_after_failed_preparation_discards_pending_requests() -> None:
+    with _mock_node_id_pool({}):
+        pool_manager = RegisteringPoolManager(Path(DUMMYDIR))
+
+        inputs = _facts_inputs({"testhost1": 1, "testhost2": 1})
+        with pytest.raises(AristaAvdHostInvalidInputsError, match="testhost1") as exc_info:
+            get_avd_facts(inputs, pool_manager=pool_manager)
+
+        error = exc_info.value
+        assert str(error).count(f"for host '{error.host}'") == 1
+        assert error.message == error.args[0]
+        assert "for host" not in error.message
+
+        # Neither device requests an explicit ID on retry, so the failed requests must not carry over.
+        facts = get_avd_facts(_facts_inputs({"testhost1": None, "testhost2": None}), pool_manager=pool_manager)
+
+        assert {hostname: fact.id for hostname, fact in facts.items()} == {"testhost1": 1, "testhost2": 2}
+
+
+def test_prepare_assignments_preserves_dictionary_identity_when_unchanged() -> None:
+    with _mock_node_id_pool({"testhost1": 1}):
+        collection = NodeIdPoolCollection(pools_file=Path(DUMMYDIR) / "ids.yml")
+        pool = collection.get_pool("fabric_name=pool_manager_tests/type=l2leaf")
+        original_assignments = pool.assignments
+
+        assert pool.prepare_assignments({}, registered_keys={"hostname=testhost1"}) is original_assignments
+
+
+def test_registration_reuses_removed_allocations_across_runs() -> None:
+    with (
+        _mock_node_id_pool({"testhost1": 1, "testhost2": 2}) as mocked_open,
+        mock.patch.object(Pool, "_remove_stale_assignments") as stale_cleanup,
+    ):
+        pool_manager = RegisteringPoolManager(Path(DUMMYDIR))
+
+        get_avd_facts(_facts_inputs({"testhost1": None, "testhost2": None}), pool_manager=pool_manager)
+        assert pool_manager.registration_complete
+
+        facts = get_avd_facts(_facts_inputs({"testhost2": None, "testhost3": None}), pool_manager=pool_manager)
+
+        assert {hostname: fact.id for hostname, fact in facts.items()} == {"testhost2": 2, "testhost3": 1}
+        assert pool_manager.save_updated_pools() is True
+        mocked_open().write.assert_called_once_with(_node_id_pool_content({"testhost3": 1, "testhost2": 2}))
+
+        mocked_open().write.reset_mock()
+        get_avd_facts({}, pool_manager=pool_manager)
+        assert pool_manager.save_updated_pools() is True
+        mocked_open().write.assert_called_once_with(get_file_content(get_data()))
+        stale_cleanup.assert_not_called()
+
+
+def test_legacy_pool_manager_subclass_receives_explicit_and_automatic_requests() -> None:
+    class LegacyPoolManager(PoolManager):
+        def __init__(self) -> None:  # pylint: disable=super-init-not-called
+            # An external allocator does not require the built-in pool files or initialization.
+            self.requests: list[tuple[str, int | str | None]] = []
+
+        def get_assignment(self, pool_type: str, shared_utils: SharedUtils, requested_value: int | str | None = None) -> int:  # noqa: ARG002
+            self.requests.append((shared_utils.hostname, requested_value))
+            return requested_value if isinstance(requested_value, int) else 7
+
+    pool_manager = LegacyPoolManager()
+    assert not isinstance(pool_manager, PoolManagerRegistrationProtocol)
+
+    facts = get_avd_facts(_facts_inputs({"testhost1": 3, "testhost2": None}), pool_manager=pool_manager)
+
+    assert {hostname: fact.id for hostname, fact in facts.items()} == {"testhost1": 3, "testhost2": 7}
+    assert pool_manager.requests == [("testhost1", 3), ("testhost2", None)]
+
+
+def test_registration_returns_allocations_for_each_pool_type() -> None:
+    @dataclass
+    class OtherPoolCollection(NodeIdPoolCollection):
+        pools_key: str = "other_pools"
+        min_value: int = 100
+
+        @staticmethod
+        def _pools_file_from_shared_utils(output_dir: Path, shared_utils: SharedUtils) -> Path:  # noqa: ARG004
+            return output_dir / "other.yml"
+
+    with _mock_node_id_pool({"testhost1": 1}):
+        inputs = _facts_inputs({"testhost1": None})["testhost1"]
+        shared_utils = SharedUtils(hostname="testhost1", hostvars=inputs, inputs=EosDesigns._from_dict(inputs), templar=None, peer_facts={})
+        pool_manager = RegisteringPoolManager(Path(DUMMYDIR))
+        other_pool_type = cast("PoolType", "other_pools")
+        with (
+            mock.patch.object(pool_manager, "_pool_collection_types", {"node_id_pools": NodeIdPoolCollection, "other_pools": OtherPoolCollection}),
+            mock.patch.object(PoolManager, "get_pool", autospec=True, side_effect=PoolManager.get_pool) as get_pool_mock,
+        ):
+            pool_manager.begin_registration()
+            node_id_allocation = pool_manager.register_assignment("node_id_pools", shared_utils)
+            other_allocation = pool_manager.register_assignment(other_pool_type, shared_utils)
+            pool_manager.resolve_assignments()
+
+            assert node_id_allocation.value == 1
+            assert other_allocation.value == 100
+            assert get_pool_mock.call_count == 2
+            for collections in pool_manager._pool_collections.values():
+                for collection in collections.values():
+                    assert all(not assignment.accessed for pool in collection._pools.values() for assignment in pool.assignments.values())
+
+            # The immediate API still honors changed requests after registration.
+            assert pool_manager.get_assignment("node_id_pools", shared_utils, requested_value=3) == 3
+            assert pool_manager.get_assignment("node_id_pools", shared_utils) == 3
+            assert get_pool_mock.call_count == 4
+
+            # The inherited immediate API still works before a new registration has completed.
+            pool_manager.begin_registration()
+            assert pool_manager.get_assignment("node_id_pools", shared_utils) == 3
+            assert get_pool_mock.call_count == 5
+
+
+def test_invalid_pool_request_uses_host_independent_of_assignment_key() -> None:
+    with _mock_node_id_pool({}):
+        pool = NodeIdPoolCollection(pools_file=Path(DUMMYDIR) / "ids.yml").get_pool("arbitrary_pool")
+        with pytest.raises(InvalidPoolValueError) as exc_info:
+            pool.prepare_assignments({"opaque-key": PoolAssignmentRequest(value=0, host="requesting-host")}, registered_keys={"opaque-key"})
+
+        assert isinstance(exc_info.value, AristaAvdHostError)
+        assert exc_info.value.host == "requesting-host"
+        assert not pool.assignments
+
+
+def test_conflicting_pool_request_uses_host_independent_of_assignment_key() -> None:
+    with _mock_node_id_pool({}):
+        pool = NodeIdPoolCollection(pools_file=Path(DUMMYDIR) / "ids.yml").get_pool("arbitrary_pool")
+        with pytest.raises(PoolAssignmentConflictError) as exc_info:
+            pool.prepare_assignments(
+                {"first-key": PoolAssignmentRequest(value=1, host="first-host"), "second-key": PoolAssignmentRequest(value=1, host="second-host")},
+                registered_keys={"first-key", "second-key"},
+            )
+
+        assert exc_info.value.host == "second-host"
+        assert exc_info.value.assigned_key == "first-key"
+        assert not pool.assignments
+
+
+def test_registration_missing_fabric_name_has_host_context() -> None:
+    inputs = _facts_inputs({"testhost1": None})
+    del inputs["testhost1"]["fabric_name"]
+
+    with _mock_node_id_pool({}), pytest.raises(AristaAvdHostMissingVariableError, match="fabric_name") as exc_info:
+        get_avd_facts(inputs, pool_manager=RegisteringPoolManager(Path(DUMMYDIR)))
+
+    assert exc_info.value.host == "testhost1"
+    assert str(exc_info.value).count("for host 'testhost1'") == 1

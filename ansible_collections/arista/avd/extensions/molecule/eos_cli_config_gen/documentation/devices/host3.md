@@ -86,9 +86,9 @@ no ptp free-running
 
 #### Other SSH Settings
 
-| Idle Timeout | Connection Limit | Max from a single Host | Ciphers | Key-exchange methods | MAC algorithms | Hostkey server algorithms |
-| ------------ | ---------------- | ---------------------- | ------- | -------------------- | -------------- | ------------------------- |
-| default | - | - | default | default | default | default |
+| Idle Timeout | Login Timeout | Connection Limit | Max from a single Host | Ciphers | Key-exchange methods | MAC algorithms | Hostkey server algorithms |
+| ------------ | ------------- | ---------------- | ---------------------- | ------- | -------------------- | -------------- | ------------------------- |
+| default | default | - | - | default | default | default | default |
 
 #### Management SSH Device Configuration
 
@@ -786,6 +786,19 @@ no errdisable recovery cause xcvr-unsupported
 errdisable recovery cause dot1x interval 500
 errdisable recovery cause portchannelguard interval 600
 errdisable recovery interval 300
+```
+
+## MACsec
+
+### MACsec Summary
+
+Receiving EAPoL frames addressed to the physical interface MAC address is enabled globally.
+
+### MACsec Device Configuration
+
+```eos
+!
+eapol mac destination rx physical
 ```
 
 ### Traffic Policies information

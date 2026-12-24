@@ -3,11 +3,12 @@
 # that can be found in the LICENSE file.
 from __future__ import annotations
 
+import warnings
 from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._eos_designs.structured_config.structured_config_generator import structured_config_contributor
-from pyavd._errors import AristaAvdError, AristaAvdInvalidInputsError
+from pyavd._errors import AristaAvdError, AristaAvdFutureBehaviorWarning, AristaAvdInvalidInputsError
 from pyavd._utils.default import default
 from pyavd._utils.short_esi_to_route_target import short_esi_to_route_target
 from pyavd.api.interface_descriptions import InterfaceDescriptionData
@@ -115,8 +116,27 @@ class PortChannelInterfacesMixin(Protocol):
             self.structured_config.port_channel_interfaces.append(port_channel_interface)
 
         # Support l3_port_channels including sub-interfaces
-        for l3_port_channel in self.shared_utils.node_config.l3_port_channels:
+        l3_port_channels = self.shared_utils.node_config.l3_port_channels
+        l3_port_channels_without_members: list[str] = []
+        for l3_port_channel in l3_port_channels:
+            if (
+                not self.inputs.avd_design_future.raise_for_port_channels_without_members
+                and "." not in l3_port_channel.name
+                and not l3_port_channel.member_interfaces
+            ):
+                l3_port_channels_without_members.append(l3_port_channel.name)
             self._set_l3_port_channel(l3_port_channel)
+
+        if l3_port_channels_without_members:
+            if len(l3_port_channels_without_members) == 1:
+                msg = f"L3 Port-Channel '{l3_port_channels_without_members[0]}' must have at least one member interface defined."
+            else:
+                port_channel_names = ", ".join(repr(name) for name in l3_port_channels_without_members)
+                msg = f"Each of the L3 Port-Channels {port_channel_names} must have at least one member interface defined."
+            warnings.warn(
+                AristaAvdFutureBehaviorWarning(f"Host '{self.shared_utils.hostname}': {msg}", version="7.0.0"),
+                stacklevel=2,
+            )
 
         # WAN HA interface for direct connection
         self._set_direct_ha_port_channel_interface()

@@ -1,0 +1,34 @@
+---
+loopback_ipv4_pool: 192.168.1.0/24
+
+type: l2leaf
+l2leaf:
+  defaults:
+  nodes:
+    - name: monitor-session-ip-acl-from-catalog-substitution
+
+avd_design_future:
+  configure_monitor_session_ipv4_acl_from_catalog: true
+
+servers:
+  - name: server1
+    adapters:
+      - switches: [monitor-session-ip-acl-from-catalog-substitution]
+        switch_ports: [Ethernet1]
+        monitor_sessions:
+          - name: DMF
+            role: source
+            source_settings:
+              direction: rx
+              access_group:
+                type: ip
+                name: ACL-WITH-SUBSTITUTION
+
+ipv4_acls:
+  - name: ACL-WITH-SUBSTITUTION
+    entries:
+      - sequence: 10
+        action: permit
+        protocol: ip
+        source: interface_ip
+        destination: any

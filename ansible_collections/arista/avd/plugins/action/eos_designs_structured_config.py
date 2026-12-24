@@ -28,6 +28,8 @@ from ansible_collections.arista.avd.plugins.plugin_utils.utils.avd_action_plugin
 if TYPE_CHECKING:  # pragma: no cover
     from collections.abc import MutableMapping
 
+    from pyavd_utils.schema_store import SchemaName
+
     from pyavd._eos_designs.structured_config import get_structured_config
     from pyavd._utils.merge import merge
     from pyavd._utils.strip_empties import strip_null_from_data
@@ -35,6 +37,8 @@ if TYPE_CHECKING:  # pragma: no cover
     from pyavd.api.schemas import AVDDesign
 
 try:
+    from pyavd_utils.schema_store import SchemaName
+
     from pyavd._eos_designs.structured_config import get_structured_config
     from pyavd._utils.merge import merge
     from pyavd._utils.strip_empties import strip_null_from_data
@@ -129,7 +133,7 @@ class ActionModule(AVDActionPlugin):
                 if not isinstance(template_result_data, list):
                     template_result_data = [template_result_data]
 
-                merge(output, *template_result_data, list_merge=list_merge, schema_name="eos_config")
+                merge(output, *template_result_data, list_merge=list_merge, schema_name=SchemaName.EosConfig)
 
         # If the argument 'template_output' is set, run the output data through another jinja2 rendering.
         # This is to resolve any input values with inline jinja using variables/facts set by the input templates.

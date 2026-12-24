@@ -148,31 +148,28 @@ IDs will be automatically assigned according to the configured algorithm.
 
 #### Details on `pool_manager` for Node IDs
 
-When using `pool_manager` for node IDs the pools are dynamically built and matched on the following device variables:
+When using `pool_manager`, each device is assigned to the pool named by `fabric_numbering_node_id_pool`.
+By default, the pool name combines the following device variables:
 
 - `fabric_name`
 - `dc_name`
 - `pod_name`
 - `type`
-- `rack`
 
-Each pool will assign the first available ID starting from 1. Any statically set ID under node settings will be reserved in the pool if possible, otherwise an error will be raised.
+The template can be customized, including adding `rack`, to control which devices share a pool.
 
-It is important to make sure the *combination* of the variables above is unique for each intended pool of devices.
+Within each pool, new automatic assignments use the lowest available ID, starting from 1.
+Existing assignments are retained for devices that remain in the same pool unless their configured ID is changed.
+Explicit IDs under node settings are reserved before new automatic IDs are assigned.
+Conflicts with another device's retained or explicitly requested ID raise an error.
 
 !!! warning
-    This means changing any of these fields may renumber the node IDs and, in turn, lead to the renumbering of IP addresses, etc.
+    Changing the pool name or a variable used by its template can move a device to a different pool and change its node ID
+    and derived IP addresses.
 
-Stale entries will be reclaimed from each pool automatically after every run.
-A stale entry is an entry that was not accessed during the run.
+Assignments for devices no longer in the fabric are automatically reclaimed and can be reused by new devices during the same run.
 
-!!! note
-    Since stale entries are only reclaimed *after* every run, it is not possible to reuse an ID when removing and adding a new device
-    as part of the same execution of AVD.
-
-    To reuse a freed ID, first remove the old device and run AVD. Then add the new device and rerun AVD.
-
-The pool manager stores data in a YAML file per fabric. The default path is `<root_dir>/intended/data/<fabric_name>-ids.yml`
+The pool manager stores data in a YAML file per fabric. The default path is `<root_dir>/intended/data/<fabric_name>-ids.yml`.
 
 !!! tip
     It is possible to override the automatic assignments by editing the data files manually.
@@ -401,6 +398,7 @@ router_id:
 
 - `{{ switch_id }}`
 - `{{ loopback_ipv4_pool }}`
+- `{{ router_id_pool }}`
 - `{{ loopback_ipv4_offset }}`
 - All group/hostvars
 
@@ -1208,6 +1206,37 @@ schemas/avd_design/docs/tables/management-eapi.md
 schemas/avd_design/docs/tables/management-interface-settings.md
 --8<--
 
+OOB management interface settings profiles can be selected from node type defaults, node groups, nodes, devices, or device profiles using `mgmt_interface_settings_profile`.
+
+A profile inherits unset settings from its `parent_profile`, and the chain falls back to the global `mgmt_interface_settings`.
+
+In this example, `leaf1` uses `Management0` in VRF `OOB` with the description `Site OOB management`.
+
+```yaml
+fabric_name: FABRIC
+type: l2leaf
+
+mgmt_interface_settings:
+  description: Site OOB management
+
+mgmt_interface_settings_profiles:
+  - profile: common_oob
+    vrf: OOB
+  - profile: leaf_oob
+    parent_profile: common_oob
+    interface: Management0
+
+l2leaf:
+  nodes:
+    - name: leaf1
+      mgmt_ip: 192.0.2.10/24
+      mgmt_interface_settings_profile: leaf_oob
+```
+
+--8<--
+schemas/avd_design/docs/tables/management-interface-settings-profiles.md
+--8<--
+
 ### Time configuration
 
 --8<--
@@ -1314,6 +1343,15 @@ schemas/avd_design/docs/tables/dot1x-settings.md
 
 --8<--
 schemas/avd_design/docs/tables/spanning-tree-settings.md
+--8<--
+
+### Spanning tree settings profiles
+
+Use `spanning_tree_settings_profile` in node type settings to select a profile. Profiles inherit global `spanning_tree_settings` and can inherit from a named parent profile.
+Existing node type overrides for mode, priority, and port-channel port-ID range take precedence over the resolved profile.
+
+--8<--
+schemas/avd_design/docs/tables/spanning-tree-settings-profiles.md
 --8<--
 
 ## Monitoring
@@ -1614,8 +1652,13 @@ schemas/avd_design/docs/tables/default-connected-endpoints-description.md
 
 ### Network ports settings
 
-The `network_ports` data model is intended to be used with `port_profiles` and `parent_profiles` to keep the configuration generic and compact,
-but all features and keys supported under `connected_endpoints.adapters` are also supported directly under `network_ports`.
+The `network_ports` data model is intended to be used with `port_profiles` and `parent_profiles` to keep the configuration generic and compact.
+
+Settings shared through `port_profiles` are supported in both models.
+Per-port keys (`endpoint_ports`, `descriptions`) and `subinterfaces` exist only on connected endpoint adapters.
+`switch_ipv4_addresses` exists on connected endpoint adapters and network ports, but not in port profiles.
+`platforms` and `endpoint` exist only on network ports.
+`port_channel.subinterfaces` can be set in port profiles, but raises an error when the profile is used by a network port.
 
 To filter what switches to configure, match on a switch full hostname or platform type using regex patterns. When both criteria are used together, the switch must match both in order to generate the assigned port configuration.
 
@@ -1782,7 +1825,9 @@ schemas/avd_design/docs/tables/default-network-ports-description.md
 ### Port profiles settings
 
 Optional profiles to share common settings for connected_endpoints and/or network_ports.
-Keys are the same as used under endpoint adapters. Keys defined under endpoints adapters take precedence.
+Profiles support the shared settings of connected endpoint adapters and network ports.
+The per-port keys `switches`, `switch_ports`, `endpoint_ports`, `descriptions`, `switch_ipv4_addresses` and the adapter `subinterfaces` cannot be set in profiles.
+Keys defined under connected endpoint adapters or network ports take precedence.
 
 A port profile can refer to another port profile using `parent_profile` to inherit settings in up to two levels (adapter->profile->parent_profile).
 
@@ -2231,7 +2276,6 @@ To enable it, set `digital_twin.environment: containerlab` and run the same Digi
     avd_digital_twin_mode: true
     digital_twin:
       environment: containerlab
-      fabric: {}
   tasks:
     - name: Generate AVD Structured Configurations and Fabric Documentation
       ansible.builtin.import_role:
@@ -2241,8 +2285,6 @@ To enable it, set `digital_twin.environment: containerlab` and run the same Digi
       ansible.builtin.import_role:
         name: arista.avd.eos_cli_config_gen
 ```
-
-For Containerlab, `digital_twin.fabric` is still required for schema validation, even if it is left empty as `fabric: {}`. This is a temporary limitation and it will be removed once the shared Digital Twin schema is updated.
 
 Limitations of the current Containerlab implementation:
 
@@ -2374,10 +2416,23 @@ See the [Node type settings](#node-type-settings) section for available keys.
 schemas/avd_design/docs/tables/devices.md
 --8<--
 
-## Future AVD Design Behaviors
+## Future AVD Behaviors
 
-Opt-in to future AVD behaviors which will become default behaviors in a future AVD major version.
+These settings preview AVD behaviors planned as defaults in a future major release.
+
+Set a namespace's `opt_in_through` to a supported AVD release to enable behaviors introduced in that release or earlier within that namespace.
+Explicit `true` or `false` values override the selector. Omitted settings follow the selector and stay disabled when it is unset.
+
+### AVD Design behaviors
 
 --8<--
 schemas/avd_design/docs/tables/avd-design-future.md
+--8<--
+
+### EOS CLI behaviors
+
+AVD Design carries `eos_config_future` into the generated structured configuration for use by `eos_cli_config_gen`.
+
+--8<--
+schemas/avd_design/docs/tables/eos-config-future.md
 --8<--

@@ -8,7 +8,7 @@ from functools import cached_property
 from typing import TYPE_CHECKING, Literal, Protocol, overload
 
 from pyavd._eos_designs.schema import EosDesigns
-from pyavd._errors import AristaAvdError, AristaAvdInvalidInputsError
+from pyavd._errors import AristaAvdHostError, AristaAvdHostInvalidInputsError, AristaAvdInvalidInputsError, AristaAvdWarning
 from pyavd._utils.template_var import template_var
 from pyavd._utils.undefined import Undefined
 from pyavd.j2filters import range_expand
@@ -54,6 +54,39 @@ if TYPE_CHECKING:
         def __contains__(self, profile_name: str, /) -> bool: ...
 
         def __getitem__(self, profile_name: str, /) -> T_ProfileItem_co: ...
+
+
+ROUTED_ALLOWED_KEYS = frozenset(
+    (
+        "mode",
+        "profile",
+        "enabled",
+        "speed",
+        "mtu",
+        "qos_profile",
+        "ptp",
+        "sflow",
+        "flow_tracking",
+        "link_tracking",
+        "monitor_sessions",
+        "poe",
+        "flowcontrol",
+        "description",
+        "descriptions",
+        "switches",
+        "switch_ports",
+        "endpoint_ports",
+        "switch_ipv4_addresses",
+        "validate_state",
+        "validate_lldp",
+        "campus_link_type",
+        "raw_eos_cli",
+        "structured_config",
+        "platforms",
+        "endpoint",
+    )
+)
+"""Adapter, network port and port profile keys supported with `mode: routed`. Any other key raises."""
 
 
 class UtilsMixin(Protocol):
@@ -102,7 +135,8 @@ class UtilsMixin(Protocol):
             return template_var(template_file, template_vars, self.templar)
         except Exception as e:
             msg = f"Error during templating of template: {template_file}"
-            raise AristaAvdError(msg) from e
+            # Attribute the failure here so facts rendering preserves the distinct template cause.
+            raise AristaAvdHostError(msg, host=self.hostname) from e
 
     def get_merged_port_profile(self: SharedUtilsProtocol, profile_name: str, context: str) -> EosDesigns.PortProfilesItem:
         """
@@ -129,21 +163,28 @@ class UtilsMixin(Protocol):
             raise AristaAvdInvalidInputsError(msg)
 
         port_profile = self.inputs.port_profiles[profile_name]._deepcopy()
-        resolved_profile = self.inputs.port_profiles[profile_name]._deepcopy()
         if self.inputs.avd_design_future.allow_recursive_profile_inheritance:
             return self.return_resolved_profile_for_multilevel_inheritance("port_profiles", port_profile, self.inputs.port_profiles)
 
-        if resolved_profile.parent_profile:
-            if resolved_profile.parent_profile not in self.inputs.port_profiles:
-                msg = f"Profile '{resolved_profile.parent_profile}' applied under port profile '{profile_name}' does not exist in `port_profiles`."
+        if port_profile.parent_profile:
+            if port_profile.parent_profile not in self.inputs.port_profiles:
+                msg = f"Profile '{port_profile.parent_profile}' applied under port profile '{profile_name}' does not exist in `port_profiles`."
                 raise AristaAvdInvalidInputsError(msg)
 
-            parent_profile = self.inputs.port_profiles[resolved_profile.parent_profile]._deepcopy()
-            resolved_profile._deepinherit(parent_profile)
+            parent_profile_item = self.inputs.port_profiles[port_profile.parent_profile]._deepcopy()
+            if parent_profile_item.parent_profile:
+                # Warn if parent profile has a parent profile set.
+                self.emit_warning_for_grandparent_profile(
+                    parent_profile=port_profile.parent_profile,
+                    context=f"port_profiles[profile={parent_profile_item.profile}]",
+                    profile=port_profile.profile,
+                    location=context,
+                )
+            port_profile._deepinherit(parent_profile_item)
 
-        # Parent_profile is not mentioned in port_profile.
-        delattr(resolved_profile, "parent_profile")
-        return resolved_profile
+        delattr(port_profile, "parent_profile")
+
+        return port_profile
 
     def get_merged_adapter_settings(self: SharedUtilsProtocol, adapter_or_network_port_settings: ADAPTER_SETTINGS) -> ADAPTER_SETTINGS:
         """
@@ -151,7 +192,17 @@ class UtilsMixin(Protocol):
 
         Args:
             adapter_or_network_port_settings: can either be an adapter of a connected endpoint or one item under network_ports.
+
+        Raises:
+            AristaAvdInvalidInputsError: If the merged settings combine `mode: routed` with unsupported keys,
+                miss `switch_ipv4_addresses` with `mode: routed`, or set `switch_ipv4_addresses` without `mode: routed`.
         """
+        merged_settings = self._merge_adapter_settings_with_profile(adapter_or_network_port_settings)
+        self._validate_routed_adapter_settings(adapter_or_network_port_settings, merged_settings)
+        return merged_settings
+
+    def _merge_adapter_settings_with_profile(self: SharedUtilsProtocol, adapter_or_network_port_settings: ADAPTER_SETTINGS) -> ADAPTER_SETTINGS:
+        """Return a copy of the given adapter_or_network_port with the port-profile applied."""
         # Deepcopy to avoid modifying the original.
         adapter_or_network_port_settings = adapter_or_network_port_settings._deepcopy()
 
@@ -187,7 +238,59 @@ class UtilsMixin(Protocol):
             EosDesigns._DynamicKeys.DynamicConnectedEndpointsItem.ConnectedEndpointsItem.AdaptersItem
         )
         individual_adapter._internal_data.context = f"{adapter_or_network_port_settings._internal_data.context}.port_channel.lacp_fallback.individual"
-        return self.get_merged_adapter_settings(individual_adapter)
+        merged_individual_adapter = self._merge_adapter_settings_with_profile(individual_adapter)
+        if merged_individual_adapter._get_defined_attr("mode") == "routed":
+            msg = (
+                f"'{individual_adapter._internal_data.context}.profile: {individual_adapter.profile}' is not supported "
+                "since the port profile sets 'mode: routed', which is not supported for LACP fallback individual interfaces."
+            )
+            raise AristaAvdInvalidInputsError(msg)
+
+        return merged_individual_adapter
+
+    def _validate_routed_adapter_settings(
+        self: SharedUtilsProtocol,
+        adapter_or_network_port_settings: ADAPTER_SETTINGS,
+        merged_settings: ADAPTER_SETTINGS,
+    ) -> None:
+        """
+        Validate `mode: routed` and `switch_ipv4_addresses` on merged adapter or network_port settings.
+
+        Only inputs are used, so the validation does not depend on the device.
+        Values are read with `_get_defined_attr` and `_has_attr_value` to avoid storing schema defaults on the models.
+
+        Args:
+            adapter_or_network_port_settings: The adapter or network_port as given in the inputs, before applying the port profile.
+            merged_settings: The same adapter or network_port after applying the port profile.
+
+        Raises:
+            AristaAvdInvalidInputsError: If `switch_ipv4_addresses` is set without `mode: routed`,
+                if `mode: routed` is combined with keys that are not supported on routed ports,
+                or if `mode: routed` is missing `switch_ipv4_addresses`.
+        """
+        if merged_settings._get_defined_attr("mode") != "routed":
+            if merged_settings._has_attr_value("switch_ipv4_addresses"):
+                msg = f"'{self._get_adapter_context(adapter_or_network_port_settings)}.switch_ipv4_addresses' is only supported with 'mode: routed'."
+                raise AristaAvdInvalidInputsError(msg)
+            return
+
+        unsupported_keys = [field for field in type(merged_settings)._fields if field not in ROUTED_ALLOWED_KEYS and merged_settings._has_attr_value(field)]
+        if unsupported_keys:
+            keys = ", ".join(f"'{key}'" for key in unsupported_keys)
+            msg = f"'{self._get_adapter_context(adapter_or_network_port_settings)}.mode: routed' is not supported with {keys}."
+            if isinstance(profile_name := adapter_or_network_port_settings._get_defined_attr("profile"), str) and any(
+                not adapter_or_network_port_settings._has_attr_value(key) for key in unsupported_keys
+            ):
+                msg += f" Keys inherited from port profile '{profile_name}' can be set to null to override them."
+            raise AristaAvdInvalidInputsError(msg)
+
+        if not merged_settings._has_attr_value("switch_ipv4_addresses"):
+            msg = f"'{self._get_adapter_context(adapter_or_network_port_settings)}.switch_ipv4_addresses' is required with 'mode: routed'."
+            raise AristaAvdInvalidInputsError(msg)
+
+    def _get_adapter_context(self: SharedUtilsProtocol, adapter_or_network_port_settings: ADAPTER_SETTINGS) -> str:
+        """Return the input path of the given adapter or network_port for error messages."""
+        return getattr(adapter_or_network_port_settings._internal_data, "context", None) or "adapter"
 
     def match_regexes(self: SharedUtilsProtocol, regexes: Iterable[str], value: str) -> bool:
         """
@@ -234,8 +337,8 @@ class UtilsMixin(Protocol):
         Helper function to interpret the VRF field for a management protocol.
 
         The value of `vrf` will be interpreted according to these rules:
-        - `use_mgmt_interface_vrf` will return `(<mgmt_interface_settings.vrf> or <mgmt_interface_vrf>,
-        <vrfs[].source_interface or mgmt_interface_settings.interface or mgmt_interface>)`.
+        - `use_mgmt_interface_vrf` will return the resolved OOB management VRF and interface.
+          An explicit `vrfs[].source_interface` takes precedence over the resolved interface.
           An error will be raised if `mgmt_ip` or `ipv6_mgmt_ip` are not configured for the device.
         - `use_inband_mgmt_vrf` will return `(<inband_mgmt_vrf>, <vrfs[].source_interface or inband_mgmt_interface>)`.
           An error will be raised if inband management is not configured for the device.
@@ -317,9 +420,12 @@ class UtilsMixin(Protocol):
 
         match vrf_input:
             case "use_mgmt_interface_vrf":
-                has_mgmt_ip = (self.oob_mgmt_ip is not None) or (self.node_config.ipv6_mgmt_ip is not None)
+                has_mgmt_ip = (self.oob_mgmt_ip is not None) or (self.ipv6_mgmt_ip is not None)
                 if not has_mgmt_ip:
-                    msg = f"'{context}' is set to 'use_mgmt_interface_vrf' but this node is missing 'mgmt_ip' or 'ipv6_mgmt_ip'."
+                    msg = (
+                        f"'{context}' is set to 'use_mgmt_interface_vrf', but no IPv4 or IPv6 management addressing is configured. "
+                        "Configure a static management address or enable DHCP/SLAAC through 'mgmt_interface_settings'."
+                    )
                     raise AristaAvdInvalidInputsError(msg)
 
                 return self.mgmt_interface_vrf
@@ -362,13 +468,13 @@ class UtilsMixin(Protocol):
             profile_name = getattr(profile_item, profiles._primary_key)
             if profile_item.parent_profile not in profiles:
                 msg = f"Parent profile '{profile_item.parent_profile}' applied under profile '{profile_name}' does not exist in '{profile_collection_name}'."
-                raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+                raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
             if profile_item.parent_profile in seen_profile_names:
                 msg = (
                     f"Circular profile dependency detected: Profile '{profile_item.parent_profile}' cannot be applied as"
                     f" the parent profile of '{profile_name}' in '{profile_collection_name}' because it would create a loop."
                 )
-                raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+                raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
             parent_profile_item = profiles[profile_item.parent_profile]._deepcopy()
             profile_chain.append(parent_profile_item)
             seen_profile_names.add(profile_item.parent_profile)
@@ -389,3 +495,16 @@ class UtilsMixin(Protocol):
             and self.mpls_overlay_role == "server"
             and not self.mpls_lsr
         )
+
+    def emit_warning_for_grandparent_profile(self: SharedUtilsProtocol, parent_profile: str, context: str, location: str, profile: str) -> None:
+        """
+        Raise warning when parent_profile is mentioned for a parent profile but 'avd_design_future.allow_recursive_profile_inheritance' is not set.
+
+        This function emits the warning unconditionally so it is the responsibility of the caller to consider the toggle.
+        """
+        msg = (
+            f"Profile '{profile}' applied under '{location}' has a parent_profile '{parent_profile}' having a parent_profile set under {context}."
+            f" Set 'avd_design_future.allow_recursive_profile_inheritance' to inherit through multiple levels, or remove the 'parent_profile'"
+            f" from {context}"
+        )
+        AristaAvdWarning.emit(msg, host=self.hostname)

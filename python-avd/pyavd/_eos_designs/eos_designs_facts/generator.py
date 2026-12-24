@@ -7,8 +7,9 @@ from functools import cached_property
 from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_designs.avdfacts import AvdFacts, AvdFactsProtocol
-from pyavd._errors import AristaAvdError
+from pyavd._errors import AristaAvdError, AristaAvdHostInvalidInputsError
 from pyavd._utils.remove_cached_property_type import remove_cached_property_type
+from pyavd.api.pool_manager import PoolManager
 
 from .mlag import MlagMixin
 from .overlay import OverlayMixin
@@ -24,6 +25,7 @@ if TYPE_CHECKING:
 
     from pyavd._eos_designs.schema import EosDesigns
     from pyavd._eos_designs.shared_utils import SharedUtilsProtocol
+    from pyavd.api.pool_manager.base_classes import DeferredPoolAssignment, PoolAssignment
 
 
 class EosDesignsFactsGeneratorProtocol(
@@ -38,6 +40,8 @@ class EosDesignsFactsGeneratorProtocol(
 
     peer_generators: dict[str, EosDesignsFactsGenerator]
 
+    pool_manager_node_id_allocation: PoolAssignment[int] | DeferredPoolAssignment[int] | None
+
     # Placeholders that are filled out by the peers' generators.
     _downlink_switches: EosDesignsFactsProtocol.DownlinkSwitches
     _evpn_route_server_clients: EosDesignsFactsProtocol.EvpnRouteServerClients
@@ -50,7 +54,32 @@ class EosDesignsFactsGeneratorProtocol(
     @cached_property
     def id(self) -> int | None:
         """Exposed in avd_switch_facts."""
-        return self.shared_utils.id
+        if self.pool_manager_node_id_allocation is not None:
+            return self.pool_manager_node_id_allocation.value
+
+        shared_utils = self.shared_utils
+        node_id = shared_utils.node_config.id
+        if shared_utils.inputs.fabric_numbering.node_id.algorithm != "pool_manager":
+            return node_id
+        pool_manager = shared_utils.pool_manager
+        if not isinstance(pool_manager, PoolManager):
+            msg = "'fabric_numbering.node_id.algorithm' is set to 'pool_manager' but no PoolManager instance is available."
+            raise AristaAvdError(msg)
+
+        id_from_pool = pool_manager.get_assignment(pool_type="node_id_pools", shared_utils=shared_utils, requested_value=node_id)
+        if node_id is not None and node_id != id_from_pool:
+            pool = pool_manager.get_pool(pool_type="node_id_pools", shared_utils=shared_utils)
+            msg = (
+                "When 'fabric_numbering.node_id.algorithm' is set to 'pool_manager', "
+                "any explicitly configured 'id' is reserved in the pool to prevent duplicate allocations."
+            )
+            if (assignment := pool.get_assignment_by_value(node_id)) is None:
+                msg += f" The given 'id: {node_id}' is not a valid Node ID for the Pool Manager."
+            else:
+                msg += f" The given 'id: {node_id}' is already assigned to '{assignment.key.removeprefix('hostname=')}'."
+            msg += f" The 'id' setting must either be removed or changed. If you prefer to keep the 'id' setting, the next available value is {id_from_pool}."
+            raise AristaAvdHostInvalidInputsError(msg, host=shared_utils.hostname)
+        return id_from_pool
 
     @remove_cached_property_type
     @cached_property
@@ -134,7 +163,7 @@ class EosDesignsFactsGeneratorProtocol(
         if self.shared_utils.underlay_ipv6_numbered:
             return None
         if self.shared_utils.underlay_router:
-            return self.shared_utils.loopback_ipv4_pool
+            return self.shared_utils.node_config.loopback_ipv4_pool
         return None
 
     @remove_cached_property_type
@@ -401,6 +430,8 @@ class EosDesignsFactsGenerator(AvdFacts, EosDesignsFactsGeneratorProtocol, EosDe
     ) -> None:
         super().__init__(hostvars, inputs, shared_utils)
         self.peer_generators = peer_generators
+        # Initialize before registration to avoid growing every generator's instance dictionary later.
+        self.pool_manager_node_id_allocation = None
 
         # Initialize placeholders that are filled out by the peers' generators.
         self._downlink_switches = EosDesignsFactsProtocol.DownlinkSwitches()

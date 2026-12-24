@@ -257,9 +257,9 @@ no ptp monitor sequence-id
 
 #### Other SSH Settings
 
-| Idle Timeout | Connection Limit | Max from a single Host | Ciphers | Key-exchange methods | MAC algorithms | Hostkey server algorithms |
-| ------------ | ---------------- | ---------------------- | ------- | -------------------- | -------------- | ------------------------- |
-| 15 | 55 | - | aes256-cbc, aes256-ctr, aes256-gcm@openssh.com | ecdh-sha2-nistp521 | hmac-sha2-512, hmac-sha2-512-etm@openssh.com | ecdsa-nistp256, ecdsa-nistp521, dsa |
+| Idle Timeout | Login Timeout | Connection Limit | Max from a single Host | Ciphers | Key-exchange methods | MAC algorithms | Hostkey server algorithms |
+| ------------ | ------------- | ---------------- | ---------------------- | ------- | -------------------- | -------------- | ------------------------- |
+| 15 | 0 | 55 | - | aes256-cbc, aes256-ctr, aes256-gcm@openssh.com | ecdh-sha2-nistp521 | hmac-sha2-512, hmac-sha2-512-etm@openssh.com | ecdsa-nistp256, ecdsa-nistp521, dsa |
 
 #### Management SSH Device Configuration
 
@@ -276,6 +276,7 @@ management ssh
    connection limit 55
    authentication empty-passwords permit
    shutdown
+   no login timeout
    hostkey server cert sshkey.cert
    !
    vrf mgt
@@ -2029,7 +2030,7 @@ ASN Notation: asplain
 | -------- | ----- |
 | Graceful-restart | Enabled |
 
-##### BGP LU RIB
+#### BGP LU RIB
 
 | RIB | Enabled | Route-map |
 | --- | ------- | --------- |
@@ -2120,6 +2121,9 @@ router bgp 65101
       redistribute ospfv3 match external include leaked
       redistribute ospfv3 match nssa-external 1 include leaked route-map RM-REDISTRIBUTE-OSPF-NSSA-EXTERNAL
       redistribute static include leaked rcf RCF_IPV6_STATIC_TO_BGP()
+   !
+   address-family ipv6 labeled-unicast
+      no bgp additional-paths send
    !
    address-family ipv6 multicast
       redistribute isis rcf Router_BGP_Isis()

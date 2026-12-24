@@ -15,6 +15,7 @@ from pyavd.api.fabric_documentation import (
     ActLinkSettings,
     ActNodeSettings,
     ActNodeTypeSettings,
+    ActSettings,
     ContainerlabDefaults,
     ContainerlabDigitalTwin,
     ContainerlabKind,
@@ -199,7 +200,7 @@ def _get_digital_twin_containerlab(fabric_documentation_facts: FabricDocumentati
     Containerlab nodes with management addresses under `topology.nodes` and
     inter-switch links under `topology.links`.
     """
-    from pyavd._errors import AristaAvdError  # noqa: PLC0415
+    from pyavd._errors import AristaAvdInvalidInputsError  # noqa: PLC0415
 
     sorted_avd_facts = sorted(fabric_documentation_facts.avd_facts.items())
 
@@ -209,7 +210,7 @@ def _get_digital_twin_containerlab(fabric_documentation_facts: FabricDocumentati
             "Containerlab Digital Twin is unsupported for nodes without a static management IPv4 address. "
             f"Found unsupported management IPv4 address settings: {', '.join(unsupported_devices)}."
         )
-        raise AristaAvdError(msg)
+        raise AristaAvdInvalidInputsError(msg)
 
     mgmt_ips = [(device, cast("str", facts.mgmt_ip)) for device, facts in sorted_avd_facts]
     nodes = {device: ContainerlabNode(mgmt_ipv4=get_ip_from_ip_prefix(mgmt_ip)) for device, mgmt_ip in mgmt_ips}
@@ -238,7 +239,7 @@ def _get_digital_twin_containerlab(fabric_documentation_facts: FabricDocumentati
     if len(unique_mgmt_networks) > 1:
         mgmt_networks = ", ".join(f"{network}" for network in unique_mgmt_networks)
         msg = f"Containerlab Digital Twin requires all node management IPv4 addresses to belong to the same subnet. Found multiple subnets: {mgmt_networks}."
-        raise AristaAvdError(msg)
+        raise AristaAvdInvalidInputsError(msg)
 
     return ContainerlabDigitalTwin(
         name=f"{fabric_documentation_facts.fabric_name}",
@@ -295,6 +296,13 @@ def _get_digital_twin_act(fabric_documentation_facts: FabricDocumentationFacts) 
             for device_structured_config in fabric_documentation_facts.structured_configs.values()
         ),
     )
+    act_legacy_eos_versioning = next(
+        (
+            get(device_structured_config, "metadata.digital_twin.act_legacy_eos_versioning")
+            for device_structured_config in fabric_documentation_facts.structured_configs.values()
+        ),
+    )
+    digital_twin_settings = ActSettings(legacy_eos_versioning=act_legacy_eos_versioning) if act_legacy_eos_versioning is not None else None
 
     digital_twin_node_types: dict[str, ActNodeTypeSettings | None] = {
         "cloudeos": None,
@@ -320,6 +328,9 @@ def _get_digital_twin_act(fabric_documentation_facts: FabricDocumentationFacts) 
                     node_type=digital_twin_node_type,
                     ip_addr=get(fabric_documentation_facts.structured_configs, f"{device}..metadata..digital_twin..ip_addr", separator=".."),
                     version=get(fabric_documentation_facts.structured_configs, f"{device}..metadata..digital_twin..version", separator=".."),
+                    instance_type=get(fabric_documentation_facts.structured_configs, f"{device}..metadata..digital_twin..act_instance_type", separator="..")
+                    if act_node_type_supports_feature(digital_twin_node_type, "instance_type")
+                    else None,
                     serial_number=get(fabric_documentation_facts.structured_configs, f"{device}..metadata..serial_number", separator="..")
                     if act_node_type_supports_feature(digital_twin_node_type, "serial_number")
                     else None,
@@ -357,6 +368,7 @@ def _get_digital_twin_act(fabric_documentation_facts: FabricDocumentationFacts) 
         )
 
     return ACTDigitalTwin(
+        settings=digital_twin_settings,
         nodes=tuple(digital_twin_devices),
         links=tuple(
             ActLinkSettings(

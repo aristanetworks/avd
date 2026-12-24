@@ -14,8 +14,9 @@ ipv4_standard_acls:
         source: any
 
 mgmt_interface_settings:
+  ipv4:
+    gateway: 10.10.10.1
   vrf: MGMT
-mgmt_gateway: 10.10.10.1
 
 ssh_settings:
   enabled: false
@@ -41,6 +42,7 @@ ssh_settings:
       enabled: true
       ipv4_acl: ACL-SSH-MGMT-INTERFACE
   idle_timeout: 15
+  login_timeout: 30
   client_vrfs:
     - name: use_mgmt_interface_vrf
       source_interface: Loopback1

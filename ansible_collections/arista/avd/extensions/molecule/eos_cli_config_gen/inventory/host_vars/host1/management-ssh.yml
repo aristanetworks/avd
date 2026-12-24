@@ -9,6 +9,7 @@ management_ssh:
   ip_access_group_in: ACL-SSH
   ipv6_access_group_in: ACL-SSH6
   idle_timeout: 15
+  login_timeout: 60
   connection:
     limit: 50
     per_host: 10

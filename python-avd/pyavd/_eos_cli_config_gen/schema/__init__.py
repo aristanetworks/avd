@@ -6748,114 +6748,116 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
     class EosConfigFuture(AvdModel):
         """Subclass of AvdModel."""
 
+        OptInThrough: TypeAlias = Literal["6.1.0", "6.2.0", "6.3.0", "6.4.0", "6.5.0", "6.6.0"]
         _fields: ClassVar[dict] = {
-            "always_render_ip_routing_separator": {"type": bool, "default": False},
-            "render_combined_separator_for_ipv6_hardware_and_unicast_routing": {"type": bool, "default": False},
-            "new_ip_radius_cli_order": {"type": bool, "default": False},
-            "new_ip_tacacs_cli_order": {"type": bool, "default": False},
-            "only_render_mpls_rsvp_with_settings": {"type": bool, "default": False},
-            "render_monitor_layer1_without_enabled": {"type": bool, "default": False},
-            "render_spanning_tree_portfast_edge": {"type": bool, "default": False},
-            "only_render_separator_with_boot_secret_key": {"type": bool, "default": False},
-            "new_bgp_peer_group_cli_order": {"type": bool, "default": False},
+            "opt_in_through": {"type": str},
+            "always_render_ip_routing_separator": {"type": bool},
+            "render_combined_separator_for_ipv6_hardware_and_unicast_routing": {"type": bool},
+            "new_ip_radius_cli_order": {"type": bool},
+            "new_ip_tacacs_cli_order": {"type": bool},
+            "only_render_mpls_rsvp_with_settings": {"type": bool},
+            "render_monitor_layer1_without_enabled": {"type": bool},
+            "render_spanning_tree_portfast_edge": {"type": bool},
+            "only_render_separator_with_boot_secret_key": {"type": bool},
+            "new_bgp_peer_group_cli_order": {"type": bool},
+            "only_render_address_locking_with_settings": {"type": bool},
         }
-        always_render_ip_routing_separator: bool
+        opt_in_through: OptInThrough | None
+        """
+        Enable all future EOS CLI behaviors introduced in the selected AVD release or earlier.
+        This setting
+        only affects `eos_config_future` and does not opt in to behaviors in the other future namespace.
+        Explicit individual settings take precedence.
+        When omitted, individual behaviors remain disabled
+        unless explicitly enabled.
+        """
+        always_render_ip_routing_separator: bool | None
         """
         Available from AVD 6.2.0.
-        Always render a '!' before the '(no) ip routing' command section.
-        Without
-        this the '!' is missing when only configuring routing for VRFs.
-
-        Default value: `False`
+        When this behavior is enabled, AVD renders a `!` separator before the IP
+        routing command section, including when routing is configured only for VRFs.
+        Otherwise, the
+        separator can be missing when only per-VRF routing commands are rendered.
         """
-        render_combined_separator_for_ipv6_hardware_and_unicast_routing: bool
+        render_combined_separator_for_ipv6_hardware_and_unicast_routing: bool | None
         """
         Available from AVD 6.4.0.
-        Render a single '!' separator for the combined IPv6 routing block when any
-        of these are rendered:
-        - 'ipv6 unicast-routing'
-        - 'ipv6 unicast-routing vrf <vrf_name>'
-        - 'ipv6
-        hardware fib optimize prefixes profile <profile_name>'
-        Also render the '!' separator before the VRF
-        IPv6 unicast-routing section even when 'ipv6 unicast-routing' and 'ipv6 hardware fib optimize
-        prefixes' are not present globally, as long as at least one VRF is configured for IPv6 routing.
-        When
-        'false', separators are handled by each individual section.
-
-        Default value: `False`
+        When this behavior is enabled, AVD renders a single `!` separator for the
+        combined IPv6 routing block containing global and per-VRF unicast-routing commands and the hardware
+        FIB optimization profile.
+        The separator is also rendered when only per-VRF IPv6 unicast-routing
+        commands are present.
+        Otherwise, separators are handled independently for global IPv6 routing,
+        hardware FIB optimization, and per-VRF IPv6 routing.
         """
-        new_ip_radius_cli_order: bool
+        new_ip_radius_cli_order: bool | None
         """
         Available from AVD 6.1.0.
-        When `true`, renders the new EOS CLI order using `ip_radius`, sorted by
-        VRF name.
-        When `false` (default), renders the legacy CLI order using `ip_radius_source_interfaces`,
-        sorted by source interface name.
-
-        Default value: `False`
+        When this behavior is enabled, AVD renders VRF-based RADIUS source-
+        interface settings using current EOS CLI syntax, with the default VRF first and other VRFs sorted by
+        name.
+        Otherwise, AVD renders the legacy commands sorted by source interface name.
+        Deprecated
+        interface-based RADIUS settings retain their legacy rendering.
         """
-        new_ip_tacacs_cli_order: bool
+        new_ip_tacacs_cli_order: bool | None
         """
         Available from AVD 6.1.0.
-        When `true`, renders the new EOS CLI order using `ip_tacacs`, sorted by
-        VRF name.
-        When `false` (default), renders the legacy CLI order using `ip_tacacs_source_interfaces`,
-        sorted by source interface name.
-
-        Default value: `False`
+        When this behavior is enabled, AVD renders VRF-based TACACS+ source-
+        interface settings using current EOS CLI syntax, with the default VRF first and other VRFs sorted by
+        name.
+        Otherwise, AVD renders the legacy commands sorted by source interface name.
+        Deprecated
+        interface-based TACACS+ settings retain their legacy rendering.
         """
-        only_render_mpls_rsvp_with_settings: bool
+        only_render_mpls_rsvp_with_settings: bool | None
         """
         Available from AVD 6.2.0.
-        When `true`, only renders the `mpls rsvp` CLI block when at least one
-        `mpls.rsvp.*` setting is defined.
-        When `false` (default), renders `mpls rsvp` whenever `mpls.rsvp`
-        is defined, even if no sub-settings are set.
-
-        Default value: `False`
+        When this behavior is enabled, AVD renders the `mpls rsvp` CLI block only
+        when at least one RSVP setting is provided.
+        Otherwise, AVD also renders the block when RSVP is
+        present in the input without any settings.
         """
-        render_monitor_layer1_without_enabled: bool
+        render_monitor_layer1_without_enabled: bool | None
         """
         Available from AVD 6.3.0.
-        When `true`, renders the `monitor layer1` CLI block only if
-        `monitor_layer1.logging_transceiver.*` / `monitor_layer1.logging_mac_fault` sub-setting is `true` no
-        matter the value of `monitor_layer1.enabled` is `true` or `false`.
-        When `false` (default), renders
-        the `monitor layer1` cli block only if `monitor_layer1.enabled` is `true`.
-
-        Default value: `False`
+        When this behavior is enabled, AVD renders the `monitor layer1` CLI block
+        when Layer 1 monitoring is explicitly enabled or when any transceiver or MAC fault logging option is
+        enabled.
+        Otherwise, AVD renders the block only when Layer 1 monitoring is explicitly enabled.
         """
-        render_spanning_tree_portfast_edge: bool
+        render_spanning_tree_portfast_edge: bool | None
         """
         Available from AVD 6.3.0.
-        When `true`, renders `spanning-tree portfast edge` on
-        `ethernet_interfaces` and `port_channel_interfaces` when `spanning_tree_portfast` is set to `edge`,
-        matching the running-config preserved by EOS 4.33.2F and later.
-        When `false` (default), renders the
-        legacy `spanning-tree portfast` without the `edge` keyword.
-
-        Default value: `False`
+        When this behavior is enabled, AVD renders `spanning-tree portfast edge`
+        for Ethernet and Port-Channel interfaces configured as spanning-tree edge ports, matching the
+        running configuration preserved by EOS 4.33.2F and later.
+        Otherwise, AVD renders the legacy
+        `spanning-tree portfast` command without the `edge` keyword.
         """
-        only_render_separator_with_boot_secret_key: bool
+        only_render_separator_with_boot_secret_key: bool | None
         """
         Available from AVD 6.4.0.
-        When `true`, the '!' separator before 'boot secret' is only rendered when
-        `boot.secret.key` is provided.
-        When `false` (default), the '!' separator is always rendered when
-        `boot.secret` is defined, even if `boot.secret.key` is missing, for backward compatibility.
-
-        Default value: `False`
+        When this behavior is enabled, AVD renders the `!` separator before `boot
+        secret` only when a boot secret key is provided.
+        Otherwise, AVD also renders the separator when boot
+        secret settings are present without a key.
         """
-        new_bgp_peer_group_cli_order: bool
+        new_bgp_peer_group_cli_order: bool | None
         """
         Available from AVD 6.5.0.
-        When `true`, renders BGP peer groups globally and under address families
-        in case-sensitive natural order, matching EOS CLI ordering.
-        When `false` (default), preserves the
-        legacy case-insensitive natural order for BGP peer groups globally and under address families.
-
-        Default value: `False`
+        When this behavior is enabled, AVD renders BGP peer groups globally and
+        under address families in case-sensitive natural order, matching EOS CLI ordering.
+        Otherwise, AVD
+        preserves the legacy case-insensitive natural order.
+        """
+        only_render_address_locking_with_settings: bool | None
+        """
+        Available from AVD 6.6.0.
+        When this behavior is enabled, AVD renders the `address locking` CLI block
+        only when at least one address-locking setting renders a command.
+        Otherwise, AVD also renders the
+        block when address-locking input is present but none of its settings render a command.
         """
 
         if TYPE_CHECKING:
@@ -6863,15 +6865,17 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             def __init__(
                 self,
                 *,
-                always_render_ip_routing_separator: bool | UndefinedType = Undefined,
-                render_combined_separator_for_ipv6_hardware_and_unicast_routing: bool | UndefinedType = Undefined,
-                new_ip_radius_cli_order: bool | UndefinedType = Undefined,
-                new_ip_tacacs_cli_order: bool | UndefinedType = Undefined,
-                only_render_mpls_rsvp_with_settings: bool | UndefinedType = Undefined,
-                render_monitor_layer1_without_enabled: bool | UndefinedType = Undefined,
-                render_spanning_tree_portfast_edge: bool | UndefinedType = Undefined,
-                only_render_separator_with_boot_secret_key: bool | UndefinedType = Undefined,
-                new_bgp_peer_group_cli_order: bool | UndefinedType = Undefined,
+                opt_in_through: OptInThrough | UndefinedType | None = Undefined,
+                always_render_ip_routing_separator: bool | UndefinedType | None = Undefined,
+                render_combined_separator_for_ipv6_hardware_and_unicast_routing: bool | UndefinedType | None = Undefined,
+                new_ip_radius_cli_order: bool | UndefinedType | None = Undefined,
+                new_ip_tacacs_cli_order: bool | UndefinedType | None = Undefined,
+                only_render_mpls_rsvp_with_settings: bool | UndefinedType | None = Undefined,
+                render_monitor_layer1_without_enabled: bool | UndefinedType | None = Undefined,
+                render_spanning_tree_portfast_edge: bool | UndefinedType | None = Undefined,
+                only_render_separator_with_boot_secret_key: bool | UndefinedType | None = Undefined,
+                new_bgp_peer_group_cli_order: bool | UndefinedType | None = Undefined,
+                only_render_address_locking_with_settings: bool | UndefinedType | None = Undefined,
             ) -> None:
                 """
                 EosConfigFuture.
@@ -6880,68 +6884,81 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 Subclass of AvdModel.
 
                 Args:
+                    opt_in_through:
+                       Enable all future EOS CLI behaviors introduced in the selected AVD release or earlier.
+                       This setting
+                       only affects `eos_config_future` and does not opt in to behaviors in the other future namespace.
+                       Explicit individual settings take precedence.
+                       When omitted, individual behaviors remain disabled
+                       unless explicitly enabled.
                     always_render_ip_routing_separator:
                        Available from AVD 6.2.0.
-                       Always render a '!' before the '(no) ip routing' command section.
-                       Without
-                       this the '!' is missing when only configuring routing for VRFs.
+                       When this behavior is enabled, AVD renders a `!` separator before the IP
+                       routing command section, including when routing is configured only for VRFs.
+                       Otherwise, the
+                       separator can be missing when only per-VRF routing commands are rendered.
                     render_combined_separator_for_ipv6_hardware_and_unicast_routing:
                        Available from AVD 6.4.0.
-                       Render a single '!' separator for the combined IPv6 routing block when any
-                       of these are rendered:
-                       - 'ipv6 unicast-routing'
-                       - 'ipv6 unicast-routing vrf <vrf_name>'
-                       - 'ipv6
-                       hardware fib optimize prefixes profile <profile_name>'
-                       Also render the '!' separator before the VRF
-                       IPv6 unicast-routing section even when 'ipv6 unicast-routing' and 'ipv6 hardware fib optimize
-                       prefixes' are not present globally, as long as at least one VRF is configured for IPv6 routing.
-                       When
-                       'false', separators are handled by each individual section.
+                       When this behavior is enabled, AVD renders a single `!` separator for the
+                       combined IPv6 routing block containing global and per-VRF unicast-routing commands and the hardware
+                       FIB optimization profile.
+                       The separator is also rendered when only per-VRF IPv6 unicast-routing
+                       commands are present.
+                       Otherwise, separators are handled independently for global IPv6 routing,
+                       hardware FIB optimization, and per-VRF IPv6 routing.
                     new_ip_radius_cli_order:
                        Available from AVD 6.1.0.
-                       When `true`, renders the new EOS CLI order using `ip_radius`, sorted by
-                       VRF name.
-                       When `false` (default), renders the legacy CLI order using `ip_radius_source_interfaces`,
-                       sorted by source interface name.
+                       When this behavior is enabled, AVD renders VRF-based RADIUS source-
+                       interface settings using current EOS CLI syntax, with the default VRF first and other VRFs sorted by
+                       name.
+                       Otherwise, AVD renders the legacy commands sorted by source interface name.
+                       Deprecated
+                       interface-based RADIUS settings retain their legacy rendering.
                     new_ip_tacacs_cli_order:
                        Available from AVD 6.1.0.
-                       When `true`, renders the new EOS CLI order using `ip_tacacs`, sorted by
-                       VRF name.
-                       When `false` (default), renders the legacy CLI order using `ip_tacacs_source_interfaces`,
-                       sorted by source interface name.
+                       When this behavior is enabled, AVD renders VRF-based TACACS+ source-
+                       interface settings using current EOS CLI syntax, with the default VRF first and other VRFs sorted by
+                       name.
+                       Otherwise, AVD renders the legacy commands sorted by source interface name.
+                       Deprecated
+                       interface-based TACACS+ settings retain their legacy rendering.
                     only_render_mpls_rsvp_with_settings:
                        Available from AVD 6.2.0.
-                       When `true`, only renders the `mpls rsvp` CLI block when at least one
-                       `mpls.rsvp.*` setting is defined.
-                       When `false` (default), renders `mpls rsvp` whenever `mpls.rsvp`
-                       is defined, even if no sub-settings are set.
+                       When this behavior is enabled, AVD renders the `mpls rsvp` CLI block only
+                       when at least one RSVP setting is provided.
+                       Otherwise, AVD also renders the block when RSVP is
+                       present in the input without any settings.
                     render_monitor_layer1_without_enabled:
                        Available from AVD 6.3.0.
-                       When `true`, renders the `monitor layer1` CLI block only if
-                       `monitor_layer1.logging_transceiver.*` / `monitor_layer1.logging_mac_fault` sub-setting is `true` no
-                       matter the value of `monitor_layer1.enabled` is `true` or `false`.
-                       When `false` (default), renders
-                       the `monitor layer1` cli block only if `monitor_layer1.enabled` is `true`.
+                       When this behavior is enabled, AVD renders the `monitor layer1` CLI block
+                       when Layer 1 monitoring is explicitly enabled or when any transceiver or MAC fault logging option is
+                       enabled.
+                       Otherwise, AVD renders the block only when Layer 1 monitoring is explicitly enabled.
                     render_spanning_tree_portfast_edge:
                        Available from AVD 6.3.0.
-                       When `true`, renders `spanning-tree portfast edge` on
-                       `ethernet_interfaces` and `port_channel_interfaces` when `spanning_tree_portfast` is set to `edge`,
-                       matching the running-config preserved by EOS 4.33.2F and later.
-                       When `false` (default), renders the
-                       legacy `spanning-tree portfast` without the `edge` keyword.
+                       When this behavior is enabled, AVD renders `spanning-tree portfast edge`
+                       for Ethernet and Port-Channel interfaces configured as spanning-tree edge ports, matching the
+                       running configuration preserved by EOS 4.33.2F and later.
+                       Otherwise, AVD renders the legacy
+                       `spanning-tree portfast` command without the `edge` keyword.
                     only_render_separator_with_boot_secret_key:
                        Available from AVD 6.4.0.
-                       When `true`, the '!' separator before 'boot secret' is only rendered when
-                       `boot.secret.key` is provided.
-                       When `false` (default), the '!' separator is always rendered when
-                       `boot.secret` is defined, even if `boot.secret.key` is missing, for backward compatibility.
+                       When this behavior is enabled, AVD renders the `!` separator before `boot
+                       secret` only when a boot secret key is provided.
+                       Otherwise, AVD also renders the separator when boot
+                       secret settings are present without a key.
                     new_bgp_peer_group_cli_order:
                        Available from AVD 6.5.0.
-                       When `true`, renders BGP peer groups globally and under address families
-                       in case-sensitive natural order, matching EOS CLI ordering.
-                       When `false` (default), preserves the
-                       legacy case-insensitive natural order for BGP peer groups globally and under address families.
+                       When this behavior is enabled, AVD renders BGP peer groups globally and
+                       under address families in case-sensitive natural order, matching EOS CLI ordering.
+                       Otherwise, AVD
+                       preserves the legacy case-insensitive natural order.
+                    only_render_address_locking_with_settings:
+                       Available from AVD 6.6.0.
+                       When this behavior is enabled, AVD renders the `address locking` CLI block
+                       only when at least one address-locking setting renders a command.
+                       Otherwise, AVD also renders the
+                       block when address-locking input is present but none of its settings render a command.
 
                 """
 
@@ -11853,7 +11870,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             "traffic_allow": {"type": bool},
                         }
                         traffic_allow_access_list: str | None
-                        """Name of standard access-list to apply when AAA times out."""
+                        """Name of IPv4 access-list to apply when AAA times out."""
                         apply_alternate: bool | None
                         """
                         Apply alternate action if primary action fails.
@@ -11887,7 +11904,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                                 Subclass of AvdModel.
 
                                 Args:
-                                    traffic_allow_access_list: Name of standard access-list to apply when AAA times out.
+                                    traffic_allow_access_list: Name of IPv4 access-list to apply when AAA times out.
                                     apply_alternate:
                                        Apply alternate action if primary action fails.
                                        e.g. aaa unresponsive action apply cached-results
@@ -14098,7 +14115,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     mode: Mode | None
                     """Configure port security mode."""
                     protect_log: bool | None
-                    """Log new addresses seen after limit is reached in protect mode."""
+                    """
+                    Log new addresses seen after the MAC address limit is reached in protect mode.
+                    Only applies when
+                    `violation.mode` is 'protect' and `enabled` is not true.
+                    """
 
                     if TYPE_CHECKING:
 
@@ -14111,7 +14132,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                             Args:
                                 mode: Configure port security mode.
-                                protect_log: Log new addresses seen after limit is reached in protect mode.
+                                protect_log:
+                                   Log new addresses seen after the MAC address limit is reached in protect mode.
+                                   Only applies when
+                                   `violation.mode` is 'protect' and `enabled` is not true.
 
                             """
 
@@ -14164,6 +14188,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     "vlans": {"type": Vlans},
                 }
                 enabled: bool | None
+                """
+                Enable port security in shutdown mode.
+                When true, takes precedence over `violation.mode` for
+                enabling port security.
+                """
                 mac_address_maximum: MacAddressMaximum
                 """
                 Maximum number of MAC addresses allowed on the interface.
@@ -14172,8 +14201,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 """
                 violation: Violation
                 """
-                Configure violation mode (shutdown or protect), EOS default is 'shutdown'.
-
+                Configure the violation mode. EOS defaults to 'shutdown'.
+                To configure 'protect' mode, omit
+                `enabled`.
+                When `violation.mode` is 'protect', `vlans` and `vlan_default_mac_address_maximum` are
+                ignored.
+                When `enabled` is true, protect-mode configuration, including `protect_log`, is ignored.
                 Subclass of AvdModel.
                 """
                 vlan_default_mac_address_maximum: int | None
@@ -14199,14 +14232,21 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         Subclass of AvdModel.
 
                         Args:
-                            enabled: enabled
+                            enabled:
+                               Enable port security in shutdown mode.
+                               When true, takes precedence over `violation.mode` for
+                               enabling port security.
                             mac_address_maximum:
                                Maximum number of MAC addresses allowed on the interface.
 
                                Subclass of AvdModel.
                             violation:
-                               Configure violation mode (shutdown or protect), EOS default is 'shutdown'.
-
+                               Configure the violation mode. EOS defaults to 'shutdown'.
+                               To configure 'protect' mode, omit
+                               `enabled`.
+                               When `violation.mode` is 'protect', `vlans` and `vlan_default_mac_address_maximum` are
+                               ignored.
+                               When `enabled` is true, protect-mode configuration, including `protect_log`, is ignored.
                                Subclass of AvdModel.
                             vlan_default_mac_address_maximum: Default maximum MAC addresses for all VLANs on this interface.
                             vlans: Subclass of AvdIndexedList with `VlansItem` items. Primary key is `range` (`str`).
@@ -21487,9 +21527,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                         _fields: ClassVar[dict] = {"enabled": {"type": bool}, "route_map": {"type": str}, "include_leaked": {"type": bool}}
                         enabled: bool
+                        """Redistribute OSPFv3 leaked routes learned from external sources."""
                         route_map: str | None
                         include_leaked: bool | None
-                        """Include leaked routes while redistributing."""
+                        """This key is not used."""
 
                         if TYPE_CHECKING:
 
@@ -21507,9 +21548,9 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                                 Subclass of AvdModel.
 
                                 Args:
-                                    enabled: enabled
+                                    enabled: Redistribute OSPFv3 leaked routes learned from external sources.
                                     route_map: route_map
-                                    include_leaked: Include leaked routes while redistributing.
+                                    include_leaked: This key is not used.
 
                                 """
 
@@ -21518,6 +21559,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                         _fields: ClassVar[dict] = {"enabled": {"type": bool}, "route_map": {"type": str}}
                         enabled: bool
+                        """
+                        Redistribute OSPFv3 leaked routes learned from internal sources.
+                        Mutually exclusive with
+                        `ospfv3.enabled`.
+                        If both are set to `true`, `ospfv3.enabled` takes precedence.
+                        """
                         route_map: str | None
 
                         if TYPE_CHECKING:
@@ -21530,7 +21577,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                                 Subclass of AvdModel.
 
                                 Args:
-                                    enabled: enabled
+                                    enabled:
+                                       Redistribute OSPFv3 leaked routes learned from internal sources.
+                                       Mutually exclusive with
+                                       `ospfv3.enabled`.
+                                       If both are set to `true`, `ospfv3.enabled` takes precedence.
                                     route_map: route_map
 
                                 """
@@ -21540,6 +21591,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                         _fields: ClassVar[dict] = {"enabled": {"type": bool}, "route_map": {"type": str}}
                         enabled: bool
+                        """Redistribute OSPFv3 leaked routes learned from external NSSA sources."""
                         route_map: str | None
 
                         if TYPE_CHECKING:
@@ -21552,7 +21604,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                                 Subclass of AvdModel.
 
                                 Args:
-                                    enabled: enabled
+                                    enabled: Redistribute OSPFv3 leaked routes learned from external NSSA sources.
                                     route_map: route_map
 
                                 """
@@ -21565,25 +21617,18 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         "route_map": {"type": str},
                     }
                     enabled: bool | None
-                    """Redistribute OSPFv3 routes."""
+                    """
+                    Redistribute all OSPFv3 leaked routes.
+                    Mutually exclusive with `match_internal.enabled`.
+                    If both are
+                    set to `true`, `ospfv3.enabled` takes precedence.
+                    """
                     match_external: MatchExternal
-                    """
-                    Redistribute OSPFv3 routes learned from external sources.
-
-                    Subclass of AvdModel.
-                    """
+                    """Subclass of AvdModel."""
                     match_internal: MatchInternal
-                    """
-                    Redistribute OSPFv3 routes learned from internal sources.
-
-                    Subclass of AvdModel.
-                    """
+                    """Subclass of AvdModel."""
                     match_nssa_external: MatchNssaExternal
-                    """
-                    Redistribute OSPFv3 routes learned from external NSSA sources.
-
-                    Subclass of AvdModel.
-                    """
+                    """Subclass of AvdModel."""
                     route_map: str | None
 
                     if TYPE_CHECKING:
@@ -21604,19 +21649,14 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             Subclass of AvdModel.
 
                             Args:
-                                enabled: Redistribute OSPFv3 routes.
-                                match_external:
-                                   Redistribute OSPFv3 routes learned from external sources.
-
-                                   Subclass of AvdModel.
-                                match_internal:
-                                   Redistribute OSPFv3 routes learned from internal sources.
-
-                                   Subclass of AvdModel.
-                                match_nssa_external:
-                                   Redistribute OSPFv3 routes learned from external NSSA sources.
-
-                                   Subclass of AvdModel.
+                                enabled:
+                                   Redistribute all OSPFv3 leaked routes.
+                                   Mutually exclusive with `match_internal.enabled`.
+                                   If both are
+                                   set to `true`, `ospfv3.enabled` takes precedence.
+                                match_external: Subclass of AvdModel.
+                                match_internal: Subclass of AvdModel.
+                                match_nssa_external: Subclass of AvdModel.
                                 route_map: route_map
 
                             """
@@ -21802,6 +21842,135 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
     class Ipv6StandardAccessListsItem(AvdModel):
         """Subclass of AvdModel."""
 
+        class EntriesItem(AvdModel):
+            """Subclass of AvdModel."""
+
+            Action: TypeAlias = Literal["permit", "deny"]
+            _fields: ClassVar[dict] = {
+                "source": {"type": str},
+                "vlan_mask": {"type": str},
+                "inner_vlan_mask": {"type": str},
+                "sequence": {"type": int},
+                "action": {"type": str},
+                "remark": {"type": str},
+                "vlan": {"type": int},
+                "inner_vlan": {"type": int},
+                "log": {"type": bool},
+                "mirror_session": {"type": str},
+            }
+            source: str | None
+            """
+            Required for non-remark entries.
+            The value can be:
+            1. A single IPv6 source address.
+            2. An IPv6
+            source prefix, e.g. '2001:db8::/32'.
+            3. 'any' source address.
+            """
+            vlan_mask: str | None
+            """
+            VLAN mask. Range "0x000"-"0xFFF". Required when `vlan` is defined.
+            To ensure that a value like 0x001
+            is treated strictly as a string
+            and not converted to a decimal (like 1), use single or double
+            quotes.
+            """
+            inner_vlan_mask: str | None
+            """
+            Inner VLAN mask. Range 0x000-0xFFF. Required when `inner_vlan` is defined.
+            To ensure that a value
+            like 0x001 is treated strictly as a string
+            and not converted to a decimal (like 1), use single or
+            double quotes.
+            """
+            sequence: int | None
+            """Sequence ID."""
+            action: Action | None
+            """
+            Permit or deny matching packets.
+            Entries without a remark are rendered only when both
+            `action` and
+            `source` are provided.
+            """
+            remark: str | None
+            """
+            Specify a comment. When provided, only `sequence` and `remark`
+            are used; other fields of the entry
+            are ignored.
+            """
+            vlan: int | None
+            """Match packets by VLAN value. Requires `vlan_mask`."""
+            inner_vlan: int | None
+            """Match packets by inner VLAN value. Requires `inner_vlan_mask`."""
+            log: bool | None
+            """Enable logging when a packet matches the ACL rule."""
+            mirror_session: str | None
+            """Mirror session to mirror matches against this rule."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    source: str | UndefinedType | None = Undefined,
+                    vlan_mask: str | UndefinedType | None = Undefined,
+                    inner_vlan_mask: str | UndefinedType | None = Undefined,
+                    sequence: int | UndefinedType | None = Undefined,
+                    action: Action | UndefinedType | None = Undefined,
+                    remark: str | UndefinedType | None = Undefined,
+                    vlan: int | UndefinedType | None = Undefined,
+                    inner_vlan: int | UndefinedType | None = Undefined,
+                    log: bool | UndefinedType | None = Undefined,
+                    mirror_session: str | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    EntriesItem.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        source:
+                           Required for non-remark entries.
+                           The value can be:
+                           1. A single IPv6 source address.
+                           2. An IPv6
+                           source prefix, e.g. '2001:db8::/32'.
+                           3. 'any' source address.
+                        vlan_mask:
+                           VLAN mask. Range "0x000"-"0xFFF". Required when `vlan` is defined.
+                           To ensure that a value like 0x001
+                           is treated strictly as a string
+                           and not converted to a decimal (like 1), use single or double
+                           quotes.
+                        inner_vlan_mask:
+                           Inner VLAN mask. Range 0x000-0xFFF. Required when `inner_vlan` is defined.
+                           To ensure that a value
+                           like 0x001 is treated strictly as a string
+                           and not converted to a decimal (like 1), use single or
+                           double quotes.
+                        sequence: Sequence ID.
+                        action:
+                           Permit or deny matching packets.
+                           Entries without a remark are rendered only when both
+                           `action` and
+                           `source` are provided.
+                        remark:
+                           Specify a comment. When provided, only `sequence` and `remark`
+                           are used; other fields of the entry
+                           are ignored.
+                        vlan: Match packets by VLAN value. Requires `vlan_mask`.
+                        inner_vlan: Match packets by inner VLAN value. Requires `inner_vlan_mask`.
+                        log: Enable logging when a packet matches the ACL rule.
+                        mirror_session: Mirror session to mirror matches against this rule.
+
+                    """
+
+        class Entries(AvdList[EntriesItem]):
+            """Subclass of AvdList with `EntriesItem` items."""
+
+        Entries._item_type = EntriesItem
+
         class SequenceNumbersItem(AvdModel):
             """Subclass of AvdModel."""
 
@@ -21838,10 +22007,17 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
         SequenceNumbers._item_type = SequenceNumbersItem
 
-        _fields: ClassVar[dict] = {"name": {"type": str}, "counters_per_entry": {"type": bool}, "sequence_numbers": {"type": SequenceNumbers}}
+        _fields: ClassVar[dict] = {
+            "name": {"type": str},
+            "counters_per_entry": {"type": bool},
+            "entries": {"type": Entries},
+            "sequence_numbers": {"type": SequenceNumbers},
+        }
         name: str
         """Access-list Name."""
         counters_per_entry: bool | None
+        entries: Entries
+        """Subclass of AvdList with `EntriesItem` items."""
         sequence_numbers: SequenceNumbers
         """Subclass of AvdIndexedList with `SequenceNumbersItem` items. Primary key is `sequence` (`int`)."""
 
@@ -21852,6 +22028,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 *,
                 name: str | UndefinedType = Undefined,
                 counters_per_entry: bool | UndefinedType | None = Undefined,
+                entries: Entries | UndefinedType = Undefined,
                 sequence_numbers: SequenceNumbers | UndefinedType = Undefined,
             ) -> None:
                 """
@@ -21863,6 +22040,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 Args:
                     name: Access-list Name.
                     counters_per_entry: counters_per_entry
+                    entries: Subclass of AvdList with `EntriesItem` items.
                     sequence_numbers: Subclass of AvdIndexedList with `SequenceNumbersItem` items. Primary key is `sequence` (`int`).
 
                 """
@@ -24067,13 +24245,50 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
             Cipher: TypeAlias = Literal["aes128-gcm", "aes128-gcm-xpn", "aes256-gcm", "aes256-gcm-xpn"]
 
+            class EapolMacDestination(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"rx_physical_only": {"type": bool}, "tx": {"type": str}}
+                rx_physical_only: bool | None
+                """
+                Restrict EAPoL reception for this MAC security profile to frames addressed to the physical interface
+                MAC address.
+                """
+                tx: str | None
+                """Destination MAC address for transmitted EAPoL frames."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, rx_physical_only: bool | UndefinedType | None = Undefined, tx: str | UndefinedType | None = Undefined) -> None:
+                        """
+                        EapolMacDestination.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            rx_physical_only:
+                               Restrict EAPoL reception for this MAC security profile to frames addressed to the physical interface
+                               MAC address.
+                            tx: Destination MAC address for transmitted EAPoL frames.
+
+                        """
+
             class ConnectionKeysItem(AvdModel):
                 """Subclass of AvdModel."""
 
-                _fields: ClassVar[dict] = {"id": {"type": str}, "encrypted_key": {"type": str}, "fallback": {"type": bool}}
+                KeyType: TypeAlias = Literal["0", "7", "8a"]
+                _fields: ClassVar[dict] = {
+                    "id": {"type": str},
+                    "encrypted_key": {"type": str},
+                    "fallback": {"type": bool},
+                    "key_type": {"type": str, "default": "7"},
+                }
                 id: str
                 encrypted_key: str
                 fallback: bool | None
+                key_type: KeyType
+                """Default value: `"7"`"""
 
                 if TYPE_CHECKING:
 
@@ -24083,6 +24298,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         id: str | UndefinedType = Undefined,
                         encrypted_key: str | UndefinedType = Undefined,
                         fallback: bool | UndefinedType | None = Undefined,
+                        key_type: KeyType | UndefinedType = Undefined,
                     ) -> None:
                         """
                         ConnectionKeysItem.
@@ -24094,6 +24310,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             id: id
                             encrypted_key: encrypted_key
                             fallback: fallback
+                            key_type: key_type
 
                         """
 
@@ -24268,6 +24485,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             _fields: ClassVar[dict] = {
                 "name": {"type": str},
                 "cipher": {"type": str},
+                "eapol_mac_destination": {"type": EapolMacDestination},
                 "connection_keys": {"type": ConnectionKeys},
                 "mka": {"type": Mka},
                 "sci": {"type": bool},
@@ -24278,8 +24496,15 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             name: str
             """Profile-Name."""
             cipher: Cipher | None
+            eapol_mac_destination: EapolMacDestination
+            """Subclass of AvdModel."""
             connection_keys: ConnectionKeys
-            """Subclass of AvdIndexedList with `ConnectionKeysItem` items. Primary key is `id` (`str`)."""
+            """
+            EOS renders up to two connection keys per profile: one primary key and one fallback key.
+
+            Subclass
+            of AvdIndexedList with `ConnectionKeysItem` items. Primary key is `id` (`str`).
+            """
             mka: Mka
             """Subclass of AvdModel."""
             sci: bool | None
@@ -24297,6 +24522,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     *,
                     name: str | UndefinedType = Undefined,
                     cipher: Cipher | UndefinedType | None = Undefined,
+                    eapol_mac_destination: EapolMacDestination | UndefinedType = Undefined,
                     connection_keys: ConnectionKeys | UndefinedType = Undefined,
                     mka: Mka | UndefinedType = Undefined,
                     sci: bool | UndefinedType | None = Undefined,
@@ -24313,7 +24539,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     Args:
                         name: Profile-Name.
                         cipher: cipher
-                        connection_keys: Subclass of AvdIndexedList with `ConnectionKeysItem` items. Primary key is `id` (`str`).
+                        eapol_mac_destination: Subclass of AvdModel.
+                        connection_keys:
+                           EOS renders up to two connection keys per profile: one primary key and one fallback key.
+
+                           Subclass
+                           of AvdIndexedList with `ConnectionKeysItem` items. Primary key is `id` (`str`).
                         mka: Subclass of AvdModel.
                         sci: sci
                         l2_protocols: Subclass of AvdModel.
@@ -28270,6 +28501,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             "ip_access_group_in": {"type": str},
             "ipv6_access_group_in": {"type": str},
             "idle_timeout": {"type": int},
+            "login_timeout": {"type": int},
             "cipher": {"type": Cipher},
             "key_exchange": {"type": KeyExchange},
             "mac": {"type": Mac},
@@ -28289,6 +28521,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         """IPv6 standard or extended ACL Name."""
         idle_timeout: int | None
         """Idle timeout in minutes."""
+        login_timeout: int | None
+        """
+        Time in seconds allowed for a user to complete the SSH login before the connection is closed.
+        `0`
+        disables the login timeout and renders `no login timeout`.
+        """
         cipher: Cipher
         """
         Cryptographic ciphers for SSH to use.
@@ -28331,6 +28569,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 ip_access_group_in: str | UndefinedType | None = Undefined,
                 ipv6_access_group_in: str | UndefinedType | None = Undefined,
                 idle_timeout: int | UndefinedType | None = Undefined,
+                login_timeout: int | UndefinedType | None = Undefined,
                 cipher: Cipher | UndefinedType = Undefined,
                 key_exchange: KeyExchange | UndefinedType = Undefined,
                 mac: Mac | UndefinedType = Undefined,
@@ -28353,6 +28592,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     ip_access_group_in: IPv4 standard or extended ACL Name.
                     ipv6_access_group_in: IPv6 standard or extended ACL Name.
                     idle_timeout: Idle timeout in minutes.
+                    login_timeout:
+                       Time in seconds allowed for a user to complete the SSH login before the connection is closed.
+                       `0`
+                       disables the login timeout and renders `no login timeout`.
                     cipher:
                        Cryptographic ciphers for SSH to use.
 
@@ -29937,14 +30180,17 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             """Subclass of AvdModel."""
 
             Environment: TypeAlias = Literal["act", "containerlab"]
+            ActInstanceType: TypeAlias = Literal["medium", "large", "xlarge"]
             _fields: ClassVar[dict] = {
                 "environment": {"type": str},
                 "node_type": {"type": str},
                 "ip_addr": {"type": str},
                 "version": {"type": str},
+                "act_instance_type": {"type": str},
                 "username": {"type": str},
                 "password": {"type": str},
                 "internet_access": {"type": bool},
+                "act_legacy_eos_versioning": {"type": bool},
                 "ztp": {"type": bool},
             }
             environment: Environment | None
@@ -29962,6 +30208,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             """
             version: str | None
             """OS version used for deploying a replica of the fabric device within the Digital Twin environment."""
+            act_instance_type: ActInstanceType | None
+            """
+            ACT instance type to use for the ACT `instance_type`. ACT uses `medium` by default for all node
+            types.
+            """
             username: str | None
             """Local username assigned to a replica of the fabric device within the Digital Twin environment."""
             password: str | None
@@ -29974,6 +30225,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             types.
             ACT does not provide direct Internet access to `cloudeos` or `veos` devices by default.
             """
+            act_legacy_eos_versioning: bool | None
+            """ACT legacy EOS versioning fabric setting."""
             ztp: bool | None
             """
             Enable ZTP (Zero Touch Provisioning) mode for the Digital Twin device when supported by the Digital
@@ -29992,9 +30245,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     node_type: str | UndefinedType | None = Undefined,
                     ip_addr: str | UndefinedType | None = Undefined,
                     version: str | UndefinedType | None = Undefined,
+                    act_instance_type: ActInstanceType | UndefinedType | None = Undefined,
                     username: str | UndefinedType | None = Undefined,
                     password: str | UndefinedType | None = Undefined,
                     internet_access: bool | UndefinedType | None = Undefined,
+                    act_legacy_eos_versioning: bool | UndefinedType | None = Undefined,
                     ztp: bool | UndefinedType | None = Undefined,
                 ) -> None:
                     """
@@ -30013,6 +30268,9 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                            Management IPv4_address/Mask assigned to a replica of the fabric device within the Digital Twin
                            environment.
                         version: OS version used for deploying a replica of the fabric device within the Digital Twin environment.
+                        act_instance_type:
+                           ACT instance type to use for the ACT `instance_type`. ACT uses `medium` by default for all node
+                           types.
                         username: Local username assigned to a replica of the fabric device within the Digital Twin environment.
                         password: Local password assigned to a replica of the fabric device within the Digital Twin environment.
                         internet_access:
@@ -30021,6 +30279,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                            applies only to the `cloudeos` and `veos` node types and will be ignored for all other ACT node
                            types.
                            ACT does not provide direct Internet access to `cloudeos` or `veos` devices by default.
+                        act_legacy_eos_versioning: ACT legacy EOS versioning fabric setting.
                         ztp:
                            Enable ZTP (Zero Touch Provisioning) mode for the Digital Twin device when supported by the Digital
                            Twin environment.
@@ -30123,6 +30382,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             "cv_use_static_config_manifest": {"type": bool},
             "cv_pathfinder": {"type": CvPathfinder},
             "digital_twin": {"type": DigitalTwin},
+            "skip_device_tests": {"type": bool},
             "validate_no_errors_period": {"type": int},
             "exclude_as_extra_fabric_validation_target": {"type": bool},
             "interfaces": {"type": Interfaces},
@@ -30184,6 +30444,14 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
         Subclass of AvdModel.
         """
+        skip_device_tests: bool | None
+        """
+        Skip all tests on this device when running the `anta_runner` role.
+        The device is still available as
+        a destination target for tests from other devices.
+        This setting only applies when
+        `avd_catalogs_enabled` is `true`.
+        """
         validate_no_errors_period: int | None
         """
         Threshold (in minutes) defining how far back to check the logging buffer for error-level logs during
@@ -30225,6 +30493,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 cv_use_static_config_manifest: bool | UndefinedType | None = Undefined,
                 cv_pathfinder: CvPathfinder | UndefinedType = Undefined,
                 digital_twin: DigitalTwin | UndefinedType = Undefined,
+                skip_device_tests: bool | UndefinedType | None = Undefined,
                 validate_no_errors_period: int | UndefinedType | None = Undefined,
                 exclude_as_extra_fabric_validation_target: bool | UndefinedType | None = Undefined,
                 interfaces: Interfaces | UndefinedType = Undefined,
@@ -30281,6 +30550,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                        Metadata used to generate Digital Twin topology.
 
                        Subclass of AvdModel.
+                    skip_device_tests:
+                       Skip all tests on this device when running the `anta_runner` role.
+                       The device is still available as
+                       a destination target for tests from other devices.
+                       This setting only applies when
+                       `avd_catalogs_enabled` is `true`.
                     validate_no_errors_period:
                        Threshold (in minutes) defining how far back to check the logging buffer for error-level logs during
                        the validation performed by the `anta_runner` role.
@@ -39856,7 +40131,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     mode: Mode | None
                     """Configure port security mode."""
                     protect_log: bool | None
-                    """Log new addresses seen after limit is reached in protect mode."""
+                    """
+                    Log new addresses seen after the MAC address limit is reached in protect mode.
+                    Only applies when
+                    `violation.mode` is 'protect' and `enabled` is not true.
+                    """
 
                     if TYPE_CHECKING:
 
@@ -39869,7 +40148,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                             Args:
                                 mode: Configure port security mode.
-                                protect_log: Log new addresses seen after limit is reached in protect mode.
+                                protect_log:
+                                   Log new addresses seen after the MAC address limit is reached in protect mode.
+                                   Only applies when
+                                   `violation.mode` is 'protect' and `enabled` is not true.
 
                             """
 
@@ -39922,6 +40204,11 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     "vlans": {"type": Vlans},
                 }
                 enabled: bool | None
+                """
+                Enable port security in shutdown mode.
+                When true, takes precedence over `violation.mode` for
+                enabling port security.
+                """
                 mac_address_maximum: MacAddressMaximum
                 """
                 Maximum number of MAC addresses allowed on the interface.
@@ -39930,8 +40217,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 """
                 violation: Violation
                 """
-                Configure violation mode (shutdown or protect), EOS default is 'shutdown'.
-
+                Configure the violation mode. EOS defaults to 'shutdown'.
+                To configure 'protect' mode, omit
+                `enabled`.
+                When `violation.mode` is 'protect', `vlans` and `vlan_default_mac_address_maximum` are
+                ignored.
+                When `enabled` is true, protect-mode configuration, including `protect_log`, is ignored.
                 Subclass of AvdModel.
                 """
                 vlan_default_mac_address_maximum: int | None
@@ -39957,14 +40248,21 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         Subclass of AvdModel.
 
                         Args:
-                            enabled: enabled
+                            enabled:
+                               Enable port security in shutdown mode.
+                               When true, takes precedence over `violation.mode` for
+                               enabling port security.
                             mac_address_maximum:
                                Maximum number of MAC addresses allowed on the interface.
 
                                Subclass of AvdModel.
                             violation:
-                               Configure violation mode (shutdown or protect), EOS default is 'shutdown'.
-
+                               Configure the violation mode. EOS defaults to 'shutdown'.
+                               To configure 'protect' mode, omit
+                               `enabled`.
+                               When `violation.mode` is 'protect', `vlans` and `vlan_default_mac_address_maximum` are
+                               ignored.
+                               When `enabled` is true, protect-mode configuration, including `protect_log`, is ignored.
                                Subclass of AvdModel.
                             vlan_default_mac_address_maximum: Default maximum MAC addresses for all VLANs on this interface.
                             vlans: Subclass of AvdIndexedList with `VlansItem` items. Primary key is `range` (`str`).
@@ -50412,6 +50710,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     "prefix_list_out": {"type": str},
                     "additional_paths": {"type": AdditionalPaths},
                     "next_hop": {"type": NextHop},
+                    "next_hop_self": {"type": bool},
                     "maximum_advertised_routes": {"type": int},
                     "maximum_advertised_routes_warning_limit": {"type": str},
                     "maximum_accepted_routes": {"type": MaximumAcceptedRoutes},
@@ -50447,6 +50746,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 """Subclass of AvdModel."""
                 next_hop: NextHop
                 """Subclass of AvdModel."""
+                next_hop_self: bool | None
+                """
+                Configuring `next-hop-self` within an address family requires EOS 4.29.0F or later.
+                On earlier
+                releases, EOS silently moves the setting to global neighbor mode, affecting all address families.
+                """
                 maximum_advertised_routes: int | None
                 """Maximum number of advertised routes (0 means unlimited)."""
                 maximum_advertised_routes_warning_limit: str | None
@@ -50476,6 +50781,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         prefix_list_out: str | UndefinedType | None = Undefined,
                         additional_paths: AdditionalPaths | UndefinedType = Undefined,
                         next_hop: NextHop | UndefinedType = Undefined,
+                        next_hop_self: bool | UndefinedType | None = Undefined,
                         maximum_advertised_routes: int | UndefinedType | None = Undefined,
                         maximum_advertised_routes_warning_limit: str | UndefinedType | None = Undefined,
                         maximum_accepted_routes: MaximumAcceptedRoutes | UndefinedType = Undefined,
@@ -50504,6 +50810,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                             prefix_list_out: Outbound prefix-list name.
                             additional_paths: Subclass of AvdModel.
                             next_hop: Subclass of AvdModel.
+                            next_hop_self:
+                               Configuring `next-hop-self` within an address family requires EOS 4.29.0F or later.
+                               On earlier
+                               releases, EOS silently moves the setting to global neighbor mode, affecting all address families.
                             maximum_advertised_routes: Maximum number of advertised routes (0 means unlimited).
                             maximum_advertised_routes_warning_limit:
                                Maximum number of advertised routes ("<0-4294967294>") after which a warning is issued (0 means
@@ -54034,6 +54344,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     "maximum_advertised_routes": {"type": int},
                     "maximum_advertised_routes_warning_limit": {"type": str},
                     "maximum_accepted_routes": {"type": MaximumAcceptedRoutes},
+                    "next_hop_self": {"type": bool},
                 }
                 name: str
                 """Peer-group name."""
@@ -54074,6 +54385,12 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 """
                 maximum_accepted_routes: MaximumAcceptedRoutes
                 """Subclass of AvdModel."""
+                next_hop_self: bool | None
+                """
+                Configuring `next-hop-self` within an address family requires EOS 4.29.0F or later.
+                On earlier
+                releases, EOS silently moves the setting to global neighbor mode, affecting all address families.
+                """
 
                 if TYPE_CHECKING:
 
@@ -54095,6 +54412,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                         maximum_advertised_routes: int | UndefinedType | None = Undefined,
                         maximum_advertised_routes_warning_limit: str | UndefinedType | None = Undefined,
                         maximum_accepted_routes: MaximumAcceptedRoutes | UndefinedType = Undefined,
+                        next_hop_self: bool | UndefinedType | None = Undefined,
                     ) -> None:
                         """
                         PeerGroupsItem.
@@ -54125,6 +54443,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                                never warn) or
                                Percentage of maximum number of routes at which to warn ("<1-100> percent").
                             maximum_accepted_routes: Subclass of AvdModel.
+                            next_hop_self:
+                               Configuring `next-hop-self` within an address family requires EOS 4.29.0F or later.
+                               On earlier
+                               releases, EOS silently moves the setting to global neighbor mode, affecting all address families.
 
                         """
 
@@ -55007,6 +55329,1344 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
                            Subclass of AvdModel.
                         next_hop: Subclass of AvdModel.
+
+                    """
+
+        class AddressFamilyIpv6LabeledUnicast(AvdModel):
+            """Subclass of AvdModel."""
+
+            class AigpSession(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"confederation": {"type": bool}, "ebgp": {"type": bool}, "ibgp": {"type": bool}}
+                confederation: bool | None
+                ebgp: bool | None
+                ibgp: bool | None
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        confederation: bool | UndefinedType | None = Undefined,
+                        ebgp: bool | UndefinedType | None = Undefined,
+                        ibgp: bool | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        AigpSession.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            confederation: confederation
+                            ebgp: ebgp
+                            ibgp: ibgp
+
+                        """
+
+            class Bgp(AvdModel):
+                """Subclass of AvdModel."""
+
+                class AdditionalPaths(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    Send: TypeAlias = Literal["any", "backup", "ecmp", "limit", "disabled"]
+                    _fields: ClassVar[dict] = {"receive": {"type": bool}, "send": {"type": str}, "send_limit": {"type": int}}
+                    receive: bool | None
+                    """Enable or disable reception of additional-paths."""
+                    send: Send | None
+                    """
+                    Select an option to send multiple paths for same prefix through bgp updates.
+                    any: Send any eligible
+                    path.
+                    backup: Best path and installed backup path.
+                    ecmp: All paths in best path ECMP group.
+                    limit:
+                    Limit to n eligible paths.
+                    disabled: Disable sending any paths.
+                    """
+                    send_limit: int | None
+                    """
+                    Number of paths to send through bgp updates. For this setting, `send` must be set to `limit` or
+                    `ecmp`.
+                    """
+
+                    if TYPE_CHECKING:
+
+                        def __init__(
+                            self,
+                            *,
+                            receive: bool | UndefinedType | None = Undefined,
+                            send: Send | UndefinedType | None = Undefined,
+                            send_limit: int | UndefinedType | None = Undefined,
+                        ) -> None:
+                            """
+                            AdditionalPaths.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                receive: Enable or disable reception of additional-paths.
+                                send:
+                                   Select an option to send multiple paths for same prefix through bgp updates.
+                                   any: Send any eligible
+                                   path.
+                                   backup: Best path and installed backup path.
+                                   ecmp: All paths in best path ECMP group.
+                                   limit:
+                                   Limit to n eligible paths.
+                                   disabled: Disable sending any paths.
+                                send_limit:
+                                   Number of paths to send through bgp updates. For this setting, `send` must be set to `limit` or
+                                   `ecmp`.
+
+                            """
+
+                class MissingPolicy(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class DirectionIn(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        Action: TypeAlias = Literal["deny", "permit", "deny-in-out"]
+                        _fields: ClassVar[dict] = {
+                            "action": {"type": str},
+                            "include_community_list": {"type": bool},
+                            "include_prefix_list": {"type": bool},
+                            "include_sub_route_map": {"type": bool},
+                        }
+                        action: Action
+                        """Missing policy action."""
+                        include_community_list: bool | None
+                        """Include community-list references in missing policy decision."""
+                        include_prefix_list: bool | None
+                        """Include prefix-list references in missing policy decision."""
+                        include_sub_route_map: bool | None
+                        """Include sub-route-map references in missing policy decision."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                action: Action | UndefinedType = Undefined,
+                                include_community_list: bool | UndefinedType | None = Undefined,
+                                include_prefix_list: bool | UndefinedType | None = Undefined,
+                                include_sub_route_map: bool | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                DirectionIn.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    action: Missing policy action.
+                                    include_community_list: Include community-list references in missing policy decision.
+                                    include_prefix_list: Include prefix-list references in missing policy decision.
+                                    include_sub_route_map: Include sub-route-map references in missing policy decision.
+
+                                """
+
+                    class DirectionOut(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        Action: TypeAlias = Literal["deny", "permit", "deny-in-out"]
+                        _fields: ClassVar[dict] = {
+                            "action": {"type": str},
+                            "include_community_list": {"type": bool},
+                            "include_prefix_list": {"type": bool},
+                            "include_sub_route_map": {"type": bool},
+                        }
+                        action: Action
+                        """Missing policy action."""
+                        include_community_list: bool | None
+                        """Include community-list references in missing policy decision."""
+                        include_prefix_list: bool | None
+                        """Include prefix-list references in missing policy decision."""
+                        include_sub_route_map: bool | None
+                        """Include sub-route-map references in missing policy decision."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                action: Action | UndefinedType = Undefined,
+                                include_community_list: bool | UndefinedType | None = Undefined,
+                                include_prefix_list: bool | UndefinedType | None = Undefined,
+                                include_sub_route_map: bool | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                DirectionOut.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    action: Missing policy action.
+                                    include_community_list: Include community-list references in missing policy decision.
+                                    include_prefix_list: Include prefix-list references in missing policy decision.
+                                    include_sub_route_map: Include sub-route-map references in missing policy decision.
+
+                                """
+
+                    _fields: ClassVar[dict] = {"direction_in": {"type": DirectionIn}, "direction_out": {"type": DirectionOut}}
+                    direction_in: DirectionIn
+                    """
+                    Missing policy inbound direction.
+
+                    Subclass of AvdModel.
+                    """
+                    direction_out: DirectionOut
+                    """
+                    Missing policy outbound direction.
+
+                    Subclass of AvdModel.
+                    """
+
+                    if TYPE_CHECKING:
+
+                        def __init__(
+                            self, *, direction_in: DirectionIn | UndefinedType = Undefined, direction_out: DirectionOut | UndefinedType = Undefined
+                        ) -> None:
+                            """
+                            MissingPolicy.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                direction_in:
+                                   Missing policy inbound direction.
+
+                                   Subclass of AvdModel.
+                                direction_out:
+                                   Missing policy outbound direction.
+
+                                   Subclass of AvdModel.
+
+                            """
+
+                _fields: ClassVar[dict] = {
+                    "additional_paths": {"type": AdditionalPaths},
+                    "missing_policy": {"type": MissingPolicy},
+                    "next_hop_unchanged": {"type": bool},
+                }
+                additional_paths: AdditionalPaths
+                """Subclass of AvdModel."""
+                missing_policy: MissingPolicy
+                """
+                Missing policy configuration for IPv6 BGP Labeled-Unicast address-family.
+
+                Subclass of AvdModel.
+                """
+                next_hop_unchanged: bool | None
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        additional_paths: AdditionalPaths | UndefinedType = Undefined,
+                        missing_policy: MissingPolicy | UndefinedType = Undefined,
+                        next_hop_unchanged: bool | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        Bgp.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            additional_paths: Subclass of AvdModel.
+                            missing_policy:
+                               Missing policy configuration for IPv6 BGP Labeled-Unicast address-family.
+
+                               Subclass of AvdModel.
+                            next_hop_unchanged: next_hop_unchanged
+
+                        """
+
+            LabelLocalTermination: TypeAlias = Literal["explicit-null", "implicit-null"]
+
+            class NeighborDefault(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"next_hop_self": {"type": bool}}
+                next_hop_self: bool | None
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, next_hop_self: bool | UndefinedType | None = Undefined) -> None:
+                        """
+                        NeighborDefault.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            next_hop_self: next_hop_self
+
+                        """
+
+            class PeerGroupsItem(AvdModel):
+                """Subclass of AvdModel."""
+
+                class AdditionalPaths(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    Send: TypeAlias = Literal["any", "backup", "ecmp", "limit", "disabled"]
+                    _fields: ClassVar[dict] = {"receive": {"type": bool}, "send": {"type": str}, "send_limit": {"type": int}}
+                    receive: bool | None
+                    """Enable or disable reception of additional-paths."""
+                    send: Send | None
+                    """
+                    Select an option to send multiple paths for same prefix through bgp updates.
+                    any: Send any eligible
+                    path.
+                    backup: Best path and installed backup path.
+                    ecmp: All paths in best path ECMP group.
+                    limit:
+                    Limit to n eligible paths.
+                    disabled: Disable sending any paths.
+                    """
+                    send_limit: int | None
+                    """
+                    Number of paths to send through bgp updates. For this setting, `send` must be set to `limit` or
+                    `ecmp`.
+                    """
+
+                    if TYPE_CHECKING:
+
+                        def __init__(
+                            self,
+                            *,
+                            receive: bool | UndefinedType | None = Undefined,
+                            send: Send | UndefinedType | None = Undefined,
+                            send_limit: int | UndefinedType | None = Undefined,
+                        ) -> None:
+                            """
+                            AdditionalPaths.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                receive: Enable or disable reception of additional-paths.
+                                send:
+                                   Select an option to send multiple paths for same prefix through bgp updates.
+                                   any: Send any eligible
+                                   path.
+                                   backup: Best path and installed backup path.
+                                   ecmp: All paths in best path ECMP group.
+                                   limit:
+                                   Limit to n eligible paths.
+                                   disabled: Disable sending any paths.
+                                send_limit:
+                                   Number of paths to send through bgp updates. For this setting, `send` must be set to `limit` or
+                                   `ecmp`.
+
+                            """
+
+                class GracefulRestartHelper(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    _fields: ClassVar[dict] = {"stale_route_map": {"type": str}}
+                    stale_route_map: str | None
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, stale_route_map: str | UndefinedType | None = Undefined) -> None:
+                            """
+                            GracefulRestartHelper.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                stale_route_map: stale_route_map
+
+                            """
+
+                class MaximumAdvertisedRoutes(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class WarningLimit(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {"count": {"type": int}, "percent": {"type": int}}
+                        count: int | None
+                        """
+                        Maximum number of advertised routes after which a warning is issued (0 means never warn). Mutually
+                        exclusive with `percent`. `count` takes precedence.
+                        """
+                        percent: int | None
+                        """
+                        Percentage of the maximum number of advertised routes at which a warning is issued. Mutually
+                        exclusive with `count`. `count` takes precedence.
+                        """
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, count: int | UndefinedType | None = Undefined, percent: int | UndefinedType | None = Undefined) -> None:
+                                """
+                                WarningLimit.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    count:
+                                       Maximum number of advertised routes after which a warning is issued (0 means never warn). Mutually
+                                       exclusive with `percent`. `count` takes precedence.
+                                    percent:
+                                       Percentage of the maximum number of advertised routes at which a warning is issued. Mutually
+                                       exclusive with `count`. `count` takes precedence.
+
+                                """
+
+                    _fields: ClassVar[dict] = {"limit": {"type": int}, "warning_limit": {"type": WarningLimit}}
+                    limit: int
+                    """Maximum number of advertised routes (0 means unlimited)."""
+                    warning_limit: WarningLimit
+                    """
+                    Warning threshold for the maximum number of advertised routes.
+
+                    Subclass of AvdModel.
+                    """
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, limit: int | UndefinedType = Undefined, warning_limit: WarningLimit | UndefinedType = Undefined) -> None:
+                            """
+                            MaximumAdvertisedRoutes.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                limit: Maximum number of advertised routes (0 means unlimited).
+                                warning_limit:
+                                   Warning threshold for the maximum number of advertised routes.
+
+                                   Subclass of AvdModel.
+
+                            """
+
+                class MissingPolicy(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class DirectionIn(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        Action: TypeAlias = Literal["deny", "permit", "deny-in-out"]
+                        _fields: ClassVar[dict] = {
+                            "action": {"type": str},
+                            "include_community_list": {"type": bool},
+                            "include_prefix_list": {"type": bool},
+                            "include_sub_route_map": {"type": bool},
+                        }
+                        action: Action
+                        """Missing policy action."""
+                        include_community_list: bool | None
+                        """Include community-list references in missing policy decision."""
+                        include_prefix_list: bool | None
+                        """Include prefix-list references in missing policy decision."""
+                        include_sub_route_map: bool | None
+                        """Include sub-route-map references in missing policy decision."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                action: Action | UndefinedType = Undefined,
+                                include_community_list: bool | UndefinedType | None = Undefined,
+                                include_prefix_list: bool | UndefinedType | None = Undefined,
+                                include_sub_route_map: bool | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                DirectionIn.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    action: Missing policy action.
+                                    include_community_list: Include community-list references in missing policy decision.
+                                    include_prefix_list: Include prefix-list references in missing policy decision.
+                                    include_sub_route_map: Include sub-route-map references in missing policy decision.
+
+                                """
+
+                    class DirectionOut(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        Action: TypeAlias = Literal["deny", "permit", "deny-in-out"]
+                        _fields: ClassVar[dict] = {
+                            "action": {"type": str},
+                            "include_community_list": {"type": bool},
+                            "include_prefix_list": {"type": bool},
+                            "include_sub_route_map": {"type": bool},
+                        }
+                        action: Action
+                        """Missing policy action."""
+                        include_community_list: bool | None
+                        """Include community-list references in missing policy decision."""
+                        include_prefix_list: bool | None
+                        """Include prefix-list references in missing policy decision."""
+                        include_sub_route_map: bool | None
+                        """Include sub-route-map references in missing policy decision."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                action: Action | UndefinedType = Undefined,
+                                include_community_list: bool | UndefinedType | None = Undefined,
+                                include_prefix_list: bool | UndefinedType | None = Undefined,
+                                include_sub_route_map: bool | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                DirectionOut.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    action: Missing policy action.
+                                    include_community_list: Include community-list references in missing policy decision.
+                                    include_prefix_list: Include prefix-list references in missing policy decision.
+                                    include_sub_route_map: Include sub-route-map references in missing policy decision.
+
+                                """
+
+                    _fields: ClassVar[dict] = {"direction_in": {"type": DirectionIn}, "direction_out": {"type": DirectionOut}}
+                    direction_in: DirectionIn
+                    """
+                    Missing policy inbound direction.
+
+                    Subclass of AvdModel.
+                    """
+                    direction_out: DirectionOut
+                    """
+                    Missing policy outbound direction.
+
+                    Subclass of AvdModel.
+                    """
+
+                    if TYPE_CHECKING:
+
+                        def __init__(
+                            self, *, direction_in: DirectionIn | UndefinedType = Undefined, direction_out: DirectionOut | UndefinedType = Undefined
+                        ) -> None:
+                            """
+                            MissingPolicy.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                direction_in:
+                                   Missing policy inbound direction.
+
+                                   Subclass of AvdModel.
+                                direction_out:
+                                   Missing policy outbound direction.
+
+                                   Subclass of AvdModel.
+
+                            """
+
+                _fields: ClassVar[dict] = {
+                    "name": {"type": str},
+                    "activate": {"type": bool},
+                    "additional_paths": {"type": AdditionalPaths},
+                    "aigp_session": {"type": bool},
+                    "graceful_restart": {"type": bool},
+                    "graceful_restart_helper": {"type": GracefulRestartHelper},
+                    "maximum_advertised_routes": {"type": MaximumAdvertisedRoutes},
+                    "missing_policy": {"type": MissingPolicy},
+                    "multi_path": {"type": bool},
+                    "next_hop_self": {"type": bool},
+                    "next_hop_self_v4_mapped_v6_source_interface": {"type": str},
+                    "next_hop_self_source_interface": {"type": str},
+                    "next_hop_unchanged": {"type": bool},
+                    "rcf_in": {"type": str},
+                    "rcf_out": {"type": str},
+                    "route_map_in": {"type": str},
+                    "route_map_out": {"type": str},
+                    "peer_tag_in": {"type": str},
+                    "peer_tag_out_discard": {"type": str},
+                }
+                name: str
+                """Peer-group name."""
+                activate: bool | None
+                additional_paths: AdditionalPaths
+                """Subclass of AvdModel."""
+                aigp_session: bool | None
+                graceful_restart: bool | None
+                graceful_restart_helper: GracefulRestartHelper
+                """Subclass of AvdModel."""
+                maximum_advertised_routes: MaximumAdvertisedRoutes
+                """Subclass of AvdModel."""
+                missing_policy: MissingPolicy
+                """
+                Missing policy configuration for BGP Labeled-Unicast neighbor.
+
+                Subclass of AvdModel.
+                """
+                multi_path: bool | None
+                next_hop_self: bool | None
+                next_hop_self_v4_mapped_v6_source_interface: str | None
+                """
+                Source interface name for IPv4-mapped IPv6 next-hops.
+                `next_hop_self_v4_mapped_v6_source_interface`
+                and `next_hop_self_source_interface` are mutually exclusive.
+                `next_hop_self_v4_mapped_v6_source_interface` takes precedence.
+                """
+                next_hop_self_source_interface: str | None
+                """
+                Source interface name.
+                `next_hop_self_v4_mapped_v6_source_interface` and
+                `next_hop_self_source_interface` are mutually exclusive.
+                `next_hop_self_v4_mapped_v6_source_interface` takes precedence.
+                """
+                next_hop_unchanged: bool | None
+                rcf_in: str | None
+                """
+                Inbound RCF function name with parenthesis.
+                Example: MyFunction(myarg).
+                """
+                rcf_out: str | None
+                """
+                Outbound RCF function name with parenthesis.
+                Example: MyFunction(myarg).
+                """
+                route_map_in: str | None
+                """Inbound route-map name."""
+                route_map_out: str | None
+                """Outbound route-map name."""
+                peer_tag_in: str | None
+                """Inbound peer tag name."""
+                peer_tag_out_discard: str | None
+                """Outbound discard peer tag name."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        name: str | UndefinedType = Undefined,
+                        activate: bool | UndefinedType | None = Undefined,
+                        additional_paths: AdditionalPaths | UndefinedType = Undefined,
+                        aigp_session: bool | UndefinedType | None = Undefined,
+                        graceful_restart: bool | UndefinedType | None = Undefined,
+                        graceful_restart_helper: GracefulRestartHelper | UndefinedType = Undefined,
+                        maximum_advertised_routes: MaximumAdvertisedRoutes | UndefinedType = Undefined,
+                        missing_policy: MissingPolicy | UndefinedType = Undefined,
+                        multi_path: bool | UndefinedType | None = Undefined,
+                        next_hop_self: bool | UndefinedType | None = Undefined,
+                        next_hop_self_v4_mapped_v6_source_interface: str | UndefinedType | None = Undefined,
+                        next_hop_self_source_interface: str | UndefinedType | None = Undefined,
+                        next_hop_unchanged: bool | UndefinedType | None = Undefined,
+                        rcf_in: str | UndefinedType | None = Undefined,
+                        rcf_out: str | UndefinedType | None = Undefined,
+                        route_map_in: str | UndefinedType | None = Undefined,
+                        route_map_out: str | UndefinedType | None = Undefined,
+                        peer_tag_in: str | UndefinedType | None = Undefined,
+                        peer_tag_out_discard: str | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        PeerGroupsItem.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            name: Peer-group name.
+                            activate: activate
+                            additional_paths: Subclass of AvdModel.
+                            aigp_session: aigp_session
+                            graceful_restart: graceful_restart
+                            graceful_restart_helper: Subclass of AvdModel.
+                            maximum_advertised_routes: Subclass of AvdModel.
+                            missing_policy:
+                               Missing policy configuration for BGP Labeled-Unicast neighbor.
+
+                               Subclass of AvdModel.
+                            multi_path: multi_path
+                            next_hop_self: next_hop_self
+                            next_hop_self_v4_mapped_v6_source_interface:
+                               Source interface name for IPv4-mapped IPv6 next-hops.
+                               `next_hop_self_v4_mapped_v6_source_interface`
+                               and `next_hop_self_source_interface` are mutually exclusive.
+                               `next_hop_self_v4_mapped_v6_source_interface` takes precedence.
+                            next_hop_self_source_interface:
+                               Source interface name.
+                               `next_hop_self_v4_mapped_v6_source_interface` and
+                               `next_hop_self_source_interface` are mutually exclusive.
+                               `next_hop_self_v4_mapped_v6_source_interface` takes precedence.
+                            next_hop_unchanged: next_hop_unchanged
+                            rcf_in:
+                               Inbound RCF function name with parenthesis.
+                               Example: MyFunction(myarg).
+                            rcf_out:
+                               Outbound RCF function name with parenthesis.
+                               Example: MyFunction(myarg).
+                            route_map_in: Inbound route-map name.
+                            route_map_out: Outbound route-map name.
+                            peer_tag_in: Inbound peer tag name.
+                            peer_tag_out_discard: Outbound discard peer tag name.
+
+                        """
+
+            class PeerGroups(AvdIndexedList[str, PeerGroupsItem]):
+                """Subclass of AvdIndexedList with `PeerGroupsItem` items. Primary key is `name` (`str`)."""
+
+                _primary_key: ClassVar[str] = "name"
+
+            PeerGroups._item_type = PeerGroupsItem
+
+            class NeighborsItem(AvdModel):
+                """Subclass of AvdModel."""
+
+                class AdditionalPaths(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    Send: TypeAlias = Literal["any", "backup", "ecmp", "limit", "disabled"]
+                    _fields: ClassVar[dict] = {"receive": {"type": bool}, "send": {"type": str}, "send_limit": {"type": int}}
+                    receive: bool | None
+                    """Enable or disable reception of additional-paths."""
+                    send: Send | None
+                    """
+                    Select an option to send multiple paths for same prefix through bgp updates.
+                    any: Send any eligible
+                    path.
+                    backup: Best path and installed backup path.
+                    ecmp: All paths in best path ECMP group.
+                    limit:
+                    Limit to n eligible paths.
+                    disabled: Disable sending any paths.
+                    """
+                    send_limit: int | None
+                    """
+                    Number of paths to send through bgp updates. For this setting, `send` must be set to `limit` or
+                    `ecmp`.
+                    """
+
+                    if TYPE_CHECKING:
+
+                        def __init__(
+                            self,
+                            *,
+                            receive: bool | UndefinedType | None = Undefined,
+                            send: Send | UndefinedType | None = Undefined,
+                            send_limit: int | UndefinedType | None = Undefined,
+                        ) -> None:
+                            """
+                            AdditionalPaths.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                receive: Enable or disable reception of additional-paths.
+                                send:
+                                   Select an option to send multiple paths for same prefix through bgp updates.
+                                   any: Send any eligible
+                                   path.
+                                   backup: Best path and installed backup path.
+                                   ecmp: All paths in best path ECMP group.
+                                   limit:
+                                   Limit to n eligible paths.
+                                   disabled: Disable sending any paths.
+                                send_limit:
+                                   Number of paths to send through bgp updates. For this setting, `send` must be set to `limit` or
+                                   `ecmp`.
+
+                            """
+
+                class GracefulRestartHelper(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    _fields: ClassVar[dict] = {"stale_route_map": {"type": str}}
+                    stale_route_map: str | None
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, stale_route_map: str | UndefinedType | None = Undefined) -> None:
+                            """
+                            GracefulRestartHelper.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                stale_route_map: stale_route_map
+
+                            """
+
+                class MaximumAdvertisedRoutes(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class WarningLimit(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {"count": {"type": int}, "percent": {"type": int}}
+                        count: int | None
+                        """
+                        Maximum number of advertised routes after which a warning is issued (0 means never warn). Mutually
+                        exclusive with `percent`. `count` takes precedence.
+                        """
+                        percent: int | None
+                        """
+                        Percentage of the maximum number of advertised routes at which a warning is issued. Mutually
+                        exclusive with `count`. `count` takes precedence.
+                        """
+
+                        if TYPE_CHECKING:
+
+                            def __init__(self, *, count: int | UndefinedType | None = Undefined, percent: int | UndefinedType | None = Undefined) -> None:
+                                """
+                                WarningLimit.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    count:
+                                       Maximum number of advertised routes after which a warning is issued (0 means never warn). Mutually
+                                       exclusive with `percent`. `count` takes precedence.
+                                    percent:
+                                       Percentage of the maximum number of advertised routes at which a warning is issued. Mutually
+                                       exclusive with `count`. `count` takes precedence.
+
+                                """
+
+                    _fields: ClassVar[dict] = {"limit": {"type": int}, "warning_limit": {"type": WarningLimit}}
+                    limit: int
+                    """Maximum number of advertised routes (0 means unlimited)."""
+                    warning_limit: WarningLimit
+                    """
+                    Warning threshold for the maximum number of advertised routes.
+
+                    Subclass of AvdModel.
+                    """
+
+                    if TYPE_CHECKING:
+
+                        def __init__(self, *, limit: int | UndefinedType = Undefined, warning_limit: WarningLimit | UndefinedType = Undefined) -> None:
+                            """
+                            MaximumAdvertisedRoutes.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                limit: Maximum number of advertised routes (0 means unlimited).
+                                warning_limit:
+                                   Warning threshold for the maximum number of advertised routes.
+
+                                   Subclass of AvdModel.
+
+                            """
+
+                class MissingPolicy(AvdModel):
+                    """Subclass of AvdModel."""
+
+                    class DirectionIn(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        Action: TypeAlias = Literal["deny", "permit", "deny-in-out"]
+                        _fields: ClassVar[dict] = {
+                            "action": {"type": str},
+                            "include_community_list": {"type": bool},
+                            "include_prefix_list": {"type": bool},
+                            "include_sub_route_map": {"type": bool},
+                        }
+                        action: Action
+                        """Missing policy action."""
+                        include_community_list: bool | None
+                        """Include community-list references in missing policy decision."""
+                        include_prefix_list: bool | None
+                        """Include prefix-list references in missing policy decision."""
+                        include_sub_route_map: bool | None
+                        """Include sub-route-map references in missing policy decision."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                action: Action | UndefinedType = Undefined,
+                                include_community_list: bool | UndefinedType | None = Undefined,
+                                include_prefix_list: bool | UndefinedType | None = Undefined,
+                                include_sub_route_map: bool | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                DirectionIn.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    action: Missing policy action.
+                                    include_community_list: Include community-list references in missing policy decision.
+                                    include_prefix_list: Include prefix-list references in missing policy decision.
+                                    include_sub_route_map: Include sub-route-map references in missing policy decision.
+
+                                """
+
+                    class DirectionOut(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        Action: TypeAlias = Literal["deny", "permit", "deny-in-out"]
+                        _fields: ClassVar[dict] = {
+                            "action": {"type": str},
+                            "include_community_list": {"type": bool},
+                            "include_prefix_list": {"type": bool},
+                            "include_sub_route_map": {"type": bool},
+                        }
+                        action: Action
+                        """Missing policy action."""
+                        include_community_list: bool | None
+                        """Include community-list references in missing policy decision."""
+                        include_prefix_list: bool | None
+                        """Include prefix-list references in missing policy decision."""
+                        include_sub_route_map: bool | None
+                        """Include sub-route-map references in missing policy decision."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                action: Action | UndefinedType = Undefined,
+                                include_community_list: bool | UndefinedType | None = Undefined,
+                                include_prefix_list: bool | UndefinedType | None = Undefined,
+                                include_sub_route_map: bool | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                DirectionOut.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    action: Missing policy action.
+                                    include_community_list: Include community-list references in missing policy decision.
+                                    include_prefix_list: Include prefix-list references in missing policy decision.
+                                    include_sub_route_map: Include sub-route-map references in missing policy decision.
+
+                                """
+
+                    _fields: ClassVar[dict] = {"direction_in": {"type": DirectionIn}, "direction_out": {"type": DirectionOut}}
+                    direction_in: DirectionIn
+                    """
+                    Missing policy inbound direction.
+
+                    Subclass of AvdModel.
+                    """
+                    direction_out: DirectionOut
+                    """
+                    Missing policy outbound direction.
+
+                    Subclass of AvdModel.
+                    """
+
+                    if TYPE_CHECKING:
+
+                        def __init__(
+                            self, *, direction_in: DirectionIn | UndefinedType = Undefined, direction_out: DirectionOut | UndefinedType = Undefined
+                        ) -> None:
+                            """
+                            MissingPolicy.
+
+
+                            Subclass of AvdModel.
+
+                            Args:
+                                direction_in:
+                                   Missing policy inbound direction.
+
+                                   Subclass of AvdModel.
+                                direction_out:
+                                   Missing policy outbound direction.
+
+                                   Subclass of AvdModel.
+
+                            """
+
+                _fields: ClassVar[dict] = {
+                    "ip_address": {"type": str},
+                    "activate": {"type": bool},
+                    "additional_paths": {"type": AdditionalPaths},
+                    "aigp_session": {"type": bool},
+                    "graceful_restart": {"type": bool},
+                    "graceful_restart_helper": {"type": GracefulRestartHelper},
+                    "maximum_advertised_routes": {"type": MaximumAdvertisedRoutes},
+                    "missing_policy": {"type": MissingPolicy},
+                    "multi_path": {"type": bool},
+                    "next_hop_self": {"type": bool},
+                    "next_hop_self_v4_mapped_v6_source_interface": {"type": str},
+                    "next_hop_self_source_interface": {"type": str},
+                    "next_hop_unchanged": {"type": bool},
+                    "rcf_in": {"type": str},
+                    "rcf_out": {"type": str},
+                    "route_map_in": {"type": str},
+                    "route_map_out": {"type": str},
+                    "peer_tag_in": {"type": str},
+                    "peer_tag_out_discard": {"type": str},
+                }
+                ip_address: str
+                activate: bool | None
+                additional_paths: AdditionalPaths
+                """Subclass of AvdModel."""
+                aigp_session: bool | None
+                graceful_restart: bool | None
+                graceful_restart_helper: GracefulRestartHelper
+                """Subclass of AvdModel."""
+                maximum_advertised_routes: MaximumAdvertisedRoutes
+                """Subclass of AvdModel."""
+                missing_policy: MissingPolicy
+                """
+                Missing policy configuration for BGP Labeled-Unicast neighbor.
+
+                Subclass of AvdModel.
+                """
+                multi_path: bool | None
+                next_hop_self: bool | None
+                next_hop_self_v4_mapped_v6_source_interface: str | None
+                """
+                Source interface name for IPv4-mapped IPv6 next-hops.
+                `next_hop_self_v4_mapped_v6_source_interface`
+                and `next_hop_self_source_interface` are mutually exclusive.
+                `next_hop_self_v4_mapped_v6_source_interface` takes precedence.
+                """
+                next_hop_self_source_interface: str | None
+                """
+                Source interface name.
+                `next_hop_self_v4_mapped_v6_source_interface` and
+                `next_hop_self_source_interface` are mutually exclusive.
+                `next_hop_self_v4_mapped_v6_source_interface` takes precedence.
+                """
+                next_hop_unchanged: bool | None
+                rcf_in: str | None
+                """
+                Inbound RCF function name with parenthesis.
+                Example: MyFunction(myarg).
+                """
+                rcf_out: str | None
+                """
+                Outbound RCF function name with parenthesis.
+                Example: MyFunction(myarg).
+                """
+                route_map_in: str | None
+                """Inbound route-map name."""
+                route_map_out: str | None
+                """Outbound route-map name."""
+                peer_tag_in: str | None
+                """Inbound peer tag name."""
+                peer_tag_out_discard: str | None
+                """Outbound discard peer tag name."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        ip_address: str | UndefinedType = Undefined,
+                        activate: bool | UndefinedType | None = Undefined,
+                        additional_paths: AdditionalPaths | UndefinedType = Undefined,
+                        aigp_session: bool | UndefinedType | None = Undefined,
+                        graceful_restart: bool | UndefinedType | None = Undefined,
+                        graceful_restart_helper: GracefulRestartHelper | UndefinedType = Undefined,
+                        maximum_advertised_routes: MaximumAdvertisedRoutes | UndefinedType = Undefined,
+                        missing_policy: MissingPolicy | UndefinedType = Undefined,
+                        multi_path: bool | UndefinedType | None = Undefined,
+                        next_hop_self: bool | UndefinedType | None = Undefined,
+                        next_hop_self_v4_mapped_v6_source_interface: str | UndefinedType | None = Undefined,
+                        next_hop_self_source_interface: str | UndefinedType | None = Undefined,
+                        next_hop_unchanged: bool | UndefinedType | None = Undefined,
+                        rcf_in: str | UndefinedType | None = Undefined,
+                        rcf_out: str | UndefinedType | None = Undefined,
+                        route_map_in: str | UndefinedType | None = Undefined,
+                        route_map_out: str | UndefinedType | None = Undefined,
+                        peer_tag_in: str | UndefinedType | None = Undefined,
+                        peer_tag_out_discard: str | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        NeighborsItem.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            ip_address: ip_address
+                            activate: activate
+                            additional_paths: Subclass of AvdModel.
+                            aigp_session: aigp_session
+                            graceful_restart: graceful_restart
+                            graceful_restart_helper: Subclass of AvdModel.
+                            maximum_advertised_routes: Subclass of AvdModel.
+                            missing_policy:
+                               Missing policy configuration for BGP Labeled-Unicast neighbor.
+
+                               Subclass of AvdModel.
+                            multi_path: multi_path
+                            next_hop_self: next_hop_self
+                            next_hop_self_v4_mapped_v6_source_interface:
+                               Source interface name for IPv4-mapped IPv6 next-hops.
+                               `next_hop_self_v4_mapped_v6_source_interface`
+                               and `next_hop_self_source_interface` are mutually exclusive.
+                               `next_hop_self_v4_mapped_v6_source_interface` takes precedence.
+                            next_hop_self_source_interface:
+                               Source interface name.
+                               `next_hop_self_v4_mapped_v6_source_interface` and
+                               `next_hop_self_source_interface` are mutually exclusive.
+                               `next_hop_self_v4_mapped_v6_source_interface` takes precedence.
+                            next_hop_unchanged: next_hop_unchanged
+                            rcf_in:
+                               Inbound RCF function name with parenthesis.
+                               Example: MyFunction(myarg).
+                            rcf_out:
+                               Outbound RCF function name with parenthesis.
+                               Example: MyFunction(myarg).
+                            route_map_in: Inbound route-map name.
+                            route_map_out: Outbound route-map name.
+                            peer_tag_in: Inbound peer tag name.
+                            peer_tag_out_discard: Outbound discard peer tag name.
+
+                        """
+
+            class Neighbors(AvdIndexedList[str, NeighborsItem]):
+                """Subclass of AvdIndexedList with `NeighborsItem` items. Primary key is `ip_address` (`str`)."""
+
+                _primary_key: ClassVar[str] = "ip_address"
+
+            Neighbors._item_type = NeighborsItem
+
+            class NetworksItem(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"prefix": {"type": str}, "route_map": {"type": str}, "rcf": {"type": str}}
+                prefix: str
+                """IPv6 prefix "A:B:C:D:E:F:G:H/I"."""
+                route_map: str | None
+                """Route-map name."""
+                rcf: str | None
+                """
+                RCF name with parenthesis. Example "NETWORK-RCF()".
+                `route_map` and `rcf` are mutually exclusive.
+                `route_map` takes precedence.
+                """
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        prefix: str | UndefinedType = Undefined,
+                        route_map: str | UndefinedType | None = Undefined,
+                        rcf: str | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        NetworksItem.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            prefix: IPv6 prefix "A:B:C:D:E:F:G:H/I".
+                            route_map: Route-map name.
+                            rcf:
+                               RCF name with parenthesis. Example "NETWORK-RCF()".
+                               `route_map` and `rcf` are mutually exclusive.
+                               `route_map` takes precedence.
+
+                        """
+
+            class Networks(AvdIndexedList[str, NetworksItem]):
+                """Subclass of AvdIndexedList with `NetworksItem` items. Primary key is `prefix` (`str`)."""
+
+                _primary_key: ClassVar[str] = "prefix"
+
+            Networks._item_type = NetworksItem
+
+            class NextHop(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"resolution_disabled": {"type": bool}}
+                resolution_disabled: bool | None
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, resolution_disabled: bool | UndefinedType | None = Undefined) -> None:
+                        """
+                        NextHop.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            resolution_disabled: resolution_disabled
+
+                        """
+
+            class NextHopsItem(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"ip_address": {"type": str}, "lfib_backup_ip_forwarding": {"type": bool}}
+                ip_address: str
+                lfib_backup_ip_forwarding: bool | None
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self, *, ip_address: str | UndefinedType = Undefined, lfib_backup_ip_forwarding: bool | UndefinedType | None = Undefined
+                    ) -> None:
+                        """
+                        NextHopsItem.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            ip_address: ip_address
+                            lfib_backup_ip_forwarding: lfib_backup_ip_forwarding
+
+                        """
+
+            class NextHops(AvdIndexedList[str, NextHopsItem]):
+                """Subclass of AvdIndexedList with `NextHopsItem` items. Primary key is `ip_address` (`str`)."""
+
+                _primary_key: ClassVar[str] = "ip_address"
+
+            NextHops._item_type = NextHopsItem
+
+            class NextHopResolutionRibsItem(AvdModel):
+                """Subclass of AvdModel."""
+
+                RibType: TypeAlias = Literal["system-connected", "tunnel-rib-colored", "tunnel-rib"]
+                _fields: ClassVar[dict] = {"rib_type": {"type": str}, "rib_name": {"type": str}}
+                rib_type: RibType
+                """Type of RIB. For 'tunnel-rib', use 'rib_name' to specify the name of the Tunnel-RIB to use."""
+                rib_name: str | None
+                """The name of the tunnel-rib to use when using 'tunnel-rib' type."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(self, *, rib_type: RibType | UndefinedType = Undefined, rib_name: str | UndefinedType | None = Undefined) -> None:
+                        """
+                        NextHopResolutionRibsItem.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            rib_type: Type of RIB. For 'tunnel-rib', use 'rib_name' to specify the name of the Tunnel-RIB to use.
+                            rib_name: The name of the tunnel-rib to use when using 'tunnel-rib' type.
+
+                        """
+
+            class NextHopResolutionRibs(AvdList[NextHopResolutionRibsItem]):
+                """Subclass of AvdList with `NextHopResolutionRibsItem` items."""
+
+            NextHopResolutionRibs._item_type = NextHopResolutionRibsItem
+
+            _fields: ClassVar[dict] = {
+                "aigp_session": {"type": AigpSession},
+                "bgp": {"type": Bgp},
+                "graceful_restart": {"type": bool},
+                "label_local_termination": {"type": str},
+                "lfib_entry_installation_skipped": {"type": bool},
+                "neighbor_default": {"type": NeighborDefault},
+                "peer_groups": {"type": PeerGroups},
+                "neighbors": {"type": Neighbors},
+                "networks": {"type": Networks},
+                "next_hop": {"type": NextHop},
+                "next_hops": {"type": NextHops},
+                "next_hop_resolution_ribs": {"type": NextHopResolutionRibs},
+                "update_wait_for_convergence": {"type": bool},
+            }
+            aigp_session: AigpSession
+            """Subclass of AvdModel."""
+            bgp: Bgp
+            """Subclass of AvdModel."""
+            graceful_restart: bool | None
+            label_local_termination: LabelLocalTermination | None
+            lfib_entry_installation_skipped: bool | None
+            """Skip LFIB entry installation and next hop self route advertisements."""
+            neighbor_default: NeighborDefault
+            """Subclass of AvdModel."""
+            peer_groups: PeerGroups
+            """Subclass of AvdIndexedList with `PeerGroupsItem` items. Primary key is `name` (`str`)."""
+            neighbors: Neighbors
+            """Subclass of AvdIndexedList with `NeighborsItem` items. Primary key is `ip_address` (`str`)."""
+            networks: Networks
+            """Subclass of AvdIndexedList with `NetworksItem` items. Primary key is `prefix` (`str`)."""
+            next_hop: NextHop
+            """Subclass of AvdModel."""
+            next_hops: NextHops
+            """Subclass of AvdIndexedList with `NextHopsItem` items. Primary key is `ip_address` (`str`)."""
+            next_hop_resolution_ribs: NextHopResolutionRibs
+            """
+            Specify the RIBs used to resolve next-hops. The order of this list determines the order of RIB
+            lookups.
+
+            Subclass of AvdList with `NextHopResolutionRibsItem` items.
+            """
+            update_wait_for_convergence: bool | None
+            """Wait for BGP to converge before sending out any route updates."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    aigp_session: AigpSession | UndefinedType = Undefined,
+                    bgp: Bgp | UndefinedType = Undefined,
+                    graceful_restart: bool | UndefinedType | None = Undefined,
+                    label_local_termination: LabelLocalTermination | UndefinedType | None = Undefined,
+                    lfib_entry_installation_skipped: bool | UndefinedType | None = Undefined,
+                    neighbor_default: NeighborDefault | UndefinedType = Undefined,
+                    peer_groups: PeerGroups | UndefinedType = Undefined,
+                    neighbors: Neighbors | UndefinedType = Undefined,
+                    networks: Networks | UndefinedType = Undefined,
+                    next_hop: NextHop | UndefinedType = Undefined,
+                    next_hops: NextHops | UndefinedType = Undefined,
+                    next_hop_resolution_ribs: NextHopResolutionRibs | UndefinedType = Undefined,
+                    update_wait_for_convergence: bool | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    AddressFamilyIpv6LabeledUnicast.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        aigp_session: Subclass of AvdModel.
+                        bgp: Subclass of AvdModel.
+                        graceful_restart: graceful_restart
+                        label_local_termination: label_local_termination
+                        lfib_entry_installation_skipped: Skip LFIB entry installation and next hop self route advertisements.
+                        neighbor_default: Subclass of AvdModel.
+                        peer_groups: Subclass of AvdIndexedList with `PeerGroupsItem` items. Primary key is `name` (`str`).
+                        neighbors: Subclass of AvdIndexedList with `NeighborsItem` items. Primary key is `ip_address` (`str`).
+                        networks: Subclass of AvdIndexedList with `NetworksItem` items. Primary key is `prefix` (`str`).
+                        next_hop: Subclass of AvdModel.
+                        next_hops: Subclass of AvdIndexedList with `NextHopsItem` items. Primary key is `ip_address` (`str`).
+                        next_hop_resolution_ribs:
+                           Specify the RIBs used to resolve next-hops. The order of this list determines the order of RIB
+                           lookups.
+
+                           Subclass of AvdList with `NextHopResolutionRibsItem` items.
+                        update_wait_for_convergence: Wait for BGP to converge before sending out any route updates.
 
                     """
 
@@ -63602,6 +65262,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             "address_family_ipv4_multicast": {"type": AddressFamilyIpv4Multicast},
             "address_family_ipv4_sr_te": {"type": AddressFamilyIpv4SrTe},
             "address_family_ipv6": {"type": AddressFamilyIpv6},
+            "address_family_ipv6_labeled_unicast": {"type": AddressFamilyIpv6LabeledUnicast},
             "address_family_ipv6_multicast": {"type": AddressFamilyIpv6Multicast},
             "address_family_ipv6_sr_te": {"type": AddressFamilyIpv6SrTe},
             "address_family_link_state": {"type": AddressFamilyLinkState},
@@ -63698,6 +65359,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         """Subclass of AvdModel."""
         address_family_ipv6: AddressFamilyIpv6
         """Subclass of AvdModel."""
+        address_family_ipv6_labeled_unicast: AddressFamilyIpv6LabeledUnicast
+        """Subclass of AvdModel."""
         address_family_ipv6_multicast: AddressFamilyIpv6Multicast
         """Subclass of AvdModel."""
         address_family_ipv6_sr_te: AddressFamilyIpv6SrTe
@@ -63756,6 +65419,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 address_family_ipv4_multicast: AddressFamilyIpv4Multicast | UndefinedType = Undefined,
                 address_family_ipv4_sr_te: AddressFamilyIpv4SrTe | UndefinedType = Undefined,
                 address_family_ipv6: AddressFamilyIpv6 | UndefinedType = Undefined,
+                address_family_ipv6_labeled_unicast: AddressFamilyIpv6LabeledUnicast | UndefinedType = Undefined,
                 address_family_ipv6_multicast: AddressFamilyIpv6Multicast | UndefinedType = Undefined,
                 address_family_ipv6_sr_te: AddressFamilyIpv6SrTe | UndefinedType = Undefined,
                 address_family_link_state: AddressFamilyLinkState | UndefinedType = Undefined,
@@ -63822,6 +65486,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     address_family_ipv4_multicast: Subclass of AvdModel.
                     address_family_ipv4_sr_te: Subclass of AvdModel.
                     address_family_ipv6: Subclass of AvdModel.
+                    address_family_ipv6_labeled_unicast: Subclass of AvdModel.
                     address_family_ipv6_multicast: Subclass of AvdModel.
                     address_family_ipv6_sr_te: Subclass of AvdModel.
                     address_family_link_state: Subclass of AvdModel.
@@ -75486,10 +77151,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
 
             Action: TypeAlias = Literal["permit", "deny"]
             _fields: ClassVar[dict] = {
+                "source": {"type": str},
                 "sequence": {"type": int},
                 "action": {"type": str},
                 "remark": {"type": str},
-                "source": {"type": str},
                 "vlan": {"type": int},
                 "vlan_mask": {"type": str},
                 "inner_vlan": {"type": int},
@@ -75497,23 +77162,32 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 "log": {"type": bool},
                 "mirror_session": {"type": str},
             }
-            sequence: int | None
-            """Sequence ID."""
-            action: Action | None
-            """Action as string."""
-            remark: str | None
-            """Specify a comment. If remark is specified other keys of the entry are ignored."""
             source: str | None
             """
             Required for non-remark entries.
             The value can be:
-            1. A single source address.
-            2. Source address
-            with mask. e.g. '10.0.0.1/8'.
+            1. A single IPv4 source address.
+            2. An IPv4
+            source prefix, e.g. '10.0.0.0/8'.
             3. 'any' source address.
             """
+            sequence: int | None
+            """Sequence ID."""
+            action: Action | None
+            """
+            Permit or deny matching packets.
+            Entries without a remark are rendered only when both
+            `action` and
+            `source` are provided.
+            """
+            remark: str | None
+            """
+            Specify a comment. When provided, only `sequence` and `remark`
+            are used; other fields of the entry
+            are ignored.
+            """
             vlan: int | None
-            """Match packets by VLAN value."""
+            """Match packets by VLAN value. Requires `vlan_mask`."""
             vlan_mask: str | None
             """
             VLAN mask. Range "0x000"-"0xFFF". Required when `vlan` is defined.
@@ -75523,7 +77197,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             quotes.
             """
             inner_vlan: int | None
-            """Match packets by inner VLAN value."""
+            """Match packets by inner VLAN value. Requires `inner_vlan_mask`."""
             inner_vlan_mask: str | None
             """
             Inner VLAN mask. Range 0x000-0xFFF. Required when `inner_vlan` is defined.
@@ -75542,10 +77216,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 def __init__(
                     self,
                     *,
+                    source: str | UndefinedType | None = Undefined,
                     sequence: int | UndefinedType | None = Undefined,
                     action: Action | UndefinedType | None = Undefined,
                     remark: str | UndefinedType | None = Undefined,
-                    source: str | UndefinedType | None = Undefined,
                     vlan: int | UndefinedType | None = Undefined,
                     vlan_mask: str | UndefinedType | None = Undefined,
                     inner_vlan: int | UndefinedType | None = Undefined,
@@ -75560,24 +77234,31 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     Subclass of AvdModel.
 
                     Args:
-                        sequence: Sequence ID.
-                        action: Action as string.
-                        remark: Specify a comment. If remark is specified other keys of the entry are ignored.
                         source:
                            Required for non-remark entries.
                            The value can be:
-                           1. A single source address.
-                           2. Source address
-                           with mask. e.g. '10.0.0.1/8'.
+                           1. A single IPv4 source address.
+                           2. An IPv4
+                           source prefix, e.g. '10.0.0.0/8'.
                            3. 'any' source address.
-                        vlan: Match packets by VLAN value.
+                        sequence: Sequence ID.
+                        action:
+                           Permit or deny matching packets.
+                           Entries without a remark are rendered only when both
+                           `action` and
+                           `source` are provided.
+                        remark:
+                           Specify a comment. When provided, only `sequence` and `remark`
+                           are used; other fields of the entry
+                           are ignored.
+                        vlan: Match packets by VLAN value. Requires `vlan_mask`.
                         vlan_mask:
                            VLAN mask. Range "0x000"-"0xFFF". Required when `vlan` is defined.
                            To ensure that a value like 0x001
                            is treated strictly as a string
                            and not converted to a decimal (like 1), use single or double
                            quotes.
-                        inner_vlan: Match packets by inner VLAN value.
+                        inner_vlan: Match packets by inner VLAN value. Requires `inner_vlan_mask`.
                         inner_vlan_mask:
                            Inner VLAN mask. Range 0x000-0xFFF. Required when `inner_vlan` is defined.
                            To ensure that a value
@@ -82892,6 +84573,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
         "dot1x": {"type": Dot1x},
         "dps_interfaces": {"type": DpsInterfaces},
         "dynamic_prefix_lists": {"type": DynamicPrefixLists},
+        "eapol_mac_destination_rx_physical": {"type": bool},
         "enable_password": {"type": EnablePassword},
         "environment_fan_speed": {"type": EnvironmentFanSpeed},
         "eos_cli": {"type": str},
@@ -83237,6 +84919,8 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
     """Subclass of AvdIndexedList with `DpsInterfacesItem` items. Primary key is `name` (`str`)."""
     dynamic_prefix_lists: DynamicPrefixLists
     """Subclass of AvdIndexedList with `DynamicPrefixListsItem` items. Primary key is `name` (`str`)."""
+    eapol_mac_destination_rx_physical: bool | None
+    """Enable receiving EAPoL frames addressed to the physical interface MAC address."""
     enable_password: EnablePassword
     """Subclass of AvdModel."""
     environment_fan_speed: EnvironmentFanSpeed
@@ -83282,6 +84966,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
     """
     Opt-in to future EOS CLI behaviors which will become default behaviors in a future AVD major
     version.
+    Individual keys are unset by default. Unset keys behave as `false`, unless `opt_in_through`
+    includes the release where the behavior was introduced.
+    Explicit individual values take precedence
+    over `opt_in_through`.
 
     Subclass of AvdModel.
     """
@@ -83780,6 +85468,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             dot1x: Dot1x | UndefinedType = Undefined,
             dps_interfaces: DpsInterfaces | UndefinedType = Undefined,
             dynamic_prefix_lists: DynamicPrefixLists | UndefinedType = Undefined,
+            eapol_mac_destination_rx_physical: bool | UndefinedType | None = Undefined,
             enable_password: EnablePassword | UndefinedType = Undefined,
             environment_fan_speed: EnvironmentFanSpeed | UndefinedType = Undefined,
             eos_cli: str | UndefinedType | None = Undefined,
@@ -84079,6 +85768,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 dot1x: Subclass of AvdModel.
                 dps_interfaces: Subclass of AvdIndexedList with `DpsInterfacesItem` items. Primary key is `name` (`str`).
                 dynamic_prefix_lists: Subclass of AvdIndexedList with `DynamicPrefixListsItem` items. Primary key is `name` (`str`).
+                eapol_mac_destination_rx_physical: Enable receiving EAPoL frames addressed to the physical interface MAC address.
                 enable_password: Subclass of AvdModel.
                 environment_fan_speed:
                    Environment fan-speed settings.
@@ -84107,6 +85797,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 eos_config_future:
                    Opt-in to future EOS CLI behaviors which will become default behaviors in a future AVD major
                    version.
+                   Individual keys are unset by default. Unset keys behave as `false`, unless `opt_in_through`
+                   includes the release where the behavior was introduced.
+                   Explicit individual values take precedence
+                   over `opt_in_through`.
 
                    Subclass of AvdModel.
                 errdisable: Subclass of AvdModel.

@@ -98,14 +98,14 @@ snmp_server:
 standard_access_lists:
 - name: acl1
   entries:
-  - sequence: 10
+  - source: 10.0.0.1
+    sequence: 10
     action: permit
-    source: 10.0.0.1
 - name: SNMP-MGMT
   entries:
-  - sequence: 10
+  - source: 10.0.0.12
+    sequence: 10
     action: permit
-    source: 10.0.0.12
 static_routes:
 - vrf: MGMT
   prefix: 0.0.0.0/0

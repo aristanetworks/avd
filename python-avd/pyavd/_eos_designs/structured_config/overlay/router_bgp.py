@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Literal, Protocol, cast
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._eos_designs.schema import EosDesigns
 from pyavd._eos_designs.structured_config.structured_config_generator import structured_config_contributor
-from pyavd._errors import AristaAvdError, AristaAvdInvalidInputsError, AvdDeprecationWarning
+from pyavd._errors import AristaAvdError, AristaAvdInvalidInputsError, AvdHostDeprecationWarning
 from pyavd._utils.default import default
 from pyavd._utils.format_string import AvdStringFormatter
 from pyavd._utils.run_once import run_once_method
@@ -380,10 +380,11 @@ class RouterBgpMixin(Protocol):
                 or self.shared_utils.node_config.evpn_gateway.all_active_multihoming._get_defined_attr("enable_d_path") is not Undefined
             )
             if d_path_defined and all_active_multihoming_domain_ids_defined:
-                raise AvdDeprecationWarning(
+                raise AvdHostDeprecationWarning(
                     key=["evpn_gateway", "all_active_multihoming"],
                     new_key="d_path",
                     conflict=True,
+                    host=self.shared_utils.hostname,
                 )
 
             # Use OR to select from whichever model is defined

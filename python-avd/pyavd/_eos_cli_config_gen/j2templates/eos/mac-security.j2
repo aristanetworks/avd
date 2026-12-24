@@ -20,7 +20,7 @@ mac security
       cipher {{ profile.cipher }}
 {%         endif %}
 {%         for connection_key in profile.connection_keys | arista.avd.natural_sort(sort_key='id') %}
-{%             set key_cli = "key " ~ connection_key.id ~ " 7 " ~ connection_key.encrypted_key | arista.avd.hide_passwords(hide_passwords) %}
+{%             set key_cli = "key " ~ connection_key.id ~ " " ~ connection_key.key_type | arista.avd.default("7") ~ " " ~ connection_key.encrypted_key | arista.avd.hide_passwords(hide_passwords) %}
 {%             if connection_key.fallback is arista.avd.defined(true) %}
 {%                 set key_cli = key_cli ~ " fallback" %}
 {%             endif %}
@@ -53,6 +53,12 @@ mac security
 {%         endif %}
 {%         if profile.replay_protection.window is arista.avd.defined %}
       replay protection window {{ profile.replay_protection.window }}
+{%         endif %}
+{%         if profile.eapol_mac_destination.rx_physical_only is arista.avd.defined(true) %}
+      eapol mac destination rx physical only
+{%         endif %}
+{%         if profile.eapol_mac_destination.tx is arista.avd.defined %}
+      eapol mac destination tx {{ profile.eapol_mac_destination.tx }}
 {%         endif %}
 {%     endfor %}
 {% endif %}
