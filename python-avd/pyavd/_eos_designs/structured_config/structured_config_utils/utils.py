@@ -68,8 +68,8 @@ class UtilsMixin(Protocol):
         self.structured_config.ipv6_access_lists.append(ipv6_acl._cast_as(EosCliConfigGen.Ipv6AccessListsItem))
 
     @cached_property
-    def _warned_future_acl_messages(self: StructuredConfigUtilsProtocol) -> set[str]:
-        """Track warnings so an ACL reference shared by several interfaces is reported once."""
+    def _warned_future_acls(self: StructuredConfigUtilsProtocol) -> set[tuple[str, str]]:
+        """Track warned ACLs by type and name for this host."""
         return set()
 
     def _warn_for_future_acl_catalog_error(self: StructuredConfigUtilsProtocol, name: str, acl_type: Literal["ip", "ipv6", "mac"], context: str) -> None:
@@ -83,19 +83,20 @@ class UtilsMixin(Protocol):
                 case "mac":
                     self._set_mac_acl(name, validate_only=True)
         except (AristaAvdMissingVariableError, AristaAvdInvalidInputsError) as error:
+            acl_key = (acl_type, name)
+            if acl_key in self._warned_future_acls:
+                return
             if isinstance(error, AristaAvdMissingVariableError):
                 msg = f"'{context}' references ACL '{name}'. Define '{error.variable}' in the ACL catalog."
             elif acl_type == "mac":
                 msg = f"'{context}' references an invalid MAC ACL '{name}'. {error.message}"
             else:
                 msg = f"{error.message} Replace the substitution token with an explicit value."
-            if msg in self._warned_future_acl_messages:
-                return
             warnings.warn(
                 AristaAvdFutureBehaviorWarning(f"Host '{self.shared_utils.hostname}': {msg}", version="7.0.0"),
                 stacklevel=2,
             )
-            self._warned_future_acl_messages.add(msg)
+            self._warned_future_acls.add(acl_key)
 
     def _set_mac_acl(self: StructuredConfigUtilsProtocol, acl_name: str, *, validate_only: bool = False) -> None:
         """Validate a MAC ACL and append it to structured config unless only validation is requested."""
