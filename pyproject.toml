@@ -26,7 +26,7 @@ prek = [
     "prek==0.5.11",
 ]
 coverage = [
-    "coverage[toml]==7.17.4",
+    "coverage[toml]==7.17.5",
 ]
 release = [
     "build",
@@ -43,7 +43,6 @@ doc = [
     "mike==1.1.2",
     "mkdocs-git-revision-date-localized-plugin",
     "mkdocs-git-revision-date-plugin",
-    "mkdocs-exclude",
     "mkdocs-include-dir-to-nav",
     "mkdocstrings[python]",
     {include-group = "schema-tools"},
@@ -315,7 +314,7 @@ exclude_also = [
 
 [tool.bumpversion]
 
-current_version = "6.6.0-dev0"
+current_version = "6.6.0-dev1"
 
 allow_dirty = true
 commit = false
