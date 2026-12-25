@@ -346,7 +346,7 @@ repos:
         additional_dependencies: ['Jinja2>=3.1.6', 'pyavd-utils==0.0.15', 'deepmerge>=1.1.1']
 
   - repo: https://github.com/DavidAnson/markdownlint-cli2
-    rev: d4df4cec471ce155946474590d7b95920f623ccb  # frozen: v0.24.2
+    rev: f9ea9a3fc0aa417e7aa0eef0d2477acbc75278c3  # frozen: v0.25.0
     hooks:
       - id: markdownlint-cli2
         name: Check for Linting errors on Markdown files with settings defined in `.markdownlint-cli2.yaml`.
