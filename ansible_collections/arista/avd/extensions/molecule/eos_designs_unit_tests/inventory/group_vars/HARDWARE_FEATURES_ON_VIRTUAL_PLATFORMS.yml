@@ -84,6 +84,7 @@ custom_platform_settings:
         traffic_policy: false
         vlan: false
         vlan_interface: false
+        eapol: false
       hardware_speed_group: false
       per_interface_l2_mtu: false
       per_interface_l2_mru: false
@@ -124,6 +125,7 @@ custom_platform_settings:
         traffic_policy: false
         vlan: false
         vlan_interface: false
+        eapol: false
       hardware_speed_group: false
       per_interface_l2_mtu: false
       per_interface_l2_mru: false
@@ -179,6 +181,7 @@ custom_platform_settings:
         traffic_policy: false
         vlan: false
         vlan_interface: false
+        eapol: false
         vni_decap: false
         vni_encap: false
         vtep_decap: false

@@ -319,7 +319,7 @@ $defs:
                   default: true
                 eapol:
                   type: bool
-                  default: true
+                  default: false
             hardware_speed_group:
               type: bool
               description: |-
