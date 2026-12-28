@@ -28,7 +28,8 @@ hardware_counters:
     - name: route
       address_type: ipv6
       prefix: 2001:db8:cafe::/64
-
+    - name: eapol
+      enabled: true
 type: l2leaf
 l2leaf:
   defaults:

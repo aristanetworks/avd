@@ -78,6 +78,7 @@
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;vni_encap</samp>](## "platform_settings.[].feature_support.hardware_counter_features.vni_encap") | Boolean |  | `True` |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;vtep_decap</samp>](## "platform_settings.[].feature_support.hardware_counter_features.vtep_decap") | Boolean |  | `True` |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;vtep_encap</samp>](## "platform_settings.[].feature_support.hardware_counter_features.vtep_encap") | Boolean |  | `True` |  |  |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;eapol</samp>](## "platform_settings.[].feature_support.hardware_counter_features.eapol") | Boolean |  | `False` |  |  |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;hardware_speed_group</samp>](## "platform_settings.[].feature_support.hardware_speed_group") | Boolean |  | `True` |  | Support for configurable speeds per speed-group.<br>The feature will be ignored on platforms where this is false. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;private_vlan</samp>](## "platform_settings.[].feature_support.private_vlan") | Boolean |  | `True` |  | Support for PVLAN feature.<br>On platforms with additional requirements to use PVLAN, ex. 7280R/R2/R3 set this via "private_vlan" in the specific platform settings.<br>See the TOI at https://www.arista.com/en/support/toi/eos-4-25-0f/14609-support-for-private-vlan.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sflow</samp>](## "platform_settings.[].feature_support.sflow") | Boolean |  | `True` |  | Support for sFlow.<br>The feature will be ignored on platforms where this is false. |
@@ -367,6 +368,7 @@
             vni_encap: <bool; default=True>
             vtep_decap: <bool; default=True>
             vtep_encap: <bool; default=True>
+            eapol: <bool; default=False>
 
           # Support for configurable speeds per speed-group.
           # The feature will be ignored on platforms where this is false.
@@ -541,7 +543,10 @@
               platform: vEOS-lab
           - platforms:
               - 7050X3
+              - 7050CX3M-32S
             feature_support:
+              hardware_counter_features:
+                eapol: true
               queue_monitor_length_notify: false
               sflow_subinterfaces: false
               subinterface_mtu: false
@@ -597,6 +602,8 @@
           - platforms:
               - 720XP
             feature_support:
+              hardware_counter_features:
+                eapol: false
               poe: true
               queue_monitor_length_notify: false
               sflow_subinterfaces: false
@@ -652,10 +659,70 @@
               platform: vEOS-lab
           - platforms:
               - "750"
-              - "755"
-              - "758"
             management_interface: Management0
             feature_support:
+              hardware_counter_features:
+                eapol: false
+              poe: true
+              queue_monitor_length_notify: false
+              subinterface_mtu: false
+              per_interface_mtu: false
+              per_interface_l2_mru: false
+              sflow_subinterfaces: false
+              errdisable_causes:
+                dot1x:
+                  detection: false
+                  recovery: false
+                dot1x_coa:
+                  detection: false
+                  recovery: false
+                dot1x_phone_classification:
+                  detection: false
+                  recovery: false
+                dot1x_session_replace:
+                  detection: false
+                error_correction_encoding:
+                  detection: false
+                  recovery: false
+                fabric_capacity_low:
+                  detection: false
+                  recovery: false
+                hardware_speed_group:
+                  detection: false
+                  recovery: false
+                interface_speed:
+                  detection: false
+                  recovery: false
+                internal_error:
+                  detection: false
+                  recovery: false
+                port_breakout:
+                  detection: false
+                  recovery: false
+                speed_misconfigured:
+                  recovery: false
+                tap_port_init:
+                  recovery: false
+                tapagg:
+                  detection: false
+                tpid:
+                  detection: false
+                  recovery: false
+                transceiver_adapter:
+                  detection: false
+                  recovery: false
+            trident_forwarding_table_partition: flexible exact-match 16384 l2-shared 98304 l3-shared 131072
+            digital_twin:
+              platform: vEOS-lab
+          - platforms:
+              - "755"
+              - "758"
+              - 755-CH
+              - 758-CH
+            management_interface: Management0
+            feature_support:
+              hardware_counter_features:
+                eapol: true
               poe: true
               queue_monitor_length_notify: false
               subinterface_mtu: false
@@ -757,7 +824,10 @@
               platform: vEOS-lab
           - platforms:
               - 722XP
+              - 722XPM.*
             feature_support:
+              hardware_counter_features:
+                eapol: true
               poe: true
               queue_monitor_length_notify: false
               subinterface_mtu: false
@@ -1031,12 +1101,15 @@
               platform: vEOS-lab
           - platforms:
               - 7280R
+              - 7280SRM-40CX2
             lag_hardware_only: true
             reload_delay:
               mlag: 900
               non_mlag: 1020
             tcam_profile: vxlan-routing
             feature_support:
+              hardware_counter_features:
+                eapol: true
               subinterface_mtu: false
               per_interface_l2_mtu: false
               private_vlan: false
@@ -1072,12 +1145,16 @@
               platform: vEOS-lab
           - platforms:
               - 7280R2
+              - 7280CR2M-30
+              - 7280SRAM-48C6
             lag_hardware_only: true
             reload_delay:
               mlag: 900
               non_mlag: 1020
             tcam_profile: vxlan-routing
             feature_support:
+              hardware_counter_features:
+                eapol: true
               subinterface_mtu: false
               per_interface_l2_mtu: false
               private_vlan: false
@@ -1132,6 +1209,8 @@
               non_mlag: 1020
             tcam_profile: vxlan-routing
             feature_support:
+              hardware_counter_features:
+                eapol: false
               subinterface_mtu: false
               subinterface_monitor_session: false
               per_interface_l2_mtu: false
@@ -1182,12 +1261,42 @@
             digital_twin:
               platform: vEOS-lab
           - platforms:
-              - 7280R3
+              - 7020R4.*
+            lag_hardware_only: true
             reload_delay:
               mlag: 900
               non_mlag: 1020
             tcam_profile: vxlan-routing
             feature_support:
+              hardware_counter_features:
+                eapol: true
+              subinterface_mtu: false
+              subinterface_monitor_session: false
+              per_interface_l2_mtu: false
+              private_vlan: false
+          - platforms:
+              - 7280R4.*
+            lag_hardware_only: true
+            reload_delay:
+              mlag: 900
+              non_mlag: 1020
+            tcam_profile: vxlan-routing
+            feature_support:
+              hardware_counter_features:
+                eapol: true
+              subinterface_mtu: false
+              per_interface_l2_mtu: false
+              private_vlan: false
+          - platforms:
+              - 7280R3
+              - 7280.*R3.*
+            reload_delay:
+              mlag: 900
+              non_mlag: 1020
+            tcam_profile: vxlan-routing
+            feature_support:
+              hardware_counter_features:
+                eapol: true
               evpn_gateway_all_active_multihoming: true
               evpn_gateway_rd_rt_rewrite: true
               per_interface_l2_mtu: false
@@ -1261,6 +1370,7 @@
                 traffic_class: false
                 traffic_policy: false
                 vlan: false
+                eapol: false
               sflow_subinterfaces: false
               errdisable_causes:
                 dot1x:
@@ -1294,6 +1404,8 @@
               non_mlag: 1020
             tcam_profile: vxlan-routing
             feature_support:
+              hardware_counter_features:
+                eapol: true
               subinterface_mtu: false
               per_interface_l2_mtu: false
               private_vlan: false
@@ -1351,6 +1463,8 @@
               non_mlag: 1020
             tcam_profile: vxlan-routing
             feature_support:
+              hardware_counter_features:
+                eapol: true
               subinterface_mtu: false
               subinterface_monitor_session: false
               per_interface_l2_mtu: false
@@ -1409,6 +1523,8 @@
               non_mlag: 1020
             tcam_profile: vxlan-routing
             feature_support:
+              hardware_counter_features:
+                eapol: false
               per_interface_l2_mtu: false
               evpn_gateway_all_active_multihoming: true
               evpn_gateway_rd_rt_rewrite: true
@@ -1458,13 +1574,30 @@
             digital_twin:
               platform: vEOS-lab
           - platforms:
-              - 7800R3
+              - 7800R4.*
             management_interface: Management0
             reload_delay:
               mlag: 900
               non_mlag: 1020
             tcam_profile: vxlan-routing
             feature_support:
+              hardware_counter_features:
+                eapol: true
+              per_interface_l2_mtu: false
+              evpn_gateway_all_active_multihoming: true
+              evpn_gateway_rd_rt_rewrite: true
+              private_vlan: false
+          - platforms:
+              - 7800R3
+              - 7800R3.*
+            management_interface: Management0
+            reload_delay:
+              mlag: 900
+              non_mlag: 1020
+            tcam_profile: vxlan-routing
+            feature_support:
+              hardware_counter_features:
+                eapol: true
               per_interface_l2_mtu: false
               evpn_gateway_all_active_multihoming: true
               evpn_gateway_rd_rt_rewrite: true
@@ -1661,6 +1794,8 @@
               - vEOS
               - vEOS-lab
             feature_support:
+              hardware_counter_features:
+                eapol: false
               address_locking:
                 ipv6_enforcement_disabled: false
                 ipv6_ethernet_interface: false
@@ -1749,6 +1884,8 @@
               - ceos
               - cEOSLab
             feature_support:
+              hardware_counter_features:
+                eapol: false
               address_locking:
                 ipv6_enforcement_disabled: false
                 ipv6_ethernet_interface: false
@@ -1835,6 +1972,8 @@
           - platforms:
               - CloudEOS
             feature_support:
+              hardware_counter_features:
+                eapol: false
               dot1x_mac_based_access_list: false
               bgp_update_wait_install: false
               interface_storm_control: false

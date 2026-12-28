@@ -29,3 +29,5 @@ hardware_counters:
     - name: acl
       enabled: false
       direction: in
+    - name: eapol
+      enabled: true

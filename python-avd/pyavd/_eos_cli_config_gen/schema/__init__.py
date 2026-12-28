@@ -17148,6 +17148,7 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 "vni encap",
                 "vtep decap",
                 "vtep encap",
+                "eapol",
             ]
             Direction: TypeAlias = Literal["in", "out", "cpu"]
             AddressType: TypeAlias = Literal["ipv4", "ipv6", "mac"]
