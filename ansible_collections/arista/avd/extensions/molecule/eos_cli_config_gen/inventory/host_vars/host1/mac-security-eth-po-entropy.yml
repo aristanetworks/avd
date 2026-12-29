@@ -68,3 +68,12 @@ mac_security:
     - name: A4
       eapol_mac_destination:
         rx_physical_only: true
+    - name: A5
+      eapol_mac_destination:
+        rx_physical_only: false
+      sci: false
+      mka:
+        key_server_priority: 0
+      replay_protection:
+        disabled: false
+        window: 0

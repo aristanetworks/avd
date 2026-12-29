@@ -30,24 +30,37 @@ Receiving EAPoL frames addressed to the physical interface MAC address is enable
 {%         for profile in mac_security.profiles | arista.avd.natural_sort('name') %}
 
 ##### Profile {{ profile.name }}
+{%             set profile_has_settings = (
+                   profile.cipher is arista.avd.defined
+                   or profile.mka.key_server_priority is arista.avd.defined
+                   or profile.mka.session.rekey_period is arista.avd.defined
+                   or profile.sci is arista.avd.defined
+                   or profile.traffic_unprotected.action is arista.avd.defined
+                   or profile.replay_protection.disabled is arista.avd.defined
+                   or profile.replay_protection.window is arista.avd.defined
+                   or profile.eapol_mac_destination.rx_physical_only is arista.avd.defined
+                   or profile.eapol_mac_destination.tx is arista.avd.defined
+               ) %}
+{%             if profile_has_settings %}
 
 ###### Settings
 
 | Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window | EAPoL RX Physical Only | EAPoL TX Destination MAC |
 | ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ | ---------------------- | ------------------------ |
-{%             set cipher = profile.cipher | arista.avd.default('-') %}
-{%             set key_server_priority = profile.mka.key_server_priority | arista.avd.default('-') %}
-{%             set rekey_period = profile.mka.session.rekey_period | arista.avd.default('-') %}
-{%             set sci = profile.sci | arista.avd.default('-') %}
-{%             set traffic_unprotected = profile.traffic_unprotected.action | arista.avd.default('-') %}
-{%             if traffic_unprotected == "allow" and profile.traffic_unprotected.allow_active_sak is arista.avd.defined(true) %}
-{%                 set traffic_unprotected = traffic_unprotected ~ " active-sak" %}
-{%             endif %}
-{%             set replay_protection_disabled = profile.replay_protection.disabled | arista.avd.default('-') %}
-{%             set replay_protection_window = profile.replay_protection.window | arista.avd.default('-') %}
-{%             set eapol_rx_physical_only = profile.eapol_mac_destination.rx_physical_only | arista.avd.default('-') %}
-{%             set eapol_tx_destination_mac = profile.eapol_mac_destination.tx | arista.avd.default('-') %}
+{%                 set cipher = profile.cipher | arista.avd.default('-') %}
+{%                 set key_server_priority = profile.mka.key_server_priority | arista.avd.default('-') %}
+{%                 set rekey_period = profile.mka.session.rekey_period | arista.avd.default('-') %}
+{%                 set sci = profile.sci | arista.avd.default('-') %}
+{%                 set traffic_unprotected = profile.traffic_unprotected.action | arista.avd.default('-') %}
+{%                 if traffic_unprotected == "allow" and profile.traffic_unprotected.allow_active_sak is arista.avd.defined(true) %}
+{%                     set traffic_unprotected = traffic_unprotected ~ " active-sak" %}
+{%                 endif %}
+{%                 set replay_protection_disabled = profile.replay_protection.disabled | arista.avd.default('-') %}
+{%                 set replay_protection_window = profile.replay_protection.window | arista.avd.default('-') %}
+{%                 set eapol_rx_physical_only = profile.eapol_mac_destination.rx_physical_only | arista.avd.default('-') %}
+{%                 set eapol_tx_destination_mac = profile.eapol_mac_destination.tx | arista.avd.default('-') %}
 | {{ cipher }} | {{ key_server_priority }} | {{ rekey_period }} | {{ sci }} | {{ traffic_unprotected }} | {{ replay_protection_disabled }} | {{ replay_protection_window }} | {{ eapol_rx_physical_only }} | {{ eapol_tx_destination_mac }} |
+{%             endif %}
 {%             if profile.connection_keys is arista.avd.defined %}
 
 ###### Keys
