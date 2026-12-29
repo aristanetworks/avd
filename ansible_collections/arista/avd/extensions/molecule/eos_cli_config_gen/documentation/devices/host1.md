@@ -15051,13 +15051,15 @@ Receiving EAPoL frames addressed to the physical interface MAC address is enable
 | ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ | ---------------------- | ------------------------ |
 | - | - | - | - | - | - | - | True | - |
 
-##### Profile Connection_with_key_type_0
+##### Profile A5
 
 ###### Settings
 
 | Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window | EAPoL RX Physical Only | EAPoL TX Destination MAC |
 | ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ | ---------------------- | ------------------------ |
-| - | - | - | - | - | - | - | - | - |
+| - | 0 | - | False | - | False | 0 | False | - |
+
+##### Profile Connection_with_key_type_0
 
 ###### Keys
 
@@ -15067,12 +15069,6 @@ Receiving EAPoL frames addressed to the physical interface MAC address is enable
 
 ##### Profile Connection_with_key_type_7
 
-###### Settings
-
-| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window | EAPoL RX Physical Only | EAPoL TX Destination MAC |
-| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ | ---------------------- | ------------------------ |
-| - | - | - | - | - | - | - | - | - |
-
 ###### Keys
 
 | Key ID | Fallback |
@@ -15080,12 +15076,6 @@ Receiving EAPoL frames addressed to the physical interface MAC address is enable
 | 33 | - |
 
 ##### Profile Connection_with_key_type_8a
-
-###### Settings
-
-| Cipher | Key-Server Priority | Rekey-Period | SCI | Traffic Unprotected Fallback | Replay Protection Disabled | Replay Protection Window | EAPoL RX Physical Only | EAPoL TX Destination MAC |
-| ------ | ------------------- | ------------ | --- | ---------------------------- | -------------------------- | ------------------------ | ---------------------- | ------------------------ |
-| - | - | - | - | - | - | - | - | - |
 
 ###### Keys
 
@@ -15130,6 +15120,10 @@ mac security
    !
    profile A4
       eapol mac destination rx physical only
+   !
+   profile A5
+      mka key-server priority 0
+      replay protection window 0
    !
    profile Connection_with_key_type_0
       key 11 0 <removed>
