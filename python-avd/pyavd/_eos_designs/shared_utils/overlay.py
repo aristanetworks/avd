@@ -61,6 +61,8 @@ class OverlayMixin(Protocol):
             return cast("str", self.router_id)
 
         if admin_subfield == "vtep_loopback":
+            if self.multi_vtep and self.node_config.multi_vtep_mlag:
+                return self.router_id
             return self.vtep_ip
 
         if admin_subfield == "bgp_as":
