@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdInvalidInputsError: 'multi_vtep_mlag' is not supported when the node is configured as an EVPN multi-domain gateway ('evpn_gateway.evpn_l2' or 'evpn_gateway.evpn_l3').

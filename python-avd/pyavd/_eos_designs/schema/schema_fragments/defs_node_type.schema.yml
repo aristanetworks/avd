@@ -608,6 +608,15 @@ $defs:
             description: Set VXLAN source interface.
             type: str
             pattern: "Loopback[\\d/]+"
+          multi_vtep_mlag:
+            documentation_options:
+              table: node-type-l2-mlag-configuration
+            description: |
+              Enable MLAG VTEPs to utilize the multi-VTEP MLAG feature.
+              When enabled, the `Loopback0` is used as the VTEP IP and `vtep_loopback` is used as MLAG VTEP IP.
+              Cannot be enabled when evpn_gateway.evpn_l2/evpn_l3 or underlay_ipv6 is enabled.
+            type: bool
+            default: false
           bgp_as:
             documentation_options:
               table: node-type-bgp-configuration
