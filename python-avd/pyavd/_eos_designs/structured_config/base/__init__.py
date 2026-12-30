@@ -666,7 +666,7 @@ class AvdStructuredConfigBaseProtocol(
         if relay_settings.reply_source_address_validation:
             self.structured_config.dhcp_relay.reply_source_address_validation = relay_settings.reply_source_address_validation
 
-        if self.shared_utils.vtep:
+        if self.shared_utils.overlay_vtep or self.shared_utils.is_wan_router:
             if relay_settings.tunnel_requests_disabled:
                 self.structured_config.dhcp_relay.tunnel_requests_disabled = relay_settings.tunnel_requests_disabled
             if self.shared_utils.mlag and relay_settings.mlag_peerlink_requests_disabled:

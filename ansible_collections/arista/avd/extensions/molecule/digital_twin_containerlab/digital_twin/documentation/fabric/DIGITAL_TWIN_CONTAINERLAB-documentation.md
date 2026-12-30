@@ -76,7 +76,6 @@
 
 | VTEP Loopback Pool | Available Addresses | Assigned addresses | Assigned Address % |
 | ------------------ | ------------------- | ------------------ | ------------------ |
-| 10.255.2.0/27 | 32 | 0 | 0.0 % |
 
 ### VTEP Loopback Node allocation
 

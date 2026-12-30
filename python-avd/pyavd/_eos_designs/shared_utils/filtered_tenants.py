@@ -278,7 +278,7 @@ class FilteredTenantsMixin(Protocol):
                 sort_key="prefix"
             )
 
-            if self.vtep is True:
+            if self.overlay_vtep is True:
                 evpn_l3_multicast_enabled = default(vrf.evpn_l3_multicast.enabled, tenant.evpn_l3_multicast.enabled)
                 # TODO: Consider if all this should be moved out of filtered_vrfs.
                 if self.evpn_multicast:
