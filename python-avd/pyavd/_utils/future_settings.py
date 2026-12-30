@@ -51,6 +51,7 @@ FUTURE_SETTINGS = {
             "configure_monitor_session_mac_acl_from_catalog",
             "configure_snmp_settings_vrfs_ipv4_acl_from_catalog",
             "configure_ssh_settings_vrfs_ipv4_acl_from_catalog",
+            "remove_mpls_lsr_dependency_for_mpls_overlay_role_server",
         ),
     },
     "eos_config_future": {
