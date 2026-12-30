@@ -1,0 +1,19 @@
+---
+type: l2leaf
+mgmt_interface_settings:
+  ipv4:
+    gateway: 10.64.0.1
+  ipv6:
+    gateway: 2001:db8:64::1
+mgmt_interface_settings_profiles:
+  - profile: clear
+    ipv4:
+      gateway: null
+    ipv6:
+      gateway: null
+devices:
+  - name: mgmt-gateway-profile-clear
+    type: l2leaf
+    mgmt_ip: 10.64.0.10/24
+    ipv6_mgmt_ip: 2001:db8:64::10/64
+    mgmt_interface_settings_profile: clear

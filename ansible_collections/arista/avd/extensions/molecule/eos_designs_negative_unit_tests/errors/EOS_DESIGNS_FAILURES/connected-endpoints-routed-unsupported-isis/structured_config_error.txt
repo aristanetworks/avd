@@ -1,1 +1,1 @@
-pyavd._errors.AristaAvdInvalidInputsError: 'servers[name=ROUTED_SERVER].adapters[0].mode: routed' is not supported with 'underlay_routing_protocol: isis'. Only 'ebgp' and 'ospf' are supported.
+pyavd._errors.AristaAvdHostInvalidInputsError: 'servers[name=ROUTED_SERVER].adapters[0].mode: routed' is not supported with 'underlay_routing_protocol: isis'. Only 'ebgp' and 'ospf' are supported for host 'connected-endpoints-routed-unsupported-isis'.

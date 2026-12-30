@@ -3,9 +3,28 @@ aaa_root:
 address_locking:
   dhcp_server_interfaces:
   - Ethernet1
+  disabled: true
+  locked_address:
+    expiration_mac_disabled: true
+    ipv4_enforcement_disabled: true
 config_end: true
 enable_password:
   disabled: true
+ethernet_interfaces:
+- name: Ethernet1
+  description: SERVER_ADDRESS_LOCKING_11_SERVER
+  shutdown: false
+  address_locking:
+    address_family:
+      ipv4: true
+  metadata:
+    peer: ADDRESS_LOCKING_11_SERVER
+    peer_type: server
+    peer_key: servers
+  switchport:
+    enabled: true
+    mode: access
+    access_vlan: 101
 hostname: address-locking-11
 ip_igmp_snooping:
   globally_enabled: true
@@ -22,7 +41,10 @@ loopback_interfaces:
   ip_address: 192.168.254.101/32
 metadata:
   is_deployed: true
+  platform: ceos
   fabric_name: EOS_DESIGNS_UNIT_TESTS
+  validate_hardware:
+    enabled: false
 prefix_lists:
 - name: PL-LOOPBACKS-EVPN-OVERLAY
   sequence_numbers:
@@ -47,8 +69,6 @@ router_bgp:
   router_id: 192.168.255.101
   maximum_paths:
     paths: 4
-  updates:
-    wait_install: true
   bgp:
     default:
       ipv4_unicast: false
@@ -56,6 +76,17 @@ router_bgp:
     connected:
       enabled: true
       route_map: RM-CONN-2-BGP
+  vlans:
+  - id: 101
+    metadata:
+      tenants:
+      - TENANT1
+    rd: 192.168.255.101:10101
+    route_targets:
+      both:
+      - 10101:10101
+    redistribute_routes:
+    - learned
 service_routing_protocols_model: multi-agent
 transceiver_qsfp_default_mode_4x10: true
 vlan_internal_order:
@@ -63,6 +94,15 @@ vlan_internal_order:
   range:
     beginning: 1006
     ending: 1199
+vlans:
+- id: 101
+  name: test-address-locking-vlan
+  address_locking:
+    address_family:
+      ipv4: true
+  metadata:
+    tenants:
+    - TENANT1
 vrfs:
 - name: MGMT
   ip_routing: false
@@ -72,3 +112,6 @@ vxlan_interface:
     vxlan:
       source_interface: Loopback1
       udp_port: 4789
+      vlans:
+      - id: 101
+        vni: 10101

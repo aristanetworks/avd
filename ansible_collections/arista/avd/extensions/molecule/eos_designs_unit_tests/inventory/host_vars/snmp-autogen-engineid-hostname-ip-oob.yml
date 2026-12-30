@@ -9,8 +9,9 @@ l2leaf:
       id: 43
       mgmt_ip: 192.168.0.10/24
 mgmt_interface_settings:
+  ipv4:
+    gateway: 1.1.1.1
   vrf: MGMT
-mgmt_gateway: 1.1.1.1
 
 snmp_settings:
   contact: example@example.com

@@ -1,2 +1,4 @@
 ---
-mgmt_gateway: 172.16.1.1
+mgmt_interface_settings:
+  ipv4:
+    gateway: 172.16.1.1

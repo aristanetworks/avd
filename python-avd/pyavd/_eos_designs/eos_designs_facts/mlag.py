@@ -7,7 +7,7 @@ from functools import cached_property
 from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_designs.eos_designs_facts.schema import EosDesignsFactsProtocol
-from pyavd._errors import AristaAvdInvalidInputsError
+from pyavd._errors import AristaAvdHostInvalidInputsError
 from pyavd._utils.remove_cached_property_type import remove_cached_property_type
 from pyavd.j2filters import natural_sort
 
@@ -44,7 +44,7 @@ class MlagMixin(EosDesignsFactsProtocol, Protocol):
                     f"When trying to establish the MLAG pair, we found {length} members {natural_sort(mlag_group_members)} "
                     f"of the 'mlag_group: \"{mlag_group}\"'. There should be exactly two members of the group to form an MLAG pair."
                 )
-                raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+                raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
 
             return next(iter(mlag_group_members.difference([self.shared_utils.hostname])))
 

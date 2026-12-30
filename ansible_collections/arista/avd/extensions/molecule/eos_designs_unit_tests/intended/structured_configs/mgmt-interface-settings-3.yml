@@ -9,6 +9,7 @@ ip_igmp_snooping:
 management_interfaces:
 - name: Management0
   shutdown: true
+  mtu: 1600
 metadata:
   is_deployed: true
   fabric_name: EOS_DESIGNS_UNIT_TESTS

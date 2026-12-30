@@ -15,8 +15,9 @@ l2leaf:
       mgmt_ip: 10.10.10.43/26
 
 mgmt_interface_settings:
+  ipv4:
+    gateway: 10.10.10.1
   vrf: MGMT
-mgmt_gateway: 10.10.10.1
 
 snmp_settings:
   vrfs:

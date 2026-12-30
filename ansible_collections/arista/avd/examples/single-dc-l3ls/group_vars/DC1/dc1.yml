@@ -1,6 +1,8 @@
 ---
 # Default gateway used for the management interface
-mgmt_gateway: 172.16.1.1
+mgmt_interface_settings:
+  ipv4:
+    gateway: 172.16.1.1
 
 management_eapi:
   enabled: true

@@ -1,1 +1,1 @@
-pyavd._errors.AristaAvdInvalidInputsError: Cannot determine router_id: configure 'router_id_pool' or set 'loopback_ipv4_address' explicitly for host 'missing-router-id-pool'.
+pyavd._errors.AristaAvdHostInvalidInputsError: Cannot determine router_id: configure 'router_id_pool' or set 'loopback_ipv4_address' explicitly for host 'missing-router-id-pool'.

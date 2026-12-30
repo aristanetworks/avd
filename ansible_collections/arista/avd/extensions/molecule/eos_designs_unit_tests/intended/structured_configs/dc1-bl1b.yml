@@ -757,9 +757,9 @@ spanning_tree:
 standard_access_lists:
 - name: ACL-QMS
   entries:
-  - sequence: 10
+  - source: any
+    sequence: 10
     action: permit
-    source: any
 static_routes:
 - vrf: MGMT
   prefix: 0.0.0.0/0

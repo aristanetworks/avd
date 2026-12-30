@@ -7,7 +7,7 @@ from functools import cached_property
 from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_designs.schema import EosDesigns
-from pyavd._errors import AristaAvdInvalidInputsError
+from pyavd._errors import AristaAvdHostInvalidInputsError, AristaAvdInvalidInputsError
 from pyavd._utils.default import default
 
 if TYPE_CHECKING:
@@ -54,7 +54,7 @@ class DeviceConfigMixin(Protocol):
                     f"Device Profile '{device_profile.parent_profile}' applied as 'parent_profile' on the profile '{device_profile.name}' "
                     "does not exist under 'device_profiles'."
                 )
-                raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+                raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
             if parent_profile_item.parent_profile:
                 self.emit_warning_for_grandparent_profile(
                     parent_profile=parent_profile_item.name,

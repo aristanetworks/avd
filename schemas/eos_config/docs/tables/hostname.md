@@ -7,10 +7,10 @@
 
     | Variable | Type | Required | Default | Value Restrictions | Description |
     | -------- | ---- | -------- | ------- | ------------------ | ----------- |
-    | [<samp>hostname</samp>](## "hostname") | String |  |  |  |  |
+    | [<samp>hostname</samp>](## "hostname") | String |  |  | Min Length: 1 |  |
 
 === "YAML"
 
     ```yaml
-    hostname: <str>
+    hostname: <str; length >=1>
     ```

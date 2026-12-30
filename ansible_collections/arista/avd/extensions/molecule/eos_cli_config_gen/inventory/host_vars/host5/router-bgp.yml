@@ -31,3 +31,10 @@ router_bgp:
         activate: true
       - name: IPV4-UNDERLAY-PEERS
         activate: true
+  address_family_ipv6_labeled_unicast:
+    bgp:
+      additional_paths:
+        send: any
+    next_hop_resolution_ribs:
+      - rib_type: tunnel-rib
+        rib_name: system-tunnel-rib

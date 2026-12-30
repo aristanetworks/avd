@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdFutureBehaviorWarning: Host 'node-type-l3-port-channels-subinterfaces': Each of the L3 Port-Channels 'Port-Channel2', 'Port-Channel3' must have at least one member interface defined. This configuration will be rejected in AVD 7.0.0.

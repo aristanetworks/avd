@@ -26,7 +26,6 @@ keys:
         type: dict
         description: |-
           Settings for Digital Twin fabric devices.
-        required: true
         keys:
           act_os_version:
             type: str

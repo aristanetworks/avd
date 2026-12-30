@@ -80,6 +80,8 @@ dps_interfaces:
     hardware: FLOW-TRACKER
 enable_password:
   disabled: true
+eos_config_future:
+  opt_in_through: 6.6.0
 ethernet_interfaces:
 - name: Ethernet1
   description: P2P_site2-leaf2_Ethernet3
@@ -609,8 +611,6 @@ router_bgp:
     peer_groups:
     - name: IPv4-UNDERLAY-PEERS
       activate: true
-    - name: WAN-OVERLAY-PEERS
-      activate: false
     neighbors:
     - ip_address: 100.64.21.1
       activate: true

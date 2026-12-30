@@ -3,11 +3,12 @@
 # that can be found in the LICENSE file.
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, ClassVar, Literal
+from typing import TYPE_CHECKING, ClassVar, Literal, Protocol, runtime_checkable
 
 from yaml import CSafeDumper
 
 from ._errors import InvalidPoolValueError, PoolAssignmentConflictError
+from .base_classes import DeferredPoolAssignment, PoolAssignmentRequest
 from .node_id_pools import NodeIdPoolCollection
 
 if TYPE_CHECKING:
@@ -15,7 +16,7 @@ if TYPE_CHECKING:
 
     from pyavd._eos_designs.shared_utils import SharedUtilsProtocol
 
-    from .base_classes import Pool, PoolCollection
+    from .base_classes import Pool, PoolAssignment, PoolCollection
 
 PoolType = Literal["node_id_pools"]
 
@@ -24,8 +25,8 @@ class PoolManager:
     """
     Class used to handle pooled resources.
 
-    This class is imported and initialized once in eos_designs_facts
-    and given to shared_utils for each device.
+    Allocations are obtained on demand. Subclasses can supply another allocation backend by
+    overriding get_assignment. RegisteringPoolManager adds an optional full-run registration lifecycle.
     """
 
     _pool_collection_types: ClassVar[dict[PoolType, type[PoolCollection]]] = {"node_id_pools": NodeIdPoolCollection}
@@ -37,7 +38,6 @@ class PoolManager:
         self._output_dir = output_dir
         self._pool_collections = {}
         self._changed_pool_files = {}
-        self._assignment_requests: dict[tuple[PoolType, Path, str], tuple[Pool, dict[str, int | str]]] = {}
 
     def save_updated_pools(self, dumper_cls: type = CSafeDumper) -> bool:
         """
@@ -83,39 +83,104 @@ class PoolManager:
         key = self._pool_collection_types[pool_type]._assignment_key_from_shared_utils(shared_utils)
         return pool.get_assignment(key, requested_value).value
 
-    def prepare_assignment(self, pool_type: PoolType, shared_utils: SharedUtilsProtocol, requested_value: int | str) -> None:
-        """
-        Collect an explicit assignment request for later reconciliation with other requests in the same pool.
 
-        Call apply_prepared_assignments after collecting requests for all devices and pool types,
-        before any facts consume pool assignments.
+@runtime_checkable
+class PoolManagerRegistrationProtocol(Protocol):
+    """Optional full-run registration lifecycle, implemented independently of the legacy allocation API."""
+
+    def begin_registration(self) -> None: ...
+
+    def register_assignment(
+        self, pool_type: PoolType, shared_utils: SharedUtilsProtocol, requested_value: int | str | None = None
+    ) -> PoolAssignment | DeferredPoolAssignment: ...
+
+    def resolve_assignments(self) -> None: ...
+
+    def discard_registration(self) -> None: ...
+
+
+class RegisteringPoolManager(PoolManager):
+    """
+    Reserve explicit allocations before facts, immediately reusing removed allocations for lazy automatic requests.
+
+    Each registration run is authoritative for this manager's loaded pool files. Register all devices
+    in those files, including automatic requests, before resolving. Saving remains explicit and should
+    follow successful facts generation. The inherited immediate allocation API remains available.
+    """
+
+    def __init__(self, output_dir: Path) -> None:
+        super().__init__(output_dir)
+        self.registration_complete = False
+        self._assignment_requests: dict[tuple[PoolType, Path, str], dict[str, PoolAssignmentRequest[int | str]]] = {}
+
+    def save_updated_pools(self, dumper_cls: type = CSafeDumper) -> bool:
+        """Persist resolved assignments without repeating accessed-based cleanup."""
+        if not self.registration_complete:
+            return super().save_updated_pools(dumper_cls)
+
+        any_changes = False
+        for collections in self._pool_collections.values():
+            changes = [collection.save_updates(dumper_cls, prune_stale_assignments=False) for collection in collections.values()]
+            any_changes = any_changes or any(changes)  # NOSONAR
+        return any_changes
+
+    def begin_registration(self) -> None:
+        """Start a new run, discarding pending requests and resetting the completion flag."""
+        self.registration_complete = False
+        self.discard_registration()
+        for collections in self._pool_collections.values():
+            for collection in collections.values():
+                for pool in collection._pools.values():
+                    pool._available_values = None
+
+    def register_assignment(
+        self, pool_type: PoolType, shared_utils: SharedUtilsProtocol, requested_value: int | str | None = None
+    ) -> PoolAssignment | DeferredPoolAssignment:
+        """
+        Register membership and return an existing assignment or a deferred lookup.
+
+        Only new or changed explicit requests need validation. Finalize all registrations with
+        resolve_assignments before consuming deferred values.
         """
         pool = self.get_pool(pool_type, shared_utils)
-        _, requests = self._assignment_requests.setdefault((pool_type, pool.collection.pools_file, pool.pool_key), (pool, {}))
         key = self._pool_collection_types[pool_type]._assignment_key_from_shared_utils(shared_utils)
-        requests[key] = requested_value
+        if (assignment := pool.assignments.get(key)) is not None and (requested_value is None or requested_value == assignment.value):
+            # Retain the loaded key rather than a second equal string for every unchanged device.
+            pool._registered_keys.add(assignment.key)
+            return assignment
+        pool._registered_keys.add(key)
+        if requested_value is not None:
+            requests = self._assignment_requests.setdefault((pool_type, pool.collection.pools_file, pool.pool_key), {})
+            requests[key] = PoolAssignmentRequest(value=requested_value, host=shared_utils.hostname)
+        return DeferredPoolAssignment(pool=pool, key=key, host=shared_utils.hostname)
 
-    def apply_prepared_assignments(self) -> None:
-        """Validate new and changed requests before applying any, preserving unrelated allocations and allowing explicit swaps."""
-        prepared_assignments = []
-        for pool, requests in self._assignment_requests.values():
-            try:
-                assignments = pool.prepare_assignments(requests)
-            except (InvalidPoolValueError, PoolAssignmentConflictError) as e:
-                raise pool.collection._assignment_error(e) from e
-            prepared_assignments.append((pool, assignments, requests))
-        for pool, assignments, requests in prepared_assignments:
+    def resolve_assignments(self) -> None:
+        """Plan stale removal and explicit reservations for every pool before committing; automatic misses remain deferred."""
+        prepared_assignments: list[tuple[Pool, dict[str, PoolAssignment]]] = []
+        for pool_type, collections in self._pool_collections.items():
+            for pools_file, collection in collections.items():
+                for pool in collection._pools.values():
+                    requests = self._assignment_requests.get((pool_type, pools_file, pool.pool_key), {})
+                    try:
+                        assignments = pool.prepare_assignments(requests, registered_keys=pool._registered_keys)
+                    except (InvalidPoolValueError, PoolAssignmentConflictError) as e:
+                        raise pool.collection._assignment_error(e) from e
+                    prepared_assignments.append((pool, assignments))
+        for pool, assignments in prepared_assignments:
             if pool.assignments is not assignments:
                 pool.assignments = assignments
                 pool.collection.changed = True
-            for key in requests:
-                pool.assignments[key].accessed = True
-        self.discard_prepared_assignments()
+        self.registration_complete = True
+        self.discard_registration()
 
-    def discard_prepared_assignments(self) -> None:
+    def discard_registration(self) -> None:
         """
-        Discard all requested assignments which have not been applied.
+        Discard pending requests without changing resolved allocations or the completion flag.
 
-        Use this to clean up the prepared assignments in case apply fails.
+        Use this to clean up the registered requests if collection or resolution fails.
         """
         self._assignment_requests.clear()
+        for collections in self._pool_collections.values():
+            for collection in collections.values():
+                for pool in collection._pools.values():
+                    pool._registered_keys.clear()

@@ -1,0 +1,17 @@
+---
+type: l2leaf
+mgmt_interface_settings:
+  ipv4:
+    gateway: 10.64.0.1
+  ipv6:
+    gateway: 2001:db8:64::1
+mgmt_interface_settings_profiles:
+  - profile: dynamic
+    ipv4:
+      default_dhcp: true
+    ipv6:
+      default_auto_config: true
+devices:
+  - name: mgmt-gateway-learned-default
+    type: l2leaf
+    mgmt_interface_settings_profile: dynamic

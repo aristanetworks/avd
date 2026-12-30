@@ -1,14 +1,29 @@
 ---
-# Spanning tree settings will be fetched from new spanning_tree_settings
+# Use the selected profile for rapid-PVST mode and default VLAN priority.
 type: l2leaf
 
 l2leaf:
   nodes:
     - name: spanning-tree-with-network-services
+      spanning_tree_settings_profile: access
 
 spanning_tree_settings:
-  mode: rapid-pvst
-  priority: 8192
+  mode: rstp
+  priority: 32768
+  loop_guard_default: true
+  edge_port_bpduguard_default: true
+
+spanning_tree_settings_profiles:
+  - profile: campus
+    mode: rapid-pvst
+    priority: 4096
+    port_id_allocation_port_channel_range:
+      minimum: 201
+      maximum: 1201
+  - profile: access
+    parent_profile: campus
+    priority: 8192
+    edge_port_bpduguard_default: false
 
 tenants:
   - name: test

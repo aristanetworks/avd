@@ -395,7 +395,15 @@ ASN Notation: asplain
 | Settings | Value |
 | -------- | ----- |
 
-##### BGP LU RIB
+#### Router BGP IPv6 Labeled Unicast
+
+##### General Settings
+
+| Settings | Value |
+| -------- | ----- |
+| Label local-termination | implicit-null |
+
+#### BGP LU RIB
 
 | RIB | Enabled | Route-map |
 | --- | ------- | --------- |
@@ -497,6 +505,12 @@ router bgp 65001
       bgp additional-paths send limit 20
       neighbor 2001:db8:4::1 activate
       neighbor 2001:db8:4::1 additional-paths send any
+   !
+   address-family ipv6 labeled-unicast
+      bgp additional-paths send limit 10
+      next-hop 2001:db8:4::1 originate
+      next-hop 2001:db8:4::1 originate lfib-backup ip-forwarding
+      label local-termination implicit-null
    !
    address-family path-selection
       bgp additional-paths send any

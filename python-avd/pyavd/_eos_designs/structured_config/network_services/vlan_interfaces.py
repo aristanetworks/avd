@@ -140,7 +140,7 @@ class VlanInterfacesMixin(Protocol):
             vlan_interface_config.access_group_out = svi.ipv4_standard_acl_out
 
         if svi.ipv6_acl_in:
-            acl = self.shared_utils.get_ipv6_acl(
+            acl = self.shared_utils.get_ipv6_acl_with_substitution(
                 name=svi.ipv6_acl_in,
                 interface_name=interface_name,
                 interface_ipv6=ipv6_interface_ip,
@@ -149,7 +149,7 @@ class VlanInterfacesMixin(Protocol):
             self.structured_config_utils._set_ipv6_acl(acl)
 
         if svi.ipv6_acl_out:
-            acl = self.shared_utils.get_ipv6_acl(
+            acl = self.shared_utils.get_ipv6_acl_with_substitution(
                 name=svi.ipv6_acl_out,
                 interface_name=interface_name,
                 interface_ipv6=ipv6_interface_ip,

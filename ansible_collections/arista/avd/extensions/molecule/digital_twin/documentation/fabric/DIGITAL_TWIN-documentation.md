@@ -22,6 +22,7 @@
 | DIGITAL_TWIN | l2leaf | digital-twin-adjust-oob-mgmt-3 | - | - | Provisioned | - |
 | DIGITAL_TWIN | l2leaf | digital-twin-adjust-oob-mgmt-4 | 192.168.1.4/32 | custom-platform | Provisioned | - |
 | DIGITAL_TWIN | l2leaf | digital-twin-cloudeos-no-mgmt | - | CloudEOS | Provisioned | - |
+| DIGITAL_TWIN | l2leaf | digital-twin-default-dhcp-static-override | dhcp | vEOS-lab | Provisioned | - |
 | DIGITAL_TWIN | l2spine | digital-twin-default-interfaces-digital-twin-platform | 10.10.10.100/24 | CUSTOM_PLATFORM | Provisioned | - |
 | DIGITAL_TWIN | l2leaf | digital-twin-default-interfaces-original-platform | 10.10.10.101/24 | CUSTOM_PLATFORM | Provisioned | - |
 | DIGITAL_TWIN | l2leaf | digital-twin-enforce-eapi-1 | 192.168.0.1/32 | - | Provisioned | - |
@@ -46,6 +47,7 @@
 | DIGITAL_TWIN | l2leaf | digital-twin-hardware-identity-tests-cloudeos | 192.168.10.12/32 | CloudEOS | Provisioned | PROD-CLOUDEOS-SERIAL |
 | DIGITAL_TWIN | l2leaf | digital-twin-hardware-identity-tests-third-party | 192.168.10.13/32 | hardware-identity-third-party | Provisioned | PROD-THIRD-PARTY-SERIAL |
 | DIGITAL_TWIN | l2leaf | digital-twin-hardware-identity-tests-veos | 192.168.10.11/32 | - | Provisioned | PROD-VEOS-SERIAL |
+| DIGITAL_TWIN | l2leaf | digital-twin-profile-gateway | 10.64.0.10/24 | vEOS-lab | Provisioned | - |
 | DIGITAL_TWIN | l2leaf | digital-twin-veos-no-mgmt | - | - | Provisioned | - |
 | DIGITAL_TWIN | l3leaf | digital.twin.ethernet.ports.2 | 192.169.3.2/32 | - | Provisioned | - |
 

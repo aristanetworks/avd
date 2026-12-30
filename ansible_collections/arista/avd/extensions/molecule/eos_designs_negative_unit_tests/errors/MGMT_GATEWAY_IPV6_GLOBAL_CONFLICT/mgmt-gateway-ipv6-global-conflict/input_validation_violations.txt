@@ -1,0 +1,1 @@
+[['ipv6_mgmt_gateway']]: 'The input data model is deprecated and cannot be used in conjunction with the new data model 'mgmt_interface_settings.ipv6.gateway'.'

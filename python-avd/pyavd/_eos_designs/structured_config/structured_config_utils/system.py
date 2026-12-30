@@ -7,7 +7,7 @@ import re
 from functools import cached_property
 from typing import TYPE_CHECKING, Protocol
 
-from pyavd._errors import AristaAvdInvalidInputsError
+from pyavd._errors import AristaAvdHostInvalidInputsError
 from pyavd._utils.default import default
 from pyavd._utils.format_string import AvdStringFormatter
 from pyavd._utils.strip_empties import strip_null_from_data
@@ -29,7 +29,7 @@ def _normalize_system_mac_address(mac_address: str, setting_path: str, hostname:
             f"'{setting_path}' rendered '{mac_address}' which is not a valid unicast EOS system MAC address. "
             "The value must be a unicast MAC address in 'hhhh.hhhh.hhhh', 'hh:hh:hh:hh:hh:hh' or 'hhhhhhhhhhhh' format."
         )
-        raise AristaAvdInvalidInputsError(msg, host=hostname)
+        raise AristaAvdHostInvalidInputsError(msg, host=hostname)
 
     return ":".join(normalized[i : i + 2] for i in range(0, 12, 2))
 
@@ -50,7 +50,7 @@ class SystemMixin(Protocol):
 
         if default(self.shared_utils.node_config.system_mac_address, self.inputs.system_mac_address) is not None:
             msg = "'custom_system_mac_address' and 'system_mac_address' cannot both be set. Remove 'system_mac_address' when using 'custom_system_mac_address'."
-            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname)
 
         try:
             mac_address = AvdStringFormatter().format(
@@ -61,13 +61,12 @@ class SystemMixin(Protocol):
             field_name = error.args[0]
             if field_name == "device_id":
                 msg = (
-                    f"'custom_system_mac_address' uses formatter field 'device_id', but no AVD node ID could be resolved "
-                    f"for host '{self.shared_utils.hostname}'. "
+                    "'custom_system_mac_address' uses formatter field 'device_id', but no AVD node ID could be resolved. "
                     "Configure a node ID for this host or remove the field from the template."
                 )
             else:
                 msg = f"'custom_system_mac_address' uses unsupported formatter field '{field_name}'. Supported formatter fields are 'device_id' and 'hostname'."
-            raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname) from error
+            raise AristaAvdHostInvalidInputsError(msg, host=self.shared_utils.hostname) from error
 
         # Validate the rendered value while preserving its original format for existing consumers
         _normalize_system_mac_address(mac_address, "custom_system_mac_address", self.shared_utils.hostname)

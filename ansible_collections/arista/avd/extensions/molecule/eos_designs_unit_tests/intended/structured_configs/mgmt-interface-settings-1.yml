@@ -10,11 +10,12 @@ management_interfaces:
 - name: Management0
   description: description from mgmt_interface_settings
   shutdown: false
+  mtu: 1600
   vrf: vrf_from_mgmt_interface_settings
   ip_address: 192.168.0.2/24
   type: oob
   lldp:
-    transmit: false
+    transmit: true
     receive: false
     ztp_vlan: 111
 metadata:

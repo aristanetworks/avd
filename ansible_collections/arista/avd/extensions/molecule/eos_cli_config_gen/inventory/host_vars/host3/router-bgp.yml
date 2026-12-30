@@ -5,3 +5,5 @@ router_bgp:
   bgp:
     additional_paths:
       send: ecmp
+  # An empty mapping must not render an IPv6 labeled-unicast address-family.
+  address_family_ipv6_labeled_unicast: {}

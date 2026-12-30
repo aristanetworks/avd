@@ -45,9 +45,9 @@ snmp_server:
 standard_access_lists:
 - name: shared-std-acl
   entries:
-  - sequence: 10
+  - source: any
+    sequence: 10
     action: permit
-    source: any
 static_routes:
 - vrf: MGMT
   prefix: 0.0.0.0/0

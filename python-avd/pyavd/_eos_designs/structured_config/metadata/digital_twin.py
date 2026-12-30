@@ -51,7 +51,7 @@ class DigitalTwinMixin(Protocol):
                         f" 'digital_twin.{environment}_node_type' key is missing in platform settings."
                     )
                     raise AristaAvdError(msg)
-                ip_addr = default(node_config_digital_twin.mgmt_ip, self.shared_utils.node_config.mgmt_ip)
+                ip_addr = default(node_config_digital_twin.mgmt_ip, self.shared_utils.mgmt_ip)
                 if not ip_addr and digital_twin_node_type not in _ACT_NODE_TYPES_OPTIONAL_MGMT_IP:
                     msg = (
                         f"Failed to generate ACT Digital Twin metadata for device '{self.shared_utils.hostname}'."
@@ -60,8 +60,8 @@ class DigitalTwinMixin(Protocol):
                     raise AristaAvdError(msg)
                 if ip_addr == "dhcp":
                     msg = (
-                        f"'mgmt_ip: dhcp' is not supported for Digital Twin. "
-                        f"A static management IP address is required for host '{self.shared_utils.hostname}'."
+                        f"ACT Digital Twin metadata cannot use DHCP as the management IP for host '{self.shared_utils.hostname}'. "
+                        "Set a static 'digital_twin.mgmt_ip' or 'mgmt_ip'."
                     )
                     raise AristaAvdError(msg)
                 version = default(

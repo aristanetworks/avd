@@ -13,6 +13,7 @@ README.md
 changelogs/README.md
 changelogs/changelog.yaml
 changelogs/config.yaml
+examples/Makefile
 examples/README.md
 examples/campus-fabric/README.md
 examples/campus-fabric/ansible.cfg
@@ -24,6 +25,7 @@ examples/campus-fabric/group_vars/NETWORK_SERVICES.yml
 examples/campus-fabric/group_vars/SITE1.yml
 examples/campus-fabric/group_vars/SITE1_LEAFS.yml
 examples/campus-fabric/group_vars/SITE1_SPINES.yml
+examples/campus-fabric/group_vars/all.yml
 examples/campus-fabric/images/ansible_groups.svg
 examples/campus-fabric/images/campus_topo.svg
 examples/campus-fabric/images/campus_topo_dark.svg
@@ -126,6 +128,7 @@ examples/dual-dc-l3ls/group_vars/DC2_L3_LEAFS.yml
 examples/dual-dc-l3ls/group_vars/DC2_SPINES.yml
 examples/dual-dc-l3ls/group_vars/FABRIC.yml
 examples/dual-dc-l3ls/group_vars/NETWORK_SERVICES.yml
+examples/dual-dc-l3ls/group_vars/all.yml
 examples/dual-dc-l3ls/images/ansible-groups.svg
 examples/dual-dc-l3ls/images/avd-dual-dc-l3ls-example.svg
 examples/dual-dc-l3ls/images/bgp-overlay.svg
@@ -174,6 +177,7 @@ examples/isis-ldp-ipvpn/group_vars/WAN1.yml
 examples/isis-ldp-ipvpn/group_vars/WAN1_PE_ROUTERS.yml
 examples/isis-ldp-ipvpn/group_vars/WAN1_P_ROUTERS.yml
 examples/isis-ldp-ipvpn/group_vars/WAN1_RR_ROUTERS.yml
+examples/isis-ldp-ipvpn/group_vars/all.yml
 examples/isis-ldp-ipvpn/images/ansible-groups.svg
 examples/isis-ldp-ipvpn/images/avd-isis-ldp-ipvpn.svg
 examples/isis-ldp-ipvpn/images/bgp-overlay.svg
@@ -213,6 +217,7 @@ examples/l2ls-fabric/group_vars/DC1_LEAFS.yml
 examples/l2ls-fabric/group_vars/DC1_NETWORK_SERVICES.yml
 examples/l2ls-fabric/group_vars/DC1_SPINES.yml
 examples/l2ls-fabric/group_vars/FABRIC.yml
+examples/l2ls-fabric/group_vars/all.yml
 examples/l2ls-fabric/images/L2LS_spine_routing.svg
 examples/l2ls-fabric/images/ansible_groups.svg
 examples/l2ls-fabric/images/pure_L2LS_topo.svg
@@ -247,6 +252,7 @@ examples/single-dc-l3ls-ipv6/group_vars/DC1/dc1.yml
 examples/single-dc-l3ls-ipv6/group_vars/DC1_L2_LEAVES/l2_leaves.yml
 examples/single-dc-l3ls-ipv6/group_vars/DC1_L3_LEAVES/l3_leaves.yml
 examples/single-dc-l3ls-ipv6/group_vars/DC1_SPINES/spines.yml
+examples/single-dc-l3ls-ipv6/group_vars/FABRIC/avd-future.yml
 examples/single-dc-l3ls-ipv6/group_vars/FABRIC/fabric_ansible_connectivity.yml
 examples/single-dc-l3ls-ipv6/group_vars/FABRIC/fabric_variables.yml
 examples/single-dc-l3ls-ipv6/group_vars/NETWORK_SERVICES/network_services.yml
@@ -287,6 +293,7 @@ examples/single-dc-l3ls/group_vars/DC1/dc1.yml
 examples/single-dc-l3ls/group_vars/DC1_L2_LEAVES/l2_leaves.yml
 examples/single-dc-l3ls/group_vars/DC1_L3_LEAVES/l3_leaves.yml
 examples/single-dc-l3ls/group_vars/DC1_SPINES/spines.yml
+examples/single-dc-l3ls/group_vars/FABRIC/avd-future.yml
 examples/single-dc-l3ls/group_vars/FABRIC/fabric_ansible_connectivity.yml
 examples/single-dc-l3ls/group_vars/FABRIC/fabric_variables.yml
 examples/single-dc-l3ls/group_vars/NETWORK_SERVICES/network_services.yml
@@ -325,6 +332,7 @@ examples/single-dc-multipod-l3ls/clab/topology.clab.yml
 examples/single-dc-multipod-l3ls/deploy.yml
 examples/single-dc-multipod-l3ls/group_vars/CONNECTED_ENDPOINTS/endpoints.yml
 examples/single-dc-multipod-l3ls/group_vars/EVPN_SERVICES/evpn_services.yml
+examples/single-dc-multipod-l3ls/group_vars/FABRIC/avd-future.yml
 examples/single-dc-multipod-l3ls/group_vars/FABRIC/fabric_ansible_connectivity.yml
 examples/single-dc-multipod-l3ls/group_vars/FABRIC/fabric_variables.yml
 examples/single-dc-multipod-l3ls/group_vars/POD1/pod1.yml

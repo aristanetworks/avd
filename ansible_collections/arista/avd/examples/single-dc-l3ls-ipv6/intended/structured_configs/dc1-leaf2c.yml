@@ -13,6 +13,8 @@ daemon_terminattr:
   smashexcludes: ale,flexCounter,hardware,kni,pulse,strata
 enable_password:
   disabled: true
+eos_config_future:
+  opt_in_through: 6.6.0
 ethernet_interfaces:
 - name: Ethernet1
   description: L2_dc1-leaf2a_Ethernet8

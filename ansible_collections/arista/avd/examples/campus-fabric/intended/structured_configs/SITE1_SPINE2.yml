@@ -22,6 +22,8 @@ dot1x:
   dynamic_authorization: true
 enable_password:
   disabled: true
+eos_config_future:
+  opt_in_through: 6.6.0
 ethernet_interfaces:
 - name: Ethernet55/1
   description: MLAG_SITE1_SPINE1_Ethernet55/1

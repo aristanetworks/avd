@@ -17,6 +17,8 @@ daemon_terminattr:
 dns_domain: wan.example.local
 enable_password:
   disabled: true
+eos_config_future:
+  opt_in_through: 6.6.0
 ethernet_interfaces:
 - name: Ethernet5
   description: MLAG_site2-leaf1_Ethernet5

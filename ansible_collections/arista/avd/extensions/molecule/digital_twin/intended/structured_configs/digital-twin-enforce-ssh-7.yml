@@ -29,9 +29,9 @@ service_routing_protocols_model: multi-agent
 standard_access_lists:
 - name: ssh_default_ipv4_std_acl_in
   entries:
-  - sequence: 15
+  - source: any
+    sequence: 15
     action: deny
-    source: any
 transceiver_qsfp_default_mode_4x10: true
 vlan_internal_order:
   allocation: ascending

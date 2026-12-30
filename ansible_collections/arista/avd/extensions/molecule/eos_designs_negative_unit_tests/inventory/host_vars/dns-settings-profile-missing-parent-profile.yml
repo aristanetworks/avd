@@ -1,9 +1,0 @@
----
-devices:
-  - name: dns-settings-profile-missing-parent-profile
-    type: l2leaf
-    dns_settings_profile: child_profile
-
-dns_settings_profiles:
-  - profile: child_profile
-    parent_profile: missing_parent_profile

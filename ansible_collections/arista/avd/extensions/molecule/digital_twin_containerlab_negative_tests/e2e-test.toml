@@ -1,0 +1,9 @@
+inventory_file = "inventory/hosts.yml"
+output_dir = "digital_twin/intended"
+docs_dir = "digital_twin/documentation"
+digital_twin = true
+device_configs = false
+
+[documentation]
+device_docs = false
+fabric_doc = false

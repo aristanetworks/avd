@@ -1,7 +1,9 @@
 ---
 # UNDERLAY_MULTICAST_TESTS
 
-mgmt_gateway: 192.168.200.5
+mgmt_interface_settings:
+  ipv4:
+    gateway: 192.168.200.5
 
 underlay_multicast_rps:
   - rp: 192.168.200.1

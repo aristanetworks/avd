@@ -27,3 +27,12 @@ l2leaf:
           uplink_switch_interfaces:
             - Ethernet8
             - Ethernet8
+
+  nodes:
+    - name: dc2-leaf4c
+      id: 14
+      mgmt_ip: 172.16.1.164/24
+      validation_profile: profile5
+      uplink_switches: [dc2-leaf1a]
+      uplink_switch_interfaces:
+        - Ethernet9

@@ -10,7 +10,6 @@ l2leaf:
 
 digital_twin:
   environment: act
-  fabric: {}
 
 management_eapi:
   enabled: true

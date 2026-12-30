@@ -54,5 +54,11 @@ mac security
 {%         if profile.replay_protection.window is arista.avd.defined %}
       replay protection window {{ profile.replay_protection.window }}
 {%         endif %}
+{%         if profile.eapol_mac_destination.rx_physical_only is arista.avd.defined(true) %}
+      eapol mac destination rx physical only
+{%         endif %}
+{%         if profile.eapol_mac_destination.tx is arista.avd.defined %}
+      eapol mac destination tx {{ profile.eapol_mac_destination.tx }}
+{%         endif %}
 {%     endfor %}
 {% endif %}

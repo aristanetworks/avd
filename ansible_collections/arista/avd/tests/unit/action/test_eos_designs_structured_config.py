@@ -11,6 +11,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 from ansible.errors import AnsibleActionFail
+from pyavd_utils.schema_store import SchemaName
 
 from ansible_collections.arista.avd.plugins.action.eos_designs_structured_config import ActionModule
 
@@ -134,7 +135,7 @@ def test_run_merges_custom_template_output_with_eos_config_schema(action_module:
     ):
         module.run(task_vars={"inventory_hostname": MOCK_HOSTNAME})
 
-    merge_mock.assert_called_once_with({"hostname": MOCK_HOSTNAME}, {"extra": "value"}, list_merge="append_rp", schema_name="eos_config")
+    merge_mock.assert_called_once_with({"hostname": MOCK_HOSTNAME}, {"extra": "value"}, list_merge="append_rp", schema_name=SchemaName.EosConfig)
 
 
 # ---------------------------------------------------------------------------

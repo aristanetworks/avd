@@ -197,14 +197,14 @@ service_routing_protocols_model: multi-agent
 standard_access_lists:
 - name: SVI-STANDARD-IN
   entries:
-  - sequence: 10
+  - source: 10.0.0.0/8
+    sequence: 10
     action: permit
-    source: 10.0.0.0/8
 - name: SVI-STANDARD-OUT
   entries:
-  - sequence: 10
+  - source: 172.16.0.0/12
+    sequence: 10
     action: permit
-    source: 172.16.0.0/12
 transceiver_qsfp_default_mode_4x10: true
 vlan_interfaces:
 - name: Vlan611

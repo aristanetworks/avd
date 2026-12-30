@@ -1,0 +1,4 @@
+---
+devices:
+  - name: ""
+    type: l2leaf

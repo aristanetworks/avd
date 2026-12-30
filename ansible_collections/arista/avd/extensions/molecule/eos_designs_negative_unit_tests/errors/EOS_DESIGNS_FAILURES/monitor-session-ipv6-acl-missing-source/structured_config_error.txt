@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdHostMissingVariableError: 'ipv6_acls[name=IPV6-ACL-MISSING-SOURCE].entries[1].source' is required but was not found for host 'monitor-session-ipv6-acl-missing-source'.

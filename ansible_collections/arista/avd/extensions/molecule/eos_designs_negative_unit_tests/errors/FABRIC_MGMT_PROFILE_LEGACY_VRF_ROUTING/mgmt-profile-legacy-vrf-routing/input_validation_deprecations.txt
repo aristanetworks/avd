@@ -1,0 +1,1 @@
+[['mgmt_vrf_routing']]: 'The input data model 'mgmt_vrf_routing' is deprecated and will be removed in AVD version 7.0.0. Use 'mgmt_interface_settings.vrf_routing' instead.'

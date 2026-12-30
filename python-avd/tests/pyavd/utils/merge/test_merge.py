@@ -1,13 +1,14 @@
 # Copyright (c) 2023-2026 Arista Networks, Inc.
 # Use of this source code is governed by the Apache License 2.0
 # that can be found in the LICENSE file.
+import re
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
 import yaml
 from deepmerge.strategy.core import STRATEGY_END
-from pyavd_utils.schema_store import SchemaInfo
+from pyavd_utils.schema_store import SchemaInfo, SchemaName
 
 from pyavd._utils.merge import merge
 from pyavd._utils.merge.mergeonschema import MergeOnSchema
@@ -39,17 +40,17 @@ class TestMerge:
     @pytest.mark.parametrize(
         ("schema_name", "base", "nxt", "expected"),
         [
-            pytest.param("eos_config", acl1, acl2, acl_merged, id="eos_config"),
-            pytest.param("avd_design", avd_design1, avd_design2, avd_design_merged, id="avd_design"),
+            pytest.param(SchemaName.EosConfig, acl1, acl2, acl_merged, id="eos_config"),
+            pytest.param(SchemaName.AvdDesign, avd_design1, avd_design2, avd_design_merged, id="avd_design"),
         ],
     )
-    def test_merge_of_lists_with_primary_keys(self, schema_name: str, base: dict, nxt: dict, expected: dict) -> None:
+    def test_merge_of_lists_with_primary_keys(self, schema_name: SchemaName, base: dict, nxt: dict, expected: dict) -> None:
         """Merge list items by primary key using the selected schema."""
         merge_result = merge({}, base, nxt, schema_name=schema_name, destructive_merge=False)
         assert merge_result == expected
 
-    @pytest.mark.parametrize("schema_name", [None, "eos_config"])
-    def test_list_merge_replace(self, schema_name: str | None) -> None:
+    @pytest.mark.parametrize("schema_name", [None, SchemaName.EosConfig])
+    def test_list_merge_replace(self, schema_name: SchemaName | None) -> None:
         """Replace lists without schema-based merging, even when a valid schema name is supplied."""
         merge_result = {}
         merge(merge_result, acl1, acl2, list_merge="replace", schema_name=schema_name)
@@ -57,8 +58,8 @@ class TestMerge:
 
     def test_unsupported_schema_name_raises(self) -> None:
         """Reject unsupported schema names before attempting schema-store lookups."""
-        with pytest.raises(ValueError, match="Unsupported schema name 'invalid_schema'"):
-            merge({}, acl1, acl2, schema_name="invalid_schema")
+        with pytest.raises(RuntimeError, match=r"Unable to get the primary key for schema 'invalid_schema' at schema path \['access_lists'\]."):
+            merge({}, acl1, acl2, schema_name="invalid_schema")  # pyright: ignore[reportArgumentType]
 
 
 class TestMergeOnSchema:
@@ -70,7 +71,7 @@ class TestMergeOnSchema:
         """Fall through to the next list strategy when no schema name is configured."""
         assert MergeOnSchema().strategy(MagicMock(), [], [], []) is STRATEGY_END
 
-    @pytest.mark.parametrize("schema_name", ["eos_config", "avd_design"])
+    @pytest.mark.parametrize("schema_name", [SchemaName.EosConfig, SchemaName.AvdDesign])
     @pytest.mark.parametrize(
         "schema_info",
         [
@@ -79,7 +80,7 @@ class TestMergeOnSchema:
             pytest.param(MagicMock(spec=SchemaInfo, schema_type="dict", primary_key=None), id="non_list_schema"),
         ],
     )
-    def test_strategy_without_primary_key_returns_strategy_end(self, schema_name: str, schema_info: SchemaInfo | None) -> None:
+    def test_strategy_without_primary_key_returns_strategy_end(self, schema_name: SchemaName, schema_info: SchemaInfo | None) -> None:
         """Fall through to the next list strategy when the schema path has no primary key."""
         merge_on_schema = MergeOnSchema(schema_name)
 
@@ -89,7 +90,7 @@ class TestMergeOnSchema:
 
     def test_strategy_skips_items_without_matching_primary_key(self) -> None:
         """Only merge dict list items with matching primary-key values and leave the rest for fallback strategies."""
-        merge_on_schema = MergeOnSchema("eos_config")
+        merge_on_schema = MergeOnSchema(SchemaName.EosConfig)
         config = MagicMock()
         config.value_strategy.return_value = {"name": "base", "value": "merged"}
         base = [{}, {"name": "base"}]
@@ -103,7 +104,7 @@ class TestMergeOnSchema:
 
     def test_strategy_returns_base_when_all_next_items_are_merged(self) -> None:
         """Return the updated base immediately when every next item was merged by schema primary key."""
-        merge_on_schema = MergeOnSchema("eos_config")
+        merge_on_schema = MergeOnSchema(SchemaName.EosConfig)
         config = MagicMock()
         config.value_strategy.return_value = {"name": "base", "value": "merged"}
         base = [{"name": "base"}]
@@ -115,17 +116,17 @@ class TestMergeOnSchema:
 
     def test_get_primary_key_wraps_pyavd_utils_error(self) -> None:
         """Wrap pyavd-utils schema lookup errors with schema name and path context."""
-        merge_on_schema = MergeOnSchema("eos_config")
+        merge_on_schema = MergeOnSchema(SchemaName.EosConfig)
 
         with (
             patch("pyavd._utils.merge.mergeonschema.get_schema_info", side_effect=ValueError("lookup failed")),
-            pytest.raises(RuntimeError, match=r"Unable to get the primary key for schema 'eos_config' at schema path \['access_lists'\]"),
+            pytest.raises(RuntimeError, match=re.escape("Unable to get the primary key for schema 'SchemaName.EosConfig' at schema path ['access_lists']")),
         ):
             merge_on_schema._get_primary_key(["access_lists"])
 
     def test_strategy_wraps_merge_error(self) -> None:
         """Wrap errors raised while deep-merging matching list items."""
-        merge_on_schema = MergeOnSchema("eos_config")
+        merge_on_schema = MergeOnSchema(SchemaName.EosConfig)
         config = MagicMock()
         config.value_strategy.side_effect = ValueError("merge failed")
 
@@ -143,7 +144,7 @@ class TestMergeOnSchema:
                 msg = f"Cannot delete index {index}"
                 raise ValueError(msg)
 
-        merge_on_schema = MergeOnSchema("eos_config")
+        merge_on_schema = MergeOnSchema(SchemaName.EosConfig)
         config = MagicMock()
         config.value_strategy.return_value = {"name": "base", "value": "merged"}
         nxt = ListWithFailingDelete([{"name": "base"}, {"name": "new"}])

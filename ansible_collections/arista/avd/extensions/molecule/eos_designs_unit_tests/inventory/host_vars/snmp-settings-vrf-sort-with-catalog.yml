@@ -21,8 +21,9 @@ avd_design_future:
   configure_snmp_settings_vrfs_ipv4_acl_from_catalog: true
 
 mgmt_interface_settings:
+  ipv4:
+    gateway: 10.10.10.1
   vrf: MGMT
-mgmt_gateway: 10.10.10.1
 
 snmp_settings:
   vrfs:

@@ -26,6 +26,7 @@ def validate_structured_config(structured_config: dict) -> ValidatedDataResult:
     Raises:
         ValueError: If the structured_config is not JSON serializable.
     """
+    from pyavd_utils.schema_store import SchemaName  # noqa: PLC0415
     from pyavd_utils.validation import get_validated_data  # noqa: PLC0415
 
     from ._schema.store import init_store  # noqa: PLC0415
@@ -39,5 +40,5 @@ def validate_structured_config(structured_config: dict) -> ValidatedDataResult:
         msg = f"Unable to serialize structured_config: {e}"
         raise ValueError(msg) from e
 
-    pyavd_utils_validated_data_result = get_validated_data(data_as_json=data_as_json, schema_name="eos_config")
+    pyavd_utils_validated_data_result = get_validated_data(data_as_json=data_as_json, schema_name=SchemaName.EosConfig)
     return ValidatedDataResult._from_pyavd_utils_validated_data_result(pyavd_utils_validated_data_result)

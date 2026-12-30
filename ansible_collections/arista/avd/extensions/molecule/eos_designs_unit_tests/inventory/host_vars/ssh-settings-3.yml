@@ -9,8 +9,9 @@ l2leaf:
       inband_mgmt_gateway: 10.20.30.1
 
 mgmt_interface_settings:
+  ipv4:
+    gateway: 10.10.10.1
   vrf: MGMT
-mgmt_gateway: 10.10.10.1
 
 ssh_settings:
   vrfs:

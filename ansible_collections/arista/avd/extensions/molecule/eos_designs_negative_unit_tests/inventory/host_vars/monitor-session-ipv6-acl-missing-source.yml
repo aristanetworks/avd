@@ -1,0 +1,36 @@
+loopback_ipv4_pool: 192.168.1.0/24
+
+type: l2leaf
+l2leaf:
+  defaults:
+  nodes:
+    - name: monitor-session-ipv6-acl-missing-source
+
+avd_design_future:
+  configure_monitor_session_ipv6_acl_from_catalog: true
+
+servers:
+  - name: server1
+    adapters:
+      - switches: [monitor-session-ipv6-acl-missing-source]
+        switch_ports: [Ethernet1]
+        monitor_sessions:
+          - name: IPV6-ACL-MISSING-SOURCE
+            role: source
+            source_settings:
+              direction: rx
+            session_settings:
+              access_group:
+                type: ipv6
+                name: IPV6-ACL-MISSING-SOURCE
+
+ipv6_acls:
+  - name: IPV6-ACL-MISSING-SOURCE
+    entries:
+      - sequence: 5
+        remark: This remark should be skipped during validation
+      - sequence: 10
+        action: deny
+        protocol: ipv6
+        # source is intentionally omitted
+        destination: any

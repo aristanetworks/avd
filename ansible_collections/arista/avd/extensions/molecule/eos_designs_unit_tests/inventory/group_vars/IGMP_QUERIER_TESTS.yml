@@ -2,7 +2,9 @@
 
 # IGMP_QUERIER_TESTS
 
-mgmt_gateway: 192.168.200.5
+mgmt_interface_settings:
+  ipv4:
+    gateway: 192.168.200.5
 
 avd_design_future:
   allow_recursive_profile_inheritance: true

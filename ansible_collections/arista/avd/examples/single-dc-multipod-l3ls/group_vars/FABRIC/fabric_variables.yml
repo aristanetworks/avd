@@ -12,7 +12,9 @@ management_eapi:
   enabled: true
 
 # Default gateway for management network (172.16.1.0/24)
-mgmt_gateway: 172.16.1.1
+mgmt_interface_settings:
+  ipv4:
+    gateway: 172.16.1.1
 
 # VLAN-aware bundles reduce BGP EVPN route count by bundling VLANs
 evpn_vlan_aware_bundles: true

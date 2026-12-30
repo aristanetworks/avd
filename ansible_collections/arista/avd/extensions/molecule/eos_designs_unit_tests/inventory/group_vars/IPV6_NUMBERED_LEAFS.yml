@@ -6,6 +6,8 @@ fabric_name: EOS_DESIGNS_UNIT_TESTS
 avd_design_future:
   fix_match_ipv6_prefix_list_on_mlag_route_map: true
   fix_mlag_ibgp_peering_ipv6_pool: true
+  # Expect one future-behavior warning per MLAG peer listing all affected VRFs.
+  fix_mlag_ibgp_peering_vrfs_address_families: false
 
 # Define underlay and overlay routing protocol to be used
 underlay_routing_protocol: ebgp

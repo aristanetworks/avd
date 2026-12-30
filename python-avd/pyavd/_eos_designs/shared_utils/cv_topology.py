@@ -7,7 +7,7 @@ from functools import cached_property
 from typing import TYPE_CHECKING, Protocol
 
 from pyavd._eos_designs.schema import EosDesigns
-from pyavd._errors import AristaAvdInvalidInputsError
+from pyavd._errors import AristaAvdHostInvalidInputsError
 
 if TYPE_CHECKING:
     from . import SharedUtilsProtocol
@@ -29,11 +29,11 @@ class CvTopology(Protocol):
 
         if not self.inputs.cv_topology:
             msg = "'cv_topology' is required when 'use_cv_topology' is set to 'true'."
-            raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+            raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
 
         if not self.inputs.cv_topology_levels:
             msg = "'cv_topology_levels' is required when 'use_cv_topology' is set to 'true'."
-            raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+            raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
 
         if (
             self.node_config.uplink_switches
@@ -45,7 +45,7 @@ class CvTopology(Protocol):
                 "'uplink_switches', 'uplink_interfaces', 'uplink_switch_interfaces' and 'mlag_interfaces' "
                 "should not be set when 'use_cv_topology' is set to 'true'."
             )
-            raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+            raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
 
         if self.hostname not in self.inputs.cv_topology:
             # Ignoring missing data for this device in cv_topology. Historic behavior and needed for hybrid scenarios.
@@ -62,7 +62,7 @@ class CvTopology(Protocol):
     def get_cv_topology_level(self: SharedUtilsProtocol, node_type: str) -> int:
         if not (cv_topology_level := self.inputs.cv_topology_levels.get(node_type)):
             msg = f"'cv_topology_levels' must include all node types when 'use_cv_topology' is set to 'true'. Missing type '{node_type}'."
-            raise AristaAvdInvalidInputsError(msg, host=self.hostname)
+            raise AristaAvdHostInvalidInputsError(msg, host=self.hostname)
         return cv_topology_level.level
 
     @cached_property

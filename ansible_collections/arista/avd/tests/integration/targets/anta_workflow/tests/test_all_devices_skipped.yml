@@ -1,0 +1,47 @@
+---
+- name: Create structured configuration directory for skipped devices
+  ansible.builtin.file:
+    path: "{{ actual_output_dir }}/skipped_structured_configs"
+    state: directory
+    mode: '0755'
+
+- name: Create structured configurations for skipped devices
+  ansible.builtin.copy:
+    content: "{{ structured_config | to_nice_yaml }}"
+    dest: "{{ actual_output_dir }}/skipped_structured_configs/{{ item }}.yml"
+    mode: '0644'
+  vars:
+    structured_config:
+      hostname: "{{ item }}"
+      metadata:
+        is_deployed: true
+        skip_device_tests: true
+      management_api_http:
+        enable_https: true
+  loop: "{{ anta_test_devices }}"
+
+- name: Test all devices configured to skip validation
+  arista.avd.anta_workflow:
+    device_list: "{{ anta_test_devices }}"
+    avd_catalogs:
+      structured_config_dir: "{{ actual_output_dir }}/skipped_structured_configs"
+    runner:
+      dry_run: "{{ item }}"
+  register: all_skipped_results
+  delegate_to: localhost
+  check_mode: false
+  run_once: true
+  loop: [true, false]
+  loop_control:
+    label: "dry_run={{ item }}"
+
+- name: Validate all devices skipped results
+  ansible.builtin.assert:
+    that:
+      - item is skipped
+      - item is not failed
+      - item.msg == 'All devices are configured to skip ANTA tests.'
+      - item.anta_tests_summary is not defined
+  loop: "{{ all_skipped_results.results }}"
+  loop_control:
+    label: "dry_run={{ item.item }}"

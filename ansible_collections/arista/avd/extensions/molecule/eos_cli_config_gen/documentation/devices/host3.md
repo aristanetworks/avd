@@ -788,6 +788,19 @@ errdisable recovery cause portchannelguard interval 600
 errdisable recovery interval 300
 ```
 
+## MACsec
+
+### MACsec Summary
+
+Receiving EAPoL frames addressed to the physical interface MAC address is enabled globally.
+
+### MACsec Device Configuration
+
+```eos
+!
+eapol mac destination rx physical
+```
+
 ### Traffic Policies information
 
 #### Traffic Policies Device Configuration

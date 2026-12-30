@@ -117,6 +117,9 @@ class MonitorSessionsMixin(Protocol):
         if access_group.type == "ip" and self.inputs.avd_design_future.configure_monitor_session_ipv4_acl_from_catalog:
             acl = self.shared_utils.get_ipv4_acl(name=access_group.name, context=context)
             self.structured_config_utils._set_ipv4_acl(acl)
+        elif access_group.type == "ipv6" and self.inputs.avd_design_future.configure_monitor_session_ipv6_acl_from_catalog:
+            acl = self.shared_utils.get_ipv6_acl(name=access_group.name, context=context)
+            self.structured_config_utils._set_ipv6_acl(acl)
         elif access_group.type == "mac" and self.inputs.avd_design_future.configure_monitor_session_mac_acl_from_catalog:
             self.structured_config_utils._set_mac_acl(access_group.name)
 

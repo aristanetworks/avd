@@ -82,8 +82,8 @@ service_routing_protocols_model: multi-agent
 standard_access_lists:
 - name: ACL_EAPI_IPv4_STANDARD
   entries:
-  - action: permit
-    source: 192.0.2.0/24
+  - source: 192.0.2.0/24
+    action: permit
 transceiver_qsfp_default_mode_4x10: true
 vlan_internal_order:
   allocation: ascending
