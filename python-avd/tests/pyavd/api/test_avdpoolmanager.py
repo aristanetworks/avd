@@ -741,3 +741,30 @@ def test_registration_missing_fabric_name_has_host_context() -> None:
 
     assert exc_info.value.host == "testhost1"
     assert str(exc_info.value).count("for host 'testhost1'") == 1
+
+
+@pytest.mark.parametrize(
+    ("initial_pool", "requested_id", "expected_next_available", "max_value"),
+    [
+        pytest.param({"testhost1": 1, "testhost2": 5}, 1, 2, None, id="existing_owner_conflict_with_lower_free_id"),
+        pytest.param({"testhost1": 1, "testhost2": 5}, 0, 2, None, id="existing_owner_invalid_id_with_lower_free_id"),
+        pytest.param({"testhost1": 1, "testhost3": 2, "testhost2": 3}, 1, 3, 3, id="existing_owner_keeps_own_id_when_lower_ids_taken"),
+        pytest.param({"testhost1": 1}, 1, 2, None, id="new_host_conflict"),
+    ],
+)
+def test_pool_manager_conflict_reports_next_available_id(
+    initial_pool: dict[str, int],
+    requested_id: int,
+    expected_next_available: int,
+    max_value: int | None,
+) -> None:
+    with _mock_node_id_pool(initial_pool):
+        pool_manager = PoolManager(Path(DUMMYDIR))
+        if max_value is not None:
+            hostvars = TESTHOST2.copy()
+            hostname = hostvars.pop("inventory_hostname")
+            shared_utils = SharedUtils(hostname=hostname, hostvars=hostvars, inputs=EosDesigns._from_dict(TESTHOST2), templar=None, peer_facts={})
+            pool_manager.get_pool("node_id_pools", shared_utils).collection.max_value = max_value
+
+        with pytest.raises(AristaAvdHostInvalidInputsError, match=rf"the next available value is {expected_next_available} for host 'testhost2'\."):
+            get_avd_facts(_facts_inputs({"testhost2": requested_id}), pool_manager=pool_manager)

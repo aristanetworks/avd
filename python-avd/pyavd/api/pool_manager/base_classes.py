@@ -96,21 +96,21 @@ class Pool(Generic[T_ValueType]):
     def _is_value_available(self, value: T_ValueType) -> bool:
         return self._is_value_valid(value) and all(assignment.value != value for assignment in self.assignments.values())
 
-    def _next_available(self) -> T_ValueType:
+    def _next_available(self, *, exclude_key: str | None = None) -> T_ValueType:
         """
         Get the next available item.
 
         Start a fresh iterator on each call to reflect changes in occupied values.
         Registered automatic misses instead share one iterator through deferred lookups.
         """
-        return next(self._next_available_iter())
+        return next(self._next_available_iter(exclude_key=exclude_key))
 
-    def _next_available_iter(self) -> Iterator[T_ValueType]:
+    def _next_available_iter(self, *, exclude_key: str | None = None) -> Iterator[T_ValueType]:
         """Yield available values in ascending order, raising ValueError when the pool is exhausted."""
         if self.collection.value_type is int:
             collection = cast("PoolCollection[int]", self.collection)
             assignments = cast("dict[str, PoolAssignment[int]]", self.assignments)
-            existing_ids = {assignment.value for assignment in assignments.values()}
+            existing_ids = {assignment.value for key, assignment in assignments.items() if key != exclude_key}
             for next_available in filterfalse(existing_ids.__contains__, count(collection.min_value)):
                 if collection.max_value is not None and next_available > collection.max_value:
                     msg = (
