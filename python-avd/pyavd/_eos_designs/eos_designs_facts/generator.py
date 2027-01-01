@@ -78,13 +78,8 @@ class EosDesignsFactsGeneratorProtocol(
             else:
                 msg += f" The given 'id: {node_id}' is already assigned to '{assignment.key.removeprefix('hostname=')}'."
             key = pool.collection._assignment_key_from_shared_utils(shared_utils)
-            try:
-                next_available = pool._next_available(exclude_key=key) if key in pool.assignments else id_from_pool
-            except ValueError:
-                next_available = None
-            msg += " The 'id' setting must either be removed or changed."
-            if next_available is not None:
-                msg += f" If you prefer to keep the 'id' setting, the next available value is {next_available}."
+            next_available = pool._next_available(exclude_key=key) if key in pool.assignments else id_from_pool
+            msg += f" The 'id' setting must either be removed or changed. If you prefer to keep the 'id' setting, the next available value is {next_available}."
             raise AristaAvdHostInvalidInputsError(msg, host=shared_utils.hostname)
         return id_from_pool
 
