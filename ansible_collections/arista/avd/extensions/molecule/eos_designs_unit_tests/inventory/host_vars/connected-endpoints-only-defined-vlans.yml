@@ -5,7 +5,7 @@ l2leaf:
     - name: connected-endpoints-only-defined-vlans
       filter:
         only_vlans_in_use: true
-      mgmt_ip: 192.168.1.2
+      mgmt_ip: 192.168.1.2/24
 
 servers:
   - name: server_1

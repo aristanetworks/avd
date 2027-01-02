@@ -42,7 +42,7 @@ management_interfaces:
   description: OOB_MANAGEMENT
   shutdown: false
   vrf: MGMT
-  ip_address: 1.1.10.10
+  ip_address: 1.1.10.10/24
   type: oob
 metadata:
   is_deployed: true

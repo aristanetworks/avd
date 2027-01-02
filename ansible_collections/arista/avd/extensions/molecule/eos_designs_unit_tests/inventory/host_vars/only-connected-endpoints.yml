@@ -23,7 +23,7 @@ device:
       spanning_tree: null
       vrfs: null
       management_api_http: null
-    mgmt_ip: 192.168.1.2
+    mgmt_ip: 192.168.1.2/24
 
 port_profiles:
   - profile: MY_PROFILE

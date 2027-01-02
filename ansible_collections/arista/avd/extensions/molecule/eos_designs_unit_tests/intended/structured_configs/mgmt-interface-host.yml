@@ -52,7 +52,7 @@ management_interfaces:
   description: OOB_MANAGEMENT
   shutdown: false
   vrf: MGMT
-  ip_address: 1.1.1.2
+  ip_address: 1.1.1.2/24
   type: oob
   gateway: 1.1.1.1
 metadata:

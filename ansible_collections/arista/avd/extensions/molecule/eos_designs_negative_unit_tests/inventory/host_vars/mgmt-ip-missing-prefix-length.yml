@@ -1,0 +1,12 @@
+---
+fabric_name: FABRIC_MGMT_IP_MISSING_PREFIX_LENGTH
+
+type: spine
+
+spine:
+  nodes:
+    - name: mgmt-ip-missing-prefix-length
+      id: 1
+      bgp_as: 65001
+      loopback_ipv4_pool: 192.168.255.0/24
+      mgmt_ip: 192.0.2.10

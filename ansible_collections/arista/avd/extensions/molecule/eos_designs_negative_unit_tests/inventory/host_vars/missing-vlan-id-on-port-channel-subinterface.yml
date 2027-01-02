@@ -8,7 +8,7 @@ l3leaf:
       bgp_as: 65001
       loopback_ipv4_pool: 10.0.0.0/24
       vtep_loopback_ipv4_pool: 10.0.1.0/24
-      mgmt_ip: 192.168.1.2
+      mgmt_ip: 192.168.1.2/24
 
 servers:
   # port-channel provide physical and port-channel descriptions as templates with all fields

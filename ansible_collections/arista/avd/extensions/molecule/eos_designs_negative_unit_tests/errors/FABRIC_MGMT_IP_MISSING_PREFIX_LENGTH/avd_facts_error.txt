@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdHostInvalidInputsError: Invalid 'mgmt_ip' value '192.0.2.10'. It must be an IPv4 address with a prefix length, such as '192.0.2.10/24', or 'dhcp' for host 'mgmt-ip-missing-prefix-length'.

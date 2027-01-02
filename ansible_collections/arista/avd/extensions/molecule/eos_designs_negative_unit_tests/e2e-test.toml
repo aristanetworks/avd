@@ -35,3 +35,6 @@ fabric_doc = false
 
 [scenarios.main.fabrics.EOS_DESIGNS_FAILURES_DIGITAL_TWIN]
 digital_twin = true
+
+[scenarios.main.fabrics.FABRIC_DIGITAL_TWIN_MGMT_IP_MISSING_PREFIX_LENGTH]
+digital_twin = true

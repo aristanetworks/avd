@@ -1,0 +1,18 @@
+---
+fabric_name: FABRIC_DIGITAL_TWIN_MGMT_IP_MISSING_PREFIX_LENGTH
+
+type: l2leaf
+
+l2leaf:
+  nodes:
+    - name: digital-twin-mgmt-ip-missing-prefix-length
+      platform: vEOS-lab
+      mgmt_ip: 192.0.2.10/24
+      digital_twin:
+        mgmt_ip: 192.0.2.11
+
+platform_settings:
+  - platforms: [vEOS-lab]
+    digital_twin:
+      platform: vEOS-lab
+      act_node_type: veos

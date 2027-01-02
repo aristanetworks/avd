@@ -1,0 +1,10 @@
+---
+type: spine
+
+spine:
+  nodes:
+    - name: mgmt-ipv6-missing-prefix-length
+      id: 1
+      bgp_as: 65001
+      loopback_ipv4_pool: 192.168.255.0/24
+      ipv6_mgmt_ip: 2001:db8::10

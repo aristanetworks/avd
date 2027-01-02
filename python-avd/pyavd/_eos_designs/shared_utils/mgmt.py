@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from functools import cached_property
+from ipaddress import IPv4Interface, IPv6Interface
 from logging import getLogger
 from typing import TYPE_CHECKING, Protocol
 
@@ -14,6 +15,15 @@ if TYPE_CHECKING:
     from . import SharedUtilsProtocol
 
 LOGGER = getLogger(__name__)
+
+
+def is_interface_address(value: str, interface_type: type[IPv4Interface | IPv6Interface]) -> bool:
+    """Whether the value is an address of the given type with a mask. The ipaddress module also accepts an address without one, but EOS does not."""
+    try:
+        interface_type(value)
+    except ValueError:
+        return False
+    return "/" in value
 
 
 class MgmtMixin(Protocol):
@@ -78,6 +88,12 @@ class MgmtMixin(Protocol):
         Returns an IPv4 address, or "dhcp", or None if not configured
         """
         if self.node_config.mgmt_ip:
+            if self.node_config.mgmt_ip != "dhcp" and not is_interface_address(self.node_config.mgmt_ip, IPv4Interface):
+                msg = (
+                    f"Invalid 'mgmt_ip' value '{self.node_config.mgmt_ip}'. "
+                    "It must be an IPv4 address with a prefix length, such as '192.0.2.10/24', or 'dhcp'."
+                )
+                raise AristaAvdInvalidInputsError(msg)
             return self.node_config.mgmt_ip
 
         if self.mgmt_interface_settings.ipv4.default_dhcp:
@@ -94,7 +110,14 @@ class MgmtMixin(Protocol):
         In ACT Digital Twin mode, `digital_twin.mgmt_ip` takes precedence over the regular node `mgmt_ip`.
         """
         if self.is_act_digital_twin and self.mgmt_ip is not None:
-            return default(self.node_config.digital_twin.mgmt_ip, self.mgmt_ip)
+            digital_twin_mgmt_ip = self.node_config.digital_twin.mgmt_ip
+            # DHCP is rejected with a more specific error when generating the Digital Twin metadata.
+            if digital_twin_mgmt_ip and digital_twin_mgmt_ip != "dhcp" and not is_interface_address(digital_twin_mgmt_ip, IPv4Interface):
+                msg = (
+                    f"Invalid 'digital_twin.mgmt_ip' value '{digital_twin_mgmt_ip}'. It must be an IPv4 address with a prefix length, such as '192.0.2.10/24'."
+                )
+                raise AristaAvdInvalidInputsError(msg)
+            return default(digital_twin_mgmt_ip, self.mgmt_ip)
 
         return self.mgmt_ip
 
@@ -106,6 +129,12 @@ class MgmtMixin(Protocol):
         Returns an IPv6 address, or "auto-config", or None if not configured
         """
         if self.node_config.ipv6_mgmt_ip:
+            if self.node_config.ipv6_mgmt_ip != "auto-config" and not is_interface_address(self.node_config.ipv6_mgmt_ip, IPv6Interface):
+                msg = (
+                    f"Invalid 'ipv6_mgmt_ip' value '{self.node_config.ipv6_mgmt_ip}'. "
+                    "It must be an IPv6 address with a prefix length, such as '2001:db8::10/64', or 'auto-config'."
+                )
+                raise AristaAvdInvalidInputsError(msg)
             return self.node_config.ipv6_mgmt_ip
 
         if self.mgmt_interface_settings.ipv6.default_auto_config:

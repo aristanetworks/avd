@@ -38,7 +38,7 @@ management_interfaces:
   description: OOB_MANAGEMENT
   shutdown: false
   vrf: MGMT
-  ip_address: 192.168.203.10
+  ip_address: 192.168.203.10/24
   type: oob
   gateway: 192.168.203.1
 metadata:

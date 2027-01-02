@@ -248,7 +248,7 @@ management_interfaces:
   description: OOB_MANAGEMENT
   shutdown: false
   vrf: MGMT
-  ip_address: 192.168.1.2
+  ip_address: 192.168.1.2/24
   type: oob
 metadata:
   is_deployed: null
