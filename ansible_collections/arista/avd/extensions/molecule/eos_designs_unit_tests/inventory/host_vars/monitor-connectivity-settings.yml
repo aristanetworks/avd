@@ -7,7 +7,7 @@ l3leaf:
     loopback_ipv4_offset: 8
     vtep_loopback_ipv4_pool: 192.168.254.0/24
     virtual_router_mac_address: 00:dc:00:00:00:0a
-    mgmt_ip: 1.1.10.51
+    mgmt_ip: 1.1.10.51/24
   nodes:
     - name: monitor-connectivity-settings
       id: 151

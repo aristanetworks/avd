@@ -4,7 +4,7 @@ l3leaf:
   defaults:
   nodes:
     - name: missing-vlan-id-on-ethernet-subinterface
-      mgmt_ip: 192.168.1.2
+      mgmt_ip: 192.168.1.2/24
       id: 1
       bgp_as: 65001
       loopback_ipv4_pool: 10.0.0.0/24

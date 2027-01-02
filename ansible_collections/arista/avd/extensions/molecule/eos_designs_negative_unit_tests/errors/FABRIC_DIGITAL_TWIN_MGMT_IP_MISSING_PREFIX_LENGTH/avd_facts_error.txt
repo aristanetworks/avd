@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdHostInvalidInputsError: Invalid 'digital_twin.mgmt_ip' value '192.0.2.11'. It must be an IPv4 address with a prefix length, such as '192.0.2.10/24' for host 'digital-twin-mgmt-ip-missing-prefix-length'.

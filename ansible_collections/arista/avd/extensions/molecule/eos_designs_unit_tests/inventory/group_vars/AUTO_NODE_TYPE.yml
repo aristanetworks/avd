@@ -21,10 +21,10 @@ spine:
       nodes:
         - name: auto-node-type-spine01
           id: 1
-          mgmt_ip: 192.168.203.10
+          mgmt_ip: 192.168.203.10/24
         - name: auto-node-type-spine02
           id: 2
-          mgmt_ip: 192.168.203.11
+          mgmt_ip: 192.168.203.11/24
 l3leaf:
   defaults:
     platform: vEOS-LAB

@@ -8,7 +8,7 @@ l3leaf:
       id: 203
       bgp_as: 203
       loopback_ipv4_pool: 192.168.255.0/24
-      mgmt_ip: 1.1.10.203
+      mgmt_ip: 1.1.10.203/24
 
 monitor_connectivity:
   interval: 5

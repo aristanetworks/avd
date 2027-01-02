@@ -1,0 +1,1 @@
+pyavd._errors.AristaAvdInvalidInputsError: Invalid 'ipv6_mgmt_ip' value '2001:db8::10'. It must be an IPv6 address with a prefix length, such as '2001:db8::10/64', or 'auto-config'.
